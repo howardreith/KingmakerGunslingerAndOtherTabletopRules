@@ -49,66 +49,137 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
         /// <summary>A caster's turn may begin a moment before its window (float cooldowns). Only a turn gets this allowance.</summary>
         internal static readonly long TurnSlackTicks = TimeSpan.FromMilliseconds(250).Ticks;
 
+        // Lists of one pass, used again by the next. Damage can start another pass inside this one, which then takes its own.
+        private sealed class Scratch
+        {
+            internal readonly List<TentacleField> Live = new List<TentacleField>(), Inside = new List<TentacleField>(), Opened = new List<TentacleField>();
+            internal readonly List<Presence> Present = new List<Presence>();
+            internal readonly List<Settled> Settled = new List<Settled>();
+            /// <summary>Another pass has run inside this one, so its list of who is where may be out of date.</summary>
+            internal bool Overtaken;
+            internal void Clear() { Live.Clear(); Inside.Clear(); Opened.Clear(); Present.Clear(); Settled.Clear(); Overtaken = false; }
+        }
+
+        /// <summary>A creature inside at least one field: its part of the shared list, the governing field first.</summary>
+        private struct Presence { internal string Unit; internal int From, Count; }
+
+        /// <summary>A check that a pass inside this one has already made. Each pass has its own field objects, so the name counts.</summary>
+        private struct Settled { internal string Field, Unit; internal int Round; }
+
+        private static readonly Stack<Scratch> Idle = new Stack<Scratch>();
+        // The passes under way, the outermost first. Nearly always one.
+        private static readonly List<Scratch> Running = new List<Scratch>();
+        private static readonly Comparison<TentacleField> ByPrecedence = TentacleField.Precedence;
+
         internal static void Step(ITentacleWorld world)
         {
             if (world == null) throw new ArgumentNullException("world");
+            Scratch scratch = Idle.Count == 0 ? new Scratch() : Idle.Pop();
+            foreach (Scratch outer in Running) outer.Overtaken = true;
+            Running.Add(scratch);
+            try { Step(world, scratch); }
+            finally { Running.Remove(scratch); scratch.Clear(); Idle.Push(scratch); }
+        }
+
+        private static void Step(ITentacleWorld world, Scratch scratch)
+        {
             IReadOnlyList<string> creatures = world.Creatures;
-            var live = new List<TentacleField>();
-            foreach (TentacleField field in world.Fields)
+            IReadOnlyList<TentacleField> fields = world.Fields;
+            List<TentacleField> live = scratch.Live, inside = scratch.Inside, opened = scratch.Opened;
+            for (int i = 0; i < fields.Count; i++)
             {
+                TentacleField field = fields[i];
                 if (!world.Ended(field) && world.TakeRestored(field)) SkipMissedRounds(world, field);
                 if (!world.Ended(field) && Expired(world, field)) world.End(field);
                 if (world.Ended(field)) ReleaseAll(world, field, creatures, TentacleRelease.FieldEnded);
                 else live.Add(field);
             }
             if (live.Count == 0) return;
-            live.Sort(TentacleField.Precedence);
+            if (live.Count > 1) live.Sort(ByPrecedence);
 
-            var present = new Dictionary<string, List<TentacleField>>(StringComparer.Ordinal);
-            foreach (string unit in creatures)
+            for (int i = 0; i < creatures.Count; i++)
             {
-                var inside = new List<TentacleField>();
+                string unit = creatures[i];
+                int from = inside.Count;
+                bool known = true;
                 foreach (TentacleField field in live)
                 {
                     bool? contains = world.Inside(field, unit);
-                    if (!contains.HasValue) { inside = null; break; }
+                    if (!contains.HasValue) { known = false; break; }
                     if (contains.Value) inside.Add(field);
                 }
-                if (inside == null) continue;
-                present[unit] = inside;
+                if (!known) { inside.RemoveRange(from, inside.Count - from); continue; }
+                int count = inside.Count - from;
+                if (count != 0) scratch.Present.Add(new Presence { Unit = unit, From = from, Count = count });
                 foreach (TentacleField field in live)
                 {
                     // Removed by something else (the engine, another effect): the restraint is gone, so the hold is.
                     if (field.Holds(unit) && !world.Restrained(field, unit)) field.EndHold(unit);
-                    if (inside.Contains(field)) continue;
+                    if (count != 0 && inside.IndexOf(field, from, count) >= 0) continue;
                     field.Leave(unit);
                     if (field.Holds(unit)) Release(world, field, unit, world.Alive(unit) ? TentacleRelease.Departed : TentacleRelease.VictimLost);
                 }
             }
 
-            var opened = new HashSet<TentacleField>();
             foreach (TentacleField field in live) if (OpenRoundIfDue(world, field)) opened.Add(field);
 
-            foreach (string unit in creatures)
+            for (int next = 0; next < scratch.Present.Count; next++)
             {
-                List<TentacleField> inside;
-                if (!present.TryGetValue(unit, out inside)) continue;
-                inside.RemoveAll(world.Ended);
-                if (inside.Count == 0) continue;
-                TentacleField governing = inside[0];
-                bool attack = opened.Contains(governing);
-                foreach (TentacleField field in inside)
+                Presence presence = scratch.Present[next];
+                if (scratch.Overtaken && !StillPresent(world, live, inside, ref presence)) continue;
+                TentacleField governing = null;
+                bool attack = false;
+                for (int i = presence.From; i < presence.From + presence.Count; i++)
                 {
-                    if (field.IsResident(unit)) continue;
-                    field.Enter(unit);
+                    TentacleField field = inside[i];
+                    if (world.Ended(field)) continue; // by the damage to a creature before this one
+                    if (governing == null) { governing = field; attack = opened.Contains(field) && !IsSettled(scratch, field, presence.Unit); }
+                    if (field.IsResident(presence.Unit)) continue;
+                    field.Enter(presence.Unit);
                     if (ReferenceEquals(field, governing)) attack = true;
                 }
-                if (attack && world.Alive(unit)) Resolve(world, live, governing, unit);
+                if (!attack || !world.Alive(presence.Unit)) continue;
+                for (int i = 0; i < Running.Count - 1; i++)
+                    Running[i].Settled.Add(new Settled { Field = governing.Id, Unit = presence.Unit, Round = governing.Round });
+                Resolve(world, live, governing, presence.Unit);
             }
 
             // Damage can end a field (a death, a triggered dispel). Nothing outlives its source.
             foreach (TentacleField field in live)
                 if (world.Ended(field)) ReleaseAll(world, field, creatures, TentacleRelease.FieldEnded);
+        }
+
+        /// <summary>
+        /// Asks anew where a creature is, after another pass has run inside this one: it may have left, and been released, since this
+        /// pass looked. One that is outside now is left alone here, and so is one that cannot be placed at the moment. What it still
+        /// has of a field, an entry or a hold, is for the next ordinary pass to end.
+        /// The fields are those this pass began with. One that is first cast by the damage in between is not among them; nothing is known
+        /// to cast one there.
+        /// </summary>
+        private static bool StillPresent(ITentacleWorld world, List<TentacleField> live, List<TentacleField> inside, ref Presence presence)
+        {
+            int from = inside.Count;
+            foreach (TentacleField field in live)
+            {
+                if (world.Ended(field)) continue;
+                bool? contains = world.Inside(field, presence.Unit);
+                if (!contains.HasValue) { inside.RemoveRange(from, inside.Count - from); return false; }
+                if (contains.Value) inside.Add(field);
+            }
+            presence.From = from;
+            presence.Count = inside.Count - from;
+            return presence.Count != 0;
+        }
+
+        /// <summary>
+        /// Whether a pass inside this one has already made this field's check of this creature for the round at hand. One round
+        /// is one opportunity against each creature. An entry, another field and a later round are opportunities of their own.
+        /// </summary>
+        private static bool IsSettled(Scratch scratch, TentacleField field, string unit)
+        {
+            foreach (Settled check in scratch.Settled)
+                if (check.Round == field.Round && check.Field == field.Id && check.Unit == unit) return true;
+            return false;
         }
 
         /// <summary>
@@ -119,8 +190,10 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
         /// </summary>
         internal static bool BeforeTimeAdvances(ITentacleWorld world)
         {
-            foreach (TentacleField field in world.Fields)
+            IReadOnlyList<TentacleField> fields = world.Fields;
+            for (int i = 0; i < fields.Count; i++)
             {
+                TentacleField field = fields[i];
                 if (!field.Withheld || world.Ended(field) || Expired(world, field) || !Due(world, field)) continue;
                 Step(world);
                 return true;
@@ -128,7 +201,7 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
             return false;
         }
 
-        private static void Resolve(ITentacleWorld world, List<TentacleField> live, TentacleField governing, string unit)
+        internal static void Resolve(ITentacleWorld world, List<TentacleField> live, TentacleField governing, string unit)
         {
             TentacleField holder = null;
             foreach (TentacleField field in live) if (field.Holds(unit)) { holder = field; break; }
@@ -169,12 +242,12 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
         }
 
         /// <summary>Checked before any round opens, so the deadline always beats a coincident pulse or entry.</summary>
-        private static bool Expired(ITentacleWorld world, TentacleField field)
+        internal static bool Expired(ITentacleWorld world, TentacleField field)
         {
             return world.Now >= field.Deadline;
         }
 
-        private static bool OpenRoundIfDue(ITentacleWorld world, TentacleField field)
+        internal static bool OpenRoundIfDue(ITentacleWorld world, TentacleField field)
         {
             if (field.Round < 0)
             {
@@ -191,7 +264,7 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
         }
 
         /// <summary>Rounds that passed while the area was unloaded are gone: no attack, and one fresh die for the current one.</summary>
-        private static void SkipMissedRounds(ITentacleWorld world, TentacleField field)
+        internal static void SkipMissedRounds(ITentacleWorld world, TentacleField field)
         {
             if (field.Round < 0 || world.Now < field.NextPulse) return;
             long missed = (world.Now - field.NextPulse) / TentacleField.RoundTicks + 1;
@@ -206,9 +279,9 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
             world.Release(field, unit, reason);
         }
 
-        private static void ReleaseAll(ITentacleWorld world, TentacleField field, IReadOnlyList<string> creatures, TentacleRelease reason)
+        internal static void ReleaseAll(ITentacleWorld world, TentacleField field, IReadOnlyList<string> creatures, TentacleRelease reason)
         {
-            foreach (string unit in creatures) Release(world, field, unit, reason);
+            for (int i = 0; i < creatures.Count; i++) Release(world, field, creatures[i], reason);
         }
     }
 }

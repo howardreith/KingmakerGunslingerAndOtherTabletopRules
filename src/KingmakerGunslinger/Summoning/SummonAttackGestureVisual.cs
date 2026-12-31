@@ -66,6 +66,12 @@ namespace KingmakerGunslinger.Summoning
         private readonly Dictionary<Transform, Transform> _copies = new Dictionary<Transform, Transform>();
         private readonly Dictionary<Transform, Transform> _childParents = new Dictionary<Transform, Transform>();
         private readonly List<Schedule> _schedules = new List<Schedule>();
+        private readonly List<Matrix4x4> _bindScratch = new List<Matrix4x4>();
+        // The gestures that For could return: Unity calls OnEnable and OnDisable
+        // exactly when isActiveAndEnabled changes. While there is none, no
+        // attack anywhere needs to search its view for one.
+        private static int _enabledCount;
+        private bool _counted;
         private UnitEntityView _view;
         private UnitEntityData _actor, _caster;
         private SkinnedMeshRenderer _renderer;
@@ -213,17 +219,20 @@ namespace KingmakerGunslinger.Summoning
         {
             if (_renderer == null || _mesh == null || !ReferenceEquals(_renderer.sharedMesh, _mesh) ||
                 !ReferenceEquals(_renderer.rootBone, _rootBone) || _ownedBones == null || _ownedBind == null) return false;
-            Transform[] bones = _renderer.bones; Matrix4x4[] bind = _mesh.bindposes;
-            return bones.Length == _ownedBones.Length && bind.Length == _ownedBind.Length &&
-                bones.Where((value, i) => !ReferenceEquals(value, _ownedBones[i])).Any() == false &&
-                bind.Where((value, i) => !value.Equals(_ownedBind[i])).Any() == false &&
-                _carrier != null && ReferenceEquals(_carrier.parent, _view.transform) && _carrier.localPosition == Vector3.zero &&
-                _carrier.localRotation == Quaternion.identity && _carrier.localScale == Vector3.one &&
-                _mirrors.All(value => value.Source != null && value.Copy != null && ReferenceEquals(value.Source.parent, value.SourceParent) && ReferenceEquals(value.Copy.parent, value.CopyParent)) &&
-                _pivots.All(value => value.Turn != null && value.Recenter != null && value.Source != null &&
-                    ReferenceEquals(value.Turn.parent, value.Parent) && ReferenceEquals(value.Recenter.parent, value.Turn) &&
-                    value.Turn.localPosition == value.Offset && value.Turn.localScale == Vector3.one &&
-                    value.Recenter.localPosition == -value.Offset && value.Recenter.localRotation == Quaternion.identity && value.Recenter.localScale == Vector3.one);
+            Transform[] bones = _renderer.bones; _mesh.GetBindposes(_bindScratch);
+            if (bones.Length != _ownedBones.Length || _bindScratch.Count != _ownedBind.Length) return false;
+            for (int i = 0; i < bones.Length; i++) if (!ReferenceEquals(bones[i], _ownedBones[i])) return false;
+            for (int i = 0; i < _ownedBind.Length; i++) if (!_bindScratch[i].Equals(_ownedBind[i])) return false;
+            if (_carrier == null || !ReferenceEquals(_carrier.parent, _view.transform) || _carrier.localPosition != Vector3.zero ||
+                _carrier.localRotation != Quaternion.identity || _carrier.localScale != Vector3.one) return false;
+            foreach (Mirror value in _mirrors)
+                if (value.Source == null || value.Copy == null || !ReferenceEquals(value.Source.parent, value.SourceParent) || !ReferenceEquals(value.Copy.parent, value.CopyParent)) return false;
+            foreach (Pivot value in _pivots)
+                if (value.Turn == null || value.Recenter == null || value.Source == null ||
+                    !ReferenceEquals(value.Turn.parent, value.Parent) || !ReferenceEquals(value.Recenter.parent, value.Turn) ||
+                    value.Turn.localPosition != value.Offset || value.Turn.localScale != Vector3.one ||
+                    value.Recenter.localPosition != -value.Offset || value.Recenter.localRotation != Quaternion.identity || value.Recenter.localScale != Vector3.one) return false;
+            return true;
         }
 
         // Synchronous pair in the SAME current native pose, not old bind data.
@@ -338,16 +347,17 @@ namespace KingmakerGunslinger.Summoning
 
         internal static SummonAttackGestureVisual For(UnitEntityData actor)
         {
-            if (actor == null || actor.Destroyed || actor.View == null) return null;
+            if (_enabledCount == 0 || actor == null || actor.Destroyed || actor.View == null) return null;
             var visual = actor.View.GetComponent<SummonAttackGestureVisual>();
             return visual != null && visual.isActiveAndEnabled ? visual : null;
         }
+        // The caller has just found Ready true in the same callback.
         private bool PositiveOwner(out string sourceGuid)
         {
             sourceGuid = null;
             if (_actor == null || _actor.Destroyed || !_actor.IsInState || _actor.Descriptor.State.IsDead ||
                 _view == null || !ReferenceEquals(_actor.View, _view) || _actor.Blueprint == null ||
-                !ExpandedSummoningVisualVariantPatch.IsModuleActive || !Ready) return false;
+                !ExpandedSummoningVisualVariantPatch.IsModuleActive) return false;
             var markers = _actor.Descriptor.Buffs.RawFacts.OfType<Buff>().Where(value => value.Blueprint == BlueprintRoot.Instance.SystemMechanics.SummonedUnitBuff).ToArray();
             if (markers.Length != 1 || !(markers[0].TimeLeft.TotalSeconds > 0d)) return false;
             var source = markers[0].MaybeContext?.SourceAbility; var caster = markers[0].MaybeContext?.MaybeCaster;
@@ -391,7 +401,7 @@ namespace KingmakerGunslinger.Summoning
             try
             {
                 string source;
-                if (!PositiveOwner(out source) || command.GetType() != typeof(UnitAttack) || !ReferenceEquals(command.Executor, _actor) || !command.IsStarted || command.IsFinished ||
+                if (!Ready || !PositiveOwner(out source) || command.GetType() != typeof(UnitAttack) || !ReferenceEquals(command.Executor, _actor) || !command.IsStarted || command.IsFinished ||
                     command.OverrideAction != null || command.Cutscene || command.IsIgnoreCooldown || command.IsCharge ||
                     command.Animation != null || command.PlannedAttack == null || command.PlannedAttack.AnimationHandle != null ||
                     _view.AnimationManager == null || _view.AnimationManager.GetAction(Special(_key)) != null) return;
@@ -406,7 +416,7 @@ namespace KingmakerGunslinger.Summoning
                 var scope = new SummonAttackGestureScope { Key = _key, UnitGuid = _actor.Blueprint.AssetGuid, UnitName = _actor.Blueprint.name,
                     PrefabGuid = _actor.Blueprint.Prefab?.AssetId, SourceGuid = source, WeaponGuid = info.Weapon.Blueprint.AssetGuid,
                     ModuleActive = true, RegisteredUnit = true, RegisteredSource = true, PositiveCaster = true, LiveSummon = true,
-                    ExactViewReceipt = Ready, ExactNativePalette = exactWeapons && limb >= 0, MissingNativeHandle = true,
+                    ExactViewReceipt = true, ExactNativePalette = exactWeapons && limb >= 0, MissingNativeHandle = true,
                     NativeSchedule = !(bool)HasAnimation.GetValue(command) && !(bool)ActHandled.GetValue(command) && !command.IsOneFrameCommand &&
                         Mathf.Abs(delay - 1f) <= .00001f && Mathf.Abs(deadline - command.TimeSinceStart - delay) <= .0001f,
                     CurrentPoseEquality = ProveCurrentPose() };
@@ -439,18 +449,21 @@ namespace KingmakerGunslinger.Summoning
                         record.HandledAtSchedule, record.HandledAtAct, record.Start, command.TimeSinceStart, record.NativeActTickDelta, record.EligibleTicks))
                 { record.Cancelled = true; _refusal = "native-act-chain-mismatch"; return; }
                 record.ActTime = command.TimeSinceStart; record.ActGame = Game.Instance.Player.GameTime.TotalSeconds;
-                ApplyCurrentPose(); // Original art at the real native boundary; never calls OnAction/Act itself.
+                ApplyVerifiedPose(); // Original art at the real native boundary; never calls OnAction/Act itself.
             }
             catch (Exception error) { _refusal = "act-observer:" + error.GetType().Name + ":" + error.Message; }
         }
         internal void ObserveTickBegin(UnitAttack command)
         {
-            if (!Ready || !ReferenceEquals(command.Executor, _actor)) return;
+            // Counts only. Before anything is drawn from these, the schedule and
+            // the act each verify the whole receipt themselves.
+            if (!_configured || _released || !ReferenceEquals(command.Executor, _actor)) return;
             if (_tickCommand != null) { _refusal = "nested-native-tick"; foreach (Schedule s in _schedules) s.Cancelled = true; return; }
             _tickCommand = command; _tickSerial++; _tickFrame = Time.frameCount;
             _tickBefore = command.TimeSinceStart; _tickDelta = Game.Instance.TimeController.DeltaTime;
-            foreach (Schedule s in _schedules.Where(value => ReferenceEquals(value.Command, command) && value.ActTime < 0 && !value.Cancelled &&
-                value.Index == command.GetAttackIndex() && ReferenceEquals(value.Info, command.PlannedAttack))) s.EligibleTicks++;
+            foreach (Schedule value in _schedules)
+                if (ReferenceEquals(value.Command, command) && value.ActTime < 0 && !value.Cancelled &&
+                    value.Index == command.GetAttackIndex() && ReferenceEquals(value.Info, command.PlannedAttack)) value.EligibleTicks++;
         }
         internal void ObserveTickEnd(UnitAttack command)
         { if (ReferenceEquals(_tickCommand, command)) _tickCommand = null; }
@@ -460,16 +473,33 @@ namespace KingmakerGunslinger.Summoning
             if (value.Command.IsFinished) { value.Cancelled = true; return -1f; }
             return 0f; // Native HasAnimation=false may act on its first tick. No invented one-second windup.
         }
-        private void ApplyCurrentPose()
+        private void ApplyCurrentPose() { if (Ready) ApplyVerifiedPose(); }
+        // The schedules stay as a history of up to 32. A swing that has played
+        // out moves nothing any more, whoever owns the creature by then.
+        private bool AnySwingOpen()
         {
-            if (!Ready) return;
+            foreach (Schedule value in _schedules)
+                if (!value.Cancelled && (value.ActTime < 0 || Elapsed(value) < 1.5f)) return true;
+            return false;
+        }
+        private Schedule LastFor(int limb)
+        {
+            for (int i = _schedules.Count - 1; i >= 0; i--)
+                if (_schedules[i].Limb == limb && !_schedules[i].Cancelled) return _schedules[i];
+            return null;
+        }
+        private void ApplyVerifiedPose()
+        {
             CopyCurrentPose();
+            Schedule record = null; int limb = -1;
             foreach (Pivot p in _pivots)
             {
                 p.Turn.localRotation = Quaternion.identity;
-                var record = _schedules.LastOrDefault(value => value.Limb == p.Limb && !value.Cancelled);
+                if (p.Limb != limb) { limb = p.Limb; record = LastFor(limb); }
                 if (record == null || record.Suppressed || _suppressed) continue;
-                float elapsed = Elapsed(record); if (elapsed < 0 || elapsed >= 1.5f) continue;
+                float elapsed = Elapsed(record);
+                if (elapsed < 0) { limb = -1; continue; } // Cancelled just now, so the next joint looks again.
+                if (elapsed >= 1.5f) continue;
                 float yaw = _key == SummonAttackGesturePolicy.Brachiosaurus ? SummonAttackGesturePolicy.TailYaw(p.Joint, elapsed) : SummonAttackGesturePolicy.ChelaYaw(p.Joint, p.Limb == 0, elapsed);
                 float pitch = _key == SummonAttackGesturePolicy.Brachiosaurus ? SummonAttackGesturePolicy.TailPitch(p.Joint, elapsed) : SummonAttackGesturePolicy.ChelaPitch(p.Joint, elapsed);
                 Vector3 up = p.Turn.parent.InverseTransformDirection(_key == SummonAttackGesturePolicy.Crab ? _renderer.transform.forward : _renderer.transform.up).normalized;
@@ -477,7 +507,12 @@ namespace KingmakerGunslinger.Summoning
                 p.Turn.localRotation = Quaternion.AngleAxis(yaw, up) * Quaternion.AngleAxis(pitch, right);
                 record.MaximumAngle = Mathf.Max(record.MaximumAngle, Quaternion.Angle(Quaternion.identity, p.Turn.localRotation));
             }
-            foreach (Schedule record in _schedules.Where(value => !value.Cancelled && Elapsed(value) >= 0 && Elapsed(value) < 1.5f)) record.Samples++;
+            foreach (Schedule value in _schedules)
+            {
+                if (value.Cancelled) continue;
+                float elapsed = Elapsed(value);
+                if (elapsed >= 0 && elapsed < 1.5f) value.Samples++;
+            }
         }
         private void LateUpdate()
         {
@@ -486,9 +521,9 @@ namespace KingmakerGunslinger.Summoning
             {
                 string source;
                 if (!Ready) { _refusal = "foreign-renderer-material-palette-refresh"; Release(); return; }
-                if (_schedules.Count > 0 && !PositiveOwner(out source))
+                if (AnySwingOpen() && !PositiveOwner(out source))
                 { foreach (Schedule value in _schedules) value.Cancelled = true; }
-                ApplyCurrentPose();
+                ApplyVerifiedPose();
             }
             catch (Exception error) { _refusal = "pose:" + error.GetType().Name + ":" + error.Message; Release(); }
         }
@@ -559,8 +594,10 @@ namespace KingmakerGunslinger.Summoning
             if (_carrier != null) UnityEngine.Object.DestroyImmediate(_carrier.gameObject);
             _carrier = null;
         }
+        private void OnEnable() { if (!_counted) { _counted = true; _enabledCount++; } }
         private void OnDisable()
         {
+            if (_counted) { _counted = false; _enabledCount--; }
             foreach (Schedule value in _schedules) value.Cancelled = true;
             if (!_released && Ready)
             { CopyCurrentPose(); foreach (Pivot p in _pivots) p.Turn.localRotation = Quaternion.identity; }
@@ -596,9 +633,20 @@ namespace KingmakerGunslinger.Summoning
     [HarmonyPatch(typeof(UnitCommand), "Tick")]
     internal static class SummonAttackGestureTickPatch
     {
-        private static void Prefix(UnitCommand __instance)
-        { try { var attack = __instance as UnitAttack; if (attack != null) SummonAttackGestureVisual.For(attack.Executor)?.ObserveTickBegin(attack); } catch (Exception) { } }
-        private static void Postfix(UnitCommand __instance)
-        { try { var attack = __instance as UnitAttack; if (attack != null) SummonAttackGestureVisual.For(attack.Executor)?.ObserveTickEnd(attack); } catch (Exception) { } }
+        private static void Prefix(UnitCommand __instance, out SummonAttackGestureVisual __state)
+        {
+            __state = null;
+            try
+            {
+                var attack = __instance as UnitAttack; if (attack == null) return;
+                __state = SummonAttackGestureVisual.For(attack.Executor);
+                if (__state != null) __state.ObserveTickBegin(attack);
+            }
+            catch (Exception) { }
+        }
+        // The tick ends on the visual it began on, even if the view was
+        // disabled in between: a tick left open would refuse the next swing.
+        private static void Postfix(UnitCommand __instance, SummonAttackGestureVisual __state)
+        { if (!ReferenceEquals(__state, null)) try { __state.ObserveTickEnd((UnitAttack)__instance); } catch (Exception) { } }
     }
 }

@@ -68,7 +68,7 @@ namespace KingmakerGunslinger.Assets
                     throw new InvalidDataException("Infernal outsider anatomy/donor contract");
                 string[] names;
                 AlbedoRequirement requirement;
-                mesh = BuildMesh(json, out names, out requirement, InfernalVisualPolicy34.Bones);
+                mesh = BuildMesh(payload, out names, out requirement, InfernalVisualPolicy34.Bones);
                 var chains = key == InfernalVisualPolicy34.Kyton
                     ? KytonChainVisual34.Chain.Read(payload["chains"], mesh, names) : null;
                 string reason;

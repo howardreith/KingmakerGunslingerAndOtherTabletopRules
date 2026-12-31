@@ -299,6 +299,34 @@ namespace KingmakerGunslinger.DomainTests
                 "Helpful must still be identified by its GUID and internal name.");
         }
 
+        internal static void HostFingerprintReadsTheFileOnlyWhenAsked()
+        {
+            string path = Path.Combine(Path.GetTempPath(), "kmg-host-" + Path.GetRandomFileName());
+            try
+            {
+                Assertions.Equal("missing", new HostFileFingerprint(path).Read(), "No file.");
+                Assertions.Equal("missing", new HostFileFingerprint(" ").Read(), "No path.");
+                File.WriteAllText(path, "abc");
+                var first = new HostFileFingerprint(path);
+                // The bytes at the time of the question, not at the time of the contract: nothing was read before it.
+                File.WriteAllText(path, "abd");
+                string edited = first.Read();
+                Assertions.Equal("A52D159F262B2C6DDB724A61840BEFC36EB30C88877A4030B65CBE86298449C9", edited, "SHA-256 of the current file.");
+                File.WriteAllText(path, "abc");
+                Assertions.Equal(edited, first.Read(), "One contract keeps one value.");
+                Assertions.Equal("BA7816BF8F01CFEA414140DE5DAE2223B00361A396177A9CB410FF61F20015AD",
+                    new HostFileFingerprint(path).Read(), "A same-length edit has its own fingerprint.");
+                var late = new HostFileFingerprint(path);
+                using (new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.None))
+                {
+                    Assertions.Throws<IOException>(() => new HostFileFingerprint(path), "An unreadable host still blocks the contract.");
+                    Assertions.Equal("unreadable:IOException", late.Read(), "A later diagnostic does not throw.");
+                }
+                Assertions.True(late.Read().StartsWith("BA78", StringComparison.Ordinal), "A failed read is not kept.");
+            }
+            finally { File.Delete(path); }
+        }
+
         internal static void LifecycleAndStatusRemainOptional()
         {
             string coordinator = Read("src", "KingmakerGunslinger",

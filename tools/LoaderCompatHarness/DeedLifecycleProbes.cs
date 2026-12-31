@@ -308,6 +308,8 @@ namespace KmgLoaderCompatHarness
         private double pendingDeadline;
         private bool subscribed;
         private int pausesLifted;
+        // Set by a script that is about the pause itself. Otherwise a pause is lifted, since scripts wait for game time.
+        private bool staysPaused;
         private int unitIndex;
 
         private readonly string evidenceDirectory;
@@ -324,7 +326,7 @@ namespace KmgLoaderCompatHarness
         {
             if (pending != null)
             {
-                if (Game.Instance.IsPaused)
+                if (Game.Instance.IsPaused && !staysPaused)
                 {
                     Game.Instance.IsPaused = false;
                     pausesLifted++;
@@ -579,6 +581,10 @@ namespace KmgLoaderCompatHarness
                     case "followUpSnapShot": routine = FollowUpSnapShot(); break;
                     case "followUpBelt": routine = FollowUpBelt(); break;
                     case "followUpRing": routine = FollowUpRing(); break;
+                    case "workCost": routine = WorkCost(); break;
+                    case "longWalk": routine = LongWalk(); break;
+                    case "firearmIdentity": routine = FirearmIdentity(); break;
+                    case "visualOwnership": routine = VisualOwnership(); break;
                     case "deadeyeRearming": routine = DeadeyeRearming(); break;
                     case "deadeyeArmedRange": routine = DeadeyeArmedRange(); break;
                     case "blackTentaclesFirstProof": routine = BlackTentaclesFirstProof(); break;
@@ -674,7 +680,9 @@ namespace KmgLoaderCompatHarness
 
             var releases = new List<KeyValuePair<string, Action>>
             {
-                new KeyValuePair<string, Action>("black tentacles resources", tentacles.ReleaseAll),
+                // First, since the script may still use what is released below.
+                new KeyValuePair<string, Action>("suspended script", () => ProbeCleanup.EndScript(ref routine)),
+                new KeyValuePair<string, Action>("what the script owns", tentacles.ReleaseAll),
                 new KeyValuePair<string, Action>("magic circle scroll state", ReleaseMagicCircleScroll),
                 new KeyValuePair<string, Action>("reporter repairs state", ReleaseReporterRepairs),
                 new KeyValuePair<string, Action>("native projectile reader", ReleaseProjectileReader),
@@ -694,18 +702,15 @@ namespace KmgLoaderCompatHarness
                 }),
                 new KeyValuePair<string, Action>("pause", () => Game.Instance.IsPaused = true)
             };
-            for (int index = 0; index < spawned.Count; index++)
+            // The list is made before the first release runs. What the script and its owner have removed by then is not disposed once more.
+            releases.AddRange(ProbeCleanup.Each("unit", spawned, unit =>
             {
-                UnitEntityData unit = spawned[index];
-                releases.Add(new KeyValuePair<string, Action>("unit " + (index + 1) + " of " + spawned.Count, () =>
-                {
-                    observer.Units.Remove(unit);
-                    unit.Commands.InterruptAll(true);
-                    // One still waiting for the engine to add it would block every unit after it.
-                    Unqueue(unit);
-                    unit.Dispose();
-                }));
-            }
+                observer.Units.Remove(unit);
+                unit.Commands.InterruptAll(true);
+                // One still waiting for the engine to add it would block every unit after it.
+                Unqueue(unit);
+                unit.Dispose();
+            }));
 
             for (int index = 0; index < clones.Count; index++)
             {
@@ -817,12 +822,27 @@ namespace KmgLoaderCompatHarness
             clone.IsCheater = false;
             clones.Add(clone);
             UnitEntityData unit = Game.Instance.EntityCreator.SpawnUnit(clone, position, Quaternion.identity, Game.Instance.State.LoadedAreaState.MainState);
+            if (unit != null) spawned.Add(unit);
             if (unit == null || unit.View == null) throw new InvalidOperationException("the game did not spawn a live " + label);
-            spawned.Add(unit);
             unit.Descriptor.State.Immortality.Retain();
             if (!unit.Descriptor.IsTurnedOn) unit.Descriptor.TurnOn();
             observer.Units.Add(unit);
             return unit;
+        }
+
+        /// <summary>
+        /// Holds every unit that is spawned from now on. At the end of the block, or of the probe if that comes first, each is removed the way
+        /// the game removes units, also one that is still waiting to be created, and must then be registered nowhere.
+        /// </summary>
+        private IDisposable HoldNewUnits(string name)
+        {
+            var others = new HashSet<UnitEntityData>(spawned);
+            return tentacles.Hold(name, () => UnitRemoval.Remove(spawned, unit => !others.Contains(unit), unit =>
+            {
+                observer.Shooters.Remove(unit);
+                observer.Units.Remove(unit);
+                RemoveWitness(unit);
+            }, unit => Registrations(unit.UniqueId)));
         }
 
         /// <summary>A copy of the default player character under the first faction the game treats as the unit's enemy.</summary>

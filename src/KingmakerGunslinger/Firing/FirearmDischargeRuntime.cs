@@ -34,6 +34,9 @@ namespace KingmakerGunslinger.Firing
                 return;
             }
 
+            // Nothing below applies to an attack without a firearm, and it remembers no such attack.
+            if (IsNoFirearm(attackRoll)) return;
+
             if (DeniedUse(attackRoll)) return;
 
             if (Deeds.DeadShotRuntime.ShouldBypassDischarge(attackRoll) ||
@@ -54,10 +57,7 @@ namespace KingmakerGunslinger.Firing
                 FirearmMarkerSnapshot marker = FirearmMarkerLookup.ReadFromRuleEvent(ruleEvent);
                 if (!marker.IsExactFirearm)
                 {
-                    FirearmDischargeRuntimeDiagnostics.RecordIgnored(
-                        marker.HasWeapon
-                            ? "The concrete weapon did not contain exactly one firearm marker."
-                            : "No concrete weapon was available on the attack roll.");
+                    FirearmDischargeRuntimeDiagnostics.RecordNoFirearm(marker.HasWeapon);
                     return;
                 }
 
@@ -170,6 +170,22 @@ namespace KingmakerGunslinger.Firing
                     exception,
                     recognizedFirearm);
                 LogFault(exception, recognizedFirearm);
+            }
+        }
+
+        private static bool IsNoFirearm(RuleAttackRoll attackRoll)
+        {
+            try
+            {
+                FirearmMarkerSnapshot marker = FirearmMarkerLookup.ReadFromRuleEvent(attackRoll);
+                if (marker.IsExactFirearm) return false;
+                FirearmDischargeRuntimeDiagnostics.RecordNoFirearm(marker.HasWeapon);
+                return true;
+            }
+            catch (Exception)
+            {
+                // The ordinary path reads it again and records the fault.
+                return false;
             }
         }
 

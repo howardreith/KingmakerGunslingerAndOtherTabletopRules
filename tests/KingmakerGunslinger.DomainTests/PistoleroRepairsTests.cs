@@ -112,6 +112,27 @@ namespace KingmakerGunslinger.DomainTests
             Assertions.True(log.TryLog(attack, 1d, out repeats) && repeats == 0, "A backwards clock permits a fresh line.");
         }
 
+        private static void WithheldShotsKeepTheirPositions()
+        {
+            // Every order of up to six attacks, against the plain list of all answers.
+            for (int length = 0; length <= 6; length++)
+                for (int pattern = 0; pattern < 1 << length; pattern++)
+                {
+                    System.Collections.Generic.List<bool> noted = null;
+                    var plain = new System.Collections.Generic.List<bool>();
+                    for (int index = 0; index < length; index++)
+                    {
+                        bool withhold = (pattern & 1 << index) != 0;
+                        plain.Add(withhold);
+                        KingmakerGunslinger.Firing.FirearmUsePolicy.NoteAttack(ref noted, index, withhold);
+                    }
+                    Assertions.Equal(pattern == 0, noted == null, "A list exists exactly when a shot is withheld.");
+                    if (noted != null) Assertions.Equal(
+                        string.Join(",", KingmakerGunslinger.Firing.FirearmUsePolicy.KeptUnwithheld(plain)),
+                        string.Join(",", KingmakerGunslinger.Firing.FirearmUsePolicy.KeptUnwithheld(noted)), "The same attacks are kept.");
+                }
+        }
+
         private static void FirearmShotIsRestrictedPerShot()
         {
             var policy = typeof(KingmakerGunslinger.Firing.FirearmUsePolicy);

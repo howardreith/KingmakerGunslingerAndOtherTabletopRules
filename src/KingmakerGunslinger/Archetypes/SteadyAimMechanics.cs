@@ -108,9 +108,8 @@ namespace KingmakerGunslinger.Archetypes
                 if (musketMaster == null || musketMaster.SteadyAimArmed == null ||
                     initiator == null || initiator.Descriptor == null) return;
                 UnitDescriptor owner = initiator.Descriptor;
-                Buff armed = owner.Buffs.RawFacts.OfType<Buff>().FirstOrDefault(
-                    value => ReferenceEquals(value.Blueprint,
-                        musketMaster.SteadyAimArmed));
+                Buff armed = BuffScan.First(owner.Buffs,
+                    musketMaster.SteadyAimArmed);
                 if (armed == null) return;
 
                 FirearmMarkerSnapshot marker =

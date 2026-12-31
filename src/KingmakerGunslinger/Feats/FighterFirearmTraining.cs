@@ -77,7 +77,7 @@ namespace KingmakerGunslinger.Feats
         {
             var donor = BlueprintLibraryLookup.RequireExact<BlueprintFeature>(library, CrossbowsGuid, "native Weapon Training (Crossbows)");
             var registry = new BlueprintRegistry(library,
-                BlueprintManifest.Load(Path.GetDirectoryName(_context.Assembly.Location)), _context.Logger);
+                BlueprintManifestGeneration.Shared.For(library, Path.GetDirectoryName(_context.Assembly.Location)), _context.Logger);
             // The game's own groups have no icon; the choice between them has one.
             var selection = BlueprintLibraryLookup.RequireExact<BlueprintFeatureSelection>(library, SelectionGuid, "native Weapon Training selection");
             try { Feature = registry.Register(Symbol, () => Create(donor, selection.Icon)); }

@@ -1,5 +1,4 @@
 using System;
-using System.Linq;
 using Kingmaker;
 using Kingmaker.Blueprints;
 using Kingmaker.Blueprints.Classes;
@@ -31,16 +30,21 @@ namespace KingmakerGunslinger.Summoning
                     ReferenceEquals(target, actor)) &&
                 ReferenceEquals(actor.Blueprint, OwningBlueprint) &&
                 Game.Instance?.State?.Units != null)
-                return Game.Instance.State.Units.All.Any(unit =>
-                    unit != null && !unit.Destroyed &&
-                    unit.Descriptor != null &&
-                    !unit.Descriptor.State.IsDead &&
-                    actor.IsEnemy(unit) && actor.HasLOS(unit) &&
-                    actor.Memory.ContainsVisible(unit) &&
-                    actor.DistanceTo(unit) <= new Feet(120).Meters &&
-                    (KnownElectricityImmunity == null ||
-                        !unit.Descriptor.HasFact(KnownElectricityImmunity)))
-                    ? 1f : 0f;
+            {
+                // Line of sight is the dearest question, so it is asked last.
+                float range = new Feet(120).Meters;
+                foreach (UnitEntityData unit in Game.Instance.State.Units.All)
+                    if (unit != null && !unit.Destroyed &&
+                        unit.Descriptor != null &&
+                        !unit.Descriptor.State.IsDead &&
+                        actor.DistanceTo(unit) <= range &&
+                        actor.IsEnemy(unit) &&
+                        actor.Memory.ContainsVisible(unit) &&
+                        (KnownElectricityImmunity == null ||
+                            !unit.Descriptor.HasFact(KnownElectricityImmunity)) &&
+                        actor.HasLOS(unit)) return 1f;
+                return 0f;
+            }
             if (actor == null || target == null ||
                 !ReferenceEquals(actor.Blueprint, OwningBlueprint) ||
                 target.Descriptor == null || target.Descriptor.State == null ||

@@ -12,6 +12,8 @@ using Kingmaker.UnitLogic.Buffs.Blueprints;
 using Kingmaker.UnitLogic.Buffs.Components;
 using Kingmaker.UnitLogic.Commands;
 using Kingmaker.UnitLogic.Commands.Base;
+using KingmakerGunslinger.Development;
+using KingmakerGunslinger.ElementalRaces;
 using UnityEngine;
 
 namespace KingmakerGunslinger.Summoning
@@ -36,33 +38,24 @@ namespace KingmakerGunslinger.Summoning
             foreach (var unit in Game.Instance.State.Units.All)
             {
                 _positions[unit.UniqueId] = unit.Position;
-                _drawnWeapons[unit.UniqueId] = HasDrawnWeapon(unit);
+                _drawnWeapons[unit.UniqueId] = ElementalNereidFascinated.HasDrawnWeapon(unit);
             }
-        }
-
-        private static bool HasDrawnWeapon(UnitEntityData unit)
-        {
-            if (unit == null || unit.View == null || unit.View.HandsEquipment == null ||
-                !unit.View.HandsEquipment.InCombat) return false;
-            return new[] { unit.Descriptor.Body.PrimaryHand, unit.Descriptor.Body.SecondaryHand }.Any(hand =>
-                hand.MaybeWeapon != null && !hand.MaybeWeapon.Blueprint.IsUnarmed &&
-                !hand.MaybeWeapon.Blueprint.IsNatural);
         }
 
         internal void ObserveThreats()
         {
             if (_positions == null || _drawnWeapons == null) OnTurnOn();
-            foreach (var unit in Game.Instance.State.Units.All.ToArray())
+            foreach (var unit in LiveUnits.Snapshot())
             {
                 Vector3 previous;
                 bool previouslyDrawn;
                 bool observed = _positions.TryGetValue(unit.UniqueId, out previous);
-                bool drawn = HasDrawnWeapon(unit);
+                bool drawn = ElementalNereidFascinated.HasDrawnWeapon(unit);
                 bool drew = _drawnWeapons.TryGetValue(unit.UniqueId, out previouslyDrawn) && !previouslyDrawn && drawn;
                 _positions[unit.UniqueId] = unit.Position;
                 _drawnWeapons[unit.UniqueId] = drawn;
                 if (drew && Perceives(unit)) { Break(); return; }
-                if (!observed || !unit.IsEnemy(Owner.Unit) || !Perceives(unit, false) || unit.View == null ||
+                if (!observed || !unit.IsEnemy(Owner.Unit) || unit.View == null ||
                     unit.View.MovementAgent == null || !unit.View.MovementAgent.IsReallyMoving ||
                     (unit.Position - Owner.Unit.Position).sqrMagnitude >=
                         (previous - Owner.Unit.Position).sqrMagnitude) continue;
@@ -75,6 +68,8 @@ namespace KingmakerGunslinger.Summoning
                 if (command == null) command = unit.Commands.Standard;
                 if (command == null) command = unit.Commands.MoveContiniously;
                 if (command == null || command.IsFinished) continue;
+                // Sight is asked last. Few units move, fewer come closer, and asking changes nothing.
+                if (!Perceives(unit, false)) continue;
                 var source = Source;
                 if (source != null && source.SaveApproach(Owner.Unit, unit, command, Buff.Context)) { Break(); return; }
             }
@@ -126,7 +121,7 @@ namespace KingmakerGunslinger.Summoning
         }
         public void HandleUnitChangeActiveEquipmentSet(UnitDescriptor unit)
         {
-            if (unit != null && Perceives(unit.Unit) && HasDrawnWeapon(unit.Unit)) Break();
+            if (unit != null && Perceives(unit.Unit) && ElementalNereidFascinated.HasDrawnWeapon(unit.Unit)) Break();
         }
         // Attacks of opportunity and other native rule-only attacks can bypass
         // UnitAttack command start. Break before their attack roll, including a

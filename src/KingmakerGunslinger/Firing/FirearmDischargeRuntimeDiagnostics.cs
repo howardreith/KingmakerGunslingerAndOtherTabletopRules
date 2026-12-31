@@ -35,6 +35,16 @@ namespace KingmakerGunslinger.Firing
             SetLast("IGNORED: " + Normalize(reason));
         }
 
+        /// <summary>An attack without a firearm. Every such attack in the game records itself, so its text is fixed.</summary>
+        internal static void RecordNoFirearm(bool hasWeapon)
+        {
+            Interlocked.Increment(ref _observed);
+            Interlocked.Increment(ref _ignored);
+            SetLast(hasWeapon
+                ? "IGNORED: The concrete weapon did not contain exactly one firearm marker."
+                : "IGNORED: No concrete weapon was available on the attack roll.");
+        }
+
         internal static void RecordDuplicate()
         {
             Interlocked.Increment(ref _duplicates);
