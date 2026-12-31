@@ -161,7 +161,7 @@ namespace KingmakerGunslinger.RuntimeTesting
         /// plausible-looking future creatures would put unreviewed content in
         /// front of a measurement and prove nothing extra.
         /// </summary>
-        private static List<AbilityData> BuildProjectedEntries(
+        private List<AbilityData> BuildProjectedEntries(
             UnitEntityData unit, SummonFamily family, out BlueprintAbility parent)
         {
             BlueprintAbility[] parents = BlueprintBootstrap.Library
@@ -183,8 +183,15 @@ namespace KingmakerGunslinger.RuntimeTesting
             parent = pool.OrderByDescending(value => VariantsOf(value).Length)
                 .First();
 
-            BlueprintAbility[] variants = VariantsOf(parent)
+            // Only what this subject would be offered. Races Unleashed takes
+            // the rows its user may not see out of the popup, so a list that
+            // held any could never show as many entries as it was given.
+            BlueprintAbility[] offered = VariantsOf(parent)
                 .Where(value => value != null).ToArray();
+            BlueprintAbility[] variants = offered.Where(value =>
+                new AbilityData(value, unit.Descriptor).IsVisible()).ToArray();
+            foreach (BlueprintAbility hidden in offered.Except(variants))
+                _leftOut[hidden.AssetGuid] = hidden.name;
             if (variants.Length == 0) throw new InvalidOperationException(
                 "The largest published parent exposes no variants.");
 
@@ -194,6 +201,23 @@ namespace KingmakerGunslinger.RuntimeTesting
                 entries.Add(new AbilityData(variants[index % variants.Length],
                     unit.Descriptor));
             return entries;
+        }
+
+        /// <summary>Rows of the measured menus that this subject is not offered, by identity.</summary>
+        private readonly SortedDictionary<string, string> _leftOut =
+            new SortedDictionary<string, string>(StringComparer.Ordinal);
+
+        /// <summary>Only a Spider Summoner is offered the spider rows; no other published row may be hidden from the subject.</summary>
+        private static bool IsSpiderRow(string guid)
+        {
+            return SpiderSummonerCatalog.Families.Any(family => SpiderSummonerCatalog.All.Any(species =>
+                    SpiderSummonerCatalog.RowIdentity(family, species) == guid)) ||
+                VariantRowPlacement(guid) != null;
+        }
+
+        private static SpiderPlacement VariantRowPlacement(string guid)
+        {
+            return SpiderSummonerIntegration.PlacementOf(BlueprintBootstrap.Library.BlueprintsByAssetId[guid] as BlueprintAbility);
         }
 
         private static BlueprintAbility[] VariantsOf(BlueprintAbility ability)
@@ -703,8 +727,11 @@ namespace KingmakerGunslinger.RuntimeTesting
                         "-after-the-first-open");
             }
 
-            summary = string.Join(" | ", _measurements
-                .Select(value => value.ToString()).ToArray());
+            foreach (KeyValuePair<string, string> row in _leftOut.Where(value => !IsSpiderRow(value.Key)))
+                reasons.Add("hidden-row:" + row.Value + ":" + row.Key);
+
+            summary = "notOfferedToSubject=[" + string.Join(",", _leftOut.Values.ToArray()) + "] | " +
+                string.Join(" | ", _measurements.Select(value => value.ToString()).ToArray());
             if (reasons.Count != 0)
                 summary = "FAILED[" + string.Join(",", reasons.ToArray()) +
                     "] " + summary;
