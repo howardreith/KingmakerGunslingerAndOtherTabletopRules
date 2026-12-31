@@ -390,10 +390,10 @@ namespace KmgLoaderCompatHarness
             foe.Position = stood;
         }
 
-        private static void LoadDragonsBreath(ItemEntityWeapon weapon)
+        private static void LoadDragonsBreath(ItemEntityWeapon weapon, string profile = "DragonsBreathCartridge")
         {
             Type stateType = Product("KingmakerGunslinger.Firearms.FirearmState");
-            object round = Member(ProductStatic("KingmakerGunslinger.Ammunition.ReloadAmmunitionProfileCatalog", "DragonsBreathCartridge"), "LoadedAmmunition");
+            object round = Member(ProductStatic("KingmakerGunslinger.Ammunition.ReloadAmmunitionProfileCatalog", profile), "LoadedAmmunition");
             object state = stateType.GetConstructors(Any).Single(constructor => constructor.GetParameters().Length == 4)
                 .Invoke(new[] { stateType.GetField("CurrentSchemaVersion", Any).GetValue(null), 1, round, Enum.Parse(Product("KingmakerGunslinger.Firearms.FirearmCondition"), "Normal") });
             object service = ProductStatic("KingmakerGunslinger.Firearms.FirearmRuntimeState", "Service");

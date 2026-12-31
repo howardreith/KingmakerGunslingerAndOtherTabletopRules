@@ -167,14 +167,16 @@ namespace KingmakerGunslinger.CraftMagicItemsCompatibility
                 _lastMessage.SetValue(project, message);
                 Tell(message);
             }
-            foreach (object project in current.Held) projects.Remove(project);
             // With nothing left CMI returns before it moves its clock. Waiting
             // days would then be paid out as work once the firearm is back.
-            current.ResetClock = projects.Count == 0 &&
+            current.ResetClock = current.Held.Count == projects.Count &&
                 (Game.Instance.Player.PartyCharacters.Contains(caster.Unit) ||
                     (bool)_playerInCapital.Invoke(null, null));
+            // Known to the finalizer before anything leaves the list, so an
+            // error from here on still puts every project back.
             scope = current;
             _work = current;
+            foreach (object project in current.Held) projects.Remove(project);
         }
 
         /// <summary>Runs even if CMI throws, so no paid project is lost.</summary>

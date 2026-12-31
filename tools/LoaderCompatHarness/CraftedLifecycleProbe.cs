@@ -37,6 +37,7 @@ namespace KmgLoaderCompatHarness
             var ammunition = new AmmunitionScope();
             try
             {
+                SpecialCartridges();
                 try { OrdinaryCrafts(); }
                 catch (Exception exception) { findings.Add("ordinary crafts: " + exception); }
                 foreach (object w in MisfireRepairReload(ammunition, from, to)) yield return w;
@@ -120,6 +121,25 @@ namespace KmgLoaderCompatHarness
             if (!InBag(made) || InBag(source)) throw new InvalidOperationException("the crafting mod did not replace " + source.Blueprint.name);
             Game.Instance.Player.Inventory.Remove(made);
             return made;
+        }
+
+        /// <summary>The two cartridges only a Gun Chemist makes stay in the gun that is upgraded, with their paid infusion.</summary>
+        private void SpecialCartridges()
+        {
+            var rows = new JObject();
+            Record["specialCartridges"] = rows;
+            foreach (KeyValuePair<string, string> one in new Dictionary<string, string> { { "Pistol", "FlareCartridge" }, { "Blunderbuss", "DragonsBreathCartridge" } })
+            {
+                var gun = new ItemEntityWeapon(Firearm(one.Key));
+                LoadDragonsBreath(gun, one.Value);
+                object paid = Infuse(gun, Game.Instance.Player.MainCharacter.Value, 8, 0);
+                string load = LoadedWith(gun);
+                string[] tokens = Tokens(gun);
+                ItemEntityWeapon copy = Upgraded(gun, "Enhancement1");
+                rows[one.Key] = new JObject { ["before"] = load, ["after"] = LoadedWith(copy), ["sameInfusion"] = paid.Equals(Infusion(copy)), ["condition"] = FullState(copy)["condition"] };
+                Expect(load != "empty" && load == LoadedWith(copy) && tokens.Length == 1 && tokens.SequenceEqual(Tokens(copy)) && paid.Equals(Infusion(copy)),
+                    "the " + one.Key + " lost its special cartridge or its infusion: " + rows[one.Key]);
+            }
         }
 
         private IEnumerable<object> MisfireRepairReload(AmmunitionScope ammunition, Vector3 from, Vector3 to)

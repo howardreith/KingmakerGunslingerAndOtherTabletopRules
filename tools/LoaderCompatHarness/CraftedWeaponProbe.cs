@@ -154,6 +154,17 @@ namespace KmgLoaderCompatHarness
                 row["copyInTwoHands"] = twoHands;
                 Expect(twoHands == withPlain, bonus.Key + ": the copy keeps its one-handed bonus in two hands");
             }
+            if (buff != null)
+            {
+                // Still held by the copy when its round is over: the bonus must end by itself.
+                int early = StatWith(unit, target, bonus, copy);
+                Game.Instance.IsPaused = false;
+                yield return GameSeconds(7.0);
+                Game.Instance.IsPaused = true;
+                int late = bonus.Read(unit, target);
+                row["earlyAndAfterSevenSeconds"] = new JArray(early, late);
+                Expect(early == withCopy && late == withPlain && OnUnit(unit, buff) == null, bonus.Key + ": the copy's bonus did not end after one round: " + early + ", " + late);
+            }
             TakeAway(unit, target);
             yield return null;
         }
@@ -170,15 +181,20 @@ namespace KmgLoaderCompatHarness
                 if (twoHands) Equip(unit, weapon); else Wield(unit, new HeldBonus { Weapon = weapon, OneHanded = true });
                 long before = Counter(EasternDiagnostics, "MoonlitDamageApplications");
                 RuleCalculateWeaponStats stats = Rulebook.Trigger(new RuleCalculateWeaponStats(unit, unit.Body.PrimaryHand.MaybeWeapon, null));
-                return new JArray(stats.DamageDescription.First().Bonus, Counter(EasternDiagnostics, "MoonlitDamageApplications") - before);
+                return new JArray(stats.DamageDescription.First().Bonus, Counter(EasternDiagnostics, "MoonlitDamageApplications") - before,
+                    Rulebook.Trigger(new RuleCalculateAttackBonusWithoutTarget(unit, unit.Body.PrimaryHand.MaybeWeapon, 0)).Result);
             };
+            var attack = new Dictionary<bool, int>();
             foreach (bool twoHands in new[] { true, false })
             {
                 JArray original = read(bonus.Weapon, twoHands), upgraded = read(copy, twoHands);
-                row[twoHands ? "twoHands" : "oneHand"] = new JObject { ["originalBonusAndApplications"] = original, ["copyBonusAndApplications"] = upgraded };
+                row[twoHands ? "twoHands" : "oneHand"] = new JObject { ["original: damage bonus, applications, attack bonus"] = original, ["copy"] = upgraded };
+                attack[twoHands] = (int)upgraded[2];
                 Expect((int)original[1] == (twoHands ? 1 : 0), "Moonlit Crossing itself applied its damage " + original[1] + " times");
-                Expect(JToken.DeepEquals(original, upgraded), "Moonlit Crossing copy: damage " + upgraded + ", original " + original);
+                Expect(JToken.DeepEquals(original, upgraded), "Moonlit Crossing copy: damage and attack " + upgraded + ", original " + original);
             }
+            // A Fighter has the martial two-handed grip only, so the katana costs exactly 4 in one hand.
+            Expect(attack[true] - attack[false] == 4, "the katana copy's one-handed penalty is " + (attack[true] - attack[false]));
             TakeAway(unit, target);
             yield return null;
         }
@@ -581,18 +597,20 @@ namespace KmgLoaderCompatHarness
             Record["fighterTraining"] = training;
             BlueprintItemWeapon bow = ResourcesLibrary.GetBlueprints<BlueprintItemWeapon>().Single(value => value.name == "StandardLightCrossbow");
             var weapons = new Dictionary<string, BlueprintItemWeapon> { { "pistol", Firearm("Pistol") }, { "pistolCopy", CraftedCopy(Firearm("Pistol"), "Enhancement1") }, { "crossbowCopy", CraftedCopy(bow, "Enhancement1") } };
-            Func<BlueprintItemWeapon, int> bonusOf = blueprint =>
+            Func<BlueprintItemWeapon, int[]> bonusOf = blueprint =>
             {
                 ItemEntityWeapon held = Equip(unit, blueprint);
-                return Rulebook.Trigger(new RuleCalculateAttackBonusWithoutTarget(unit, held, 0)).Result;
+                return new[] { Rulebook.Trigger(new RuleCalculateAttackBonusWithoutTarget(unit, held, 0)).Result,
+                    Rulebook.Trigger(new RuleCalculateWeaponStats(unit, held, null)).DamageDescription.First().Bonus };
             };
-            Dictionary<string, int> untrained = weapons.ToDictionary(value => value.Key, value => bonusOf(value.Value));
+            Dictionary<string, int[]> untrained = weapons.ToDictionary(value => value.Key, value => bonusOf(value.Value));
             AddFeat(unit, FirearmTrainingGuid);
             foreach (KeyValuePair<string, BlueprintItemWeapon> value in weapons)
             {
-                int gained = bonusOf(value.Value) - untrained[value.Key];
-                training[value.Key] = gained;
-                Expect(gained == (value.Key == "crossbowCopy" ? 0 : 1), "Fighter firearm training gives " + value.Key + " " + gained);
+                int[] trained = bonusOf(value.Value);
+                int expected = value.Key == "crossbowCopy" ? 0 : 1, attack = trained[0] - untrained[value.Key][0], damage = trained[1] - untrained[value.Key][1];
+                training[value.Key] = new JArray(attack, damage);
+                Expect(attack == expected && damage == expected, "Fighter firearm training gives " + value.Key + " " + attack + " attack and " + damage + " damage");
             }
             TakeAway(unit, target);
             yield return null;
