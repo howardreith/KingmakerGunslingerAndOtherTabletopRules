@@ -105,8 +105,10 @@ namespace KmgLoaderCompatHarness
             paid["spent"] = new JObject(stock.Properties().Select(value => new JProperty(value.Name, (int)value.Value - (int)left[value.Name])));
             bool costsMove = move > 0.1f, costsStandard = standard > 0.1f;
             Expect(command.Result == UnitCommand.ResultType.Success, name + ": the reload ended with " + command.Result);
-            Expect(command.Type == UnitCommand.CommandType.Free ? !costsMove && !costsStandard : command.Type == UnitCommand.CommandType.Move
-                ? costsMove && !costsStandard : costsStandard, name + ": the window says " + price + ", the reload took " + move + " s of move and " + standard + " s of standard action");
+            // In real time the game itself lets every free command take the same three seconds of the move action as a move command
+            // (UnitActionController.UpdateCooldowns); only in turns is it free of charge. So neither may touch the standard action.
+            Expect(command.Type == UnitCommand.CommandType.Free || command.Type == UnitCommand.CommandType.Move
+                ? costsMove && move <= 3f && !costsStandard : costsStandard, name + ": the window says " + price + ", the reload took " + move + " s of move and " + standard + " s of standard action");
             Expect((int)paid["spent"]["paperCartridges"] == (paper ? 1 : 0) && (int)paid["spent"]["blackPowder"] == (paper ? 0 : 1) &&
                 (int)paid["spent"]["leadBalls"] == (paper ? 0 : 1), name + ": spent " + paid["spent"].ToString(Newtonsoft.Json.Formatting.None));
             foreach (UnitEntityData unit in new[] { actor, hostile }) unit.CombatState.LeaveCombat();
