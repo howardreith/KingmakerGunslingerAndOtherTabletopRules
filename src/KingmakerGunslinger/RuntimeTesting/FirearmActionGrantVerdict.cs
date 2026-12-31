@@ -34,6 +34,7 @@ namespace KingmakerGunslinger.RuntimeTesting
         internal const string UseDragonsBreathCartridges = "d1be309f91f74f28beca4375b4fb610c";
         internal const string DragonsBreathCone = "555d7c13b79644fb9f953be34b9fc36d";
 
+        /// <summary>The cartridges argument is the profile under test, never what happened to register.</summary>
         internal static string[] Expected(string proficiency, bool alchemicalCartridges)
         {
             bool oneHanded = proficiency == OneHanded;
@@ -49,14 +50,21 @@ namespace KingmakerGunslinger.RuntimeTesting
             return ids.ToArray();
         }
 
-        /// <summary>Every difference from the specification. Empty means exact.</summary>
-        internal static string[] Problems(string proficiency, bool alchemicalCartridges, IEnumerable<string> granted,
-            IEnumerable<LiveFirearmAction> live)
+        /// <summary>
+        /// Every difference from the specification. Empty means exact. The grant is given as its AddFacts components, of which
+        /// a proficiency has one; cartridges that should have registered and did not are a difference of their own.
+        /// </summary>
+        internal static string[] Problems(string proficiency, bool alchemicalCartridges, bool cartridgesRegistered,
+            IEnumerable<string[]> grantComponents, IEnumerable<LiveFirearmAction> live)
         {
             string[] expected = Expected(proficiency, alchemicalCartridges);
-            string[] grant = (granted ?? new string[0]).ToArray();
+            string[][] components = (grantComponents ?? new string[0][]).ToArray();
+            string[] grant = components.SelectMany(value => value ?? new string[0]).ToArray();
             LiveFirearmAction[] actions = (live ?? new LiveFirearmAction[0]).ToArray();
             var problems = new List<string>();
+            if (cartridgesRegistered != alchemicalCartridges)
+                problems.Add(alchemicalCartridges ? "cartridges-not-registered" : "cartridges-unexpected");
+            if (components.Length != 1) problems.Add("grant-components-" + components.Length);
             foreach (string id in expected)
             {
                 int named = grant.Count(value => value == id);

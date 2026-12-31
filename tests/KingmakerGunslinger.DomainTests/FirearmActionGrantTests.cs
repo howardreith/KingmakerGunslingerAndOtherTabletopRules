@@ -19,7 +19,7 @@ namespace KingmakerGunslinger.DomainTests
 
         private static string Judge(string proficiency, bool cartridges, string[] granted, params LiveFirearmAction[] live)
         {
-            return string.Join(",", Verdict.Problems(proficiency, cartridges, granted, live));
+            return string.Join(",", Verdict.Problems(proficiency, cartridges, cartridges, new[] { granted }, live));
         }
 
         internal static void EachProficiencyOwesItsOwnActions()
@@ -58,6 +58,37 @@ namespace KingmakerGunslinger.DomainTests
             Assertions.Equal("source-" + full + "+" + Verdict.TwoHanded + ":" + scatter, Judge(full, false, Trio, Live(full, rest).Concat(new[] {
                 new LiveFirearmAction(scatter, full, Verdict.TwoHanded) }).ToArray()), "claimed by two grants");
             Assertions.Equal("", Judge(full, false, Trio, Live(full, Trio).Concat(Live("another feature", stranger)).ToArray()), "unrelated abilities are left alone");
+        }
+
+        internal static void CartridgesThatFailedToRegisterCannotPass()
+        {
+            foreach (string proficiency in new[] { Verdict.Full, Verdict.OneHanded, Verdict.TwoHanded })
+            {
+                string[] base_ = Verdict.Expected(proficiency, false), all = Verdict.Expected(proficiency, true);
+                string rolledBack = string.Join(",", Verdict.Problems(proficiency, true, false, new[] { base_ }, Live(proficiency, base_)));
+                Assertions.True(rolledBack.StartsWith("cartridges-not-registered,", StringComparison.Ordinal) &&
+                    rolledBack.Contains("live-0:" + Verdict.UseFlareCartridges), "original actions without the cartridges: " + rolledBack);
+                Assertions.Equal("cartridges-not-registered", string.Join(",", Verdict.Problems(proficiency, true, false, new[] { all },
+                    Live(proficiency, all))), "registration unresolved although the actions are there");
+                Assertions.Equal(0, Verdict.Problems(proficiency, true, true, new[] { all }, Live(proficiency, all)).Length, "registered");
+                Assertions.Equal(0, Verdict.Problems(proficiency, false, false, new[] { base_ }, Live(proficiency, base_)).Length,
+                    "a profile stated to have no cartridges");
+                Assertions.Equal("cartridges-unexpected", string.Join(",", Verdict.Problems(proficiency, false, true, new[] { base_ },
+                    Live(proficiency, base_))), "cartridges in a profile stated to have none");
+            }
+        }
+
+        internal static void AGrantIsOneComponent()
+        {
+            string full = Verdict.Full;
+            string[] all = Verdict.Expected(full, true);
+            LiveFirearmAction[] live = Live(full, all);
+            Assertions.Equal(0, Verdict.Problems(full, true, true, new[] { all }, live).Length, "one component");
+            Assertions.Equal("grant-components-2", string.Join(",", Verdict.Problems(full, true, true,
+                new[] { all.Take(3).ToArray(), all.Skip(3).ToArray() }, live)), "the same actions split over two components");
+            Assertions.Equal("grant-components-2", string.Join(",", Verdict.Problems(full, true, true,
+                new[] { all, new string[0] }, live)), "an extra empty component");
+            Assertions.True(Verdict.Problems(full, true, true, new string[0][], live).Contains("grant-components-0"), "no component");
         }
 
         internal static void SpecifiedIdsAreTheReleasedOnes()

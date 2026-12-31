@@ -2509,6 +2509,8 @@ namespace KingmakerGunslinger.DomainTests
             Case("firearm-action-grants.specification", FirearmActionGrantTests.EachProficiencyOwesItsOwnActions),
             Case("firearm-action-grants.faults", FirearmActionGrantTests.EveryFaultIsNamed),
             Case("firearm-action-grants.identities", FirearmActionGrantTests.SpecifiedIdsAreTheReleasedOnes),
+            Case("firearm-action-grants.cartridges-must-register", FirearmActionGrantTests.CartridgesThatFailedToRegisterCannotPass),
+            Case("firearm-action-grants.one-component", FirearmActionGrantTests.AGrantIsOneComponent),
             Case("fighter-firearms.coverage", FighterFirearmTrainingTests.OnlyShotsFromSupportedFirearms),
             Case("fighter-firearms.rank", FighterFirearmTrainingTests.EachWeaponHasItsOwnRank),
             Case("fighter-firearms.publication", FighterFirearmTrainingTests.PublicationIsBothOrNeither),
