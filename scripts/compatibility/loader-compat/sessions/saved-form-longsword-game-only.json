@@ -1,0 +1,61 @@
+{
+  "name": "saved-form-longsword-game-only",
+  "description": "An ordinary longsword and one of the game's own forms: ended without a save, after saving and playing on, and after a fresh load. The form runs out, is dispelled or is removed. The game alone: neither the product nor any other content mod is loaded.",
+  "ownerMods": [],
+  "withoutProduct": true,
+  "fixtureSaves": [
+    "KMCS_AFTER_NORMAL_012_MODONLY.zks"
+  ],
+  "launches": [
+    {
+      "label": "saved-form-setup",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgSavedForm",
+            "label": "setup",
+            "match": "setup",
+            "timeoutSeconds": 240
+          },
+          {
+            "op": "saveGame",
+            "label": "kmgform1",
+            "timeoutSeconds": 120
+          },
+          {
+            "op": "kmgSavedForm",
+            "label": "continue",
+            "match": "continue",
+            "timeoutSeconds": 240
+          }
+        ]
+      }
+    },
+    {
+      "label": "saved-form-loaded",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "harness": {
+        "save": "$written:kmgform1",
+        "steps": [
+          {
+            "op": "expectLoadedFrom",
+            "match": "kmgform1",
+            "label": "loaded-from-kmgform1"
+          },
+          {
+            "op": "kmgSavedForm",
+            "label": "loaded",
+            "match": "loaded",
+            "timeoutSeconds": 240
+          }
+        ]
+      }
+    }
+  ]
+}

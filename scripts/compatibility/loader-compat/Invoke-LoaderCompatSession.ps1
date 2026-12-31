@@ -248,6 +248,9 @@ try {
         $verifyModSet = { param($mods) Assert-LcControlledProviders $mods $controlled }
     }
     $summary.stagedMods = Set-LcGameCopyMods $stagePaths @($session.ownerMods) $admitted $HarnessDir -VerifyMods $verifyModSet -ProductFolder $productFolder
+    # A session may compare with the game alone: the admitted product is staged like any other and then taken out again
+    # before the first launch, and every launch must report that no product was loaded.
+    $withoutProduct = [bool]($session.PSObject.Properties['withoutProduct'] -and $session.withoutProduct)
     # The product's guarded request must name the staged candidate's own version.
     $candidateVersion = [string](Get-Content -LiteralPath (Join-Path (Join-Path $paths.ModsDir $productFolder) 'Info.json') -Raw | ConvertFrom-Json).Version
     $summary.candidateVersion = $candidateVersion
@@ -258,6 +261,14 @@ try {
     $expectedHarmony2 = $summary.loaderInstall.files['0Harmony.dll']
     $expectedHarmony12 = $summary.loaderInstall.files['0Harmony12.dll']
     $expectedProduct = [string]$admitted.dllSha256
+    if ($withoutProduct) {
+        $productLaunches = @($session.launches | Where-Object { $_.PSObject.Properties['product'] })
+        if ($productLaunches.Count) { throw 'A session without the product cannot run a product scenario.' }
+        Remove-Item -LiteralPath (Join-Path $paths.ModsDir $productFolder) -Recurse -Force
+        if (Test-Path -LiteralPath (Join-Path $paths.ModsDir $productFolder)) { throw 'The product folder is still staged.' }
+        $expectedProduct = $null
+        $summary.withoutProduct = $true
+    }
 
     $index = 0
     foreach ($launch in @($session.launches)) {
@@ -356,6 +367,7 @@ try {
             if ($identity.unityModManager.sha256 -ne $expectedUmm) { $record.problems += "in-process UnityModManager $($identity.unityModManager.sha256) is not the installed profile file" }
             if (@($identity.harmony2).Count -ne 1 -or $identity.harmony2[0].sha256 -ne $expectedHarmony2) { $record.problems += 'in-process 0Harmony is not exactly the profile file' }
             if ($identity.harmony12.sha256 -ne $expectedHarmony12) { $record.problems += 'in-process 0Harmony12 is not the profile file' }
+            if ($withoutProduct -and $productEntry.Count) { $record.problems += 'the product was loaded in a session without it' }
             if ($record.identity.productSha256 -ne $expectedProduct) { $record.problems += 'in-process product DLL is not the candidate' }
             # The verdicts of a run belong to the provider files the process really loaded.
             $record.identity.providers = [ordered]@{}
