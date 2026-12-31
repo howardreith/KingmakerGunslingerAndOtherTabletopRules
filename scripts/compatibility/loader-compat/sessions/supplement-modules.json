@@ -105,7 +105,7 @@
           {
             "op": "kmgModules",
             "label": "after-second-save",
-            "match": "",
+            "match": "Gunslinger=false",
             "expect": "gunslinger=true"
           }
         ]
@@ -204,7 +204,7 @@
           {
             "op": "kmgModules",
             "label": "after-second-save",
-            "match": "",
+            "match": "EasternWeapons=false",
             "expect": "eastern-weapons=true"
           }
         ]
@@ -303,7 +303,7 @@
           {
             "op": "kmgModules",
             "label": "after-second-save",
-            "match": "",
+            "match": "ElvenBranchedSpears=false",
             "expect": "elven-branched-spears=true"
           }
         ]
