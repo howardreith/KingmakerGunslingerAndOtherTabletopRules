@@ -180,19 +180,23 @@ namespace KmgLoaderCompatHarness
             {
                 UnitEntityData unit = Heir("Cleaver_" + test.Name, FighterClass, from, to, out UnitEntityData first);
                 Vector3 ahead = (to - from).normalized, side = Vector3.Cross(Vector3.up, ahead);
-                first.Position = from + ahead * 1.7f;
+                // Four separate neighbours on an arc, all inside a greatsword's reach.
                 var foes = new List<UnitEntityData> { first };
-                foreach (float shift in new[] { -1.2f, 1.2f, 2.2f })
-                {
-                    UnitEntityData foe = SpawnHostile(unit, from + ahead * 1.2f + side * shift);
-                    foe.IsBrainActive = false;
-                    foes.Add(foe);
-                }
+                while (foes.Count < 4) foes.Add(SpawnHostile(unit, from + ahead * 2f));
                 yield return Until("the cleaver's neighbours", () => unit.IsInState && foes.All(foe => foe.IsInState), 10);
+                float[] angles = { -25f, 25f, -75f, 75f };
+                for (int index = 0; index < foes.Count; index++)
+                {
+                    foes[index].IsBrainActive = false;
+                    foes[index].Position = from + Quaternion.AngleAxis(angles[index], Vector3.up) * ahead * 1.4f;
+                    foes[index].Stats.HitPoints.BaseValue = 100000;
+                }
                 unit.Descriptor.Stats.BaseAttackBonus.BaseValue = 100;
                 unit.Descriptor.AddFact(cleave);
                 Equip(unit, test.Weapon);
                 foreach (UnitEntityData foe in foes) Fight(unit, foe);
+                foreach (UnitEntityData one in foes.Concat(new[] { unit })) if (!Game.Instance.State.AwakeUnits.Contains(one)) Game.Instance.State.AwakeUnits.Add(one);
+                foreach (object w in Frames(2)) yield return w;
                 int[] before = foes.Select(foe => foe.Damage).ToArray();
                 var made = new JObject();
                 row[test.Name] = made;
@@ -202,10 +206,16 @@ namespace KmgLoaderCompatHarness
                 Game.Instance.IsPaused = true;
                 int hurt = foes.Where((foe, index) => foe.Damage > before[index]).Count();
                 made["command"] = Used(command);
+                made["started"] = command.IsStarted;
+                made["reachable"] = foes.Count(foe => Kingmaker.Controllers.Combat.UnitEngagementExtension.IsReach(unit, foe, unit.Body.PrimaryHand));
+                Expect((int)made["reachable"] == 4, "only " + made["reachable"] + " of four neighbours were within reach");
                 made["hurt"] = hurt;
                 Expect(hurt == test.Reach, "Cleave with the " + test.Name + " weapon hurt " + hurt + " of four, expected " + test.Reach);
+                foreach (UnitEntityData one in foes.Concat(new[] { unit })) one.CombatState.LeaveCombat();
                 Discard(foes.Concat(new[] { unit }).ToArray());
+                Game.Instance.Player.UpdateIsInCombat();
                 yield return null;
+                if (!command.IsStarted) break;
             }
 
             foreach (object w in CraftedForceDamage(CraftedCopy(original), row, from, to)) yield return w;
@@ -219,6 +229,10 @@ namespace KmgLoaderCompatHarness
             unit.Descriptor.AddFact(ResourcesLibrary.GetBlueprints<BlueprintFeature>().Single(value => value.name == "PowerAttackFeature"));
             ItemEntityWeapon weapon = Equip(unit, copy);
             var power = unit.Descriptor.ActivatableAbilities.Enumerable.Single(value => value.Blueprint.name.StartsWith("PowerAttack"));
+            // The toggle is on by default.
+            power.IsOn = false;
+            Game.Instance.IsPaused = false;
+            yield return Until("Power Attack to end", () => !power.IsRunning, 15);
             long start = Counter(EasternDiagnostics, "MountainSunderApplications");
             Attack(unit, target, weapon, 10, false, null);
             long without = Counter(EasternDiagnostics, "MountainSunderApplications") - start;
@@ -370,7 +384,7 @@ namespace KmgLoaderCompatHarness
                 // 5. An expired layer stays behind; the plain round moves.
                 ItemEntityWeapon late = pistol();
                 LoadRound(late);
-                Infuse(late, caster, 8, 100000);
+                Infuse(late, caster, 8, 40000);
                 ItemEntityWeapon plain = CraftNow(late, copy);
                 given.Add(plain);
                 Record["expired"] = new JObject { ["infusion"] = Infusion(plain)?.ToString(), ["tokens"] = Tokens(plain).Length, ["inBag"] = InBag(plain) };

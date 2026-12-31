@@ -29,14 +29,6 @@
         "steps": [
           {
             "op": "kmgDeedLifecycle",
-            "label": "craftedNamedWeapons",
-            "match": "craftedNamedWeapons",
-            "timeoutSeconds": 420,
-            "continueOnFailure": true,
-            "invariants": {}
-          },
-          {
-            "op": "kmgDeedLifecycle",
             "label": "craftedFirearmProjects",
             "match": "craftedFirearmProjects",
             "timeoutSeconds": 180,
@@ -55,6 +47,14 @@
             "op": "saveGame",
             "label": "kmgcrafted",
             "timeoutSeconds": 120
+          },
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "craftedNamedWeapons",
+            "match": "craftedNamedWeapons",
+            "timeoutSeconds": 420,
+            "continueOnFailure": true,
+            "invariants": {}
           }
         ]
       }
