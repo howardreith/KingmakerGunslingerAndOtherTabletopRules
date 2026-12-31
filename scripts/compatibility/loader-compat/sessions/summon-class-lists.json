@@ -1,0 +1,24 @@
+{
+  "name": "summon-class-lists",
+  "description": "Known issue S06-B. The inherited-template-census session with ZFavoredClass and Tweak or Treat added, which put the two tier I summon spells on further class spell lists after the menus are published. Tweak or Treat needs Races Unleashed. Compare with inherited-template-census (Call of the Wild only), where no such listing exists. Graph evidence only; no save is loaded and nothing is cast.",
+  "ownerMods": [
+    "CallOfTheWild",
+    "ZFavoredClass",
+    "RacesUnleashed",
+    "TweakOrTreat"
+  ],
+  "fixtureSaves": [],
+  "launches": [
+    {
+      "label": "class-lists",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "product": {
+        "scenario": "disposable-alternate-summoning-contracts",
+        "parameters": {},
+        "timeoutSeconds": 900
+      }
+    }
+  ]
+}
