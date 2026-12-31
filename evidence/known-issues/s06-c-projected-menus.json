@@ -3,7 +3,7 @@
  "machine": "see each run",
  "runs": {
   "before": {
-   "what": "The unchanged test on an older build: fails",
+   "what": "The unchanged test on released 0.0.217: fails",
    "run": "51640276261",
    "scenario": "disposable-expanded-summoning-projected-menu",
    "machine": "HOWARD-LAPTOP",
@@ -17,7 +17,7 @@
     "gameVersion": "2.1.7b"
    },
    "restoration": {
-    "disposition": "verified",
+    "disposition": "partly verified: the registry and the resolution were not recorded",
     "modFolderBefore": {
      "files": 138,
      "sha256": "A6FCDD54E5E69AD4690D16FBAE079AE326B69636339F19C82DDC207B60A14FAA"

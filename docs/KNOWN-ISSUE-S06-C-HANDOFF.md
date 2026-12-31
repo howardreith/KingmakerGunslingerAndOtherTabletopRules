@@ -28,7 +28,7 @@ So that the check cannot pass by accident, it also takes one ordinary row of eac
 
 | Run | Test | Summon Monster | Nature's Ally | Result |
 |---|---|---|---|---|
-| OLD LAPTOP, 51640276261 (older build) | Before | 116 of 120 | 106 of 110 | Fail |
+| OLD LAPTOP, 51640276261 (released 0.0.217) | Before | 116 of 120 | 106 of 110 | Fail |
 | DATA, `20261231T220511Z` | Corrected | 120 of 120 | 110 of 110 | Pass |
 
 - In the DATA run the Fighter is offered 116 of 120 rows of the largest Summon Monster menu, and 107 of 111 of the largest Nature's Ally menu. The
@@ -36,7 +36,8 @@ So that the check cannot pass by accident, it also takes one ordinary row of eac
 - Control in the same run: the Storm Giant and Trumpet Archon rows are reported if they are treated as hidden.
 - DATA run: disposable copy of the game, the mods that Howie has installed (Races Unleashed 1.0.11 among them), loader 0.33.0, package `2c576f23…`,
   DLL `61046daa…`, made from `c4d54582a`. The later commits change only documents and the record.
-- Restoration, recorded before and after in the same transaction: the game settings in the registry, including the resolution, have the same
+- The laptop run is an earlier one. Its restoration is only partly verified: the registry and the resolution were not recorded.
+- Restoration of the DATA run, recorded before and after in the same transaction: the game settings in the registry, including the resolution, have the same
   hash; the 95 saves and the installed game are unchanged.
 - All values: `evidence/known-issues/s06-c-projected-menus.json`.
 - Wide gate (`-Filter .`): 3554 of 3558 registered tests, 0 failures.
