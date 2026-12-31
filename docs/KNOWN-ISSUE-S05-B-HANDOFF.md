@@ -8,7 +8,7 @@ reloaded. Only this text changes.
 ## Scope
 
 - Base: `master` at `bfa1090a6518b9b006ddb6ea8ab914bfd60a026f` (v0.0.222), still current at the check before handoff.
-- Other open PRs, checked at intake and again before handoff (31 December 2026, 17:36), all drafts: #303 (`664ef57df`), #329 (`4ac9ac9a1`),
+- Other open PRs, checked at intake and again before handoff (31 December 2026, 17:33), all drafts: #303 (`664ef57df`), #329 (`4ac9ac9a1`),
   #331 (`2f49abfd6`), #332 (`fba749676`), #333 (`3080939da`), #334 (`d0e4610db`), #335 (`848e0c7b8`), #336 (`e7bf4e0de`), #337 (`9160270ea`).
 - Shared with them are the project file and `DeedLifecycleProbes.cs` (registration lines). #329 also changes the attack preview, whose word
   *Unavailable* is used here. None of them changes the casting-time text.
