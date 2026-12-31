@@ -115,7 +115,7 @@ namespace KingmakerGunslinger.DomainTests
                 "firearm-proficiency-acquisition-policy",
                 "legacy-firearm-proficiency-compatibility",
                 "real AddFact propagation on a detached legacy owner",
-                "actionGrant.Facts.All(fact => descriptor.HasFact(fact))",
+                "legacyActionsExact = FirearmActionProblems(descriptor,",
                 "base-to-pistolero",
                 "base-to-musket-master",
                 "base-to-mysterious-stranger",
