@@ -57,6 +57,14 @@
             "timeoutSeconds": 420,
             "continueOnFailure": true,
             "invariants": {}
+          },
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "craftedControls",
+            "match": "craftedControls",
+            "timeoutSeconds": 420,
+            "continueOnFailure": true,
+            "invariants": {}
           }
         ]
       }

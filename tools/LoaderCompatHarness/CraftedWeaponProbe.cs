@@ -455,6 +455,191 @@ namespace KmgLoaderCompatHarness
             yield return null;
         }
 
+        // ---- controls ----
+
+        /// <summary>
+        /// What an upgraded copy must not do, and what it must keep doing outside its own ability: a sheathed copy and a
+        /// look-alike give nothing, two sources give one bonus, forms take it away and give it back, the moved round is the one
+        /// that is fired, Fighter training follows the gun, and an owned copy counts as owned for campaign recovery.
+        /// </summary>
+        private IEnumerator<object> CraftedControls()
+        {
+            Game.Instance.IsPaused = true;
+            FindProjectileLane(out Vector3 from, out Vector3 to);
+            List<UnitEntityData> silenced = SilenceOthers();
+            try
+            {
+                HeldBonus[] named = NamedWeaponBonuses().ToArray();
+                RecoveryOwnership(named.Select(value => value.Weapon).ToArray());
+                foreach (object w in CraftedShot(from, to)) yield return w;
+                foreach (HeldBonus bonus in named)
+                    foreach (object w in SheathedAndDoubled(bonus, from, to)) yield return w;
+                BlueprintBuff[] forms = ResourcesLibrary.GetBlueprints<BlueprintBuff>().Where(buff => buff.ComponentsArray.OfType<Kingmaker.UnitLogic.Buffs.Polymorph>().Any())
+                    .OrderBy(buff => buff.name, StringComparer.Ordinal).ToArray();
+                foreach (HeldBonus bonus in named)
+                    foreach (object w in ThroughForms(new HeldBonus { Key = bonus.Key + "_copyInForms", Weapon = CraftedCopy(bonus.Weapon), Grant = bonus.Grant, Read = bonus.Read,
+                        Value = bonus.Value, OneHanded = bonus.OneHanded }, forms, false, from, to)) yield return w;
+            }
+            finally
+            {
+                Restore(silenced);
+            }
+        }
+
+        private IEnumerable<object> SheathedAndDoubled(HeldBonus bonus, Vector3 from, Vector3 to)
+        {
+            var row = new JObject();
+            Record[bonus.Key + "_controls"] = row;
+            UnitEntityData unit = Heir("Control_" + bonus.Key, FighterClass, from, to, out UnitEntityData target);
+            yield return Until("the wielder", () => unit.IsInState && target.IsInState, 10);
+            BlueprintItemWeapon copy = CraftedCopy(bonus.Weapon);
+            BlueprintItemWeapon plain = ResourcesLibrary.GetBlueprints<BlueprintItemWeapon>().Single(value => value.name == "StandardLongsword");
+            Equip(unit, plain);
+            int bare = bonus.Read(unit, target);
+
+            // The copy waits in the second weapon set. A buff that is still running must not lend its bonus to the longsword.
+            var spare = unit.Body.HandsEquipmentSets[1].PrimaryHand;
+            spare.InsertItem(new ItemEntityWeapon(copy));
+            bool buffed = ResourcesLibrary.GetBlueprints<BlueprintBuff>().Any(value => value.name == bonus.Key);
+            if (buffed) bonus.Grant(unit);
+            int sheathed = bonus.Read(unit, target);
+            row["sheathed"] = new JObject { ["inSecondSet"] = spare.HasItem, ["bonus"] = sheathed - bare };
+            Expect(spare.HasItem && sheathed == bare, bonus.Key + ": a sheathed copy gives " + (sheathed - bare));
+            spare.RemoveItem();
+
+            // The same type with the same added enchantment, but not made from the named weapon.
+            BlueprintItemWeapon ordinary = ResourcesLibrary.GetBlueprints<BlueprintItemWeapon>().First(value => value.Type == bonus.Weapon.Type && value.AssetGuid.Length == 32 &&
+                value.name.IndexOf("Masterwork", StringComparison.OrdinalIgnoreCase) >= 0);
+            Wield(unit, new HeldBonus { Weapon = CraftedCopy(ordinary), OneHanded = bonus.OneHanded });
+            if (buffed) bonus.Grant(unit);
+            int lookAlike = bonus.Read(unit, target);
+            row["lookAlike"] = new JObject { ["item"] = ordinary.name, ["bonus"] = lookAlike - bare };
+            Expect(lookAlike == bare, bonus.Key + ": an upgraded " + ordinary.name + " gives " + (lookAlike - bare));
+
+            // The original in one hand and its copy in the other, where the weapon allows it.
+            Equip(unit, copy);
+            if (!copy.IsTwoHanded && unit.Body.SecondaryHand.CanInsertItem(new ItemEntityWeapon(bonus.Weapon)))
+            {
+                unit.Body.SecondaryHand.InsertItem(new ItemEntityWeapon(bonus.Weapon));
+                bonus.Grant(unit);
+                int both = bonus.Read(unit, target);
+                row["bothHands"] = both - bare;
+                Expect(unit.Body.SecondaryHand.HasItem && both - bare == bonus.Value, bonus.Key + ": the original and its copy together give " + (both - bare));
+            }
+            else row["bothHands"] = "the weapon needs both hands";
+            TakeAway(unit, target);
+            yield return null;
+        }
+
+        /// <summary>A loaded pistol is upgraded, then the copy is fired without loading it again, beside a plain pistol fired the same way.</summary>
+        private IEnumerable<object> CraftedShot(Vector3 from, Vector3 to)
+        {
+            var row = new JObject();
+            Record["firedCopy"] = row;
+            UnitEntityData unit = Heir("CraftedShooter", FighterClass, from, to, out UnitEntityData target);
+            yield return Until("the shooter", () => unit.IsInState && target.IsInState, 10);
+            unit.Descriptor.AddFact((BlueprintFeature)ProductStatic(Bootstrap, "FirearmProficiency"));
+            ItemEntityWeapon source = GiveItem(Firearm("Pistol"));
+            LoadRound(source);
+            ItemEntityWeapon made = CraftNow(source, CraftedCopy(Firearm("Pistol"), "Enhancement1"));
+            string[] loaded = Tokens(made);
+            Game.Instance.Player.Inventory.Remove(made);
+            var control = new ItemEntityWeapon(Firearm("Pistol"));
+            LoadRound(control);
+            foreach (KeyValuePair<string, ItemEntityWeapon> gun in new Dictionary<string, ItemEntityWeapon> { { "control", control }, { "copy", made } })
+            {
+                if (unit.Body.PrimaryHand.HasItem) unit.Body.PrimaryHand.RemoveItem();
+                unit.Body.PrimaryHand.InsertItem(gun.Value);
+                Type misfire = Product("KingmakerGunslinger.Misfires.FirearmMisfireRuntime");
+                string[] before = Tokens(gun.Value);
+                misfire.GetMethod("QueueForcedNaturalRoll", Any).Invoke(null, new object[] { 10 });
+                UnityEngine.Random.InitState(Seed(10));
+                try { Rulebook.Trigger(new RuleAttackWithWeapon(unit, target, gun.Value, 0)); }
+                finally { misfire.GetMethod("CancelForcedNaturalRoll", Any).Invoke(null, null); }
+                row[gun.Key] = new JObject { ["before"] = new JArray(before), ["after"] = new JArray(Tokens(gun.Value)) };
+            }
+            Expect(loaded.Length == 1 && JToken.DeepEquals(row["copy"], row["control"]), "the upgraded pistol did not fire its moved round as an ordinary pistol does");
+            Expect(!JToken.DeepEquals(row["copy"]["before"], row["copy"]["after"]), "firing changed nothing in the upgraded pistol");
+
+            var training = new JObject();
+            Record["fighterTraining"] = training;
+            BlueprintItemWeapon bow = ResourcesLibrary.GetBlueprints<BlueprintItemWeapon>().Single(value => value.name == "StandardLightCrossbow");
+            var weapons = new Dictionary<string, BlueprintItemWeapon> { { "pistol", Firearm("Pistol") }, { "pistolCopy", CraftedCopy(Firearm("Pistol"), "Enhancement1") }, { "crossbowCopy", CraftedCopy(bow, "Enhancement1") } };
+            Func<BlueprintItemWeapon, int> bonusOf = blueprint =>
+            {
+                ItemEntityWeapon held = Equip(unit, blueprint);
+                return Rulebook.Trigger(new RuleCalculateAttackBonusWithoutTarget(unit, held, 0)).Result;
+            };
+            Dictionary<string, int> untrained = weapons.ToDictionary(value => value.Key, value => bonusOf(value.Value));
+            AddFeat(unit, FirearmTrainingGuid);
+            foreach (KeyValuePair<string, BlueprintItemWeapon> value in weapons)
+            {
+                int gained = bonusOf(value.Value) - untrained[value.Key];
+                training[value.Key] = gained;
+                Expect(gained == (value.Key == "crossbowCopy" ? 0 : 1), "Fighter firearm training gives " + value.Key + " " + gained);
+            }
+            TakeAway(unit, target);
+            yield return null;
+        }
+
+        /// <summary>The product's own ownership inspection, before and after each place an upgraded copy can be kept.</summary>
+        private void RecoveryOwnership(BlueprintItemWeapon[] named)
+        {
+            var rows = new JObject();
+            Record["recovery"] = rows;
+            Type registry = Product("KingmakerGunslinger.Acquisition.CampaignWeaponRegistry"), recovery = Product("KingmakerGunslinger.Acquisition.CampaignWeaponRecovery");
+            var placements = ((IEnumerable)registry.GetMethod("Read", CraftAny).Invoke(null, null)).Cast<object>().ToArray();
+            UnitEntityData main = Game.Instance.Player.MainCharacter.Value;
+            ItemsCollection bag = Game.Instance.Player.Inventory, stash = Game.Instance.Player.SharedStash;
+            int found = 0;
+            foreach (BlueprintItemWeapon weapon in named)
+            {
+                object placement = placements.SingleOrDefault(value => ReferenceEquals(Member(value, "Item"), weapon));
+                if (placement == null) continue;
+                found++;
+                string key = (string)Member(placement, "Key");
+                var row = new JObject();
+                rows[key] = row;
+                Func<int> owned = () => ((ICollection)Member(recovery.GetMethod("Inspect", CraftAny).Invoke(null, new object[] { key }), "OwnedCopies")).Count;
+                Func<string> refusal = () => (string)Member(recovery.GetMethod("Inspect", CraftAny).Invoke(null, new object[] { key }), "Refusal");
+                // The saved game of this session may hold copies already, so every place is read as a change.
+                int none = owned();
+                BlueprintItemWeapon once = CraftedCopy(weapon), twice = CraftedCopy(once);
+                row["before"] = none;
+                row["upgradedTwice"] = twice.AssetGuid;
+                foreach (BlueprintItemWeapon copy in new[] { once, twice })
+                {
+                    string name = ReferenceEquals(copy, once) ? "once" : "twice";
+                    var item = (ItemEntityWeapon)bag.Add(new ItemEntityWeapon(copy));
+                    int inBag = owned() - none;
+                    string why = refusal();
+                    bag.Transfer(item, stash);
+                    int inStash = owned() - none;
+                    stash.Remove(item);
+                    var slot = main.Body.HandsEquipmentSets.Last().PrimaryHand;
+                    int inSet = -1;
+                    if (!slot.HasItem)
+                    {
+                        slot.InsertItem(item);
+                        inSet = owned() - none;
+                        slot.RemoveItem();
+                        if (InBag(item)) bag.Remove(item);
+                    }
+                    row[name] = new JObject { ["bag"] = inBag, ["stash"] = inStash, ["weaponSet"] = inSet, ["refusal"] = why };
+                    Expect(inBag >= 1 && inStash >= 1 && inSet != 0 && why != null && why.StartsWith("Owned"), key + ": an owned copy is not recognized: " + row[name]);
+                }
+                // The same type from another root is not this weapon.
+                BlueprintItemWeapon stranger = CraftedCopy(ResourcesLibrary.GetBlueprints<BlueprintItemWeapon>().First(value => value.Type == weapon.Type && value.AssetGuid.Length == 32 && !ReferenceEquals(value, weapon)));
+                var other = (ItemEntityWeapon)bag.Add(new ItemEntityWeapon(stranger));
+                row["unrelated"] = owned() - none;
+                bag.Remove(other);
+                row["after"] = owned() - none;
+                Expect((int)row["unrelated"] == 0 && (int)row["after"] == 0, key + ": an unrelated copy counts as owned, or a test copy was left behind");
+            }
+            Record["recoveryWeapons"] = found;
+            Expect(found >= 3, "only " + found + " named weapons have a campaign recovery");
+        }
+
         // ---- across a save ----
 
         private IEnumerator<object> CraftedSaveSetup()
