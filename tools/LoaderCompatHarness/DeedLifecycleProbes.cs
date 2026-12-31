@@ -344,7 +344,8 @@ namespace KmgLoaderCompatHarness
                 Record["turnBasedSetting"] = turnBased.CurrentValue;
                 // These scripts wait for real time. The machine's own setting decides otherwise. A script about turns sets it
                 // again itself, and the session puts the player's settings back.
-                if (script.StartsWith("gunChemist", StringComparison.Ordinal) && turnBased.CurrentValue) turnBased.CurrentValue = false;
+                if ((script.StartsWith("gunChemist", StringComparison.Ordinal) || script == "paperCartridgeFullAttack") && turnBased.CurrentValue)
+                    turnBased.CurrentValue = false;
                 finishCallOfTheWildCreation = script.StartsWith("gunChemist", StringComparison.Ordinal) &&
                     AppDomain.CurrentDomain.GetAssemblies().Any(value => value.GetName().Name == "CallOfTheWild");
                 EventBus.Subscribe(observer);

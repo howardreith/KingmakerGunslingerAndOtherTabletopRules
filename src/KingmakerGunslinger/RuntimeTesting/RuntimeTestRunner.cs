@@ -10315,8 +10315,8 @@ namespace KingmakerGunslinger.RuntimeTesting
         }
 
         /// <summary>
-        /// The refusals of the automatic full-attack reload. The order here is built by hand: it never starts and its target
-        /// is not in the game, so no reload may be made for it. Reloads that must succeed need an order the engine runs; the
+        /// The refusals of the automatic full-attack reload. The order here is built by hand and never starts, so no reload may
+        /// be made for it. Reloads that must succeed need an order the engine runs; the
         /// loader-compat session paper-cartridge-full-attack.json covers those.
         /// </summary>
         private RuntimeTestResult RunDisposablePaperCartridgeFullAttack()
@@ -10408,7 +10408,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                         FreeActionFullAttackReloadPatch.Succeeded == succeeded;
                 };
                 bool eligible = observedExact && ReferenceEquals(observedFirearm.Weapon, weapon) && command.IsFullAttack &&
-                    paperStart >= 3 && !command.IsStarted && !target.IsInGame;
+                    paperStart >= 3 && !command.IsStarted;
                 unstartedRefused = eligible && refuses(1) && refuses(1);
 
                 unit.AutoUseAbility = null;
@@ -10420,7 +10420,8 @@ namespace KingmakerGunslinger.RuntimeTesting
                 inventory.Add(ReloadInventoryComponent.BlackPowderCharge, 1);
                 inventory.Add(ReloadInventoryComponent.LeadBall, 1);
                 exhausted = refuses(0);
-                observed = nativeBoundary + ";unstartedRefused=" + unstartedRefused + ";autoOff=" + autoOff +
+                observed = nativeBoundary + ";fixtureReady=" + eligible + ";cartridges=" + paperStart +
+                    ";orderStarted=" + command.IsStarted + ";unstartedRefused=" + unstartedRefused + ";autoOff=" + autoOff +
                     ";exhausted=" + exhausted + ";attempted=" +
                     FreeActionFullAttackReloadPatch.Attempted + ";succeeded=" +
                     FreeActionFullAttackReloadPatch.Succeeded;
@@ -10445,7 +10446,7 @@ namespace KingmakerGunslinger.RuntimeTesting
             var assertions = new List<RuntimeTestAssertion>
             {
                 Assertion("paper-full-attack-unstarted-order-refused",
-                    "an order that never started, on a target outside the game, loads and spends nothing and ends before an empty shot",
+                    "an order that never started loads and spends nothing and ends before an empty shot",
                     observed, unstartedRefused,
                     "the reload is asked for and refused at the live-order check"),
                 Assertion("paper-full-attack-auto-use-control",

@@ -123,6 +123,8 @@ namespace KmgLoaderCompatHarness
                 JObject stock = ammunition.Counts();
                 row["distanceFeet"] = Math.Round(actor.DistanceTo(target) * FeetPerMeter, 1);
                 row["hostile"] = target.IsEnemy(actor);
+                row["gameMode"] = Game.Instance.CurrentMode.ToString();
+                row["turnBasedCombat"] = TurnBased.Controllers.CombatController.IsInTurnBasedCombat();
                 row["authorizedToFire"] = (bool)Product("KingmakerGunslinger.Firing.FirearmUseEligibility").GetMethod("MayFire", Any)
                     .Invoke(null, new object[] { actor });
                 row["before"] = new JObject { ["weapon"] = FullState(pistol), ["ammunition"] = stock };
