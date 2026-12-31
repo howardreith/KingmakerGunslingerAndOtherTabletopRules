@@ -1,7 +1,8 @@
 # Tabletop performance: handoff
 
 The mission covers 27 cases in groups A to G. The work is on `codex/tabletop-performance`. It began at v0.0.221 (`e722fdd9e`) and
-contains master v0.0.222 (`bfa1090a6`) since 2026-12-30. It stops at a draft PR: no merge into master, version change, tag or release.
+contains master v0.0.222 (`bfa1090a6`) since 2026-12-30. On 2026-12-31 the owner approved it for merge and release: PR #329 is merged as `be08c193b` and goes out as v0.0.223.
+Open points are in `TABLETOP-PERFORMANCE-FOLLOW-UPS.md`. The rest of this record was written before the merge.
 
 ## Verdict
 
@@ -751,7 +752,7 @@ lost. It is repaired in `09ab72b25`, reviewed again, and confirmed in the game (
 - The protection for the installed game has been tested offline only: see "After the fourth review".
 - Mounted Combat 0.3.6 is admitted for tests, pinned to its official release file. 0.3.5 stays refused.
 - Pauses of about 190 to 220 ms remain. v0.0.221 has them too.
-- Owner acceptance: none yet.
+- Owner acceptance: merge and release approved on 2026-12-31. The open points are in `TABLETOP-PERFORMANCE-FOLLOW-UPS.md`.
 
 ## Rollback
 
@@ -785,7 +786,7 @@ Shared commits: `62822e9db` (T7, T8), `0a64d4476` (T2, T4), `a6a36de92` (T11, T2
 <!-- resume -->
 0. Leave the resolution and `Params.xml` of the installed game alone: on 2026-12-29 at 16:23 UTC they read as before (see the runs of `bt-fix-326`); who put them back, and how they are now, is not known. Which script protects the resolution and `Params.xml`:
    the one at the head of this branch, and only for the two Bodyguard runs, the two Brown-Fur runs and Nereid. The one at `d11cb3c0e` protects nothing.
-1. Owner review of the draft PR. All cases have run in the game with `bt-fix-328`, except the points in the last column of the case table. Its worktree `bt-fix-328` is kept at the commit it was built from.
+1. Done on 2026-12-31: the owner approved the merge and the release. All cases have run in the game with `bt-fix-328`, except the points in the last column of the case table. Its worktree `bt-fix-328` is kept at the commit it was built from.
 2. Older points that this work found and did not change, each worth a change of its own: the wasp's late second sting in real time, and the tests that are out of date or placed badly (elemental menu with a gamepad, number of summon rows beside Races Unleashed,
    crab attack without gesture, crab and stag beetle without room to walk, reach on uneven ground).
 3. A look by the owner at the pictures: crab and brachiosaurus attacks, giants, coats, rim light, wasp.
