@@ -70,6 +70,19 @@ namespace KmgLoaderCompatHarness
             Expect(JToken.DeepEquals(Record["stash"], Record["ground"]) && PlainPistols(stash).Count() == 2 && Projects(caster, out object timer).Count == 3, "the stored projects are not ready to be saved: " + Record);
         }
 
+        private static bool inCapital;
+        private static void InCapital(ref bool __result) { if (inCapital) __result = true; }
+
+        /// <summary>Work as in the capital, the only place where the crafting mod reaches into the stash.</summary>
+        private static void WorkInCapital(UnitEntityData caster)
+        {
+            HarmonyInstance harmony = HarmonyInstance.Create("KmgLoaderCompatHarness.InCapital");
+            harmony.Patch(CraftMain().GetMethod("IsPlayerInCapital", CraftAny), null, new HarmonyMethod(typeof(DeedLifecycleProbe).GetMethod("InCapital", CraftAny)));
+            inCapital = true;
+            try { Work(caster); }
+            finally { inCapital = false; harmony.UnpatchAll("KmgLoaderCompatHarness.InCapital"); }
+        }
+
         private IEnumerator<object> CraftedStashCheck()
         {
             Game.Instance.IsPaused = true;
@@ -92,7 +105,7 @@ namespace KmgLoaderCompatHarness
             arcana.BaseValue = 60;
             CraftPress.Said.Clear();
             var results = new[] { first, second, third }.Select(value => (ItemEntityWeapon)Member(value, "ResultItem")).ToArray();
-            try { Work(caster); }
+            try { WorkInCapital(caster); }
             finally { arcana.BaseValue = skill; }
             Record["finished"] = new JObject { ["left"] = new JArray(Projects(caster, out object timer).Cast<object>().Select(value => Member(value, "GoldSpent"))), ["loadedResult"] = LoadedWith(results[0]), ["emptyResult"] = LoadedWith(results[1]),
                 ["inStash"] = new JArray(results.Select(value => stash.Contains(value))), ["pistolsLeft"] = PlainPistols(stash).Count(), ["message"] = (string)Member(third, "LastMessage"), ["said"] = new JArray(CraftPress.Said) };
@@ -103,7 +116,7 @@ namespace KmgLoaderCompatHarness
             // A look-alike in the bag is not used either, and cancelling pays back.
             ItemEntityWeapon alike = Give(Firearm("Pistol"));
             arcana.BaseValue = 60;
-            try { Work(caster); }
+            try { WorkInCapital(caster); }
             finally { arcana.BaseValue = skill; }
             long purse = Game.Instance.Player.Money;
             Record["lookAlike"] = new JObject { ["kept"] = InBag(alike), ["message"] = (string)Member(third, "LastMessage") };
@@ -125,7 +138,7 @@ namespace KmgLoaderCompatHarness
             var layerBlueprint = (BlueprintWeaponEnchantment)Member(ProductStatic(GunChemistRuntimeType, "Blueprints"), "Infusion");
             Func<ItemEntityWeapon> paid = () => { ItemEntityWeapon gun = Give(plain); LoadRound(gun); Infuse(gun, caster, 8, 0); return gun; };
             Func<ItemEntityWeapon, ItemEnchantment> layer = gun => gun.Enchantments.Single(value => value.Blueprint == layerBlueprint);
-            Action<ItemEntityWeapon> deadline = gun => { FieldInfo end = typeof(ItemEnchantment).GetFields(CraftAny).Concat(typeof(ItemEnchantment).BaseType.GetFields(CraftAny)).First(value => value.FieldType == typeof(TimeSpan?)); end.SetValue(layer(gun), layer(gun).EndTime + TimeSpan.FromHours(3)); };
+            Action<ItemEntityWeapon> deadline = gun => layer(gun).EndTime += TimeSpan.FromHours(3);
             Action<ItemEntityWeapon> context = gun => typeof(ItemEnchantment).GetFields(CraftAny).Concat(typeof(ItemEnchantment).BaseType.GetFields(CraftAny)).First(value => value.FieldType == typeof(Kingmaker.UnitLogic.Mechanics.MechanicsContext)).SetValue(layer(gun), null);
             var token = ResourcesLibrary.GetBlueprints<BlueprintWeaponEnchantment>();
             var makers = new Dictionary<string, Func<ItemEntityWeapon>>
@@ -208,7 +221,7 @@ namespace KmgLoaderCompatHarness
                 // New items: the live lists of the crafting mod.
                 var lists = new JObject();
                 Record["newItems"] = lists;
-                foreach (string name in new[] { "KMGMagicFirearms", "KMGMundaneFirearms", "Martial Weapons", "Exotic Weapons" })
+                foreach (string name in new[] { "KMGMagicFirearms", "CraftMundaneKMGFirearms", "CraftMundaneMartialWeapons", "CraftMundaneExoticWeapons" })
                 {
                     object data = ((Array)CraftMain().GetField("ItemCraftingData", CraftAny).GetValue(null)).Cast<object>().SingleOrDefault(value => (string)Member(value, "Name") == name);
                     lists[name] = data == null || Member(data, "NewItemBaseIDs") == null ? null : new JArray(((IEnumerable)Member(data, "NewItemBaseIDs")).Cast<BlueprintItem>().Where(value => value.name.StartsWith("KMG_", StringComparison.Ordinal)).Select(value => value.name));
@@ -225,9 +238,19 @@ namespace KmgLoaderCompatHarness
                 {
                     var row = new JObject();
                     owned[one.Key] = row;
-                    ItemEntityWeapon item = Give(one.Value);
+                    // The crafting mod lists nothing plain, whatever it is. So a plain weapon is asked about first and then improved.
+                    BlueprintItemWeapon start = one.Value;
+                    if (start.Enchantments.Count == 0)
+                    {
+                        ItemEntityWeapon ordinary = Give(start);
+                        row["plainListed"] = (bool)canEnchant.Invoke(null, new object[] { ordinary });
+                        Expect(!(bool)row["plainListed"], one.Key + ": a weapon that is not masterwork was listed");
+                        bag.Remove(ordinary);
+                        start = CraftedCopy(start, "Enhancement1");
+                    }
+                    ItemEntityWeapon item = Give(start);
                     row["listed"] = (bool)canEnchant.Invoke(null, new object[] { item });
-                    BlueprintItemWeapon better = CraftedCopy(one.Value, one.Value.Enchantments.Any(value => value.name == "Enhancement1") ? "Flaming" : one.Value.Enchantments.Count == 0 ? "Enhancement1" : null);
+                    BlueprintItemWeapon better = CraftedCopy(start);
                     long purse = Game.Instance.Player.Money;
                     foreach (object w in PressCraft(row, caster, CraftData("KMGMagicFirearms"), null, better, item)) yield return w;
                     row["paid"] = purse - Game.Instance.Player.Money;
@@ -426,7 +449,9 @@ namespace KmgLoaderCompatHarness
             }
         }
 
-        private void ReinstallPanels()
+        /// <summary>Attaches this mod's panel support again. The change to the panel is made in between, while this mod is not
+        /// on it, as when the crafting mod itself is a different build.</summary>
+        private void ReinstallPanels(Action change)
         {
             Type coordinator = Product(CoordinatorType), guard = Product(ConversionGuardType);
             object contract = coordinator.GetField("_contract", CraftAny).GetValue(null);
@@ -434,6 +459,7 @@ namespace KmgLoaderCompatHarness
             string owner = (string)coordinator.GetField("HarmonyOwner", CraftAny).GetValue(null);
             MethodInfo unpatch = harmony.GetMethods().Single(value => value.Name == "UnpatchAll" && value.GetParameters().Length == 1);
             foreach (string group in new[] { ".reforge-panel", ".transmute-panel", ".reforged-ability" }) unpatch.Invoke(Activator.CreateInstance(harmony, owner + group), new object[] { owner + group });
+            change();
             guard.GetMethod("Configure", CraftAny).Invoke(null, new[] { contract });
             coordinator.GetMethod("InstallConversionPanels", CraftAny).Invoke(null, new object[] { contract, harmony.GetConstructor(new[] { typeof(string) }), harmony.GetMethods().Single(value => value.Name == "Patch" && value.GetParameters().Length == 5),
                 harmony.Assembly.GetType("HarmonyLib.HarmonyMethod", true).GetConstructor(new[] { typeof(MethodInfo) }), unpatch });
@@ -461,9 +487,11 @@ namespace KmgLoaderCompatHarness
                     Record[kind ?? "restored"] = row;
                     brokenAnchor = kind;
                     MethodInfo panel = CraftMain().GetMethod("RenderReforgeSection", CraftAny);
-                    if (kind == "missing") harmony.Patch(panel, null, null, new HarmonyMethod(typeof(DeedLifecycleProbe).GetMethod("BreakPanel", CraftAny)) { prioritiy = Priority.First });
-                    if (kind == null) harmony.UnpatchAll("KmgLoaderCompatHarness.BreakPanel");
-                    ReinstallPanels();
+                    ReinstallPanels(() =>
+                    {
+                        harmony.UnpatchAll("KmgLoaderCompatHarness.BreakPanel");
+                        if (kind != null) harmony.Patch(panel, null, null, new HarmonyMethod(typeof(DeedLifecycleProbe).GetMethod("BreakPanel", CraftAny)) { prioritiy = Priority.First });
+                    });
                     row["reforgeOff"] = off("ReforgeOff");
                     row["transmuteOff"] = off("TransmuteOff");
                     row["status"] = SupportStatus();

@@ -11,6 +11,7 @@ using Kingmaker.EntitySystem.Entities;
 using Kingmaker.Items;
 using Kingmaker.Items.Slots;
 using Kingmaker.UI.Common;
+using Kingmaker.UI.Log;
 using Kingmaker.UnitLogic;
 using Kingmaker.UnitLogic.Abilities.Blueprints;
 using KingmakerGunslinger.Bootstrap;
@@ -355,8 +356,14 @@ namespace KingmakerGunslinger.CraftMagicItemsCompatibility
 
         /// <summary>Puts the original back exactly where it was. The steps do
         /// not depend on each other's success, because the error may come from
-        /// a listener that answers every change.</summary>
+        /// a listener that answers every change. The player reads one line
+        /// about it, not each step.</summary>
         private static bool Restore(ReplacementScope scope)
+        {
+            using (new DisableBattleLog()) return RestoreSilently(scope);
+        }
+
+        private static bool RestoreSilently(ReplacementScope scope)
         {
             ItemEntity result = scope.Result, source = scope.Source;
             RemoveTransferred(scope);
@@ -370,6 +377,13 @@ namespace KingmakerGunslinger.CraftMagicItemsCompatibility
                     Try(() => result.Collection.Remove(result));
                 if (scope.Home != null && !scope.Home.Contains(source))
                     Try(() => scope.Home.Add(source, true));
+                // Something else refuses the ordinary way. The item must not
+                // be lost over that.
+                if (scope.Home != null && !scope.Home.Contains(source))
+                {
+                    scope.Home.Items.Add(source);
+                    source.Collection = scope.Home;
+                }
                 if (scope.Slot != null && !ReferenceEquals(
                         scope.Slot.MaybeItem, source))
                     Try(() => scope.Slot.InsertItem(source));

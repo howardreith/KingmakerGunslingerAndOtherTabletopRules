@@ -29,11 +29,13 @@ namespace KmgLoaderCompatHarness
         private static CraftPress current;
 
         /// <summary>"begin": after payment, before anything is made. "removed": the original is gone, the result not yet in.
-        /// "restoring": the same, and every later addition reports an error too. "stored": the result is in. "queued": the
-        /// project is in the timer only. "estimate": the project is complete.</summary>
+        /// "restoring": the same, and putting the original back reports an error too. "blocked": the same, and the original
+        /// is not let in at all. "stored": the result is in. "queued": the project is in the timer only. "estimate": the
+        /// project is complete.</summary>
         internal static string Point;
         internal static readonly HashSet<BlueprintItem> For = new HashSet<BlueprintItem>();
         internal static bool AnyItem;
+        internal static readonly HashSet<ItemEntity> Originals = new HashSet<ItemEntity>();
         private static bool inserting;
         internal static int Thrown;
         internal static readonly List<string> Said = new List<string>();
@@ -77,6 +79,7 @@ namespace KmgLoaderCompatHarness
             Thrown = 0;
             inserting = false;
             For.Clear();
+            Originals.Clear();
             foreach (BlueprintItem item in items) For.Add(item);
         }
 
@@ -103,7 +106,7 @@ namespace KmgLoaderCompatHarness
         private static void Throw(string point)
         {
             Thrown++;
-            if (point != "restoring") Point = null;
+            if (point != "restoring" && point != "blocked") Point = null;
             throw new InvalidOperationException("harness fault: " + point);
         }
 
@@ -113,9 +116,11 @@ namespace KmgLoaderCompatHarness
 
         private static void AfterQueue() { if (Point == "queued") Throw(Point); }
 
-        private static void BeforeAdd(ItemEntity __0) { if ((Point == "removed" || Point == "restoring") && __0 != null && (AnyItem || For.Contains(__0.Blueprint))) Throw(Point); }
+        private static bool IsResult(ItemEntity item) => item != null && !Originals.Contains(item) && (AnyItem || For.Contains(item.Blueprint));
 
-        private static void AfterAdd(ItemEntity __0) { if (Point == "restoring" || Point == "stored" && !inserting && __0 != null && (AnyItem || For.Contains(__0.Blueprint))) Throw(Point); }
+        private static void BeforeAdd(ItemEntity __0) { if ((Point == "removed" || Point == "restoring" || Point == "blocked") && IsResult(__0) || Point == "blocked" && Originals.Contains(__0)) Throw(Point); }
+
+        private static void AfterAdd(ItemEntity __0) { if (Point == "restoring" && Originals.Contains(__0) || Point == "stored" && !inserting && IsResult(__0)) Throw(Point); }
 
         // An item that goes straight into a hand is only in once the slot holds it.
         private static void BeforeInsert() { inserting = true; }
@@ -123,7 +128,7 @@ namespace KmgLoaderCompatHarness
         private static void AfterInsert(ItemEntity __0)
         {
             inserting = false;
-            if (Point == "stored" && __0 != null && (AnyItem || For.Contains(__0.Blueprint))) Throw(Point);
+            if (Point == "stored" && IsResult(__0)) Throw(Point);
         }
 
         // Only what the player gets to see: the crafting mod silences the log around its own bag changes.
@@ -228,7 +233,7 @@ namespace KmgLoaderCompatHarness
             {
                 // An upgrade that is finished at once, from every place a pistol can be in.
                 foreach (string place in new[] { "bag", "stash", "hand", "offHand", "otherSet" })
-                    foreach (string fault in new[] { null, "begin", "removed", "restoring", "stored" })
+                    foreach (string fault in new[] { null, "begin", "removed", "restoring", "blocked", "stored" })
                     {
                         string key = "instant/" + place + "/" + (fault ?? "none");
                         var row = new JObject();
@@ -246,6 +251,7 @@ namespace KmgLoaderCompatHarness
                         JObject records = Held(pistol);
                         Books before = Books.Read(caster, pistol, twin);
                         CraftPress.Arm(fault, copy);
+                        CraftPress.Originals.Add(pistol);
                         foreach (object w in PressCraft(row, caster, firearms, null, copy, pistol)) yield return w;
                         Books after = Books.Read(caster, pistol, twin);
                         string[] different = before.Differences(after);
@@ -410,10 +416,10 @@ namespace KmgLoaderCompatHarness
             BlueprintItemWeapon plain = Firearm("Pistol"), copy = CraftedCopy(plain, "Enhancement1"), musket = CraftedCopy(Firearm("Musket"), "Enhancement1");
             BlueprintItemWeapon sword = ResourcesLibrary.GetBlueprints<BlueprintItemWeapon>().Single(value => value.name == "StandardLongsword"), better = CraftedCopy(sword, "Enhancement1");
             Func<object, string> message = project => (string)Member(project, "LastMessage") ?? "";
-            Func<BlueprintItem, int> finished = item => CraftPress.Said.Count(value => value.Contains(item.Name) && !value.Contains("could not") && !value.Contains("Waiting"));
+            Func<BlueprintItem, int> finished = item => CraftPress.Said.Count(value => value.Contains("has completed crafting <b>" + item.Name + "</b>"));
             try
             {
-                foreach (string fault in new[] { "removed", "restoring" })
+                foreach (string fault in new[] { "removed", "restoring", "blocked" })
                 {
                     var row = new JObject();
                     Record[fault] = row;
@@ -421,14 +427,15 @@ namespace KmgLoaderCompatHarness
                     LoadRound(pistol);
                     Infuse(pistol, caster, 8, 0);
                     var results = new[] { new ItemEntityWeapon(better), new ItemEntityWeapon(copy), new ItemEntityWeapon(musket), new ItemEntityWeapon(copy), new ItemEntityWeapon(better) };
+                    foreach (ItemEntityWeapon result in results) result.Identify();
                     object a = Commission(caster, ordinary, results[0], 100, 1, Arms), b = Commission(caster, pistol, results[1], 110, 1, Guns), c = Commission(caster, null, results[2], 120, 1, Guns),
                         d = Commission(caster, away, results[3], 130, 1, Guns), e = Commission(caster, slow, results[4], 140, 1000000, Arms);
                     bag.Remove(away);
                     JObject records = Held(pistol);
                     int place = bag.ToList().IndexOf(pistol), grid = pistol.InventorySlotIndex;
                     CraftPress.Said.Clear();
-                    // "restoring" makes every addition report an error, so the longsword may only be judged in the other round.
                     CraftPress.Arm(fault, copy, musket);
+                    CraftPress.Originals.Add(pistol);
                     Exception seen = null;
                     try { Work(caster); } catch (TargetInvocationException exception) { seen = exception.InnerException; }
                     row["thrown"] = CraftPress.Thrown;
@@ -438,13 +445,10 @@ namespace KmgLoaderCompatHarness
                     row["left"] = new JArray(projects.Cast<object>().Select(value => ReferenceEquals(value, a) ? "a" : ReferenceEquals(value, b) ? "b" : ReferenceEquals(value, c) ? "c" : ReferenceEquals(value, d) ? "d" : ReferenceEquals(value, e) ? "e" : "?"));
                     row["messages"] = new JArray(new[] { b, c, d }.Select(message));
                     row["sourcePlace"] = new JArray(place, bag.ToList().IndexOf(pistol), grid, pistol.InventorySlotIndex);
-                    if (fault == "removed")
-                    {
-                        // One shot: the pistol fails, the new musket and the longsword are done.
-                        Expect(seen == null && string.Join("", row["left"]) == "bde" && InBag(results[0]) && !InBag(ordinary) && InBag(results[2]), "the mixed list did not go on after the failure: " + row);
-                        Expect(finished(better) > 0 && finished(musket) > 0, "a finished item was not announced: " + row);
-                    }
-                    else Expect(((JArray)row["left"]).Any(value => (string)value == "b") && ((JArray)row["left"]).Any(value => (string)value == "c") && creations.Contains(c), "a paid project was lost: " + row);
+                    // "removed" happens once: the pistol fails and the new musket is done. The other two stop the musket as well.
+                    bool once = fault == "removed";
+                    Expect(seen == null && string.Join("", row["left"]) == (once ? "bde" : "bcde") && InBag(results[0]) && !InBag(ordinary) && InBag(results[2]) == once && creations.Contains(c) != once, "the mixed list did not go on after the failure: " + row);
+                    Expect(finished(better) == 1 && finished(musket) == (once ? 1 : 0), "a finished item was not announced, or one that does not exist was: " + row);
                     Expect(InBag(pistol) && !InBag(results[1]) && ReferenceEquals(index[pistol], b) && ReferenceEquals(index[away], d) && message(b).Contains("original is unchanged") && message(d).StartsWith("Waiting for the original") &&
                         JToken.DeepEquals(records, Held(pistol)) && Tokens(results[1]).Length == 0 && Infusion(results[1]) == null, "the failed project did not keep its pistol: " + row);
                     Expect(finished(copy) == 0, "a pistol was announced that was never handed over: " + row);
@@ -518,7 +522,7 @@ namespace KmgLoaderCompatHarness
             {
                 foreach (var test in cases)
                     foreach (bool wielded in new[] { false, true })
-                        foreach (string fault in new[] { "removed", "restoring", "stored" })
+                        foreach (string fault in new[] { "removed", "restoring", "blocked", "stored" })
                         {
                             string key = test.Key + (wielded ? "/hand/" : "/bag/") + fault;
                             var row = new JObject();
@@ -530,6 +534,7 @@ namespace KmgLoaderCompatHarness
                             // The result's own blueprint is not known yet, so the fault takes the next item that comes in.
                             CraftPress.Arm(fault);
                             CraftPress.AnyItem = true;
+                            CraftPress.Originals.Add(source);
                             Exception seen = null;
                             try
                             {
