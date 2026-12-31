@@ -211,6 +211,17 @@ namespace KingmakerGunslinger.DomainTests
         }
 
         /// <summary>The observer distinguishes target changes from permanent command termination.</summary>
+        internal static void ReloadCastingTimeIsTheLivePrice()
+        {
+            string text = System.IO.File.ReadAllText(System.IO.Path.Combine("src", "KingmakerGunslinger", "Reloading", "ReloadCastingTimeText.cs"));
+            Assertions.True(text.Contains("!ReferenceEquals(ability.Blueprint, BlueprintBootstrap.ReloadTestMusketAbility)) return null;"),
+                "only Reload Firearm gets another line");
+            Assertions.True(text.Contains("ReloadAbilityPresentation.TryAction(ability, out action)") && text.Contains("FirearmAttackPreview.T(\"Unavailable\")"),
+                "the line is the price the command would have, or none");
+            Assertions.True(text.Contains("For(_described) ?? __1"), "without a character the game's own line stays");
+            Assertions.False(text.Contains("ActionType") || text.Contains("__result"), "no price or action is changed by the text");
+        }
+
         internal static void SequenceBoundaryClassifiesTargetChanges()
         {
             Assertions.False(FastOrdnanceRules.LostConsciousness(true, true), "unconscious at start is not new loss");

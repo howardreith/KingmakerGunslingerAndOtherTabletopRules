@@ -97,7 +97,8 @@ shot this round. A Move-priced reload can also end the sequence after a miss.
 A Wrecked pistol cannot fire even when automatic reload is on. With two pistols, check the other hand
 and any alternative attack the character can actually make.
 
-If the enemy dies before an automatic opening reload acts, it stops without spending Move. A single attack can use at most one alternative when neither pistol can fire. For two loaded pistols, check the **Next reload** line for each hand. The generic casting-time field can say Free while the reload action is unavailable.
+If the enemy dies before an automatic opening reload acts, it stops without spending Move. A single attack can use at most one alternative when neither pistol can fire. For two loaded pistols, check the **Next reload** line for each hand. The casting time shows what Reload Firearm costs now, or
+Unavailable when nothing can be reloaded.
 
 The plain tool wallet opens the crafting menu. Each recipe has a small product picture in the upper right. The standalone item pictures
 identify inventory and ammunition selection. Both special cartridges are player-manufactured only.
