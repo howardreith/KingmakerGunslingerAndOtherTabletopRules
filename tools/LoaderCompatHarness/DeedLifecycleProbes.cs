@@ -636,6 +636,8 @@ namespace KmgLoaderCompatHarness
 
             var releases = new List<KeyValuePair<string, Action>>
             {
+                // A script stopped at a wait has not run its finally blocks yet. Disposing it runs them, innermost first.
+                new KeyValuePair<string, Action>("script", () => { if (routine != null) routine.Dispose(); }),
                 new KeyValuePair<string, Action>("black tentacles resources", tentacles.ReleaseAll),
                 new KeyValuePair<string, Action>("magic circle scroll state", ReleaseMagicCircleScroll),
                 new KeyValuePair<string, Action>("reporter repairs state", ReleaseReporterRepairs),
@@ -662,10 +664,8 @@ namespace KmgLoaderCompatHarness
                 releases.Add(new KeyValuePair<string, Action>("unit " + (index + 1) + " of " + spawned.Count, () =>
                 {
                     observer.Units.Remove(unit);
-                    unit.Commands.InterruptAll(true);
-                    // One still waiting for the engine to add it would block every unit after it.
-                    Unqueue(unit);
-                    unit.Dispose();
+                    // Disposing alone leaves a unit in the engine's list, where later cases still find it.
+                    RemoveWitness(unit);
                 }));
             }
 

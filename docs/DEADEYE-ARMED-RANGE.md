@@ -131,12 +131,15 @@ So the unarmed click does step and full attack at 23 ft edge to edge, and no lon
 - Play alongside other gameplay mods, such as Call of the Wild or ProperFlanking2, was not tested.
 - True Grit and Steady Aim have passing domain tests. Their overlap with the longer reach was not played.
 
-## Known gaps in the test harness
+## Repaired gaps in the test harness
 
-Two cleanup gaps remain in the probe. Neither affects the product, and neither occurred in the three sessions in the table below.
+Three cleanup gaps affected the probe in the sessions below. None affects the product, and none occurred in those sessions. They were repaired later under known issue S08-A.
 
-- The fixture's units are silenced and spawned before the probe's outer `try` begins. An exception in that setup skips the probe's own restoration.
-- If a step fails or times out, the harness does not dispose the probe's iterator, so its `finally` blocks do not run. The temporary sight segment, the turn-based setting and the event subscription would then stay until the game process ends.
+- The fixture's units were silenced before the probe's outer `try` began, so an exception in the setup left them without a brain. They are now read before anything changes and restored however the script ends.
+- If a step timed out, the harness did not dispose the probe's iterator, so its `finally` blocks did not run. The temporary sight segment, the turn-based setting and the event subscription stayed until the game process ended. Releasing a probe now disposes its script first. This holds for every script of this probe class.
+- Units still spawned at that point were only disposed, which leaves them in the engine's list. They are now removed the way the probe removes them when it succeeds.
+
+The session `deadeye-probe-cleanup` injects a setup failure, a mid-step exception and a timeout, compares the game with the state before each, and then runs one ordinary case.
 
 Every session runs in a disposable game copy and process, and the session transaction restores the game's settings either way.
 

@@ -470,12 +470,27 @@ namespace KmgLoaderCompatHarness
         {
             Game game = Game.Instance;
             CombatController controller = game.TurnBasedCombatController;
-            bool wasEnabled = SettingsRoot.Instance.EnableTurnBasedMode.CurrentValue, repaired = Id("mode") == "repaired";
+            bool wasEnabled = SettingsRoot.Instance.EnableTurnBasedMode.CurrentValue;
+            // Read before anything changes: a setup that fails half way must still give every unit its brain back.
+            List<UnitEntityData> thinking = game.State.Units.Where(unit => unit != null && unit.IsBrainActive).ToList();
+            try { foreach (object wait in ArmedRangeCases(game, controller)) yield return wait; }
+            finally
+            {
+                SettingsRoot.Instance.EnableTurnBasedMode.CurrentValue = wasEnabled;
+                controller.Activate();
+                Restore(thinking);
+                Record["turnBasedRestored"] = !CombatController.IsInTurnBasedCombat() && SettingsRoot.Instance.EnableTurnBasedMode.CurrentValue == wasEnabled;
+            }
+        }
+
+        private IEnumerable<object> ArmedRangeCases(Game game, CombatController controller)
+        {
+            bool repaired = Id("mode") == "repaired";
             BlueprintBuff armed = Blueprint<BlueprintBuff>("buff");
             Watch(armed);
             observer.ArmedState = armed;
             game.IsPaused = true;
-            var silenced = SilenceOthers();
+            SilenceOthers();
             if (!ReachLane(out Vector3 spot, out Vector3 away)) throw new InvalidOperationException("The fixture has no clear firing lane.");
             Record["mode"] = Id("mode");
             Record["laneMeters"] = reachLaneMeters;
@@ -533,7 +548,6 @@ namespace KmgLoaderCompatHarness
             var ammunition = new AmmunitionScope();
             float radii = actor.View.Corpulence + target.View.Corpulence;
             IDisposable watching = null;
-            // Wrapped around both phases, so an early exit from either one restores the fixture.
             try
             {
             watching = EventBus.Subscribe(reachWatch);
@@ -718,10 +732,6 @@ namespace KmgLoaderCompatHarness
             finally
             {
                 watching?.Dispose();
-                SettingsRoot.Instance.EnableTurnBasedMode.CurrentValue = wasEnabled;
-                controller.Activate();
-                Restore(silenced);
-                Record["turnBasedRestored"] = !CombatController.IsInTurnBasedCombat() && SettingsRoot.Instance.EnableTurnBasedMode.CurrentValue == wasEnabled;
             }
             if (repaired) JudgeReach(rows, (JObject)Record["startReachEdgeFeet"]);
             ReleaseWitness(actor, target);
