@@ -1,7 +1,7 @@
 # Tabletop performance: handoff
 
-The mission covers 27 cases in groups A to G. The work is on `codex/tabletop-performance`, based on v0.0.221 (`e722fdd9e`). It stops at a draft PR:
-no merge, version change, tag or release.
+The mission covers 27 cases in groups A to G. The work is on `codex/tabletop-performance`. It began at v0.0.221 (`e722fdd9e`) and
+contains master v0.0.222 (`bfa1090a6`) since 2026-12-30. It stops at a draft PR: no merge into master, version change, tag or release.
 
 ## Verdict
 
@@ -11,8 +11,8 @@ Pauses of about 0.2 s remain in both builds, and no cause is claimed for a diffe
 
 Four reviews of PR #329 found open points in the code, the checks and this record. The "Corrections" sections list what was corrected. The protection for the
 installed game has been tested offline only, see "After the fourth review".
-Results are kept with the build they were measured on. **`bt-fix-327` contains the mod exactly as it is on this branch, and passed five runs in the game.** The third
-review found nothing to change in the mod, so only the test harness and scripts have changed since. No timing belongs to this build. Owner acceptance is open.
+Results are kept with the build they were measured on. **No result in the game belongs to the mod as it is on this branch now**: it contains v0.0.222, see "After merging
+v0.0.222". `bt-fix-327` contains the mod as it was before that merge and passed five runs in the game; it was not timed. Owner acceptance is open.
 
 ## Packages
 
@@ -32,7 +32,7 @@ review found nothing to change in the mod, so only the test harness and scripts 
 mod and the test harness again, so no result of `bt-fix-326` counts for the present head.
 
 `bt-fix-327` contains the corrections of the second round. It was made once, from the reviewed commit `d11cb3c0e090506410e2c4a0116b7767283ff756`. No file of the mod
-has changed since. The harness has (`508f3c37e`, `796a56d7e`), so its hash belongs to these runs only.
+changed after it until v0.0.222 was merged. The harness had changed before (`508f3c37e`, `796a56d7e`), so its hash belongs to these runs only.
 
 | | `bt-fix-326` | `bt-fix-327` |
 | --- | --- | --- |
@@ -62,7 +62,7 @@ has changed since. The harness has (`508f3c37e`, `796a56d7e`), so its hash belon
 | T8 Brown-Fur | 7 toggle passes, up to 14 marker searches | 1 each; ordinary abilities leave at once | source | `55712bbd4` `62822e9db` `09ab72b25` |
 | T9 active field | new lists each pass; a pass inside the damage checked a creature twice | lists reused; one check for each round | test | `d0bcd143b` `754b65097` `d560efec3` |
 | T10 visible tentacles | slot searches | direct slots | test | `d0bcd143b` |
-| T11 registration | up to 12 manifest reads, about 8,079 log lines | 1 and 0 | source, read also test | `a6a36de92` `ecdd82ef3` |
+| T11 registration | up to 12 manifest reads (13 with v0.0.222), about 8,079 log lines | 1 and 0 | source, read also test | `a6a36de92` `ecdd82ef3` `a4996ac76` |
 | T12 mesh import | 31,141,320 bytes of scratch arrays | 0 | test | `1c036c9e8` |
 | T13 wasp | 2 bakes and 2 new vertex arrays per active frame | 1 bake, 1 copy into a list that is kept | source | `cf411699c` `f18364fae` |
 | T14 gesture and rim | 2 to 3 checks per frame; rim colour could pass to another creature | 1; looked up again for each creature | source, rim test | `0aa0307bc` `de5012ab1` `90747a89b` |
@@ -327,6 +327,40 @@ Together about 512 s, and about 3357 s for all rounds, before the required gate.
 
 The protected list has the two Bodyguard runs, the two Brown-Fur runs and Nereid. Both Ifrit runs, Sylph and Acadamae are outside it, also with a new package.
 
+## After merging v0.0.222
+
+The owner asked for master to be merged into this branch, the conflicts to be resolved and the offline build and checks to be run. Master was `bfa1090a6`, with #327 (translated versions of Call of
+the Wild and Favored Class) and #328 (Weapon Training (Firearms)). The merge is `cd17504c5`. Apart from the two files with conflicts it is exactly what git makes by itself:
+
+- `CHANGELOG.md`: the unreleased notes of this branch stand above the entry of 0.0.222.
+- `tools/LoaderCompatHarness/DeedLifecycleProbes.cs`, the end of a test: this branch releases only creatures that the test still owns, and master takes a creature that the engine has not added yet out of the
+  engine's queue before it is disposed. Both are kept.
+
+**One addition, `a4996ac76`.** The new module for Weapon Training (Firearms) read and checked the blueprint manifest once more after startup, which this branch had ended for all other modules (T11). It now uses
+the shared one: the same library, folder and file. The feature, its identity and its rules are unchanged.
+
+Both sides were also compared where git sees no conflict. All type and member names that the test harness looks up in the mod as text exist, except one that was already missing in v0.0.221. No test case and no
+listed file of either side is lost: 3,538 cases in v0.0.221, 73 from this branch and 20 from v0.0.222 make the 3,631 registered now.
+
+**Not carried over.** No run in the game and no timing belongs to the merged mod. v0.0.222 adds a hook on the game's weapon training rank and work at startup, for which this branch has no measurement.
+
+**Results on DATA**, 2026-12-30 from 23:42 local time, no game started, no package made:
+
+| Offline check (those in one row ran at the same time) | Result | Seconds, measured |
+| --- | --- | --- |
+| build of the mod | passed | 30.5 |
+| complete domain suite | 3,631 registered, 0 failed, 1 of them not applicable (symbolic links are not permitted here) | 179.8 |
+| with it: complete test harness; contracts of the installed Call of the Wild and Favored Class; action bar repair (174); Mounted Combat contract (7 releases); safety of the test sessions (302); icon catalog | passed | at most 19.5 each |
+| protection of the installed game's settings (101), `Params.xml` (85), Sprint 22 stack (57), summoning orchestration (311), OFF admission, compatibility profile, summoning profiles, module settings (8,260) | passed | 26.6 |
+| runtime scenario preflight (1,205), compatibility manifest | passed, second attempt | 16 + 5 |
+| clean-up test of the protection (49) | passed | 134.4 |
+| repository wrapper for a development candidate, without a package | passed | 467 |
+
+The preflight and the manifest test failed at the first attempt, because they were started wrongly: the preflight watches the `artifacts` folder, where another test was writing at that moment, and the manifest
+test was given a wrong path. The release validator of v0.0.222 refuses this branch, as it must: it accepts only the released sources. A package of this branch is therefore a development candidate, as before.
+
+The three script tests named above as not usable in this worktree were not run again.
+
 ## Cases
 
 "Pass" is a result of exactly the build in the column head. Offline tests do not show native behaviour. The offline column is the present head. `bt-fix-327` has the
@@ -567,6 +601,7 @@ lost. It is repaired in `09ab72b25`, reviewed again, and confirmed in the game (
 ## Risks and overlap
 
 - `BlueprintBootstrap.cs` has one new authorized entry in the icon catalog check (T11).
+- v0.0.222 is merged: #327 and #328 in the next entry are part of this branch now, and that entry is a record of the trial before.
 <!-- overlap -->
 - Other drafts, merged for trial with this branch on 2026-12-29 (`git merge-tree`, nothing taken over): #327 (`f7e7856e7`) and #328 (`5715c625a`) conflict only in
   the "Unreleased" part of `CHANGELOG.md`. #303 (`664ef57df`) merges without a conflict. #327 also changes `ToxicantGunChemistStack.cs`; both edits fit together.
@@ -582,7 +617,7 @@ lost. It is repaired in `09ab72b25`, reviewed again, and confirmed in the game (
 ## Rollback
 
 Each group of commits was tried with `git revert --no-commit` in a throwaway worktree, newest first. The reverted trees were not built or tested.
-This was done before the corrections. To take a finding back now, first take back its correction commits.
+This was done before the corrections and before v0.0.222 was merged. To take a finding back now, first take back its correction commits. T11 also needs `a4996ac76` taken back first.
 
 Third round, newest first: the commit that adds `OwnerConfiguration.Common.ps1` (scripts only), `796a56d7e`, `508f3c37e` (harness and tests only).
 
@@ -614,6 +649,7 @@ Shared commits: `62822e9db` (T7, T8), `0a64d4476` (T2, T4), `a6a36de92` (T11, T2
 1. Not run for lack of time: Ifrit, advanced Ifrit, Sylph and Nereid. How long they take has not been measured; look for recorded lengths before
    planning them. **They wait for a protected way.** The script accepts a package only in a worktree at the package's own commit, so `bt-fix-327` can only run with the unprotected script of
    `d11cb3c0e`. Needed first: a package built from a commit with the protection, for the other three also their names in its list, and an approved block.
+   Since the merge every earlier run needs this package too, before it can count for the present mod.
 2. Also open: map casting, interaction and gamepad; the projected summon menu, scaled menus and the visual lifecycle; wasp activation in turns and in real
    time; Favored Class settings. The last group needs `KMG_AUTOMATION_WORKING`.
 3. Owner review of the draft PR, and a look at the visual changes (wasp, crab and brachiosaurus gestures, rim light, giants, coats, menus).
