@@ -1,0 +1,3202 @@
+{
+ "case": "S03-A",
+ "machine": "DATA (Windows 10), disposable game copy",
+ "runs": {
+  "released": {
+   "what": "Released 0.0.222 with Arms and Armor: shows the defect",
+   "run": "20261231T212141Z-umm-0.31.1-katana-grip-arms-armor",
+   "session": "katana-grip-arms-armor",
+   "machine": "DATA (Windows 10), disposable game copy",
+   "summarySha256": "9a503605cc471ee4e3fc00bda5bd5f103bd77ca12e907a3cb21d51a83e6c649a",
+   "package": {
+    "mode": "build-local",
+    "version": "0.0.222",
+    "producerCommit": "bfa1090a6518b9b006ddb6ea8ab914bfd60a026f",
+    "packageSha256": "8c575edd92e46fd3c73a6b17d6257ddc8626543d790ee054c343402e03401468",
+    "dllSha256": "eaae583afab2f779f40cdca20229c2ed963e8e7408d45793ab16e50accd8d332"
+   },
+   "loader": "umm-0.31.1",
+   "mods": {
+    "ArmsArmor": {
+     "version": "1.0.10",
+     "dllSha256": "52a213423541631c3e9e22c2677999d2d71dfe40d3daddf8be20d89748cf4637"
+    },
+    "KingmakerGunslinger": {
+     "dllSha256": "eaae583afab2f779f40cdca20229c2ed963e8e7408d45793ab16e50accd8d332"
+    },
+    "KmgLoaderCompatHarness": {
+     "dllSha256": "e21ec105ca565dbc811f4e2fcdcbcb749b0fc21eb69de12e9709526996d528e4"
+    }
+   },
+   "result": "fail",
+   "restoration": {
+    "transactionSucceeded": true,
+    "registryRestored": true,
+    "ownerIntegrity": "verified",
+    "ownerSaveFiles": 95,
+    "ownerSavesUnchanged": true,
+    "ownerInstallUnchanged": true
+   },
+   "launches": [
+    {
+     "label": "01-katana-grip",
+     "seconds": 95,
+     "verdict": "FAIL",
+     "problems": [
+      "harness: kmgDeedLifecycle[katanaGrip](katanaGrip): option on, heirloom, twoHands: the penalty is 4, not 0; option on, heirloom, twoHandsAgain: the penalty is 4, not 0; set changed and back, twoHands: the penalty is 4, not 0; set changed and back, twoHandsAgain: the penalty is 4, not 0; the ordered attack's bonus is -2, below the proficient 0"
+     ],
+     "harness": "failed",
+     "log": {
+      "present": [
+       "[blueprints][initialize.complete] x1",
+       "[heirloom-weapons][initialize.complete] x2"
+      ],
+      "absent": [
+       "[initialize.root-cause] x0",
+       "[initialize.failed] x0",
+       "TypeInitializationException x0",
+       "[arms-armor-penalty.failed] x0"
+      ],
+      "once": []
+     },
+     "activeMods": [
+      "ArmsArmor 1.0.10",
+      "KingmakerGunslinger 0.0.222",
+      "KmgLoaderCompatHarness 0.1.0"
+     ],
+     "harnessResultSha256": "f4b952795239fb95501cd491db5b30da87a0c10ad3129a9ccbaaa0c0c04f101f",
+     "steps": [
+      {
+       "step": "expectMods(KingmakerGunslinger,ArmsArmor,KmgLoaderCompatHarness)",
+       "label": null,
+       "status": "Done",
+       "failure": null
+      },
+      {
+       "step": "kmgDeedLifecycle[katanaGrip](katanaGrip)",
+       "label": null,
+       "status": "Failed",
+       "failure": "option on, heirloom, twoHands: the penalty is 4, not 0; option on, heirloom, twoHandsAgain: the penalty is 4, not 0; set changed and back, twoHands: the penalty is 4, not 0; set changed and back, twoHandsAgain: the penalty is 4, not 0; the ordered attack's bonus is -2, below the proficient 0"
+      }
+     ],
+     "observations": {
+      "conditions": {},
+      "modsWithLoadErrors": [],
+      "kmgDeedLifecycle_katanaGrip": {
+       "screenshots": [],
+       "script": "katanaGrip",
+       "gameMode": "Default",
+       "turnBasedSetting": false,
+       "armsArmorInstalled": true,
+       "armsArmorRepair": "not in this build",
+       "broadMartial": [
+        "MartialWeaponProficiency"
+       ],
+       "grips": {
+        "option on, untrained": {
+         "twoHands": {
+          "bonus": -4,
+          "bonusWhenProficient": 0,
+          "penaltyOfTheRoll": 0,
+          "penaltyWhenProficient": 0,
+          "parts": [
+           "Non-Proficiency Penalty -4"
+          ],
+          "partsWhenProficient": [],
+          "twoHands": true,
+          "penalty": 4
+         },
+         "oneHand": {
+          "bonus": -8,
+          "bonusWhenProficient": -4,
+          "penaltyOfTheRoll": 0,
+          "penaltyWhenProficient": 0,
+          "parts": [
+           "Two-Weapon Fighting -4",
+           "Non-Proficiency Penalty -4"
+          ],
+          "partsWhenProficient": [
+           "Two-Weapon Fighting -4"
+          ],
+          "twoHands": false,
+          "penalty": 4
+         },
+         "twoHandsAgain": {
+          "bonus": -4,
+          "bonusWhenProficient": 0,
+          "penaltyOfTheRoll": 0,
+          "penaltyWhenProficient": 0,
+          "parts": [
+           "Non-Proficiency Penalty -4"
+          ],
+          "partsWhenProficient": [],
+          "twoHands": true,
+          "penalty": 4
+         }
+        },
+        "option on, heirloom": {
+         "twoHands": {
+          "bonus": -4,
+          "bonusWhenProficient": 0,
+          "penaltyOfTheRoll": 0,
+          "penaltyWhenProficient": 0,
+          "parts": [
+           "Non-Proficiency Penalty -4"
+          ],
+          "partsWhenProficient": [],
+          "twoHands": true,
+          "penalty": 4
+         },
+         "oneHand": {
+          "bonus": -8,
+          "bonusWhenProficient": -4,
+          "penaltyOfTheRoll": 0,
+          "penaltyWhenProficient": 0,
+          "parts": [
+           "Two-Weapon Fighting -4",
+           "Non-Proficiency Penalty -4"
+          ],
+          "partsWhenProficient": [
+           "Two-Weapon Fighting -4"
+          ],
+          "twoHands": false,
+          "penalty": 4
+         },
+         "twoHandsAgain": {
+          "bonus": -4,
+          "bonusWhenProficient": 0,
+          "penaltyOfTheRoll": 0,
+          "penaltyWhenProficient": 0,
+          "parts": [
+           "Non-Proficiency Penalty -4"
+          ],
+          "partsWhenProficient": [],
+          "twoHands": true,
+          "penalty": 4
+         }
+        },
+        "option on, martial": {
+         "twoHands": {
+          "bonus": 0,
+          "bonusWhenProficient": 0,
+          "penaltyOfTheRoll": 0,
+          "penaltyWhenProficient": 0,
+          "parts": [],
+          "partsWhenProficient": [],
+          "twoHands": true,
+          "penalty": 0
+         },
+         "oneHand": {
+          "bonus": -8,
+          "bonusWhenProficient": -4,
+          "penaltyOfTheRoll": 0,
+          "penaltyWhenProficient": 0,
+          "parts": [
+           "Two-Weapon Fighting -4",
+           "Non-Proficiency Penalty -4"
+          ],
+          "partsWhenProficient": [
+           "Two-Weapon Fighting -4"
+          ],
+          "twoHands": false,
+          "penalty": 4
+         },
+         "twoHandsAgain": {
+          "bonus": 0,
+          "bonusWhenProficient": 0,
+          "penaltyOfTheRoll": 0,
+          "penaltyWhenProficient": 0,
+          "parts": [],
+          "partsWhenProficient": [],
+          "twoHands": true,
+          "penalty": 0
+         }
+        },
+        "option on, heirloom, wakizashi": {
+         "bonus": -4,
+         "bonusWhenProficient": 0,
+         "penaltyOfTheRoll": 0,
+         "penaltyWhenProficient": 0,
+         "parts": [
+          "Non-Proficiency Penalty -4"
+         ],
+         "partsWhenProficient": [],
+         "twoHands": false,
+         "penalty": 4
+        },
+        "option on, heirloom, nodachi": {
+         "bonus": -4,
+         "bonusWhenProficient": 0,
+         "penaltyOfTheRoll": 0,
+         "penaltyWhenProficient": 0,
+         "parts": [
+          "Non-Proficiency Penalty -4"
+         ],
+         "partsWhenProficient": [],
+         "twoHands": true,
+         "penalty": 4
+        },
+        "option on, heirloom, branchedSpear": {
+         "bonus": -4,
+         "bonusWhenProficient": 0,
+         "penaltyOfTheRoll": 0,
+         "penaltyWhenProficient": 0,
+         "parts": [
+          "Non-Proficiency Penalty -4"
+         ],
+         "partsWhenProficient": [],
+         "twoHands": true,
+         "penalty": 4
+        },
+        "option on, heirloom, greatsword": {
+         "bonus": -4,
+         "bonusWhenProficient": 0,
+         "penaltyOfTheRoll": 0,
+         "penaltyWhenProficient": 0,
+         "parts": [
+          "Non-Proficiency Penalty -4"
+         ],
+         "partsWhenProficient": [],
+         "twoHands": true,
+         "penalty": 4
+        },
+        "option off, untrained": {
+         "twoHands": {
+          "bonus": -4,
+          "bonusWhenProficient": 0,
+          "penaltyOfTheRoll": 4,
+          "penaltyWhenProficient": 0,
+          "parts": [],
+          "partsWhenProficient": [],
+          "twoHands": true,
+          "penalty": 4
+         },
+         "oneHand": {
+          "bonus": -8,
+          "bonusWhenProficient": -4,
+          "penaltyOfTheRoll": 4,
+          "penaltyWhenProficient": 0,
+          "parts": [
+           "Two-Weapon Fighting -4"
+          ],
+          "partsWhenProficient": [
+           "Two-Weapon Fighting -4"
+          ],
+          "twoHands": false,
+          "penalty": 4
+         },
+         "twoHandsAgain": {
+          "bonus": -4,
+          "bonusWhenProficient": 0,
+          "penaltyOfTheRoll": 4,
+          "penaltyWhenProficient": 0,
+          "parts": [],
+          "partsWhenProficient": [],
+          "twoHands": true,
+          "penalty": 4
+         }
+        },
+        "option off, heirloom": {
+         "twoHands": {
+          "bonus": 0,
+          "bonusWhenProficient": 0,
+          "penaltyOfTheRoll": 0,
+          "penaltyWhenProficient": 0,
+          "parts": [],
+          "partsWhenProficient": [],
+          "twoHands": true,
+          "penalty": 0
+         },
+         "oneHand": {
+          "bonus": -8,
+          "bonusWhenProficient": -4,
+          "penaltyOfTheRoll": 4,
+          "penaltyWhenProficient": 0,
+          "parts": [
+           "Two-Weapon Fighting -4"
+          ],
+          "partsWhenProficient": [
+           "Two-Weapon Fighting -4"
+          ],
+          "twoHands": false,
+          "penalty": 4
+         },
+         "twoHandsAgain": {
+          "bonus": 0,
+          "bonusWhenProficient": 0,
+          "penaltyOfTheRoll": 0,
+          "penaltyWhenProficient": 0,
+          "parts": [],
+          "partsWhenProficient": [],
+          "twoHands": true,
+          "penalty": 0
+         }
+        },
+        "option off, martial": {
+         "twoHands": {
+          "bonus": 0,
+          "bonusWhenProficient": 0,
+          "penaltyOfTheRoll": 0,
+          "penaltyWhenProficient": 0,
+          "parts": [],
+          "partsWhenProficient": [],
+          "twoHands": true,
+          "penalty": 0
+         },
+         "oneHand": {
+          "bonus": -8,
+          "bonusWhenProficient": -4,
+          "penaltyOfTheRoll": 4,
+          "penaltyWhenProficient": 0,
+          "parts": [
+           "Two-Weapon Fighting -4"
+          ],
+          "partsWhenProficient": [
+           "Two-Weapon Fighting -4"
+          ],
+          "twoHands": false,
+          "penalty": 4
+         },
+         "twoHandsAgain": {
+          "bonus": 0,
+          "bonusWhenProficient": 0,
+          "penaltyOfTheRoll": 0,
+          "penaltyWhenProficient": 0,
+          "parts": [],
+          "partsWhenProficient": [],
+          "twoHands": true,
+          "penalty": 0
+         }
+        },
+        "option off, heirloom, wakizashi": {
+         "bonus": -4,
+         "bonusWhenProficient": 0,
+         "penaltyOfTheRoll": 4,
+         "penaltyWhenProficient": 0,
+         "parts": [],
+         "partsWhenProficient": [],
+         "twoHands": false,
+         "penalty": 4
+        },
+        "option off, heirloom, nodachi": {
+         "bonus": -4,
+         "bonusWhenProficient": 0,
+         "penaltyOfTheRoll": 4,
+         "penaltyWhenProficient": 0,
+         "parts": [],
+         "partsWhenProficient": [],
+         "twoHands": true,
+         "penalty": 4
+        },
+        "option off, heirloom, branchedSpear": {
+         "bonus": -4,
+         "bonusWhenProficient": 0,
+         "penaltyOfTheRoll": 4,
+         "penaltyWhenProficient": 0,
+         "parts": [],
+         "partsWhenProficient": [],
+         "twoHands": true,
+         "penalty": 4
+        },
+        "option off, heirloom, greatsword": {
+         "bonus": 0,
+         "bonusWhenProficient": 0,
+         "penaltyOfTheRoll": 0,
+         "penaltyWhenProficient": 0,
+         "parts": [],
+         "partsWhenProficient": [],
+         "twoHands": true,
+         "penalty": 0
+        },
+        "set changed and back": {
+         "twoHands": {
+          "bonus": -4,
+          "bonusWhenProficient": 0,
+          "penaltyOfTheRoll": 0,
+          "penaltyWhenProficient": 0,
+          "parts": [
+           "Non-Proficiency Penalty -4"
+          ],
+          "partsWhenProficient": [],
+          "twoHands": true,
+          "penalty": 4
+         },
+         "oneHand": {
+          "bonus": -8,
+          "bonusWhenProficient": -4,
+          "penaltyOfTheRoll": 0,
+          "penaltyWhenProficient": 0,
+          "parts": [
+           "Two-Weapon Fighting -4",
+           "Non-Proficiency Penalty -4"
+          ],
+          "partsWhenProficient": [
+           "Two-Weapon Fighting -4"
+          ],
+          "twoHands": false,
+          "penalty": 4
+         },
+         "twoHandsAgain": {
+          "bonus": -4,
+          "bonusWhenProficient": 0,
+          "penaltyOfTheRoll": 0,
+          "penaltyWhenProficient": 0,
+          "parts": [
+           "Non-Proficiency Penalty -4"
+          ],
+          "partsWhenProficient": [],
+          "twoHands": true,
+          "penalty": 4
+         }
+        },
+        "ordered attack": {
+         "ownKatana": true,
+         "twoHands": true,
+         "bonus": -2,
+         "penaltyOfTheRoll": 0,
+         "bonusWhenProficient": 0,
+         "flanked": true
+        }
+       },
+       "buffEvents": [],
+       "attackRollsOnWatchedUnits": {
+        "length": 61,
+        "first": [
+         {
+          "initiator": "StartGame_Player_Unit",
+          "target": "KmgLoaderCompat_Hostile_1",
+          "targetArmorClass": 10,
+          "targetFlatFooted": true,
+          "hit": false,
+          "gameSeconds": 43230.89
+         },
+         {
+          "initiator": "StartGame_Player_Unit",
+          "target": "KmgLoaderCompat_Hostile_1",
+          "targetArmorClass": 10,
+          "targetFlatFooted": true,
+          "hit": true,
+          "gameSeconds": 43230.89
+         },
+         {
+          "initiator": "StartGame_Player_Unit",
+          "target": "KmgLoaderCompat_Hostile_1",
+          "targetArmorClass": 10,
+          "targetFlatFooted": true,
+          "hit": false,
+          "gameSeconds": 43230.89
+         },
+         {
+          "initiator": "StartGame_Player_Unit",
+          "target": "KmgLoaderCompat_Hostile_1",
+          "targetArmorClass": 10,
+          "targetFlatFooted": true,
+          "hit": false,
+          "gameSeconds": 43230.89
+         },
+         {
+          "initiator": "StartGame_Player_Unit",
+          "target": "KmgLoaderCompat_Hostile_1",
+          "targetArmorClass": 10,
+          "targetFlatFooted": true,
+          "hit": true,
+          "gameSeconds": 43230.89
+         },
+         {
+          "initiator": "StartGame_Player_Unit",
+          "target": "KmgLoaderCompat_Hostile_1",
+          "targetArmorClass": 10,
+          "targetFlatFooted": true,
+          "hit": false,
+          "gameSeconds": 43230.89
+         },
+         {
+          "initiator": "StartGame_Player_Unit",
+          "target": "KmgLoaderCompat_Hostile_1",
+          "targetArmorClass": 10,
+          "targetFlatFooted": true,
+          "hit": false,
+          "gameSeconds": 43230.93
+         },
+         {
+          "initiator": "StartGame_Player_Unit",
+          "target": "KmgLoaderCompat_Hostile_1",
+          "targetArmorClass": 10,
+          "targetFlatFooted": true,
+          "hit": true,
+          "gameSeconds": 43230.93
+         },
+         {
+          "initiator": "StartGame_Player_Unit",
+          "target": "KmgLoaderCompat_Hostile_1",
+          "targetArmorClass": 10,
+          "targetFlatFooted": true,
+          "hit": true,
+          "gameSeconds": 43230.93
+         },
+         {
+          "initiator": "StartGame_Player_Unit",
+          "target": "KmgLoaderCompat_Hostile_1",
+          "targetArmorClass": 10,
+          "targetFlatFooted": true,
+          "hit": true,
+          "gameSeconds": 43230.93
+         },
+         {
+          "initiator": "StartGame_Player_Unit",
+          "target": "KmgLoaderCompat_Hostile_1",
+          "targetArmorClass": 10,
+          "targetFlatFooted": true,
+          "hit": true,
+          "gameSeconds": 43230.93
+         },
+         {
+          "initiator": "StartGame_Player_Unit",
+          "target": "KmgLoaderCompat_Hostile_1",
+          "targetArmorClass": 10,
+          "targetFlatFooted": true,
+          "hit": false,
+          "gameSeconds": 43230.93
+         }
+        ]
+       },
+       "attackRollsByShooters": [
+        {
+         "initiator": "StartGame_Player_Unit",
+         "target": "KmgLoaderCompat_Hostile_1",
+         "weapon": "KMG_EasternWeapons_Katana_ColdIron_Item",
+         "weaponRangeFeet": 2,
+         "fromWeaponAttackRule": true,
+         "distanceMeters": 1.5,
+         "distanceFeet": 4.92,
+         "rangeGeometry": {
+          "shooterPositionMeters": [
+           23.008,
+           1.38278246,
+           -2.402
+          ],
+          "targetPositionMeters": [
+           23.008,
+           1.38308823,
+           -0.90199995
+          ],
+          "shooterSize": "Medium",
+          "targetSize": "Medium",
+          "shooterCorpulenceMeters": 0.5,
+          "targetCorpulenceMeters": 0.5,
+          "centerFeet": 4.9213,
+          "edgeFeet": 1.6404
+         },
+         "rangeBonusFeet": 0,
+         "natural": 12,
+         "attackBonus": -2,
+         "attackBonusPenalty": 0,
+         "shootingIntoMeleePenalty": 0,
+         "result": "Hit",
+         "hit": true,
+         "targetHitPointsLeft": 5000,
+         "centerDistanceMetersUnrounded": 1.5,
+         "selectedArmorClass": 10,
+         "targetFlatFooted": false,
+         "targetOrdinaryArmorClass": 10,
+         "targetTouchArmorClass": 10,
+         "selected": "undetermined",
+         "productArmorClassMessage": null,
+         "completedWithoutMisfire": false,
+         "autoHit": false,
+         "criticalRoll": false,
+         "criticalConfirmed": false,
+         "precisionImmune": false,
+         "initiatorInCombat": true,
+         "targetInCombat": true,
+         "armedWhenRollStarted": false,
+         "armedWhenRollEnded": false,
+         "gameSeconds": 43233.6,
+         "secondaryArmedWhenRollStarted": false,
+         "secondaryArmedWhenRollEnded": false,
+         "sequence": 1,
+         "initiatorCharacterLevel": 1,
+         "targetCharacterLevel": 0,
+         "targetHelpless": false,
+         "exactWatchedInstanceAtRollStart": false,
+         "exactWatchedInstanceAtRollEnd": false
+        }
+       ],
+       "damageOnWatchedUnits": [
+        {
+         "targetId": "0e6fe5da-fa3c-4392-b687-41a96d5e19e2",
+         "sourceId": "f9d391fb-7fd5-43a0-8565-eaf875d9644b",
+         "kind": "hitPoints",
+         "source": "StartGame_Player_Unit",
+         "target": "KmgLoaderCompat_Hostile_1",
+         "amount": 8,
+         "gameSeconds": 43233.6,
+         "fromShooter": true,
+         "hasAttackRoll": true,
+         "precisionDisabled": false,
+         "applied": 8,
+         "beforeDifficulty": 8,
+         "targetHitPointsLeft": 4992,
+         "sequence": 2,
+         "watchedInstanceOnUnitAtThisEvent": false,
+         "packets": 1,
+         "packetKind": "physical",
+         "diceRolls": 1,
+         "diceSides": 8,
+         "bonus": 0,
+         "criticalModifier": null,
+         "rolled": 8,
+         "final": 8,
+         "deedShape": false
+        }
+       ],
+       "pausesLifted": 1,
+       "gameModeAtEnd": "Pause",
+       "findings": [
+        "option on, heirloom, twoHands: the penalty is 4, not 0",
+        "option on, heirloom, twoHandsAgain: the penalty is 4, not 0",
+        "set changed and back, twoHands: the penalty is 4, not 0",
+        "set changed and back, twoHandsAgain: the penalty is 4, not 0",
+        "the ordered attack's bonus is -2, below the proficient 0"
+       ],
+       "endedBecause": "option on, heirloom, twoHands: the penalty is 4, not 0; option on, heirloom, twoHandsAgain: the penalty is 4, not 0; set changed and back, twoHands: the penalty is 4, not 0; set changed and back, twoHandsAgain: the penalty is 4, not 0; the ordered attack's bonus is -2, below the proficient 0",
+       "turnBasedCombat": false,
+       "termination": {
+        "step": "1|kmgDeedLifecycle_katanaGrip",
+        "testFailure": "option on, heirloom, twoHands: the penalty is 4, not 0; option on, heirloom, twoHandsAgain: the penalty is 4, not 0; set changed and back, twoHands: the penalty is 4, not 0; set changed and back, twoHandsAgain: the penalty is 4, not 0; the ordered attack's bonus is -2, below the proficient 0",
+        "passed": false,
+        "isolationRestored": true,
+        "cleanupAttempted": [
+         "black tentacles resources",
+         "magic circle scroll state",
+         "reporter repairs state",
+         "native projectile reader",
+         "projectile camera",
+         "event subscription",
+         "forced natural roll",
+         "pause",
+         "blueprint clone 1 of 1"
+        ],
+        "cleanupFailures": []
+       }
+      }
+     }
+    },
+    {
+     "label": "02-katana-grip-loaded",
+     "seconds": null,
+     "verdict": "blocked",
+     "problems": [
+      "no written save $written:katanagrip"
+     ],
+     "harness": null,
+     "log": null,
+     "activeMods": null
+    }
+   ]
+  },
+  "repaired-arms-armor": {
+   "what": "Repaired build with Arms and Armor",
+   "run": "20261231T212340Z-umm-0.31.1-katana-grip-arms-armor",
+   "session": "katana-grip-arms-armor",
+   "machine": "DATA (Windows 10), disposable game copy",
+   "summarySha256": "ecdde29add70bebe54d3bff32f0693552510396f5f44d1dbf24e4f6ebf995fd0",
+   "package": {
+    "mode": "development",
+    "version": "0.0.222",
+    "producerCommit": "26ccf083208a9cce436aa78309a503ba347bb943",
+    "packageSha256": "c0bba2c62776177e8e39e30fa4ff9baef9b08f2e52362c93882aa3d0dedb782f",
+    "dllSha256": "2759a028653ffeb1afc2e2b57c844fb0f51f3ec03f63e207238ea97fb1150c10"
+   },
+   "loader": "umm-0.31.1",
+   "mods": {
+    "ArmsArmor": {
+     "version": "1.0.10",
+     "dllSha256": "52a213423541631c3e9e22c2677999d2d71dfe40d3daddf8be20d89748cf4637"
+    },
+    "KingmakerGunslinger": {
+     "dllSha256": "2759a028653ffeb1afc2e2b57c844fb0f51f3ec03f63e207238ea97fb1150c10"
+    },
+    "KmgLoaderCompatHarness": {
+     "dllSha256": "e21ec105ca565dbc811f4e2fcdcbcb749b0fc21eb69de12e9709526996d528e4"
+    }
+   },
+   "result": "pass",
+   "restoration": {
+    "transactionSucceeded": true,
+    "registryRestored": true,
+    "ownerIntegrity": "verified",
+    "ownerSaveFiles": 95,
+    "ownerSavesUnchanged": true,
+    "ownerInstallUnchanged": true
+   },
+   "launches": [
+    {
+     "label": "01-katana-grip",
+     "seconds": 97,
+     "verdict": "PASS",
+     "problems": [],
+     "harness": "passed",
+     "log": {
+      "present": [
+       "[blueprints][initialize.complete] x1",
+       "[heirloom-weapons][initialize.complete] x2"
+      ],
+      "absent": [
+       "[initialize.root-cause] x0",
+       "[initialize.failed] x0",
+       "TypeInitializationException x0",
+       "[arms-armor-penalty.failed] x0"
+      ],
+      "once": []
+     },
+     "activeMods": [
+      "ArmsArmor 1.0.10",
+      "KingmakerGunslinger 0.0.222",
+      "KmgLoaderCompatHarness 0.1.0"
+     ],
+     "harnessResultSha256": "a4b4f688408f56c9e6479e7da163c3d8ff837c1454540bfbae60291e679e650f",
+     "steps": [
+      {
+       "step": "expectMods(KingmakerGunslinger,ArmsArmor,KmgLoaderCompatHarness)",
+       "label": null,
+       "status": "Done",
+       "failure": null
+      },
+      {
+       "step": "kmgDeedLifecycle[katanaGrip](katanaGrip)",
+       "label": null,
+       "status": "Done",
+       "failure": null
+      },
+      {
+       "step": "saveGame[katanagrip]",
+       "label": null,
+       "status": "Done",
+       "failure": null
+      }
+     ],
+     "observations": {
+      "conditions": {},
+      "modsWithLoadErrors": [],
+      "kmgDeedLifecycle_katanaGrip": {
+       "screenshots": [],
+       "script": "katanaGrip",
+       "gameMode": "Default",
+       "turnBasedSetting": false,
+       "armsArmorInstalled": true,
+       "armsArmorRepair": "installed",
+       "broadMartial": [
+        "MartialWeaponProficiency"
+       ],
+       "grips": {
+        "option on, untrained": {
+         "twoHands": {
+          "bonus": -4,
+          "bonusWhenProficient": 0,
+          "penaltyOfTheRoll": 0,
+          "penaltyWhenProficient": 0,
+          "parts": [
+           "Non-Proficiency Penalty -4"
+          ],
+          "partsWhenProficient": [],
+          "twoHands": true,
+          "penalty": 4
+         },
+         "oneHand": {
+          "bonus": -8,
+          "bonusWhenProficient": -4,
+          "penaltyOfTheRoll": 0,
+          "penaltyWhenProficient": 0,
+          "parts": [
+           "Two-Weapon Fighting -4",
+           "Non-Proficiency Penalty -4"
+          ],
+          "partsWhenProficient": [
+           "Two-Weapon Fighting -4"
+          ],
+          "twoHands": false,
+          "penalty": 4
+         },
+         "twoHandsAgain": {
+          "bonus": -4,
+          "bonusWhenProficient": 0,
+          "penaltyOfTheRoll": 0,
+          "penaltyWhenProficient": 0,
+          "parts": [
+           "Non-Proficiency Penalty -4"
+          ],
+          "partsWhenProficient": [],
+          "twoHands": true,
+          "penalty": 4
+         }
+        },
+        "option on, heirloom": {
+         "twoHands": {
+          "bonus": 0,
+          "bonusWhenProficient": 0,
+          "penaltyOfTheRoll": 0,
+          "penaltyWhenProficient": 0,
+          "parts": [],
+          "partsWhenProficient": [],
+          "twoHands": true,
+          "penalty": 0
+         },
+         "oneHand": {
+          "bonus": -8,
+          "bonusWhenProficient": -4,
+          "penaltyOfTheRoll": 0,
+          "penaltyWhenProficient": 0,
+          "parts": [
+           "Two-Weapon Fighting -4",
+           "Non-Proficiency Penalty -4"
+          ],
+          "partsWhenProficient": [
+           "Two-Weapon Fighting -4"
+          ],
+          "twoHands": false,
+          "penalty": 4
+         },
+         "twoHandsAgain": {
+          "bonus": 0,
+          "bonusWhenProficient": 0,
+          "penaltyOfTheRoll": 0,
+          "penaltyWhenProficient": 0,
+          "parts": [],
+          "partsWhenProficient": [],
+          "twoHands": true,
+          "penalty": 0
+         }
+        },
+        "option on, martial": {
+         "twoHands": {
+          "bonus": 0,
+          "bonusWhenProficient": 0,
+          "penaltyOfTheRoll": 0,
+          "penaltyWhenProficient": 0,
+          "parts": [],
+          "partsWhenProficient": [],
+          "twoHands": true,
+          "penalty": 0
+         },
+         "oneHand": {
+          "bonus": -8,
+          "bonusWhenProficient": -4,
+          "penaltyOfTheRoll": 0,
+          "penaltyWhenProficient": 0,
+          "parts": [
+           "Two-Weapon Fighting -4",
+           "Non-Proficiency Penalty -4"
+          ],
+          "partsWhenProficient": [
+           "Two-Weapon Fighting -4"
+          ],
+          "twoHands": false,
+          "penalty": 4
+         },
+         "twoHandsAgain": {
+          "bonus": 0,
+          "bonusWhenProficient": 0,
+          "penaltyOfTheRoll": 0,
+          "penaltyWhenProficient": 0,
+          "parts": [],
+          "partsWhenProficient": [],
+          "twoHands": true,
+          "penalty": 0
+         }
+        },
+        "option on, heirloom, wakizashi": {
+         "bonus": -4,
+         "bonusWhenProficient": 0,
+         "penaltyOfTheRoll": 0,
+         "penaltyWhenProficient": 0,
+         "parts": [
+          "Non-Proficiency Penalty -4"
+         ],
+         "partsWhenProficient": [],
+         "twoHands": false,
+         "penalty": 4
+        },
+        "option on, heirloom, nodachi": {
+         "bonus": -4,
+         "bonusWhenProficient": 0,
+         "penaltyOfTheRoll": 0,
+         "penaltyWhenProficient": 0,
+         "parts": [
+          "Non-Proficiency Penalty -4"
+         ],
+         "partsWhenProficient": [],
+         "twoHands": true,
+         "penalty": 4
+        },
+        "option on, heirloom, branchedSpear": {
+         "bonus": -4,
+         "bonusWhenProficient": 0,
+         "penaltyOfTheRoll": 0,
+         "penaltyWhenProficient": 0,
+         "parts": [
+          "Non-Proficiency Penalty -4"
+         ],
+         "partsWhenProficient": [],
+         "twoHands": true,
+         "penalty": 4
+        },
+        "option on, heirloom, greatsword": {
+         "bonus": -4,
+         "bonusWhenProficient": 0,
+         "penaltyOfTheRoll": 0,
+         "penaltyWhenProficient": 0,
+         "parts": [
+          "Non-Proficiency Penalty -4"
+         ],
+         "partsWhenProficient": [],
+         "twoHands": true,
+         "penalty": 4
+        },
+        "option off, untrained": {
+         "twoHands": {
+          "bonus": -4,
+          "bonusWhenProficient": 0,
+          "penaltyOfTheRoll": 4,
+          "penaltyWhenProficient": 0,
+          "parts": [],
+          "partsWhenProficient": [],
+          "twoHands": true,
+          "penalty": 4
+         },
+         "oneHand": {
+          "bonus": -8,
+          "bonusWhenProficient": -4,
+          "penaltyOfTheRoll": 4,
+          "penaltyWhenProficient": 0,
+          "parts": [
+           "Two-Weapon Fighting -4"
+          ],
+          "partsWhenProficient": [
+           "Two-Weapon Fighting -4"
+          ],
+          "twoHands": false,
+          "penalty": 4
+         },
+         "twoHandsAgain": {
+          "bonus": -4,
+          "bonusWhenProficient": 0,
+          "penaltyOfTheRoll": 4,
+          "penaltyWhenProficient": 0,
+          "parts": [],
+          "partsWhenProficient": [],
+          "twoHands": true,
+          "penalty": 4
+         }
+        },
+        "option off, heirloom": {
+         "twoHands": {
+          "bonus": 0,
+          "bonusWhenProficient": 0,
+          "penaltyOfTheRoll": 0,
+          "penaltyWhenProficient": 0,
+          "parts": [],
+          "partsWhenProficient": [],
+          "twoHands": true,
+          "penalty": 0
+         },
+         "oneHand": {
+          "bonus": -8,
+          "bonusWhenProficient": -4,
+          "penaltyOfTheRoll": 4,
+          "penaltyWhenProficient": 0,
+          "parts": [
+           "Two-Weapon Fighting -4"
+          ],
+          "partsWhenProficient": [
+           "Two-Weapon Fighting -4"
+          ],
+          "twoHands": false,
+          "penalty": 4
+         },
+         "twoHandsAgain": {
+          "bonus": 0,
+          "bonusWhenProficient": 0,
+          "penaltyOfTheRoll": 0,
+          "penaltyWhenProficient": 0,
+          "parts": [],
+          "partsWhenProficient": [],
+          "twoHands": true,
+          "penalty": 0
+         }
+        },
+        "option off, martial": {
+         "twoHands": {
+          "bonus": 0,
+          "bonusWhenProficient": 0,
+          "penaltyOfTheRoll": 0,
+          "penaltyWhenProficient": 0,
+          "parts": [],
+          "partsWhenProficient": [],
+          "twoHands": true,
+          "penalty": 0
+         },
+         "oneHand": {
+          "bonus": -8,
+          "bonusWhenProficient": -4,
+          "penaltyOfTheRoll": 4,
+          "penaltyWhenProficient": 0,
+          "parts": [
+           "Two-Weapon Fighting -4"
+          ],
+          "partsWhenProficient": [
+           "Two-Weapon Fighting -4"
+          ],
+          "twoHands": false,
+          "penalty": 4
+         },
+         "twoHandsAgain": {
+          "bonus": 0,
+          "bonusWhenProficient": 0,
+          "penaltyOfTheRoll": 0,
+          "penaltyWhenProficient": 0,
+          "parts": [],
+          "partsWhenProficient": [],
+          "twoHands": true,
+          "penalty": 0
+         }
+        },
+        "option off, heirloom, wakizashi": {
+         "bonus": -4,
+         "bonusWhenProficient": 0,
+         "penaltyOfTheRoll": 4,
+         "penaltyWhenProficient": 0,
+         "parts": [],
+         "partsWhenProficient": [],
+         "twoHands": false,
+         "penalty": 4
+        },
+        "option off, heirloom, nodachi": {
+         "bonus": -4,
+         "bonusWhenProficient": 0,
+         "penaltyOfTheRoll": 4,
+         "penaltyWhenProficient": 0,
+         "parts": [],
+         "partsWhenProficient": [],
+         "twoHands": true,
+         "penalty": 4
+        },
+        "option off, heirloom, branchedSpear": {
+         "bonus": -4,
+         "bonusWhenProficient": 0,
+         "penaltyOfTheRoll": 4,
+         "penaltyWhenProficient": 0,
+         "parts": [],
+         "partsWhenProficient": [],
+         "twoHands": true,
+         "penalty": 4
+        },
+        "option off, heirloom, greatsword": {
+         "bonus": 0,
+         "bonusWhenProficient": 0,
+         "penaltyOfTheRoll": 0,
+         "penaltyWhenProficient": 0,
+         "parts": [],
+         "partsWhenProficient": [],
+         "twoHands": true,
+         "penalty": 0
+        },
+        "set changed and back": {
+         "twoHands": {
+          "bonus": 0,
+          "bonusWhenProficient": 0,
+          "penaltyOfTheRoll": 0,
+          "penaltyWhenProficient": 0,
+          "parts": [],
+          "partsWhenProficient": [],
+          "twoHands": true,
+          "penalty": 0
+         },
+         "oneHand": {
+          "bonus": -8,
+          "bonusWhenProficient": -4,
+          "penaltyOfTheRoll": 0,
+          "penaltyWhenProficient": 0,
+          "parts": [
+           "Two-Weapon Fighting -4",
+           "Non-Proficiency Penalty -4"
+          ],
+          "partsWhenProficient": [
+           "Two-Weapon Fighting -4"
+          ],
+          "twoHands": false,
+          "penalty": 4
+         },
+         "twoHandsAgain": {
+          "bonus": 0,
+          "bonusWhenProficient": 0,
+          "penaltyOfTheRoll": 0,
+          "penaltyWhenProficient": 0,
+          "parts": [],
+          "partsWhenProficient": [],
+          "twoHands": true,
+          "penalty": 0
+         }
+        },
+        "ordered attack": {
+         "ownKatana": true,
+         "twoHands": true,
+         "bonus": 2,
+         "penaltyOfTheRoll": 0,
+         "bonusWhenProficient": 0,
+         "flanked": true
+        }
+       },
+       "buffEvents": [],
+       "attackRollsOnWatchedUnits": {
+        "length": 62,
+        "first": [
+         {
+          "initiator": "StartGame_Player_Unit",
+          "target": "KmgLoaderCompat_Hostile_1",
+          "targetArmorClass": 10,
+          "targetFlatFooted": true,
+          "hit": true,
+          "gameSeconds": 43230.88
+         },
+         {
+          "initiator": "StartGame_Player_Unit",
+          "target": "KmgLoaderCompat_Hostile_1",
+          "targetArmorClass": 10,
+          "targetFlatFooted": true,
+          "hit": true,
+          "gameSeconds": 43230.88
+         },
+         {
+          "initiator": "StartGame_Player_Unit",
+          "target": "KmgLoaderCompat_Hostile_1",
+          "targetArmorClass": 10,
+          "targetFlatFooted": true,
+          "hit": false,
+          "gameSeconds": 43230.88
+         },
+         {
+          "initiator": "StartGame_Player_Unit",
+          "target": "KmgLoaderCompat_Hostile_1",
+          "targetArmorClass": 10,
+          "targetFlatFooted": true,
+          "hit": true,
+          "gameSeconds": 43230.88
+         },
+         {
+          "initiator": "StartGame_Player_Unit",
+          "target": "KmgLoaderCompat_Hostile_1",
+          "targetArmorClass": 10,
+          "targetFlatFooted": true,
+          "hit": false,
+          "gameSeconds": 43230.88
+         },
+         {
+          "initiator": "StartGame_Player_Unit",
+          "target": "KmgLoaderCompat_Hostile_1",
+          "targetArmorClass": 10,
+          "targetFlatFooted": true,
+          "hit": true,
+          "gameSeconds": 43230.88
+         },
+         {
+          "initiator": "StartGame_Player_Unit",
+          "target": "KmgLoaderCompat_Hostile_1",
+          "targetArmorClass": 10,
+          "targetFlatFooted": true,
+          "hit": true,
+          "gameSeconds": 43230.92
+         },
+         {
+          "initiator": "StartGame_Player_Unit",
+          "target": "KmgLoaderCompat_Hostile_1",
+          "targetArmorClass": 10,
+          "targetFlatFooted": true,
+          "hit": false,
+          "gameSeconds": 43230.92
+         },
+         {
+          "initiator": "StartGame_Player_Unit",
+          "target": "KmgLoaderCompat_Hostile_1",
+          "targetArmorClass": 10,
+          "targetFlatFooted": true,
+          "hit": false,
+          "gameSeconds": 43230.92
+         },
+         {
+          "initiator": "StartGame_Player_Unit",
+          "target": "KmgLoaderCompat_Hostile_1",
+          "targetArmorClass": 10,
+          "targetFlatFooted": true,
+          "hit": false,
+          "gameSeconds": 43230.92
+         },
+         {
+          "initiator": "StartGame_Player_Unit",
+          "target": "KmgLoaderCompat_Hostile_1",
+          "targetArmorClass": 10,
+          "targetFlatFooted": true,
+          "hit": true,
+          "gameSeconds": 43230.92
+         },
+         {
+          "initiator": "StartGame_Player_Unit",
+          "target": "KmgLoaderCompat_Hostile_1",
+          "targetArmorClass": 10,
+          "targetFlatFooted": true,
+          "hit": false,
+          "gameSeconds": 43230.92
+         }
+        ]
+       },
+       "attackRollsByShooters": [
+        {
+         "initiator": "StartGame_Player_Unit",
+         "target": "KmgLoaderCompat_Hostile_1",
+         "weapon": "KMG_EasternWeapons_Katana_ColdIron_Item",
+         "weaponRangeFeet": 2,
+         "fromWeaponAttackRule": true,
+         "distanceMeters": 1.5,
+         "distanceFeet": 4.92,
+         "rangeGeometry": {
+          "shooterPositionMeters": [
+           23.008,
+           1.38278246,
+           -2.402
+          ],
+          "targetPositionMeters": [
+           23.008,
+           1.38308823,
+           -0.90199995
+          ],
+          "shooterSize": "Medium",
+          "targetSize": "Medium",
+          "shooterCorpulenceMeters": 0.5,
+          "targetCorpulenceMeters": 0.5,
+          "centerFeet": 4.9213,
+          "edgeFeet": 1.6404
+         },
+         "rangeBonusFeet": 0,
+         "natural": 1,
+         "attackBonus": 2,
+         "attackBonusPenalty": 0,
+         "shootingIntoMeleePenalty": 0,
+         "result": "Miss",
+         "hit": false,
+         "targetHitPointsLeft": 4988,
+         "centerDistanceMetersUnrounded": 1.5,
+         "selectedArmorClass": 10,
+         "targetFlatFooted": false,
+         "targetOrdinaryArmorClass": 10,
+         "targetTouchArmorClass": 10,
+         "selected": "undetermined",
+         "productArmorClassMessage": null,
+         "completedWithoutMisfire": false,
+         "autoHit": false,
+         "criticalRoll": false,
+         "criticalConfirmed": false,
+         "precisionImmune": false,
+         "initiatorInCombat": true,
+         "targetInCombat": true,
+         "armedWhenRollStarted": false,
+         "armedWhenRollEnded": false,
+         "gameSeconds": 43233.62,
+         "secondaryArmedWhenRollStarted": false,
+         "secondaryArmedWhenRollEnded": false,
+         "sequence": 2,
+         "initiatorCharacterLevel": 1,
+         "targetCharacterLevel": 0,
+         "targetHelpless": false,
+         "exactWatchedInstanceAtRollStart": false,
+         "exactWatchedInstanceAtRollEnd": false
+        }
+       ],
+       "damageOnWatchedUnits": [
+        {
+         "targetId": "887a8a5e-781e-4c1e-b563-51059bdd7567",
+         "sourceId": "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+         "kind": "hitPoints",
+         "source": "StartGamePregenFighterUnit",
+         "target": "KmgLoaderCompat_Hostile_1",
+         "amount": 12,
+         "gameSeconds": 43233.31,
+         "fromShooter": false,
+         "hasAttackRoll": true,
+         "precisionDisabled": false,
+         "applied": 12,
+         "beforeDifficulty": 12,
+         "targetHitPointsLeft": 4988,
+         "sequence": 1,
+         "watchedInstanceOnUnitAtThisEvent": false,
+         "packets": 1,
+         "packetKind": "physical",
+         "diceRolls": 1,
+         "diceSides": 8,
+         "bonus": 5,
+         "criticalModifier": null,
+         "rolled": 12,
+         "final": 12,
+         "deedShape": false
+        }
+       ],
+       "pausesLifted": 1,
+       "gameModeAtEnd": "Pause",
+       "findings": [],
+       "endedBecause": "",
+       "turnBasedCombat": false,
+       "termination": {
+        "step": "1|kmgDeedLifecycle_katanaGrip",
+        "testFailure": "",
+        "passed": true,
+        "isolationRestored": true,
+        "cleanupAttempted": [
+         "black tentacles resources",
+         "magic circle scroll state",
+         "reporter repairs state",
+         "native projectile reader",
+         "projectile camera",
+         "event subscription",
+         "forced natural roll",
+         "pause",
+         "blueprint clone 1 of 1"
+        ],
+        "cleanupFailures": []
+       }
+      }
+     }
+    },
+    {
+     "label": "02-katana-grip-loaded",
+     "seconds": 87,
+     "verdict": "PASS",
+     "problems": [],
+     "harness": "passed",
+     "log": {
+      "present": [
+       "[blueprints][initialize.complete] x1",
+       "[heirloom-weapons][initialize.complete] x2"
+      ],
+      "absent": [
+       "[initialize.root-cause] x0",
+       "[initialize.failed] x0",
+       "TypeInitializationException x0",
+       "[arms-armor-penalty.failed] x0"
+      ],
+      "once": []
+     },
+     "activeMods": [
+      "ArmsArmor 1.0.10",
+      "KingmakerGunslinger 0.0.222",
+      "KmgLoaderCompatHarness 0.1.0"
+     ],
+     "harnessResultSha256": "2b3198867c3f303238203edd56418559fc67cbaf310bf6b123214ec9cde7ded3",
+     "steps": [
+      {
+       "step": "expectLoadedFrom[loaded-from-katanagrip](katanagrip)",
+       "label": null,
+       "status": "Done",
+       "failure": null
+      },
+      {
+       "step": "kmgDeedLifecycle[katanaGripLoaded](katanaGripLoaded)",
+       "label": null,
+       "status": "Done",
+       "failure": null
+      }
+     ],
+     "observations": {
+      "conditions": {},
+      "kmgDeedLifecycle_katanaGripLoaded": {
+       "screenshots": [],
+       "script": "katanaGripLoaded",
+       "gameMode": "Default",
+       "turnBasedSetting": false,
+       "grips": {
+        "loaded, heirloom": {
+         "twoHands": {
+          "bonus": 0,
+          "bonusWhenProficient": 0,
+          "penaltyOfTheRoll": 0,
+          "penaltyWhenProficient": 0,
+          "parts": [],
+          "partsWhenProficient": [],
+          "twoHands": true,
+          "penalty": 0
+         },
+         "oneHand": {
+          "bonus": -8,
+          "bonusWhenProficient": -4,
+          "penaltyOfTheRoll": 0,
+          "penaltyWhenProficient": 0,
+          "parts": [
+           "Two-Weapon Fighting -4",
+           "Non-Proficiency Penalty -4"
+          ],
+          "partsWhenProficient": [
+           "Two-Weapon Fighting -4"
+          ],
+          "twoHands": false,
+          "penalty": 4
+         },
+         "twoHandsAgain": {
+          "bonus": 0,
+          "bonusWhenProficient": 0,
+          "penaltyOfTheRoll": 0,
+          "penaltyWhenProficient": 0,
+          "parts": [],
+          "partsWhenProficient": [],
+          "twoHands": true,
+          "penalty": 0
+         }
+        }
+       },
+       "buffEvents": [],
+       "attackRollsOnWatchedUnits": [
+        {
+         "initiator": "StartGame_Player_Unit",
+         "target": "KmgLoaderCompat_Hostile_1",
+         "targetArmorClass": 10,
+         "targetFlatFooted": true,
+         "hit": false,
+         "gameSeconds": 43238.55
+        },
+        {
+         "initiator": "StartGame_Player_Unit",
+         "target": "KmgLoaderCompat_Hostile_1",
+         "targetArmorClass": 10,
+         "targetFlatFooted": true,
+         "hit": false,
+         "gameSeconds": 43238.55
+        },
+        {
+         "initiator": "StartGame_Player_Unit",
+         "target": "KmgLoaderCompat_Hostile_1",
+         "targetArmorClass": 10,
+         "targetFlatFooted": true,
+         "hit": false,
+         "gameSeconds": 43238.55
+        },
+        {
+         "initiator": "StartGame_Player_Unit",
+         "target": "KmgLoaderCompat_Hostile_1",
+         "targetArmorClass": 10,
+         "targetFlatFooted": true,
+         "hit": true,
+         "gameSeconds": 43238.55
+        },
+        {
+         "initiator": "StartGame_Player_Unit",
+         "target": "KmgLoaderCompat_Hostile_1",
+         "targetArmorClass": 10,
+         "targetFlatFooted": true,
+         "hit": true,
+         "gameSeconds": 43238.55
+        },
+        {
+         "initiator": "StartGame_Player_Unit",
+         "target": "KmgLoaderCompat_Hostile_1",
+         "targetArmorClass": 10,
+         "targetFlatFooted": true,
+         "hit": false,
+         "gameSeconds": 43238.55
+        }
+       ],
+       "damageOnWatchedUnits": [],
+       "pausesLifted": 0,
+       "gameModeAtEnd": "Pause",
+       "findings": [],
+       "endedBecause": "",
+       "turnBasedCombat": false,
+       "termination": {
+        "step": "1|kmgDeedLifecycle_katanaGripLoaded",
+        "testFailure": "",
+        "passed": true,
+        "isolationRestored": true,
+        "cleanupAttempted": [
+         "black tentacles resources",
+         "magic circle scroll state",
+         "reporter repairs state",
+         "native projectile reader",
+         "projectile camera",
+         "event subscription",
+         "forced natural roll",
+         "pause",
+         "unit 1 of 1",
+         "blueprint clone 1 of 1"
+        ],
+        "cleanupFailures": []
+       }
+      }
+     }
+    }
+   ]
+  },
+  "repaired-owner-stack": {
+   "what": "Repaired build with the owner's mods",
+   "run": "20261231T212709Z-umm-0.31.1-katana-grip-owner-stack",
+   "session": "katana-grip-owner-stack",
+   "machine": "DATA (Windows 10), disposable game copy",
+   "summarySha256": "2411753c4e791edefb542a7559c8865b60b828689081703bec1e79b51968ad0d",
+   "package": {
+    "mode": "development",
+    "version": "0.0.222",
+    "producerCommit": "26ccf083208a9cce436aa78309a503ba347bb943",
+    "packageSha256": "c0bba2c62776177e8e39e30fa4ff9baef9b08f2e52362c93882aa3d0dedb782f",
+    "dllSha256": "2759a028653ffeb1afc2e2b57c844fb0f51f3ec03f63e207238ea97fb1150c10"
+   },
+   "loader": "umm-0.31.1",
+   "mods": {
+    "CallOfTheWild": {
+     "version": "1.14.4c-2.1",
+     "dllSha256": "4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915"
+    },
+    "ZFavoredClass": {
+     "version": "1.3.1",
+     "dllSha256": "dcd3adf98d1a04c30d772381e7c56ce4beff35a98bcea165aff206a2f0aac26c"
+    },
+    "ArmsArmor": {
+     "version": "1.0.10",
+     "dllSha256": "52a213423541631c3e9e22c2677999d2d71dfe40d3daddf8be20d89748cf4637"
+    },
+    "KingmakerGunslinger": {
+     "dllSha256": "2759a028653ffeb1afc2e2b57c844fb0f51f3ec03f63e207238ea97fb1150c10"
+    },
+    "KmgLoaderCompatHarness": {
+     "dllSha256": "e21ec105ca565dbc811f4e2fcdcbcb749b0fc21eb69de12e9709526996d528e4"
+    }
+   },
+   "result": "pass",
+   "restoration": {
+    "transactionSucceeded": true,
+    "registryRestored": true,
+    "ownerIntegrity": "verified",
+    "ownerSaveFiles": 95,
+    "ownerSavesUnchanged": true,
+    "ownerInstallUnchanged": true
+   },
+   "launches": [
+    {
+     "label": "01-katana-grip",
+     "seconds": 151,
+     "verdict": "PASS",
+     "problems": [],
+     "harness": "passed",
+     "log": {
+      "present": [
+       "[blueprints][initialize.complete] x1",
+       "[heirloom-weapons][initialize.complete] x2"
+      ],
+      "absent": [
+       "[initialize.root-cause] x0",
+       "[initialize.failed] x0",
+       "TypeInitializationException x0",
+       "[arms-armor-penalty.failed] x0"
+      ],
+      "once": []
+     },
+     "activeMods": [
+      "ArmsArmor 1.0.10",
+      "CallOfTheWild 1.14.4c-2.1",
+      "KingmakerGunslinger 0.0.222",
+      "KmgLoaderCompatHarness 0.1.0",
+      "ZFavoredClass 1.3.1"
+     ],
+     "harnessResultSha256": "687f5fcfeb703056b47fd8dafc982fbae445a498c7acd1b089e22b9284f768f4",
+     "steps": [
+      {
+       "step": "expectMods(KingmakerGunslinger,CallOfTheWild,ZFavoredClass,ArmsArmor,KmgLoaderCompatHarness)",
+       "label": null,
+       "status": "Done",
+       "failure": null
+      },
+      {
+       "step": "kmgDeedLifecycle[katanaGrip](katanaGrip)",
+       "label": null,
+       "status": "Done",
+       "failure": null
+      },
+      {
+       "step": "saveGame[katanagrip]",
+       "label": null,
+       "status": "Done",
+       "failure": null
+      }
+     ],
+     "observations": {
+      "conditions": {},
+      "modsWithLoadErrors": [],
+      "kmgDeedLifecycle_katanaGrip": {
+       "screenshots": [],
+       "script": "katanaGrip",
+       "gameMode": "Default",
+       "turnBasedSetting": false,
+       "armsArmorInstalled": true,
+       "armsArmorRepair": "installed",
+       "broadMartial": [
+        "MartialWeaponProficiency"
+       ],
+       "grips": {
+        "option on, untrained": {
+         "twoHands": {
+          "bonus": -4,
+          "bonusWhenProficient": 0,
+          "penaltyOfTheRoll": 0,
+          "penaltyWhenProficient": 0,
+          "parts": [
+           "Non-Proficiency Penalty -4"
+          ],
+          "partsWhenProficient": [],
+          "twoHands": true,
+          "penalty": 4
+         },
+         "oneHand": {
+          "bonus": -8,
+          "bonusWhenProficient": -4,
+          "penaltyOfTheRoll": 0,
+          "penaltyWhenProficient": 0,
+          "parts": [
+           "Two-Weapon Fighting -4",
+           "Non-Proficiency Penalty -4"
+          ],
+          "partsWhenProficient": [
+           "Two-Weapon Fighting -4"
+          ],
+          "twoHands": false,
+          "penalty": 4
+         },
+         "twoHandsAgain": {
+          "bonus": -4,
+          "bonusWhenProficient": 0,
+          "penaltyOfTheRoll": 0,
+          "penaltyWhenProficient": 0,
+          "parts": [
+           "Non-Proficiency Penalty -4"
+          ],
+          "partsWhenProficient": [],
+          "twoHands": true,
+          "penalty": 4
+         }
+        },
+        "option on, heirloom": {
+         "twoHands": {
+          "bonus": 0,
+          "bonusWhenProficient": 0,
+          "penaltyOfTheRoll": 0,
+          "penaltyWhenProficient": 0,
+          "parts": [],
+          "partsWhenProficient": [],
+          "twoHands": true,
+          "penalty": 0
+         },
+         "oneHand": {
+          "bonus": -8,
+          "bonusWhenProficient": -4,
+          "penaltyOfTheRoll": 0,
+          "penaltyWhenProficient": 0,
+          "parts": [
+           "Two-Weapon Fighting -4",
+           "Non-Proficiency Penalty -4"
+          ],
+          "partsWhenProficient": [
+           "Two-Weapon Fighting -4"
+          ],
+          "twoHands": false,
+          "penalty": 4
+         },
+         "twoHandsAgain": {
+          "bonus": 0,
+          "bonusWhenProficient": 0,
+          "penaltyOfTheRoll": 0,
+          "penaltyWhenProficient": 0,
+          "parts": [],
+          "partsWhenProficient": [],
+          "twoHands": true,
+          "penalty": 0
+         }
+        },
+        "option on, martial": {
+         "twoHands": {
+          "bonus": 0,
+          "bonusWhenProficient": 0,
+          "penaltyOfTheRoll": 0,
+          "penaltyWhenProficient": 0,
+          "parts": [],
+          "partsWhenProficient": [],
+          "twoHands": true,
+          "penalty": 0
+         },
+         "oneHand": {
+          "bonus": -8,
+          "bonusWhenProficient": -4,
+          "penaltyOfTheRoll": 0,
+          "penaltyWhenProficient": 0,
+          "parts": [
+           "Two-Weapon Fighting -4",
+           "Non-Proficiency Penalty -4"
+          ],
+          "partsWhenProficient": [
+           "Two-Weapon Fighting -4"
+          ],
+          "twoHands": false,
+          "penalty": 4
+         },
+         "twoHandsAgain": {
+          "bonus": 0,
+          "bonusWhenProficient": 0,
+          "penaltyOfTheRoll": 0,
+          "penaltyWhenProficient": 0,
+          "parts": [],
+          "partsWhenProficient": [],
+          "twoHands": true,
+          "penalty": 0
+         }
+        },
+        "option on, heirloom, wakizashi": {
+         "bonus": -4,
+         "bonusWhenProficient": 0,
+         "penaltyOfTheRoll": 0,
+         "penaltyWhenProficient": 0,
+         "parts": [
+          "Non-Proficiency Penalty -4"
+         ],
+         "partsWhenProficient": [],
+         "twoHands": false,
+         "penalty": 4
+        },
+        "option on, heirloom, nodachi": {
+         "bonus": -4,
+         "bonusWhenProficient": 0,
+         "penaltyOfTheRoll": 0,
+         "penaltyWhenProficient": 0,
+         "parts": [
+          "Non-Proficiency Penalty -4"
+         ],
+         "partsWhenProficient": [],
+         "twoHands": true,
+         "penalty": 4
+        },
+        "option on, heirloom, branchedSpear": {
+         "bonus": -4,
+         "bonusWhenProficient": 0,
+         "penaltyOfTheRoll": 0,
+         "penaltyWhenProficient": 0,
+         "parts": [
+          "Non-Proficiency Penalty -4"
+         ],
+         "partsWhenProficient": [],
+         "twoHands": true,
+         "penalty": 4
+        },
+        "option on, heirloom, greatsword": {
+         "bonus": -4,
+         "bonusWhenProficient": 0,
+         "penaltyOfTheRoll": 0,
+         "penaltyWhenProficient": 0,
+         "parts": [
+          "Non-Proficiency Penalty -4"
+         ],
+         "partsWhenProficient": [],
+         "twoHands": true,
+         "penalty": 4
+        },
+        "option off, untrained": {
+         "twoHands": {
+          "bonus": -4,
+          "bonusWhenProficient": 0,
+          "penaltyOfTheRoll": 4,
+          "penaltyWhenProficient": 0,
+          "parts": [],
+          "partsWhenProficient": [],
+          "twoHands": true,
+          "penalty": 4
+         },
+         "oneHand": {
+          "bonus": -8,
+          "bonusWhenProficient": -4,
+          "penaltyOfTheRoll": 4,
+          "penaltyWhenProficient": 0,
+          "parts": [
+           "Two-Weapon Fighting -4"
+          ],
+          "partsWhenProficient": [
+           "Two-Weapon Fighting -4"
+          ],
+          "twoHands": false,
+          "penalty": 4
+         },
+         "twoHandsAgain": {
+          "bonus": -4,
+          "bonusWhenProficient": 0,
+          "penaltyOfTheRoll": 4,
+          "penaltyWhenProficient": 0,
+          "parts": [],
+          "partsWhenProficient": [],
+          "twoHands": true,
+          "penalty": 4
+         }
+        },
+        "option off, heirloom": {
+         "twoHands": {
+          "bonus": 0,
+          "bonusWhenProficient": 0,
+          "penaltyOfTheRoll": 0,
+          "penaltyWhenProficient": 0,
+          "parts": [],
+          "partsWhenProficient": [],
+          "twoHands": true,
+          "penalty": 0
+         },
+         "oneHand": {
+          "bonus": -8,
+          "bonusWhenProficient": -4,
+          "penaltyOfTheRoll": 4,
+          "penaltyWhenProficient": 0,
+          "parts": [
+           "Two-Weapon Fighting -4"
+          ],
+          "partsWhenProficient": [
+           "Two-Weapon Fighting -4"
+          ],
+          "twoHands": false,
+          "penalty": 4
+         },
+         "twoHandsAgain": {
+          "bonus": 0,
+          "bonusWhenProficient": 0,
+          "penaltyOfTheRoll": 0,
+          "penaltyWhenProficient": 0,
+          "parts": [],
+          "partsWhenProficient": [],
+          "twoHands": true,
+          "penalty": 0
+         }
+        },
+        "option off, martial": {
+         "twoHands": {
+          "bonus": 0,
+          "bonusWhenProficient": 0,
+          "penaltyOfTheRoll": 0,
+          "penaltyWhenProficient": 0,
+          "parts": [],
+          "partsWhenProficient": [],
+          "twoHands": true,
+          "penalty": 0
+         },
+         "oneHand": {
+          "bonus": -8,
+          "bonusWhenProficient": -4,
+          "penaltyOfTheRoll": 4,
+          "penaltyWhenProficient": 0,
+          "parts": [
+           "Two-Weapon Fighting -4"
+          ],
+          "partsWhenProficient": [
+           "Two-Weapon Fighting -4"
+          ],
+          "twoHands": false,
+          "penalty": 4
+         },
+         "twoHandsAgain": {
+          "bonus": 0,
+          "bonusWhenProficient": 0,
+          "penaltyOfTheRoll": 0,
+          "penaltyWhenProficient": 0,
+          "parts": [],
+          "partsWhenProficient": [],
+          "twoHands": true,
+          "penalty": 0
+         }
+        },
+        "option off, heirloom, wakizashi": {
+         "bonus": -4,
+         "bonusWhenProficient": 0,
+         "penaltyOfTheRoll": 4,
+         "penaltyWhenProficient": 0,
+         "parts": [],
+         "partsWhenProficient": [],
+         "twoHands": false,
+         "penalty": 4
+        },
+        "option off, heirloom, nodachi": {
+         "bonus": -4,
+         "bonusWhenProficient": 0,
+         "penaltyOfTheRoll": 4,
+         "penaltyWhenProficient": 0,
+         "parts": [],
+         "partsWhenProficient": [],
+         "twoHands": true,
+         "penalty": 4
+        },
+        "option off, heirloom, branchedSpear": {
+         "bonus": -4,
+         "bonusWhenProficient": 0,
+         "penaltyOfTheRoll": 4,
+         "penaltyWhenProficient": 0,
+         "parts": [],
+         "partsWhenProficient": [],
+         "twoHands": true,
+         "penalty": 4
+        },
+        "option off, heirloom, greatsword": {
+         "bonus": 0,
+         "bonusWhenProficient": 0,
+         "penaltyOfTheRoll": 0,
+         "penaltyWhenProficient": 0,
+         "parts": [],
+         "partsWhenProficient": [],
+         "twoHands": true,
+         "penalty": 0
+        },
+        "set changed and back": {
+         "twoHands": {
+          "bonus": 0,
+          "bonusWhenProficient": 0,
+          "penaltyOfTheRoll": 0,
+          "penaltyWhenProficient": 0,
+          "parts": [],
+          "partsWhenProficient": [],
+          "twoHands": true,
+          "penalty": 0
+         },
+         "oneHand": {
+          "bonus": -8,
+          "bonusWhenProficient": -4,
+          "penaltyOfTheRoll": 0,
+          "penaltyWhenProficient": 0,
+          "parts": [
+           "Two-Weapon Fighting -4",
+           "Non-Proficiency Penalty -4"
+          ],
+          "partsWhenProficient": [
+           "Two-Weapon Fighting -4"
+          ],
+          "twoHands": false,
+          "penalty": 4
+         },
+         "twoHandsAgain": {
+          "bonus": 0,
+          "bonusWhenProficient": 0,
+          "penaltyOfTheRoll": 0,
+          "penaltyWhenProficient": 0,
+          "parts": [],
+          "partsWhenProficient": [],
+          "twoHands": true,
+          "penalty": 0
+         }
+        },
+        "ordered attack": {
+         "ownKatana": true,
+         "twoHands": true,
+         "bonus": 2,
+         "penaltyOfTheRoll": 0,
+         "bonusWhenProficient": 0,
+         "flanked": true
+        }
+       },
+       "buffEvents": [],
+       "attackRollsOnWatchedUnits": {
+        "length": 61,
+        "first": [
+         {
+          "initiator": "StartGame_Player_Unit",
+          "target": "KmgLoaderCompat_Hostile_1",
+          "targetArmorClass": 10,
+          "targetFlatFooted": true,
+          "hit": false,
+          "gameSeconds": 43230.77
+         },
+         {
+          "initiator": "StartGame_Player_Unit",
+          "target": "KmgLoaderCompat_Hostile_1",
+          "targetArmorClass": 10,
+          "targetFlatFooted": true,
+          "hit": false,
+          "gameSeconds": 43230.77
+         },
+         {
+          "initiator": "StartGame_Player_Unit",
+          "target": "KmgLoaderCompat_Hostile_1",
+          "targetArmorClass": 10,
+          "targetFlatFooted": true,
+          "hit": true,
+          "gameSeconds": 43230.77
+         },
+         {
+          "initiator": "StartGame_Player_Unit",
+          "target": "KmgLoaderCompat_Hostile_1",
+          "targetArmorClass": 10,
+          "targetFlatFooted": true,
+          "hit": true,
+          "gameSeconds": 43230.77
+         },
+         {
+          "initiator": "StartGame_Player_Unit",
+          "target": "KmgLoaderCompat_Hostile_1",
+          "targetArmorClass": 10,
+          "targetFlatFooted": true,
+          "hit": false,
+          "gameSeconds": 43230.77
+         },
+         {
+          "initiator": "StartGame_Player_Unit",
+          "target": "KmgLoaderCompat_Hostile_1",
+          "targetArmorClass": 10,
+          "targetFlatFooted": true,
+          "hit": false,
+          "gameSeconds": 43230.77
+         },
+         {
+          "initiator": "StartGame_Player_Unit",
+          "target": "KmgLoaderCompat_Hostile_1",
+          "targetArmorClass": 10,
+          "targetFlatFooted": true,
+          "hit": false,
+          "gameSeconds": 43230.81
+         },
+         {
+          "initiator": "StartGame_Player_Unit",
+          "target": "KmgLoaderCompat_Hostile_1",
+          "targetArmorClass": 10,
+          "targetFlatFooted": true,
+          "hit": true,
+          "gameSeconds": 43230.81
+         },
+         {
+          "initiator": "StartGame_Player_Unit",
+          "target": "KmgLoaderCompat_Hostile_1",
+          "targetArmorClass": 10,
+          "targetFlatFooted": true,
+          "hit": true,
+          "gameSeconds": 43230.81
+         },
+         {
+          "initiator": "StartGame_Player_Unit",
+          "target": "KmgLoaderCompat_Hostile_1",
+          "targetArmorClass": 10,
+          "targetFlatFooted": true,
+          "hit": true,
+          "gameSeconds": 43230.81
+         },
+         {
+          "initiator": "StartGame_Player_Unit",
+          "target": "KmgLoaderCompat_Hostile_1",
+          "targetArmorClass": 10,
+          "targetFlatFooted": true,
+          "hit": false,
+          "gameSeconds": 43230.81
+         },
+         {
+          "initiator": "StartGame_Player_Unit",
+          "target": "KmgLoaderCompat_Hostile_1",
+          "targetArmorClass": 10,
+          "targetFlatFooted": true,
+          "hit": false,
+          "gameSeconds": 43230.81
+         }
+        ]
+       },
+       "attackRollsByShooters": [
+        {
+         "initiator": "StartGame_Player_Unit",
+         "target": "KmgLoaderCompat_Hostile_1",
+         "weapon": "KMG_EasternWeapons_Katana_ColdIron_Item",
+         "weaponRangeFeet": 2,
+         "fromWeaponAttackRule": true,
+         "distanceMeters": 1.5,
+         "distanceFeet": 4.92,
+         "rangeGeometry": {
+          "shooterPositionMeters": [
+           23.008,
+           1.38278246,
+           -2.402
+          ],
+          "targetPositionMeters": [
+           23.008,
+           1.38308823,
+           -0.90199995
+          ],
+          "shooterSize": "Medium",
+          "targetSize": "Medium",
+          "shooterCorpulenceMeters": 0.5,
+          "targetCorpulenceMeters": 0.5,
+          "centerFeet": 4.9213,
+          "edgeFeet": 1.6404
+         },
+         "rangeBonusFeet": 0,
+         "natural": 18,
+         "attackBonus": 2,
+         "attackBonusPenalty": 0,
+         "shootingIntoMeleePenalty": 0,
+         "result": "CriticalHit",
+         "hit": true,
+         "targetHitPointsLeft": 5000,
+         "centerDistanceMetersUnrounded": 1.5,
+         "selectedArmorClass": 10,
+         "targetFlatFooted": false,
+         "targetOrdinaryArmorClass": 10,
+         "targetTouchArmorClass": 10,
+         "selected": "undetermined",
+         "productArmorClassMessage": null,
+         "completedWithoutMisfire": false,
+         "autoHit": false,
+         "criticalRoll": true,
+         "criticalConfirmed": true,
+         "precisionImmune": false,
+         "initiatorInCombat": true,
+         "targetInCombat": true,
+         "armedWhenRollStarted": false,
+         "armedWhenRollEnded": false,
+         "gameSeconds": 43233.38,
+         "secondaryArmedWhenRollStarted": false,
+         "secondaryArmedWhenRollEnded": false,
+         "sequence": 1,
+         "initiatorCharacterLevel": 1,
+         "targetCharacterLevel": 0,
+         "targetHelpless": false,
+         "exactWatchedInstanceAtRollStart": false,
+         "exactWatchedInstanceAtRollEnd": false
+        }
+       ],
+       "damageOnWatchedUnits": [
+        {
+         "targetId": "ae14770b-8bc7-471b-85d4-7efd5cbc182b",
+         "sourceId": "8fc56f55-c4e4-4951-9ed5-ec2ed1941c37",
+         "kind": "hitPoints",
+         "source": "StartGame_Player_Unit",
+         "target": "KmgLoaderCompat_Hostile_1",
+         "amount": 3,
+         "gameSeconds": 43233.38,
+         "fromShooter": true,
+         "hasAttackRoll": true,
+         "precisionDisabled": false,
+         "applied": 3,
+         "beforeDifficulty": 3,
+         "targetHitPointsLeft": 4997,
+         "sequence": 2,
+         "watchedInstanceOnUnitAtThisEvent": false,
+         "packets": 1,
+         "packetKind": "physical",
+         "diceRolls": 1,
+         "diceSides": 8,
+         "bonus": 0,
+         "criticalModifier": 2,
+         "rolled": 3,
+         "final": 3,
+         "deedShape": false
+        }
+       ],
+       "pausesLifted": 1,
+       "gameModeAtEnd": "Pause",
+       "findings": [],
+       "endedBecause": "",
+       "turnBasedCombat": false,
+       "termination": {
+        "step": "1|kmgDeedLifecycle_katanaGrip",
+        "testFailure": "",
+        "passed": true,
+        "isolationRestored": true,
+        "cleanupAttempted": [
+         "black tentacles resources",
+         "magic circle scroll state",
+         "reporter repairs state",
+         "native projectile reader",
+         "projectile camera",
+         "event subscription",
+         "forced natural roll",
+         "pause",
+         "blueprint clone 1 of 1"
+        ],
+        "cleanupFailures": []
+       }
+      }
+     }
+    },
+    {
+     "label": "02-katana-grip-loaded",
+     "seconds": 137,
+     "verdict": "PASS",
+     "problems": [],
+     "harness": "passed",
+     "log": {
+      "present": [
+       "[blueprints][initialize.complete] x1",
+       "[heirloom-weapons][initialize.complete] x2"
+      ],
+      "absent": [
+       "[initialize.root-cause] x0",
+       "[initialize.failed] x0",
+       "TypeInitializationException x0",
+       "[arms-armor-penalty.failed] x0"
+      ],
+      "once": []
+     },
+     "activeMods": [
+      "ArmsArmor 1.0.10",
+      "CallOfTheWild 1.14.4c-2.1",
+      "KingmakerGunslinger 0.0.222",
+      "KmgLoaderCompatHarness 0.1.0",
+      "ZFavoredClass 1.3.1"
+     ],
+     "harnessResultSha256": "0cfd179e466ff680f3be14ebe2769004a79bc41e19deaac5a2817fe4613dd035",
+     "steps": [
+      {
+       "step": "expectLoadedFrom[loaded-from-katanagrip](katanagrip)",
+       "label": null,
+       "status": "Done",
+       "failure": null
+      },
+      {
+       "step": "kmgDeedLifecycle[katanaGripLoaded](katanaGripLoaded)",
+       "label": null,
+       "status": "Done",
+       "failure": null
+      }
+     ],
+     "observations": {
+      "conditions": {},
+      "kmgDeedLifecycle_katanaGripLoaded": {
+       "screenshots": [],
+       "script": "katanaGripLoaded",
+       "gameMode": "Default",
+       "turnBasedSetting": false,
+       "grips": {
+        "loaded, heirloom": {
+         "twoHands": {
+          "bonus": 0,
+          "bonusWhenProficient": 0,
+          "penaltyOfTheRoll": 0,
+          "penaltyWhenProficient": 0,
+          "parts": [],
+          "partsWhenProficient": [],
+          "twoHands": true,
+          "penalty": 0
+         },
+         "oneHand": {
+          "bonus": -8,
+          "bonusWhenProficient": -4,
+          "penaltyOfTheRoll": 0,
+          "penaltyWhenProficient": 0,
+          "parts": [
+           "Two-Weapon Fighting -4",
+           "Non-Proficiency Penalty -4"
+          ],
+          "partsWhenProficient": [
+           "Two-Weapon Fighting -4"
+          ],
+          "twoHands": false,
+          "penalty": 4
+         },
+         "twoHandsAgain": {
+          "bonus": 0,
+          "bonusWhenProficient": 0,
+          "penaltyOfTheRoll": 0,
+          "penaltyWhenProficient": 0,
+          "parts": [],
+          "partsWhenProficient": [],
+          "twoHands": true,
+          "penalty": 0
+         }
+        }
+       },
+       "buffEvents": [],
+       "attackRollsOnWatchedUnits": [
+        {
+         "initiator": "StartGame_Player_Unit",
+         "target": "KmgLoaderCompat_Hostile_1",
+         "targetArmorClass": 10,
+         "targetFlatFooted": true,
+         "hit": true,
+         "gameSeconds": 43238.18
+        },
+        {
+         "initiator": "StartGame_Player_Unit",
+         "target": "KmgLoaderCompat_Hostile_1",
+         "targetArmorClass": 10,
+         "targetFlatFooted": true,
+         "hit": true,
+         "gameSeconds": 43238.18
+        },
+        {
+         "initiator": "StartGame_Player_Unit",
+         "target": "KmgLoaderCompat_Hostile_1",
+         "targetArmorClass": 10,
+         "targetFlatFooted": true,
+         "hit": false,
+         "gameSeconds": 43238.18
+        },
+        {
+         "initiator": "StartGame_Player_Unit",
+         "target": "KmgLoaderCompat_Hostile_1",
+         "targetArmorClass": 10,
+         "targetFlatFooted": true,
+         "hit": false,
+         "gameSeconds": 43238.18
+        },
+        {
+         "initiator": "StartGame_Player_Unit",
+         "target": "KmgLoaderCompat_Hostile_1",
+         "targetArmorClass": 10,
+         "targetFlatFooted": true,
+         "hit": false,
+         "gameSeconds": 43238.18
+        },
+        {
+         "initiator": "StartGame_Player_Unit",
+         "target": "KmgLoaderCompat_Hostile_1",
+         "targetArmorClass": 10,
+         "targetFlatFooted": true,
+         "hit": false,
+         "gameSeconds": 43238.18
+        }
+       ],
+       "damageOnWatchedUnits": [],
+       "pausesLifted": 0,
+       "gameModeAtEnd": "Pause",
+       "findings": [],
+       "endedBecause": "",
+       "turnBasedCombat": false,
+       "termination": {
+        "step": "1|kmgDeedLifecycle_katanaGripLoaded",
+        "testFailure": "",
+        "passed": true,
+        "isolationRestored": true,
+        "cleanupAttempted": [
+         "black tentacles resources",
+         "magic circle scroll state",
+         "reporter repairs state",
+         "native projectile reader",
+         "projectile camera",
+         "event subscription",
+         "forced natural roll",
+         "pause",
+         "unit 1 of 1",
+         "blueprint clone 1 of 1"
+        ],
+        "cleanupFailures": []
+       }
+      }
+     }
+    }
+   ]
+  },
+  "repaired-alone": {
+   "what": "Repaired build without Arms and Armor",
+   "run": "20261231T213223Z-umm-0.31.1-katana-grip-alone",
+   "session": "katana-grip-alone",
+   "machine": "DATA (Windows 10), disposable game copy",
+   "summarySha256": "74ec5a98e3228b616eb770677298353924ec7643ddd3b5f2895ddd1915949af7",
+   "package": {
+    "mode": "development",
+    "version": "0.0.222",
+    "producerCommit": "26ccf083208a9cce436aa78309a503ba347bb943",
+    "packageSha256": "c0bba2c62776177e8e39e30fa4ff9baef9b08f2e52362c93882aa3d0dedb782f",
+    "dllSha256": "2759a028653ffeb1afc2e2b57c844fb0f51f3ec03f63e207238ea97fb1150c10"
+   },
+   "loader": "umm-0.31.1",
+   "mods": {
+    "KingmakerGunslinger": {
+     "dllSha256": "2759a028653ffeb1afc2e2b57c844fb0f51f3ec03f63e207238ea97fb1150c10"
+    },
+    "KmgLoaderCompatHarness": {
+     "dllSha256": "e21ec105ca565dbc811f4e2fcdcbcb749b0fc21eb69de12e9709526996d528e4"
+    }
+   },
+   "result": "pass",
+   "restoration": {
+    "transactionSucceeded": true,
+    "registryRestored": true,
+    "ownerIntegrity": "verified",
+    "ownerSaveFiles": 95,
+    "ownerSavesUnchanged": true,
+    "ownerInstallUnchanged": true
+   },
+   "launches": [
+    {
+     "label": "01-katana-grip",
+     "seconds": 101,
+     "verdict": "PASS",
+     "problems": [],
+     "harness": "passed",
+     "log": {
+      "present": [
+       "[blueprints][initialize.complete] x1",
+       "[heirloom-weapons][initialize.complete] x2"
+      ],
+      "absent": [
+       "[initialize.root-cause] x0",
+       "[initialize.failed] x0",
+       "TypeInitializationException x0",
+       "[arms-armor-penalty.failed] x0"
+      ],
+      "once": []
+     },
+     "activeMods": [
+      "KingmakerGunslinger 0.0.222",
+      "KmgLoaderCompatHarness 0.1.0"
+     ],
+     "harnessResultSha256": "da13651e8fac2550860c48304b99cc412b9ce6b16dce454876d6c2a00143dd8c",
+     "steps": [
+      {
+       "step": "expectMods(KingmakerGunslinger,KmgLoaderCompatHarness)",
+       "label": null,
+       "status": "Done",
+       "failure": null
+      },
+      {
+       "step": "kmgDeedLifecycle[katanaGrip](katanaGrip)",
+       "label": null,
+       "status": "Done",
+       "failure": null
+      },
+      {
+       "step": "saveGame[katanagrip]",
+       "label": null,
+       "status": "Done",
+       "failure": null
+      }
+     ],
+     "observations": {
+      "conditions": {},
+      "modsWithLoadErrors": [],
+      "kmgDeedLifecycle_katanaGrip": {
+       "screenshots": [],
+       "script": "katanaGrip",
+       "gameMode": "Default",
+       "turnBasedSetting": false,
+       "armsArmorInstalled": false,
+       "armsArmorRepair": "absent",
+       "broadMartial": [
+        "MartialWeaponProficiency"
+       ],
+       "grips": {
+        "option off, untrained": {
+         "twoHands": {
+          "bonus": -4,
+          "bonusWhenProficient": 0,
+          "penaltyOfTheRoll": 4,
+          "penaltyWhenProficient": 0,
+          "parts": [],
+          "partsWhenProficient": [],
+          "twoHands": true,
+          "penalty": 4
+         },
+         "oneHand": {
+          "bonus": -8,
+          "bonusWhenProficient": -4,
+          "penaltyOfTheRoll": 4,
+          "penaltyWhenProficient": 0,
+          "parts": [
+           " -4"
+          ],
+          "partsWhenProficient": [
+           " -4"
+          ],
+          "twoHands": false,
+          "penalty": 4
+         },
+         "twoHandsAgain": {
+          "bonus": -4,
+          "bonusWhenProficient": 0,
+          "penaltyOfTheRoll": 4,
+          "penaltyWhenProficient": 0,
+          "parts": [],
+          "partsWhenProficient": [],
+          "twoHands": true,
+          "penalty": 4
+         }
+        },
+        "option off, heirloom": {
+         "twoHands": {
+          "bonus": 0,
+          "bonusWhenProficient": 0,
+          "penaltyOfTheRoll": 0,
+          "penaltyWhenProficient": 0,
+          "parts": [],
+          "partsWhenProficient": [],
+          "twoHands": true,
+          "penalty": 0
+         },
+         "oneHand": {
+          "bonus": -8,
+          "bonusWhenProficient": -4,
+          "penaltyOfTheRoll": 4,
+          "penaltyWhenProficient": 0,
+          "parts": [
+           " -4"
+          ],
+          "partsWhenProficient": [
+           " -4"
+          ],
+          "twoHands": false,
+          "penalty": 4
+         },
+         "twoHandsAgain": {
+          "bonus": 0,
+          "bonusWhenProficient": 0,
+          "penaltyOfTheRoll": 0,
+          "penaltyWhenProficient": 0,
+          "parts": [],
+          "partsWhenProficient": [],
+          "twoHands": true,
+          "penalty": 0
+         }
+        },
+        "option off, martial": {
+         "twoHands": {
+          "bonus": 0,
+          "bonusWhenProficient": 0,
+          "penaltyOfTheRoll": 0,
+          "penaltyWhenProficient": 0,
+          "parts": [],
+          "partsWhenProficient": [],
+          "twoHands": true,
+          "penalty": 0
+         },
+         "oneHand": {
+          "bonus": -8,
+          "bonusWhenProficient": -4,
+          "penaltyOfTheRoll": 4,
+          "penaltyWhenProficient": 0,
+          "parts": [
+           " -4"
+          ],
+          "partsWhenProficient": [
+           " -4"
+          ],
+          "twoHands": false,
+          "penalty": 4
+         },
+         "twoHandsAgain": {
+          "bonus": 0,
+          "bonusWhenProficient": 0,
+          "penaltyOfTheRoll": 0,
+          "penaltyWhenProficient": 0,
+          "parts": [],
+          "partsWhenProficient": [],
+          "twoHands": true,
+          "penalty": 0
+         }
+        },
+        "option off, heirloom, wakizashi": {
+         "bonus": -4,
+         "bonusWhenProficient": 0,
+         "penaltyOfTheRoll": 4,
+         "penaltyWhenProficient": 0,
+         "parts": [],
+         "partsWhenProficient": [],
+         "twoHands": false,
+         "penalty": 4
+        },
+        "option off, heirloom, nodachi": {
+         "bonus": -4,
+         "bonusWhenProficient": 0,
+         "penaltyOfTheRoll": 4,
+         "penaltyWhenProficient": 0,
+         "parts": [],
+         "partsWhenProficient": [],
+         "twoHands": true,
+         "penalty": 4
+        },
+        "option off, heirloom, branchedSpear": {
+         "bonus": -4,
+         "bonusWhenProficient": 0,
+         "penaltyOfTheRoll": 4,
+         "penaltyWhenProficient": 0,
+         "parts": [],
+         "partsWhenProficient": [],
+         "twoHands": true,
+         "penalty": 4
+        },
+        "option off, heirloom, greatsword": {
+         "bonus": 0,
+         "bonusWhenProficient": 0,
+         "penaltyOfTheRoll": 0,
+         "penaltyWhenProficient": 0,
+         "parts": [],
+         "partsWhenProficient": [],
+         "twoHands": true,
+         "penalty": 0
+        },
+        "set changed and back": {
+         "twoHands": {
+          "bonus": 0,
+          "bonusWhenProficient": 0,
+          "penaltyOfTheRoll": 0,
+          "penaltyWhenProficient": 0,
+          "parts": [],
+          "partsWhenProficient": [],
+          "twoHands": true,
+          "penalty": 0
+         },
+         "oneHand": {
+          "bonus": -8,
+          "bonusWhenProficient": -4,
+          "penaltyOfTheRoll": 4,
+          "penaltyWhenProficient": 0,
+          "parts": [
+           " -4"
+          ],
+          "partsWhenProficient": [
+           " -4"
+          ],
+          "twoHands": false,
+          "penalty": 4
+         },
+         "twoHandsAgain": {
+          "bonus": 0,
+          "bonusWhenProficient": 0,
+          "penaltyOfTheRoll": 0,
+          "penaltyWhenProficient": 0,
+          "parts": [],
+          "partsWhenProficient": [],
+          "twoHands": true,
+          "penalty": 0
+         }
+        },
+        "ordered attack": {
+         "ownKatana": true,
+         "twoHands": true,
+         "bonus": 2,
+         "penaltyOfTheRoll": 0,
+         "bonusWhenProficient": 0,
+         "flanked": true
+        }
+       },
+       "buffEvents": [],
+       "attackRollsOnWatchedUnits": [
+        {
+         "initiator": "StartGame_Player_Unit",
+         "target": "KmgLoaderCompat_Hostile_1",
+         "targetArmorClass": 10,
+         "targetFlatFooted": true,
+         "hit": true,
+         "gameSeconds": 43230.85
+        },
+        {
+         "initiator": "StartGame_Player_Unit",
+         "target": "KmgLoaderCompat_Hostile_1",
+         "targetArmorClass": 10,
+         "targetFlatFooted": true,
+         "hit": false,
+         "gameSeconds": 43230.85
+        },
+        {
+         "initiator": "StartGame_Player_Unit",
+         "target": "KmgLoaderCompat_Hostile_1",
+         "targetArmorClass": 10,
+         "targetFlatFooted": true,
+         "hit": true,
+         "gameSeconds": 43230.85
+        },
+        {
+         "initiator": "StartGame_Player_Unit",
+         "target": "KmgLoaderCompat_Hostile_1",
+         "targetArmorClass": 10,
+         "targetFlatFooted": true,
+         "hit": true,
+         "gameSeconds": 43230.85
+        },
+        {
+         "initiator": "StartGame_Player_Unit",
+         "target": "KmgLoaderCompat_Hostile_1",
+         "targetArmorClass": 10,
+         "targetFlatFooted": true,
+         "hit": true,
+         "gameSeconds": 43230.85
+        },
+        {
+         "initiator": "StartGame_Player_Unit",
+         "target": "KmgLoaderCompat_Hostile_1",
+         "targetArmorClass": 10,
+         "targetFlatFooted": true,
+         "hit": true,
+         "gameSeconds": 43230.85
+        },
+        {
+         "initiator": "StartGame_Player_Unit",
+         "target": "KmgLoaderCompat_Hostile_1",
+         "targetArmorClass": 10,
+         "targetFlatFooted": true,
+         "hit": false,
+         "gameSeconds": 43230.89
+        },
+        {
+         "initiator": "StartGame_Player_Unit",
+         "target": "KmgLoaderCompat_Hostile_1",
+         "targetArmorClass": 10,
+         "targetFlatFooted": true,
+         "hit": false,
+         "gameSeconds": 43230.89
+        },
+        {
+         "initiator": "StartGame_Player_Unit",
+         "target": "KmgLoaderCompat_Hostile_1",
+         "targetArmorClass": 10,
+         "targetFlatFooted": true,
+         "hit": true,
+         "gameSeconds": 43230.89
+        },
+        {
+         "initiator": "StartGame_Player_Unit",
+         "target": "KmgLoaderCompat_Hostile_1",
+         "targetArmorClass": 10,
+         "targetFlatFooted": true,
+         "hit": false,
+         "gameSeconds": 43230.89
+        },
+        {
+         "initiator": "StartGame_Player_Unit",
+         "target": "KmgLoaderCompat_Hostile_1",
+         "targetArmorClass": 10,
+         "targetFlatFooted": true,
+         "hit": true,
+         "gameSeconds": 43230.89
+        },
+        {
+         "initiator": "StartGame_Player_Unit",
+         "target": "KmgLoaderCompat_Hostile_1",
+         "targetArmorClass": 10,
+         "targetFlatFooted": true,
+         "hit": false,
+         "gameSeconds": 43230.89
+        },
+        {
+         "initiator": "StartGame_Player_Unit",
+         "target": "KmgLoaderCompat_Hostile_1",
+         "targetArmorClass": 10,
+         "targetFlatFooted": true,
+         "hit": false,
+         "gameSeconds": 43230.89
+        },
+        {
+         "initiator": "StartGame_Player_Unit",
+         "target": "KmgLoaderCompat_Hostile_1",
+         "targetArmorClass": 10,
+         "targetFlatFooted": true,
+         "hit": true,
+         "gameSeconds": 43230.89
+        },
+        {
+         "initiator": "StartGame_Player_Unit",
+         "target": "KmgLoaderCompat_Hostile_1",
+         "targetArmorClass": 10,
+         "targetFlatFooted": true,
+         "hit": false,
+         "gameSeconds": 43230.89
+        },
+        {
+         "initiator": "StartGame_Player_Unit",
+         "target": "KmgLoaderCompat_Hostile_1",
+         "targetArmorClass": 10,
+         "targetFlatFooted": true,
+         "hit": false,
+         "gameSeconds": 43230.89
+        },
+        {
+         "initiator": "StartGame_Player_Unit",
+         "target": "KmgLoaderCompat_Hostile_1",
+         "targetArmorClass": 10,
+         "targetFlatFooted": true,
+         "hit": true,
+         "gameSeconds": 43230.89
+        },
+        {
+         "initiator": "StartGame_Player_Unit",
+         "target": "KmgLoaderCompat_Hostile_1",
+         "targetArmorClass": 10,
+         "targetFlatFooted": true,
+         "hit": true,
+         "gameSeconds": 43230.89
+        },
+        {
+         "initiator": "StartGame_Player_Unit",
+         "target": "KmgLoaderCompat_Hostile_1",
+         "targetArmorClass": 10,
+         "targetFlatFooted": true,
+         "hit": true,
+         "gameSeconds": 43230.89
+        },
+        {
+         "initiator": "StartGame_Player_Unit",
+         "target": "KmgLoaderCompat_Hostile_1",
+         "targetArmorClass": 10,
+         "targetFlatFooted": true,
+         "hit": true,
+         "gameSeconds": 43230.89
+        },
+        {
+         "initiator": "StartGame_Player_Unit",
+         "target": "KmgLoaderCompat_Hostile_1",
+         "targetArmorClass": 10,
+         "targetFlatFooted": true,
+         "hit": false,
+         "gameSeconds": 43230.89
+        },
+        {
+         "initiator": "StartGame_Player_Unit",
+         "target": "KmgLoaderCompat_Hostile_1",
+         "targetArmorClass": 10,
+         "targetFlatFooted": true,
+         "hit": true,
+         "gameSeconds": 43230.89
+        },
+        {
+         "initiator": "StartGame_Player_Unit",
+         "target": "KmgLoaderCompat_Hostile_1",
+         "targetArmorClass": 10,
+         "targetFlatFooted": true,
+         "hit": true,
+         "gameSeconds": 43230.89
+        },
+        {
+         "initiator": "StartGame_Player_Unit",
+         "target": "KmgLoaderCompat_Hostile_1",
+         "targetArmorClass": 10,
+         "targetFlatFooted": true,
+         "hit": true,
+         "gameSeconds": 43230.89
+        },
+        {
+         "initiator": "StartGame_Player_Unit",
+         "target": "KmgLoaderCompat_Hostile_1",
+         "targetArmorClass": 10,
+         "targetFlatFooted": true,
+         "hit": true,
+         "gameSeconds": 43230.89
+        },
+        {
+         "initiator": "StartGame_Player_Unit",
+         "target": "KmgLoaderCompat_Hostile_1",
+         "targetArmorClass": 10,
+         "targetFlatFooted": true,
+         "hit": true,
+         "gameSeconds": 43230.89
+        },
+        {
+         "initiator": "StartGame_Player_Unit",
+         "target": "KmgLoaderCompat_Hostile_1",
+         "targetArmorClass": 10,
+         "targetFlatFooted": true,
+         "hit": true,
+         "gameSeconds": 43230.89
+        },
+        {
+         "initiator": "StartGame_Player_Unit",
+         "target": "KmgLoaderCompat_Hostile_1",
+         "targetArmorClass": 10,
+         "targetFlatFooted": true,
+         "hit": true,
+         "gameSeconds": 43230.89
+        },
+        {
+         "initiator": "StartGame_Player_Unit",
+         "target": "KmgLoaderCompat_Hostile_1",
+         "targetArmorClass": 10,
+         "targetFlatFooted": true,
+         "hit": false,
+         "gameSeconds": 43230.89
+        },
+        {
+         "initiator": "StartGame_Player_Unit",
+         "target": "KmgLoaderCompat_Hostile_1",
+         "targetArmorClass": 10,
+         "targetFlatFooted": true,
+         "hit": false,
+         "gameSeconds": 43230.89
+        },
+        {
+         "initiator": "StartGame_Player_Unit",
+         "target": "KmgLoaderCompat_Hostile_1",
+         "targetArmorClass": 10,
+         "targetFlatFooted": true,
+         "hit": true,
+         "gameSeconds": 43230.89
+        },
+        {
+         "initiator": "StartGame_Player_Unit",
+         "target": "KmgLoaderCompat_Hostile_1",
+         "targetArmorClass": 10,
+         "targetFlatFooted": true,
+         "hit": true,
+         "gameSeconds": 43230.89
+        },
+        {
+         "initiator": "StartGame_Player_Unit",
+         "target": "KmgLoaderCompat_Hostile_1",
+         "targetArmorClass": 10,
+         "targetFlatFooted": true,
+         "hit": true,
+         "gameSeconds": 43230.89
+        },
+        {
+         "initiator": "StartGame_Player_Unit",
+         "target": "KmgLoaderCompat_Hostile_1",
+         "targetArmorClass": 10,
+         "targetFlatFooted": true,
+         "hit": false,
+         "gameSeconds": 43230.89
+        },
+        {
+         "initiator": "StartGame_Player_Unit",
+         "target": "KmgLoaderCompat_Hostile_1",
+         "targetArmorClass": 10,
+         "targetFlatFooted": false,
+         "hit": false,
+         "gameSeconds": 43233.4
+        }
+       ],
+       "attackRollsByShooters": [
+        {
+         "initiator": "StartGame_Player_Unit",
+         "target": "KmgLoaderCompat_Hostile_1",
+         "weapon": "KMG_EasternWeapons_Katana_ColdIron_Item",
+         "weaponRangeFeet": 2,
+         "fromWeaponAttackRule": true,
+         "distanceMeters": 1.5,
+         "distanceFeet": 4.92,
+         "rangeGeometry": {
+          "shooterPositionMeters": [
+           23.008,
+           1.38278246,
+           -2.402
+          ],
+          "targetPositionMeters": [
+           23.008,
+           1.38308823,
+           -0.90199995
+          ],
+          "shooterSize": "Medium",
+          "targetSize": "Medium",
+          "shooterCorpulenceMeters": 0.5,
+          "targetCorpulenceMeters": 0.5,
+          "centerFeet": 4.9213,
+          "edgeFeet": 1.6404
+         },
+         "rangeBonusFeet": 0,
+         "natural": 2,
+         "attackBonus": 2,
+         "attackBonusPenalty": 0,
+         "shootingIntoMeleePenalty": 0,
+         "result": "Miss",
+         "hit": false,
+         "targetHitPointsLeft": 5000,
+         "centerDistanceMetersUnrounded": 1.5,
+         "selectedArmorClass": 10,
+         "targetFlatFooted": false,
+         "targetOrdinaryArmorClass": 10,
+         "targetTouchArmorClass": 10,
+         "selected": "undetermined",
+         "productArmorClassMessage": null,
+         "completedWithoutMisfire": false,
+         "autoHit": false,
+         "criticalRoll": false,
+         "criticalConfirmed": false,
+         "precisionImmune": false,
+         "initiatorInCombat": true,
+         "targetInCombat": true,
+         "armedWhenRollStarted": false,
+         "armedWhenRollEnded": false,
+         "gameSeconds": 43233.4,
+         "secondaryArmedWhenRollStarted": false,
+         "secondaryArmedWhenRollEnded": false,
+         "sequence": 1,
+         "initiatorCharacterLevel": 1,
+         "targetCharacterLevel": 0,
+         "targetHelpless": false,
+         "exactWatchedInstanceAtRollStart": false,
+         "exactWatchedInstanceAtRollEnd": false
+        }
+       ],
+       "damageOnWatchedUnits": [],
+       "pausesLifted": 1,
+       "gameModeAtEnd": "Pause",
+       "findings": [],
+       "endedBecause": "",
+       "turnBasedCombat": false,
+       "termination": {
+        "step": "1|kmgDeedLifecycle_katanaGrip",
+        "testFailure": "",
+        "passed": true,
+        "isolationRestored": true,
+        "cleanupAttempted": [
+         "black tentacles resources",
+         "magic circle scroll state",
+         "reporter repairs state",
+         "native projectile reader",
+         "projectile camera",
+         "event subscription",
+         "forced natural roll",
+         "pause",
+         "blueprint clone 1 of 1"
+        ],
+        "cleanupFailures": []
+       }
+      }
+     }
+    },
+    {
+     "label": "02-katana-grip-loaded",
+     "seconds": 88,
+     "verdict": "PASS",
+     "problems": [],
+     "harness": "passed",
+     "log": {
+      "present": [
+       "[blueprints][initialize.complete] x1",
+       "[heirloom-weapons][initialize.complete] x2"
+      ],
+      "absent": [
+       "[initialize.root-cause] x0",
+       "[initialize.failed] x0",
+       "TypeInitializationException x0",
+       "[arms-armor-penalty.failed] x0"
+      ],
+      "once": []
+     },
+     "activeMods": [
+      "KingmakerGunslinger 0.0.222",
+      "KmgLoaderCompatHarness 0.1.0"
+     ],
+     "harnessResultSha256": "a79241f944601a7b78857cba1906e8336505fae1847b1df249929436945c8ef5",
+     "steps": [
+      {
+       "step": "expectLoadedFrom[loaded-from-katanagrip](katanagrip)",
+       "label": null,
+       "status": "Done",
+       "failure": null
+      },
+      {
+       "step": "kmgDeedLifecycle[katanaGripLoaded](katanaGripLoaded)",
+       "label": null,
+       "status": "Done",
+       "failure": null
+      }
+     ],
+     "observations": {
+      "conditions": {},
+      "kmgDeedLifecycle_katanaGripLoaded": {
+       "screenshots": [],
+       "script": "katanaGripLoaded",
+       "gameMode": "Default",
+       "turnBasedSetting": false,
+       "grips": {
+        "loaded, heirloom": {
+         "twoHands": {
+          "bonus": 0,
+          "bonusWhenProficient": 0,
+          "penaltyOfTheRoll": 0,
+          "penaltyWhenProficient": 0,
+          "parts": [],
+          "partsWhenProficient": [],
+          "twoHands": true,
+          "penalty": 0
+         },
+         "oneHand": {
+          "bonus": -8,
+          "bonusWhenProficient": -4,
+          "penaltyOfTheRoll": 4,
+          "penaltyWhenProficient": 0,
+          "parts": [
+           " -4"
+          ],
+          "partsWhenProficient": [
+           " -4"
+          ],
+          "twoHands": false,
+          "penalty": 4
+         },
+         "twoHandsAgain": {
+          "bonus": 0,
+          "bonusWhenProficient": 0,
+          "penaltyOfTheRoll": 0,
+          "penaltyWhenProficient": 0,
+          "parts": [],
+          "partsWhenProficient": [],
+          "twoHands": true,
+          "penalty": 0
+         }
+        }
+       },
+       "buffEvents": [],
+       "attackRollsOnWatchedUnits": [
+        {
+         "initiator": "StartGame_Player_Unit",
+         "target": "KmgLoaderCompat_Hostile_1",
+         "targetArmorClass": 10,
+         "targetFlatFooted": true,
+         "hit": true,
+         "gameSeconds": 43238.32
+        },
+        {
+         "initiator": "StartGame_Player_Unit",
+         "target": "KmgLoaderCompat_Hostile_1",
+         "targetArmorClass": 10,
+         "targetFlatFooted": true,
+         "hit": false,
+         "gameSeconds": 43238.32
+        },
+        {
+         "initiator": "StartGame_Player_Unit",
+         "target": "KmgLoaderCompat_Hostile_1",
+         "targetArmorClass": 10,
+         "targetFlatFooted": true,
+         "hit": false,
+         "gameSeconds": 43238.32
+        },
+        {
+         "initiator": "StartGame_Player_Unit",
+         "target": "KmgLoaderCompat_Hostile_1",
+         "targetArmorClass": 10,
+         "targetFlatFooted": true,
+         "hit": false,
+         "gameSeconds": 43238.32
+        },
+        {
+         "initiator": "StartGame_Player_Unit",
+         "target": "KmgLoaderCompat_Hostile_1",
+         "targetArmorClass": 10,
+         "targetFlatFooted": true,
+         "hit": false,
+         "gameSeconds": 43238.32
+        },
+        {
+         "initiator": "StartGame_Player_Unit",
+         "target": "KmgLoaderCompat_Hostile_1",
+         "targetArmorClass": 10,
+         "targetFlatFooted": true,
+         "hit": true,
+         "gameSeconds": 43238.32
+        }
+       ],
+       "damageOnWatchedUnits": [],
+       "pausesLifted": 0,
+       "gameModeAtEnd": "Pause",
+       "findings": [],
+       "endedBecause": "",
+       "turnBasedCombat": false,
+       "termination": {
+        "step": "1|kmgDeedLifecycle_katanaGripLoaded",
+        "testFailure": "",
+        "passed": true,
+        "isolationRestored": true,
+        "cleanupAttempted": [
+         "black tentacles resources",
+         "magic circle scroll state",
+         "reporter repairs state",
+         "native projectile reader",
+         "projectile camera",
+         "event subscription",
+         "forced natural roll",
+         "pause",
+         "unit 1 of 1",
+         "blueprint clone 1 of 1"
+        ],
+        "cleanupFailures": []
+       }
+      }
+     }
+    }
+   ]
+  }
+ }
+}
