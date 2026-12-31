@@ -108,7 +108,8 @@ namespace KmgLoaderCompatHarness
             internal JObject Write(string path)
             {
                 File.WriteAllText(path, record.Csv());
-                JObject row = JObject.FromObject(record.Summary());
+                // Built by hand: the game's JSON defaults turn a dictionary into an array, so JObject.FromObject refuses it.
+                var row = new JObject(record.Summary().Select(value => new JProperty(value.Key, value.Value)));
                 row["file"] = Path.GetFileName(path);
                 return row;
             }
