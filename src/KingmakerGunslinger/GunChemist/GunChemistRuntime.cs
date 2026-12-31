@@ -563,6 +563,14 @@ namespace KingmakerGunslinger.GunChemist
             lock (Gate) return Provenance.TryGetValue(attack, out record) ? record : null;
         }
 
+        /// <summary>What the item carries now, and whether a readable layer is still live. Reads only.</summary>
+        internal static OrdnanceCarrierRead ReadPaidLayer(ItemEntityWeapon item, out bool live)
+        {
+            OrdnanceCarrierRead read = item == null ? OrdnanceCarrierRead.Absent : Carrier.Instance.Read(item);
+            live = read.Status == OrdnanceCarrierStatus.Present && !read.Record.IsExpiredAt(GameSeconds());
+            return read;
+        }
+
         /// <summary>Carries a live paid layer to the item that replaces its firearm, with the original context and expiry.</summary>
         internal static bool TransferPaidLayer(ItemEntityWeapon source, ItemEntityWeapon target)
         {

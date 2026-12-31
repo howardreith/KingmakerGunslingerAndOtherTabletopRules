@@ -107,6 +107,7 @@
     <Compile Include="..\..\src\KingmakerGunslinger\CraftMagicItemsCompatibility\CraftMagicItemsConversionPolicy.cs"><Link>CraftMagicItemsCompatibility\CraftMagicItemsConversionPolicy.cs</Link></Compile>
     <Compile Include="..\..\src\KingmakerGunslinger\WeaponIdentity\ReforgedWeaponIdentity.cs"><Link>WeaponIdentity\ReforgedWeaponIdentity.cs</Link></Compile>
     <Compile Include="..\..\src\KingmakerGunslinger\CraftMagicItemsCompatibility\CraftMagicItemsProjectPolicy.cs"><Link>CraftMagicItemsCompatibility\CraftMagicItemsProjectPolicy.cs</Link></Compile>
+    <Compile Include="..\..\src\KingmakerGunslinger\CraftMagicItemsCompatibility\CraftMagicItemsPublicationJournal.cs"><Link>CraftMagicItemsCompatibility\CraftMagicItemsPublicationJournal.cs</Link></Compile>
     <Compile Include="..\..\src\KingmakerGunslinger\CraftMagicItemsCompatibility\CraftMagicItemsCompatibilityPolicy.cs"><Link>CraftMagicItemsCompatibility\CraftMagicItemsCompatibilityPolicy.cs</Link></Compile>
     <Compile Include="..\..\src\KingmakerGunslinger\CraftMagicItemsCompatibility\CraftMagicItemsCompatibilityStatus.cs"><Link>CraftMagicItemsCompatibility\CraftMagicItemsCompatibilityStatus.cs</Link></Compile>
     <Compile Include="..\..\src\KingmakerGunslinger\CraftMagicItemsCompatibility\CraftMagicItemsContractProbe.cs"><Link>CraftMagicItemsCompatibility\CraftMagicItemsContractProbe.cs</Link></Compile>

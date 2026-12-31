@@ -272,7 +272,9 @@
     <Compile Include="CraftMagicItemsCompatibility\CraftMagicItemsProjectPolicy.cs" />
     <Compile Include="CraftMagicItemsCompatibility\CraftMagicItemsConversionPolicy.cs" />
     <Compile Include="CraftMagicItemsCompatibility\CraftMagicItemsConversionGuard.cs" />
+    <Compile Include="CraftMagicItemsCompatibility\CraftMagicItemsPublicationJournal.cs" />
     <Compile Include="CraftMagicItemsCompatibility\CraftMagicItemsTransactionGuard.cs" />
+    <Compile Include="CraftMagicItemsCompatibility\UnitPartStashedCraftingInputs.cs" />
     <Compile Include="CraftMagicItemsCompatibility\CraftMagicItemsReflectionBridge.cs" />
     <Compile Include="CraftMagicItemsCompatibility\CraftMagicItemsOptionalExtensionCoordinator.cs" />
     <Compile Include="UrbanBarbarian\ControlledRageAllocation.cs" />

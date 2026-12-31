@@ -73,7 +73,7 @@ def validate(root: Path) -> None:
         "KMGMagicFirearms", "CraftMundaneKMGFirearms",
         "KMGFirearmAmmunition", "KMGReliable",
         "AmmunitionBatchCount", "RollbackCompatibilityGraph",
-        "TryRestoreNewItemBaseState", "BuildCustomRecipeGuid",
+        "UndoPublication", "BuildCustomRecipeGuid",
         "FirearmRuntimeState.ReadStateTokenIds")
     coordinator = require_tokens(root / required[5],
         "CraftMagicItems", "AfterDataRead", "AddItemIdForEnchantment",

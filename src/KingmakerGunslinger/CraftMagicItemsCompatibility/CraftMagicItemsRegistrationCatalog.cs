@@ -67,13 +67,20 @@ namespace KingmakerGunslinger.CraftMagicItemsCompatibility
             Modules = modules;
             Named = weapons.Where(value => value.Policy.Role ==
                     CraftMagicItemsCatalogRole.NamedUpgradeOnly)
-                .ToDictionary(value => value.Item, value =>
-                    BlueprintItemAccess.DescriptionKey(value.Item));
+                .ToDictionary(value => value.Item.AssetGuid, value =>
+                    value.Item, StringComparer.Ordinal);
+            NamedKeys = Named.Select(value => new KeyValuePair<string,
+                string>(value.Key, BlueprintItemAccess.DescriptionKey(
+                    value.Value))).ToArray();
         }
 
-        /// <summary>Every named weapon and its description key.</summary>
-        internal Dictionary<BlueprintItemWeapon, string> Named
+        /// <summary>Every named weapon by its identity.</summary>
+        internal Dictionary<string, BlueprintItemWeapon> Named
         { get; private set; }
+
+        /// <summary>The identity and description key of each of them.
+        /// </summary>
+        private KeyValuePair<string, string>[] NamedKeys { get; set; }
 
         internal CraftMagicItemsWeaponRegistration[] Weapons
         { get; private set; }
@@ -235,22 +242,32 @@ namespace KingmakerGunslinger.CraftMagicItemsCompatibility
         /// a switched-off module count too: they stay owned.</summary>
         internal BlueprintItemWeapon NamedAncestor(BlueprintItemWeapon weapon)
         {
-            string guid = weapon == null ? null : weapon.AssetGuid;
-            if (string.IsNullOrWhiteSpace(guid)) return null;
-            return Named.Where(value => CampaignWeaponRecoveryPolicy
-                    .IsOwnedIdentity(value.Key.AssetGuid, guid, value.Value))
-                .Select(value => value.Key).SingleOrDefault();
+            string guid = weapon == null ? null :
+                ReforgedWeaponIdentity.Ancestor(weapon.AssetGuid, NamedKeys);
+            return guid == null ? null : Named[guid];
         }
 
         /// <summary>The named weapon behind a reforged identity, or null.
         /// </summary>
         internal BlueprintItemWeapon ReforgedFrom(string craftedGuid)
         {
-            if (ReforgedWeaponIdentity.ReadKey(craftedGuid) == null)
-                return null;
-            return Named.Where(value => ReforgedWeaponIdentity.IsReforgedFrom(
-                    value.Key.AssetGuid, value.Value, craftedGuid))
-                .Select(value => value.Key).SingleOrDefault();
+            string root, key;
+            if (!ReforgedWeaponIdentity.TryRead(craftedGuid, out root,
+                    out key) || key == null) return null;
+            string guid = ReforgedWeaponIdentity.Ancestor(craftedGuid,
+                NamedKeys);
+            return guid == null || guid == root ? null : Named[guid];
+        }
+
+        /// <summary>Not a type of this mod, or one that may come from
+        /// crafting as a new item: its module is on and it has a creation
+        /// base.</summary>
+        internal bool IsCreatableType(BlueprintItemWeapon weapon)
+        {
+            return IsFirearm(weapon) ? IsCreatableFirearm(weapon) :
+                !IsOwnType(weapon) || MartialCreationBases.Concat(
+                    ExoticCreationBases).Any(value => ReferenceEquals(
+                        value.Type, weapon.Type));
         }
 
         /// <summary>A weapon type that this mod adds.</summary>

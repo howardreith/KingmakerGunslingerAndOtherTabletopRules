@@ -148,7 +148,9 @@ namespace KingmakerGunslinger.CraftMagicItemsCompatibility
         private static CraftMagicItemsContract _contract;
         private static CraftMagicItemsRegistrationCatalog _catalog;
         private static Array _currentGraph;
-        private static Array _rawGraph;
+        // What this registration put into the crafting mod's lists.
+        private static readonly CraftMagicItemsPublicationJournal Published =
+            new CraftMagicItemsPublicationJournal();
         private static object _magicFirearms;
         private static object _mundaneFirearms;
         private static object _ammunition;
@@ -157,10 +159,7 @@ namespace KingmakerGunslinger.CraftMagicItemsCompatibility
         private static object _unusableRecipe;
         private static AmmunitionRenderPlan _ammunitionUiPlan;
         private static string _magicFeatGuid;
-        private static object _martialData;
         private static object _exoticData;
-        private static NewItemBaseState _martialState;
-        private static NewItemBaseState _exoticState;
         private static bool _finalized;
         private static bool _failed;
         private static int _generation;
@@ -231,27 +230,17 @@ namespace KingmakerGunslinger.CraftMagicItemsCompatibility
             }
         }
 
+        /// <summary>The crafting mod is off. It clears its own lists; anything
+        /// of this mod that is still in them goes too. Switching it on again is
+        /// a new attempt.</summary>
         internal static void ExternalDisabled()
         {
+            UndoPublication();
             lock (Gate)
             {
-                _currentGraph = null;
-                _rawGraph = null;
-                _magicFirearms = null;
-                _mundaneFirearms = null;
-                _ammunition = null;
-                _reliableRecipe = null;
-                _unusableRecipe = null;
-                _ammunitionUiPlan = null;
-                _magicFeatGuid = null;
-                _martialData = null;
-                _exoticData = null;
-                _martialState = null;
-                _exoticState = null;
+                _failed = _uiFaulted;
                 _finalized = false;
                 _deferredUiFailure = null;
-                _categoryScope = CategoryScope.None;
-                _snapshot = EmptySnapshot(_generation);
             }
         }
 
@@ -287,10 +276,6 @@ namespace KingmakerGunslinger.CraftMagicItemsCompatibility
             CraftMagicItemsContract contract;
             CraftMagicItemsRegistrationCatalog catalog;
             ModContext context;
-            object martial = null;
-            object exotic = null;
-            NewItemBaseState martialState = null;
-            NewItemBaseState exoticState = null;
             lock (Gate)
             {
                 contract = _contract;
@@ -311,9 +296,11 @@ namespace KingmakerGunslinger.CraftMagicItemsCompatibility
                     if (ReferenceEquals(raw, _currentGraph)) return raw;
                 }
 
+                // A graph from an earlier read is gone; so are its entries.
+                UndoPublication();
                 RegisterLocalization();
-                martial = RequireItemData(raw, MartialIdentity);
-                exotic = RequireItemData(raw, ExoticIdentity);
+                object martial = RequireItemData(raw, MartialIdentity);
+                object exotic = RequireItemData(raw, ExoticIdentity);
                 object arms = RequireItemData(raw, ArmsAndArmorIdentity);
                 string weaponParent = ReadString(martial, "ParentNameId");
                 string magicFeatGuid = ReadString(arms, "FeatGuid");
@@ -325,8 +312,6 @@ namespace KingmakerGunslinger.CraftMagicItemsCompatibility
                     throw new InvalidOperationException(
                         "CMI mundane weapon parent classification changed.");
 
-                martialState = CaptureNewItemBaseState(martial);
-                exoticState = CaptureNewItemBaseState(exotic);
                 AppendNewItemBases(martial, catalog.MartialCreationBases);
                 AppendNewItemBases(exotic, catalog.ExoticCreationBases);
 
@@ -356,9 +341,11 @@ namespace KingmakerGunslinger.CraftMagicItemsCompatibility
                 if (mundaneFirearms != null) additions.Add(mundaneFirearms);
                 if (ammunition != null) additions.Add(ammunition);
                 Array augmented = AppendItemData(raw, additions.ToArray());
+                Published.ReplacesArray(() => contract.ItemDataField.GetValue(
+                    null) as Array, value => contract.ItemDataField.SetValue(
+                        null, value), augmented);
                 lock (Gate)
                 {
-                    _rawGraph = raw;
                     _currentGraph = augmented;
                     _magicFirearms = magicFirearms;
                     _mundaneFirearms = mundaneFirearms;
@@ -367,10 +354,7 @@ namespace KingmakerGunslinger.CraftMagicItemsCompatibility
                     _unusableRecipe = null;
                     _ammunitionUiPlan = null;
                     _magicFeatGuid = magicFeatGuid;
-                    _martialData = martial;
                     _exoticData = exotic;
-                    _martialState = martialState;
-                    _exoticState = exoticState;
                     _finalized = false;
                     _failed = false;
                     _generation++;
@@ -388,8 +372,6 @@ namespace KingmakerGunslinger.CraftMagicItemsCompatibility
             }
             catch (Exception exception)
             {
-                TryRestoreNewItemBaseState(martial, martialState);
-                TryRestoreNewItemBaseState(exotic, exoticState);
                 Fail("graph-augmentation", exception);
                 return raw;
             }
@@ -504,8 +486,11 @@ namespace KingmakerGunslinger.CraftMagicItemsCompatibility
                     null : CreateAmmunitionRenderPlan(contract, ammunition,
                         ammunitionRecipes, catalog);
 
-                contract.AddRecipeForEnchantment.Invoke(null, new object[] {
-                    catalog.Reliable.AssetGuid, reliable });
+                Published.AddToList((IDictionary)contract
+                        .EnchantmentToRecipeField.GetValue(null),
+                    catalog.Reliable.AssetGuid, reliable, () => contract
+                        .AddRecipeForEnchantment.Invoke(null, new object[] {
+                            catalog.Reliable.AssetGuid, reliable }));
                 SynchronizeMundaneIndexes(contract, catalog,
                     mundaneFirearms);
                 object unusable = CreateReliableRecipe(catalog.Reliable);
@@ -631,20 +616,54 @@ namespace KingmakerGunslinger.CraftMagicItemsCompatibility
                 IsRecognizedCustomFamily(weapon);
         }
 
+        /// <summary>The provider offers a finished item in place of a custom
+        /// one when its enchantments match. It may only be what this operation
+        /// could make anyway.</summary>
         internal static bool ShouldRejectMatchingItem(
             BlueprintItemEquipment blueprint, BlueprintItemEquipment upgrade)
         {
             BlueprintItemWeapon weapon = blueprint as BlueprintItemWeapon;
+            return weapon != null && (!IsCandidateAllowed(blueprint) ||
+                ResultRefusal(upgrade as BlueprintItemWeapon, weapon,
+                    CraftedResultStage.Crafted) != null);
+        }
+
+        /// <summary>A registered but unavailable firearm is no target for an
+        /// upgrade, whatever the provider says.</summary>
+        internal static bool ShouldRejectUpgrade(ItemEntity item)
+        {
+            return IsAnyFirearm(item) && !IsUpgradeableFirearm(
+                item.Blueprint as BlueprintItemWeapon);
+        }
+
+        /// <summary>Why this operation may not make that item, or null.
+        /// </summary>
+        internal static string ResultRefusal(BlueprintItemWeapon source,
+            BlueprintItemWeapon result, CraftedResultStage stage)
+        {
             CraftMagicItemsRegistrationCatalog catalog;
             lock (Gate) catalog = _catalog;
-            if (catalog == null || weapon == null) return false;
-            if (_categoryScope != CategoryScope.None && upgrade == null &&
-                catalog.IsNamedUpgradeOnly(weapon))
-                return true;
-            if (upgrade == null && IsFirearm(weapon) &&
-                !catalog.IsCreatableFirearm(weapon))
-                return true;
-            return !IsCandidateAllowed(blueprint);
+            if (catalog == null || result == null) return null;
+            BlueprintItemWeapon sourceNamed = catalog.NamedAncestor(source);
+            switch (CraftMagicItemsResultPolicy.Decide(source, sourceNamed,
+                catalog.NamedAncestor(result), sourceNamed != null ||
+                    catalog.IsOwnType(source) || catalog.IsOwnType(result),
+                source != null && ReferenceEquals(source.Type, result.Type),
+                catalog.IsCreatableType(result), stage))
+            {
+                case CraftedResultDecision.NotCreatable:
+                    return result.Name + (stage == CraftedResultStage.Crafted ?
+                        " cannot be crafted." :
+                        " cannot be made by reforging.");
+                case CraftedResultDecision.NamedNotOwned:
+                    return result.Name + " is a named weapon. It can only be upgraded after you find it.";
+                case CraftedResultDecision.LosesHistory:
+                    return source.Name + " would lose its own history, so this is not possible.";
+                case CraftedResultDecision.ChangesType:
+                    return source.Name + " cannot become another type of weapon by an upgrade.";
+                default:
+                    return null;
+            }
         }
 
         internal static bool IsReliableRecipe(object recipe)
@@ -686,6 +705,10 @@ namespace KingmakerGunslinger.CraftMagicItemsCompatibility
             return false;
         }
 
+        /// <summary>Moves the round, condition, owner and paid infusion of a
+        /// firearm to its replacement. Everything is checked on both items
+        /// before the first write. The caller removes a partial write.
+        /// </summary>
         internal static void TransferOwnedFirearmState(ItemEntity resultItem,
             ItemEntity upgradeItem)
         {
@@ -693,29 +716,36 @@ namespace KingmakerGunslinger.CraftMagicItemsCompatibility
             ItemEntityWeapon target = resultItem as ItemEntityWeapon;
             if (source == null || target == null ||
                 !IsFirearm(source.Blueprint)) return;
-            if (!ReferenceEquals(source.Blueprint.Type, target.Blueprint.Type))
-            {
-                string loss = ReforgeLoss(source, target.Blueprint);
-                if (loss != null) throw new InvalidOperationException(loss);
-                if (!IsFirearm(target.Blueprint)) return;
-            }
+            string refusal = TransferRefusal(source) ??
+                (ReferenceEquals(source.Blueprint.Type, target.Blueprint.Type) ?
+                    null : ReforgeLoss(source, target.Blueprint));
+            if (refusal != null) throw new InvalidOperationException(refusal);
+            if (!IsFirearm(target.Blueprint)) return;
             IReadOnlyList<string> sourceTokens =
                 FirearmRuntimeState.ReadStateTokenIds(source);
-            IReadOnlyList<string> targetTokens =
-                FirearmRuntimeState.ReadStateTokenIds(target);
-            // A provider that already moved the state is accepted when it is
-            // exactly the same; anything else is contradictory.
-            bool moved = targetTokens.Count != 0 &&
-                targetTokens.SequenceEqual(sourceTokens);
-            if (sourceTokens.Count > 1 || (targetTokens.Count != 0 && !moved))
+            UnitEntityData owner, targetOwner;
+            bool sourceLive, targetLive;
+            BatteredFirearmOriginRuntime.TryGetOwner(source, out owner);
+            BatteredFirearmOriginRuntime.TryGetOwner(target, out targetOwner);
+            OrdnanceCarrierRead paid = GunChemistRuntime.ReadPaidLayer(source,
+                out sourceLive);
+            OrdnanceCarrierRead existing = GunChemistRuntime.ReadPaidLayer(
+                target, out targetLive);
+            if (FirearmTransferPolicy.Result(sourceTokens.ToArray(),
+                    FirearmRuntimeState.ReadStateTokenIds(target).ToArray(),
+                    owner == null ? null : owner.UniqueId,
+                    targetOwner == null ? null : targetOwner.UniqueId,
+                    existing.Status == OrdnanceCarrierStatus.Absent,
+                    sourceLive && targetLive && paid.Record.Equals(
+                        existing.Record)) != FirearmRecordProblem.None)
                 throw new InvalidOperationException(
-                    "CMI firearm upgrade state transfer found an ambiguous token carrier.");
-            if (sourceTokens.Count == 1 && !moved)
+                    "The replacement firearm already holds a different round, owner or infusion.");
+            if (sourceTokens.Count == 1 && FirearmRuntimeState
+                    .ReadStateTokenIds(target).Count == 0)
                 FirearmRuntimeState.RestoreMissingStateToken(target,
                     sourceTokens[0]);
-            UnitEntityData owner;
-            if (BatteredFirearmOriginRuntime.TryGetOwner(source, out owner))
-                BatteredFirearmOriginRuntime.Bind(target, owner);
+            if (owner != null) BatteredFirearmOriginRuntime.Bind(target,
+                owner);
             GunChemistRuntime.TransferPaidLayer(source, target);
             if (!FirearmRuntimeState.ReadStateTokenIds(source)
                     .SequenceEqual(sourceTokens) ||
@@ -735,19 +765,32 @@ namespace KingmakerGunslinger.CraftMagicItemsCompatibility
         /// null. Reads only.</summary>
         internal static string TransferRefusal(ItemEntityWeapon source)
         {
-            const string repair = " Its loading or ownership record is unclear, so it was left alone.";
             try
             {
-                if (FirearmRuntimeState.ReadStateTokenIds(source).Count > 1)
-                    return source.Name + " cannot be changed." + repair;
                 UnitEntityData owner;
                 BatteredFirearmOriginRuntime.TryGetOwner(source, out owner);
-                return null;
+                bool live;
+                OrdnanceCarrierRead paid = GunChemistRuntime.ReadPaidLayer(
+                    source, out live);
+                int records = FirearmRuntimeState.ReadStateTokenIds(source)
+                    .Count;
+                switch (FirearmTransferPolicy.Source(records, records > 1 ?
+                        0 : FirearmRuntimeState.Service.GetOrCreate(source)
+                            .Repository.State.LoadedRounds,
+                    paid.Status == OrdnanceCarrierStatus.Invalid, live))
+                {
+                    case FirearmRecordProblem.None:
+                        return null;
+                    case FirearmRecordProblem.UnreadableInfusion:
+                    case FirearmRecordProblem.InfusionWithoutRound:
+                        return source.Name + " cannot be changed. The record of its infused cartridge is unclear. Fire it if it is loaded, load it once more, and try again.";
+                }
             }
             catch (Exception)
             {
-                return source.Name + " cannot be changed." + repair;
+                // The same answer as for a record that reads as ambiguous.
             }
+            return source.Name + " cannot be changed. Its loading or ownership record is unclear, so it was left alone.";
         }
 
         /// <summary>Why this exact weapon cannot be reforged into that type,
@@ -759,8 +802,9 @@ namespace KingmakerGunslinger.CraftMagicItemsCompatibility
             lock (Gate) catalog = _catalog;
             if (catalog == null || source == null || target == null)
                 return null;
-            if (IsFirearm(target) && !catalog.IsCreatableFirearm(target))
-                return target.Name + " cannot be made by reforging.";
+            string refusal = ResultRefusal(source.Blueprint, target,
+                CraftedResultStage.ReforgeTarget);
+            if (refusal != null) return refusal;
             if (!IsFirearm(source.Blueprint)) return null;
             return !catalog.IsUpgradeableFirearm(source.Blueprint) ?
                 source.Name + " cannot be reforged." :
@@ -858,15 +902,29 @@ namespace KingmakerGunslinger.CraftMagicItemsCompatibility
             CraftMagicItemsRegistrationCatalog catalog;
             lock (Gate) catalog = _catalog;
             if (catalog == null) return null;
-            if (upgrade == null)
-                return IsFirearm(result) && !catalog.IsCreatableFirearm(result)
-                    ? result.Name + " cannot be crafted." : null;
-            if (!IsFirearm(upgrade.Blueprint)) return null;
+            string refusal = ResultRefusal(upgrade == null ? null :
+                upgrade.Blueprint, result, CraftedResultStage.Crafted);
+            if (refusal != null || upgrade == null ||
+                !IsFirearm(upgrade.Blueprint)) return refusal;
             if (!catalog.IsUpgradeableFirearm(upgrade.Blueprint))
                 return upgrade.Name + " cannot be upgraded.";
             if (missingGuardMember != null)
                 return "Firearm upgrades are off with this version of Craft Magic Items, because their cost could be lost. The log names the reason.";
             return TransferRefusal(upgrade);
+        }
+
+        /// <summary>The operation makes or changes something of this mod. All
+        /// other crafting stays the provider's own business.</summary>
+        internal static bool Concerns(ItemEntity source, BlueprintItem result)
+        {
+            CraftMagicItemsRegistrationCatalog catalog;
+            lock (Gate) catalog = _catalog;
+            if (catalog == null) return false;
+            var weapon = result as BlueprintItemWeapon;
+            return IsOwnType(source) || NamedAncestor(source) != null ||
+                catalog.IsOwnType(weapon) || catalog.NamedAncestor(weapon) !=
+                    null || catalog.Ammunition.Any(value => ReferenceEquals(
+                        value.Item, result));
         }
 
         internal static void NormalizeNewAmmunitionProject(object project)
@@ -986,7 +1044,8 @@ namespace KingmakerGunslinger.CraftMagicItemsCompatibility
 
         /// <summary>One firearm that cannot be replaced is that firearm's
         /// problem: the rest of the crafting integration stays on.</summary>
-        internal static void ReportTransferFailure(Exception exception)
+        internal static void ReportTransferFailure(Exception exception,
+            bool restored)
         {
             ModContext context;
             bool log;
@@ -998,7 +1057,7 @@ namespace KingmakerGunslinger.CraftMagicItemsCompatibility
             }
             if (log && context != null) context.Logger.Failure(
                 "craft-magic-items", "owned-firearm-state-transfer.failed",
-                "sourceUnchanged=true;replacementSuppressed=true;bridgeActive=true",
+                "originalRestored=" + restored + ";bridgeActive=true",
                 exception);
         }
 
@@ -2283,8 +2342,14 @@ namespace KingmakerGunslinger.CraftMagicItemsCompatibility
             Array result = Array.CreateInstance(rowType, rows.Count);
             for (int index = 0; index < rows.Count; index++)
                 result.SetValue(rows[index], index);
-            field.SetValue(itemData, result);
-            ResetNewItemBaseCache(itemData);
+            Action<Array> write = value =>
+            {
+                field.SetValue(itemData, value);
+                ResetNewItemBaseCache(itemData);
+            };
+            Published.ReplacesArray(() => field.GetValue(itemData) as Array,
+                write, result);
+            write(result);
         }
 
         private static void SetNewItemBases(object itemData,
@@ -2321,33 +2386,6 @@ namespace KingmakerGunslinger.CraftMagicItemsCompatibility
         {
             RequireField(itemData.GetType().BaseType,
                 "m_CachedNewItemBaseIDs").SetValue(itemData, null);
-        }
-
-        private static NewItemBaseState CaptureNewItemBaseState(
-            object itemData)
-        {
-            Type baseType = itemData.GetType().BaseType;
-            FieldInfo raw = RequireField(baseType, "m_NewItemBaseIDs");
-            FieldInfo cache = RequireField(baseType,
-                "m_CachedNewItemBaseIDs");
-            return new NewItemBaseState(raw, raw.GetValue(itemData), cache,
-                cache.GetValue(itemData));
-        }
-
-        private static void TryRestoreNewItemBaseState(object itemData,
-            NewItemBaseState state)
-        {
-            if (itemData == null || state == null) return;
-            try
-            {
-                state.RawField.SetValue(itemData, state.RawValue);
-                state.CacheField.SetValue(itemData, state.CacheValue);
-            }
-            catch
-            {
-                // The bridge is already failing closed. Avoid masking the
-                // bounded contract diagnostic with a secondary rollback error.
-            }
         }
 
         private static BlueprintItemEquipment[] ReadNewItemBases(object data)
@@ -2401,19 +2439,13 @@ namespace KingmakerGunslinger.CraftMagicItemsCompatibility
                 if (string.IsNullOrWhiteSpace(parent))
                     throw new InvalidOperationException(
                         "The CMI mundane Firearms parent is unavailable.");
-                IList children = sub.Contains(parent) ? sub[parent] as IList :
-                    null;
-                if (children == null)
+                Published.AddToList(sub, parent, mundane, () =>
                 {
-                    Type listType = contract.SubCraftingDataField.FieldType
-                        .GetGenericArguments()[1];
-                    children = Activator.CreateInstance(listType) as IList;
-                    if (children == null) throw new InvalidOperationException(
-                        "CMI SubCraftingData list shape changed.");
-                    sub.Add(parent, children);
-                }
-                if (!children.Cast<object>().Any(value => ReferenceEquals(
-                        value, mundane))) children.Add(mundane);
+                    if (!sub.Contains(parent)) sub.Add(parent,
+                        Activator.CreateInstance(contract.SubCraftingDataField
+                            .FieldType.GetGenericArguments()[1]));
+                    ((IList)sub[parent]).Add(mundane);
+                });
             }
 
             IDictionary typeIndex = contract.TypeToItemField.GetValue(null) as
@@ -2429,15 +2461,10 @@ namespace KingmakerGunslinger.CraftMagicItemsCompatibility
                 if (string.IsNullOrWhiteSpace(typeGuid))
                     throw new InvalidOperationException(
                         "A KMG creation base has no exact weapon-type identity.");
-                if (typeIndex.Contains(typeGuid))
-                {
-                    if (!ReferenceEquals(typeIndex[typeGuid], weapon))
-                        throw new InvalidOperationException(
-                            "CMI already indexed a different base for KMG weapon type " +
-                            typeGuid + ".");
-                    continue;
-                }
-                typeIndex.Add(typeGuid, weapon);
+                if (!Published.TryAddKey(typeIndex, typeGuid, weapon))
+                    throw new InvalidOperationException(
+                        "CMI already indexed a different base for KMG weapon type " +
+                        typeGuid + ".");
             }
         }
 
@@ -2571,7 +2598,7 @@ namespace KingmakerGunslinger.CraftMagicItemsCompatibility
         {
             LocalizationService.Create(
                 "KMG.CraftMagicItems.Firearms.Name", "Firearms");
-            foreach (BlueprintItemWeapon named in _catalog.Named.Keys)
+            foreach (BlueprintItemWeapon named in _catalog.Named.Values)
                 LocalizationService.Create(ReforgedWeaponIdentity.KeyFor(
                     named.AssetGuid), ReforgedText(named));
             LocalizationService.Create(
@@ -2812,107 +2839,33 @@ namespace KingmakerGunslinger.CraftMagicItemsCompatibility
 
         private static void RollbackCompatibilityGraph()
         {
-            CraftMagicItemsContract contract;
-            CraftMagicItemsRegistrationCatalog catalog;
-            Array current;
-            Array raw;
-            object mundane;
-            object reliable;
-            object martial;
-            object exotic;
-            NewItemBaseState martialState;
-            NewItemBaseState exoticState;
+            lock (Gate) _graphRollbackCount++;
+            UndoPublication();
+        }
+
+        /// <summary>Never throws into CMI or KMG.</summary>
+        private static void UndoPublication()
+        {
+            Exception[] errors = Published.Rollback();
+            ModContext context;
             lock (Gate)
             {
-                _graphRollbackCount++;
-                contract = _contract;
-                catalog = _catalog;
-                current = _currentGraph;
-                raw = _rawGraph;
-                mundane = _mundaneFirearms;
-                reliable = _reliableRecipe;
-                martial = _martialData;
-                exotic = _exoticData;
-                martialState = _martialState;
-                exoticState = _exoticState;
+                context = _context;
+                _currentGraph = null;
+                _magicFirearms = null;
+                _mundaneFirearms = null;
+                _ammunition = null;
+                _reliableRecipe = null;
+                _unusableRecipe = null;
+                _ammunitionUiPlan = null;
+                _magicFeatGuid = null;
+                _exoticData = null;
+                _categoryScope = CategoryScope.None;
+                _snapshot = EmptySnapshot(_generation);
             }
-            if (contract == null) return;
-            try
-            {
-                TryRestoreNewItemBaseState(martial, martialState);
-                TryRestoreNewItemBaseState(exotic, exoticState);
-                if (current != null && raw != null && ReferenceEquals(
-                        contract.ItemDataField.GetValue(null), current))
-                    contract.ItemDataField.SetValue(null, raw);
-
-                IDictionary sub = contract.SubCraftingDataField.GetValue(null)
-                    as IDictionary;
-                if (sub != null && mundane != null)
-                {
-                    string parent = ReadString(mundane, "ParentNameId");
-                    IList children = parent == null ? null : sub[parent] as IList;
-                    if (children != null)
-                        for (int index = children.Count - 1; index >= 0;
-                            index--)
-                            if (ReferenceEquals(children[index], mundane))
-                                children.RemoveAt(index);
-                }
-
-                IDictionary typeIndex = contract.TypeToItemField.GetValue(null)
-                    as IDictionary;
-                if (typeIndex != null && catalog != null)
-                    foreach (BlueprintItemWeapon weapon in catalog
-                        .FirearmRecognitionBases.Concat(catalog
-                            .CustomFamilyRecognitionBases))
-                        if (weapon.Type != null &&
-                            typeIndex.Contains(weapon.Type.AssetGuid) &&
-                            ReferenceEquals(typeIndex[weapon.Type.AssetGuid],
-                                weapon))
-                            typeIndex.Remove(weapon.Type.AssetGuid);
-
-                IDictionary recipeIndex = contract.EnchantmentToRecipeField
-                    .GetValue(null) as IDictionary;
-                if (recipeIndex != null && catalog != null &&
-                    recipeIndex.Contains(catalog.Reliable.AssetGuid))
-                {
-                    IList recipes = recipeIndex[catalog.Reliable.AssetGuid]
-                        as IList;
-                    if (recipes != null && reliable != null)
-                        for (int index = recipes.Count - 1; index >= 0;
-                            index--)
-                            if (ReferenceEquals(recipes[index], reliable))
-                                recipes.RemoveAt(index);
-                    if (recipes == null || recipes.Count == 0)
-                        recipeIndex.Remove(catalog.Reliable.AssetGuid);
-                }
-            }
-            catch
-            {
-                // A bridge already marked incompatible must never throw into
-                // CMI or KMG. The one bounded primary diagnostic remains the
-                // actionable failure record.
-            }
-            finally
-            {
-                lock (Gate)
-                {
-                    _currentGraph = null;
-                    _rawGraph = null;
-                    _magicFirearms = null;
-                    _mundaneFirearms = null;
-                    _ammunition = null;
-                    _reliableRecipe = null;
-                    _unusableRecipe = null;
-                    _ammunitionUiPlan = null;
-                    _magicFeatGuid = null;
-                    _martialData = null;
-                    _exoticData = null;
-                    _martialState = null;
-                    _exoticState = null;
-                    _categoryScope = CategoryScope.None;
-                    _snapshot = EmptySnapshot(_generation);
-                }
-            }
+            if (errors.Length != 0 && context != null) context.Logger.Failure(
+                "craft-magic-items", "graph.rollback-incomplete",
+                "failedSteps=" + errors.Length, errors[0]);
         }
 
         internal enum CategoryScope
@@ -2991,23 +2944,6 @@ namespace KingmakerGunslinger.CraftMagicItemsCompatibility
             internal string Phase { get; private set; }
             internal Exception Root { get; private set; }
             internal string Chain { get; private set; }
-        }
-
-        private sealed class NewItemBaseState
-        {
-            internal NewItemBaseState(FieldInfo rawField, object rawValue,
-                FieldInfo cacheField, object cacheValue)
-            {
-                RawField = rawField;
-                RawValue = rawValue;
-                CacheField = cacheField;
-                CacheValue = cacheValue;
-            }
-
-            internal FieldInfo RawField { get; private set; }
-            internal object RawValue { get; private set; }
-            internal FieldInfo CacheField { get; private set; }
-            internal object CacheValue { get; private set; }
         }
     }
 }

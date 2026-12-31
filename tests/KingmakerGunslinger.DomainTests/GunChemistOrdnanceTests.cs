@@ -1187,6 +1187,13 @@ namespace KingmakerGunslinger.DomainTests
             carrier.Attach(other, OrdnanceInfusionRecord.Create("another", 5, 4, 0, 0, 100m), null);
             Assertions.Throws<InvalidOperationException>(() => OrdnanceInfusionService.TransferPaidLayer(carrier, source,
                 other, 110m, copy), "A contradictory layer on the result was accepted.");
+            object damaged = new object(), untouched = new object();
+            carrier.Attach(damaged, paid, null);
+            carrier.Corrupt(damaged);
+            Assertions.Throws<InvalidOperationException>(() => OrdnanceInfusionService.TransferPaidLayer(carrier, damaged,
+                untouched, 110m, copy), "An unreadable paid layer was dropped in silence.");
+            Assertions.Equal(OrdnanceCarrierStatus.Absent, carrier.Read(untouched).Status, "A refused layer was written.");
+
             object silent = new object();
             Assertions.Throws<InvalidOperationException>(() => OrdnanceInfusionService.TransferPaidLayer(carrier, source,
                 silent, 110m, () => { }), "A copy that never arrived was reported as moved.");

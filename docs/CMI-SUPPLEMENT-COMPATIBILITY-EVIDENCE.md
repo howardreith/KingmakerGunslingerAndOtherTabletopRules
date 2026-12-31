@@ -3,8 +3,8 @@
 Mission: [CMI-SUPPLEMENT-COMPATIBILITY-MISSION.md](missions/CMI-SUPPLEMENT-COMPATIBILITY-MISSION.md).
 Base: `bfa1090a6518b9b006ddb6ea8ab914bfd60a026f` (v0.0.222).
 
-Status, 2026-12-31: implementation and native tests complete on draft PR #331. Not merged and not released; independent review and
-the owner's review follow.
+Status, 2026-12-31: **open**. Independent review round 1 (candidate `1ffe92869`) requires changes in the product, the tests, this record
+and the player guidance: findings R1-F1 to R1-F17. The results below belong to `f562201c1` and are not a qualification.
 
 Profiles: **S** Supplement 2.0 with Call of the Wild. **O** original Craft Magic
 Items 2.1.0. **T** neither. **X** Supplement 1.2.1 Test Copy.

@@ -165,8 +165,9 @@ namespace KingmakerGunslinger.GunChemist
     {
         /// <summary>
         /// An item that replaces another one takes over its paid layer: the same record, never a new use, round or clock.
-        /// An expired or unreadable layer is not carried, so the replacement holds the plain round. The copy is written by
-        /// the carrier because only it can keep the original context and deadline.
+        /// An expired layer is not carried, so the replacement holds the plain round. An unreadable one may still be paid for:
+        /// it is refused, never dropped in silence. The copy is written by the carrier because only it can keep the original
+        /// context and deadline.
         /// </summary>
         internal static bool TransferPaidLayer(IOrdnanceInfusionCarrier carrier, object source, object target,
             decimal nowSeconds, Action copyLayer)
@@ -178,6 +179,8 @@ namespace KingmakerGunslinger.GunChemist
             if (ReferenceEquals(source, target)) return false;
             OrdnanceCarrierRead paid = carrier.Read(source);
             OrdnanceCarrierRead existing = carrier.Read(target);
+            if (paid.Status == OrdnanceCarrierStatus.Invalid)
+                throw new InvalidOperationException("The original firearm's infusion cannot be read: " + paid.Reason);
             bool live = paid.Status == OrdnanceCarrierStatus.Present && !paid.Record.IsExpiredAt(nowSeconds);
             if (existing.Status != OrdnanceCarrierStatus.Absent)
             {

@@ -118,26 +118,282 @@ namespace KingmakerGunslinger.DomainTests
 
         internal static void StashedProjectFindsItsReloadedItem()
         {
-            // Same letter is the same kind of item; each array is one stash.
-            string[] saved = { new string('p', 1), new string('s', 1),
-                new string('p', 1) };
-            string[] live = { "p", "s", "p" };
-            Func<string, string, bool> same = (left, right) => left == right;
-            Assertions.Equal(2, CraftMagicItemsProjectPolicy
-                .FindReloadedPlace(saved[2], saved, live, same),
-                "The second of two identical pistols was not told apart.");
-            Assertions.Equal(0, CraftMagicItemsProjectPolicy
-                .FindReloadedPlace(saved[0], saved, live, same),
-                "The first of two identical pistols was not told apart.");
-            Assertions.Equal(-1, CraftMagicItemsProjectPolicy
-                .FindReloadedPlace(saved[0], saved, new[] { "p" }, same),
-                "A different container was taken for the stash.");
-            Assertions.Equal(-1, CraftMagicItemsProjectPolicy
-                .FindReloadedPlace(saved[0], saved, new[] { "p", "p", "s" },
-                    same), "A rearranged stash was matched by place.");
-            Assertions.Equal(-1, CraftMagicItemsProjectPolicy
-                .FindReloadedPlace(new string('p', 1), saved, live, same),
-                "An item outside the saved stash was matched.");
+            // Two muskets of one kind, a sword, and the loaded copies.
+            string[] live = { "m-1", "m-2", "s-1" };
+            object first = "project 1", second = "project 2";
+            Func<object, string> kind = value =>
+                ((string)value).Split('-')[0];
+            Func<object, object> free = value => null;
+            Func<object, int, int, string, StashedInputClaim> claim =
+                (project, place, count, identity) => new StashedInputClaim(
+                    project, "m-copy", place, count, identity);
+            Func<StashedInputClaim[], Func<object, object>, object[]> find =
+                (claims, owner) => CraftMagicItemsProjectPolicy
+                    .ResolveStashedInputs(claims, live, kind, owner);
+
+            object[] both = find(new[] { claim(first, 1, 3, "m"),
+                claim(second, 0, 3, "m") }, free);
+            Assertions.True(ReferenceEquals(both[0], live[1]) &&
+                ReferenceEquals(both[1], live[0]),
+                "Two alike firearms were not told apart by their place.");
+            Assertions.True(find(new[] { claim(first, 1, 3, "m"),
+                    claim(second, 1, 3, "m") }, free).All(value =>
+                        value == null),
+                "One stashed firearm was given to two projects.");
+            Assertions.True(find(new[] { claim(first, 1, 3, "m") },
+                    value => second).Single() == null,
+                "A firearm of another project was taken.");
+            Assertions.True(ReferenceEquals(live[1], find(new[] {
+                    claim(first, 1, 3, "m") }, value => first).Single()),
+                "A project lost its own firearm.");
+            foreach (StashedInputClaim wrong in new[] {
+                claim(first, 1, 4, "m"), claim(first, 1, 2, "m"),
+                claim(first, 2, 3, "m"), claim(first, 2, 3, "s"),
+                claim(first, 3, 3, "m"), claim(first, -1, 3, "m"),
+                claim(first, 1, 3, null) })
+                Assertions.True(find(new[] { wrong }, free).Single() == null,
+                    "A record that does not fit was followed.");
+        }
+
+        internal static void PaymentFollowsWhatIsReallyThere()
+        {
+            Func<bool, bool, bool, bool, bool, CraftMagicItemsPaymentOutcome>
+                settle = CraftMagicItemsProjectPolicy.Settle;
+            for (int bits = 0; bits < 32; bits++)
+            {
+                bool delivered = (bits & 1) != 0, queued = (bits & 2) != 0,
+                    partly = (bits & 4) != 0, paid = (bits & 8) != 0,
+                    refused = (bits & 16) != 0;
+                Assertions.Equal(delivered || queued ?
+                        CraftMagicItemsPaymentOutcome.Completed :
+                        partly || paid || refused ?
+                        CraftMagicItemsPaymentOutcome.Undo :
+                        CraftMagicItemsPaymentOutcome.NothingHappened,
+                    settle(delivered, queued, partly, paid, refused),
+                    "Item, project and payment do not agree: " + bits);
+            }
+        }
+
+        internal static void CraftedResultStaysWithinItsSource()
+        {
+            object gun = new object(), first = "first", second = "second";
+            // An upgrade.
+            Check(CraftedResultDecision.Allowed, gun, null, null, true, true,
+                true, CraftedResultStage.Crafted);
+            Check(CraftedResultDecision.Allowed, gun, first, first, true, true,
+                false, CraftedResultStage.Crafted);
+            Check(CraftedResultDecision.NamedNotOwned, gun, null, first, true,
+                true, true, CraftedResultStage.Crafted);
+            Check(CraftedResultDecision.NamedNotOwned, gun, second, first,
+                true, true, true, CraftedResultStage.Crafted);
+            Check(CraftedResultDecision.LosesHistory, gun, first, null, true,
+                true, true, CraftedResultStage.Crafted);
+            Check(CraftedResultDecision.ChangesType, gun, null, null, true,
+                false, true, CraftedResultStage.Crafted);
+            Check(CraftedResultDecision.Allowed, gun, null, null, false, false,
+                true, CraftedResultStage.Crafted);
+            // A new item.
+            Check(CraftedResultDecision.Allowed, null, null, null, true, false,
+                true, CraftedResultStage.Crafted);
+            Check(CraftedResultDecision.NotCreatable, null, null, null, true,
+                false, false, CraftedResultStage.Crafted);
+            Check(CraftedResultDecision.NamedNotOwned, null, null, first, true,
+                false, true, CraftedResultStage.Crafted);
+            // The plain type an item is to be reforged into, and the result.
+            Check(CraftedResultDecision.Allowed, gun, first, null, true, false,
+                true, CraftedResultStage.ReforgeTarget);
+            Check(CraftedResultDecision.NotCreatable, gun, null, null, true,
+                false, false, CraftedResultStage.ReforgeTarget);
+            Check(CraftedResultDecision.NamedNotOwned, gun, first, first, true,
+                true, true, CraftedResultStage.ReforgeTarget);
+            Check(CraftedResultDecision.Allowed, gun, first, first, true,
+                false, true, CraftedResultStage.Reforged);
+            Check(CraftedResultDecision.LosesHistory, gun, first, null, true,
+                false, true, CraftedResultStage.Reforged);
+            Check(CraftedResultDecision.NamedNotOwned, gun, null, first, true,
+                false, true, CraftedResultStage.Reforged);
+            Check(CraftedResultDecision.NotCreatable, gun, null, null, true,
+                false, false, CraftedResultStage.Reforged);
+        }
+
+        private static void Check(CraftedResultDecision expected,
+            object source, object sourceNamed, object resultNamed,
+            bool ownType, bool sameType, bool creatable,
+            CraftedResultStage stage)
+        {
+            Assertions.Equal(expected, CraftMagicItemsResultPolicy.Decide(
+                source, sourceNamed, resultNamed, ownType, sameType, creatable,
+                stage), "Crafting allowed the wrong item: " + expected);
+        }
+
+        internal static void UnclearFirearmRecordsAreNotMoved()
+        {
+            Assertions.Equal(FirearmRecordProblem.None, FirearmTransferPolicy
+                .Source(0, 0, false, false), "An unused firearm was refused.");
+            Assertions.Equal(FirearmRecordProblem.None, FirearmTransferPolicy
+                .Source(1, 1, false, true), "A paid round was refused.");
+            Assertions.Equal(FirearmRecordProblem.UnclearLoad,
+                FirearmTransferPolicy.Source(2, 0, false, false),
+                "Two loading records passed.");
+            Assertions.Equal(FirearmRecordProblem.UnreadableInfusion,
+                FirearmTransferPolicy.Source(1, 1, true, false),
+                "An unreadable infusion would have been dropped.");
+            Assertions.Equal(FirearmRecordProblem.InfusionWithoutRound,
+                FirearmTransferPolicy.Source(1, 0, false, true),
+                "A live infusion without a round passed.");
+
+            string[] none = new string[0], loaded = { "loaded" },
+                empty = { "empty" };
+            Assertions.Equal(FirearmRecordProblem.None, FirearmTransferPolicy
+                .Result(loaded, none, "a", null, true, false),
+                "A fresh result was refused.");
+            Assertions.Equal(FirearmRecordProblem.None, FirearmTransferPolicy
+                .Result(loaded, loaded, "a", "a", false, true),
+                "Records that were already moved were refused.");
+            foreach (FirearmRecordProblem problem in new[] {
+                FirearmTransferPolicy.Result(empty, loaded, null, null, true,
+                    false),
+                FirearmTransferPolicy.Result(none, loaded, null, null, true,
+                    false),
+                FirearmTransferPolicy.Result(loaded, none, "a", "b", true,
+                    false),
+                FirearmTransferPolicy.Result(loaded, none, null, "b", true,
+                    false),
+                FirearmTransferPolicy.Result(loaded, none, "a", null, false,
+                    false) })
+                Assertions.Equal(FirearmRecordProblem.ContradictoryResult,
+                    problem, "A result with other records was overwritten.");
+        }
+
+        internal static void FailedPublicationLeavesNoTrace()
+        {
+            const int steps = 6;
+            for (int failure = 0; failure <= steps; failure++)
+            {
+                var graph = new PublishedGraph();
+                string before = graph.Describe();
+                var journal = new CraftMagicItemsPublicationJournal();
+                if (failure < steps)
+                {
+                    Assertions.Throws<InvalidOperationException>(() =>
+                        graph.Publish(journal, failure),
+                        "The seeded failure did not happen.");
+                    Assertions.Equal(0, journal.Rollback().Length,
+                        "Taking back a partial registration failed.");
+                    Assertions.Equal(before, graph.Describe(),
+                        "A failure at step " + failure + " left a trace.");
+                }
+                // A later attempt, or the only one, adds everything once.
+                graph.Publish(journal, steps);
+                string complete = graph.Describe();
+                graph.Publish(new CraftMagicItemsPublicationJournal(), steps,
+                    true);
+                Assertions.Equal(complete, graph.Describe(),
+                    "A repeated registration added something twice.");
+                Assertions.Equal(0, journal.Rollback().Length,
+                    "Taking back a complete registration failed.");
+                Assertions.Equal(before, graph.Describe(),
+                    "A complete registration was not taken back exactly.");
+            }
+
+            // What others add in the meantime stays.
+            var shared = new PublishedGraph();
+            var mine = new CraftMagicItemsPublicationJournal();
+            shared.Publish(mine, steps);
+            shared.Recipes["reliable"].Add("late recipe");
+            shared.Rows = shared.Rows.Concat(new object[] { "late row" })
+                .ToArray();
+            shared.Types["own type"] = "taken over";
+            Assertions.Equal(0, mine.Rollback().Length, "Rollback failed.");
+            Assertions.True(shared.Recipes["reliable"].SequenceEqual(new
+                    object[] { "late recipe" }) && shared.Rows.SequenceEqual(
+                        new object[] { "foreign row", "late row" }) &&
+                (string)shared.Types["own type"] == "taken over",
+                "Rollback removed something it did not add.");
+
+            // One step that fails does not stop the others.
+            var broken = new PublishedGraph();
+            var journalWithError = new CraftMagicItemsPublicationJournal();
+            broken.Publish(journalWithError, steps);
+            broken.FailWrite = true;
+            Assertions.Equal(1, journalWithError.Rollback().Length,
+                "A failed step was hidden.");
+            Assertions.False(broken.Recipes.ContainsKey("reliable") ||
+                broken.Types.ContainsKey("own type"),
+                "A failed step stopped the rest.");
+        }
+
+        private sealed class PublishedGraph
+        {
+            private static readonly object Own = "own base",
+                Row = "own row", Recipe = "own recipe", Child = "own child",
+                Shared = "shared base";
+            internal object[] Rows = { "foreign row" };
+            internal bool FailWrite;
+            internal readonly Dictionary<string, List<object>> Recipes =
+                new Dictionary<string, List<object>> {
+                    { "other", new List<object> { "foreign recipe" } } };
+            private readonly Dictionary<string, List<object>> _children =
+                new Dictionary<string, List<object>> {
+                    { "weapons", new List<object> { "foreign child" } } };
+            internal readonly Dictionary<string, object> Types =
+                new Dictionary<string, object> { { "shared type", Shared },
+                    { "foreign type", "foreign base" } };
+
+            private void Write(Array value)
+            {
+                if (FailWrite) throw new InvalidOperationException("write");
+                Rows = (object[])value;
+            }
+
+            internal void Publish(CraftMagicItemsPublicationJournal journal,
+                int failure, bool rowsKnown = false)
+            {
+                int step = 0;
+                Action next = () =>
+                {
+                    if (step++ == failure)
+                        throw new InvalidOperationException("seeded");
+                };
+                next();
+                if (!rowsKnown)
+                {
+                    object[] longer = Rows.Concat(new[] { Row }).ToArray();
+                    journal.ReplacesArray(() => Rows, Write, longer);
+                    next();
+                    Write(longer);
+                }
+                next();
+                journal.AddToList(Recipes, "reliable", Recipe, () =>
+                {
+                    Recipes["reliable"] = new List<object>();
+                    // The provider can fail between the key and the entry.
+                    next();
+                    Recipes["reliable"].Add(Recipe);
+                });
+                journal.AddToList(_children, "weapons", Child, () =>
+                    _children["weapons"].Add(Child));
+                Assertions.True(journal.TryAddKey(Types, "shared type",
+                    Shared), "The same entry of another mod was refused.");
+                next();
+                Assertions.True(journal.TryAddKey(Types, "own type", Own),
+                    "A free key was refused.");
+                Assertions.False(journal.TryAddKey(Types, "foreign type", Own),
+                    "Another mod's entry was overwritten.");
+                next();
+            }
+
+            internal string Describe()
+            {
+                Func<Dictionary<string, List<object>>, string> lists = value =>
+                    string.Join(";", value.OrderBy(entry => entry.Key,
+                        StringComparer.Ordinal).Select(entry => entry.Key +
+                            "=" + string.Join(",", entry.Value)).ToArray());
+                return string.Join(",", Rows) + "|" + lists(Recipes) + "|" +
+                    lists(_children) + "|" + string.Join(";", Types.OrderBy(
+                        entry => entry.Key, StringComparer.Ordinal).Select(
+                            entry => entry.Key + "=" + entry.Value).ToArray());
+            }
         }
 
         internal static void OneWorkingProviderIsSelected()
@@ -248,11 +504,49 @@ namespace KingmakerGunslinger.DomainTests
                 Assertions.False(owned(guid),
                     "An unrelated identity counted as the named weapon: " +
                     guid);
-            Assertions.False(ReforgedWeaponIdentity.IsReforgedFrom(named,
-                    null, start + ")") ||
-                ReforgedWeaponIdentity.IsReforgedFrom(null, null,
-                    start + key + ")"),
-                "A missing key matched a missing key.");
+            // A gun that was reforged from one named weapon and is listed with
+            // the others belongs to that one only.
+            var all = new[] {
+                new KeyValuePair<string, string>(named, "KMG.Named"),
+                new KeyValuePair<string, string>(other, "KMG.Other"),
+                new KeyValuePair<string, string>(sword, null) };
+            string otherKey = ",descriptionId=" + ReforgedWeaponIdentity
+                .KeyFor(other);
+            Assertions.Equal(other, ReforgedWeaponIdentity.Ancestor(other +
+                "#CraftMagicItems(enchantments=(aa)" + otherKey + ")", all),
+                "Two signs of one weapon were not joined.");
+            foreach (string guid in new[] { start + key + ")",
+                named + "#CraftMagicItems(enchantments=(aa)" + otherKey + ")",
+                other + "#CraftMagicItems(enchantments=(aa)" + ",descriptionId=" +
+                    ReforgedWeaponIdentity.KeyPrefix + new string('0', 32) +
+                    ")" })
+                Assertions.True(ReforgedWeaponIdentity.Ancestor(guid, all) ==
+                    null, "A contradictory identity was resolved: " + guid);
+        }
+
+        internal static void CraftedIdentityIsReadWhole()
+        {
+            const string root = "0123456789abcdef0123456789abcdef";
+            const string start = root + "#CraftMagicItems(enchantments=";
+            string found, key;
+            foreach (string text in new[] { "()", "(aa;bb)",
+                "(aa(CL=5);bb),name=Oath (a), b\u2714,ability=null",
+                "(aa),CL=7,SL=2,perDay=1,secondEnd=" + root +
+                    "#CraftMagicItems(enchantments=(cc),name=Two\u2714)" })
+                Assertions.True(ReforgedWeaponIdentity.TryRead(start + text +
+                        ")", out found, out key) && found == root && key ==
+                        null, "A complete identity was refused: " + text);
+            // The key of the second end is not the key of the whole item.
+            Assertions.True(ReforgedWeaponIdentity.TryRead(start +
+                "(aa),secondEnd=" + root + "#CraftMagicItems(enchantments=" +
+                "(cc),descriptionId=inner))", out found, out key) && key ==
+                null, "The other end's description key was taken.");
+            foreach (string text in new[] { "abc", "(aa", "(aa),", "(aa),x=1",
+                "(aa),CL=7,CL=8", "(aa),SL=2,CL=7", "(aa),CL=",
+                "(aa),name=Oath", "(aa)x", "(aa))" })
+                Assertions.False(ReforgedWeaponIdentity.TryRead(start + text +
+                    ")", out found, out key), "A broken identity was read: " +
+                    text);
         }
 
         internal static void ContractProbeAcceptsExactShape()
@@ -570,8 +864,8 @@ namespace KingmakerGunslinger.DomainTests
                     "\\\"[0-9a-fA-F]{32}\\\""),
                 "The compatibility catalog introduced a loose GUID list.");
             // The rule itself is exercised by craft-magic-items.reforged-identity.
-            Assertions.True(runtime.Contains("CampaignWeaponRecoveryPolicy") &&
-                runtime.Contains(".IsOwnedIdentity("),
+            Assertions.True(runtime.Contains(
+                "ReforgedWeaponIdentity.Ancestor("),
                 "CMI clones of named campaign items are not kept upgrade-only.");
         }
 
@@ -595,8 +889,7 @@ namespace KingmakerGunslinger.DomainTests
             Assertions.True(bridge.Contains("ReferenceEquals(raw, _currentGraph)") &&
                 bridge.Contains("AddRecipeForEnchantment") &&
                 bridge.Contains("CountAddedItemTypes") &&
-                bridge.Contains("CaptureNewItemBaseState") &&
-                bridge.Contains("TryRestoreNewItemBaseState"),
+                bridge.Contains("Published.ReplacesArray("),
                 "The runtime graph lacks exact repeated-boundary guards.");
         }
 
@@ -824,7 +1117,7 @@ namespace KingmakerGunslinger.DomainTests
                 "ExternalDisabled", "HarmonyLib.Harmony",
                 "first-update-after-umm-load", "late-attachment",
                 "\"craft-payment\"", "\"timed-projects\"", "RollbackCompatibilityGraph",
-                "TryRestoreNewItemBaseState", "object[] __args",
+                "UndoPublication", "object[] __args",
                 "BlueprintBootstrap.IsInitialized", "blueprints.pending",
                 "SynchronizeMundaneIndexes", "UnpatchAll",
                 "harmony.patch-install-rollback", "AggregateException" })

@@ -24,8 +24,10 @@ namespace KingmakerGunslinger.CraftMagicItemsCompatibility
     /// another type. Both replace the item at once, and reforging takes the
     /// gold first. This guard says no before anything is paid, keeps the
     /// abilities and the history of a named weapon, and lets its preview name
-    /// what the new type cannot use. The original mod has neither operation,
-    /// so nothing here is installed for it.
+    /// what the new type cannot use. An operation whose panel or members are
+    /// not the known ones is declined for items of this mod before anything is
+    /// paid; the other one and all other items are not affected. The original
+    /// mod has neither operation, so nothing here is installed for it.
     /// </summary>
     internal static class CraftMagicItemsConversionGuard
     {
@@ -48,34 +50,45 @@ namespace KingmakerGunslinger.CraftMagicItemsCompatibility
         internal static MethodInfo TransmuteGroup { get; private set; }
         internal static MethodInfo FindSourceRecipe { get; private set; }
         internal static MethodInfo BuildBlueprint { get; private set; }
-        internal static MethodInfo BattleLog { get; private set; }
         internal static MethodInfo Button { get; private set; }
 
-        /// <summary>This provider offers at least one of the operations.
-        /// </summary>
-        internal static bool Offered { get; private set; }
+        /// <summary>Every method of the provider that may be one of the two
+        /// operations, also when its shape is not the known one.</summary>
+        internal static MethodInfo[] Operations { get; private set; }
 
-        /// <summary>The first member the guard needs and this provider lacks,
-        /// or null.</summary>
-        internal static string Missing { get; private set; }
+        /// <summary>Why reforging, or changing the look, is declined for items
+        /// of this mod: the first missing member or changed panel, or null.
+        /// </summary>
+        internal static string ReforgeOff { get; private set; }
+        internal static string TransmuteOff { get; private set; }
+
+        /// <summary>A panel could not be guarded after all.</summary>
+        internal static void TurnOff(bool reforge, string reason)
+        {
+            if (reforge) ReforgeOff = ReforgeOff ?? reason;
+            else TransmuteOff = TransmuteOff ?? reason;
+        }
+
+        internal static bool IsReforging { get { return _reforge != null; } }
 
         internal sealed class ConversionScope
         {
             internal BlueprintItemEquipment Target;
             internal string DescriptionKey;
-            internal ItemEntity Source;
+            internal bool OwnSource;
             internal CraftMagicItemsTransactionGuard.PaymentScope Payment;
         }
 
         internal static void Configure(CraftMagicItemsContract contract)
         {
             Type main = contract.MainType;
-            Offered = main.GetMethods(Any).Any(value =>
-                value.Name == "ReforgeItem" ||
-                value.Name == "TransmuteItemAppearance");
-            Missing = null;
+            Operations = main.GetMethods(Any).Where(value => value.IsStatic &&
+                !value.ContainsGenericParameters && (value.Name ==
+                    "ReforgeItem" || value.Name == "TransmuteItemAppearance"))
+                .ToArray();
+            ReforgeOff = TransmuteOff = null;
             Reforge = Transmute = null;
-            if (!Offered) return;
+            if (Operations.Length == 0) return;
             _label = contract.MundaneUiAnchor.LabelRenderer;
             Reforge = Find(main, "ReforgeItem", typeof(void),
                 typeof(ItemEntity), typeof(BlueprintItemEquipment),
@@ -92,27 +105,26 @@ namespace KingmakerGunslinger.CraftMagicItemsCompatibility
                 typeof(BlueprintItem));
             Button = Find(_label.DeclaringType, "RenderButton", typeof(bool),
                 typeof(string), typeof(bool));
-            BattleLog = Only(main, value => value.Name ==
-                "AddBattleLogMessage" && value.ReturnType == typeof(void));
             BuildBlueprint = Only(contract.BlueprintPatcherType, value =>
                 value.Name == "ApplyRecipeItemBlueprintPatch" &&
                 value.ReturnType == typeof(string) &&
                 value.GetParameters().Length == 2 &&
                 value.GetParameters()[0].ParameterType ==
                     typeof(BlueprintItemEquipment));
-            Missing = Reforge == null ? "ReforgeItem"
-                : Transmute == null ? "TransmuteItemAppearance"
+            string shared = Button == null ? "RenderButton" :
+                CraftMagicItemsTransactionGuard.BattleLog == null ?
+                    "AddBattleLogMessage" : null;
+            ReforgeOff = Reforge == null ? "ReforgeItem"
                 : RenderReforge == null ? "RenderReforgeSection"
-                : RenderTransmute == null ? "RenderTransmuteSection"
-                : TransmuteGroup == null ? "GetTransmuteGroup"
                 : FindSourceRecipe == null ? "FindSourceRecipe"
-                : Button == null ? "RenderButton"
-                : BattleLog == null ? "AddBattleLogMessage"
                 : BuildBlueprint == null ? "ApplyRecipeItemBlueprintPatch"
                 : contract.BuildCustomRecipeGuid.GetParameters().Any(value =>
                     value.Name == "descriptionId" && value.ParameterType ==
-                        typeof(string)) ? null
+                        typeof(string)) ? shared
                 : "BuildCustomRecipeItemGuid.descriptionId";
+            TransmuteOff = Transmute == null ? "TransmuteItemAppearance"
+                : RenderTransmute == null ? "RenderTransmuteSection"
+                : TransmuteGroup == null ? "GetTransmuteGroup" : shared;
         }
 
         private static MethodInfo Find(Type owner, string name, Type result,
@@ -136,14 +148,13 @@ namespace KingmakerGunslinger.CraftMagicItemsCompatibility
 
         /// <summary>
         /// Without every member the guard needs, a weapon of this mod could
-        /// lose its history or its round, so reforging it is declined whole.
+        /// lose its history or its round, so the operation is declined whole.
         /// </summary>
         private static string ReforgeRefusal(ItemEntity item,
             BlueprintItemEquipment target)
         {
-            if (Missing != null && (CraftMagicItemsReflectionBridge.IsOwnType(
-                    item) || CraftMagicItemsReflectionBridge.NamedAncestor(
-                    item) != null))
+            if (ReforgeOff != null && CraftMagicItemsReflectionBridge.Concerns(
+                    item, target))
                 return item.Name + " cannot be reforged with this version of the crafting mod.";
             return CraftMagicItemsReflectionBridge.ReforgeRefusal(
                 item as ItemEntityWeapon, target as BlueprintItemWeapon);
@@ -223,9 +234,30 @@ namespace KingmakerGunslinger.CraftMagicItemsCompatibility
 
         private static string TransmuteRefusal(ItemEntity item)
         {
+            if (TransmuteOff != null && CraftMagicItemsReflectionBridge
+                    .Concerns(item, null))
+                return item.Name + " cannot change its look with this version of the crafting mod.";
             return CraftMagicItemsReflectionBridge.IsAnyFirearm(item) ?
                 CraftMagicItemsReflectionBridge.TransferRefusal(
                     (ItemEntityWeapon)item) : null;
+        }
+
+        /// <summary>An operation of an unknown shape: nothing of this mod may
+        /// go in.</summary>
+        internal static bool MayRunUnknown(string operation,
+            object[] arguments)
+        {
+            object known = (arguments ?? new object[0]).FirstOrDefault(value =>
+                CraftMagicItemsReflectionBridge.Concerns(value as ItemEntity,
+                    value as BlueprintItem));
+            if (known == null) return true;
+            var item = known as ItemEntity;
+            CraftMagicItemsTransactionGuard.Tell((item == null ?
+                ((BlueprintItem)known).Name : item.Name) + (operation ==
+                "ReforgeItem" ? " cannot be reforged" :
+                " cannot change its look") +
+                " with this version of the crafting mod.");
+            return false;
         }
 
         private static void Label(string text)
@@ -243,28 +275,28 @@ namespace KingmakerGunslinger.CraftMagicItemsCompatibility
                 CraftMagicItemsTransactionGuard.Tell(refusal);
                 return false;
             }
+            if (!CraftMagicItemsReflectionBridge.Concerns(item, target))
+                return true;
             BlueprintItemWeapon named = CraftMagicItemsReflectionBridge
                 .NamedAncestor(item);
-            if (named == null && !CraftMagicItemsReflectionBridge.IsOwnType(
-                    item)) return true;
-            scope = new ConversionScope { Source = item, Target = target,
+            scope = new ConversionScope { Target = target,
                 DescriptionKey = named == null ? null :
                     ReforgedWeaponIdentity.KeyFor(named.AssetGuid),
+                OwnSource = named != null || CraftMagicItemsReflectionBridge
+                    .IsOwnType(item),
                 Payment = CraftMagicItemsTransactionGuard.BeginPayment(
+                    new CraftMagicItemsTransactionGuard.PaymentScope(),
                     item.Name + " could not be reforged safely. It is unchanged and the cost was returned.") };
             _reforge = scope;
             return true;
         }
 
         /// <summary>Runs even if the provider throws.</summary>
-        internal static void AfterReforge(ConversionScope scope,
-            Exception exception)
+        internal static void AfterReforge(ConversionScope scope)
         {
             if (scope == null) return;
             _reforge = null;
-            if (exception != null && scope.Source.Collection != null)
-                scope.Payment.TransferFailed = true;
-            CraftMagicItemsTransactionGuard.AfterCraftControl(scope.Payment);
+            CraftMagicItemsTransactionGuard.AfterPayment(scope.Payment);
         }
 
         internal static bool BeforeTransmute(ItemEntity item,
@@ -277,8 +309,9 @@ namespace KingmakerGunslinger.CraftMagicItemsCompatibility
                 CraftMagicItemsTransactionGuard.Tell(refusal);
                 return false;
             }
-            if (CraftMagicItemsReflectionBridge.IsAnyFirearm(item))
+            if (CraftMagicItemsReflectionBridge.Concerns(item, null))
                 scope = CraftMagicItemsTransactionGuard.BeginPayment(
+                    new CraftMagicItemsTransactionGuard.PaymentScope(),
                     item.Name + " could not change its look safely. It is unchanged.");
             return true;
         }
@@ -293,7 +326,8 @@ namespace KingmakerGunslinger.CraftMagicItemsCompatibility
             ref string descriptionId)
         {
             ConversionScope scope = _reforge;
-            if (scope != null && scope.Target.AssetGuid == originalGuid)
+            if (scope != null && scope.OwnSource &&
+                scope.Target.AssetGuid == originalGuid)
                 descriptionId = scope.DescriptionKey;
         }
 

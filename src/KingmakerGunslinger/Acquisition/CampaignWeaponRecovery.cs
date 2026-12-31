@@ -50,9 +50,10 @@ namespace KingmakerGunslinger.Acquisition
             result.DestinationVisited = player.VisitedAreasData.ContainsKey(target.Area);
             var part = main.Descriptor.Get<UnitPartCampaignWeaponRecovery>();
             result.Recorded = part != null && part.HasRecord(spec.Item.AssetGuid);
-            string descriptionKey = BlueprintItemAccess.DescriptionKey(spec.Item);
+            KeyValuePair<string, string>[] named = CampaignWeaponRegistry.Read().Select(value =>
+                new KeyValuePair<string, string>(value.Item.AssetGuid, BlueprintItemAccess.DescriptionKey(value.Item))).ToArray();
             Func<ItemEntity, bool> owns = item => CampaignWeaponRecoveryPolicy.IsOwnedIdentity(spec.Item.AssetGuid,
-                item.Blueprint.AssetGuid, descriptionKey);
+                item.Blueprint.AssetGuid, named);
             Action<ItemsCollection, string> scan = (collection, where) =>
             {
                 if (collection == null) { result.OwnershipInspectionComplete = false; return; }

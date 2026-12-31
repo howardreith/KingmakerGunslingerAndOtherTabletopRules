@@ -9,7 +9,8 @@ namespace KingmakerGunslinger.CraftMagicItemsCompatibility
         Incompatible = 2,
         Active = 3,
         Pending = 4,
-        BridgeFaulted = 5
+        BridgeFaulted = 5,
+        ProviderFailed = 6
     }
 
     internal sealed class CraftMagicItemsCompatibilityStatus
@@ -46,6 +47,8 @@ namespace KingmakerGunslinger.CraftMagicItemsCompatibility
                     .Pending ? "initializing" :
                     Availability == CraftMagicItemsCompatibilityAvailability
                     .BridgeFaulted ? "KMG compatibility UI fault, see log" :
+                    Availability == CraftMagicItemsCompatibilityAvailability
+                    .ProviderFailed ? "installed but failed to load, see log" :
                     "incompatible, see log";
             }
         }

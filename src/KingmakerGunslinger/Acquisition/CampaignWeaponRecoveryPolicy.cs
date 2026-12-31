@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using KingmakerGunslinger.WeaponIdentity;
 
 namespace KingmakerGunslinger.Acquisition
@@ -9,10 +10,16 @@ namespace KingmakerGunslinger.Acquisition
 
         internal static bool IsOwnedIdentity(string canonicalGuid, string observedGuid, string canonicalDescriptionKey = null)
         {
-            return !string.IsNullOrWhiteSpace(canonicalGuid) && !string.IsNullOrWhiteSpace(observedGuid) &&
-                (string.Equals(canonicalGuid, observedGuid, StringComparison.Ordinal) ||
-                observedGuid.StartsWith(canonicalGuid + "#CraftMagicItems", StringComparison.Ordinal) ||
-                ReforgedWeaponIdentity.IsReforgedFrom(canonicalGuid, canonicalDescriptionKey, observedGuid));
+            return IsOwnedIdentity(canonicalGuid, observedGuid, new[] {
+                new KeyValuePair<string, string>(canonicalGuid, canonicalDescriptionKey) });
+        }
+
+        /// <summary>Whether the item is this named weapon or was made from it, and from no other one on the list.</summary>
+        internal static bool IsOwnedIdentity(string canonicalGuid, string observedGuid,
+            IEnumerable<KeyValuePair<string, string>> named)
+        {
+            string ancestor = ReforgedWeaponIdentity.Ancestor(observedGuid, named);
+            return ancestor != null && string.Equals(canonicalGuid, ancestor, StringComparison.Ordinal);
         }
 
         internal static string Refusal(bool relocated, bool moduleEnabled,
