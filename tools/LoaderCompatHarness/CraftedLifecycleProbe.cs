@@ -116,7 +116,9 @@ namespace KmgLoaderCompatHarness
 
             // The player's own repair and reload abilities. Repairs are refused in combat, so the enemy leaves first.
             TakeAway(mark);
-            Game.Instance.Player.UpdateIsInCombat();
+            foreach (UnitEntityData unit in Game.Instance.State.Units.Where(value => value != null && value.IsInCombat).ToArray()) unit.CombatState.LeaveCombat();
+            Game.Instance.IsPaused = false;
+            yield return Until("the party to leave combat", () => !Game.Instance.Player.IsInCombat, 30);
             hold(second);
             ammunition.Exactly(3, 3, 0);
             var kit = (BlueprintItem)Member(ProductStatic(Bootstrap, "GunsmithingSupplies"), "GunsmithKit");
