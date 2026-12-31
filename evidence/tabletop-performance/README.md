@@ -23,6 +23,7 @@ Harness DLL in all ten launches: SHA-256 `ce8f815b525c4518206644dd83b661c5623790
 - `bt-fix-327-receipts-20261229.json`: the restoration receipts of these runs, the mods that each one loaded, the commands, and the time ledger.
 - `bt-fix-328-20261231.json`: not timing. The four sessions of `bt-fix-328`, the first build with v0.0.222: every step, its clean-up result and what was observed.
 - `bt-fix-328-receipts-20261231.json`: the restoration receipts of these sessions, the mods and loaders of each, the commands, and the time ledger.
+- `timing-bt-fix-328-20261231.json`: the matched timing of the released v0.0.222 and `bt-fix-328`: figures, all six launches, identities, scene and buffs. Its packages and harness are named in the file, not in the table above.
 - `pistols-20261229T114405Z.json`: not timing. The recorded shots of each hand on `bt-fix-326`, an unchanged extract.
 
 ## Recipes

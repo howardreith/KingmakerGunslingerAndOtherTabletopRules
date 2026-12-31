@@ -5,9 +5,10 @@ contains master v0.0.222 (`bfa1090a6`) since 2026-12-30. It stops at a draft PR:
 
 ## Verdict
 
-The mod's hooks take 43 to 44% less time in the measured scene. **The frame rate did not change measurably**: those hooks were already a small part of a
-frame. The managed heap of the whole game grew by less between samples, but that figure cannot say how much was allocated, by whom, or why.
-Pauses of about 0.2 s remain in both builds, and no cause is claimed for a difference in their number.
+**Fewer pauses.** In a matched walk of 120 s on an idle machine, the released v0.0.222 stopped three times for about 0.2 s in each of three launches, `bt-fix-328` twice in each of three. The time between two
+pauses went from 34 to 38 s to 51 to 53 s. Every pause came with a memory collection of the game, and the game's managed heap grew half as fast. **The frame rate did not change measurably.** One scene, six launches: see "Timing".
+
+The mod's hooks took 43 to 44% less time in the scene measured with `bt-fix-325`; they were already a small part of a frame. Pauses of about 0.2 s remain, only less often.
 
 Four reviews of PR #329 found open points in the code, the checks and this record. The "Corrections" sections list what was corrected. The protection for the
 installed game has been tested offline only, see "After the fourth review".
@@ -582,7 +583,7 @@ No failure, no unknown result, no failed clean-up, nothing repeated. The values 
 
 **One difference, not in a result.** The ownership run drew about a quarter as many frames as with `bt-fix-327` in the same scenes (81 instead of 298 during one order), and one pass over the loaded materials took
 4.2 ms instead of 1.1 ms (median of 20). The code of that pass is the same in both builds. This points to a slower machine at that time, not to the merge; another session was working on DATA too. It is no
-measurement of the mod. A matched timing has to rule it out.
+measurement of the mod. The matched timing of the same day shows no slower mod: see "Timing".
 
 **Restoration.** Receipts: `evidence/tabletop-performance/bt-fix-328-receipts-20261231.json`. All four transactions completed, no recovery was needed, and the game settings read back equal to their backup. 95 owner saves
 and 1,070 listed files of the installation are unchanged; the lists before each session are the same. The same file has the identities of all mods, loaders and commands.
@@ -605,7 +606,33 @@ commit, missing beside the harness. The development filter selected 40 tests, al
 
 ## Timing
 
-Measured on DATA on 2026-12-29, 04:19 to 04:53, for v0.0.221 and `bt-fix-325`. **The corrected build was not timed.** Recipes, identities and the meaning of each
+### The released v0.0.222 against `bt-fix-328`, 2026-12-31
+
+Measured on DATA from 07:34 to 08:01, no other work on the machine (0.7 to 4.6% busy before each launch). Recipe `sessions/long-walk.json`, disposable game copy, Kingmaker 2.1.7b, Unity Mod Manager 0.31.1, 1280x720 without
+a frame cap: six firearm users with the same eight buffs walk a fixed route; 30 s of warm-up, then 120 s without any other instrument. A fresh process each, in the order A B B A A B. All six launches are valid: every frame
+sampled, the same buffs on every walker at both ends, the same scene, the same harness file. Values are the median and, in brackets, the lowest and highest of three launches; all of them are in
+`evidence/tabletop-performance/timing-bt-fix-328-20261231.json`.
+
+| | v0.0.222 | `bt-fix-328` | Reading |
+| --- | --- | --- | --- |
+| Pauses over 33 ms in 120 s | 3 [3..3] | 2 [2..2] | one fewer in every launch |
+| Seconds between two pauses | 33.6 to 37.9 | 51.5 to 52.6 | no overlap |
+| Longest frame, ms | 194 [192..201] | 206 [194..212] | a pause is not shorter |
+| Growth of the managed heap, MB in 120 s | 273 [273..278] | 141 [139..142] | about half |
+| Median frame, ms | 7.45 [7.32..7.46] | 7.32 [7.28..7.37] | ranges overlap |
+| 95th percentile, ms | 8.99 [8.94..9.02] | 9.12 [8.85..9.17] | ranges overlap |
+| 99th percentile, ms | 11.13 [10.97..11.23] | 11.13 [10.85..11.24] | equal |
+
+Every frame over 33 ms was one of these pauses, and each had a memory collection in its own or the previous sample. The two sides differ only in the mod, so the slower growth of the heap comes from it, directly or through what it makes
+the game do. The figure is a sum of increases between samples, not an allocation counter. How much rarer the pauses are in other scenes, with other mods or a larger party was not measured.
+
+This also answers the open question of the ownership run: `bt-fix-328` is not slower than v0.0.222 on an idle machine. That run was slow because the machine was busy.
+
+A launch of v0.0.222 before these six ended without figures: the harness could not write its own summary. That was a mistake in the harness (`062ac5670`); all six launches use the corrected one, and nothing of the first is used.
+
+### v0.0.221 against `bt-fix-325`, 2026-12-29
+
+Measured on DATA on 2026-12-29, 04:19 to 04:53, for v0.0.221 and `bt-fix-325`, without the later corrections. Recipes, identities and the meaning of each
 figure are in `evidence/tabletop-performance/README.md`; the 48 windows are in `windows-20261229.csv`. The two packages took turns, one fresh process each, with the
 same harness, scene, fixed camera and 1280x720. Six firearm users stand, walk a fixed route and shoot at one target: an exploratory load, not a typical party.
 Values are the median and, in brackets, the lowest and highest window.
