@@ -23,15 +23,27 @@ namespace KmgLoaderCompatHarness
         private static Func<JObject> paperStock;
         private static JArray paperCommits;
 
-        private static void PaperCommit(UnitDescriptor __0, object __5, int __6, object __result)
+        // Runs inside the product's reload, so a fault of this recorder is written down and never thrown.
+        private static void PaperCommit(UnitDescriptor __0, object __3, object __5, int __6, object __result)
         {
             if (paperShooter == null || __0 == null || !ReferenceEquals(__0.Unit, paperShooter)) return;
-            paperCommits.Add(new JObject
+            var line = new JObject();
+            paperCommits.Add(line);
+            try { line.Merge(PaperCommitLine(__3, __5, __6, __result)); }
+            catch (Exception exception) { line["recorderFault"] = exception.ToString(); }
+        }
+
+        private static JObject PaperCommitLine(object availability, object demand, int purpose, object result)
+        {
+            object plan = Member(availability, "Plan");
+            return new JObject
             {
-                ["afterShots"] = paperShots(), ["frame"] = Time.frameCount, ["boundToOrder"] = __5 != null,
-                ["occasion"] = __5 == null ? Enum.GetName(Product("KingmakerGunslinger.GunChemist.ReloadOccasion"), __6) : Member(Member(__5, "Step"), "Occasion").ToString(),
-                ["status"] = __result == null ? null : Member(__result, "Status").ToString(), ["ammunition"] = paperStock()
-            });
+                ["action"] = plan == null ? null : Member(plan, "Action").ToString(),
+                ["loadingHand"] = Member(availability, "HandDecision").ToString(),
+                ["afterShots"] = paperShots(), ["frame"] = Time.frameCount, ["boundToOrder"] = demand != null,
+                ["occasion"] = demand == null ? Enum.GetName(Product("KingmakerGunslinger.GunChemist.ReloadOccasion"), purpose) : Member(Member(demand, "Step"), "Occasion").ToString(),
+                ["status"] = result == null ? null : Member(result, "Status").ToString(), ["ammunition"] = paperStock()
+            };
         }
 
         private sealed class PaperCase
@@ -139,6 +151,8 @@ namespace KmgLoaderCompatHarness
                 row["commandFinished"] = command.IsFinished;
                 row["commandResult"] = command.Result.ToString();
                 row["plannedAttacks"] = command.AllAttacks.Count;
+                row["cooldownsWhenOrderEnded"] = new JObject { ["standard"] = actor.CombatState.Cooldown.StandardAction,
+                    ["move"] = actor.CombatState.Cooldown.MoveAction, ["swift"] = actor.CombatState.Cooldown.SwiftAction };
                 row["shotsWhenOrderEnded"] = observer.Shots.Count - before;
                 // Late effects of the ended order would show here. Reloads outside the order are kept apart.
                 yield return GameSeconds(2.0);
@@ -185,9 +199,9 @@ namespace KmgLoaderCompatHarness
                 "a shot came from another hand, pistol or target");
             // shot, reload, shot, reload, shot: the n-th reload of the order follows exactly n shots and takes one cartridge.
             check(inline.Length == item.Reloads && inline.Select((value, index) => (string)value["status"] == "Loaded" &&
-                (string)value["occasion"] == "Inline" && (int)value["afterShots"] == index + 1 &&
+                (string)value["occasion"] == "Inline" && (string)value["action"] == "Free" && (string)value["loadingHand"] == "FreeHand" && (int)value["afterShots"] == index + 1 &&
                 (int)value["ammunition"]["paperCartridges"] == item.Cartridges - index - 1).All(ok => ok),
-                "expected " + item.Reloads + " reloads between shots, one cartridge each: " + row["commits"].ToString(Newtonsoft.Json.Formatting.None));
+                "expected " + item.Reloads + " free reloads between shots, one cartridge each: " + row["commits"].ToString(Newtonsoft.Json.Formatting.None));
             check(later.Length == 0, "a reload was made outside the order: " + row["commits"].ToString(Newtonsoft.Json.Formatting.None));
             check(spent("paperCartridges") == item.Reloads && spent("blackPowder") == 0 && spent("leadBalls") == 0,
                 "cartridges spent " + spent("paperCartridges") + ", powder " + spent("blackPowder") + ", balls " + spent("leadBalls"));
