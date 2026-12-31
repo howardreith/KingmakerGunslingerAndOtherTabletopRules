@@ -31,6 +31,14 @@
         "steps": [
           {
             "op": "kmgDeedLifecycle",
+            "label": "craftedRepair",
+            "match": "craftedRepair",
+            "timeoutSeconds": 180,
+            "continueOnFailure": true,
+            "invariants": {}
+          },
+          {
+            "op": "kmgDeedLifecycle",
             "label": "craftedFirearmProjects",
             "match": "craftedFirearmProjects",
             "timeoutSeconds": 180,

@@ -35,6 +35,6 @@ Added later, before the session that first ran them (script `craftedLifecycle`):
 
 | Rows | Expected |
 | --- | --- |
-| C13 | A battered pistol keeps its owner and its fixed scrap price through two upgrades; a sound copy sells for more. A natural 1 breaks the copy. Upgrading it while Broken leaves it Broken. The repair and reload abilities then restore it for one powder and one ball, and it fires. |
+| C13 | A battered pistol keeps its owner and its fixed scrap price through two upgrades; a sound copy sells for more. A natural 1 breaks the copy. Upgrading it while Broken leaves it Broken. The reload ability loads it for one powder and one ball, and it fires. Out of combat, the repair ability returns a Broken copy to Normal, as it does an ordinary pistol (script `craftedRepair`). |
 | C12 | A natural 1 does not break a Reliable copy. Against Blur, a forced low concealment roll stops a plain copy and not a Seeking one. |
 | C19 | A longsword, a mail shirt, a shield, a Black Tentacles scroll and a Magic Missile scroll are made as the crafting mod makes them. |

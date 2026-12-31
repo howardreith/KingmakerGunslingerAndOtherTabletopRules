@@ -24,8 +24,8 @@ using UnityEngine;
 namespace KmgLoaderCompatHarness
 {
     /// <summary>
-    /// "craftedLifecycle": an upgraded battered pistol misfires, is upgraded again while Broken, repaired, reloaded and fired
-    /// through the player's own abilities; Reliable and Seeking on copies; and ordinary equipment through the same method.
+    /// "craftedLifecycle": an upgraded battered pistol misfires, is upgraded again while Broken, reloaded and fired
+    /// through the player's own ability; Reliable and Seeking on copies; and ordinary equipment through the same method.
     /// </summary>
     internal sealed partial class DeedLifecycleProbe
     {
@@ -48,6 +48,63 @@ namespace KmgLoaderCompatHarness
             }
         }
 
+        /// <summary>
+        /// "craftedRepair" runs before any fight, because combat refuses and interrupts a repair: the player's own ability
+        /// on a Broken ordinary pistol, and on a Broken pistol that was then upgraded.
+        /// </summary>
+        private IEnumerator<object> CraftedRepair()
+        {
+            Game.Instance.IsPaused = true;
+            FindProjectileLane(out Vector3 from, out _);
+            List<UnitEntityData> silenced = SilenceOthers();
+            var kit = (BlueprintItem)Member(ProductStatic(Bootstrap, "GunsmithingSupplies"), "GunsmithKit");
+            int kits = Game.Instance.Player.Inventory.Count(kit);
+            if (kits == 0) Game.Instance.Player.Inventory.Add(kit, 1);
+            try
+            {
+                UnitEntityData smith = SpawnFriendly("CraftedSmith", from);
+                Level(smith, ClassOf("abca4797366d4df0831a418eee39069a"), null, 1);
+                smith.IsBrainActive = false;
+                yield return Until("the smith", () => smith.IsInState, 10);
+                var ordinary = new ItemEntityWeapon(Firearm("Pistol"));
+                SetState(ordinary, StateOf(0, "Broken"));
+                var worn = new ItemEntityWeapon(Firearm("Pistol"));
+                SetState(worn, StateOf(0, "Broken"));
+                ItemEntityWeapon copy = Upgraded(worn, "Enhancement1");
+                foreach (KeyValuePair<string, ItemEntityWeapon> gun in new Dictionary<string, ItemEntityWeapon> { { "ordinary", ordinary }, { "copy", copy } })
+                {
+                    var row = new JObject();
+                    Record[gun.Key] = row;
+                    if (smith.Body.PrimaryHand.HasItem) smith.Body.PrimaryHand.RemoveItem();
+                    smith.Body.PrimaryHand.InsertItem(gun.Value);
+                    row["before"] = FullState(gun.Value)["condition"];
+                    foreach (object w in UseOnSelf(smith, "RepairTestMusketAbility", row)) yield return w;
+                    row["after"] = FullState(gun.Value)["condition"];
+                    Expect((string)row["before"] == "Broken" && (string)row["after"] == "Normal", "the " + gun.Key + " pistol was not repaired: " + row);
+                }
+                TakeAway(smith);
+            }
+            finally
+            {
+                if (kits == 0) Game.Instance.Player.Inventory.Remove(kit, 1);
+                Restore(silenced);
+            }
+        }
+
+        private IEnumerable<object> UseOnSelf(UnitEntityData unit, string ability, JObject record)
+        {
+            var step = new JObject { ["partyInCombatBefore"] = Game.Instance.Player.IsInCombat };
+            record[ability] = step;
+            Game.Instance.IsPaused = false;
+            UnitUseAbility use = Use(unit, (BlueprintAbility)ProductStatic(Bootstrap, ability), unit, step);
+            double began = Now();
+            yield return Until(ability + " to end", () => (use.IsFinished && (use.ExecutionProcess == null || use.ExecutionProcess.IsEnded)) || Now() > began + 30d, 90);
+            yield return GameSeconds(0.5);
+            step["use"] = Used(use);
+            step["partyInCombatAfter"] = Game.Instance.Player.IsInCombat;
+            Game.Instance.IsPaused = true;
+        }
+
         private static ItemEntityWeapon Upgraded(ItemEntityWeapon source, string enchantment)
         {
             if (!InBag(source)) Game.Instance.Player.Inventory.Add(source);
@@ -63,14 +120,14 @@ namespace KmgLoaderCompatHarness
             Record["lifecycle"] = row;
             var shots = new JObject();
             row["shots"] = shots;
-            UnitEntityData shooter = SpawnFriendly("CraftedRepairer", from);
+            UnitEntityData shooter = SpawnFriendly("CraftedReloader", from);
             shooter.Descriptor.Stats.Dexterity.BaseValue = 18;
             Level(shooter, ClassOf("abca4797366d4df0831a418eee39069a"), null, 1);
             shooter.IsBrainActive = false;
             UnitEntityData mark = SpawnHostile(shooter, Vector3.Lerp(from, to, 0.35f));
             mark.IsBrainActive = false;
             observer.Shooters.Add(shooter);
-            yield return Until("the repairer", () => shooter.IsInState && mark.IsInState, 10);
+            yield return Until("the reloader", () => shooter.IsInState && mark.IsInState, 10);
             mark.Stats.HitPoints.BaseValue = 100000;
             Action<ItemEntityWeapon> hold = item =>
             {
@@ -114,39 +171,14 @@ namespace KmgLoaderCompatHarness
             Expect((string)row["upgradedBroken"]["condition"] == "Broken" && (string)row["upgradedBroken"]["owner"] == shooter.UniqueId && (long)row["upgradedBroken"]["sellPrice"] == scrap,
                 "upgrading the Broken pistol changed its condition or owner: " + row["upgradedBroken"]);
 
-            // The player's own repair and reload abilities. Repairs are refused in combat, so the enemy leaves first.
-            TakeAway(mark);
-            foreach (UnitEntityData unit in Game.Instance.State.Units.Where(value => value != null && value.IsInCombat).ToArray()) unit.CombatState.LeaveCombat();
-            Game.Instance.IsPaused = false;
-            yield return Until("the party to leave combat", () => !Game.Instance.Player.IsInCombat, 30);
+            // The player's own reload ability on the Broken copy.
             hold(second);
             ammunition.Exactly(3, 3, 0);
-            var kit = (BlueprintItem)Member(ProductStatic(Bootstrap, "GunsmithingSupplies"), "GunsmithKit");
-            bool lent = !Game.Instance.Player.Inventory.Contains(kit);
-            if (lent) Game.Instance.Player.Inventory.Add(kit, 1);
-            foreach (string ability in new[] { "RepairTestMusketAbility", "ReloadTestMusketAbility" })
-            {
-                var step = new JObject();
-                row[ability] = step;
-                Game.Instance.IsPaused = false;
-                step["partyInCombat"] = Game.Instance.Player.IsInCombat;
-                UnitUseAbility use = Use(shooter, (BlueprintAbility)ProductStatic(Bootstrap, ability), shooter, step);
-                double began = Now();
-                yield return Until(ability + " to end", () => use.IsFinished || Now() > began + 30d, 90);
-                yield return GameSeconds(1.0);
-                step["use"] = Used(use);
-                step["after"] = read(second);
-                step["supplies"] = ammunition.Counts();
-            }
-            if (lent) Game.Instance.Player.Inventory.Remove(kit, 1);
-            Expect((string)row["RepairTestMusketAbility"]["after"]["condition"] == "Normal", "the upgraded pistol was not repaired");
-            Expect((int)row["ReloadTestMusketAbility"]["after"]["rounds"] == 1 && (int)row["ReloadTestMusketAbility"]["supplies"]["blackPowder"] == 2 &&
-                (int)row["ReloadTestMusketAbility"]["supplies"]["leadBalls"] == 2, "the upgraded pistol was not reloaded for one powder and one ball");
-
-            mark = SpawnHostile(shooter, Vector3.Lerp(from, to, 0.35f));
-            mark.IsBrainActive = false;
-            yield return Until("the second target", () => mark.IsInState, 10);
-            mark.Stats.HitPoints.BaseValue = 100000;
+            foreach (object w in UseOnSelf(shooter, "ReloadTestMusketAbility", row)) yield return w;
+            row["afterReload"] = read(second);
+            row["supplies"] = ammunition.Counts();
+            Expect((int)row["afterReload"]["rounds"] == 1 && (int)row["supplies"]["blackPowder"] == 2 && (int)row["supplies"]["leadBalls"] == 2,
+                "the upgraded pistol was not reloaded for one powder and one ball");
 
             // Two rolls the added quality decides: Reliable against a natural 1, and Seeking against Blur.
             Fight(shooter, mark);
