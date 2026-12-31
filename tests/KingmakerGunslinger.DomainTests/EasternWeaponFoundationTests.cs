@@ -934,6 +934,22 @@ namespace KingmakerGunslinger.DomainTests
             }
         }
 
+        internal static void ArmsArmorPenaltySparesATrainedGrip()
+        {
+            string source = Path.Combine(Environment.CurrentDirectory, "src", "KingmakerGunslinger");
+            string repair = File.ReadAllText(Path.Combine(source, "Compatibility", "EasternWeaponArmsArmorPenalty.cs"));
+            Assertions.True(repair.Contains("!EasternWeaponCategoryRuntime.IsKatana(evt.Weapon.Blueprint.Type.Category)") &&
+                repair.Contains("!EasternWeaponProficiencyRuntime.IsProficient(evt.Initiator.Descriptor, evt.Weapon)"),
+                "only a katana whose wielder is trained for the current grip is spared");
+            Assertions.False(repair.Contains("AddBonus") || repair.Contains("SetAttackBonusPenalty") || repair.Contains("AddFact") ||
+                repair.Contains("Proficiencies"), "the repair adds no bonus, feat or proficiency of its own");
+            int ready = repair.IndexOf("if (!BlueprintBootstrap.IsInitialized", StringComparison.Ordinal);
+            Assertions.True(ready > 0 && ready < repair.IndexOf("Patch(_context.Harmony)", StringComparison.Ordinal),
+                "the component must not be prepared before the blueprints are ready");
+            Assertions.True(File.ReadAllText(Path.Combine(source, "Main.cs")).Contains("EasternWeaponArmsArmorPenalty.Install(context)"),
+                "the repair is not installed");
+        }
+
         internal static void CallOfTheWildFocusedWeaponIsExactAndOptional()
         {
             string root = Environment.CurrentDirectory;
