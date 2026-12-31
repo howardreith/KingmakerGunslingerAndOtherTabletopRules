@@ -346,6 +346,34 @@ namespace KingmakerGunslinger.DomainTests
             }
         }
 
+        internal static void OnlyAListingExcusesAReplacedArray()
+        {
+            Func<InheritedTierOneObservation, object[]> live = value => value.CurrentComponents.Select(component => component.Reference).ToArray();
+            InheritedTierOneObservation plain = Withheld();
+            object[] published = live(plain);
+            Assertions.True(InheritedTierOnePublicationContract.HoldsPublished(published, published, plain), "the published array itself");
+            Assertions.False(InheritedTierOnePublicationContract.HoldsPublished(published, live(plain), plain),
+                "an equal copy of the array without a listing is a replacement");
+            Assertions.False(InheritedTierOnePublicationContract.HoldsPublished(null, published, plain) ||
+                InheritedTierOnePublicationContract.HoldsPublished(published, null, plain), "a missing array");
+
+            Func<Action<InheritedTierOneObservation>, bool> listed = change => {
+                InheritedTierOneObservation value = Withheld();
+                object[] before = live(value);
+                value.CurrentComponents.Add(new InheritedComponentView(new object(), InheritedTierOnePublicationContract.ListingComponentType, "", "listA", 1));
+                change(value);
+                return InheritedTierOnePublicationContract.HoldsPublished(before, live(value), value);
+            };
+            Func<InheritedComponentView, InheritedComponentView> other = component =>
+                new InheritedComponentView(new object(), component.Type, component.Name, component.SpellList, component.SpellLevel);
+            Assertions.True(listed(value => { }), "the published components and one listing");
+            Assertions.False(listed(value => value.CurrentComponents[0] = other(value.CurrentComponents[0])), "an original component replaced by an equal one");
+            Assertions.False(listed(value => value.CurrentComponents[2] = other(value.CurrentComponents[2])), "the menu replaced by an equal one");
+            Assertions.False(listed(value => value.CurrentComponents.RemoveAt(1)), "a published component gone");
+            Assertions.False(listed(value => value.CurrentComponents.Add(new InheritedComponentView(new object(), "SpellDescriptorComponent", "extra"))),
+                "another component beside the listing");
+        }
+
         internal static void PreservedChildIsProvedEvenWhenWithheld()
         {
             string parent = InheritedTierOnePublicationContract.SummonNaturesAllyI;

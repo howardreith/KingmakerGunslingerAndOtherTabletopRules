@@ -521,6 +521,20 @@ namespace KingmakerGunslinger.Summoning
             return listings.ToArray();
         }
 
+        /// <summary>
+        /// Whether the parent still holds what was published: the very array, or, only when another mod listed the spell on a
+        /// further class list, an array of the very same published components in order with nothing but those listings added.
+        /// </summary>
+        internal static bool HoldsPublished(object[] published, object[] live, InheritedTierOneObservation value)
+        {
+            if (published == null || live == null) return false;
+            if (ReferenceEquals(published, live)) return true;
+            InheritedComponentView[] listings = ForeignListings(value);
+            if (listings.Length == 0) return false;
+            object[] rest = live.Where(component => !listings.Any(listing => ReferenceEquals(listing.Reference, component))).ToArray();
+            return rest.Length == published.Length && !rest.Where((component, index) => !ReferenceEquals(component, published[index])).Any();
+        }
+
         /// <summary>"preserved", "expected-owned", "unexpected-owned" or "foreign".</summary>
         internal static string Classify(InheritedTierOneObservation value, InheritedMenuRow row)
         {

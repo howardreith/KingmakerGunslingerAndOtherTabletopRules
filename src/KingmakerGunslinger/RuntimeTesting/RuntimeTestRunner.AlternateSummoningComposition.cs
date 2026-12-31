@@ -512,9 +512,7 @@ namespace KingmakerGunslinger.RuntimeTesting
             if (record == null) view.RecordDisagreement = "no-record";
             else if (!(record.OriginalComponents ?? new BlueprintComponent[0]).Cast<object>().SequenceEqual(carrier.Receipt.Components))
                 view.RecordDisagreement = "original-components-differ-from-receipt";
-            else if (!ReferenceEquals(record.PublishedComponents, parent.ComponentsArray) &&
-                !(record.PublishedComponents ?? new BlueprintComponent[0]).Cast<object>().SequenceEqual(view.CurrentComponents
-                    .Except(InheritedTierOnePublicationContract.ForeignListings(view)).Select(component => component.Reference)))
+            else if (!InheritedTierOnePublicationContract.HoldsPublished(record.PublishedComponents, parent.ComponentsArray, view))
                 view.RecordDisagreement = "published-components-not-live";
             else if (menu == null || !ReferenceEquals(record.PublishedVariants, menu))
                 view.RecordDisagreement = "published-variants-not-the-added-component";

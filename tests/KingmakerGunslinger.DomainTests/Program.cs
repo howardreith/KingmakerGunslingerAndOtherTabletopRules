@@ -2941,6 +2941,7 @@ namespace KingmakerGunslinger.DomainTests
             Case("expanded-summoning.inherited-template.tier-one-required-replacement-rows", InheritedTierOnePublicationTests.RequiredReplacementsAreExactRows),
             Case("expanded-summoning.inherited-template.tier-one-component-changes-rejected", InheritedTierOnePublicationTests.ComponentChangesAreRejected),
             Case("expanded-summoning.inherited-template.tier-one-other-class-lists", InheritedTierOnePublicationTests.ListingsOnOtherClassListsAreNotMutations),
+            Case("expanded-summoning.inherited-template.tier-one-replaced-array", InheritedTierOnePublicationTests.OnlyAListingExcusesAReplacedArray),
             Case("expanded-summoning.inherited-template.tier-one-preserved-child-proved", InheritedTierOnePublicationTests.PreservedChildIsProvedEvenWhenWithheld),
             Case("firearm-capacity.durable-capacity-matches-tokens", FirearmCapacityContainmentTests.DurableCapacityMatchesTheRegisteredTokens),
             Case("firearm-capacity.production-catalog-contained", FirearmCapacityContainmentTests.ProductionCatalogIsContained),
