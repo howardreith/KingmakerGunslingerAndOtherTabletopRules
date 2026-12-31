@@ -37,7 +37,8 @@ namespace KmgLoaderCompatHarness
             var ammunition = new AmmunitionScope();
             try
             {
-                OrdinaryCrafts();
+                try { OrdinaryCrafts(); }
+                catch (Exception exception) { findings.Add("ordinary crafts: " + exception); }
                 foreach (object w in MisfireRepairReload(ammunition, from, to)) yield return w;
             }
             finally
@@ -185,10 +186,11 @@ namespace KmgLoaderCompatHarness
                 .FirstOrDefault(value => type.IsInstanceOfType(value) && value.name == name) ?? throw new InvalidOperationException("no " + type.Name + " named " + name);
             Func<BlueprintItem, bool> usual = value => value.AssetGuid.Length == 32 && !value.name.StartsWith("KMG_", StringComparison.Ordinal);
             BlueprintItem sword = (BlueprintItem)named(typeof(BlueprintItemWeapon), "StandardLongsword");
-            BlueprintItemArmor mail = ResourcesLibrary.GetBlueprints<BlueprintItemArmor>().Where(value => usual(value)).OrderBy(value => value.name, StringComparer.Ordinal).First(value => value.name.Contains("Standard") && value.Enchantments.Count == 0);
+            BlueprintItemArmor mail = ResourcesLibrary.GetBlueprints<BlueprintItemArmor>().Where(value => usual(value)).OrderBy(value => value.name, StringComparer.Ordinal).First(value => value.Type != null && !value.Type.IsShield && value.Cost > 0 && value.Enchantments.Count == 0);
             BlueprintItemShield shield = ResourcesLibrary.GetBlueprints<BlueprintItemShield>().Where(value => usual(value)).OrderBy(value => value.name, StringComparer.Ordinal)
-                .First(value => value.name.Contains("Standard") && value.ArmorComponent != null && value.ArmorComponent.AssetGuid.Length == 32);
-            string armorBonus = named(typeof(BlueprintArmorEnchantment), "ArmorEnhancementBonus1").AssetGuid, shieldBonus = named(typeof(BlueprintArmorEnchantment), "ShieldEnhancementBonus1").AssetGuid;
+                .First(value => value.Cost > 0 && value.WeaponComponent == null && value.ArmorComponent != null && value.ArmorComponent.Enchantments.Count == 0 && value.ArmorComponent.AssetGuid.Length == 32);
+            // The +1 armor and +1 shield entries of the crafting mod's own recipe file.
+            const string armorBonus = "a9ea95c5e02f9b7468447bc1010fe152", shieldBonus = "e90c252e08035294eba39bafce76c119";
             string shieldArmor = CraftOps.CustomGuid(shield.ArmorComponent.AssetGuid, shieldBonus);
             MethodInfo parts = patcher.GetType().GetMethod("BuildCustomComponentsItemGuid", CraftAny);
             string shieldCopy = (string)parts.Invoke(patcher, new object[] { shield.AssetGuid, new[] { shieldArmor, null }, null, null });
@@ -204,9 +206,9 @@ namespace KmgLoaderCompatHarness
                     craft.Invoke(null, new object[] { made, source });
                     row["resultInBag"] = InBag(made);
                     row["sourceInBag"] = InBag(source);
-                    row["enchantments"] = new JArray((made is ItemEntityShield held ? held.ArmorComponent.Enchantments : made.Enchantments).Select(value => value.Blueprint.name));
+                    row["enchantments"] = new JArray((made is ItemEntityShield held ? held.ArmorComponent.Enchantments : made.Enchantments).Select(value => value.Blueprint.name + " " + value.Blueprint.AssetGuid));
                 }
-                Expect(made != null && InBag(made) && !InBag(source) && ((JArray)row["enchantments"]).Any(value => ((string)value).IndexOf("Enhancement", StringComparison.Ordinal) >= 0), "the ordinary upgrade of " + one.Key.name + " failed: " + row);
+                Expect(made != null && InBag(made) && !InBag(source) && ((JArray)row["enchantments"]).Any(value => new[] { armorBonus, shieldBonus, "d42fc23b92c640846ac137dc26e000d4" }.Any(((string)value).EndsWith)), "the ordinary upgrade of " + one.Key.name + " failed: " + row);
                 foreach (ItemEntity left in new[] { made, source }) if (left != null && InBag(left)) bag.Remove(left);
             }
             BlueprintItemEquipmentUsable[] scrolls = ResourcesLibrary.GetBlueprints<BlueprintItemEquipmentUsable>().Where(value => value.Type == UsableItemType.Scroll && value.Ability != null && value.AssetGuid.Length == 32).ToArray();
