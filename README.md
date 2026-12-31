@@ -549,8 +549,8 @@ and 30-item fixed-loot distribution; the 0.0.104 same-turn summon correction;
 and the unrelated accepted 0.0.103 Overhaul Firearm and Expanded Summoning
 repairs. It also retains the owner-accepted
 0.0.102 starter, Bokken, combat-log, and Acadamae toggle corrections and the
-optional Craft Magic Items integration (original 2.1.0 or Supplement 2.0) without linking or packaging
-`CraftMagicItems.dll`. The qualified 0.0.99 inner
+optional Craft Magic Items integration (original 2.1.0, or Supplement 2.0 together with Call of the Wild;
+see `INSTALLATION-COMPATIBILITY.md`) without linking or packaging `CraftMagicItems.dll`. The qualified 0.0.99 inner
 ammunition UI seam remains: CMI owns its complete top-level mundane selector on
 every IMGUI event, while KMG intercepts only the exact finalized Firearm
 Ammunition data object before CMI's equipment-only body. Exact 20-unit

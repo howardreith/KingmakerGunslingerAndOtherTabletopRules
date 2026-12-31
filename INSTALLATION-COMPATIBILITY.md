@@ -580,12 +580,47 @@ Two versions of the crafting mod are supported. Install exactly one:
 - **Craft Magic Items Supplement 2.0**, Nexus Kingmaker mod 374, main file (mod ID
   `CraftMagicItemsSupplement`; the mod manager shows version 1.2.0). It replaces
   the original. Remove the original first; its author says that running both
-  conflicts. The separate 1.2.1 Test Copy has not been tested.
+  conflicts.
 
-If both are switched on, this mod's crafting support stays off and the log names
-both. A switched-off copy does no harm. The Supplement was tested together with
-Call of the Wild 1.14.4c-2.1 and Favored Class 1.3.1. Call of the Wild is not
-required.
+**The Supplement needs Call of the Wild.** Its author lists it as a requirement,
+and it was tested only together with Call of the Wild 1.14.4c-2.1 and Favored
+Class 1.3.1. Its separate 1.2.1 Test Copy, which is said to start without Call of
+the Wild, has not been tested with this mod. The original was tested with and
+without Call of the Wild. Kingmaker Gunslinger itself needs neither crafting mod.
+
+If both crafting mods are switched on, this mod's crafting support stays off and
+the log names both. A crafting mod that is installed but switched off is left
+alone.
+
+### Changing from the original to the Supplement
+
+Only a limited case was tested: one save made with the original 2.1.0, copied, and
+opened with the Supplement 2.0 in its place. The upgraded weapons were there with
+their abilities, and an unfinished upgrade completed with the right pistol. That is
+no promise for every save. Opening a save made with the Supplement in the original
+was not tested.
+
+1. Finish or cancel your crafting projects.
+2. Copy your save files, and the whole folder of the original crafting mod with its
+   settings, to a safe place.
+3. Close the game, remove the original from the Mods folder and install the
+   Supplement. Never copy one over the other.
+4. Load the save and check your crafted items before you save again.
+
+To go back, close the game, remove the Supplement, put the old folder back and load
+a save **from before** the change. Don't continue with a save the Supplement wrote.
+
+A crafting mod's items exist only while a crafting mod is installed. Removing it from
+a campaign that has such items was not tested.
+
+Two leftovers from older versions of this mod cannot be repaired:
+
+- Until 0.0.222 an upgrade lost the infusion you had paid for in the loaded round.
+  Upgrades keep it from now on, but one that is already gone does not come back.
+- If a save from 0.0.222 or earlier has an unfinished upgrade of a firearm that is
+  in the shared stash, the project waits instead of finishing, because the old save
+  does not say for certain which firearm it means. Cancel the project for a refund
+  and start it again.
 
 When one of these entries is installed and
 active, the mod probes `CraftMagicItems.Main` and enables the bridge
@@ -593,9 +628,11 @@ only if the required data-loading, recipe, indexing, crafting, and Harmony
 surfaces match. The check looks at the code it needs, not at a version or file hash. There is no required assembly reference: Gunslinger continues
 normally when CMI is absent or disabled, and an incompatible external contract
 disables only this bridge. The Gunslinger UMM panel reports `active`, `not
-installed`, `installed but disabled`, or `incompatible, see log`; a KMG lower
-panel implementation failure is separately reported as `KMG compatibility UI
-fault, see log`.
+installed`, `installed but disabled`, that the crafting mod itself failed to load,
+or `incompatible, see log`; a KMG lower panel implementation failure is separately
+reported as `KMG compatibility UI fault, see log`. If only the Supplement's
+appearance or reforging window is not the known one, that one operation is refused
+for this mod's weapons and everything else keeps working.
 
 Version 0.0.98 is rejected by its first human ammunition UI test. Its
 conditional whole-method prefix could let Layout/input use CMI's renderer and
@@ -616,14 +653,18 @@ The original ordinary renderer is not run after partial custom output, and no
 compatibility graph mutation occurs inside `OnGUI`. Any bridge disable and
 rollback is deferred to the safe update lifecycle.
 
-The tested external authority is CMI 2.1.0 built without source changes from
-bfennema/OwlcatKingmakerModCraftMagicItems commit
+Versions up to 0.0.222 were qualified against CMI 2.1.0 built without source changes
+from bfennema/OwlcatKingmakerModCraftMagicItems commit
 `72f87523d0a116f5dfc92c91893d4955fa1eb303`. Its `CraftMagicItems.dll` has
 SHA-256 `4AE2DA61470350B31BEEF162717A604C9CCD322F66193917944EA4A9596E392D`
 and MVID `0044a45b-3bca-439e-86c5-a6aa4d42855e`. This was a reproducible local
 build of the exact upstream source, not a downloaded official release binary.
-Neither that DLL nor CMI data, localization, icons, or source are included in
-the Gunslinger package.
+The current tests use two builds of 2.1.0: that one, and an installed copy whose
+DLL has SHA-256 `F7C06F32F18932E67BD8E36FA380BF593EC1E88A262C9F9DDB0812BC1D8B209A`.
+All their other files are the same. The tested Supplement 2.0 has the DLL
+`9E11C57215EA2CD027B6983E00FF6506B4F135B8699F1E08A548F2E110F01D9F`. These numbers
+say what was tested; the mod does not check them. No file of either crafting mod is
+included in the Gunslinger package.
 
 With both mods active, CMI gains dedicated **Firearms** mundane and magic item
 types. Their from-scratch bases are exactly Pistol, Musket, and Blunderbuss.
@@ -648,8 +689,10 @@ the shared inventory or stash, the project waits, and an identical firearm is
 not used in its place. Bring the original back, or cancel the project for a
 refund. If you drop a firearm on the ground, save and load, and then pick it up,
 the project may no longer recognize it: cancel the project and start it again.
-If a finished upgrade cannot be handed over safely, the original stays as it
-was and the project is kept.
+If the record of a firearm's round or infusion is unclear, the upgrade is refused
+before you pay. If handing over a finished upgrade fails, this mod puts the original
+back and keeps the project, or returns the price of an upgrade without a waiting
+time.
 
 ### New looks and new types (Supplement only)
 
@@ -697,10 +740,11 @@ greater completes through CMI's normal processing. The recipes do not create
 loaded-state markers or change Gunslinger's rest crafting, reload, or Paper
 mode rules.
 
-KMG's item-owned firearm state-token and battered-origin enchantments remain
-mechanically present and save-stable. The native tooltip filter omits only
-enchantments containing the exact `FirearmStateTokenComponent` or
-`BatteredFirearmOriginComponent` markers, preventing their null localization
+KMG's item-owned firearm state-token, battered-origin and Alchemical Ordnance
+infusion enchantments remain mechanically present and save-stable. The native
+tooltip filter omits only enchantments containing the exact
+`FirearmStateTokenComponent`, `BatteredFirearmOriginComponent` or
+`OrdnanceInfusionMarkerComponent` markers, preventing their null localization
 from producing phantom qualities. Real qualities such as Anarchic,
 Enhancement +5, and Reliable remain visible, and firearm condition continues
 through KMG's dedicated presentation.
@@ -708,7 +752,8 @@ through KMG's dedicated presentation.
 CMI's magic **Firearms** category also exposes the existing Gunslinger
 `Reliable` enchantment. It remains the exact KMG enchantment with +1 equivalent
 bonus and caster level 8 and is restricted at the final creation boundary to a
-weapon type containing exactly one canonical firearm-definition marker. That
+weapon type containing exactly one canonical firearm-definition marker, and to an
+item that may be crafted or upgraded at all, so never the Advanced Revolver. That
 includes CMI-generated firearm clones and excludes bows, crossbows, Eastern
 weapons, Elven Branched Spears, and arbitrary non-firearms. The tabletop
 prerequisite is *mending*; Kingmaker 2.1.7b has no usable Mending blueprint, so

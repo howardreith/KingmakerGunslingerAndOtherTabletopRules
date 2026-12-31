@@ -1,15 +1,16 @@
 ## Unreleased - Craft Magic Items and its Supplement
 
-- Works with Craft Magic Items Supplement 2.0 as well as the original Craft Magic Items 2.1.0. Install one of them, not both: the Supplement replaces the original. If both are switched on, this mod's crafting support stays off and the log says why.
+- Crafting support now also covers Craft Magic Items Supplement 2.0, together with Call of the Wild, which its author requires. The original Craft Magic Items 2.1.0 stays supported. Install one of them, not both: the Supplement replaces the original. If both are switched on, this mod's crafting support stays off and the log says why. Before you change from one to the other, read the steps in INSTALLATION-COMPATIBILITY.md and keep a copy of your saves.
 - With the Supplement you can change the look of firearms, eastern weapons and elven branched spears. Firearms are offered only the looks of the same type, and crossbows no firearm looks.
-- With the Supplement you can reforge these weapons into another type. Wayfarer's Oath, Falling Petal, Moonlit Crossing, Mountain-Sunder and Boughkeeper keep their abilities, and the new weapon says what it was made from. It still counts as the original, so you cannot recover a second one.
+- With the Supplement you can reforge these weapons into another type. Wayfarer's Oath, Falling Petal, Moonlit Crossing, Mountain-Sunder and Boughkeeper keep their abilities, and the new weapon says what it was made from. It still counts as the original for the campaign weapon recovery.
 - Reforging a firearm into another firearm keeps its loaded round, infusion and condition. Before you make it into a different kind of weapon, fire the round and repair it. A gunslinger's battered firearm can only become another firearm. Reliable is left off weapons that are not firearms, and Seeking off melee weapons.
 
-- Wayfarer's Oath, Falling Petal, Moonlit Crossing, Mountain-Sunder and Boughkeeper keep all their abilities after you upgrade them with Craft Magic Items. Some of their bonuses were lost before.
-- Upgrading a firearm keeps the infusion you paid for in its loaded round, with the same time left.
-- A timed firearm upgrade no longer uses an identical firearm when the original is missing. The project waits for the original, or you can cancel it for a refund.
+- Wayfarer's Oath, Falling Petal, Moonlit Crossing, Mountain-Sunder and Boughkeeper now keep their abilities after you upgrade them with Craft Magic Items. Some of their bonuses were lost before.
+- Upgrading a firearm keeps the infusion you paid for in its loaded round, with the same time left. An infusion that an earlier version already lost does not come back.
+- A timed firearm upgrade no longer uses an identical firearm when the original is missing. The project waits for the original, or you can cancel it for a refund. An unfinished upgrade in an older save also waits if its firearm is in the shared stash: cancel it and start it again.
 - Crafting support comes back when you switch Craft Magic Items off and on during a game. Before, it stayed off until you restarted the game.
-- If a firearm upgrade cannot be finished safely, you keep the firearm and the project, or get your money back.
+- If an upgrade of one of this mod's weapons fails after you paid, the original weapon is put back, and the project is kept or the price is returned.
+- A firearm whose round or infusion is recorded unclearly is refused before you pay.
 - The Advanced Revolver, which cannot be used, is no longer offered for upgrades.
 
 ## 0.0.222 - Translated versions of other mods, and firearms training for Fighters
