@@ -410,18 +410,15 @@ namespace KingmakerGunslinger.CraftMagicItemsCompatibility
                         values[index], true) < 0))
                 throw Changed("arguments");
             CodeInstruction item = values[first], target = values[first + 1];
-            {
-                int text = Single(values, value => value.opcode ==
-                    OpCodes.Ldstr && string.Equals(value.operand as string,
-                        keeps, StringComparison.Ordinal), "label");
-                int render = values.FindIndex(text, value =>
-                    CraftMagicItemsMundaneUiTranspiler.IsCallTo(value,
-                        _label));
-                if (render < 0 || render >= button) throw Changed("label");
-                values[render].operand = Own(labelName);
-                values.Insert(render, Copy(item));
-                button++;
-            }
+            int text = Single(values, value => value.opcode ==
+                OpCodes.Ldstr && string.Equals(value.operand as string,
+                    keeps, StringComparison.Ordinal), "label");
+            int render = values.FindIndex(text, value =>
+                CraftMagicItemsMundaneUiTranspiler.IsCallTo(value, _label));
+            if (render < 0 || render >= button) throw Changed("label");
+            values[render].operand = Own(labelName);
+            values.Insert(render, Copy(item));
+            button++;
             values[button].operand = Own(buttonName);
             values.Insert(button, Copy(target));
             values.Insert(button, Copy(item));
