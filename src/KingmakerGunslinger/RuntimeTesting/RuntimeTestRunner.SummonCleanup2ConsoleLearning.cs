@@ -100,7 +100,10 @@ namespace KingmakerGunslinger.RuntimeTesting
                 }
                 selection.SelectUnit(fixture.Caster.View,true,true,false);for(int frame=0;frame<8;frame++)yield return 0;
                 foreach(int frame in Cleanup2ConsoleNativePrepareAndUndo(fixture,book,service,screens))yield return frame;
-                foreach(int frame in Cleanup2ConsoleNativeLearnAndCancel(fixture,book,service,screens,levelUpIntake,serviceExact))yield return frame;
+                // The page builds its list once, when it first opens, so each state of the option needs its own level-up.
+                var hiddenSpells=new List<Kingmaker.UnitLogic.Abilities.Blueprints.BlueprintAbility>();
+                foreach(int frame in Cleanup2ConsoleNativeLearnAndCancel(fixture,book,service,screens,levelUpIntake,serviceExact,true,hiddenSpells))yield return frame;
+                foreach(int frame in Cleanup2ConsoleNativeLearnAndCancel(fixture,book,service,screens,levelUpIntake,serviceExact,false,hiddenSpells))yield return frame;
             }
             finally
             {
@@ -272,9 +275,10 @@ namespace KingmakerGunslinger.RuntimeTesting
         }
 
         private IEnumerable<int> Cleanup2ConsoleNativeLearnAndCancel(ExpandedSummoningCorrectionFixture fixture,Spellbook fixtureBook,
-            CharcaterServiceContext service,NativeIconScreenEvidence screens,Cleanup2SourcesLevelUpIntake levelUpIntake,Func<bool> serviceExact)
+            CharcaterServiceContext service,NativeIconScreenEvidence screens,Cleanup2SourcesLevelUpIntake levelUpIntake,Func<bool> serviceExact,
+            bool hide,List<Kingmaker.UnitLogic.Abilities.Blueprints.BlueprintAbility> hiddenSpells)
         {
-            bool off=Cleanup2OffState();
+            bool off=Cleanup2OffState();bool ambientReveal=OriginalSummonElementalVisibility.Show;
             var game=Game.Instance;var player=game.Player;
             var originalGlobal=game.UI.LevelUpController;
             var backendField=typeof(CharcaterServiceContext).GetField("LevelUpController",Cleanup2Fields);
@@ -284,6 +288,7 @@ namespace KingmakerGunslinger.RuntimeTesting
             bool added=false;int successes=0;var layers=GamePad.Instance.Layers.ToArray();
             try
             {
+                if(hide)OriginalSummonElementalVisibility.Show=false;
                 JObject intakeReceipt;
                 if(!levelUpIntake.Current(out intakeReceipt))throw new InvalidOperationException("Original console controller/service changed before creating its independent learning actor: "+intakeReceipt);
                 var wizard=fixture.Blueprints.OfType<BlueprintCharacterClass>().Single(value=>ReferenceEquals(value.Spellbook,fixtureBook.Blueprint));
@@ -388,79 +393,120 @@ namespace KingmakerGunslinger.RuntimeTesting
                 var nativeSelected=phase.UIChosenSpells.ToArray();var extraBudget=selection.ExtraSelected;var pending=extraBudget.ToArray();
                 var detailNavigation=(ConsoleMultiNavigationCollection)typeof(CharGenSpellsPhaseDetailedView).GetField("m_ConsoleMultiNavigationCollection",Cleanup2Fields).GetValue(detail);
                 if(!ownsLearning())throw new InvalidOperationException("Native console learning owner changed before the ordinary-row check.");
-                // Seam-level (not rendered) default-hidden check: the exact
-                // transpiled GetSpellsCollection list read, with this real phase
-                // and controller, omits the original spell when the option is off.
-                bool revealed=OriginalSummonElementalVisibility.Show;List<Kingmaker.UnitLogic.Abilities.Blueprints.BlueprintAbility> hiddenRows;
-                try{OriginalSummonElementalVisibility.Show=false;hiddenRows=StandaloneElementalDiscovery.ConsoleLearningSpells(wizard.Spellbook.SpellList,2,phase,backend);}
-                finally{OriginalSummonElementalVisibility.Show=revealed;}
-                var revealedRows=StandaloneElementalDiscovery.ConsoleLearningSpells(wizard.Spellbook.SpellList,2,phase,backend);
-                bool ordinary=(off || revealed) && noOwnedHeader() && authoritative.Count(value=>ReferenceEquals(value.Spell,legacy))==1 &&
-                    (off || !hiddenRows.Any(value=>value!=null && StandaloneElementalPresentationPolicy.IsOriginalSummonElemental(value.AssetGuid)) &&
-                        revealedRows.Count(value=>ReferenceEquals(value,legacy))==1) &&
-                    phase.UIChosenSpells.SequenceEqual(nativeSelected) && ReferenceEquals(currentSelection(),selection) && nativeBudgetOwner(selection) &&
-                    ReferenceEquals(selection.ExtraSelected,extraBudget) && extraBudget.SequenceEqual(pending) &&
-                    phase.SpellsSelector.Value.VisibleCollection.SequenceEqual(authoritative) && Cleanup2LearningModuleState(off);
-                Cleanup2Check("elemental-console-real-learning-revealed-ordinary-row",ordinary,new JObject { ["optionRevealed"]=revealed,
-                    ["sourceVmCount"]=authoritative.Count(value=>ReferenceEquals(value.Spell,legacy)),["noOwnedHeader"]=noOwnedHeader(),
-                    ["seamHiddenOriginalElementals"]=hiddenRows.Count(value=>value!=null && StandaloneElementalPresentationPolicy.IsOriginalSummonElemental(value.AssetGuid)),
-                    ["seamRevealedSourceRows"]=revealedRows.Count(value=>ReferenceEquals(value,legacy)),
-                    ["allocationObjectsExact"]=phase.UIChosenSpells.SequenceEqual(nativeSelected),
-                    ["nativePendingBudgetExact"]=ReferenceEquals(selection.ExtraSelected,extraBudget) && extraBudget.SequenceEqual(pending),
-                    ["budgetKind"]="native-Wizard-ExtraSelected",["freshModuleOff"]=off,
-                    ["scope"]="Rendered list: revealed option only. Default-hidden: seam-level call on the real phase, not a rendered observation." },
-                    "Revealed, the real native console Wizard learning list holds the original spell as one ordinary VM with no owned header; the default option omits it at the exact learning seam.");
-                if(!ordinary)throw new InvalidOperationException("Native console learning does not show the original spell as one ordinary row.");
-                var source=authoritative.Single(value=>ReferenceEquals(value.Spell,legacy));
-                // Native42 fresh OFF: no disclosure places the source beside a
-                // header, so the virtual native list has no active row for it.
-                // Scroll with the list's own method; nothing is selected here.
-                if(!selector.GetComponentsInChildren<CharGenSpellSelectorItemView>(false).Any(value=>ReferenceEquals(value.GetViewModelClass(),source)))
+                if(hide)
                 {
-                    typeof(SelectorEntitiesGroupView<CharGenSpellSelectorItemVM,CharGenSpellSelectorItemView>).GetMethod("TryScrollToChosenEntity",Cleanup2Fields,null,
-                        new[]{typeof(CharGenSpellSelectorItemVM)},null).Invoke(selector,new object[]{source});
+                    // Rendered with the option at its default. The preview was replaced after this phase was created (class, skills
+                    // and feats were chosen since), which is what a player does before opening the spells page.
+                    var pageBook=previewBookField.GetValue(phase) as Spellbook;
+                    bool previewReplaced=!ReferenceEquals(pageBook,backend.Preview.GetSpellbook(wizard.Spellbook));
+                    var shownOriginals=authoritative.Where(value=>value.Spell!=null &&
+                        StandaloneElementalPresentationPolicy.IsOriginalSummonElemental(value.Spell.AssetGuid)).ToArray();
+                    hiddenSpells.AddRange(authoritative.Select(value=>value.Spell));
+                    bool asChosen=!OriginalSummonElementalVisibility.Show && noOwnedHeader() && authoritative.Length>0 &&
+                        shownOriginals.Length==(off?1:0) && nativeBudgetOwner(currentSelection()) && Cleanup2LearningModuleState(off);
+                    Cleanup2Check("elemental-console-real-learning-hidden-by-default",asChosen,new JObject {
+                        ["rows"]=authoritative.Length,["originalRows"]=shownOriginals.Length,["previewReplacedSincePhaseCreated"]=previewReplaced,
+                        ["freeChoices"]=pending.Count(value=>value==null),["freshModuleOff"]=off,
+                        ["dispositions"]=new JArray(StandaloneElementalDiscovery.SnapshotDispositions().Where(value=>value.StartsWith(wizard.Spellbook.SpellList.AssetGuid+":2:",StringComparison.Ordinal))) },
+                        "With the option off, the real console Wizard learning page does not list the original Summon Elemental; with the module off the game's own list is untouched.");
+                    if(!asChosen)throw new InvalidOperationException("The console learning page lists an original Summon Elemental although the option hides it.");
+                    // Another spell can still be learned and taken back.
+                    var otherRow=selector.GetComponentsInChildren<CharGenSpellSelectorItemView>(false).First(value=>
+                        authoritative.Any(item=>ReferenceEquals(item,value.GetViewModelClass()) && !ReferenceEquals(item.Spell,legacy) && !item.IsChoosen.Value &&
+                            !backend.Preview.GetSpellbook(wizard.Spellbook).IsKnown(item.Spell)));
+                    var other=authoritative.Single(value=>ReferenceEquals(value,otherRow.GetViewModelClass())).Spell;
+                    detailNavigation.SetCurrentEntityManual(otherRow);typeof(CharGenView).GetMethod("ConfirmPressed",Cleanup2Fields).Invoke(root,null);
                     for(int frame=0;frame<8;frame++)yield return 0;
+                    bool otherLearned=currentSelection().ExtraSelected.Count(value=>ReferenceEquals(value,other))==1 &&
+                        currentSelection().ExtraSelected.Count(value=>value!=null)==pending.Count(value=>value!=null)+1 &&
+                        backend.Preview.GetSpellbook(wizard.Spellbook).IsKnown(other) && !book.IsKnown(other);
+                    detailNavigation.SetCurrentEntityManual(otherRow);typeof(CharGenView).GetMethod("ConfirmPressed",Cleanup2Fields).Invoke(root,null);
+                    for(int frame=0;frame<8;frame++)yield return 0;
+                    bool otherUndone=currentSelection().ExtraSelected.SequenceEqual(pending) && !backend.Preview.GetSpellbook(wizard.Spellbook).IsKnown(other) &&
+                        book.GetAllKnownSpells().SequenceEqual(originalKnown) && Cleanup2ElementalResources(unit)==originalBudget;
+                    Cleanup2Check("elemental-console-real-learning-hidden-other-spell",otherLearned && otherUndone,new JObject {
+                        ["spell"]=other.AssetGuid,["learnedInPreview"]=otherLearned,["undone"]=otherUndone,["commits"]=successes },
+                        "With the original hidden, another spell takes one native pick and gives it back.");
+                    if(!otherLearned || !otherUndone)throw new InvalidOperationException("Learning another spell failed while the original is hidden.");
                 }
-                var sourceRow=selector.GetComponentsInChildren<CharGenSpellSelectorItemView>(false).Single(value=>ReferenceEquals(value.GetViewModelClass(),source));
-                if(!ownsLearning())throw new InvalidOperationException("Native console learning owner changed before source allocation.");
-                detailNavigation.SetCurrentEntityManual(sourceRow);typeof(CharGenView).GetMethod("ConfirmPressed",Cleanup2Fields).Invoke(root,null);
-                for(int frame=0;frame<8;frame++)yield return 0;
-                bool learned=backend.Preview.GetSpellbook(wizard.Spellbook).IsKnown(legacy) && !book.IsKnown(legacy) &&
-                    ReferenceEquals(currentSelection(),selection) && nativeBudgetOwner(selection) && ReferenceEquals(selection.ExtraSelected,extraBudget) &&
-                    extraBudget.Where((value,index)=>!ReferenceEquals(value,pending[index])).Count()==1 &&
-                    extraBudget.Where((value,index)=>!ReferenceEquals(value,pending[index])).All(value=>ReferenceEquals(value,legacy)) &&
-                    extraBudget.Count(value=>value!=null)==pending.Count(value=>value!=null)+1 &&
-                    phase.UIChosenSpells.Any(value=>ReferenceEquals(value.Spell,legacy)) && source.IsChoosen.Value && successes==0;
-                Cleanup2Check("elemental-console-real-learning-original-source",learned,new JObject { ["spell"]=legacy.AssetGuid,
-                    ["originalNativeVMChosen"]=source.IsChoosen.Value,["previewKnowsOriginal"]=backend.Preview.GetSpellbook(wizard.Spellbook).IsKnown(legacy),
-                    ["originalActorDoesNotKnow"]=!book.IsKnown(legacy),["allocatedBefore"]=pending.Count(value=>value!=null),
-                    ["allocatedAfter"]=extraBudget.Count(value=>value!=null),["nativeExtraArrayReferenceExact"]=ReferenceEquals(selection.ExtraSelected,extraBudget),
-                    ["nativeMechanicBudgetAliasExact"]=ReferenceEquals(phase.MechanicSelectedSpells,extraBudget),["commits"]=successes,["freshModuleOff"]=off },
-                    "Choosing the original source through actual console learning allocates exactly one native pending choice in the independent preview and does not modify the original actor.");
-                if(!learned)throw new InvalidOperationException("Native console original-source learning allocation failed.");
-                foreach(int frame in screens.Capture("elementals-console-native-learning-preview",new JObject { ["spell"]=legacy.AssetGuid,
-                    ["nativeText"]=new JArray(selector.GetComponentsInChildren<TextMeshProUGUI>(false).Select(value=>value.text)),
-                    ["previewKnows"]=backend.Preview.GetSpellbook(wizard.Spellbook).IsKnown(legacy),["originalKnows"]=book.IsKnown(legacy),
-                    ["scope"]="Real console CharGenView/roadmap/detail from native Wizard2-to3 level-up; original source allocation resides only in native preview." },
-                    ()=>ownsLearning() && ReferenceEquals(ElementalConsoleBookPresentation.Model(root),owned) && backend.Preview.GetSpellbook(wizard.Spellbook).IsKnown(legacy) && !book.IsKnown(legacy) && Cleanup2NoNarrativeOverlay()))yield return frame;
-                // Undo through the same actual native row/confirm path.
-                if(!ownsLearning())throw new InvalidOperationException("Native console learning owner changed before source undo.");
-                detailNavigation.SetCurrentEntityManual(sourceRow);typeof(CharGenView).GetMethod("ConfirmPressed",Cleanup2Fields).Invoke(root,null);
-                for(int frame=0;frame<8;frame++)yield return 0;
-                // Native UnselectSpell06002852 rebuilds its preview/state.
-                // Read the actual updated phase/state budget; never write the
-                // old array back or demand that native reconstruction retain it.
-                var undoneSelection=currentSelection();
-                bool undo=!backend.Preview.GetSpellbook(wizard.Spellbook).IsKnown(legacy) &&
-                    nativeBudgetOwner(undoneSelection) && undoneSelection.ExtraSelected.SequenceEqual(pending) && phase.UIChosenSpells.SequenceEqual(nativeSelected) &&
-                    !book.IsKnown(legacy) && book.GetAllKnownSpells().SequenceEqual(originalKnown) && Cleanup2ElementalResources(unit)==originalBudget;
-                Cleanup2Check("elemental-console-real-learning-native-undo",undo,new JObject { ["pendingChoiceExact"]=nativeBudgetOwner(undoneSelection) && undoneSelection.ExtraSelected.SequenceEqual(pending),
-                    ["actualNativeStateOwnsUpdatedBudget"]=nativeBudgetOwner(undoneSelection),["nativeSelectionReferenceRetained"]=ReferenceEquals(undoneSelection,selection),
-                    ["nativeExtraArrayReferenceRetained"]=undoneSelection!=null && ReferenceEquals(undoneSelection.ExtraSelected,extraBudget),
-                    ["originalKnownReferencesExact"]=book.GetAllKnownSpells().SequenceEqual(originalKnown),["originalResourcesExact"]=Cleanup2ElementalResources(unit)==originalBudget,
-                    ["previewNoLongerKnows"]=!backend.Preview.GetSpellbook(wizard.Spellbook).IsKnown(legacy),["commits"]=successes },
-                    "Confirming the chosen original native row again restores the original pending allocation and preserves original known objects/resources.");
-                if(!undo)throw new InvalidOperationException("Native console source learning undo failed.");
+                else
+                {
+                    // Seam-level (not rendered) default-hidden check: the exact
+                    // transpiled GetSpellsCollection list read, with this real phase
+                    // and controller, omits the original spell when the option is off.
+                    bool revealed=OriginalSummonElementalVisibility.Show;List<Kingmaker.UnitLogic.Abilities.Blueprints.BlueprintAbility> hiddenRows;
+                    try{OriginalSummonElementalVisibility.Show=false;hiddenRows=StandaloneElementalDiscovery.ConsoleLearningSpells(wizard.Spellbook.SpellList,2,phase,backend);}
+                    finally{OriginalSummonElementalVisibility.Show=revealed;}
+                    var revealedRows=StandaloneElementalDiscovery.ConsoleLearningSpells(wizard.Spellbook.SpellList,2,phase,backend);
+                    bool ordinary=(off || revealed) && noOwnedHeader() && authoritative.Count(value=>ReferenceEquals(value.Spell,legacy))==1 &&
+                        (off || !hiddenRows.Any(value=>value!=null && StandaloneElementalPresentationPolicy.IsOriginalSummonElemental(value.AssetGuid)) &&
+                            revealedRows.Count(value=>ReferenceEquals(value,legacy))==1) &&
+                        authoritative.Where(value=>!ReferenceEquals(value.Spell,legacy) || off).Select(value=>value.Spell).SequenceEqual(hiddenSpells) &&
+                        phase.UIChosenSpells.SequenceEqual(nativeSelected) && ReferenceEquals(currentSelection(),selection) && nativeBudgetOwner(selection) &&
+                        ReferenceEquals(selection.ExtraSelected,extraBudget) && extraBudget.SequenceEqual(pending) &&
+                        phase.SpellsSelector.Value.VisibleCollection.SequenceEqual(authoritative) && Cleanup2LearningModuleState(off);
+                    Cleanup2Check("elemental-console-real-learning-revealed-ordinary-row",ordinary,new JObject { ["optionRevealed"]=revealed,
+                        ["sourceVmCount"]=authoritative.Count(value=>ReferenceEquals(value.Spell,legacy)),["noOwnedHeader"]=noOwnedHeader(),
+                        ["seamHiddenOriginalElementals"]=hiddenRows.Count(value=>value!=null && StandaloneElementalPresentationPolicy.IsOriginalSummonElemental(value.AssetGuid)),
+                        ["seamRevealedSourceRows"]=revealedRows.Count(value=>ReferenceEquals(value,legacy)),
+                        ["allocationObjectsExact"]=phase.UIChosenSpells.SequenceEqual(nativeSelected),
+                        ["nativePendingBudgetExact"]=ReferenceEquals(selection.ExtraSelected,extraBudget) && extraBudget.SequenceEqual(pending),
+                        ["budgetKind"]="native-Wizard-ExtraSelected",["freshModuleOff"]=off,
+                        ["everyOtherRowAsWhenHidden"]=authoritative.Where(value=>!ReferenceEquals(value.Spell,legacy) || off).Select(value=>value.Spell).SequenceEqual(hiddenSpells),
+                        ["scope"]="Rendered list with the option revealed; the hidden list was rendered by the level-up before this one." },
+                        "Revealed, the real native console Wizard learning list holds the original spell as one ordinary VM with no owned header; the default option omits it at the exact learning seam.");
+                    if(!ordinary)throw new InvalidOperationException("Native console learning does not show the original spell as one ordinary row.");
+                    var source=authoritative.Single(value=>ReferenceEquals(value.Spell,legacy));
+                    // Native42 fresh OFF: no disclosure places the source beside a
+                    // header, so the virtual native list has no active row for it.
+                    // Scroll with the list's own method; nothing is selected here.
+                    if(!selector.GetComponentsInChildren<CharGenSpellSelectorItemView>(false).Any(value=>ReferenceEquals(value.GetViewModelClass(),source)))
+                    {
+                        typeof(SelectorEntitiesGroupView<CharGenSpellSelectorItemVM,CharGenSpellSelectorItemView>).GetMethod("TryScrollToChosenEntity",Cleanup2Fields,null,
+                            new[]{typeof(CharGenSpellSelectorItemVM)},null).Invoke(selector,new object[]{source});
+                        for(int frame=0;frame<8;frame++)yield return 0;
+                    }
+                    var sourceRow=selector.GetComponentsInChildren<CharGenSpellSelectorItemView>(false).Single(value=>ReferenceEquals(value.GetViewModelClass(),source));
+                    if(!ownsLearning())throw new InvalidOperationException("Native console learning owner changed before source allocation.");
+                    detailNavigation.SetCurrentEntityManual(sourceRow);typeof(CharGenView).GetMethod("ConfirmPressed",Cleanup2Fields).Invoke(root,null);
+                    for(int frame=0;frame<8;frame++)yield return 0;
+                    bool learned=backend.Preview.GetSpellbook(wizard.Spellbook).IsKnown(legacy) && !book.IsKnown(legacy) &&
+                        ReferenceEquals(currentSelection(),selection) && nativeBudgetOwner(selection) && ReferenceEquals(selection.ExtraSelected,extraBudget) &&
+                        extraBudget.Where((value,index)=>!ReferenceEquals(value,pending[index])).Count()==1 &&
+                        extraBudget.Where((value,index)=>!ReferenceEquals(value,pending[index])).All(value=>ReferenceEquals(value,legacy)) &&
+                        extraBudget.Count(value=>value!=null)==pending.Count(value=>value!=null)+1 &&
+                        phase.UIChosenSpells.Any(value=>ReferenceEquals(value.Spell,legacy)) && source.IsChoosen.Value && successes==0;
+                    Cleanup2Check("elemental-console-real-learning-original-source",learned,new JObject { ["spell"]=legacy.AssetGuid,
+                        ["originalNativeVMChosen"]=source.IsChoosen.Value,["previewKnowsOriginal"]=backend.Preview.GetSpellbook(wizard.Spellbook).IsKnown(legacy),
+                        ["originalActorDoesNotKnow"]=!book.IsKnown(legacy),["allocatedBefore"]=pending.Count(value=>value!=null),
+                        ["allocatedAfter"]=extraBudget.Count(value=>value!=null),["nativeExtraArrayReferenceExact"]=ReferenceEquals(selection.ExtraSelected,extraBudget),
+                        ["nativeMechanicBudgetAliasExact"]=ReferenceEquals(phase.MechanicSelectedSpells,extraBudget),["commits"]=successes,["freshModuleOff"]=off },
+                        "Choosing the original source through actual console learning allocates exactly one native pending choice in the independent preview and does not modify the original actor.");
+                    if(!learned)throw new InvalidOperationException("Native console original-source learning allocation failed.");
+                    foreach(int frame in screens.Capture("elementals-console-native-learning-preview",new JObject { ["spell"]=legacy.AssetGuid,
+                        ["nativeText"]=new JArray(selector.GetComponentsInChildren<TextMeshProUGUI>(false).Select(value=>value.text)),
+                        ["previewKnows"]=backend.Preview.GetSpellbook(wizard.Spellbook).IsKnown(legacy),["originalKnows"]=book.IsKnown(legacy),
+                        ["scope"]="Real console CharGenView/roadmap/detail from native Wizard2-to3 level-up; original source allocation resides only in native preview." },
+                        ()=>ownsLearning() && ReferenceEquals(ElementalConsoleBookPresentation.Model(root),owned) && backend.Preview.GetSpellbook(wizard.Spellbook).IsKnown(legacy) && !book.IsKnown(legacy) && Cleanup2NoNarrativeOverlay()))yield return frame;
+                    // Undo through the same actual native row/confirm path.
+                    if(!ownsLearning())throw new InvalidOperationException("Native console learning owner changed before source undo.");
+                    detailNavigation.SetCurrentEntityManual(sourceRow);typeof(CharGenView).GetMethod("ConfirmPressed",Cleanup2Fields).Invoke(root,null);
+                    for(int frame=0;frame<8;frame++)yield return 0;
+                    // Native UnselectSpell06002852 rebuilds its preview/state.
+                    // Read the actual updated phase/state budget; never write the
+                    // old array back or demand that native reconstruction retain it.
+                    var undoneSelection=currentSelection();
+                    bool undo=!backend.Preview.GetSpellbook(wizard.Spellbook).IsKnown(legacy) &&
+                        nativeBudgetOwner(undoneSelection) && undoneSelection.ExtraSelected.SequenceEqual(pending) && phase.UIChosenSpells.SequenceEqual(nativeSelected) &&
+                        !book.IsKnown(legacy) && book.GetAllKnownSpells().SequenceEqual(originalKnown) && Cleanup2ElementalResources(unit)==originalBudget;
+                    Cleanup2Check("elemental-console-real-learning-native-undo",undo,new JObject { ["pendingChoiceExact"]=nativeBudgetOwner(undoneSelection) && undoneSelection.ExtraSelected.SequenceEqual(pending),
+                        ["actualNativeStateOwnsUpdatedBudget"]=nativeBudgetOwner(undoneSelection),["nativeSelectionReferenceRetained"]=ReferenceEquals(undoneSelection,selection),
+                        ["nativeExtraArrayReferenceRetained"]=undoneSelection!=null && ReferenceEquals(undoneSelection.ExtraSelected,extraBudget),
+                        ["originalKnownReferencesExact"]=book.GetAllKnownSpells().SequenceEqual(originalKnown),["originalResourcesExact"]=Cleanup2ElementalResources(unit)==originalBudget,
+                        ["previewNoLongerKnows"]=!backend.Preview.GetSpellbook(wizard.Spellbook).IsKnown(legacy),["commits"]=successes },
+                        "Confirming the chosen original native row again restores the original pending allocation and preserves original known objects/resources.");
+                    if(!undo)throw new InvalidOperationException("Native console source learning undo failed.");
+                }
                 if(!ownsLearning())throw new InvalidOperationException("Native console learning owner changed before cancellation.");
                 backend.Cancel();
                 Cleanup2ConsoleCloseOwnedLearning(service,backend,owned,serviceExact);
@@ -485,6 +531,7 @@ namespace KingmakerGunslinger.RuntimeTesting
             }
             finally
             {
+                OriginalSummonElementalVisibility.Show=ambientReveal;
                 bool foreign=!serviceExact() ||
                     (!ReferenceEquals(game.UI.LevelUpController,originalGlobal) && !(ownedGlobal!=null && ReferenceEquals(game.UI.LevelUpController,ownedGlobal))) ||
                     (backendField.GetValue(service)!=null && !ReferenceEquals(backendField.GetValue(service),ownedGlobal)) ||
