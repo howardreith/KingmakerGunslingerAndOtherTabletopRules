@@ -133,6 +133,7 @@ namespace KmgLoaderCompatHarness
             private bool exactWatchedInstancePresentAtStart;
             /// <summary>A native generator seed for the next roll by a shooter, set as that roll starts so nothing else draws from it first.</summary>
             public int? NextSeed;
+            public KeyValuePair<UnitEntityData, int> EverySwing;
             private bool armedAtStart;
             private bool secondaryArmedAtStart;
             private long messagesAtStart;
@@ -221,6 +222,7 @@ namespace KmgLoaderCompatHarness
             }
             public void OnEventAboutToTrigger(RuleAttackRoll evt)
             {
+                if (evt.Initiator != null && ReferenceEquals(evt.Initiator, EverySwing.Key)) UnityEngine.Random.InitState(EverySwing.Value);
                 if (evt.Initiator == null || !Shooters.Contains(evt.Initiator)) return;
                 SteadyAimWitness?.CaptureStart(evt);
                 DeadeyeWitness?.CaptureStart(evt);

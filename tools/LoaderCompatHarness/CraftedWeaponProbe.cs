@@ -221,8 +221,11 @@ namespace KmgLoaderCompatHarness
                 made["bodilessEnemiesRemembered"] = Bodiless(unit);
                 Expect((int)made["bodilessEnemiesRemembered"] == 0, "the cleaver remembers " + made["bodilessEnemiesRemembered"] + " enemies that were taken away");
                 Game.Instance.IsPaused = false;
+                // A natural 1 misses at any bonus and ends the chain, so every swing of this one actor rolls a 10.
+                observer.EverySwing = new KeyValuePair<UnitEntityData, int>(unit, Seed(10));
                 UnitUseAbility command = Use(unit, cleave, first, made);
                 yield return Until("the cleave", () => command.IsFinished && (command.ExecutionProcess == null || command.ExecutionProcess.IsEnded), 20);
+                observer.EverySwing = default;
                 Game.Instance.IsPaused = true;
                 int hurt = foes.Where((foe, index) => foe.Damage > before[index]).Count();
                 made["command"] = Used(command);
@@ -230,7 +233,6 @@ namespace KmgLoaderCompatHarness
                 made["reachable"] = foes.Count(foe => Kingmaker.Controllers.Combat.UnitEngagementExtension.IsReach(unit, foe, unit.Body.PrimaryHand));
                 Expect((int)made["reachable"] == 4, "only " + made["reachable"] + " of four neighbours were within reach");
                 made["hurt"] = hurt;
-                if (hurt == 0) made["withoutTheCommand"] = CleaveDirectly(unit, cleave, foes);
                 Expect(hurt == test.Reach, "Cleave with the " + test.Name + " weapon hurt " + hurt + " of four, expected " + test.Reach);
                 foreach (UnitEntityData one in foes.Concat(new[] { unit })) one.CombatState.LeaveCombat();
                 TakeAway(foes.Concat(new[] { unit }).ToArray());
@@ -240,35 +242,6 @@ namespace KmgLoaderCompatHarness
             }
 
             foreach (object w in CraftedForceDamage(CraftedCopy(original), row, from, to)) yield return w;
-        }
-
-        /// <summary>
-        /// Diagnosis only. The game reports an error inside an ability's delivery to its own log and ends the ability, so the
-        /// same delivery is advanced here where the error can be read.
-        /// </summary>
-        private static JObject CleaveDirectly(UnitEntityData unit, BlueprintAbility cleave, List<UnitEntityData> foes)
-        {
-            var hand = Kingmaker.Controllers.Combat.UnitEngagementExtension.GetThreatHand(unit);
-            var row = new JObject
-            {
-                ["threatHand"] = hand == null ? null : hand.MaybeWeapon == null ? "empty" : hand.MaybeWeapon.Blueprint.name,
-                ["remembered"] = foes.Count(foe => unit.Memory.Enemies.Any(info => ReferenceEquals(info.Unit, foe))),
-                ["bodiless"] = Bodiless(unit), ["enemies"] = foes.Count(unit.IsEnemy), ["dead"] = foes.Count(foe => foe.Descriptor.State.IsDead),
-                ["components"] = new JArray(cleave.ComponentsArray.Select(value => value.GetType().Name))
-            };
-            int[] before = foes.Select(foe => foe.Damage).ToArray();
-            int delivered = 0;
-            try
-            {
-                var target = new Kingmaker.Utility.TargetWrapper(foes[0]);
-                var context = new AbilityData(unit.Descriptor.Abilities.GetAbility(cleave)).CreateExecutionContext(target);
-                var delivery = cleave.ComponentsArray.OfType<AbilityCustomCleave>().Single().Deliver(context, target);
-                while (delivered < 10 && delivery.MoveNext()) if (delivery.Current != null) delivered++;
-            }
-            catch (Exception error) { row["error"] = error.ToString(); }
-            row["delivered"] = delivered;
-            row["hurt"] = foes.Where((foe, index) => foe.Damage > before[index]).Count();
-            return row;
         }
 
         private IEnumerable<object> CraftedForceDamage(BlueprintItemWeapon copy, JObject row, Vector3 from, Vector3 to)
