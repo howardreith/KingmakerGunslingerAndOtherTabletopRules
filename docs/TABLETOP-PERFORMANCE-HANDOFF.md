@@ -363,11 +363,15 @@ The three script tests named above as not usable in this worktree were not run a
 
 ## Cases
 
-"Pass" is a result of exactly the build in the column head. Offline tests do not show native behaviour. The offline column is the present head. `bt-fix-327` has the
-same mod as the present head.
+"Pass" is a result of exactly the build in the column head. **All three builds are from before v0.0.222 was merged. None of them is the mod as it is on this branch now**, so for the merged mod every case is open
+in the game, also where the last column says "none known". The merged mod has offline results only.
+
+- `bt-fix-327` was built from `d11cb3c0e`. Since then the mod has changed through the merge `cd17504c5` and `a4996ac76`.
+- Offline column: the numbers of tests in each area were counted before the merge. On the merged mod the complete suite passed as a whole (3,631 registered, 0 failed, 1 not applicable); it was not counted again by area.
+- Last column: what the runs before the merge had left open. "This build" and "the corrected build" there mean `bt-fix-327`.
 
 <!-- cases -->
-| Finding | Case | Offline, this branch | In the game, `bt-fix-325` | In the game, `bt-fix-326` | In the game, `bt-fix-327` | Still open |
+| Finding | Case | Offline, before the merge | In the game, `bt-fix-325` | In the game, `bt-fix-326` | In the game, `bt-fix-327` | Open before the merge |
 | --- | --- | --- | --- | --- | --- | --- |
 | X1 | No-field movement | black-tentacles 35 pass, with a lookup that fails and one that asks again | direct call only, 0.099 to 0.030 us; says nothing about mounted movement | not run | not run | a mounted party without a field |
 | X1 | Shared turn | same 35; Mounted Combat members 7 of 7 releases | mounted-held passes with Mounted Combat 0.3.2 | partly: with Mounted Combat 0.3.6 a held mount stays put, the pair delays, and moves after a paid escape | pass with Mounted Combat 0.3.6: a held rider kept the free horse in place, 0.0 m in five scenes in turns and three in real time; afterwards its order went on | none known |
@@ -401,7 +405,9 @@ same mod as the present head.
 ## Tests
 
 <!-- offline -->
-### Offline, on DATA
+### Offline, on DATA, before v0.0.222 was merged
+
+The results of the merged mod are in "After merging v0.0.222". Those below keep the commits named with them.
 
 - Complete suite at `a3a48a4cf`: 3,608 registered, 3,606 passed, 0 failed, 2 not applicable (127 s). Not applicable: a
   symbolic link, which Windows does not permit here, and a check that needs the output of a filtered build.
@@ -486,6 +492,8 @@ and cost about 20 s. What is still open in the table did not fit, and no new bud
 <!-- /live -->
 
 ### In the game, `bt-fix-327`, all on DATA on 2026-12-29
+
+These results belong to the mod of `d11cb3c0e`, without v0.0.222.
 
 One block of 30 minutes, approved by the owner. Kingmaker 2.1.7b. Four runs used the game copy with Unity Mod Manager 0.31.1; the Acadamae run used the installed game with
 its own Unity Mod Manager 0.33.0.
@@ -609,6 +617,7 @@ lost. It is repaired in `09ab72b25`, reviewed again, and confirmed in the game (
   #328, but **not with #303**: `SpellstrikeDeliveryProbe.cs` and `ReporterRepairsProbe.cs` both define `MagusToggle`. That already happens when #303 meets master
   without this branch. The merged results were not run in the game and are not part of this branch.
 <!-- /overlap -->
+- The merged mod has not run in the game. v0.0.222 and this branch both change firearm and Favored Class code.
 - The protection for the installed game has been tested offline only: see "After the fourth review".
 - Mounted Combat 0.3.6 is admitted for tests, pinned to its official release file. 0.3.5 stays refused.
 - Pauses of about 190 to 220 ms remain. v0.0.221 has them too.
@@ -649,7 +658,7 @@ Shared commits: `62822e9db` (T7, T8), `0a64d4476` (T2, T4), `a6a36de92` (T11, T2
 1. Not run for lack of time: Ifrit, advanced Ifrit, Sylph and Nereid. How long they take has not been measured; look for recorded lengths before
    planning them. **They wait for a protected way.** The script accepts a package only in a worktree at the package's own commit, so `bt-fix-327` can only run with the unprotected script of
    `d11cb3c0e`. Needed first: a package built from a commit with the protection, for the other three also their names in its list, and an approved block.
-   Since the merge every earlier run needs this package too, before it can count for the present mod.
+   The package has to come from a commit with v0.0.222. The runs that passed before the merge are open again for the merged mod; which of them to repeat is the owner's choice.
 2. Also open: map casting, interaction and gamepad; the projected summon menu, scaled menus and the visual lifecycle; wasp activation in turns and in real
    time; Favored Class settings. The last group needs `KMG_AUTOMATION_WORKING`.
 3. Owner review of the draft PR, and a look at the visual changes (wasp, crab and brachiosaurus gestures, rim light, giants, coats, menus).
