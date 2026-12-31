@@ -78,6 +78,29 @@ Added before the sessions that first ran them:
 | C02, C04 | Switched off in a running game, the crafting mod loses this mod's entries. Switched on again, it has all of them, twice in a row, and an owned katana can be upgraded. |
 | C17 | A save written by released v0.0.222 with O, read by this version with O and with S: the copies are present and give their bonuses, the project of the second stashed pistol finishes with that pistol, and the repaired pistol is still repaired. One expected finding: v0.0.222 dropped the paid infusion during the upgrade, so it is missing. |
 
+### After review round 1, written before the sessions that first ran them
+
+Sessions `crafted-failures` and `supplement-failures` make paid work fail. `crafted-operations` and `supplement-operations`
+work the crafting mod's own window from the first choice to delivery. `supplement-neighbors`, `supplement-modules` and
+`no-crafting-mod` are the controls. Every other session above is repeated for the corrected product.
+
+| Rows | Expected |
+| --- | --- |
+| C16 | When a firearm's paid craft, upgrade or conversion fails before delivery, gold and materials are back exactly, the source is as it was and in its place, and no success is reported. When only something after delivery fails, the delivered item stays, is paid for once and is reported once. An ordinary longsword keeps the crafting mod's own behavior. |
+| C16, C24 | A project whose firearm is out of reach, or whose record is unclear, waits without owed days, names the reason and can be cancelled for the exact price. Another project of the same crafter goes on. |
+| C17 | Changed: a project that v0.0.222 saved for a firearm in the stash now waits, with the exact price refundable, and finishes once that firearm is back in the party's inventory. |
+| C04 | A provider that is switched off before the start, or whose contents or window changed, gets no half-finished support. What this mod did not add is not taken out. |
+| C10, C11, C12, C16 | From the window: a pistol, a batch of ammunition, Reliable and another quality, each at once and by rest, cost what the window says and arrive once. Scrolls and a wand of this mod's spells can be made. The Supplement also offers its own Archery Expertise. |
+| C13, C24 | Of two pistols, only the chosen one is replaced, in the right place, also when hands or the off-hand choice change between order and delivery. The other keeps its round and its condition. Each then fires and reloads by itself. A battered copy counts one condition worse in other hands. The same after a restart. |
+| C25, C26 | An infusion that a level 12 Gun Chemist paid for, in each gun, with Flare, lead and Dragon's Breath, with and without Blinding Bomb and a bomb ring, is the same record with the same deadline after an upgrade at once, by work, a new look and a new type. A hit, a miss and a misfire each spend it once, with the same outcome as the untouched gun. A record of the oldest format is kept. An infusion that runs out first or meanwhile is gone and its round stays. No recipe or resale for the two cartridges. |
+| C05-C08, C23 | Original, copy and a second copy each earn the bonus alone, with a wielder of their own. A miss and an ordinary hit earn nothing. Gone with another weapon or weapon set, back with the weapon, over after its round. Moonlit Crossing: +2 damage in two hands from its own feature, 0 in one; +1 AC also beside a wakizashi. Cleave with Greater Cleave still reaches every neighbor and no more. Force damage is one packet of 1 to 6, once a round and again in the next. |
+| C09 | Definitions and an untouched twin do not change. The bonus is off while a form puts the weapon away and back after it, also for a new look and a reforged copy. Unfixed Form, the Heirloom traits and an upgraded longspear behave like their originals. |
+| C14, C17 | After a restart the saved pistol and katana have exactly the donor's model and picture in the bag, in the hand and in an attack, one model at a time, and their own dice, critical range and qualities. |
+| C15, C27 | A converted weapon has the damage, reach, hands, critical range, proficiency and firing rights of a weapon that was always of that type, and its attack works the same. A gun made from a blade is empty. Fighter training follows the new type. |
+| C18, C20 | Moonlit Fork, taken, upgraded and lost, kept or put back, is never placed a second time in either Hodag Lair chest, and a copy put back stays. After bulk removal, what still points at a removed item is recorded. |
+| C12, C25 | The tooltip shows none of the three internal marks and every real quality. |
+| C03, C19 | T: the named weapons work and no crafting support exists. S: with Gunslinger, Eastern Weapons or Elven Branched Spears off, only that module's new items are missing. |
+
 A balance point for the owner: the Supplement lets a gun become any other weapon and back for
 the plain price of the new type. This change keeps that rule.
 
@@ -131,35 +154,38 @@ unreleased branch, so the suite ran without it; the candidate build passed its d
 Native here means the running game. New looks and new types were ordered in the Supplement's own window by its own buttons, with only the
 mouse replaced. The other crafting used the mod's own methods. Nobody clicked with a mouse.
 
+The statuses below are **OPEN** since review round 1: the product changed, and the review found gaps in what these runs could show. The
+"Observed" text describes `f562201c1`.
+
 | ID | Observed | Evidence | S | O / T | Still open |
 | --- | --- | --- | --- | --- | --- |
-| C01 | One active provider with the recorded DLL, ID and version. The staged Supplement is the complete recorded distribution | S1-S3, O1, O2 | PASS | PASS | |
-| C02 | Provider accepted, same catalog as with O, menu complete; crafting support returns after the mod is switched off and on, twice | S2 | PASS | not applicable | |
-| C03 | O crafts, saves and reloads. T: 9 of 11 launches pass, 2 fail as in v0.0.222 | O1, O2, L2 | not applicable | PARTIAL | The two older T failures |
-| C04 | One graph after repeated finalization and after switching off and on. Absent, rejected, disabled and doubled providers | S2, O2, D | PARTIAL | PARTIAL | A failed start in the running game |
-| C05 | +2 initiative on original and copy, after a fresh load, after a new look and as a longsword | S1, S3, O1 | PASS | PASS | |
-| C06 | Nothing from an ordinary hit; +1 AC after a critical hit with the copy; gone seven seconds later; the same with a new look and as a longsword | S1, S3, O1 | PASS | PASS | |
-| C07 | +1 AC in one hand, gone in two; damage as the original. A longsword has no one-handed katana penalty | S1, S3, O1 | PASS | PASS | |
-| C08 | Cleave hurts 3 with original and copy, also with a new look and as a greatsword. Force damage 0 without Power Attack, 1 with | S1, O1 | PASS | PASS | |
-| C09 | Sheathed copy and look-alike 0; two together count once; right after each of four kinds of form | S1, O1 | PASS | PASS | |
-| C10 | Create Pistol, Musket, Blunderbuss. Upgrade an owned Advanced Rifle. Advanced Revolver neither. Named weapons upgrade only | S1, S2, O1, O2, D | PASS | PASS | |
-| C11 | Batches of 20 for 20, 2 and 24 gp; a timed batch finished; a cancelled one refunded; an older project moved to target 5 once | S2, O2, D | PASS | PASS | |
-| C12 | Reliable +1, caster level 8, 9,300 gp; a natural 1 does not break the copy. Seeking decides a blurred shot. Reliable refused on a non-firearm | S1, S2, O1, O2 | PASS | PASS | |
-| C13 | Battered owner and scrap price kept through two upgrades. Misfire breaks the copy; a new upgrade leaves it Broken; reload and repair work; it fires | S1, O1 | PASS | PASS | |
-| C14 | A gun is offered only its own type's looks, a crossbow none of a gun. Free; round, infusion, condition, owner and enchantments unchanged; the donor's model and picture; one weapon drawn, held and in an attack; kept after a restart. In the pictures the pistol and the katana are visibly changed and held correctly | S1, S4 | PASS | not applicable |  |
-| C15 | Gun to gun keeps round, infusion, Broken and owner for 1,000 to 2,000 gp. Refused before payment: Dragon's Breath into a Pistol; a loaded, broken or battered gun into another kind of weapon. Reliable and Seeking left off and named in the preview. All five named weapons reforged at the plain price | S1 | PASS | not applicable | Owner's balance decision |
-| C16 | Refused transfer keeps firearm and project; cancel returns the exact price; failed instant crafts and a failed reforge return theirs | S1, S2, O1, O2 | PASS | PASS | |
-| C17 | Copies, a reforged katana, new looks, a paid infusion, a repaired pistol and waiting projects are right in a fresh process. In a save from v0.0.222 the copies now give their bonuses, the waiting project finishes with its own pistol and the repaired pistol stays repaired | S1, S3, O1, OW, OR, SR | PASS | PASS |  |
-| C18 | Copies upgraded once and twice, with a new look or reforged, count as owned in bag, stash and weapon set. An unrelated copy does not. With none left the recorded recovery still refuses | S1, O1, D | PARTIAL | PARTIAL | Moonlit Fork history with a copy in the running game |
-| C19 | Longsword, armor, shield, Black Tentacles scroll and Magic Missile scroll made normally. Eastern Weapons switched off, also after a restart | S1, O1, L1, D | PASS | PASS | The switched-off module was tried with O only |
-| C20 | A save from O works with S. Bulk removal took 23 crafted items worth 1,742,329 gp, paid that plus 100 gp for a waiting project, and left original items and the recovery record | S1, S3 | PASS | not applicable | X was not available and is untested |
-| C21 | Gates and sessions above | D | Open until review | Open until review | Independent review |
-| C22 | Every session restored and verified | all | Open until handoff | Open until handoff | Review and remote handoff |
-| C23 | Nothing from an ordinary hit; +1 AC after an opportunity hit with the copy; gone seven seconds later; the same with a new look and as a longspear | S1, S3, O1 | PASS | PASS | |
-| C24 | Twin untouched, project waits without owed days, finishes when the original returns. The second of two stashed twins is found after a fresh load | S1, S3, O1, D | PARTIAL | PARTIAL | Swapping hands between start and finish |
-| C25 | Both cartridges and a paid infusion stay loaded through an upgrade and are fired from upgraded guns. The recipe list has neither | S1, S2, O1, O2, L1 | PASS | PASS | Firing was tried with O only |
-| C26 | Same record and expiry on the copy; spent once by a real shot; an expired one dropped with the round kept | S1, O1, D | PARTIAL | PARTIAL | An older record, and captured bomb gear, in the running game |
-| C27 | Fighter training +1 attack and damage on pistol and copy, 0 on an upgraded crossbow. The katana copy equals the original in both grips. Snap Shot works with upgraded guns | S1, O1, L1 | PASS | PASS | Snap Shot was tried with O only |
+| C01 | One active provider with the recorded DLL, ID and version. The staged Supplement is the complete recorded distribution | S1-S3, O1, O2 | OPEN | OPEN | |
+| C02 | Provider accepted, same catalog as with O, menu complete; crafting support returns after the mod is switched off and on, twice | S2 | OPEN | not applicable | |
+| C03 | O crafts, saves and reloads. T: 9 of 11 launches pass, 2 fail as in v0.0.222 | O1, O2, L2 | not applicable | OPEN | The two older T failures |
+| C04 | One graph after repeated finalization and after switching off and on. Absent, rejected, disabled and doubled providers | S2, O2, D | OPEN | OPEN | A failed start in the running game |
+| C05 | +2 initiative on original and copy, after a fresh load, after a new look and as a longsword | S1, S3, O1 | OPEN | OPEN | |
+| C06 | Nothing from an ordinary hit; +1 AC after a critical hit with the copy; gone seven seconds later; the same with a new look and as a longsword | S1, S3, O1 | OPEN | OPEN | |
+| C07 | +1 AC in one hand, gone in two; damage as the original. A longsword has no one-handed katana penalty | S1, S3, O1 | OPEN | OPEN | |
+| C08 | Cleave hurts 3 with original and copy, also with a new look and as a greatsword. Force damage 0 without Power Attack, 1 with | S1, O1 | OPEN | OPEN | |
+| C09 | Sheathed copy and look-alike 0; two together count once; right after each of four kinds of form | S1, O1 | OPEN | OPEN | |
+| C10 | Create Pistol, Musket, Blunderbuss. Upgrade an owned Advanced Rifle. Advanced Revolver neither. Named weapons upgrade only | S1, S2, O1, O2, D | OPEN | OPEN | |
+| C11 | Batches of 20 for 20, 2 and 24 gp; a timed batch finished; a cancelled one refunded; an older project moved to target 5 once | S2, O2, D | OPEN | OPEN | |
+| C12 | Reliable +1, caster level 8, 9,300 gp; a natural 1 does not break the copy. Seeking decides a blurred shot. Reliable refused on a non-firearm | S1, S2, O1, O2 | OPEN | OPEN | |
+| C13 | Battered owner and scrap price kept through two upgrades. Misfire breaks the copy; a new upgrade leaves it Broken; reload and repair work; it fires | S1, O1 | OPEN | OPEN | |
+| C14 | A gun is offered only its own type's looks, a crossbow none of a gun. Free; round, infusion, condition, owner and enchantments unchanged; the donor's model and picture; one weapon drawn, held and in an attack; kept after a restart. In the pictures the pistol and the katana are visibly changed and held correctly | S1, S4 | OPEN | not applicable |  |
+| C15 | Gun to gun keeps round, infusion, Broken and owner for 1,000 to 2,000 gp. Refused before payment: Dragon's Breath into a Pistol; a loaded, broken or battered gun into another kind of weapon. Reliable and Seeking left off and named in the preview. All five named weapons reforged at the plain price | S1 | OPEN | not applicable | Owner's balance decision |
+| C16 | Refused transfer keeps firearm and project; cancel returns the exact price; failed instant crafts and a failed reforge return theirs | S1, S2, O1, O2 | OPEN | OPEN | |
+| C17 | Copies, a reforged katana, new looks, a paid infusion, a repaired pistol and waiting projects are right in a fresh process. In a save from v0.0.222 the copies now give their bonuses, the waiting project finishes with its own pistol and the repaired pistol stays repaired | S1, S3, O1, OW, OR, SR | OPEN | OPEN |  |
+| C18 | Copies upgraded once and twice, with a new look or reforged, count as owned in bag, stash and weapon set. An unrelated copy does not. With none left the recorded recovery still refuses | S1, O1, D | OPEN | OPEN | Moonlit Fork history with a copy in the running game |
+| C19 | Longsword, armor, shield, Black Tentacles scroll and Magic Missile scroll made normally. Eastern Weapons switched off, also after a restart | S1, O1, L1, D | OPEN | OPEN | The switched-off module was tried with O only |
+| C20 | A save from O works with S. Bulk removal took 23 crafted items worth 1,742,329 gp, paid that plus 100 gp for a waiting project, and left original items and the recovery record | S1, S3 | OPEN | not applicable | X was not available and is untested |
+| C21 | Gates and sessions above | D | OPEN | OPEN | Independent review |
+| C22 | Every session restored and verified | all | OPEN | OPEN | Review and remote handoff |
+| C23 | Nothing from an ordinary hit; +1 AC after an opportunity hit with the copy; gone seven seconds later; the same with a new look and as a longspear | S1, S3, O1 | OPEN | OPEN | |
+| C24 | Twin untouched, project waits without owed days, finishes when the original returns. The second of two stashed twins is found after a fresh load | S1, S3, O1, D | OPEN | OPEN | Swapping hands between start and finish |
+| C25 | Both cartridges and a paid infusion stay loaded through an upgrade and are fired from upgraded guns. The recipe list has neither | S1, S2, O1, O2, L1 | OPEN | OPEN | Firing was tried with O only |
+| C26 | Same record and expiry on the copy; spent once by a real shot; an expired one dropped with the round kept | S1, O1, D | OPEN | OPEN | An older record, and captured bomb gear, in the running game |
+| C27 | Fighter training +1 attack and damage on pistol and copy, 0 on an upgraded crossbow. The katana copy equals the original in both grips. Snap Shot works with upgraded guns | S1, O1, L1 | OPEN | OPEN | Snap Shot was tried with O only |
 
 ### Failed runs
 
