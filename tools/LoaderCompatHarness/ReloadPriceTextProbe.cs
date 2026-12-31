@@ -30,7 +30,7 @@ namespace KmgLoaderCompatHarness
         private sealed class PriceCase
         {
             internal string Name, Main = "Pistol", Off, Text;
-            internal bool Rapid, Paper, MainLoaded, OffLoaded, Ammunition = true;
+            internal bool Rapid, Paper, Twirl, MainLoaded, OffLoaded, Ammunition = true;
         }
 
         private static string Shown(string text) => Regex.Replace(text ?? "", "<[^>]+>", "").Trim();
@@ -66,6 +66,8 @@ namespace KmgLoaderCompatHarness
             row["paid"] = paid;
             string name = row.Path;
             Fight(actor, hostile);
+            yield return HandsFollowTheFight(actor);
+            Game.Instance.IsPaused = true;
             Kingmaker.Controllers.Combat.UnitCombatState.Cooldowns budget = actor.CombatState.Cooldown;
             budget.StandardAction = 5f;
             budget.MoveAction = 2.5f;
@@ -73,6 +75,10 @@ namespace KmgLoaderCompatHarness
             paid["whileAnotherActionRuns"] = busy;
             foreach (object wait in Described(new TooltipData { Type = TooltipType.Ability, AbilityData = new AbilityData(fact) }, busy)) yield return wait;
             Expect(busy["texts"].Any(text => (string)text == price), name + ": the price is not shown while another action runs");
+            // The weapon was put into the hand for this case; what the game may charge for that is not the reload's price.
+            yield return HandsFollowTheFight(actor);
+            Game.Instance.IsPaused = true;
+            paid["beforeTheOrder"] = new JObject { ["move"] = budget.MoveAction, ["standard"] = budget.StandardAction };
             budget.StandardAction = 0f;
             budget.MoveAction = 0f;
 
@@ -107,6 +113,18 @@ namespace KmgLoaderCompatHarness
             Game.Instance.Player.UpdateIsInCombat();
         }
 
+        /// <summary>
+        /// The game charges for drawing a weapon only once the character's hands follow the fight and no earlier change is still
+        /// being shown (UnitViewHandsEquipment). A change before that is free and leaves nothing to wait for.
+        /// </summary>
+        private object HandsFollowTheFight(UnitEntityData actor)
+        {
+            var hands = actor.View.HandsEquipment;
+            System.Reflection.FieldInfo changing = hands.GetType().GetField("m_IsAnimatingWeaponsChange", Any);
+            if (changing == null) throw new MissingFieldException("UnitViewHandsEquipment", "m_IsAnimatingWeaponsChange");
+            return Until("the hands to follow the fight", () => hands.InCombat && !(bool)changing.GetValue(hands), 20);
+        }
+
         private IEnumerator<object> ReloadPriceText()
         {
             Game.Instance.IsPaused = true;
@@ -137,8 +155,11 @@ namespace KmgLoaderCompatHarness
                     new PriceCase { Name = "pistol, Rapid Reload", Rapid = true, Text = move },
                     new PriceCase { Name = "pistol, Rapid Reload, paper", Rapid = true, Paper = true, Text = free },
                     new PriceCase { Name = "two loaded pistols", Rapid = true, Paper = true, Off = "Pistol", MainLoaded = true, OffLoaded = true, Text = none },
-                    new PriceCase { Name = "off hand empty", Rapid = true, Paper = true, Off = "Pistol", MainLoaded = true, Text = null },
-                    new PriceCase { Name = "main hand empty", Rapid = true, Paper = true, Off = "Pistol", OffLoaded = true, Text = null }
+                    new PriceCase { Name = "off hand empty", Rapid = true, Paper = true, Off = "Pistol", MainLoaded = true, Text = none },
+                    new PriceCase { Name = "main hand empty", Rapid = true, Paper = true, Off = "Pistol", OffLoaded = true, Text = none },
+                    // Two pistols leave no hand for loading unless Gun Twirling and Quick Draw put one away and draw it again for free.
+                    new PriceCase { Name = "off hand empty, Gun Twirling", Rapid = true, Paper = true, Twirl = true, Off = "Pistol", MainLoaded = true, Text = free },
+                    new PriceCase { Name = "main hand empty, Gun Twirling", Rapid = true, Paper = true, Twirl = true, Off = "Pistol", OffLoaded = true, Text = free }
                 })
                 {
                     var row = new JObject();
@@ -152,6 +173,7 @@ namespace KmgLoaderCompatHarness
                         SetRounds(off, item.OffLoaded);
                     }
                     if (item.Rapid) AddFeat(actor, RapidReloadPistolChoice);
+                    if (item.Twirl) HandlingFeats(actor);
                     PaperMode(actor, item.Paper);
                     ammunition.Exactly(item.Ammunition ? 5 : 0, item.Ammunition ? 5 : 0, item.Ammunition ? 5 : 0);
                     yield return ReachRealSeconds(0.2f);
@@ -163,7 +185,7 @@ namespace KmgLoaderCompatHarness
                     row["available"] = available;
                     row["commandType"] = command.Type.ToString();
                     row["priceOfTheCommand"] = price;
-                    Expect(item.Text == null ? available : price == item.Text, item.Name + ": the game would charge " + price + ", the case expects " + item.Text);
+                    Expect(price == item.Text, item.Name + ": the game would charge " + price + ", the case expects " + item.Text);
                     foreach (string route in new[] { "sheet", "bar" })
                     {
                         var shown = new JObject();
