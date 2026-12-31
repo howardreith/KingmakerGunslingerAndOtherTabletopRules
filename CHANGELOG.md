@@ -1,5 +1,6 @@
-## Unreleased
+## 0.0.223 - Fewer pauses
 
+- The mod makes the game stop less often. On one PC, a two-minute walk produced two brief pauses in each of three runs, down from three per run in 0.0.222. Each pause still lasted about 0.2 seconds, and typical frame times stayed about the same.
 - The mod does less work in the background. In a test on one PC its own checks took a little over half the time they took before. The frame rate stayed about the same.
 - The largest savings are in checks for feats and archetypes that a character does not have, and in firearm attacks.
 - Black Tentacles checks a creature once a round even if the damage to another creature sets off a new pass of the spell, and leaves alone a creature that has left the field by then. Nothing in the game or in this mod is known to do that. No other rule, spell or save is meant to change.
