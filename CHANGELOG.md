@@ -8,6 +8,7 @@
 - Wayfarer's Oath, Falling Petal, Moonlit Crossing, Mountain-Sunder and Boughkeeper keep all their abilities after you upgrade them with Craft Magic Items. Some of their bonuses were lost before.
 - Upgrading a firearm keeps the infusion you paid for in its loaded round, with the same time left.
 - A timed firearm upgrade no longer uses an identical firearm when the original is missing. The project waits for the original, or you can cancel it for a refund.
+- Crafting support comes back when you switch Craft Magic Items off and on during a game. Before, it stayed off until you restarted the game.
 - If a firearm upgrade cannot be finished safely, you keep the firearm and the project, or get your money back.
 - The Advanced Revolver, which cannot be used, is no longer offered for upgrades.
 

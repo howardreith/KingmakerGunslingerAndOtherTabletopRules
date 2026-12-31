@@ -38,6 +38,7 @@ namespace KingmakerGunslinger.CraftMagicItemsCompatibility
         private static bool _patched;
         private static int _appliedPatches;
         private static bool _firstUpdateAttached;
+        private static string _firstUpdateCheckpoint;
         private static bool _safeUpdateAttached;
         private static bool _lateAttachmentPending;
         private static bool _incompatibleLogged;
@@ -64,26 +65,30 @@ namespace KingmakerGunslinger.CraftMagicItemsCompatibility
                     0, 0, 0));
             AttachSafeUpdate(context);
             TryResolveAndPatch("package-load");
-            AttachFirstUpdate(context);
+            AttachFirstUpdate(context, "first-update-after-umm-load");
         }
 
         private static void FirstUpdate(UnityModManager.ModEntry entry,
             float delta)
         {
             ModContext context;
+            string checkpoint;
             lock (Gate)
             {
                 context = _context;
                 _firstUpdateAttached = false;
+                checkpoint = _firstUpdateCheckpoint;
             }
             if (context != null) context.ModEntry.OnUpdate -= FirstUpdate;
-            TryResolveAndPatch("first-update-after-umm-load");
+            TryResolveAndPatch(checkpoint);
         }
 
-        private static void AttachFirstUpdate(ModContext context)
+        private static void AttachFirstUpdate(ModContext context,
+            string checkpoint)
         {
             lock (Gate)
             {
+                _firstUpdateCheckpoint = checkpoint;
                 if (_firstUpdateAttached) return;
                 _firstUpdateAttached = true;
             }
@@ -736,7 +741,12 @@ namespace KingmakerGunslinger.CraftMagicItemsCompatibility
                             "CraftMagicItems was enabled; awaiting its finalized data graph.",
                             0, 0, 0));
             }
-            if (enabled) TryResolveAndPatch("observed-user-toggle");
+            // UMM marks the entry active only after this call has returned, so
+            // a check here would still see it switched off.
+            ModContext context;
+            lock (Gate) context = _context;
+            if (enabled && context != null)
+                AttachFirstUpdate(context, "observed-user-toggle");
         }
 
         internal static void RepeatTargetedFinalizationForQualification()
