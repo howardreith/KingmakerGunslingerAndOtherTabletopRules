@@ -11,10 +11,10 @@
   }
  },
  "counted": {
-  "sessions": 34,
-  "passed": 20,
-  "launches": 75,
-  "productChecksPassed": 1786
+  "sessions": 35,
+  "passed": 21,
+  "launches": 76,
+  "productChecksPassed": 1845
  },
  "sessions": [
   {
@@ -4768,6 +4768,127 @@
      ],
      "parameters": {
       "reviewPhase": "menu-adapters"
+     }
+    }
+   ]
+  },
+  {
+   "session": "20261231T201620Z-umm-0.31.1-performance-visual-lifecycle",
+   "build": "bt-fix-328",
+   "status": "PASS",
+   "loader": "umm-0.31.1",
+   "registryRestored": true,
+   "ownerSavesUnchanged": true,
+   "ownerInstallUnchanged": true,
+   "transactionSucceeded": true,
+   "summarySha256": "dc1887de9cda52bf3779880c98ba5a6ec0d2ebca43d43503091a68f983ba7d2f",
+   "harnessSha256": "9e84ba3c9343483beebb5a766f52cc264af1c976c9bb8c7b4db348dca822ab5b",
+   "stagedMods": [
+    "BagOfTricks",
+    "BetterVendors",
+    "CallOfTheWild",
+    "CheatMenu",
+    "CraftMagicItems",
+    "EddicKingmakerRespec",
+    "KingmakerBugfixes",
+    "KingmakerGunslinger",
+    "KmgLoaderCompatHarness",
+    "ProperFlanking2",
+    "RacesUnleashed",
+    "SkipIntro",
+    "TweakOrTreat",
+    "ZFavoredClass"
+   ],
+   "launches": [
+    {
+     "label": "01-visual-lifecycle",
+     "verdict": "PASS",
+     "seconds": 126,
+     "mods": [
+      "BagOfTricks 1.16.4",
+      "BetterVendors 2.0.8",
+      "CallOfTheWild 1.14.4c-2.1",
+      "CheatMenu 1.2.3",
+      "CraftMagicItems 2.1.0",
+      "EddicKingmakerRespec 1.0",
+      "KingmakerBugfixes 1.3.3",
+      "KingmakerGunslinger 0.0.222",
+      "KmgLoaderCompatHarness 0.1.0",
+      "ProperFlanking2 1.2.3-2.1",
+      "RacesUnleashed 1.0.11",
+      "SkipIntro 1.3.1",
+      "TweakOrTreat 1.1.0",
+      "ZFavoredClass 1.3.1"
+     ],
+     "scenario": "disposable-expanded-summoning-visual-lifecycle",
+     "status": "PASS",
+     "resultSha256": "9ded4971a30dda0490b392c1d440d5818b6ad46d9c7f73c5b93cb8ecdffc5c4f",
+     "checks": {
+      "PASS": 59
+     },
+     "names": [
+      "expanded-summoning-lifecycle-baseline",
+      "expanded-summoning-lifecycle-repeat-attach-1-e104764e-f6aa-4d84-89c0-0f3b88cdd6d6",
+      "expanded-summoning-lifecycle-repeat-attach-1-2289702b-cd14-425d-8101-e8d692a44373",
+      "expanded-summoning-lifecycle-repeat-attach-1-dd42eb70-3772-4fe2-a29c-d15dbbd253ee",
+      "expanded-summoning-lifecycle-repeat-attach-1-3c4674f8-28da-4948-8787-9a27768089d5",
+      "expanded-summoning-lifecycle-repeat-attach-1-68b0d71e-0ad8-427d-8e54-54eb393cee8b",
+      "expanded-summoning-lifecycle-repeat-attach-1-160607ea-0265-45f7-90f5-6fac2cbef424",
+      "expanded-summoning-lifecycle-repeat-attach-1-0ac81ff7-4bb1-41e0-9a51-c7b001ff9eff",
+      "expanded-summoning-lifecycle-repeat-attach-1-59948cc8-1c2c-4246-9873-5e689ed78d12",
+      "expanded-summoning-lifecycle-repeat-attach-1-7e63be9e-be6d-4f99-884c-ca81ac3ccd93",
+      "expanded-summoning-lifecycle-repeat-attach-1-f3498c8c-ba2b-4e9f-8553-a2672a396da1",
+      "expanded-summoning-lifecycle-rim-1-3c4674f8-28da-4948-8787-9a27768089d5",
+      "expanded-summoning-lifecycle-rim-1-68b0d71e-0ad8-427d-8e54-54eb393cee8b",
+      "expanded-summoning-lifecycle-rim-1-160607ea-0265-45f7-90f5-6fac2cbef424",
+      "expanded-summoning-lifecycle-rim-1-0ac81ff7-4bb1-41e0-9a51-c7b001ff9eff",
+      "expanded-summoning-lifecycle-rim-1-59948cc8-1c2c-4246-9873-5e689ed78d12",
+      "expanded-summoning-lifecycle-rim-1-7e63be9e-be6d-4f99-884c-ca81ac3ccd93",
+      "expanded-summoning-lifecycle-rim-1-f3498c8c-ba2b-4e9f-8553-a2672a396da1",
+      "expanded-summoning-lifecycle-repeat-attach-2-3c02fe9d-0d97-488c-a013-58571d3403ad",
+      "expanded-summoning-lifecycle-repeat-attach-2-a55d3e14-1745-4474-8438-c138e676ad5b",
+      "expanded-summoning-lifecycle-repeat-attach-2-3589acfb-87e8-4064-a63a-201dc279ea35",
+      "expanded-summoning-lifecycle-repeat-attach-2-4e74d66d-8ffc-4e3e-8af0-0f54bec4f22c",
+      "expanded-summoning-lifecycle-repeat-attach-2-f2158ab5-0de7-412b-a268-7527aaa9bb5c",
+      "expanded-summoning-lifecycle-repeat-attach-2-72370886-c988-40f1-9a0f-4487b057d0c4",
+      "expanded-summoning-lifecycle-repeat-attach-2-5f434b46-8e8d-4e2a-90f9-e1c9555e30dc",
+      "expanded-summoning-lifecycle-repeat-attach-2-d0a41813-6030-47a0-8a27-b00356e17002",
+      "expanded-summoning-lifecycle-repeat-attach-2-b3970901-6a16-4847-89db-6544156caab9",
+      "expanded-summoning-lifecycle-rim-2-4e74d66d-8ffc-4e3e-8af0-0f54bec4f22c",
+      "expanded-summoning-lifecycle-rim-2-f2158ab5-0de7-412b-a268-7527aaa9bb5c",
+      "expanded-summoning-lifecycle-rim-2-72370886-c988-40f1-9a0f-4487b057d0c4",
+      "expanded-summoning-lifecycle-rim-2-5f434b46-8e8d-4e2a-90f9-e1c9555e30dc",
+      "expanded-summoning-lifecycle-rim-2-d0a41813-6030-47a0-8a27-b00356e17002",
+      "expanded-summoning-lifecycle-rim-2-b3970901-6a16-4847-89db-6544156caab9",
+      "expanded-summoning-lifecycle-repeat-attach-3-0f743fdb-4ac6-45a1-ad3a-914d24100886",
+      "expanded-summoning-lifecycle-repeat-attach-3-486f6e10-9da8-4dc7-8865-d918f3c1c56c",
+      "expanded-summoning-lifecycle-repeat-attach-3-704ef312-4476-46ba-b9f5-ac6716bf09aa",
+      "expanded-summoning-lifecycle-repeat-attach-3-3573f4f8-26aa-42ca-b38f-b8b922a94b47",
+      "expanded-summoning-lifecycle-repeat-attach-3-ce1f711e-d9e5-468a-b015-fb32ba1face4",
+      "expanded-summoning-lifecycle-repeat-attach-3-c43fd005-aaec-49e5-80a9-becd3e8a6593",
+      "expanded-summoning-lifecycle-repeat-attach-3-745eb12d-ee62-4952-958e-8f3acaa91249",
+      "expanded-summoning-lifecycle-repeat-attach-3-643ddf4d-de6b-43c2-8207-5c877df28f98",
+      "expanded-summoning-lifecycle-repeat-attach-3-5960f8cc-d650-41c3-9898-2eee75491970",
+      "expanded-summoning-lifecycle-repeat-attach-3-8e661621-124f-4b69-b987-a60ab30dc1c1",
+      "expanded-summoning-lifecycle-repeat-attach-3-55001191-3ece-47b9-816d-29d7a6ec4781",
+      "expanded-summoning-lifecycle-rim-3-3573f4f8-26aa-42ca-b38f-b8b922a94b47",
+      "expanded-summoning-lifecycle-rim-3-ce1f711e-d9e5-468a-b015-fb32ba1face4",
+      "expanded-summoning-lifecycle-rim-3-c43fd005-aaec-49e5-80a9-becd3e8a6593",
+      "expanded-summoning-lifecycle-rim-3-745eb12d-ee62-4952-958e-8f3acaa91249",
+      "expanded-summoning-lifecycle-rim-3-643ddf4d-de6b-43c2-8207-5c877df28f98",
+      "expanded-summoning-lifecycle-rim-3-5960f8cc-d650-41c3-9898-2eee75491970",
+      "expanded-summoning-lifecycle-rim-3-8e661621-124f-4b69-b987-a60ab30dc1c1",
+      "expanded-summoning-lifecycle-rim-3-55001191-3ece-47b9-816d-29d7a6ec4781",
+      "expanded-summoning-lifecycle-failed-attach",
+      "expanded-summoning-lifecycle-sweep",
+      "expanded-summoning-lifecycle-donor-and-pteranodon",
+      "expanded-summoning-lifecycle-cycles",
+      "expanded-summoning-sprint14-beetle-glow-resources",
+      "expanded-summoning-lifecycle-cleanup",
+      "loaded-mod-version"
+     ],
+     "parameters": {
+      "saveName": "KMG_AUTOMATION_WORKING"
      }
     }
    ]
