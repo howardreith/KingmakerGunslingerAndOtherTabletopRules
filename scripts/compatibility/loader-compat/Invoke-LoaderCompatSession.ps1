@@ -368,9 +368,10 @@ try {
             if ($record.identity.productSha256 -ne $expectedProduct) { $record.problems += 'in-process product DLL is not the candidate' }
             # The verdicts of a run belong to the provider files the process really loaded.
             $record.identity.providers = [ordered]@{}
+            [string[]]$offAtStart = @($(if ($launch.PSObject.Properties['modsOffAtStart']) { $launch.modsOffAtStart }) | Where-Object { $_ })
             try {
                 foreach ($provider in Get-LcStagedProviders $paths.ModsDir @($session.ownerMods) $privateRecords) {
-                    $record.identity.providers[$provider.id] = Read-LcLoadedProvider $identity $provider $paths.ModsDir
+                    $record.identity.providers[$provider.id] = Read-LcLoadedProvider $identity $provider $paths.ModsDir -Off:($offAtStart -ccontains $provider.id)
                 }
             } catch { $record.problems += $_.Exception.Message }
             if ($tentacleIntake) {
@@ -378,7 +379,7 @@ try {
                 catch { $record.problems += $_.Exception.Message }
             }
             if ($privateMods) {
-                try { $record.privateMods = @(Read-LcLoadedPrivateMods $identity $privateMods $paths.ModsDir) }
+                try { $record.privateMods = @(Read-LcLoadedPrivateMods $identity $privateMods $paths.ModsDir $offAtStart) }
                 catch { $record.problems += $_.Exception.Message }
             }
             if ($suggestionIntake) {

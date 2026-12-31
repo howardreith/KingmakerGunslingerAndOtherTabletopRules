@@ -331,7 +331,7 @@ namespace KmgLoaderCompatHarness
             // A foreign base under one of this mod's weapon types, and a foreign recipe under Reliable.
             BlueprintItemWeapon last = ((IEnumerable)Member(bridge.GetProperty("Catalog", CraftAny).GetValue(null, null), "CustomFamilyRecognitionBases")).Cast<BlueprintItemWeapon>().Last();
             BlueprintItemWeapon foreign = ResourcesLibrary.GetBlueprints<BlueprintItemWeapon>().Single(value => value.name == "StandardLongsword");
-            object recipe = ((IEnumerable)Member(CraftData("Craft Magic Arms and Armor"), "Recipes")).Cast<object>().First();
+            object recipe = ((IEnumerable)Member(CraftData("ArmsAndArmor"), "Recipes")).Cast<object>().First();
             foreach (object w in Toggle(entry, false)) yield return w;
             HarmonyInstance harmony = HarmonyInstance.Create("KmgLoaderCompatHarness.Seed");
             seeds = () => { types[last.Type.AssetGuid] = foreign; var list = (IList)Activator.CreateInstance(CraftMain().GetField("EnchantmentIdToRecipe", CraftAny).FieldType.GetGenericArguments()[1]); list.Add(recipe); recipes[ReliableGuid] = list; };

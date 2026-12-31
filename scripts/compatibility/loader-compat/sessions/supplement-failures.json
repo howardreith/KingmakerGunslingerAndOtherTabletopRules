@@ -202,6 +202,7 @@
     },
     {
       "label": "provider-off-at-start",
+      "modsOffAtStart": ["CraftMagicItemsSupplement"],
       "gameArguments": [
         "locale=enGB"
       ],

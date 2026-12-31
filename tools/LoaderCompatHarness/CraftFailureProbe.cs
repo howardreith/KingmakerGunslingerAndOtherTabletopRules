@@ -58,8 +58,7 @@ namespace KmgLoaderCompatHarness
             harmony.Patch(main.GetMethod("CalculateProjectEstimate", Any), own("BeforeEstimate"), null);
             Type timer = main.GetMethod("GetCraftingTimerComponentForCaster", Any).ReturnType;
             harmony.Patch(timer.GetMethod("AddProject", Any), null, own("AfterQueue"));
-            object view = Game.Instance.UI.BattleLogManager.LogView;
-            harmony.Patch(view.GetType().GetMethods(Any).First(value => value.Name == "AddLogEntry" && value.GetParameters().Length == 1), own("OnLogged"), null);
+            harmony.Patch(typeof(Kingmaker.UI.Log.BattleLogView).GetMethod("AddLogEntry", new[] { typeof(Kingmaker.UI.Log.LogItemData), typeof(bool) }), own("OnLogged"), null);
             installed = true;
         }
 
@@ -127,11 +126,8 @@ namespace KmgLoaderCompatHarness
             if (Point == "stored" && __0 != null && (AnyItem || For.Contains(__0.Blueprint))) Throw(Point);
         }
 
-        private static void OnLogged(object __0)
-        {
-            object text = __0?.GetType().GetProperty("Message", Any)?.GetValue(__0, null) ?? __0?.GetType().GetField("Message", Any)?.GetValue(__0);
-            if (text != null) Said.Add(text.ToString());
-        }
+        // Only what the player gets to see: the crafting mod silences the log around its own bag changes.
+        private static void OnLogged(Kingmaker.UI.Log.LogItemData __0) { if (__0 != null && !Kingmaker.UI.Log.DisableBattleLog.Disabled) Said.Add(__0.Msg); }
     }
 
     /// <summary>
@@ -359,7 +355,7 @@ namespace KmgLoaderCompatHarness
                     BlueprintItemWeapon better = CraftedCopy(sword, "Enhancement1");
                     long purse = Game.Instance.Player.Money;
                     CraftPress.Arm("begin", better);
-                    foreach (object w in PressCraft(row, caster, CraftData("Craft Magic Arms and Armor"), null, better, owned)) yield return w;
+                    foreach (object w in PressCraft(row, caster, CraftData("ArmsAndArmor"), null, better, owned)) yield return w;
                     row["paid"] = purse - Game.Instance.Player.Money;
                     Expect((int)row["thrown"] == 1 && (long)row["paid"] > 0 && ((string)row["seenByCraftingMod"] ?? "").Contains("harness fault") && !CraftPress.Said.Any(value => value.Contains(GuardRefund)) && InBag(owned),
                         "this mod interfered with an ordinary craft: " + row);
@@ -410,7 +406,7 @@ namespace KmgLoaderCompatHarness
             var held = new HashSet<ItemEntity>(bag);
             IList projects = Projects(caster, out object timer), creations = (IList)CraftMain().GetField("ItemCreationProjects", CraftAny).GetValue(null);
             IDictionary index = (IDictionary)CraftMain().GetField("ItemUpgradeProjects", CraftAny).GetValue(null);
-            const string Arms = "Craft Magic Arms and Armor", Guns = "KMGMagicFirearms";
+            const string Arms = "ArmsAndArmor", Guns = "KMGMagicFirearms";
             BlueprintItemWeapon plain = Firearm("Pistol"), copy = CraftedCopy(plain, "Enhancement1"), musket = CraftedCopy(Firearm("Musket"), "Enhancement1");
             BlueprintItemWeapon sword = ResourcesLibrary.GetBlueprints<BlueprintItemWeapon>().Single(value => value.name == "StandardLongsword"), better = CraftedCopy(sword, "Enhancement1");
             Func<object, string> message = project => (string)Member(project, "LastMessage") ?? "";

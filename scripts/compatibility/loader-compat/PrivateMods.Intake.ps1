@@ -45,11 +45,11 @@ function Assert-LcPrivateMods([string]$ModsRoot, $PrivateMods) {
 }
 
 # What the running game loaded: one active entry, from the staged folder, with the recorded file and module identity.
-function Read-LcLoadedPrivateMods($Identity, $PrivateMods, [string]$ModsRoot) {
+function Read-LcLoadedPrivateMods($Identity, $PrivateMods, [string]$ModsRoot, [string[]]$Off = @()) {
     foreach ($provider in $PrivateMods.providers) {
         Read-LcLoadedProvider $Identity ([pscustomobject]@{ id = $provider.id; folder = $provider.destinationName; version = $provider.version
             assemblyFile = $provider.assemblyFile; entryMethod = $provider.entryMethod; sha256 = $provider.expectedSha256
-            mvid = $provider.expectedMvid; contentSha256 = $provider.expectedContentSha256 }) $ModsRoot
+            mvid = $provider.expectedMvid; contentSha256 = $provider.expectedContentSha256 }) $ModsRoot -Off:($Off -ccontains $provider.id)
     }
 }
 
@@ -85,7 +85,8 @@ function Get-LcStagedProviders([string]$ModsRoot, [string[]]$OwnerMods, $Records
 
 # One provider as the process reported it. Two mods can share an assembly name, so everything is read from the mod
 # manager's own entry, and a second assembly of that name is refused.
-function Read-LcLoadedProvider($Identity, $Expected, [string]$ModsRoot) {
+# With -Off the entry must be there, switched off, and without any code of its own in the process.
+function Read-LcLoadedProvider($Identity, $Expected, [string]$ModsRoot, [switch]$Off) {
     $entries = Get-LcReportValue $Identity 'modEntries'
     $entries = @($entries | Where-Object { $_.id -eq $Expected.id })
     if ($entries.Count -ne 1 -or $entries[0].id -cne $Expected.id) { throw "Not exactly one mod entry is loaded for $($Expected.id)." }
@@ -95,6 +96,13 @@ function Read-LcLoadedProvider($Identity, $Expected, [string]$ModsRoot) {
     $location = [string](Get-LcReportValue $assembly 'location')
     $file = $(if ($location) { [IO.Path]::GetFileName($location) })
     $path = [string](Get-LcReportValue $entry 'path')
+    if ($Off) {
+        if ($entry.enabled -or $entry.active -or $entry.loaded -or $entry.errorOnLoading -or $assembly -or
+            $entry.version -cne $Expected.version -or -not $path -or [IO.Path]::GetFullPath($path).TrimEnd('\') -ine $folder) {
+            throw "$($Expected.id) was not simply switched off when the game started."
+        }
+        return [ordered]@{ id = $entry.id; version = $entry.version; folder = $Expected.folder; active = $false; switchedOff = $true }
+    }
     $checks = [ordered]@{
         'state' = $entry.enabled -and $entry.active -and $entry.loaded -and -not $entry.errorOnLoading
         'version' = $entry.version -ceq $Expected.version

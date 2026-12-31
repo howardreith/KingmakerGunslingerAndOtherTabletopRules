@@ -200,7 +200,14 @@ namespace KmgLoaderCompatHarness
         }
 
         /// <summary>A gun nobody has used has no record yet; that is an empty, sound gun.</summary>
-        private static JObject Held(ItemEntityWeapon item) => new JObject { ["tokens"] = new JArray(Tokens(item)), ["load"] = LoadedWith(item), ["condition"] = (string)FullState(item)["condition"] ?? "Normal",
+        /// <summary>This mod refuses to read contradictory records. The raw ones are in "tokens".</summary>
+        private static string Readable(Func<string> read)
+        {
+            try { return read(); }
+            catch (TargetInvocationException exception) { return "refused: " + exception.InnerException.Message; }
+        }
+
+        private static JObject Held(ItemEntityWeapon item) => new JObject { ["tokens"] = new JArray(Tokens(item)), ["load"] = Readable(() => LoadedWith(item)), ["condition"] = Readable(() => (string)FullState(item)["condition"] ?? "Normal"),
             ["infusion"] = Infusion(item)?.ToString(), ["owner"] = ProductItems.BatteredOwner(item)?.UniqueId };
 
         private IEnumerator<object> SupplementConversions()

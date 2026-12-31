@@ -405,6 +405,14 @@ try {
     Assert-That (@(Read-LcLoadedPrivateMods (& $privateLoaded 'fixture-mvid' $true) $privateMods $stagePaths.ModsDir).Count -eq 1) 'private-mod-loaded-identity-accepted'
     Assert-That ((Get-Refusal { Read-LcLoadedPrivateMods (& $privateLoaded 'another-mvid' $true) $privateMods $stagePaths.ModsDir }) -like '*differs: module identity*') 'private-mod-other-module-refused'
     Assert-That ((Get-Refusal { Read-LcLoadedPrivateMods (& $privateLoaded 'fixture-mvid' $false) $privateMods $stagePaths.ModsDir }) -like '*differs: state*') 'private-mod-inactive-refused'
+    # A launch that names a mod in "modsOffAtStart" accepts it only when it is switched off and brought no code.
+    $switchedOff = { param($entry) $entry.enabled = $entry.active = $entry.loaded = $false; $entry.assembly = $null }
+    $privateOff = { param($change) & $loadedEntry 'CraftMagicItemsSupplement' 'CraftMagicItemsSupplement' '1.2.0' $privateRecord.assemblySha256 'fixture-mvid' $change }
+    $off = @(Read-LcLoadedPrivateMods (& $privateOff $switchedOff) $privateMods $stagePaths.ModsDir @('CraftMagicItemsSupplement'))
+    Assert-That ($off.Count -eq 1 -and $off[0].switchedOff) 'private-mod-declared-off-accepted'
+    Assert-That ((Get-Refusal { Read-LcLoadedPrivateMods (& $privateOff $switchedOff) $privateMods $stagePaths.ModsDir }) -like '*differs: state*') 'private-mod-off-undeclared-refused'
+    Assert-That ((Get-Refusal { Read-LcLoadedPrivateMods (& $privateOff $null) $privateMods $stagePaths.ModsDir @('CraftMagicItemsSupplement') }) -like '*not simply switched off*') 'private-mod-declared-off-but-running-refused'
+    Assert-That ((Get-Refusal { Read-LcLoadedPrivateMods (& $privateOff { param($entry) & $switchedOff $entry; $entry.errorOnLoading = $true }) $privateMods $stagePaths.ModsDir @('CraftMagicItemsSupplement') }) -like '*not simply switched off*') 'private-mod-off-with-an-error-refused'
     # The installed original: two different builds are recorded, and a renamed folder does not skip the check.
     $original = Join-Path $stagePaths.ModsDir 'zz-Original'
     New-Item -ItemType Directory -Force -Path (Join-Path $original 'Data') | Out-Null
