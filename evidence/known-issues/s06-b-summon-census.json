@@ -1,0 +1,248 @@
+{
+ "candidate": {
+  "run": "53006689278",
+  "scenario": "disposable-alternate-summoning-contracts",
+  "machine": "OLD LAPTOP (HOWARD-LAPTOP)",
+  "commit": "a0f1a0dbe6ac4fae5bc2318b8cbc9d2dd7696f0b",
+  "result": "pass, recovered from the laptop; the runner itself reports unknown because GitHub refused the upload",
+  "started": "2026-12-31T17:37:03.8034414Z",
+  "build": {
+   "candidateSha256": "24C312C9D5D65E1DBFEFBB4F362746F4CE89F525AFB363141359D5A46DFF8044",
+   "loadedModVersion": "0.0.222",
+   "gitCommit": "a0f1a0dbe6ac4fae5bc2318b8cbc9d2dd7696f0b",
+   "gameVersion": "2.1.7b"
+  },
+  "restoration": {
+   "disposition": "verified",
+   "modFolderBefore": {
+    "files": 138,
+    "sha256": "A6FCDD54E5E69AD4690D16FBAE079AE326B69636339F19C82DDC207B60A14FAA"
+   },
+   "modFolderWithTestBuild": {
+    "files": 491,
+    "sha256": "40DAD920656573BF6400D5EB6A8ED555812229FA47CB0D4EF63251A55A8EBD2E"
+   },
+   "modFolderAfterRestore": {
+    "files": 138,
+    "sha256": "A6FCDD54E5E69AD4690D16FBAE079AE326B69636339F19C82DDC207B60A14FAA"
+   },
+   "loaderSettings": "restored"
+  },
+  "product": {
+   "resultSha256": "482df28d5ef6b2d8b6dff6f25c4beb1eb7e7945b69b9617dd1892b39553a2f2d",
+   "scenario": "disposable-alternate-summoning-contracts",
+   "status": "PASS",
+   "assertions": [
+    {
+     "name": "contracts-tactician-resolves",
+     "expected": "native Monster Tactician sources satisfy their contract",
+     "observed": "entries=24",
+     "status": "PASS"
+    },
+    {
+     "name": "contracts-baseline-resolves",
+     "expected": "the unmodified installed Master Summoner graph is supported",
+     "observed": "roots=9",
+     "status": "PASS"
+    },
+    {
+     "name": "contracts-rejects-unsupported-lineage",
+     "expected": "the resolver blocks the family at the changed template",
+     "observed": "MasterSummoner.tier3.template-OneD3-contract:MasterSummonerSummonIIId3:expected[  T spawn unit=76597216769b0d540aafafa07edf0cec;count=D3xSimple(1)+Rank(ProjectilesCount);level=Simple(0);link=True;control=False;pool=e71b38e5b7004ac7b046d5bbfec42d95;duration=Minutes:ZeroxSimple(0)+Rank(Default);extendable=True;after=[Kingmaker.UnitLogic.Mechanics.Actions.ContextActionApplyBuff]] actual[  T spawn unit=4109b40f6bbb49640840644cc84ada67;count=D3xSimple(1)+Rank(ProjectilesCount);level=Simple(0);link=True;control=False;pool=e71b38e5b7004ac7b046d5bbfec42d95;duration=Minutes:ZeroxSimple(0)+Rank(Default);extendable=True;after=[Kingmaker.UnitLogic.Mechanics.Actions.ContextActionApplyBuff]]",
+     "status": "PASS"
+    },
+    {
+     "name": "contracts-rejects-additional-spawn",
+     "expected": "the resolver blocks the family at the changed template",
+     "observed": "MasterSummoner.tier3.template-OneD3-contract:MasterSummonerSummonIIId3:expected[] actual[spawn unit=76597216769b0d540aafafa07edf0cec;count=D3xSimple(1)+Rank(ProjectilesCount);level=Simple(0);link=True;control=False;pool=e71b38e5b7004ac7b046d5bbfec42d95;duration=Minutes:ZeroxSimple(0)+Rank(Default);extendable=True;after=[Kingmaker.UnitLogic.Mechanics.Actions.ContextActionApplyBuff]]",
+     "status": "PASS"
+    },
+    {
+     "name": "contracts-rejects-altered-quantity",
+     "expected": "the resolver blocks the family at the changed template",
+     "observed": "MasterSummoner.tier3.template-OneD3-contract:MasterSummonerSummonIIId3:expected[  T spawn unit=76597216769b0d540aafafa07edf0cec;count=D3xSimple(1)+Rank(ProjectilesCount);level=Simple(0);link=True;control=False;pool=e71b38e5b7004ac7b046d5bbfec42d95;duration=Minutes:ZeroxSimple(0)+Rank(Default);extendable=True;after=[Kingmaker.UnitLogic.Mechanics.Actions.ContextActionApplyBuff]] actual[  T spawn unit=76597216769b0d540aafafa07edf0cec;count=D6xSimple(1)+Rank(ProjectilesCount);level=Simple(0);link=True;control=False;pool=e71b38e5b7004ac7b046d5bbfec42d95;duration=Minutes:ZeroxSimple(0)+Rank(Default);extendable=True;after=[Kingmaker.UnitLogic.Mechanics.Actions.ContextActionApplyBuff]]",
+     "status": "PASS"
+    },
+    {
+     "name": "contracts-rejects-changed-caller-condition",
+     "expected": "the resolver blocks the family at the changed template",
+     "observed": "MasterSummoner.tier3.template-OneD3-contract:MasterSummonerSummonIIId3:expected[checker CallOfTheWild.CompanionMechanics.AbilityCasterCompanionDeadOrSummonPoolEmpty{SummonPool=ae450ab8479a4c44a9ce8d6e330eed16;not=False}] actual[checker CallOfTheWild.CompanionMechanics.AbilityCasterCompanionDeadOrSummonPoolEmpty{SummonPool=e71b38e5b7004ac7b046d5bbfec42d95;not=False}]",
+     "status": "PASS"
+    },
+    {
+     "name": "contracts-unknown-option-preserved",
+     "expected": "an extra non-template option resolves as unknown and stays in the menu",
+     "observed": "inHost=True;lineage=False;kept=True",
+     "status": "PASS"
+    },
+    {
+     "name": "contracts-builder-isolation",
+     "expected": "building and then changing a child leaves its host template's execution data unchanged and shares no action object",
+     "observed": "built=13;afterBuild=True;afterMutation=True;sharedAction=False",
+     "status": "PASS"
+    },
+    {
+     "name": "contracts-own-availability-gate",
+     "expected": "the executed child's provider cache holds its own gate and none of the template's components",
+     "observed": "ownGate=True;sharedWithTemplate=False;exposed=False",
+     "status": "PASS"
+    },
+    {
+     "name": "composition-positive-control",
+     "expected": "unmodified built children and an unmodified clone keep the composed-action contract",
+     "observed": "templated=ok;ally=ok;clone=ok;branches=2",
+     "status": "PASS"
+    },
+    {
+     "name": "composition-rejects-alignment-mode",
+     "expected": "the composed-action verifier reports the changed clone precisely, a change the summon signature alone does not see, and the built child itself is unchanged",
+     "observed": "branch0:alignment-mode:expected=Caster;actual=Celestial;signature=same;subjectUnchanged=True",
+     "status": "PASS"
+    },
+    {
+     "name": "composition-rejects-replaced-native-template-buff",
+     "expected": "the composed-action verifier reports the changed clone precisely, and the built child itself is unchanged",
+     "observed": "branch0:replaced-native-template-buffs:missing=[83a8a909e7ad19b4fa57e306884cc8bd];extra=[];signature=same;subjectUnchanged=True",
+     "status": "PASS"
+    },
+    {
+     "name": "composition-rejects-template-reference",
+     "expected": "the composed-action verifier reports the changed clone precisely, and the built child itself is unchanged",
+     "observed": "branch0:template-buffs:celestial-template:expected=e03163ef9e2e4a2b9183a7a4bdaee6f3;actual=6bf442520add412fa2a3cbc1c1ea5fab;signature=same;subjectUnchanged=True",
+     "status": "PASS"
+    },
+    {
+     "name": "composition-rejects-placement",
+     "expected": "the composed-action verifier reports the changed clone precisely, and the built child itself is unchanged",
+     "observed": "placement:branch1:expected-one-final-template;actual=[Kingmaker.UnitLogic.Mechanics.Actions.ContextActionApplyBuff];signature=differs;subjectUnchanged=True",
+     "status": "PASS"
+    },
+    {
+     "name": "composition-affected-subject-positive-control",
+     "expected": "an untemplated template-inheriting child carries at least one removal action bound to the four native identities, and matches its canonical child",
+     "observed": "creature=small-air-elemental;tier=2;removalActions=2;identities=4;verify=ok",
+     "status": "PASS"
+    },
+    {
+     "name": "composition-rejects-template-removal-duplicate-identity",
+     "expected": "the composed-action verifier reports the changed clone precisely, and the built child itself is unchanged",
+     "observed": "branch0:template-removal-native-buffs:expected=[4b808ccd7e0b7bd43b10b2d47733b1a4,83a8a909e7ad19b4fa57e306884cc8bd,c707fdbe58d0c614a89a872b76777f4b,ec906031bb8766f42a37a52cf1d89836];actual=[4b808ccd7e0b7bd43b10b2d47733b1a4,83a8a909e7ad19b4fa57e306884cc8bd,83a8a909e7ad19b4fa57e306884cc8bd,c707fdbe58d0c614a89a872b76777f4b,ec906031bb8766f42a37a52cf1d89836];signature=same;subjectUnchanged=True",
+     "status": "PASS"
+    },
+    {
+     "name": "composition-rejects-template-removal-missing-identity",
+     "expected": "the composed-action verifier reports the changed clone precisely, and the built child itself is unchanged",
+     "observed": "branch0:template-removal-native-buffs:expected=[4b808ccd7e0b7bd43b10b2d47733b1a4,83a8a909e7ad19b4fa57e306884cc8bd,c707fdbe58d0c614a89a872b76777f4b,ec906031bb8766f42a37a52cf1d89836];actual=[4b808ccd7e0b7bd43b10b2d47733b1a4,c707fdbe58d0c614a89a872b76777f4b,ec906031bb8766f42a37a52cf1d89836];signature=same;subjectUnchanged=True",
+     "status": "PASS"
+    },
+    {
+     "name": "composition-rejects-template-removal-owner",
+     "expected": "the composed-action verifier reports the changed clone precisely, and the built child itself is unchanged",
+     "observed": "branch0:template-removal-owner:expected=5184af966fa84c6ebf42f6f941d5d533;actual=;signature=same;subjectUnchanged=True",
+     "status": "PASS"
+    },
+    {
+     "name": "composition-rejects-template-removal-absent",
+     "expected": "the composed-action verifier reports the changed clone precisely, and the built child itself is unchanged",
+     "observed": "placement:branch0:expected-one-final-templateremoval;actual=[Kingmaker.UnitLogic.Mechanics.Actions.ContextActionApplyBuff];signature=differs;subjectUnchanged=True",
+     "status": "PASS"
+    },
+    {
+     "name": "inherited-template-census-per-placement",
+     "expected": "every published Summon Monster and Nature's Ally ability, canonical and every child of all seven alternate families (the builder's actual creature children equal the projection's, both ways, with no missing, extra, duplicate, null or wrong-family placement), has the inherited-template disposition its placement requires: each recorded donor matches the independent donor contract and its pre-clone receipt; every canonical spawn branch is paired once with its donor branch by shape; an untemplated Summon Monster branch whose donor applies removes exactly the native identities after the donor's applications, bound to its own unit; no other placement removes or keeps an unremoved native application; deliberately templated abilities keep their project template; nothing expected is skipped; every removal with nothing to remove is listed with its reason",
+     "observed": "observations=5769/5769;bySpellFamily={\"alternate.Monster\":2400,\"alternate.NaturesAlly\":1543,\"canonical.Monster\":1238,\"canonical.NaturesAlly\":588};families=MonsterTactician:built:600/600,Summoner:built:600/600,MasterSummoner:built:600/600,Occultist:built:600/600,Naturalist:built:588/588,FeralHunter:built:588/588,Preservationist:built:367/367;branches=2262+5723;multiBranch=1744;dispositions={\"RemoveInherited\":405,\"PreserveDeliberateTemplate\":2233,\"NoInheritedTemplate\":1000,\"OutsideSummonMonster\":2131};quantityRemovals=58;deliberateTemplateAbilities=2233;justifiedRedundant=405;notRetainedShapes=3;childSetFindings=[];donors=48:unchanged=46,approvedTierOne=2,mutated=0,withheld=2;foreignSpellLists=[SummonMonsterISingle:SpellListComponent:$SpellListComponent$21:8a68f3a502b14d9dad81090d8db64560@1,SummonMonsterISingle:SpellListComponent:$SpellListComponent$22:ab0d1e6d68a84799a3496e3c2e0ca222@1,SummonMonsterISingle:SpellListComponent:$SpellListComponent$23:9b517352b2aa4100bd2c05bdf38a1799@1,SummonNaturesAllyI:SpellListComponent:$SpellListComponent$6:e800e221581f46418dd27c5587c55e51@1];donorFindings=[];findings=[];unresolved=[]",
+     "status": "PASS"
+    },
+    {
+     "name": "contracts-repeat-reconcile-idempotent",
+     "expected": "a repeated reconciliation settles without new registration, exposure or status",
+     "observed": "settled=True;sameStatuses=True;exposed=4019->4019;roots=75->75;library=114823->114823",
+     "status": "PASS"
+    },
+    {
+     "name": "contracts-library-unchanged",
+     "expected": "the fixture registers and removes nothing in the blueprint library",
+     "observed": "114823;foreign=False",
+     "status": "PASS"
+    },
+    {
+     "name": "loaded-mod-version",
+     "expected": "0.0.222",
+     "observed": "0.0.222",
+     "status": "PASS"
+    }
+   ]
+  }
+ },
+ "baseline": {
+  "run": "51635751543",
+  "scenario": "disposable-alternate-summoning-contracts",
+  "machine": "OLD LAPTOP (HOWARD-LAPTOP)",
+  "commit": "b7b3d59489b6c4962be7cd04e2b1f566502751a4",
+  "result": "test-failed",
+  "started": "2026-12-24T18:01:06.8543677Z",
+  "build": {
+   "candidateSha256": "76727EA546B61D1C7BA88B74CFE46550FF5F472F5EAB1582728BD198D3B4443C",
+   "loadedModVersion": "0.0.217",
+   "gitCommit": "b7b3d59489b6c4962be7cd04e2b1f566502751a4",
+   "gameVersion": "2.1.7b"
+  },
+  "restoration": {
+   "disposition": "verified",
+   "modFolderBefore": {
+    "files": 138,
+    "sha256": "A6FCDD54E5E69AD4690D16FBAE079AE326B69636339F19C82DDC207B60A14FAA"
+   },
+   "modFolderWithTestBuild": {
+    "files": 491,
+    "sha256": "6A9C4EDD32039775730F53A964B0FCEEAB086DE402E667988AAC53C642ECE016"
+   },
+   "modFolderAfterRestore": {
+    "files": 138,
+    "sha256": "A6FCDD54E5E69AD4690D16FBAE079AE326B69636339F19C82DDC207B60A14FAA"
+   },
+   "loaderSettings": "restored"
+  },
+  "product": {
+   "resultSha256": "e055b17dc2d65083f95c19f8850284e447cbd79218d225f7b46508ffd327ece4",
+   "scenario": "disposable-alternate-summoning-contracts",
+   "status": "FAIL",
+   "assertions": [
+    {
+     "name": "inherited-template-census-per-placement",
+     "expected": "every published Summon Monster and Nature's Ally ability, canonical and every child of all seven alternate families (the builder's actual creature children equal the projection's, both ways, with no missing, extra, duplicate, null or wrong-family placement), has the inherited-template disposition its placement requires: each recorded donor matches the independent donor contract and its pre-clone receipt; every canonical spawn branch is paired once with its donor branch by shape; an untemplated Summon Monster branch whose donor applies removes exactly the native identities after the donor's applications, bound to its own unit; no other placement removes or keeps an unremoved native application; deliberately templated abilities keep their project template; nothing expected is skipped; every removal with nothing to remove is listed with its reason",
+     "observed": "observations=5769/5769;bySpellFamily={\"alternate.Monster\":2400,\"alternate.NaturesAlly\":1543,\"canonical.Monster\":1238,\"canonical.NaturesAlly\":588};families=MonsterTactician:built:600/600,Summoner:built:600/600,MasterSummoner:built:600/600,Occultist:built:600/600,Naturalist:built:588/588,FeralHunter:built:588/588,Preservationist:built:367/367;branches=2262+5723;multiBranch=1744;dispositions={\"RemoveInherited\":405,\"PreserveDeliberateTemplate\":2233,\"NoInheritedTemplate\":1000,\"OutsideSummonMonster\":2131};quantityRemovals=58;deliberateTemplateAbilities=2233;justifiedRedundant=405;notRetainedShapes=3;childSetFindings=[];donors=48:unchanged=46,approvedTierOne=0,mutated=2,withheld=0;donorFindings=[donor|8fd74eddd9b6c224693d9ab241f25e84:component-count:33/30,donor|8fd74eddd9b6c224693d9ab241f25e84:added-components:4,donor|8fd74eddd9b6c224693d9ab241f25e84:publication-record:published-components-not-live,donor|c6147854641924442a3bb736080cfeb6:component-count:18/17,donor|c6147854641924442a3bb736080cfeb6:added-components:2,donor|c6147854641924442a3bb736080cfeb6:publication-record:published-components-not-live];findings=[];unresolved=[]",
+     "status": "FAIL"
+    }
+   ],
+   "note": "Only the assertion that failed is kept here; the other 22 passed."
+  }
+ },
+ "mods": {
+  "read": "31 December 2026, after the run; read-only",
+  "installed": [
+   "BagOfTricks 1.16.4",
+   "CallOfTheWild 1.14.4c-2.1",
+   "CheatMenu 1.2.3",
+   "CraftMagicItems 2.1.0",
+   "KingmakerBuffPlanner 0.0.16",
+   "KingmakerDiceRoller 0.1.2",
+   "KingmakerGunslinger (replaced by the test build during the run)",
+   "KingmakerLastAzlantiPreserver 0.1.0",
+   "RacesUnleashed 1.0.11",
+   "TweakOrTreat 1.1.0",
+   "ZFavoredClass 1.3.1"
+  ],
+  "spellListOwners": {
+   "ZFavoredClass": [
+    "8a68f3a502b14d9dad81090d8db64560",
+    "ab0d1e6d68a84799a3496e3c2e0ca222",
+    "9b517352b2aa4100bd2c05bdf38a1799"
+   ],
+   "TweakOrTreat": [
+    "e800e221581f46418dd27c5587c55e51"
+   ]
+  },
+  "howOwnersWereFound": "the list IDs occur in the files of these mods as installed on DATA"
+ }
+}
