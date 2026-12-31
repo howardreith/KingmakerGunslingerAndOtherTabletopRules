@@ -591,6 +591,7 @@ namespace KmgLoaderCompatHarness
                     case "weaponBonusPolymorph": routine = WeaponBonusPolymorph(); break;
                     case "craftedNamedWeapons": routine = CraftedNamedWeapons(); break;
                     case "craftedControls": routine = CraftedControls(); break;
+                    case "craftedLifecycle": routine = CraftedLifecycle(); break;
                     case "craftedFirearmProjects": routine = CraftedFirearmProjects(); break;
                     case "craftedSaveSetup": routine = CraftedSaveSetup(); break;
                     case "craftedSaveCheck": routine = CraftedSaveCheck(); break;

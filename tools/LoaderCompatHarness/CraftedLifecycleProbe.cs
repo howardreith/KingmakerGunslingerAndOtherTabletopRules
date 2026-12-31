@@ -1,0 +1,235 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
+using System.Reflection;
+using Kingmaker;
+using Kingmaker.Blueprints;
+using Kingmaker.Blueprints.Items;
+using Kingmaker.Blueprints.Items.Armors;
+using Kingmaker.Blueprints.Items.Ecnchantments;
+using Kingmaker.Blueprints.Items.Equipment;
+using Kingmaker.Blueprints.Items.Shields;
+using Kingmaker.Blueprints.Items.Weapons;
+using Kingmaker.EntitySystem.Entities;
+using Kingmaker.Items;
+using Kingmaker.RuleSystem;
+using Kingmaker.RuleSystem.Rules;
+using Kingmaker.UnitLogic.Abilities.Blueprints;
+using Kingmaker.UnitLogic.Buffs.Blueprints;
+using Kingmaker.UnitLogic.Commands;
+using Newtonsoft.Json.Linq;
+using UnityEngine;
+
+namespace KmgLoaderCompatHarness
+{
+    /// <summary>
+    /// "craftedLifecycle": an upgraded battered pistol misfires, is upgraded again while Broken, repaired, reloaded and fired
+    /// through the player's own abilities; Reliable and Seeking on copies; and ordinary equipment through the same method.
+    /// </summary>
+    internal sealed partial class DeedLifecycleProbe
+    {
+        private IEnumerator<object> CraftedLifecycle()
+        {
+            Game.Instance.IsPaused = true;
+            FindProjectileLane(out Vector3 from, out Vector3 to);
+            List<UnitEntityData> silenced = SilenceOthers();
+            var ammunition = new AmmunitionScope();
+            try
+            {
+                OrdinaryCrafts();
+                foreach (object w in MisfireRepairReload(ammunition, from, to)) yield return w;
+            }
+            finally
+            {
+                ammunition.Dispose();
+                Restore(silenced);
+            }
+        }
+
+        private static ItemEntityWeapon Upgraded(ItemEntityWeapon source, string enchantment)
+        {
+            if (!InBag(source)) Game.Instance.Player.Inventory.Add(source);
+            ItemEntityWeapon made = CraftNow(source, CraftedCopy(source.Blueprint, enchantment));
+            if (!InBag(made) || InBag(source)) throw new InvalidOperationException("the crafting mod did not replace " + source.Blueprint.name);
+            Game.Instance.Player.Inventory.Remove(made);
+            return made;
+        }
+
+        private IEnumerable<object> MisfireRepairReload(AmmunitionScope ammunition, Vector3 from, Vector3 to)
+        {
+            var row = new JObject();
+            Record["lifecycle"] = row;
+            var shots = new JObject();
+            row["shots"] = shots;
+            UnitEntityData shooter = SpawnFriendly("CraftedRepairer", from);
+            shooter.Descriptor.Stats.Dexterity.BaseValue = 18;
+            Level(shooter, ClassOf("abca4797366d4df0831a418eee39069a"), null, 1);
+            shooter.IsBrainActive = false;
+            UnitEntityData mark = SpawnHostile(shooter, Vector3.Lerp(from, to, 0.35f));
+            mark.IsBrainActive = false;
+            observer.Shooters.Add(shooter);
+            yield return Until("the repairer", () => shooter.IsInState && mark.IsInState, 10);
+            mark.Stats.HitPoints.BaseValue = 100000;
+            Action<ItemEntityWeapon> hold = item =>
+            {
+                if (shooter.Body.PrimaryHand.HasItem) shooter.Body.PrimaryHand.RemoveItem();
+                shooter.Body.PrimaryHand.InsertItem(item);
+            };
+            Func<ItemEntityWeapon, JObject> read = item => new JObject { ["blueprint"] = item.Blueprint.AssetGuid, ["condition"] = FullState(item)["condition"], ["rounds"] = FullState(item)["loadedRounds"],
+                ["owner"] = ProductItems.BatteredOwner(item)?.UniqueId, ["sellPrice"] = Game.Instance.Vendor.GetItemSellPrice(item) };
+            Action peace = () =>
+            {
+                Game.Instance.IsPaused = true;
+                foreach (UnitEntityData one in new[] { shooter, mark }) { one.Commands.InterruptAll(true); one.CombatState.LeaveCombat(); }
+                Game.Instance.Player.UpdateIsInCombat();
+            };
+
+            // The starting pistol: bound to its owner, worth only its scrap price.
+            var plain = new ItemEntityWeapon(Firearm("Pistol"));
+            ProductItems.BindBattered(plain, shooter);
+            LoadRound(plain);
+            row["plain"] = read(plain);
+            ItemEntityWeapon first = Upgraded(plain, "Enhancement1");
+            row["upgraded"] = read(first);
+            var sound = new ItemEntityWeapon(first.Blueprint);
+            row["soundCopySellPrice"] = Game.Instance.Vendor.GetItemSellPrice(sound);
+            long scrap = ProductItems.FixedScrapValue();
+            Expect((long)row["plain"]["sellPrice"] == scrap && (long)row["upgraded"]["sellPrice"] == scrap && (long)row["soundCopySellPrice"] > scrap && (string)row["upgraded"]["owner"] == shooter.UniqueId,
+                "the battered pistol's owner or its scrap price changed with the upgrade");
+
+            hold(first);
+            Fight(shooter, mark);
+            Game.Instance.IsPaused = false;
+            foreach (object w in FireHeld(shooter, mark, shots, "misfire", 1)) yield return w;
+            peace();
+            row["afterMisfire"] = read(first);
+            Expect((string)row["afterMisfire"]["condition"] == "Broken" && (int)row["afterMisfire"]["rounds"] == 0, "a natural 1 did not break the upgraded pistol: " + row["afterMisfire"]);
+
+            // Upgrading a Broken pistol is not a repair.
+            shooter.Body.PrimaryHand.RemoveItem();
+            ItemEntityWeapon second = Upgraded(first, "Flaming");
+            row["upgradedBroken"] = read(second);
+            Expect((string)row["upgradedBroken"]["condition"] == "Broken" && (string)row["upgradedBroken"]["owner"] == shooter.UniqueId && (long)row["upgradedBroken"]["sellPrice"] == scrap,
+                "upgrading the Broken pistol changed its condition or owner: " + row["upgradedBroken"]);
+
+            // The player's own repair and reload abilities, out of combat.
+            hold(second);
+            ammunition.Exactly(3, 3, 0);
+            var kit = (BlueprintItem)ProductStatic(Bootstrap, "FirearmRepairKit");
+            bool lent = !Game.Instance.Player.Inventory.Contains(kit);
+            if (lent) Game.Instance.Player.Inventory.Add(kit, 1);
+            foreach (string ability in new[] { "RepairTestMusketAbility", "ReloadTestMusketAbility" })
+            {
+                var step = new JObject();
+                row[ability] = step;
+                Game.Instance.IsPaused = false;
+                UnitUseAbility use = Use(shooter, (BlueprintAbility)ProductStatic(Bootstrap, ability), shooter, step);
+                double began = Now();
+                yield return Until(ability + " to end", () => use.IsFinished || Now() > began + 30d, 90);
+                yield return GameSeconds(1.0);
+                step["use"] = Used(use);
+                step["after"] = read(second);
+                step["supplies"] = ammunition.Counts();
+            }
+            if (lent) Game.Instance.Player.Inventory.Remove(kit, 1);
+            Expect((string)row["RepairTestMusketAbility"]["after"]["condition"] == "Normal", "the upgraded pistol was not repaired");
+            Expect((int)row["ReloadTestMusketAbility"]["after"]["rounds"] == 1 && (int)row["ReloadTestMusketAbility"]["supplies"]["blackPowder"] == 2 &&
+                (int)row["ReloadTestMusketAbility"]["supplies"]["leadBalls"] == 2, "the upgraded pistol was not reloaded for one powder and one ball");
+
+            // Two rolls the added quality decides: Reliable against a natural 1, and Seeking against Blur.
+            Fight(shooter, mark);
+            Game.Instance.IsPaused = false;
+            foreach (object w in FireHeld(shooter, mark, shots, "reloaded", 10)) yield return w;
+            Expect((int)shots["reloaded"]["itemAfter"]["loadedRounds"] == 0 && (int)shots["reloaded"]["targetDamage"] > 0, "the reloaded pistol did not fire and hit");
+            BlueprintWeaponEnchantment reliable = ResourcesLibrary.TryGetBlueprint<BlueprintWeaponEnchantment>("ea10817126e14703878d00e84329244e");
+            BlueprintWeaponEnchantment seeking = CraftOps.Enchantment("KMG_Seeking_WeaponEnchantment");
+            ItemEntityWeapon sure = Upgraded(Upgraded(new ItemEntityWeapon(Firearm("Pistol")), "Enhancement1"), reliable.name);
+            LoadRound(sure);
+            hold(sure);
+            foreach (object w in FireHeld(shooter, mark, shots, "reliable", 1)) yield return w;
+            Expect((int)shots["reliable"]["itemAfter"]["loadedRounds"] == 0 && (string)shots["reliable"]["itemAfter"]["condition"] == "Normal", "a natural 1 broke the Reliable pistol");
+
+            ItemEntityWeapon enhanced = Upgraded(new ItemEntityWeapon(Firearm("Pistol")), "Enhancement1"), seeker = Upgraded(new ItemEntityWeapon(enhanced.Blueprint), seeking.name);
+            Game.Instance.IsPaused = true;
+            mark.Descriptor.Buffs.AddBuff(ResourcesLibrary.TryGetBlueprint<BlueprintBuff>("dd3ad347240624d46a11a092b4dd4674"), shooter, TimeSpan.FromHours(1));
+            Type forced = Product("KingmakerGunslinger.Enchantments.SeekingConcealmentRuntime");
+            var blurred = new JObject();
+            row["blurredTarget"] = blurred;
+            foreach (KeyValuePair<string, ItemEntityWeapon> gun in new Dictionary<string, ItemEntityWeapon> { { "plainCopy", enhanced }, { "seekingCopy", seeker } })
+            {
+                hold(gun.Value);
+                var roll = new RuleAttackRoll(shooter, mark, gun.Value, -100);
+                UnityEngine.Random.InitState(Seed(19));
+                forced.GetMethod("QueueForcedRoll", CraftAny).Invoke(null, new object[] { gun.Value, 1 });
+                try { Rulebook.Trigger(roll); }
+                finally { forced.GetMethod("CancelForcedRoll", CraftAny).Invoke(null, null); }
+                blurred[gun.Key] = new JObject { ["checked"] = roll.ConcealmentCheck != null, ["result"] = roll.Result.ToString() };
+            }
+            Expect((bool)blurred["plainCopy"]["checked"] && (string)blurred["plainCopy"]["result"] == "Concealment" && (string)blurred["seekingCopy"]["result"] != "Concealment",
+                "Seeking on a copy did not decide the concealment roll: " + blurred);
+            peace();
+            observer.Shooters.Remove(shooter);
+            TakeAway(shooter, mark);
+        }
+
+        /// <summary>A longsword, a mail shirt, a shield and two scrolls: none is a firearm, so the crafting mod's own result must stand.</summary>
+        private void OrdinaryCrafts()
+        {
+            var rows = new JObject();
+            Record["ordinaryCrafts"] = rows;
+            ItemsCollection bag = Game.Instance.Player.Inventory;
+            MethodInfo craft = CraftMain().GetMethod("CraftItem", CraftAny);
+            object patcher = CraftMain().GetField("blueprintPatcher", CraftAny).GetValue(null);
+            Func<Type, string, BlueprintScriptableObject> named = (type, name) => ResourcesLibrary.GetBlueprints<BlueprintScriptableObject>()
+                .FirstOrDefault(value => type.IsInstanceOfType(value) && value.name == name) ?? throw new InvalidOperationException("no " + type.Name + " named " + name);
+            Func<BlueprintItem, bool> usual = value => value.AssetGuid.Length == 32 && !value.name.StartsWith("KMG_", StringComparison.Ordinal);
+            BlueprintItem sword = (BlueprintItem)named(typeof(BlueprintItemWeapon), "StandardLongsword");
+            BlueprintItemArmor mail = ResourcesLibrary.GetBlueprints<BlueprintItemArmor>().Where(value => usual(value)).OrderBy(value => value.name, StringComparer.Ordinal).First(value => value.name.Contains("Standard") && value.Enchantments.Count == 0);
+            BlueprintItemShield shield = ResourcesLibrary.GetBlueprints<BlueprintItemShield>().Where(value => usual(value)).OrderBy(value => value.name, StringComparer.Ordinal)
+                .First(value => value.name.Contains("Standard") && value.ArmorComponent != null && value.ArmorComponent.AssetGuid.Length == 32);
+            string armorBonus = named(typeof(BlueprintArmorEnchantment), "ArmorEnhancementBonus1").AssetGuid, shieldBonus = named(typeof(BlueprintArmorEnchantment), "ShieldEnhancementBonus1").AssetGuid;
+            string shieldArmor = CraftOps.CustomGuid(shield.ArmorComponent.AssetGuid, shieldBonus);
+            MethodInfo parts = patcher.GetType().GetMethod("BuildCustomComponentsItemGuid", CraftAny);
+            string shieldCopy = (string)parts.Invoke(patcher, new object[] { shield.AssetGuid, new[] { shieldArmor, null }, null, null });
+            foreach (KeyValuePair<BlueprintItem, string> one in new Dictionary<BlueprintItem, string> { { sword, CraftOps.CustomGuid(sword.AssetGuid, CraftOps.Enchantment("Enhancement1").AssetGuid) },
+                { mail, CraftOps.CustomGuid(mail.AssetGuid, armorBonus) }, { shield, shieldCopy } })
+            {
+                BlueprintItem copy = ResourcesLibrary.TryGetBlueprint<BlueprintItem>(one.Value);
+                ItemEntity source = bag.Add(one.Key.CreateEntity()), made = copy == null ? null : copy.CreateEntity();
+                var row = new JObject { ["copy"] = one.Value, ["built"] = copy != null };
+                rows[one.Key.name] = row;
+                if (made != null)
+                {
+                    craft.Invoke(null, new object[] { made, source });
+                    row["resultInBag"] = InBag(made);
+                    row["sourceInBag"] = InBag(source);
+                    row["enchantments"] = new JArray((made is ItemEntityShield held ? held.ArmorComponent.Enchantments : made.Enchantments).Select(value => value.Blueprint.name));
+                }
+                Expect(made != null && InBag(made) && !InBag(source) && ((JArray)row["enchantments"]).Any(value => ((string)value).IndexOf("Enhancement", StringComparison.Ordinal) >= 0), "the ordinary upgrade of " + one.Key.name + " failed: " + row);
+                foreach (ItemEntity left in new[] { made, source }) if (left != null && InBag(left)) bag.Remove(left);
+            }
+            BlueprintItemEquipmentUsable[] scrolls = ResourcesLibrary.GetBlueprints<BlueprintItemEquipmentUsable>().Where(value => value.Type == UsableItemType.Scroll && value.Ability != null && value.AssetGuid.Length == 32).ToArray();
+            foreach (KeyValuePair<string, Func<BlueprintItemEquipmentUsable, bool>> want in new Dictionary<string, Func<BlueprintItemEquipmentUsable, bool>> {
+                { "ownSpellScroll", value => value.Ability.name.IndexOf("BlackTentacles", StringComparison.Ordinal) >= 0 }, { "ordinarySpellScroll", value => value.Ability.name == "MagicMissile" } })
+            {
+                BlueprintItemEquipmentUsable scroll = scrolls.FirstOrDefault(want.Value);
+                var row = new JObject { ["scroll"] = scroll?.name, ["spell"] = scroll?.Ability.name };
+                rows[want.Key] = row;
+                if (scroll == null) { findings.Add("no scroll for " + want.Key); continue; }
+                string guid = (string)patcher.GetType().GetMethod("BuildCustomSpellItemGuid", CraftAny).Invoke(patcher, new object[] { scroll.AssetGuid, scroll.CasterLevel + 2, -1, null });
+                var made = ResourcesLibrary.TryGetBlueprint<BlueprintItemEquipmentUsable>(guid);
+                row["copy"] = guid;
+                row["casterLevels"] = made == null ? null : new JArray(scroll.CasterLevel, made.CasterLevel);
+                var offered = (IEnumerable)CraftMain().GetMethod("FindItemBlueprintsForSpell", CraftAny).Invoke(null, new object[] { scroll.Ability, UsableItemType.Scroll });
+                row["offeredByCraftingMod"] = offered == null ? 0 : offered.Cast<object>().Count();
+                ItemEntity item = made == null ? null : made.CreateEntity();
+                if (item != null) craft.Invoke(null, new object[] { item, null });
+                int held = made == null ? 0 : bag.Count(made);
+                row["made"] = held;
+                Expect(held == 1 && ReferenceEquals(made.Ability, scroll.Ability) && made.CasterLevel == scroll.CasterLevel + 2, want.Key + " was not crafted: " + row);
+                if (held > 0) bag.Remove(made, held);
+            }
+        }
+    }
+}

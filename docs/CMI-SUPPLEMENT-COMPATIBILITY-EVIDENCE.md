@@ -27,3 +27,14 @@ and `WorkOnProjects`. Neither presses the crafting mod's menu buttons.
 | C16 | A refused transfer keeps the firearm and the project; cancelling returns the exact price. A failed instant craft returns the exact price. |
 | C17 | After a fresh process the copies still work, and a project for the second of two identical stashed pistols finishes with that pistol. |
 | C24 | With the original away, its twin stays untouched, the project is kept and no waiting days are owed. It finishes once the original returns. |
+| C09 | A sheathed copy and an upgraded look-alike of the same type give nothing. The original and its copy together give the bonus once. The bonus is right after each kind of polymorph form. |
+| C18 | A copy upgraded once or twice counts as owned in the bag, the stash and a weapon set. An unrelated copy does not. |
+| C27 | Fighter firearm training gives +1 attack to a pistol and its copy and nothing to an upgraded crossbow. |
+
+Added later, before the session that first ran them (script `craftedLifecycle`):
+
+| Rows | Expected |
+| --- | --- |
+| C13 | A battered pistol keeps its owner and its fixed scrap price through two upgrades; a sound copy sells for more. A natural 1 breaks the copy. Upgrading it while Broken leaves it Broken. The repair and reload abilities then restore it for one powder and one ball, and it fires. |
+| C12 | A natural 1 does not break a Reliable copy. Against Blur, a forced low concealment roll stops a plain copy and not a Seeking one. |
+| C19 | A longsword, a mail shirt, a shield, a Black Tentacles scroll and a Magic Missile scroll are made as the crafting mod makes them. |
