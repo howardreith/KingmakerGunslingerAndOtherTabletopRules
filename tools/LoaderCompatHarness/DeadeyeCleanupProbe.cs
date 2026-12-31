@@ -40,6 +40,17 @@ namespace KmgLoaderCompatHarness
         {
             Game.Instance.IsPaused = true;
             for (int frame = 0; frame < 30; frame++) yield return null;
+            // Guests of this area walk out by themselves while its scene plays. Watched first with no probe in the game, so that
+            // their leaving is not taken for something a probe did.
+            var area = new Dictionary<string, UnitEntityData>();
+            foreach (UnitEntityData unit in Game.Instance.State.Units.Where(unit => unit != null)) area[unit.UniqueId] = unit;
+            Game.Instance.IsPaused = false;
+            float watched = Time.realtimeSinceStartup;
+            while (Time.realtimeSinceStartup < watched + 90f && Gone(area).Length == 0) yield return null;
+            Game.Instance.IsPaused = true;
+            for (int frame = 0; frame < 30; frame++) yield return null;
+            Record["leftWithNoProbe"] = new JObject { ["seconds"] = Math.Round(Time.realtimeSinceStartup - watched, 1), ["units"] = Named(area, Gone(area)) };
+            bool leaveByThemselves = Gone(area).Length != 0;
             JObject before = CleanupState();
             Record["stateBefore"] = before;
             var rows = new JObject();
@@ -70,6 +81,10 @@ namespace KmgLoaderCompatHarness
                 row["changedAtFault"] = dirty == null ? null : new JArray(CleanupDifferences(before, dirty).Cast<object>().ToArray());
                 string[] left = CleanupDifferences(before, after).ToArray();
                 row["leftBehind"] = new JArray(left.Cast<object>().ToArray());
+                string[] gone = Ids(before, "unitIds").Except(Ids(after, "unitIds")).ToArray();
+                row["areaUnitsGone"] = Named(area, gone);
+                if (gone.Length != 0 && !leaveByThemselves) findings.Add(fault + ": units of the area are gone, and none left with no probe in the game");
+                if (gone.Any(id => !area.ContainsKey(id) || area[id].Descriptor.State.IsDead)) findings.Add(fault + ": a unit of the area died");
                 row["cases"] = inner.Record["cases"];
                 if (left.Length != 0) findings.Add(fault + ": left behind " + string.Join(", ", left));
                 if (outcome.Cleanup.Failures.Count != 0) findings.Add(fault + ": a release failed");
@@ -86,7 +101,7 @@ namespace KmgLoaderCompatHarness
                     findings.Add(fault + ": the probe did not end at its fault");
                 // A fault that changed nothing proves nothing about the cleanup.
                 foreach (string kind in fault == "setup" ? new[] { "units", "silenced" } : new[] { "units", "silenced", "subscriptions", "sightSegments", "turnBasedSetting" })
-                    if (dirty == null || JToken.DeepEquals(before[kind], dirty[kind])) findings.Add(fault + ": " + kind + " had not changed when the fault was injected");
+                    if (dirty == null || (kind == "units" ? !Ids(dirty, "unitIds").Except(Ids(before, "unitIds")).Any() : JToken.DeepEquals(before[kind], dirty[kind]))) findings.Add(fault + ": " + kind + " had not changed when the fault was injected");
             }
         }
 
@@ -94,7 +109,30 @@ namespace KmgLoaderCompatHarness
 
         private static IEnumerable<string> CleanupDifferences(JObject before, JObject after)
         {
-            return before.Properties().Where(property => !JToken.DeepEquals(property.Value, after[property.Name]))
+            // Units are compared by what is new; units of the area that left are judged by the caller.
+            foreach (string id in Ids(after, "unitIds").Except(Ids(before, "unitIds"))) yield return "new unit " + id;
+            foreach (string id in Ids(after, "silenced").Except(Ids(before, "silenced"))) yield return "silenced " + id;
+            foreach (string text in OtherDifferences(before, after)) yield return text;
+        }
+
+        private static string[] Ids(JObject state, string kind) => state[kind].Select(id => (string)id).ToArray();
+
+        private static string[] Gone(Dictionary<string, UnitEntityData> area)
+        {
+            var present = new HashSet<string>(Game.Instance.State.Units.Where(unit => unit != null).Select(unit => unit.UniqueId));
+            return area.Keys.Where(id => !present.Contains(id)).ToArray();
+        }
+
+        private static JArray Named(Dictionary<string, UnitEntityData> area, IEnumerable<string> ids)
+        {
+            return new JArray(ids.Select(id => (object)(id + " " + (area.ContainsKey(id) ? area[id].Blueprint.name +
+                (area[id].Descriptor.State.IsDead ? " dead" : " alive") : "not of the area"))).ToArray());
+        }
+
+        private static IEnumerable<string> OtherDifferences(JObject before, JObject after)
+        {
+            return before.Properties().Where(property => property.Name != "units" && property.Name != "unitIds" && property.Name != "silenced" &&
+                !JToken.DeepEquals(property.Value, after[property.Name]))
                 .Select(property => property.Name + " " + property.Value.ToString(Newtonsoft.Json.Formatting.None) + " -> " +
                     (after[property.Name] ?? "absent").ToString(Newtonsoft.Json.Formatting.None));
         }
