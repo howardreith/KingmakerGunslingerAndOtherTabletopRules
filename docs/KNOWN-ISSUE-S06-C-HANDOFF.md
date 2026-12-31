@@ -1,49 +1,54 @@
-# Known issue S06-C: the menu size test counted rows its character is not offered
+# Known issue S06-C: the old laptop failures of the summon menu test
 
-31 December 2026, branch `codex/ki-s06c-projected-menu-rows`. Disposition: `TEST_FIXED`.
+31 December 2026, branch `codex/ki-s06c-projected-menu-rows`. Disposition: `EXCLUDED` (belongs to PR #329).
 
-Players are not affected. Only a test changes.
+**This branch changes no code and no test.** It holds only this record and its evidence. It can be closed without merging.
 
 ## Scope
 
-- Base: `master` at `bfa1090a6518b9b006ddb6ea8ab914bfd60a026f` (v0.0.222), still current at the check before handoff.
-- Other open PRs, checked at intake and again before handoff (31 December 2026, 17:06): #303 (`664ef57df`), #329 (`4ac9ac9a1`),
-  #331 (`2f49abfd6`), #332 (`fba749676`), #333 (`3080939da`), #334 (`d0e4610db`) and #335 (`7895ce014`), all drafts. None changes the files of this branch.
-- Overlap with #329: it owns the general menu testing. It met the same failure, found the same numbers on released 0.0.222 (its run `185902Z`),
-  states that its branch did not cause it, and leaves the outdated test for a separate change. This is that change; nothing else about the
-  menus is touched here.
-- Changed: `RuntimeTesting/ExpandedSummoningProjectedMenuFixture.cs`, and a game-copy session that runs it.
+- Base: `master` at `bfa1090a6518b9b006ddb6ea8ab914bfd60a026f` (v0.0.222), still current at the check before handoff (17:32).
+- Other open PRs, checked at intake and again before handoff (31 December 2026, 17:32): #303 (`664ef57df`), #329 (`4ac9ac9a1`), #331, #332, #333,
+  #334, #335, #336, all drafts.
+- The case: read the two archived laptop failures and look for a difference of their own. The current test of this menu belongs to #329.
 
-## Cause and change
+## What the two old runs show
 
-The test fills the largest summon menu up to its projected size. With Races Unleashed installed, that menu holds four spider rows for a
-Spider Summoner, and Races Unleashed hides them from everyone else. So 116 of 120 and 106 of 110 entries were drawn, and the test failed.
+| | Portrait build `730a325e7` | Release 0.0.217 `b7b3d5948` |
+|---|---|---|
+| OLD LAPTOP run | 51632177013 | 51640276261 |
+| Summon Monster rows drawn | 116 of 120 | 116 of 120 |
+| Nature's Ally rows drawn | 106 of 110 | 106 of 110 |
+| Published summon rows / spider rows | 1179 / 38 | 1179 / 38 |
+| The two other assertions | Pass | Pass |
 
-It now builds the list from the rows that its character is offered, names the others, and fails if any hidden row is not a spider row. The
-expected sizes are unchanged.
+- **Observed:** both builds failed the same assertion with the same numbers. The portrait work caused no difference in this test.
+- **Not recorded:** which rows were missing. Neither archive names them by identity, provider, route, quantity or level.
+- So the archives show **no difference of their own**. Nothing here justifies isolating a single summon choice.
 
-So that the check cannot pass by accident, it also takes one ordinary row of each menu and shows that it would be reported if it were hidden.
+## Why it is excluded
 
-## Proof
+PR #329, at `4ac9ac9a1`, met the same failure on released 0.0.222 (its run `185902Z`): 116 of 120 and 106 of 110. It states that its branch did not
+cause it and leaves the test for a separate change. The epic assigns the current test of this menu to #329.
 
-| Run | Test | Summon Monster | Nature's Ally | Result |
-|---|---|---|---|---|
-| OLD LAPTOP, 51640276261 (released 0.0.217) | Before | 116 of 120 | 106 of 110 | Fail |
-| DATA, `20261231T220511Z` | Corrected | 120 of 120 | 110 of 110 | Pass |
+An earlier state of this branch corrected the test. That change is removed again. It remains in the history, `ec283fc49`, `1ace9cf56` and `c4d54582a`,
+in case #329 wants it.
 
-- In the DATA run the Fighter is offered 116 of 120 rows of the largest Summon Monster menu, and 107 of 111 of the largest Nature's Ally menu. The
-  eight others are named: the crab spider, giant black widow, giant tarantula and ogre spider in each menu.
-- Control in the same run: the Storm Giant and Trumpet Archon rows are reported if they are treated as hidden.
-- DATA run: disposable copy of the game, the mods that Howie has installed (Races Unleashed 1.0.11 among them), loader 0.33.0, package `2c576f23…`,
-  DLL `61046daa…`, made from `c4d54582a`. The later commits change only documents and the record.
-- The laptop run is an earlier one. Its restoration is only partly verified: the registry and the resolution were not recorded.
-- Restoration of the DATA run, recorded before and after in the same transaction: the game settings in the registry, including the resolution, have the same
-  hash; the 95 saves and the installed game are unchanged.
-- All values: `evidence/known-issues/s06-c-projected-menus.json`.
-- Wide gate (`-Filter .`): 3554 of 3558 registered tests, 0 failures.
+## Measured on the way
 
-## Limits
+DATA, run `20261231T220511Z`, with the corrected test, in a disposable copy of the game with the mods Howie has installed (Races Unleashed 1.0.11 among
+them): all 120 and 110 entries were drawn. The test's Fighter is not offered four spider rows in each menu (crab spider, giant black widow, giant
+tarantula, ogre spider). Races Unleashed offers them only to a Spider Summoner.
 
-- The summon menus themselves are unchanged.
-- The menu is not opened as a Spider Summoner here, so the four spider rows are named but not drawn.
-- Rollback: revert this branch. Nothing is saved.
+That these four rows were also the missing ones in the old laptop runs is a conclusion from the equal numbers, not an observation.
+
+Restoration: the DATA run recorded the same registry hash before and after (this includes the resolution), and unchanged saves and installed game. For
+the two laptop runs restoration is only partly verified, because the registry and the resolution were not recorded.
+
+All values: `evidence/known-issues/s06-c-projected-menus.json`.
+
+## Reopen when
+
+- #329 is merged or closed and the test still fails on `master`; or
+- a run names a missing row that is not one of the four spider rows.
+
+Rollback: nothing to roll back.

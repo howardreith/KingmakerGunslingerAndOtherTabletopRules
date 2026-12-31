@@ -2,7 +2,7 @@
  "case": "S06-C",
  "machine": "see each run",
  "runs": {
-  "before": {
+  "release": {
    "what": "The unchanged test on released 0.0.217: fails",
    "run": "51640276261",
    "scenario": "disposable-expanded-summoning-projected-menu",
@@ -60,8 +60,66 @@
     ]
    }
   },
-  "corrected": {
-   "what": "The corrected test with the mods Howie has installed",
+  "portrait-build": {
+   "what": "The unchanged test on the portrait build: fails with the same numbers as the release",
+   "run": "51632177013",
+   "scenario": "disposable-expanded-summoning-projected-menu",
+   "machine": "HOWARD-LAPTOP",
+   "commit": "730a325e7cadb75645d437c2ce9b364c03e65125",
+   "result": "test-failed",
+   "started": "2026-12-24T17:30:00.1184208Z",
+   "build": {
+    "candidateSha256": "8AAF15E6D7C45AF3352A59D4B780A8DAC5785662EFE604DF7B8CA3534A4D9C8D",
+    "loadedModVersion": "0.0.217",
+    "gitCommit": "730a325e7cadb75645d437c2ce9b364c03e65125",
+    "gameVersion": "2.1.7b"
+   },
+   "restoration": {
+    "disposition": "partly verified: the registry and the resolution were not recorded",
+    "modFolderBefore": {
+     "files": 138,
+     "sha256": "A6FCDD54E5E69AD4690D16FBAE079AE326B69636339F19C82DDC207B60A14FAA"
+    },
+    "modFolderWithTestBuild": {
+     "files": 491,
+     "sha256": "3F66E9AE5F9D1B0BEA36D8A49CB2C0D498684431086AE33675E1DA6EB1A66AE5"
+    },
+    "modFolderAfterRestore": {
+     "files": 138,
+     "sha256": "A6FCDD54E5E69AD4690D16FBAE079AE326B69636339F19C82DDC207B60A14FAA"
+    },
+    "loaderSettings": "restored",
+    "savesUnchanged": true,
+    "registryAndResolution": "not recorded by this runner"
+   },
+   "product": {
+    "resultSha256": "3af6a8bf51bf5f1d254e90d45cfa557eed8e4a49f63b652d77e49b98a6392a8f",
+    "scenario": "disposable-expanded-summoning-projected-menu",
+    "status": "FAIL",
+    "assertions": [
+     {
+      "name": "expanded-summoning-projected-menu",
+      "expected": "120 Summon Monster and 110 Nature's Ally entries render; every entry reachable; popup inside the safe area; scrolling exact; open under 250ms; no slot growth across three cycles",
+      "observed": "subject=path=party-member;unit=StartGamePregenFighterUnit(Hedwirg);attempts=StartGamePregenFighterUnit(Hedwirg):groupSlots=42 | setup=install disabled: it hung the UI rebuild | FAILED[Monster/1:slots=116 for 120 entries,Monster/2:slots=116 for 120 entries,Monster/3:slots=116 for 120 entries,NaturesAlly/1:slots=106 for 110 entries,NaturesAlly/2:slots=106 for 110 entries,NaturesAlly/3:slots=106 for 110 entries] Monster/120/cycle1:rendered=True;slots=116;first=True;middle=True;last=True;bounded=True;scrollNeeded=False;scrollExact=True;firstVisible=True;openMs=3954;cold=True;toggleMs=3954;firstFrameMs=358;settleMs=5431;frameMs=1828.4;nativeSlots=116;bytes=13361152;slotDelta=0;resolution=1280x720;uiScale=0.667;tooltips=348;shot=projected-menu-Monster-cycle1.png;measured;native=[-391.2,-328.8 550x550];entries=[-391.2,-328.8 550x550];desired=550x550;final=[-341.2,-341.6 550x550];rendered=[-391.2,-328.8 550x550];viewport=<none>;safe=[-955,-535 1910x1070];anchor=[-391.2,-391.6 50x50];direction=Up;topClamped=False;bottomClamped=False;firstSlot=[-391.2,171.2 50x50];lastSlot=[-141.2,-328.8 50x50] | Monster/120/cycle2:rendered=True;slots=116;first=True;middle=True;last=True;bounded=True;scrollNeeded=False;scrollExact=True;firstVisible=True;openMs=140;cold=False;toggleMs=140;firstFrameMs=404;settleMs=1703;frameMs=567.2;nativeSlots=116;bytes=4911104;slotDelta=0;resolution=1280x720;uiScale=0.667;tooltips=348;shot=projected-menu-Monster-cycle2.png;measured;native=[-391.2,-328.8 550x550];entries=[-391.2,-328.8 550x550];desired=550x550;final=[-341.2,-341.6 550x550];rendered=[-391.2,-328.8 550x550];viewport=<none>;safe=[-955,-535 1910x1070];anchor=[-391.2,-391.6 50x50];direction=Up;topClamped=False;bottomClamped=False;firstSlot=[-391.2,171.2 50x50];lastSlot=[-141.2,-328.8 50x50] | Monster/120/cycle3:rendered=True;slots=116;first=True;middle=True;last=True;bounded=True;scrollNeeded=False;scrollExact=True;firstVisible=True;openMs=137;cold=False;toggleMs=137;firstFrameMs=391;settleMs=1715;frameMs=554.6;nativeSlots=116;bytes=4898816;slotDelta=0;resolution=1280x720;uiScale=0.667;tooltips=348;shot=projected-menu-Monster-cycle3.png;measured;native=[-391.2,-328.8 550x550];entries=[-391.2,-328.8 550x550];desired=550x550;final=[-341.2,-341.6 550x550];rendered=[-391.2,-328.8 550x550];viewport=<none>;safe=[-955,-535 1910x1070];anchor=[-391.2,-391.6 50x50];direction=Up;topClamped=False;bottomClamped=False;firstSlot=[-391.2,171.2 50x50];lastSlot=[-141.2,-328.8 50x50] | NaturesAlly/110/cycle1:rendered=True;slots=106;first=True;middle=True;last=True;bounded=True;scrollNeeded=False;scrollExact=True;firstVisible=True;openMs=151;cold=False;toggleMs=151;firstFrameMs=365;settleMs=1625;frameMs=530.6;nativeSlots=106;bytes=4923392;slotDelta=0;resolution=1280x720;uiScale=0.667;tooltips=318;shot=projected-menu-NaturesAlly-cycle1.png;measured;native=[-391.2,-328.8 550x500];entries=[-391.2,-328.8 550x500];desired=550x500;final=[-341.2,-341.6 550x500];rendered=[-391.2,-328.8 550x500];viewport=<none>;safe=[-955,-535 1910x1070];anchor=[-391.2,-391.6 50x50];direction=Up;topClamped=False;bottomClamped=False;firstSlot=[-391.2,121.2 50x50];lastSlot=[-91.2,-328.8 50x50] | NaturesAlly/110/cycle2:rendered=True;slots=106;first=True;middle=True;last=True;bounded=True;scrollNeeded=False;scrollExact=True;firstVisible=True;openMs=134;cold=False;toggleMs=134;firstFrameMs=407;settleMs=1653;frameMs=541.9;nativeSlots=106;bytes=4608000;slotDelta=0;resolution=1280x720;uiScale=0.667;tooltips=318;shot=projected-menu-NaturesAlly-cycle2.png;measured;native=[-391.2,-328.8 550x500];entries=[-391.2,-328.8 550x500];desired=550x500;final=[-341.2,-341.6 550x500];rendered=[-391.2,-328.8 550x500];viewport=<none>;safe=[-955,-535 1910x1070];anchor=[-391.2,-391.6 50x50];direction=Up;topClamped=False;bottomClamped=False;firstSlot=[-391.2,121.2 50x50];lastSlot=[-91.2,-328.8 50x50] | NaturesAlly/110/cycle3:rendered=True;slots=106;first=True;middle=True;last=True;bounded=True;scrollNeeded=False;scrollExact=True;firstVisible=True;openMs=135;cold=False;toggleMs=135;firstFrameMs=372;settleMs=1623;frameMs=543.0;nativeSlots=106;bytes=5005312;slotDelta=0;resolution=1280x720;uiScale=0.667;tooltips=318;shot=projected-menu-NaturesAlly-cycle3.png;measured;native=[-391.2,-328.8 550x500];entries=[-391.2,-328.8 550x500];desired=550x500;final=[-341.2,-341.6 550x500];rendered=[-391.2,-328.8 550x500];viewport=<none>;safe=[-955,-535 1910x1070];anchor=[-391.2,-391.6 50x50];direction=Up;topClamped=False;bottomClamped=False;firstSlot=[-391.2,121.2 50x50];lastSlot=[-91.2,-328.8 50x50]",
+      "status": "FAIL"
+     },
+     {
+      "name": "expanded-summoning-projected-menu-publishes-nothing",
+      "expected": "the live publication surface is unchanged by the measurement",
+      "observed": "publishedParents=18;placements=1179;nativeOptions=29;preservation=0;unclassified=0;placementsExact=True;nativeVariants=8;spiderRows=38;unreadable=0",
+      "status": "PASS"
+     },
+     {
+      "name": "loaded-mod-version",
+      "expected": "0.0.217",
+      "observed": "0.0.217",
+      "status": "PASS"
+     }
+    ]
+   }
+  },
+  "measurement": {
+   "what": "Measurement with a corrected test that is no longer in this branch (commit c4d54582a): names the hidden rows",
    "run": "20261231T220511Z-owner-0.33.0-projected-summon-menus",
    "session": "projected-summon-menus",
    "machine": "DATA (Windows 10), disposable game copy",
@@ -210,5 +268,33 @@
     }
    ]
   }
+ },
+ "comparisonOfTheTwoLaptopRuns": {
+  "release": {
+   "Monster/120": 116,
+   "NaturesAlly/110": 106,
+   "publishedParents": 18,
+   "placements": 1179,
+   "nativeOptions": 29,
+   "preservation": 0,
+   "unclassified": 0,
+   "nativeVariants": 8,
+   "spiderRows": 38,
+   "unreadable": 0
+  },
+  "portraitBuild": {
+   "Monster/120": 116,
+   "NaturesAlly/110": 106,
+   "publishedParents": 18,
+   "placements": 1179,
+   "nativeOptions": 29,
+   "preservation": 0,
+   "unclassified": 0,
+   "nativeVariants": 8,
+   "spiderRows": 38,
+   "unreadable": 0
+  },
+  "equal": true,
+  "notRecordedInEither": "which rows were missing, by identity, provider, route, quantity or level"
  }
 }
