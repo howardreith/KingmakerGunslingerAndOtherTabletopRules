@@ -136,7 +136,8 @@ namespace KmgLoaderCompatHarness
             string exact = (string)ProductStatic(log, "LastMessage");
             rows[key] = new JObject { ["message"] = exact, ["faults"] = Counter(log, "Faults") };
             Expect(exact != null && exact.Contains("Dispelling Bomb") && exact.Contains("removed one effect") &&
-                exact.Contains("Blinding Bomb") == paired && !exact.Contains(" damage ("), key + ": incorrect native delivery message");
+                // The target may save: the message names the bomb then, and the flash otherwise.
+                (exact.Contains("saved against Blinding Bomb") || exact.Contains("The flash blinds the target")) == paired && !exact.Contains(" damage ("), key + ": incorrect native delivery message");
             foreach (object w in Frames(18)) yield return w;
             rows[key]["visible"] = new JArray(VisibleTexts().Where(t => t.Contains("Dispelling Bomb")).Distinct());
             foreach (object w in CaptureGc(photos, key)) yield return w;

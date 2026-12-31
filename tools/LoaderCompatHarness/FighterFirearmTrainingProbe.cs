@@ -253,6 +253,8 @@ namespace KmgLoaderCompatHarness
             Record["coverage"] = coverage;
             var covered = new JArray();
             coverage["covered"] = covered;
+            var craftedCovered = new JArray();
+            coverage["craftedCovered"] = craftedCovered;
             MethodInfo standIn = Product("KingmakerGunslinger.Feats.FirearmCrossbowFeatIsolation").GetMethod("IsMeleeStandIn", Any);
             int checkedItems = 0;
             BlueprintItemWeapon club = null;
@@ -260,9 +262,12 @@ namespace KmgLoaderCompatHarness
             {
                 bool swung = (bool)standIn.Invoke(null, new object[] { blueprint });
                 if (swung && blueprint.IsTwoHanded) club = blueprint;
-                bool expected = roster.Contains(blueprint.name), actual = Covers(new ItemEntityWeapon(blueprint));
+                // A gun that a crafting mod made is a copy of a listed one and belongs with it.
+                bool copy = blueprint.AssetGuid.Contains("#CraftMagicItems");
+                bool expected = roster.Contains(copy ? blueprint.name.Replace("(Clone)", "") : blueprint.name), actual = Covers(new ItemEntityWeapon(blueprint));
                 checkedItems++;
-                if (actual) covered.Add(blueprint.name);
+                if (copy && actual) craftedCovered.Add(blueprint.name);
+                else if (actual) covered.Add(blueprint.name);
                 Expect(actual == expected, blueprint.name + ": covered=" + actual + ", ranged=" + blueprint.IsRanged + " club=" + swung);
             }
             coverage["checked"] = checkedItems;

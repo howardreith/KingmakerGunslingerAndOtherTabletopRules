@@ -179,7 +179,9 @@ namespace KmgLoaderCompatHarness
             Expect(lost.Count == 0, bonus.Key + ": the bonus was wrong after " + lost.Count + " forms");
             row["formsThatPutTheWeaponAway"] = suppressed;
             Expect(suppressed > 0, bonus.Key + ": no form put the weapon away");
-            Discard(unit, target);
+            // Not only disposed: a later Cleave would still count them as neighbours.
+            EmptyHands(unit);
+            TakeAway(unit, target);
             yield return null;
         }
 
