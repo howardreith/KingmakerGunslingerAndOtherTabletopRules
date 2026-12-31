@@ -203,6 +203,8 @@ namespace KmgLoaderCompatHarness
             yield return Until("the hostile", () => hostile.IsInState, 15);
             game.IsPaused = true;
             hostile.IsBrainActive = false;
+            // It has to stay on its feet through all four attacks: a downed enemy is not attacked again.
+            hostile.Stats.HitPoints.BaseValue = 5000;
             hostile.Descriptor.State.AddCondition(UnitCondition.CantMove);
             var turnBased = Kingmaker.UI.SettingsUI.SettingsRoot.Instance.EnableTurnBasedMode;
             turnBasedBefore = turnBased.CurrentValue;
@@ -218,6 +220,7 @@ namespace KmgLoaderCompatHarness
                 unit.CombatState.Cooldown.Initiative = 0f;
                 unit.CombatState.Cooldown.StandardAction = 0f;
                 if (!unit.Memory.Contains(hostile)) unit.Memory.Add(hostile);
+                hostile.Descriptor.Damage = 0;
                 int before = attacks.Count;
                 var command = new UnitAttack(hostile);
                 unit.Commands.InterruptAll(true);
@@ -232,7 +235,7 @@ namespace KmgLoaderCompatHarness
                     ["attackBonus"] = attack.AttackRoll == null ? 0 : attack.AttackRoll.AttackBonus,
                     ["damageDice"] = attack.WeaponStats == null ? null : attack.WeaponStats.DamageDescription.Count == 0 ? null : attack.WeaponStats.DamageDescription[0].Dice.ToString()
                 };
-                Expect(attack != null, pair.Key + " made no attack");
+                Expect(attack != null, pair.Key + " made no attack (" + command.Result + ", enemy conscious " + hostile.Descriptor.State.IsConscious + ")");
                 if (attack != null && (from == "continue" || pair.Key == Bystander)) Expect((bool)next[pair.Key]["ownSword"], pair.Key + " did not attack with its own sword");
                 unit.Commands.InterruptAll(true);
             }
