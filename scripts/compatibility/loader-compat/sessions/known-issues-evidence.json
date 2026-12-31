@@ -54,6 +54,22 @@
           },
           {
             "op": "kmgDeedLifecycle",
+            "label": "combinedDeedsAtSixtyFeet",
+            "match": "combinedDeedsAtSixtyFeet",
+            "invariants": {
+              "ability": "6309970e44b949db80bfd2fda8b62e31",
+              "buff": "f1457546b92d497d9c5924296d358a18",
+              "archetype": "468ebf7536f04f498749869396189fbd",
+              "deadeyeAbility": "984386dce5bf4788b508e9f61c7568e5",
+              "deadeyeBuff": "88ca4220e3944b65b2b9fb3afea35b08",
+              "class": "abca4797366d4df0831a418eee39069a",
+              "grit": "9876b3e744dd422b9c259d19861ad222"
+            },
+            "timeoutSeconds": 240,
+            "continueOnFailure": true
+          },
+          {
+            "op": "kmgDeedLifecycle",
             "label": "brokenFirearmFamilies",
             "match": "brokenFirearmFamilies",
             "invariants": {

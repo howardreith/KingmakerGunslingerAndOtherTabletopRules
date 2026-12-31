@@ -563,6 +563,7 @@ namespace KmgLoaderCompatHarness
                     case "gunChemistHighRetrain": routine = GunChemistHighRetrain(); break;
                     case "gunChemistHighRetrainLoaded": routine = GunChemistHighRetrainLoaded(); break;
                     case "fighterFirearmScreen": routine = FighterFirearmScreen(); break;
+                    case "combinedDeedsAtSixtyFeet": routine = CombinedDeedsAtSixtyFeet(); break;
                     case "impatienceAfterSave": routine = ImpatienceAfterSave(); break;
                     case "mephitBreathSaves": routine = MephitBreathSaves(); break;
                     case "firearmFeatNames": routine = FirearmFeatNames(); break;

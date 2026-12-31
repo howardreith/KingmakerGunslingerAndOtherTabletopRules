@@ -57,6 +57,37 @@ namespace KmgLoaderCompatHarness
             }
         }
 
+        /// <summary>
+        /// Known issue S08-D: 60 ft edge to edge, beyond Steady Aim's reach and inside Deadeye's, with both arming orders, and
+        /// the reversed order at 42 ft. The two medium units add 3.28 ft between their centers.
+        /// </summary>
+        private IEnumerator<object> CombinedDeedsAtSixtyFeet()
+        {
+            var steadyAim = Blueprint<BlueprintAbility>("ability");
+            var steadyBuff = Blueprint<BlueprintBuff>("buff");
+            var deadeye = Blueprint<BlueprintAbility>("deadeyeAbility");
+            var deadeyeBuff = Blueprint<BlueprintBuff>("deadeyeBuff");
+            var archetype = Blueprint<BlueprintArchetype>("archetype");
+            Watch(steadyBuff, deadeyeBuff);
+            observer.ArmedState = steadyBuff;
+            observer.SecondaryArmedState = deadeyeBuff;
+            double tolerance = (double)Product("KingmakerGunslinger.Rules.FirearmArmorClassService").GetField("RangeBoundaryToleranceMeters", Any).GetRawConstantValue();
+            var observations = new JObject();
+            Record["observations"] = observations;
+            foreach (DeedRangeCase scenario in new[]
+            {
+                new DeedRangeCase("both-at-42-deadeye-first", 42d, Size.Medium, true, true, "extended") { DeadeyeFirst = true },
+                new DeedRangeCase("deadeye-at-60-edge", 63.28d, Size.Medium, false, true, "beyond-extended"),
+                new DeedRangeCase("both-at-60-edge", 63.28d, Size.Medium, true, true, "beyond-extended"),
+                new DeedRangeCase("both-at-60-edge-deadeye-first", 63.28d, Size.Medium, true, true, "beyond-extended") { DeadeyeFirst = true }
+            })
+            {
+                var row = new JObject();
+                observations[scenario.Name] = row;
+                foreach (object wait in ObserveDeedRange(scenario, row, steadyAim, steadyBuff, deadeye, deadeyeBuff, archetype, tolerance)) yield return wait;
+            }
+        }
+
         private sealed class DeedRangeCase
         {
             internal readonly string Name;
@@ -65,6 +96,7 @@ namespace KmgLoaderCompatHarness
             internal readonly bool SteadyAim;
             internal readonly bool Deadeye;
             internal readonly string ExpectedBand;
+            internal bool DeadeyeFirst;
 
             internal DeedRangeCase(string name, double orderedFeet, Size targetSize, bool steadyAim, bool deadeye, string expectedBand)
             {
@@ -104,23 +136,26 @@ namespace KmgLoaderCompatHarness
             yield return GameSeconds(0.5);
 
             int initialGrit = Grit(actor);
-            if (scenario.SteadyAim)
+            foreach (bool deadeyeStep in new[] { scenario.DeadeyeFirst, !scenario.DeadeyeFirst })
             {
-                var activation = new JObject();
-                row["steadyAimActivation"] = activation;
-                foreach (object wait in Arm(actor, steadyAim, steadyBuff, activation)) yield return wait;
-                Expect((bool)activation["deliveryEnded"], scenario.Name + ": Steady Aim delivery did not end");
+                if (!deadeyeStep && scenario.SteadyAim)
+                {
+                    var activation = new JObject();
+                    row["steadyAimActivation"] = activation;
+                    foreach (object wait in Arm(actor, steadyAim, steadyBuff, activation)) yield return wait;
+                    Expect((bool)activation["deliveryEnded"], scenario.Name + ": Steady Aim delivery did not end");
+                }
+                if (deadeyeStep && scenario.Deadeye)
+                {
+                    var activation = new JObject();
+                    row["deadeyeActivation"] = activation;
+                    foreach (object wait in DeadeyeArm(actor, deadeye, deadeyeBuff, activation)) yield return wait;
+                    Expect((bool)activation["deliveryEnded"] && (int)activation["gritBefore"] - (int)activation["gritAfter"] == 1,
+                        scenario.Name + ": Deadeye delivery or flat activation debit was not established");
+                }
             }
             Buff steady = OnUnit(actor, steadyBuff);
             observer.SteadyAimWitness = steady == null ? null : new CombinedBuffWitness(actor, steady, scenario.Name + "/steady-aim");
-            if (scenario.Deadeye)
-            {
-                var activation = new JObject();
-                row["deadeyeActivation"] = activation;
-                foreach (object wait in DeadeyeArm(actor, deadeye, deadeyeBuff, activation)) yield return wait;
-                Expect((bool)activation["deliveryEnded"] && (int)activation["gritBefore"] - (int)activation["gritAfter"] == 1,
-                    scenario.Name + ": Deadeye delivery or flat activation debit was not established");
-            }
             Buff eye = OnUnit(actor, deadeyeBuff);
             observer.DeadeyeWitness = eye == null ? null : new CombinedBuffWitness(actor, eye, scenario.Name + "/deadeye");
             row["steadyAimBeforeShot"] = TimeLeft(steady);
