@@ -1,0 +1,44 @@
+{
+  "name": "deadeye-probe-cleanup",
+  "description": "Three injected faults in the armed-range probe, ended by the runner's own slot, each compared with the game's state before it, then one ordinary case.",
+  "ownerMods": [],
+  "fixtureSaves": [
+    "KMCS_AFTER_NORMAL_012_MODONLY.zks"
+  ],
+  "launches": [
+    {
+      "label": "deadeye-probe-cleanup",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]"
+        ]
+      },
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "deadeye-probe-cleanup",
+            "match": "deadeyeCleanup",
+            "invariants": {
+              "ability": "984386dce5bf4788b508e9f61c7568e5",
+              "buff": "88ca4220e3944b65b2b9fb3afea35b08",
+              "class": "abca4797366d4df0831a418eee39069a",
+              "grit": "9876b3e744dd422b9c259d19861ad222",
+              "scatter": "3bf6d00c24d94d32a69c1f700a6eeb36"
+            },
+            "timeoutSeconds": 640,
+            "continueOnFailure": true
+          }
+        ]
+      }
+    }
+  ]
+}

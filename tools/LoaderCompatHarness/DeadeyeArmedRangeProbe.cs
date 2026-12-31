@@ -480,6 +480,7 @@ namespace KmgLoaderCompatHarness
             Record["mode"] = Id("mode");
             Record["laneMeters"] = reachLaneMeters;
             UnitEntityData actor = Gunslinger("ReachGunslinger", spot + away * 10f, 1, 20), target = SpawnHostile(actor, spot);
+            if (FaultHere("setup")) throw new InvalidOperationException("injected setup failure");
             UnitEntityData main = game.Player.MainCharacter.Value;
             actor.IsBrainActive = target.IsBrainActive = false;
             target.Descriptor.State.AddCondition(UnitCondition.CantMove);
@@ -528,6 +529,7 @@ namespace KmgLoaderCompatHarness
             cases.Add(new ReachCase { Name = "iterative-armed-23-edge", EdgeFeet = 23d, Armed = true, FreeReload = true });
             cases.Add(new ReachCase { Name = "iterative-off-27-edge", EdgeFeet = 27d, FreeReload = true });
             cases.Add(new ReachCase { Name = "iterative-off-29-edge", EdgeFeet = 29d, FreeReload = true });
+            if (InjectedFault != null) cases.RemoveAll(test => test.Name != CleanupCase);
             var ammunition = new AmmunitionScope();
             float radii = actor.View.Corpulence + target.View.Corpulence;
             IDisposable watching = null;
@@ -599,7 +601,12 @@ namespace KmgLoaderCompatHarness
                     if (wantsOffHand != actor.Body.SecondaryHand.HasItem) findings.Add(test.Name + ": the off hand does not hold what the case asks for");
                     row["mainHandOnTurn"] = actor.Body.PrimaryHand.MaybeItem?.Blueprint.name;
                     ReachScreen screen = test.Blocked ? new ReachScreen(Vector3.Lerp(actor.Position, target.Position, 0.35f), away) : null;
-                    try { foreach (object wait in ReachOrder(test, actor, target, previous, row)) yield return wait; }
+                    try
+                    {
+                        if (FaultHere("mid-step")) throw new InvalidOperationException("injected mid-step failure");
+                        if (FaultHere("timeout")) yield return Until(InjectedStall, () => false, 3600);
+                        foreach (object wait in ReachOrder(test, actor, target, previous, row)) yield return wait;
+                    }
                     finally { if (screen != null) screen.Dispose(); }
                     if (test.Blocked) row["sightRestored"] = !LineOfSightGeometry.Instance.HasObstacle(spot + away * 9f + LineOfSightGeometry.EyeShift,
                         spot + LineOfSightGeometry.EyeShift);
@@ -621,6 +628,7 @@ namespace KmgLoaderCompatHarness
                     foreach (object wait in ReachCharges(actor, target, chargeArmed, row)) yield return wait;
                 }
 
+                if (InjectedFault != null) yield break;
                 // One armed state, every held weapon: which start radius would the native command use?
                 if (controller.CurrentTurn == previous) previous.ForceToEnd(true);
                 actor.Translocate(ObstacleAnalyzer.GetNearestNode(spot + away * 9f).clampedPosition, null);
