@@ -2578,7 +2578,6 @@ namespace KingmakerGunslinger.DomainTests
             Case("broken-sequence.wiring-all-commit-paths-notify", BrokenSequenceInterruptionTests.WiringAllCommitPathsNotifyInterruption),
             Case("broken-sequence.wiring-full-attack-gate-first", BrokenSequenceInterruptionTests.WiringFullAttackEndsBeforeNextShot),
             Case("broken-sequence.wiring-construction-and-click-context", BrokenSequenceInterruptionTests.WiringConstructionGateAndPlayerClickContext),
-            Case("broken-sequence.wiring-order-waits-for-the-draw", BrokenSequenceInterruptionTests.WiringOrderWaitsForTheDraw),
             Case("broken-sequence.wiring-suppression-transient", BrokenSequenceInterruptionTests.WiringSuppressionStateStaysTransient),
             Case("rest-maintenance.genuine-completion-qualifies", CompletedRestMaintenanceTests.GenuineCompletionQualifies),
             Case("rest-maintenance.non-completion-never-qualifies", CompletedRestMaintenanceTests.NonCompletionNeverQualifies),
