@@ -410,24 +410,41 @@ namespace KingmakerGunslinger.RuntimeTesting
                         ["dispositions"]=new JArray(StandaloneElementalDiscovery.SnapshotDispositions().Where(value=>value.StartsWith(wizard.Spellbook.SpellList.AssetGuid+":2:",StringComparison.Ordinal))) },
                         "With the option off, the real console Wizard learning page does not list the original Summon Elemental; with the module off the game's own list is untouched.");
                     if(!asChosen)throw new InvalidOperationException("The console learning page lists an original Summon Elemental although the option hides it.");
-                    // Another spell can still be learned and taken back.
-                    var otherRow=selector.GetComponentsInChildren<CharGenSpellSelectorItemView>(false).First(value=>
-                        authoritative.Any(item=>ReferenceEquals(item,value.GetViewModelClass()) && !ReferenceEquals(item.Spell,legacy) && !item.IsChoosen.Value &&
-                            !backend.Preview.GetSpellbook(wizard.Spellbook).IsKnown(item.Spell)));
-                    var other=authoritative.Single(value=>ReferenceEquals(value,otherRow.GetViewModelClass())).Spell;
-                    detailNavigation.SetCurrentEntityManual(otherRow);typeof(CharGenView).GetMethod("ConfirmPressed",Cleanup2Fields).Invoke(root,null);
-                    for(int frame=0;frame<8;frame++)yield return 0;
-                    bool otherLearned=currentSelection().ExtraSelected.Count(value=>ReferenceEquals(value,other))==1 &&
-                        currentSelection().ExtraSelected.Count(value=>value!=null)==pending.Count(value=>value!=null)+1 &&
-                        backend.Preview.GetSpellbook(wizard.Spellbook).IsKnown(other) && !book.IsKnown(other);
-                    detailNavigation.SetCurrentEntityManual(otherRow);typeof(CharGenView).GetMethod("ConfirmPressed",Cleanup2Fields).Invoke(root,null);
-                    for(int frame=0;frame<8;frame++)yield return 0;
-                    bool otherUndone=currentSelection().ExtraSelected.SequenceEqual(pending) && !backend.Preview.GetSpellbook(wizard.Spellbook).IsKnown(other) &&
+                    // Other spells can still be learned until the page has every pick it asks for, and taken back again.
+                    Func<Kingmaker.UnitLogic.Abilities.Blueprints.BlueprintAbility,CharGenSpellSelectorItemView> rowOf=spell=>
+                        selector.GetComponentsInChildren<CharGenSpellSelectorItemView>(false).First(value=>
+                            phase.SpellsSelector.Value.VisibleCollection.Any(item=>ReferenceEquals(item,value.GetViewModelClass()) && ReferenceEquals(item.Spell,spell)));
+                    Func<Spellbook> preview=()=>backend.Preview.GetSpellbook(wizard.Spellbook);
+                    var candidates=selector.GetComponentsInChildren<CharGenSpellSelectorItemView>(false)
+                        .Select(value=>authoritative.SingleOrDefault(item=>ReferenceEquals(item,value.GetViewModelClass())))
+                        .Where(item=>item!=null && !item.IsChoosen.Value && !preview().IsKnown(item.Spell)).Select(item=>item.Spell).ToArray();
+                    int free=pending.Count(value=>value==null);
+                    var picks=new List<Kingmaker.UnitLogic.Abilities.Blueprints.BlueprintAbility>();
+                    bool completeBefore=phase.IsAllSpellsSelected.Value,eachLearned=free>0;
+                    foreach(var spell in candidates.Take(free))
+                    {
+                        detailNavigation.SetCurrentEntityManual(rowOf(spell));typeof(CharGenView).GetMethod("ConfirmPressed",Cleanup2Fields).Invoke(root,null);
+                        for(int frame=0;frame<8;frame++)yield return 0;
+                        picks.Add(spell);
+                        eachLearned&=currentSelection().ExtraSelected.Count(value=>ReferenceEquals(value,spell))==1 &&
+                            currentSelection().ExtraSelected.Count(value=>value!=null)==pending.Length-free+picks.Count &&
+                            preview().IsKnown(spell) && !book.IsKnown(spell);
+                    }
+                    bool completed=picks.Count==free && currentSelection().ExtraSelected.All(value=>value!=null) && phase.IsAllSpellsSelected.Value;
+                    foreach(var spell in picks.AsEnumerable().Reverse())
+                    {
+                        detailNavigation.SetCurrentEntityManual(rowOf(spell));typeof(CharGenView).GetMethod("ConfirmPressed",Cleanup2Fields).Invoke(root,null);
+                        for(int frame=0;frame<8;frame++)yield return 0;
+                    }
+                    bool undone=currentSelection().ExtraSelected.SequenceEqual(pending) && !picks.Any(value=>preview().IsKnown(value)) &&
+                        phase.IsAllSpellsSelected.Value==completeBefore &&
                         book.GetAllKnownSpells().SequenceEqual(originalKnown) && Cleanup2ElementalResources(unit)==originalBudget;
-                    Cleanup2Check("elemental-console-real-learning-hidden-other-spell",otherLearned && otherUndone,new JObject {
-                        ["spell"]=other.AssetGuid,["learnedInPreview"]=otherLearned,["undone"]=otherUndone,["commits"]=successes },
-                        "With the original hidden, another spell takes one native pick and gives it back.");
-                    if(!otherLearned || !otherUndone)throw new InvalidOperationException("Learning another spell failed while the original is hidden.");
+                    bool othersWork=eachLearned && !completeBefore && completed && undone;
+                    Cleanup2Check("elemental-console-real-learning-hidden-other-spells",othersWork,new JObject {
+                        ["freePicks"]=free,["spells"]=new JArray(picks.Select(value=>value.AssetGuid)),["eachLearnedInPreview"]=eachLearned,
+                        ["pageCompleteBefore"]=completeBefore,["pageCompleteWithoutTheOriginal"]=completed,["undone"]=undone,["commits"]=successes },
+                        "With the original hidden, other spells take every free native pick, the page is complete without it, and each pick is given back.");
+                    if(!othersWork)throw new InvalidOperationException("Learning other spells failed while the original is hidden.");
                 }
                 else
                 {
