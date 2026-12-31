@@ -33,6 +33,8 @@ namespace KmgLoaderCompatHarness
         {
             if (InjectedFault != fault) return false;
             Record["stateAtFault"] = CleanupState();
+            // The game adds a unit to its own list only while it is not paused, so the probe's units are named by the probe.
+            Record["spawnedAtFault"] = new JArray(spawned.Select(unit => (object)unit.UniqueId).ToArray());
             return true;
         }
 
@@ -73,11 +75,16 @@ namespace KmgLoaderCompatHarness
                     if (outcome == null && Time.realtimeSinceStartup > deadline) outcome = slot.Terminate(fault, "the probe did not reach its fault in 150 s");
                     if (outcome == null) yield return null;
                 }
+                // Let the game run for a moment: a unit that was still waiting to join would only show itself now.
+                Game.Instance.IsPaused = false;
+                for (float ran = 0f; ran < 1f; ran += Time.unscaledDeltaTime) yield return null;
                 Game.Instance.IsPaused = true;
                 for (int frame = 0; frame < 30; frame++) yield return null;
                 JObject after = CleanupState(), dirty = inner.Record["stateAtFault"] as JObject;
                 row["endedBecause"] = FirstLine(outcome.TestFailure);
                 row["releaseFailures"] = new JArray(outcome.Cleanup.Failures.Cast<object>().ToArray());
+                string[] added = (inner.Record["spawnedAtFault"] as JArray ?? new JArray()).Select(id => (string)id).ToArray();
+                row["spawnedAtFault"] = new JArray(added.Cast<object>().ToArray());
                 row["changedAtFault"] = dirty == null ? null : new JArray(CleanupDifferences(before, dirty).Cast<object>().ToArray());
                 string[] left = CleanupDifferences(before, after).ToArray();
                 row["leftBehind"] = new JArray(left.Cast<object>().ToArray());
@@ -101,7 +108,7 @@ namespace KmgLoaderCompatHarness
                     findings.Add(fault + ": the probe did not end at its fault");
                 // A fault that changed nothing proves nothing about the cleanup.
                 foreach (string kind in fault == "setup" ? new[] { "units", "silenced" } : new[] { "units", "silenced", "subscriptions", "sightSegments", "turnBasedSetting" })
-                    if (dirty == null || (kind == "units" ? !Ids(dirty, "unitIds").Except(Ids(before, "unitIds")).Any() : JToken.DeepEquals(before[kind], dirty[kind]))) findings.Add(fault + ": " + kind + " had not changed when the fault was injected");
+                    if (dirty == null || (kind == "units" ? !added.Except(Ids(before, "unitIds")).Any() : JToken.DeepEquals(before[kind], dirty[kind]))) findings.Add(fault + ": " + kind + " had not changed when the fault was injected");
             }
         }
 
