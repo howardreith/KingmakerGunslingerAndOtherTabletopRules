@@ -108,15 +108,21 @@ namespace KmgLoaderCompatHarness
             return bonus.Read(unit, target);
         }
 
+        /// <summary>How the copies under test are made, and what their rows are called. Without it: one ordinary upgrade.</summary>
+        private Func<BlueprintItemWeapon, BlueprintItemWeapon> copyOf;
+        private string copyKind = "";
+
+        private BlueprintItemWeapon CopyOf(BlueprintItemWeapon weapon) => copyOf == null ? CraftedCopy(weapon) : copyOf(weapon);
+
         /// <summary>The buff-based bonuses are earned by the copy itself: a confirmed critical hit or an opportunity attack.</summary>
         private IEnumerable<object> CraftedStat(HeldBonus bonus, Vector3 from, Vector3 to)
         {
             var row = new JObject();
-            Record[bonus.Key] = row;
+            Record[copyKind + bonus.Key] = row;
             UnitEntityData unit = Heir("Crafted_" + bonus.Key, FighterClass, from, to, out UnitEntityData target);
             yield return Until("the wielder", () => unit.IsInState && target.IsInState, 10);
             unit.Descriptor.Stats.BaseAttackBonus.BaseValue = 100;
-            BlueprintItemWeapon copy = CraftedCopy(bonus.Weapon);
+            BlueprintItemWeapon copy = CopyOf(bonus.Weapon);
             row["copy"] = copy.AssetGuid;
             var fact = ResourcesLibrary.GetBlueprints<Kingmaker.Blueprints.Facts.BlueprintUnitFact>().Single(value => value.name == bonus.Key);
             var buff = fact as BlueprintBuff;
@@ -172,10 +178,12 @@ namespace KmgLoaderCompatHarness
         private IEnumerable<object> CraftedMoonlitDamage(HeldBonus bonus, Vector3 from, Vector3 to)
         {
             var row = new JObject();
-            Record["moonlitDamage"] = row;
+            Record[copyKind + "moonlitDamage"] = row;
             UnitEntityData unit = Heir("CraftedMoonlit", FighterClass, from, to, out UnitEntityData target);
             yield return Until("the wielder", () => unit.IsInState && target.IsInState, 10);
-            BlueprintItemWeapon copy = CraftedCopy(bonus.Weapon);
+            BlueprintItemWeapon copy = CopyOf(bonus.Weapon);
+            // A copy of another type follows that type's own grip rules; only the katana costs a Fighter 4 in one hand.
+            bool katana = copy.Type == bonus.Weapon.Type;
             Func<BlueprintItemWeapon, bool, JArray> read = (weapon, twoHands) =>
             {
                 if (twoHands) Equip(unit, weapon); else Wield(unit, new HeldBonus { Weapon = weapon, OneHanded = true });
@@ -191,10 +199,10 @@ namespace KmgLoaderCompatHarness
                 row[twoHands ? "twoHands" : "oneHand"] = new JObject { ["original: damage bonus, applications, attack bonus"] = original, ["copy"] = upgraded };
                 attack[twoHands] = (int)upgraded[2];
                 Expect((int)original[1] == (twoHands ? 1 : 0), "Moonlit Crossing itself applied its damage " + original[1] + " times");
-                Expect(JToken.DeepEquals(original, upgraded), "Moonlit Crossing copy: damage and attack " + upgraded + ", original " + original);
+                Expect(JToken.DeepEquals(original[0], upgraded[0]) && JToken.DeepEquals(original[1], upgraded[1]) && (!katana || JToken.DeepEquals(original, upgraded)), "Moonlit Crossing copy: damage and attack " + upgraded + ", original " + original);
             }
             // A Fighter has the martial two-handed grip only, so the katana costs exactly 4 in one hand.
-            Expect(attack[true] - attack[false] == 4, "the katana copy's one-handed penalty is " + (attack[true] - attack[false]));
+            Expect(attack[true] - attack[false] == (katana ? 4 : 0), "the katana copy's one-handed penalty is " + (attack[true] - attack[false]));
             TakeAway(unit, target);
             yield return null;
         }
@@ -203,14 +211,14 @@ namespace KmgLoaderCompatHarness
         private IEnumerable<object> CraftedCleave(Vector3 from, Vector3 to)
         {
             var row = new JObject();
-            Record["mightyCleaving"] = row;
+            Record[copyKind + "mightyCleaving"] = row;
             var original = ResourcesLibrary.GetBlueprints<BlueprintItemWeapon>().Single(value => value.name == "KMG_EasternWeapons_MountainSunder");
             var cleave = ResourcesLibrary.GetBlueprints<BlueprintAbility>().Where(value => value.ComponentsArray.OfType<AbilityCustomCleave>().Any())
                 .OrderBy(value => value.name.Length).First();
             row["ability"] = cleave.name + " " + cleave.AssetGuid;
             BlueprintItemWeapon plain = ResourcesLibrary.GetBlueprints<BlueprintItemWeapon>().Single(value => value.name == "StandardGreatsword");
             foreach (var test in new[] { new { Name = "ordinary", Weapon = plain, Reach = 2 }, new { Name = "original", Weapon = original, Reach = 3 },
-                new { Name = "copy", Weapon = CraftedCopy(original), Reach = 3 } })
+                new { Name = "copy", Weapon = CopyOf(original), Reach = 3 } }.Where(value => copyKind == "" || value.Name == "copy"))
             {
                 UnitEntityData unit = Heir("Cleaver_" + test.Name, FighterClass, from, to, out UnitEntityData first);
                 Vector3 ahead = (to - from).normalized, side = Vector3.Cross(Vector3.up, ahead);
@@ -257,7 +265,7 @@ namespace KmgLoaderCompatHarness
                 if (!command.IsStarted) break;
             }
 
-            foreach (object w in CraftedForceDamage(CraftedCopy(original), row, from, to)) yield return w;
+            foreach (object w in CraftedForceDamage(CopyOf(original), row, from, to)) yield return w;
         }
 
         private IEnumerable<object> CraftedForceDamage(BlueprintItemWeapon copy, JObject row, Vector3 from, Vector3 to)
@@ -372,6 +380,21 @@ namespace KmgLoaderCompatHarness
                 Expect(layer.Equals(Infusion(made)), "the paid infusion did not move to the upgraded pistol");
                 Expect(made.Enchantments.Any(value => ReferenceEquals(value.Blueprint, Member(ProductStatic(GunChemistRuntimeType, "Blueprints"), "Infusion")) && value.EndTime == ends), "the infusion's deadline changed");
                 Expect(projects.Count == 0 && InBag(made) && !InBag(paid) && InBag(twin) && Tokens(twin).Length == 0 && Infusion(twin) == null, "the finished upgrade left the wrong items");
+
+                // 1b. The pistol is in the hand when the work starts, and in another weapon set when it ends.
+                ItemEntityWeapon carried = pistol(), better = result();
+                LoadRound(carried);
+                foreach (var set in caster.Body.HandsEquipmentSets.Take(2)) if (set.PrimaryHand.HasItem) set.PrimaryHand.RemoveItem();
+                Kingmaker.Items.Slots.ItemSlot first = caster.Body.HandsEquipmentSets[0].PrimaryHand, last = caster.Body.HandsEquipmentSets[1].PrimaryHand;
+                first.InsertItem(carried);
+                Queue(caster, carried, better, 100);
+                first.RemoveItem();
+                last.InsertItem(carried);
+                Work(caster);
+                Record["movedBetweenSets"] = new JObject { ["projectsLeft"] = projects.Count, ["first"] = first.MaybeItem?.Blueprint.AssetGuid, ["last"] = last.MaybeItem?.Blueprint.AssetGuid, ["resultTokens"] = Tokens(better).Length, ["twinInBag"] = InBag(twin) };
+                Expect(projects.Count == 0 && !first.HasItem && (ReferenceEquals(last.MaybeItem, better) || InBag(better)) && !InBag(carried) && InBag(twin) && Tokens(better).Length == 1,
+                    "a pistol moved to another weapon set did not finish its own project: " + Record["movedBetweenSets"]);
+                if (last.HasItem) last.RemoveItem();
 
                 // 2. The original is out of reach while its identical twin is in the bag; then it comes back.
                 ItemEntityWeapon away = pistol(), second = result();
@@ -641,9 +664,13 @@ namespace KmgLoaderCompatHarness
                 BlueprintItemWeapon once = CraftedCopy(weapon), twice = CraftedCopy(once);
                 row["before"] = none;
                 row["upgradedTwice"] = twice.AssetGuid;
-                foreach (BlueprintItemWeapon copy in new[] { once, twice })
+                var copies = new Dictionary<string, BlueprintItemWeapon> { { "once", once }, { "twice", twice } };
+                if (lookCopies.ContainsKey(weapon)) copies.Add("newLook", lookCopies[weapon]);
+                if (nestedCopies.ContainsKey(weapon)) copies.Add("reforged", nestedCopies[weapon]);
+                foreach (KeyValuePair<string, BlueprintItemWeapon> made in copies)
                 {
-                    string name = ReferenceEquals(copy, once) ? "once" : "twice";
+                    string name = made.Key;
+                    BlueprintItemWeapon copy = made.Value;
                     var item = (ItemEntityWeapon)bag.Add(new ItemEntityWeapon(copy));
                     int inBag = owned() - none;
                     string why = refusal();
@@ -717,7 +744,7 @@ namespace KmgLoaderCompatHarness
             UnitEntityData caster = Game.Instance.Player.MainCharacter.Value;
             ItemsCollection stash = Game.Instance.Player.SharedStash;
             IList projects = Projects(caster, out object timer);
-            object project = projects.Cast<object>().Single();
+            object project = projects.Cast<object>().Single(value => ((ItemEntity)Member(value, "UpgradeItem")).Blueprint.AssetGuid == pistol);
             var input = (ItemEntityWeapon)Member(project, "UpgradeItem");
             ItemEntityWeapon[] stored = stash.OfType<ItemEntityWeapon>().Where(item => item.Blueprint.AssetGuid == pistol).ToArray();
             var row = new JObject { ["pistolsInStash"] = stored.Length, ["inputIsLive"] = stored.Contains(input), ["inputTokens"] = Tokens(input).Length };

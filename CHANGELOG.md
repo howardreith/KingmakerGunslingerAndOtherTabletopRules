@@ -1,4 +1,9 @@
-## Unreleased - Craft Magic Items
+## Unreleased - Craft Magic Items and its Supplement
+
+- Works with Craft Magic Items Supplement 2.0 as well as the original Craft Magic Items 2.1.0. Install one of them, not both: the Supplement replaces the original. If both are switched on, this mod's crafting support stays off and the log says why.
+- With the Supplement you can change the look of firearms, eastern weapons and elven branched spears. Firearms are offered only the looks of the same type, and crossbows no firearm looks.
+- With the Supplement you can reforge these weapons into another type. Wayfarer's Oath, Falling Petal, Moonlit Crossing, Mountain-Sunder and Boughkeeper keep their abilities, and the new weapon says what it was made from. It still counts as the original, so you cannot recover a second one.
+- Reforging a firearm into another firearm keeps its loaded round, infusion and condition. Before you make it into a different kind of weapon, fire the round and repair it. A gunslinger's battered firearm can only become another firearm. Reliable is left off weapons that are not firearms, and Seeking off melee weapons.
 
 - Wayfarer's Oath, Falling Petal, Moonlit Crossing, Mountain-Sunder and Boughkeeper keep all their abilities after you upgrade them with Craft Magic Items. Some of their bonuses were lost before.
 - Upgrading a firearm keeps the infusion you paid for in its loaded round, with the same time left.

@@ -1,0 +1,20 @@
+{
+    "schemaVersion":  1,
+    "mods":  [
+                 {
+                     "id":  "CraftMagicItemsSupplement",
+                     "source":  "Nexus Mods, Kingmaker mod 374, main file 2984, labelled 2.0",
+                     "version":  "1.2.0",
+                     "replaces":  [
+                                      "CraftMagicItems"
+                                  ],
+                     "assemblyFile":  "CraftMagicItems.dll",
+                     "entryMethod":  "CraftMagicItems.Main.Load",
+                     "assemblySha256":  "9e11c57215ea2cd027b6983e00ff6506b4f135b8699f1e08a548f2e110f01d9f",
+                     "assemblyMvid":  "5d7629a9-8a07-4052-8201-4144da35dd0c",
+                     "manifestSha256":  "ed2285895c75cae3d40cfb231dce84319b58a330680347f28158f0fd5d878b80",
+                     "contentSha256":  "5509f32fc8cd6ab8ac6a8ddd938b139eb6a90e8ef5e6ab7cff15ff1f89ba3b6d",
+                     "archiveSha256":  "3d1343ffa8d3cea653fdb8f8f2a4992141514e3f348621400910826f171abdb9"
+                 }
+             ]
+}

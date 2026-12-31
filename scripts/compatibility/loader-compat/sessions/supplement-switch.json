@@ -1,0 +1,49 @@
+{
+  "name": "supplement-switch",
+  "description": "A save written with original Craft Magic Items 2.1.0 (crafted-weapons-cotw, launch 1), read with the Supplement in its place. Disposable copy only; pass its folder with -FixtureDir and name it KMGSWITCH.zks.",
+  "ownerMods": [
+    "CallOfTheWild",
+    "ZFavoredClass"
+  ],
+  "fixtureSaves": [
+    "KMGSWITCH.zks"
+  ],
+  "launches": [
+    {
+      "label": "original-save-in-supplement",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]",
+          "[craft-magic-items][harmony.installed]",
+          "provider=CraftMagicItemsSupplement/1.2.0"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]",
+          "[timed-projects.unguarded]",
+          "[conversions.unguarded]",
+          "[contract.incompatible]"
+        ]
+      },
+      "harness": {
+        "save": "KMGSWITCH.zks",
+        "steps": [
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "craftedSaveCheck",
+            "match": "craftedSaveCheck",
+            "timeoutSeconds": 240,
+            "continueOnFailure": true,
+            "invariants": {}
+          }
+        ]
+      }
+    }
+  ],
+  "privateMods": [
+    "CraftMagicItemsSupplement"
+  ]
+}

@@ -8,6 +8,7 @@ using System.Runtime.ExceptionServices;
 using System.Runtime.Serialization;
 using Kingmaker.Blueprints;
 using Kingmaker.Blueprints.Items;
+using Kingmaker.Blueprints.Items.Components;
 using Kingmaker.Blueprints.Items.Ecnchantments;
 using Kingmaker.Blueprints.Items.Equipment;
 using Kingmaker.Blueprints.Items.Weapons;
@@ -18,9 +19,12 @@ using Kingmaker.Items;
 using KingmakerGunslinger.Blueprints;
 using KingmakerGunslinger.Ammunition;
 using KingmakerGunslinger.Bootstrap;
+using KingmakerGunslinger.EasternWeapons;
+using KingmakerGunslinger.ElvenBranchedSpear;
 using KingmakerGunslinger.Firearms;
 using KingmakerGunslinger.GunChemist;
 using KingmakerGunslinger.Gunsmithing;
+using KingmakerGunslinger.WeaponIdentity;
 
 namespace KingmakerGunslinger.CraftMagicItemsCompatibility
 {
@@ -680,8 +684,13 @@ namespace KingmakerGunslinger.CraftMagicItemsCompatibility
             ItemEntityWeapon source = upgradeItem as ItemEntityWeapon;
             ItemEntityWeapon target = resultItem as ItemEntityWeapon;
             if (source == null || target == null ||
-                !IsFirearm(source.Blueprint) || !IsFirearm(target.Blueprint))
-                return;
+                !IsFirearm(source.Blueprint)) return;
+            if (!ReferenceEquals(source.Blueprint.Type, target.Blueprint.Type))
+            {
+                string loss = ReforgeLoss(source, target.Blueprint);
+                if (loss != null) throw new InvalidOperationException(loss);
+                if (!IsFirearm(target.Blueprint)) return;
+            }
             IReadOnlyList<string> sourceTokens =
                 FirearmRuntimeState.ReadStateTokenIds(source);
             IReadOnlyList<string> targetTokens =
@@ -722,15 +731,105 @@ namespace KingmakerGunslinger.CraftMagicItemsCompatibility
             try
             {
                 if (FirearmRuntimeState.ReadStateTokenIds(source).Count > 1)
-                    return source.Name + " cannot be upgraded." + repair;
+                    return source.Name + " cannot be changed." + repair;
                 UnitEntityData owner;
                 BatteredFirearmOriginRuntime.TryGetOwner(source, out owner);
                 return null;
             }
             catch (Exception)
             {
-                return source.Name + " cannot be upgraded." + repair;
+                return source.Name + " cannot be changed." + repair;
             }
+        }
+
+        /// <summary>Why this exact weapon cannot be reforged into that type,
+        /// or null. Reads only.</summary>
+        internal static string ReforgeRefusal(ItemEntityWeapon source,
+            BlueprintItemWeapon target)
+        {
+            CraftMagicItemsRegistrationCatalog catalog;
+            lock (Gate) catalog = _catalog;
+            if (catalog == null || source == null || target == null)
+                return null;
+            if (IsFirearm(target) && !catalog.IsCreatableFirearm(target))
+                return target.Name + " cannot be made by reforging.";
+            if (!IsFirearm(source.Blueprint)) return null;
+            return !catalog.IsUpgradeableFirearm(source.Blueprint) ?
+                source.Name + " cannot be reforged." :
+                TransferRefusal(source) ?? ReforgeLoss(source, target);
+        }
+
+        private static string ReforgeLoss(ItemEntityWeapon source,
+            BlueprintItemWeapon target)
+        {
+            FirearmState state = FirearmRuntimeState.Service.GetOrCreate(
+                source).Repository.State;
+            FirearmDefinitionComponent result = !IsFirearm(target) ? null :
+                target.Type.ComponentsArray
+                    .OfType<FirearmDefinitionComponent>().Single();
+            UnitEntityData owner;
+            switch (CraftMagicItemsConversionPolicy.DecideReforge(
+                result != null, state.LoadedRounds, result != null &&
+                    state.LoadedRounds <= result.Definition.Capacity &&
+                    FirearmStateRules.CreateForDefinition(result.Definition)
+                        .IsCompatible(state.LoadedAmmunition),
+                state.Condition == FirearmCondition.Normal,
+                BatteredFirearmOriginRuntime.TryGetOwner(source, out owner)))
+            {
+                case FirearmReforgeDecision.LoadedRound:
+                    return source.Name + " is loaded. Fire it before you reforge it into a weapon that is not a firearm.";
+                case FirearmReforgeDecision.CartridgeDoesNotFit:
+                    return "The cartridge in " + source.Name + " does not fit a " + target.Name + ". Fire it before you reforge the weapon.";
+                case FirearmReforgeDecision.Damaged:
+                    return source.Name + " is damaged. Repair it before you reforge it into a weapon that is not a firearm.";
+                case FirearmReforgeDecision.BatteredOwner:
+                    return source.Name + " is a gunslinger's battered firearm. It can be reforged only into another firearm.";
+                default:
+                    return null;
+            }
+        }
+
+        internal static BlueprintItemWeapon NamedAncestor(ItemEntity item)
+        {
+            CraftMagicItemsRegistrationCatalog catalog;
+            lock (Gate) catalog = _catalog;
+            return catalog == null || item == null ? null :
+                catalog.NamedAncestor(item.Blueprint as BlueprintItemWeapon);
+        }
+
+        internal static BlueprintItemWeapon ReforgedFrom(string craftedGuid)
+        {
+            CraftMagicItemsRegistrationCatalog catalog;
+            lock (Gate) catalog = _catalog;
+            return catalog == null ? null : catalog.ReforgedFrom(craftedGuid);
+        }
+
+        internal static bool IsOwnType(ItemEntity item)
+        {
+            CraftMagicItemsRegistrationCatalog catalog;
+            lock (Gate) catalog = _catalog;
+            return catalog != null && item != null &&
+                catalog.IsOwnType(item.Blueprint as BlueprintItemWeapon);
+        }
+
+        /// <summary>The firearm-only recipe, if that quality has no effect on
+        /// that type; otherwise null.</summary>
+        internal static object RecipeThatDoesNotFit(string enchantmentGuid,
+            BlueprintItemWeapon target)
+        {
+            CraftMagicItemsRegistrationCatalog catalog;
+            object recipe;
+            lock (Gate)
+            {
+                catalog = _catalog;
+                recipe = _reliableRecipe;
+            }
+            if (catalog == null || target == null) return null;
+            return CraftMagicItemsConversionPolicy.LosesQuality(
+                enchantmentGuid == catalog.Reliable.AssetGuid,
+                enchantmentGuid == catalog.Seeking.AssetGuid,
+                catalog.IsUpgradeableFirearm(target), target.IsRanged) ?
+                recipe : null;
         }
 
         /// <summary>Why this craft must be declined before payment, or null.
@@ -2454,9 +2553,25 @@ namespace KingmakerGunslinger.CraftMagicItemsCompatibility
         {
             LocalizationService.Create(
                 "KMG.CraftMagicItems.Firearms.Name", "Firearms");
+            foreach (BlueprintItemWeapon named in _catalog.Named.Keys)
+                LocalizationService.Create(ReforgedWeaponIdentity.KeyFor(
+                    named.AssetGuid), ReforgedText(named));
             LocalizationService.Create(
                 "KMG.CraftMagicItems.Ammunition.Name",
                 "Firearm Ammunition");
+        }
+
+        // A named weapon's own text is kept only where it tells what that
+        // weapon does. The others describe their old type and its rules.
+        private static string ReforgedText(BlueprintItemWeapon named)
+        {
+            bool ownEffect = named.ComponentsArray.Any(value =>
+                    value is AddFactToEquipmentWielder) ||
+                named.Enchantments.Any(value => value.ComponentsArray.Any(
+                    component => component is EasternNamedWeaponEffectComponent ||
+                        component is NamedSpearEffectComponent));
+            return "Reforged from " + named.Name + "." + (ownEffect ? " " +
+                named.Description : string.Empty);
         }
 
         private static int CountAddedItemTypes()

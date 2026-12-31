@@ -60,7 +60,7 @@ namespace KingmakerGunslinger.CraftMagicItemsCompatibility
             CraftMagicItemsCompatibilityStatusRegistry.Update(
                 new CraftMagicItemsCompatibilityStatus(
                     CraftMagicItemsCompatibilityAvailability.Pending,
-                    "Awaiting the exact live CraftMagicItems UMM entry.",
+                    "Awaiting a live Craft Magic Items UMM entry.",
                     0, 0, 0));
             AttachSafeUpdate(context);
             TryResolveAndPatch("package-load");
@@ -116,31 +116,38 @@ namespace KingmakerGunslinger.CraftMagicItemsCompatibility
             {
                 UnityModManager.ModEntry[] matches = ReadEntries(
                     context.ModEntry).Where(value => value.Info != null &&
-                    string.Equals(value.Info.Id,
-                        CraftMagicItemsContractProbe.ModId,
-                        StringComparison.Ordinal)).ToArray();
-                if (matches.Length == 0)
+                    CraftMagicItemsProviderPolicy.IsProvider(value.Info.Id))
+                    .ToArray();
+                int selected = CraftMagicItemsProviderPolicy.Select(
+                    matches.Select(value => new CraftMagicItemsProviderState(
+                        value.Info.Id, value.Enabled, value.ErrorOnLoading))
+                        .ToArray());
+                if (selected == CraftMagicItemsProviderPolicy.None)
                 {
                     CraftMagicItemsCompatibilityStatusRegistry.Update(
                         new CraftMagicItemsCompatibilityStatus(
                             CraftMagicItemsCompatibilityAvailability
                                 .NotInstalled,
-                            "CraftMagicItems UMM entry was not detected.",
+                            "No Craft Magic Items UMM entry was detected.",
                             0, 0, 0));
                     context.Logger.Info("craft-magic-items",
                         "dependency.not-installed", "checkpoint=" +
                         checkpoint + ";bridgeActive=false");
                     return;
                 }
-                if (matches.Length != 1)
+                if (selected == CraftMagicItemsProviderPolicy.Ambiguous)
                 {
-                    Incompatible("umm-entry-ambiguous", "checkpoint=" +
-                        checkpoint + ";count=" + matches.Length, null);
+                    Incompatible("two-providers-enabled", "checkpoint=" +
+                        checkpoint + ";enabled=" + string.Join(",",
+                            matches.Where(value => value.Enabled).Select(
+                                value => value.Info.Id + "/" +
+                                    value.Info.Version).ToArray()) +
+                        ";fix=keep only one of Craft Magic Items and its Supplement",
+                        null);
                     return;
                 }
 
-                UnityModManager.ModEntry live = matches[0];
-                lock (Gate) _entry = live;
+                UnityModManager.ModEntry live = matches[selected];
                 Assembly assembly = live.Assembly;
                 if (!live.HasAssembly || assembly == null)
                 {
@@ -148,9 +155,17 @@ namespace KingmakerGunslinger.CraftMagicItemsCompatibility
                         new CraftMagicItemsCompatibilityStatus(
                             CraftMagicItemsCompatibilityAvailability
                                 .InstalledDisabled,
-                            "CraftMagicItems is installed without a live assembly.",
+                            live.Info.Id + " is installed without a live assembly.",
                             0, 0, 0));
                     return;
+                }
+                lock (Gate)
+                {
+                    if (_patched && !ReferenceEquals(_contract.Assembly,
+                            assembly))
+                        throw new InvalidOperationException(
+                            "Another Craft Magic Items mod was switched on. Restart the game to use it.");
+                    _entry = live;
                 }
 
                 CraftMagicItemsContractResolution resolution =
@@ -175,7 +190,7 @@ namespace KingmakerGunslinger.CraftMagicItemsCompatibility
                         new CraftMagicItemsCompatibilityStatus(
                             CraftMagicItemsCompatibilityAvailability
                                 .InstalledDisabled,
-                            "CraftMagicItems is installed but its live UMM entry is disabled.",
+                            live.Info.Id + " is installed but switched off.",
                             0, 0, 0));
                     context.Logger.Info("craft-magic-items",
                         "dependency.disabled", "checkpoint=" + checkpoint +
@@ -203,7 +218,8 @@ namespace KingmakerGunslinger.CraftMagicItemsCompatibility
                     resolution.Contract, catalog);
 
                 context.Logger.Info("craft-magic-items",
-                    "contract.accepted", "checkpoint=" + checkpoint + ";" +
+                    "contract.accepted", "checkpoint=" + checkpoint +
+                    ";provider=" + live.Info.Id + "/" + live.Info.Version + ";" +
                     AssemblyIdentity(assembly) +
                     ";bridge=targeted-equipment-index-finalization");
                 if (resolution.Contract.ItemDataField.GetValue(null) != null &&
@@ -259,6 +275,7 @@ namespace KingmakerGunslinger.CraftMagicItemsCompatibility
                     "The loaded Harmony 2 patch contract is unavailable.");
 
             CraftMagicItemsTransactionGuard.Configure(contract);
+            CraftMagicItemsConversionGuard.Configure(contract);
             _appliedPatches = 0;
             object harmony = harmonyConstructor.Invoke(new object[] {
                 HarmonyOwner });
@@ -306,6 +323,8 @@ namespace KingmakerGunslinger.CraftMagicItemsCompatibility
                         methodConstructor, typeof(Player).GetMethod("PostLoad",
                             Type.EmptyTypes), null,
                         Callback("PlayerPostLoadPostfix"));
+                InstallConversionPatches(contract, harmony, patch,
+                    methodConstructor);
                 Apply("ammunition-ui-inner-seam", harmony, patch,
                     methodConstructor, contract.RenderMundane, null, null,
                     Callback("RenderMundaneTranspiler"));
@@ -361,6 +380,55 @@ namespace KingmakerGunslinger.CraftMagicItemsCompatibility
                     CraftMagicItemsTransactionGuard.Missing + ";" +
                     AssemblyIdentity(contract.Assembly) +
                     ";firearmUpgrades=declined;otherCrafting=unchanged");
+            if (CraftMagicItemsConversionGuard.Missing != null)
+                _context.Logger.Warning("craft-magic-items",
+                    "conversions.unguarded", "missing=" +
+                    CraftMagicItemsConversionGuard.Missing + ";" +
+                    AssemblyIdentity(contract.Assembly) +
+                    ";reforgingOwnWeapons=declined");
+        }
+
+        private static void InstallConversionPatches(
+            CraftMagicItemsContract contract, object harmony, MethodInfo patch,
+            ConstructorInfo methodConstructor)
+        {
+            // The two operations themselves are guarded even when a panel is
+            // not the known one; then this mod's weapons are declined.
+            if (CraftMagicItemsConversionGuard.Reforge != null)
+                Apply("reforge", harmony, patch, methodConstructor,
+                    CraftMagicItemsConversionGuard.Reforge,
+                    Callback("ReforgePrefix"), null, null,
+                    Callback("ReforgeFinalizer"));
+            if (CraftMagicItemsConversionGuard.Transmute != null)
+                Apply("transmute", harmony, patch, methodConstructor,
+                    CraftMagicItemsConversionGuard.Transmute,
+                    Callback("TransmutePrefix"), null, null,
+                    Callback("CraftControlFinalizer"));
+            if (!CraftMagicItemsConversionGuard.Offered ||
+                CraftMagicItemsConversionGuard.Missing != null) return;
+            Apply("reforge-panel", harmony, patch, methodConstructor,
+                CraftMagicItemsConversionGuard.RenderReforge,
+                Callback("ReforgePanelPrefix"), null,
+                Callback("ReforgePanelTranspiler"),
+                Callback("ReforgePanelFinalizer"));
+            Apply("transmute-panel", harmony, patch, methodConstructor,
+                CraftMagicItemsConversionGuard.RenderTransmute, null, null,
+                Callback("TransmutePanelTranspiler"));
+            Apply("reforge-preview", harmony, patch, methodConstructor,
+                CraftMagicItemsConversionGuard.FindSourceRecipe, null,
+                Callback("FindSourceRecipePostfix"));
+            Apply("reforged-description", harmony, patch, methodConstructor,
+                contract.BuildCustomRecipeGuid,
+                Callback("ReforgedDescriptionPrefix"), null);
+            Apply("reforged-ability", harmony, patch, methodConstructor,
+                CraftMagicItemsConversionGuard.BuildBlueprint, null,
+                Callback("BuildBlueprintPostfix"));
+            Apply("appearance-group", harmony, patch, methodConstructor,
+                CraftMagicItemsConversionGuard.TransmuteGroup, null,
+                Callback("TransmuteGroupPostfix"));
+            Apply("completion-message", harmony, patch, methodConstructor,
+                CraftMagicItemsConversionGuard.BattleLog,
+                Callback("BattleLogPrefix"), null);
         }
 
         private static void Apply(string identity, object harmony,
@@ -503,6 +571,78 @@ namespace KingmakerGunslinger.CraftMagicItemsCompatibility
         private static void CraftControlFinalizer(
             CraftMagicItemsTransactionGuard.PaymentScope __state)
         { CraftMagicItemsTransactionGuard.AfterCraftControl(__state); }
+
+        private static bool ReforgePrefix(ItemEntity __0,
+            BlueprintItemEquipment __1,
+            out CraftMagicItemsConversionGuard.ConversionScope __state)
+        {
+            return CraftMagicItemsConversionGuard.BeforeReforge(__0, __1,
+                out __state);
+        }
+
+        private static void ReforgeFinalizer(
+            CraftMagicItemsConversionGuard.ConversionScope __state,
+            Exception __exception)
+        { CraftMagicItemsConversionGuard.AfterReforge(__state, __exception); }
+
+        private static bool TransmutePrefix(ItemEntity __0,
+            out CraftMagicItemsTransactionGuard.PaymentScope __state)
+        {
+            return CraftMagicItemsConversionGuard.BeforeTransmute(__0,
+                out __state);
+        }
+
+        private static void ReforgePanelPrefix()
+        { CraftMagicItemsConversionGuard.EnterReforgePreview(); }
+
+        private static void ReforgePanelFinalizer()
+        { CraftMagicItemsConversionGuard.ExitReforgePreview(); }
+
+        private static IEnumerable<CodeInstruction> ReforgePanelTranspiler(
+            IEnumerable<CodeInstruction> instructions)
+        {
+            return CraftMagicItemsConversionGuard.Transpile(instructions,
+                CraftMagicItemsConversionGuard.Reforge, "ReforgeButton",
+                false);
+        }
+
+        private static IEnumerable<CodeInstruction> TransmutePanelTranspiler(
+            IEnumerable<CodeInstruction> instructions)
+        {
+            return CraftMagicItemsConversionGuard.Transpile(instructions,
+                CraftMagicItemsConversionGuard.Transmute, "TransmuteButton",
+                true);
+        }
+
+        private static void FindSourceRecipePostfix(string __0,
+            BlueprintItem __1, ref object __result)
+        {
+            CraftMagicItemsConversionGuard.PreviewRecipe(__0, __1,
+                ref __result);
+        }
+
+        private static void ReforgedDescriptionPrefix(string originalGuid,
+            ref string descriptionId)
+        {
+            CraftMagicItemsConversionGuard.ReforgedDescription(originalGuid,
+                ref descriptionId);
+        }
+
+        private static void BuildBlueprintPostfix(BlueprintItemEquipment __0,
+            string __result)
+        {
+            CraftMagicItemsConversionGuard.RestoreNamedAbility(__0, __result);
+        }
+
+        private static void TransmuteGroupPostfix(BlueprintItemEquipment __0,
+            ref string __result)
+        {
+            __result = CraftMagicItemsConversionGuard.AppearanceGroup(__0,
+                __result);
+        }
+
+        private static bool BattleLogPrefix()
+        { return !CraftMagicItemsTransactionGuard.HasFailedTransfer; }
 
         private static void WorkOnProjectsPrefix(UnitDescriptor __0,
             out CraftMagicItemsTransactionGuard.ProjectScope __state)

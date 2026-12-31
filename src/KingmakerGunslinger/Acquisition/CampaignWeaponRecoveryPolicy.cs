@@ -1,4 +1,5 @@
 using System;
+using KingmakerGunslinger.WeaponIdentity;
 
 namespace KingmakerGunslinger.Acquisition
 {
@@ -6,11 +7,12 @@ namespace KingmakerGunslinger.Acquisition
     {
         internal const string HistoricalUncertainty = "Historical ownership is unknown: the weapon may have been sold, dropped, or left in an unloaded area. The ledger prevents another recovery grant in this saved state; it does not prove no historical copy exists elsewhere.";
 
-        internal static bool IsOwnedIdentity(string canonicalGuid, string observedGuid)
+        internal static bool IsOwnedIdentity(string canonicalGuid, string observedGuid, string canonicalDescriptionKey = null)
         {
             return !string.IsNullOrWhiteSpace(canonicalGuid) && !string.IsNullOrWhiteSpace(observedGuid) &&
                 (string.Equals(canonicalGuid, observedGuid, StringComparison.Ordinal) ||
-                observedGuid.StartsWith(canonicalGuid + "#CraftMagicItems", StringComparison.Ordinal));
+                observedGuid.StartsWith(canonicalGuid + "#CraftMagicItems", StringComparison.Ordinal) ||
+                ReforgedWeaponIdentity.IsReforgedFrom(canonicalGuid, canonicalDescriptionKey, observedGuid));
         }
 
         internal static string Refusal(bool relocated, bool moduleEnabled,

@@ -245,6 +245,46 @@ namespace KmgLoaderCompatHarness
             TakeAway(shooter, mark);
         }
 
+        /// <summary>
+        /// "craftedProviderSwitch": the player's switch for the crafting mod, off and on in the running game. This mod's part
+        /// follows it, and comes back once and complete. With "off": "eastern" the Eastern Weapons module is off in this
+        /// process: a katana is not made from nothing, and an owned one keeps its copy.
+        /// </summary>
+        private IEnumerator<object> CraftedProviderSwitch()
+        {
+            UnityModManagerNet.UnityModManager.ModEntry entry = UnityModManagerNet.UnityModManager.modEntries.Single(value => value.Assembly == CraftMain().Assembly);
+            Type registry = Product("KingmakerGunslinger.CraftMagicItemsCompatibility.CraftMagicItemsCompatibilityStatusRegistry");
+            Func<JObject> read = () =>
+            {
+                object now = registry.GetProperty("Current", CraftAny).GetValue(null, null);
+                return new JObject { ["state"] = Member(now, "Availability").ToString(), ["types"] = (int)Member(now, "ItemTypes"), ["bases"] = (int)Member(now, "CreationBases"), ["recipes"] = (int)Member(now, "Recipes") };
+            };
+            var rows = new JObject { ["provider"] = entry.Info.Id + " " + entry.Info.Version, ["before"] = read() };
+            Record["providerSwitch"] = rows;
+            for (int round = 1; round <= 2; round++)
+            {
+                entry.Active = false;
+                yield return null;
+                rows["off" + round] = read();
+                entry.Active = true;
+                for (int frame = 0; frame < 10; frame++) yield return null;
+                rows["on" + round] = read();
+                Expect((string)rows["off" + round]["state"] == "InstalledDisabled" && JToken.DeepEquals(rows["before"], rows["on" + round]), "switching the crafting mod off and on: " + rows);
+            }
+            Expect((string)rows["before"]["state"] == "Active" && (int)rows["before"]["bases"] > 0, "the crafting support was not active: " + rows["before"]);
+
+            BlueprintItemWeapon katana = ResourcesLibrary.TryGetBlueprint<BlueprintItemWeapon>("83a507873a518b54793d0da632def246");
+            Type bridge = Product("KingmakerGunslinger.CraftMagicItemsCompatibility.CraftMagicItemsReflectionBridge");
+            var bases = (IEnumerable)Member(bridge.GetField("_exoticData", CraftAny).GetValue(null), "NewItemBaseIDs");
+            bool offered = bases.Cast<object>().Any(value => ReferenceEquals(value, katana));
+            bool off = ids.TryGetValue("off", out string module) && module == "eastern";
+            rows["katanaOffered"] = offered;
+            Expect(offered != off, "a new katana is " + (offered ? "" : "not ") + "offered");
+            ItemEntityWeapon owned = Upgraded(new ItemEntityWeapon(katana), "Enhancement1");
+            rows["ownedKatana"] = owned.Blueprint.AssetGuid;
+            Expect(ReferenceEquals(owned.Blueprint.Type, katana.Type), "the upgraded katana is another type");
+        }
+
         /// <summary>A longsword, a mail shirt, a shield and two scrolls: none is a firearm, so the crafting mod's own result must stand.</summary>
         private void OrdinaryCrafts()
         {

@@ -67,6 +67,9 @@ param(
     # disposable copy only: a folder with Mods/<name> for every owner mod of the
     # session and controlled-providers.json (see Resolve-LcControlledProviders).
     [string]$ControlledProviderRoot,
+    # A private folder with the complete distribution of each of the session's
+    # "privateMods", as recorded in private-mods.json (see Resolve-LcPrivateMods).
+    [string]$PrivateModRoot,
     # Runs the offline session-guard checks (Test-LoaderCompatSafety.ps1) and exits.
     [switch]$SafetyTests,
     # With -HistoricalReleaseControl: the recorded release version (scripts/historical-release-records.json).
@@ -76,6 +79,7 @@ param(
 . (Join-Path $PSScriptRoot 'LoaderCompat.Common.ps1')
 . (Join-Path $PSScriptRoot 'SuggestionProfile.Intake.ps1')
 . (Join-Path $PSScriptRoot 'BlackTentaclesProfile.Intake.ps1')
+. (Join-Path $PSScriptRoot 'PrivateMods.Intake.ps1')
 
 if ($Report) {
     if ($Report -notmatch '^[0-9]{8}T[0-9]{6}Z-[A-Za-z0-9.\-]+$') { throw '-Report takes a session id such as 20261121T171410Z-umm-0.31.1-spear-bootstrap-simulated.' }
@@ -170,10 +174,12 @@ Assert-LcTentacleProducer $TentacleCandidateProducerRoot $tentacleMode $session.
 if ($suggestionSelected -and $LoaderProfile -cne 'umm-0.31.1') {
     throw 'The two pinned Suggestion recipes require the qualified UMM 0.31.1 loader profile.'
 }
-if ($ControlledProviderRoot -and ($suggestionSelected -or $tentacleMode)) { throw '-ControlledProviderRoot is not for a pinned provider profile.' }
+if (($ControlledProviderRoot -or $PrivateModRoot) -and ($suggestionSelected -or $tentacleMode)) { throw '-ControlledProviderRoot and -PrivateModRoot are not for a pinned provider profile.' }
+if ($ControlledProviderRoot -and $PrivateModRoot) { throw 'A session takes rebuilt mods or private mods, not both.' }
 $suggestionHarness = if ($suggestionSelected) { Read-LcSuggestionHarnessBuild $HarnessDir $repoRoot } else { $null }
 $copyRoot = Assert-LcGameCopy $GameCopy
 $paths = Get-LcCopyPaths $copyRoot
+$privateMods = Resolve-LcPrivateMods $paths $session $PrivateModRoot (Read-LcJSONDocument (Join-Path $PSScriptRoot 'private-mods.json')).value
 $sessionId = [DateTime]::UtcNow.ToString('yyyyMMddTHHmmssZ') + '-' + $LoaderProfile + '-' + $session.name
 $evidence = Join-Path $script:LcEvidenceRoot $sessionId
 $profileDir = Join-Path $evidence 'profile'
@@ -200,6 +206,7 @@ $summary = [ordered]@{ sessionId = $sessionId; session = $session.name; loaderPr
     git = (& git -C (Split-Path (Split-Path (Split-Path $PSScriptRoot))) rev-parse HEAD); launches = @(); status = 'started' }
 if ($suggestionIntake) { $summary.suggestionIntake = $suggestionIntake }
 if ($tentacleIntake) { $summary.tentacleIntake = $tentacleIntake }
+if ($privateMods) { $summary.privateMods = $privateMods.providers }
 # A busy host or a refused acquisition stops the session before staging; the admitted private copy is removed then.
 # One journaled transaction for the whole session: the shared runtime lease (compatibility.lock) and the private
 # loader-compat lock. From here on every fallible step is inside the try, whose finally completes or retains it.
@@ -247,7 +254,8 @@ try {
         $stagePaths.Pristine = $controlled.root
         $verifyModSet = { param($mods) Assert-LcControlledProviders $mods $controlled }
     }
-    $summary.stagedMods = Set-LcGameCopyMods $stagePaths @($session.ownerMods) $admitted $HarnessDir -VerifyMods $verifyModSet -ProductFolder $productFolder
+    if ($privateMods) { $verifyModSet = { param($mods) Assert-LcPrivateMods $mods $privateMods } }
+    $summary.stagedMods = Set-LcGameCopyMods $stagePaths @($session.ownerMods) $admitted $HarnessDir -VerifyMods $verifyModSet -ProductFolder $productFolder -PrivateSources $(if ($privateMods) { $privateMods.sources } else { @{} })
     # The product's guarded request must name the staged candidate's own version.
     $candidateVersion = [string](Get-Content -LiteralPath (Join-Path (Join-Path $paths.ModsDir $productFolder) 'Info.json') -Raw | ConvertFrom-Json).Version
     $summary.candidateVersion = $candidateVersion
@@ -367,6 +375,10 @@ try {
             }
             if ($tentacleIntake) {
                 try { $record.tentacleProviders = @(Read-LcTentacleLoadedProviders $identity $tentacleIntake $paths.ModsDir) }
+                catch { $record.problems += $_.Exception.Message }
+            }
+            if ($privateMods) {
+                try { $record.privateMods = @(Read-LcLoadedPrivateMods $identity $privateMods $paths.ModsDir) }
                 catch { $record.problems += $_.Exception.Message }
             }
             if ($suggestionIntake) {

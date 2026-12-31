@@ -317,6 +317,7 @@ namespace KmgLoaderCompatHarness
             evidenceDirectory = directory;
             this.script = script;
             this.ids = ids ?? new Dictionary<string, string>();
+            upgradedGuns = this.ids.TryGetValue("guns", out string guns) && guns == "upgraded";
         }
 
         protected override string Step()
@@ -593,9 +594,16 @@ namespace KmgLoaderCompatHarness
                     case "craftedControls": routine = CraftedControls(); break;
                     case "craftedLifecycle": routine = CraftedLifecycle(); break;
                     case "craftedRepair": routine = CraftedRepair(); break;
+                    case "craftedProviderSwitch": routine = CraftedProviderSwitch(); break;
                     case "craftedFirearmProjects": routine = CraftedFirearmProjects(); break;
                     case "craftedSaveSetup": routine = CraftedSaveSetup(); break;
                     case "craftedSaveCheck": routine = CraftedSaveCheck(); break;
+                    case "craftedConversions": routine = SupplementConversions(); break;
+                    case "craftedNewLooks": routine = SupplementVisible(); break;
+                    case "craftedReforgedNamed": routine = SupplementNamedWeapons(); break;
+                    case "craftedConvertedSaveSetup": routine = SupplementSaveSetup(); break;
+                    case "craftedConvertedSaveCheck": routine = SupplementSaveCheck(); break;
+                    case "craftedBulkRemoval": routine = SupplementBulkRemoval(); break;
                     case "weaponBonusNamedInForm": routine = WeaponBonusNamedInForm(); break;
                     case "weaponBonusSavedFormSetup": routine = WeaponBonusSavedFormSetup(); break;
                     case "weaponBonusSavedFormKeepPlaying": routine = WeaponBonusSavedFormCheck("1 saved, in the form"); break;
@@ -979,10 +987,14 @@ namespace KmgLoaderCompatHarness
             return weapon;
         }
 
+        // A step with "guns": "upgraded" runs its whole probe with the crafting mod's +1 copies in place of the plain guns.
+        private static bool upgradedGuns;
+
         private static BlueprintItemWeapon Firearm(string kind)
         {
             object catalog = ProductStatic(Bootstrap, "ProductionFirearms");
-            return (BlueprintItemWeapon)Member(Member(catalog, kind), "Item");
+            var plain = (BlueprintItemWeapon)Member(Member(catalog, kind), "Item");
+            return upgradedGuns ? CraftedCopy(plain, "Enhancement1") : plain;
         }
 
         /// <summary>One loaded lead ball in a sound firearm, set through the product's own item-state service.</summary>

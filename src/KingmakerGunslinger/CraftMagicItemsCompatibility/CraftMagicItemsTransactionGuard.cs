@@ -78,6 +78,7 @@ namespace KingmakerGunslinger.CraftMagicItemsCompatibility
             internal readonly Dictionary<BlueprintItem, int> Materials =
                 new Dictionary<BlueprintItem, int>();
             internal bool TransferFailed;
+            internal string Failure;
         }
 
         internal sealed class ProjectScope
@@ -110,13 +111,25 @@ namespace KingmakerGunslinger.CraftMagicItemsCompatibility
             }
             if (!CraftMagicItemsReflectionBridge.IsAnyFirearm(upgrade))
                 return true;
-            scope = new PaymentScope { Money = Game.Instance.Player.Money };
+            scope = BeginPayment("The firearm could not be upgraded safely. It is unchanged and the cost was returned.");
             foreach (BlueprintItem material in Materials(arguments[2]))
                 scope.Materials[material] = Game.Instance.Player.Inventory
                     .Count(material);
-            _payment = scope;
             return true;
         }
+
+        /// <summary>Ends with <see cref="AfterCraftControl"/>, which returns
+        /// the payment and shows the message if the transfer failed.</summary>
+        internal static PaymentScope BeginPayment(string failure)
+        {
+            return _payment = new PaymentScope {
+                Money = Game.Instance.Player.Money, Failure = failure };
+        }
+
+        /// <summary>The replacement was stopped, so the provider must not
+        /// announce it as done.</summary>
+        internal static bool HasFailedTransfer
+        { get { return _payment != null && _payment.TransferFailed; } }
 
         /// <summary>Runs even if CMI throws, so a scope never leaks.</summary>
         internal static void AfterCraftControl(PaymentScope scope)
@@ -134,7 +147,7 @@ namespace KingmakerGunslinger.CraftMagicItemsCompatibility
                 if (used > 0) Game.Instance.Player.Inventory.Add(material.Key,
                     used);
             }
-            Tell("The firearm could not be upgraded safely. It is unchanged and the cost was returned.");
+            Tell(scope.Failure);
         }
 
         internal static void ReportTransferFailure(ItemEntity result)
@@ -309,7 +322,7 @@ namespace KingmakerGunslinger.CraftMagicItemsCompatibility
                 arguments[index] as T;
         }
 
-        private static void Tell(string message)
+        internal static void Tell(string message)
         {
             NativeCombatLog.Publish("craft-magic-items",
                 "transaction-message.failed", message,

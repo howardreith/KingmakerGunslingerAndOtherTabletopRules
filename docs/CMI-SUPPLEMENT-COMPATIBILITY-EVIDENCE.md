@@ -6,9 +6,10 @@ Base: `bfa1090a6518b9b006ddb6ea8ab914bfd60a026f` (v0.0.222).
 Profiles: **S** Supplement 2.0 with Call of the Wild. **O** original Craft Magic
 Items 2.1.0. **T** neither. **X** Supplement 1.2.1 Test Copy.
 
-**No Supplement support is claimed.** The 2.0 archive (Nexus mod 374, file 2984,
-167830 bytes, SHA-256 `3d1343ffa8d3cea653fdb8f8f2a4992141514e3f348621400910826f171abdb9`)
-was not available, so every S observation is blocked on that one input.
+The Supplement 2.0 archive (Nexus mod 374, file 2984, 167830 bytes, SHA-256
+`3d1343ffa8d3cea653fdb8f8f2a4992141514e3f348621400910826f171abdb9`) is the one the
+mission names. It holds 20 files. Its mod ID is `CraftMagicItemsSupplement` and its own
+version number is 1.2.0. X was not available.
 
 ## Expected results, written before the native runs
 
@@ -41,6 +42,28 @@ Added later, before the session that first ran them (script `craftedLifecycle`):
 | C25 | A pistol with a Flare cartridge and a blunderbuss with a Dragon's Breath cartridge keep that cartridge and a paid infusion through an upgrade. |
 | C27 | The training also gives +1 damage to the pistol and its copy. The katana copy has the attack and damage of the original in both grips, 4 lower attack in one hand for a Fighter. |
 | C19 | A longsword, a mail shirt, a shield, a Black Tentacles scroll and a Magic Missile scroll are made as the crafting mod makes them. |
+
+### Supplement 2.0, written before its first native run
+
+Sessions `supplement-weapons`, `supplement-menu` and `supplement-switch`. The first repeats
+every check above with the Supplement and Call of the Wild. The expectations above apply
+unchanged. New looks and new types are ordered in the Supplement's own window: the test picks
+the entries and presses the button on real drawing passes; only the mouse is replaced.
+
+| Rows | Expected |
+| --- | --- |
+| C01 | The staged folder is the complete recorded distribution. One active provider with the recorded file, module ID and folder. The original mod is not present. |
+| C02 | The bridge accepts the provider, publishes the same catalog as with O and completes the crafting menu. |
+| C14 | A gun is offered only looks of its own type, and a crossbow none of a gun. The new look is free, uses the donor's model and picture, and changes nothing else: type, price, name, enchantments, round, infusion, condition and owner. Held and in an attack, exactly one weapon is drawn, with the new look; also after a restart. |
+| C15 | Reforging costs the plain price of the new type and follows that type. Gun to gun keeps round, infusion, condition and owner. Declined before payment: a cartridge the new gun cannot fire; a loaded, damaged or battered gun into another kind of weapon. An empty, sound gun may become another weapon. A new gun is empty and sound. Reliable is left off anything but a gun and Seeking off a melee weapon, and the preview says so. No named weapon, Advanced Rifle or Advanced Revolver is offered as a new type. |
+| C05-C08, C23 | Each named weapon keeps its ability after upgrade and new look, and after upgrade, new look, new type and another upgrade. A Moonlit Crossing longsword has no one-handed katana penalty. |
+| C16 | A reforge that fails after payment returns the price, keeps the source and reports no success. |
+| C17 | A reforged katana in a weapon set, a new look in the stash, a loaded pistol with a new look and an unfinished upgrade of a reforged katana survive a restart, and the upgrade finishes. |
+| C18 | Every such copy counts as owned in bag, stash and weapon set. A recorded recovery stays recorded. |
+| C20 | Bulk removal: what it pays and removes is recorded, not judged. Items it did not make stay, and the recovery record stays. A save from O is read with S and its weapons and project are checked. |
+
+A balance point for the owner: the Supplement lets a gun become any other weapon and back for
+the plain price of the new type. This change keeps that rule.
 
 ## Results
 
