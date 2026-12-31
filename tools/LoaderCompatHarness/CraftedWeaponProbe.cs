@@ -531,36 +531,50 @@ namespace KmgLoaderCompatHarness
             yield return null;
         }
 
-        /// <summary>A loaded pistol is upgraded, then the copy is fired without loading it again, beside a plain pistol fired the same way.</summary>
+        /// <summary>A loaded, infused pistol is upgraded and the copy fired by an ordinary attack order without loading it again, beside a pistol that was never upgraded.</summary>
         private IEnumerable<object> CraftedShot(Vector3 from, Vector3 to)
         {
             var row = new JObject();
             Record["firedCopy"] = row;
-            UnitEntityData unit = Heir("CraftedShooter", FighterClass, from, to, out UnitEntityData target);
-            yield return Until("the shooter", () => unit.IsInState && target.IsInState, 10);
-            unit.Descriptor.AddFact((BlueprintFeature)ProductStatic(Bootstrap, "FirearmProficiency"));
-            ItemEntityWeapon source = GiveItem(Firearm("Pistol"));
-            LoadRound(source);
+            UnitEntityData shooter = SpawnFriendly("CraftedGunner", from);
+            shooter.Descriptor.Stats.Dexterity.BaseValue = 18;
+            Level(shooter, ClassOf("abca4797366d4df0831a418eee39069a"), null, 5);
+            shooter.IsBrainActive = false;
+            UnitEntityData mark = SpawnHostile(shooter, Vector3.Lerp(from, to, 0.35f));
+            mark.IsBrainActive = false;
+            observer.Shooters.Add(shooter);
+            yield return Until("the gunner", () => shooter.IsInState && mark.IsInState, 10);
+            Fight(shooter, mark);
+            Func<ItemEntityWeapon> paidPistol = () => { var item = new ItemEntityWeapon(Firearm("Pistol")); LoadRound(item); Infuse(item, shooter, 8, 0); return item; };
+            ItemEntityWeapon source = paidPistol();
+            Game.Instance.Player.Inventory.Add(source);
             ItemEntityWeapon made = CraftNow(source, CraftedCopy(Firearm("Pistol"), "Enhancement1"));
-            string[] loaded = Tokens(made);
             Game.Instance.Player.Inventory.Remove(made);
-            var control = new ItemEntityWeapon(Firearm("Pistol"));
-            LoadRound(control);
-            foreach (KeyValuePair<string, ItemEntityWeapon> gun in new Dictionary<string, ItemEntityWeapon> { { "control", control }, { "copy", made } })
+            var shots = new JObject();
+            row["shots"] = shots;
+            Game.Instance.IsPaused = false;
+            foreach (KeyValuePair<string, ItemEntityWeapon> gun in new Dictionary<string, ItemEntityWeapon> { { "ordinary", paidPistol() }, { "copy", made } })
             {
-                if (unit.Body.PrimaryHand.HasItem) unit.Body.PrimaryHand.RemoveItem();
-                unit.Body.PrimaryHand.InsertItem(gun.Value);
-                Type misfire = Product("KingmakerGunslinger.Misfires.FirearmMisfireRuntime");
-                string[] before = Tokens(gun.Value);
-                misfire.GetMethod("QueueForcedNaturalRoll", Any).Invoke(null, new object[] { 10 });
-                UnityEngine.Random.InitState(Seed(10));
-                try { Rulebook.Trigger(new RuleAttackWithWeapon(unit, target, gun.Value, 0)); }
-                finally { misfire.GetMethod("CancelForcedNaturalRoll", Any).Invoke(null, null); }
-                row[gun.Key] = new JObject { ["before"] = new JArray(before), ["after"] = new JArray(Tokens(gun.Value)) };
+                if (shooter.Body.PrimaryHand.HasItem) shooter.Body.PrimaryHand.RemoveItem();
+                shooter.Body.PrimaryHand.InsertItem(gun.Value);
+                // Nothing loads or infuses the pistol from here on.
+                bool paid = Infusion(gun.Value) != null;
+                foreach (object w in FireHeld(shooter, mark, shots, gun.Key, 10)) yield return w;
+                JToken shot = shots[gun.Key];
+                shot["infusedBefore"] = paid;
+                shot["infusedAfter"] = Infusion(gun.Value) != null;
+                Expect(paid && !(bool)shot["infusedAfter"] && (int)shot["itemAfter"]["loadedRounds"] == 0 && (long)shot["liveDischargesDelta"] == 1 && (long)shot["deliveriesDelta"] == 1,
+                    "the " + gun.Key + " pistol did not spend its round and its infusion exactly once");
             }
-            Expect(loaded.Length == 1 && JToken.DeepEquals(row["copy"], row["control"]), "the upgraded pistol did not fire its moved round as an ordinary pistol does");
-            Expect(!JToken.DeepEquals(row["copy"]["before"], row["copy"]["after"]), "firing changed nothing in the upgraded pistol");
+            Game.Instance.IsPaused = true;
+            foreach (UnitEntityData one in new[] { shooter, mark }) one.CombatState.LeaveCombat();
+            observer.Shooters.Remove(shooter);
+            TakeAway(shooter, mark);
+            Game.Instance.Player.UpdateIsInCombat();
 
+            UnitEntityData unit = Heir("CraftedTrainee", FighterClass, from, to, out UnitEntityData target);
+            yield return Until("the trainee", () => unit.IsInState && target.IsInState, 10);
+            unit.Descriptor.AddFact((BlueprintFeature)ProductStatic(Bootstrap, "FirearmProficiency"));
             var training = new JObject();
             Record["fighterTraining"] = training;
             BlueprintItemWeapon bow = ResourcesLibrary.GetBlueprints<BlueprintItemWeapon>().Single(value => value.name == "StandardLightCrossbow");
