@@ -29,7 +29,7 @@ namespace KmgLoaderCompatHarness
             internal string Name, Then;
             /// <summary>Seconds of the draw's move action left at the click; null clicks in the frame of the weapon change.</summary>
             internal float? Left = 2.5f;
-            internal bool Loaded, QuickDraw, AutoUse = true;
+            internal bool Loaded, QuickDraw, NoStandard, AutoUse = true;
             internal int Rounds = 5, Reloads = 1, Shots = 1, Clicks = 1;
         }
 
@@ -67,11 +67,28 @@ namespace KmgLoaderCompatHarness
                     foreach (object wait in Round2Step(one.Name, rows, () => DrawOrder(one, from, to, rows, false))) yield return wait;
                     Expect(rows[one.Name + "Fault"] == null, one.Name + ": " + rows[one.Name + "Fault"]);
                 }
-                var turn = new DrawCase { Name = "turnMoveSpent", Reloads = 0, Shots = 0 };
-                foreach (object wait in Round2Step(turn.Name, rows, () => DrawOrder(turn, from, to, rows, true))) yield return wait;
-                Expect(rows[turn.Name + "Fault"] == null, turn.Name + ": " + rows[turn.Name + "Fault"]);
+                // In turns the drawing takes the move action. The standard action may still pay for the reload; then no shot is left.
+                foreach (DrawCase item in new[] { new DrawCase { Name = "turnMoveSpent", Shots = 0 },
+                    new DrawCase { Name = "turnNothingLeft", NoStandard = true, Reloads = 0, Shots = 0 } })
+                {
+                    DrawCase turn = item;
+                    foreach (object wait in Round2Step(turn.Name, rows, () => DrawOrder(turn, from, to, rows, true))) yield return wait;
+                    Expect(rows[turn.Name + "Fault"] == null, turn.Name + ": " + rows[turn.Name + "Fault"]);
+                }
             }
             finally { Restore(silenced); }
+        }
+
+        /// <summary>
+        /// The game charges for drawing a weapon only once the character's hands follow the fight and no earlier change is still
+        /// being shown (UnitViewHandsEquipment). A change before that is free and leaves nothing to wait for.
+        /// </summary>
+        private object HandsFollowTheFight(UnitEntityData actor)
+        {
+            var hands = actor.View.HandsEquipment;
+            System.Reflection.FieldInfo changing = hands.GetType().GetField("m_IsAnimatingWeaponsChange", Any);
+            if (changing == null) throw new MissingFieldException("UnitViewHandsEquipment", "m_IsAnimatingWeaponsChange");
+            return Until("the hands to follow the fight", () => hands.InCombat && !(bool)changing.GetValue(hands), 20);
         }
 
         private static JObject DrawCommands(UnitEntityData actor)
@@ -120,6 +137,7 @@ namespace KmgLoaderCompatHarness
                     game.Player.UpdateIsInCombat();
                 }
                 yield return GameSeconds(0.6);
+                yield return HandsFollowTheFight(actor);
                 if (inTurns)
                 {
                     SettingsRoot.Instance.EnableTurnBasedMode.CurrentValue = true;
@@ -142,7 +160,8 @@ namespace KmgLoaderCompatHarness
                 actor.Body.CurrentHandEquipmentSetIndex = 0;
                 if (inTurns)
                 {
-                    yield return Until("the draw to use the move action", () => !actor.HasMoveAction() || Time.realtimeSinceStartup > realChanged + 8d, 20);
+                    yield return Until("the draw to use the move action", () => actor.CombatState.Cooldown.MoveAction > 0f || Time.realtimeSinceStartup > realChanged + 8d, 20);
+                    if (item.NoStandard) actor.CombatState.Cooldown.StandardAction = 6f;
                     row["moveActionLeft"] = actor.HasMoveAction();
                     row["standardActionLeft"] = actor.HasStandardAction();
                     yield return ReachRealSeconds(1f);
@@ -257,9 +276,11 @@ namespace KmgLoaderCompatHarness
             Action<bool, string> check = (passed, text) => Expect(passed, item.Name + ": " + text);
             float left = (float)row["secondsLeftAtClick"];
             check((bool)row["holdsPistol"] && (bool)row["clicksHandled"][0], "the click did not reach a character holding the pistol");
-            if (item.AutoUse) check((string)row["reloadAction"] == "Move", "the reload is a " + row["reloadAction"] + " action, not a move action");
+            // Without an empty pistol or without ammunition there is no reload to price.
+            if (item.AutoUse && !item.Loaded && item.Rounds > 0) check((string)row["reloadAction"] == "Move", "the reload is a " + row["reloadAction"] + " action, not a move action");
             // Without this the case would not have measured the moment it names.
-            if (inTurns) check(!(bool)row["moveActionLeft"] && (bool)row["standardActionLeft"], "the draw did not spend exactly the move action of the turn");
+            if (inTurns) check(Math.Abs(left - 3f) < 0.01f && (bool)row["standardActionLeft"] == !item.NoStandard && (bool)row["moveActionLeft"] == !item.NoStandard,
+                "the draw did not take exactly the move action of the turn");
             else if (item.QuickDraw) check((float)row["drawCost"] == 0f, "Quick Draw still cost " + row["drawCost"]);
             else if (item.Left > 0f) check(left > 0.5f, "only " + left + " s of the draw were left at the click");
             var shots = (JArray)row["shots"];
@@ -269,7 +290,7 @@ namespace KmgLoaderCompatHarness
                 row["spent"].ToString(Newtonsoft.Json.Formatting.None) + ", expected " + item.Reloads + " of each");
             if (item.Then != null) check((int)row["reloadsBeforeChange"] == 0, "the reload was over before the change");
             // The wait is the engine's: no reload while the draw still runs.
-            if (item.Reloads == 1 && row["reloadSeconds"].Type != JTokenType.Null)
+            if (!inTurns && item.Reloads == 1 && row["reloadSeconds"].Type != JTokenType.Null)
                 check((double)row["reloadSeconds"] >= left - 0.1f, "the reload came after " + row["reloadSeconds"] + " s with " + left + " s of the draw left");
         }
     }

@@ -194,8 +194,8 @@ namespace KingmakerGunslinger.Firing
         /// <summary>
         /// The reload that opens an attack on an empty firearm. In real time a move action that is still running down, as
         /// after drawing the weapon, does not lose a player's order: the reload is queued and waits for it, as the game's
-        /// own commands do. Ammunition, weapon, target and auto-use are judged again when it starts. In turns a spent move
-        /// action still refuses the order, and automatic attacks are decided as before.
+        /// own commands do. Ammunition, weapon, target and auto-use are judged again when it starts. In turns the game itself
+        /// says whether an action is left for the reload, and automatic attacks are decided as before.
         /// </summary>
         private static AbilityData OpeningReload(UnitEntityData executor, bool freshPlayerOrder)
         {
