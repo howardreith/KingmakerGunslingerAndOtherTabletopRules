@@ -1,0 +1,133 @@
+{
+  "B": "bfa1090a6518b9b006ddb6ea8ab914bfd60a026f",
+  "H": "5fa2ef901c9a4000dba5b2416a638b9567d3e5cc",
+  "M": "bfa1090a6518b9b006ddb6ea8ab914bfd60a026f",
+  "amendment_revision": null,
+  "amendment_sha256": "none",
+  "checkpoint_id": "final",
+  "checkpoint_type": "final",
+  "fatal": false,
+  "guidance_revision": null,
+  "guidance_sha256": "none",
+  "invocation": {
+    "completed": true,
+    "duration_s": 97.7,
+    "errors": [],
+    "exit_code": 0,
+    "failed": false,
+    "observed": {
+      "approval_policy": "never",
+      "cli_version": "0.179.0",
+      "network": "restricted",
+      "observed_effort": "max",
+      "observed_model": "gpt-6.3-astra",
+      "plan_type": "pro",
+      "rollout_found": true,
+      "sandbox": "read-only",
+      "source": "Codex session rollout (CLI-recorded thread settings; not model-authored)",
+      "subagent_suspected": false,
+      "turn_efforts": [
+        "max"
+      ],
+      "turn_models": [
+        "gpt-6.3-astra"
+      ],
+      "usage": {
+        "cache_write_input_tokens": 0,
+        "cached_input_tokens": 324790,
+        "input_tokens": 382239,
+        "output_tokens": 3517,
+        "reasoning_output_tokens": 263,
+        "total_tokens": 385756
+      }
+    },
+    "requested": {
+      "effort": "max",
+      "model": "gpt-6.3-astra",
+      "sandbox": "read-only"
+    },
+    "thread_id": "01a2cd1b-f963-7b42-9cfc-c7586b70de5b",
+    "timed_out": false
+  },
+  "mission": {
+    "id": "known-issue-s01-a-mission",
+    "sha256": "25f88b1da2491633215166699b18a3c755c072efe0ec6687d340d87ba99e2335"
+  },
+  "ok": true,
+  "path": "C:\\Dev\\KingmakerGunslingerLab\\agent-review-state\\kmg-codex-ki-s01a-creation-check-20261231093157-665a\\rounds\\r03\\envelope-1.json",
+  "pr": 332,
+  "project_sha256": "0ffbd11cde7e42f57e7c1058d223f97a526734cb9f40c76aeef916f9cbdae5ba",
+  "protocol": "agent-review.v1",
+  "publication": "r03-review",
+  "published": [
+    {
+      "comment_id": 8260754204,
+      "of": 1,
+      "part": 1,
+      "url": "https://github.com/howardreith/KingmakerGunslingerAndOtherTabletopRules/pull/332#issuecomment-8260754204"
+    }
+  ],
+  "raw_result_if_rejected": null,
+  "reasons": [],
+  "repository": "howardreith/KingmakerGunslingerAndOtherTabletopRules",
+  "request_id": "kmg-codex-ki-s01a-creation-check-20261231093157-665a-r03-a70ca1",
+  "response_sha256": "c003bfd354d2b6a8346c0617ec26179df3b38a0783dfb70bbd5624f832dbff94",
+  "result": {
+    "candidate_commit": "5fa2ef901c9a4000dba5b2416a638b9567d3e5cc",
+    "checkpoint_id": "final",
+    "checkpoint_type": "final",
+    "decision": "ready_for_owner_review",
+    "decision_rationale": "R2-F1 is resolved. The corrected handoff accurately distinguishes four live actor mutations from two synthetic controls. All six descriptions match the implementation and recorded outcomes. The repair changes documentation only, and the required focused gate passed on the exact candidate. No blocking findings remain.",
+    "evidence_assessment": {
+      "executed_verification": [
+        "Confirmed the controller's focused gate receipt and matching log SHA-256 for 5fa2ef901c9a4000dba5b2416a638b9567d3e5cc. Production compilation succeeded. The gate selected 3,559 tests, with 3,558 passes, one unrelated symbolic-link test marked not applicable and zero failures in 139.9 seconds.",
+        "Confirmed all five firearm-action-grants tests and the firearm-proficiency runtime-contract test passed.",
+        "Checked the sanitized OLD LAPTOP native session 20261231T165840Z-umm-0.32.4-firearm-action-grants. Creation passed 8/8 assertions and the legacy route passed 17/17. The record reports successful restoration, unchanged owner saves and installation, and verified owner integrity.",
+        "Independently compared the four recorded actor snapshots. The grant retained all six expected IDs throughout. The same actor held none before Commit and exactly one of each from full proficiency afterward, including after repeated starting items.",
+        "Confirmed the repair diff contains only the handoff correction, passes git diff --check and leaves production source, tests and scripts unchanged from native producer 5ae9fbc0a488e47e7180b3e8244f062a821d1de0."
+      ],
+      "inspected": [
+        "Mission, repository instructions, validation policy, review workflow, developer report, transcript guide and prior findings ledger.",
+        "Round 2 to round 3 repair diff and docs/KNOWN-ISSUE-S01-A-HANDOFF.md lines 26\u201327.",
+        "FirearmActionFaults, FirearmActionSnapshot, FirearmActionGrantVerdict, creation and legacy assertions, domain regression tests and the guarded session definition.",
+        "Sanitized native evidence, focused gate receipt and log, baseline comparison and Sprint100 creation script."
+      ],
+      "limitations": [
+        "Review was read-only. No build or native launch was independently rerun.",
+        "OLD LAPTOP job 52995475824 retained runner status unknown after the artifact upload failed. The recovered laptop verdict was pass. The handoff preserves both statuses.",
+        "Native evidence belongs to producer 5ae9fbc0a488e47e7180b3e8244f062a821d1de0. Subsequent commits changed documentation and evidence records only.",
+        "The split-grant and failed-registration controls exercise synthetic inputs to the verdict. Actual engine registration failure and a malformed live grant were not induced.",
+        "The foreground developer's complete session transcript was withheld. Review used the controller gate receipt and supplied sanitized native record."
+      ],
+      "required_gaps": [],
+      "source_inspection_only": [
+        "Verified that the four live mutations occur after successful observations and that both synthetic controls operate on copied data.",
+        "Checked the shared legacy verdict, scoped proficiency checks, starter-item and cleanup assertions, and the unchanged Sprint100 script.",
+        "Confirmed the original creation and legacy checks enforced the stale three-action assumption."
+      ]
+    },
+    "findings": [],
+    "prior_finding_assessments": [
+      {
+        "assessment": "fix_verified",
+        "finding_id": "R2-F1",
+        "rationale": "Handoff lines 26\u201327 now identify removal, same-count substitution, foreign-source restoration and duplication as live character changes. They separately identify the split grant and failed registration as altered observations. This matches FirearmActionFaults lines 117\u2013137 and all six outcomes recorded in the native evidence at lines 73\u201376. The correction preserves the existing qualification limits and requires no new native execution."
+      }
+    ],
+    "request_id": "kmg-codex-ki-s01a-creation-check-20261231093157-665a-r03-a70ca1",
+    "round": 3,
+    "schema_version": "agent-review.review.v1",
+    "summary": {
+      "delivered_behavior": "S01-A meets the TEST_FIXED disposition. The creation and legacy checks validate independently specified firearm actions by blueprint ID, source and multiplicity. The TRE-only native observations confirm correct creation, and the handoff accurately describes the negative controls. Gameplay rules remain unchanged.",
+      "pending_later_phase_work": [],
+      "remaining_owner_review": [
+        "Howie's acceptance of the S01-A TEST_FIXED disposition and the draft PR. Merge and release remain separate owner decisions."
+      ],
+      "scope_reviewed": "Round 3 documentation repair, its supporting native observations and focused gate, with adjacent inspection of the creation and legacy callers, scoped proficiency checks, grant verdict, negative controls, starter transaction, cleanup and Sprint100 assertions. Paper Cartridge full-attack behavior belongs to the separate S01-B assignment.",
+      "unresolved_questions": []
+    }
+  },
+  "round": 3,
+  "validated_at": "2026-12-31T17:19:51Z",
+  "workflow_fingerprint": "85362faeb520f5135e8b6f164b88ed8ea42aa095f3262576fb94515527ea44b1"
+}
