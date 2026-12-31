@@ -198,6 +198,9 @@ namespace KmgLoaderCompatHarness
                 foreach (UnitEntityData foe in foes) Fight(unit, foe);
                 foreach (UnitEntityData one in foes.Concat(new[] { unit })) if (!Game.Instance.State.AwakeUnits.Contains(one)) Game.Instance.State.AwakeUnits.Add(one);
                 foreach (object w in Frames(2)) yield return w;
+                // Friendly units share one memory. Cleave asks it for reach, which fails on a target an earlier check disposed.
+                foreach (UnitEntityData gone in unit.Memory.Enemies.Select(info => info.Unit).Where(one => one != null && one.View == null).ToArray())
+                    unit.Memory.Remove(gone);
                 int[] before = foes.Select(foe => foe.Damage).ToArray();
                 var made = new JObject();
                 row[test.Name] = made;
