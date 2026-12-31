@@ -112,6 +112,8 @@ namespace KmgLoaderCompatHarness
     internal sealed partial class DeedLifecycleProbe
     {
         private const string ConversionGuardType = "KingmakerGunslinger.CraftMagicItemsCompatibility.CraftMagicItemsConversionGuard";
+        // The elven branched spear's own +2 against movement: it works on that type only.
+        private const string SpearRule = "b0cabc2a4ac0135fab2f89c689dea389";
         private const string ReliableGuid = "ea10817126e14703878d00e84329244e";
 
         private static bool HasConversions() => CraftMain().GetMethod("ReforgeItem", CraftAny) != null;
@@ -146,7 +148,9 @@ namespace KmgLoaderCompatHarness
         {
             ItemsCollection bag = Game.Instance.Player.Inventory;
             string name = item.Name;
-            Expect(bag.OfType<ItemEntityWeapon>().Count(value => value.Name == name && value.IsIdentified) == 1, "the window cannot tell which " + name + " is meant");
+            // The window lists items by name alone, so others of that name leave the bag while it is open.
+            ItemEntityWeapon[] alike = bag.OfType<ItemEntityWeapon>().Where(value => value.Name == name && value.Wielder == null && !ReferenceEquals(value, item)).ToArray();
+            foreach (ItemEntityWeapon other in alike) bag.Remove(other);
             bool reforge = into != null;
             CraftMenu menu = CraftMenu.Open(CraftMain(), "TransmuteSection");
             menu.Picks["Transmute: "] = reforge ? "#1" : "#0";
@@ -164,6 +168,7 @@ namespace KmgLoaderCompatHarness
             order.Options = menu.Options;
             order.Paid = money - Game.Instance.Player.Money;
             order.Made = bag.OfType<ItemEntityWeapon>().SingleOrDefault(value => !before.Contains(value));
+            foreach (ItemEntityWeapon other in alike) bag.Add(other);
             row["labels"] = new JArray(order.Labels.Where(value => value.Length < 400));
             row["pressed"] = menu.Pressed;
             row["paid"] = order.Paid;
@@ -211,7 +216,7 @@ namespace KmgLoaderCompatHarness
             {
                 BlueprintItemEquipment[] looks = Looks(weapon);
                 groups[weapon.name] = new JArray(looks.Select(value => value.Name + " [" + ModelOf(value).name + "]"));
-                Expect(looks.All(value => isGun(value) == isGun(weapon) && (!isGun(weapon) || ((BlueprintItemWeapon)value).Type == weapon.Type)), weapon.name + " is offered the look of another kind of weapon");
+                Expect(looks.All(value => isGun(value) == isGun(weapon) && !value.name.Contains("PistolWhip") && (!isGun(weapon) || ((BlueprintItemWeapon)value).Type == weapon.Type)), weapon.name + " is offered the look of another kind of weapon");
             }
 
             UnitEntityData owner = Game.Instance.Player.MainCharacter.Value;
@@ -308,7 +313,8 @@ namespace KmgLoaderCompatHarness
                 row["leftOff"] = new JArray(lost);
                 string[] left = test.Key == "reliablePistolIntoLongsword" ? new[] { ReliableGuid } : test.Key == "seekingPistolIntoLongsword" ? new[] { seekingGuid } : new string[0];
                 Expect(lost.SequenceEqual(left) && !fixedAfter.Except(fixedBefore).Any(), test.Key + " kept or lost the wrong enchantments: " + string.Join(",", lost));
-                string shown = order.Labels.FirstOrDefault(value => value.Contains("left off")) ?? "";
+                string shown = order.Labels.FirstOrDefault(value => value.Contains("left off:</color>")) ?? "";
+                Expect(order.Labels.All(value => !value.Contains("(unnamed)")), test.Key + ": the preview names a hidden rule");
                 Expect(left.All(value => shown.Contains(ResourcesLibrary.TryGetBlueprint<BlueprintItemEnchantment>(value).Name)) && (left.Length > 0 || shown == ""), test.Key + ": the preview says '" + shown + "'");
                 if (gun && intoGun) Expect(JToken.DeepEquals(before, row["after"]), test.Key + " changed the round, infusion, condition or owner: " + row);
                 if (!gun) Expect((int)row["tokensAfter"] == 0 && (string)row["after"]["load"] == "empty" && (string)row["after"]["owner"] == null, test.Key + " made a gun with a history: " + row);
@@ -375,7 +381,8 @@ namespace KmgLoaderCompatHarness
                 var reforge = new JObject();
                 row["reforge"] = reforge;
                 foreach (object w in InWindow(reforge, item, into, true, order)) yield return w;
-                Expect(order.Made != null && order.Made.Blueprint.Type == ReforgeBase(into).Type && Fixed(item.Blueprint).SequenceEqual(Fixed(order.Made.Blueprint)), named.Name + " was not reforged with all its enchantments: " + reforge);
+                Expect(order.Made != null && order.Made.Blueprint.Type == ReforgeBase(into).Type && Fixed(item.Blueprint).Where(value => value != SpearRule).SequenceEqual(Fixed(order.Made.Blueprint)), named.Name + " was not reforged with the right enchantments: " + reforge);
+                Expect(order.Labels.All(value => !value.Contains("(unnamed)")) && order.Labels.Any(value => value.Contains("left off:</color>")) == (named.Name == "Boughkeeper") && !order.Made.Blueprint.Description.Contains("Finesse"), named.Name + ": the preview or the new text is wrong: " + reforge + order.Made.Blueprint.Description);
                 row["description"] = order.Made.Blueprint.Description;
                 Expect(order.Made.Name == named.Name && order.Made.Blueprint.Description.StartsWith("Reforged from " + named.Name, StringComparison.Ordinal), named.Name + " lost its name or its history: " + row["description"]);
                 BlueprintItemWeapon nested = CraftedCopy(order.Made.Blueprint);
@@ -567,7 +574,7 @@ namespace KmgLoaderCompatHarness
             Game.Instance.IsPaused = true;
             UnitEntityData main = Game.Instance.Player.MainCharacter.Value;
             BlueprintItemWeapon named = SavedNamed();
-            ItemEntityWeapon worn = main.Body.HandsEquipmentSets.Last().PrimaryHand.MaybeWeapon;
+            ItemEntityWeapon worn = (ItemEntityWeapon)main.Body.HandsEquipmentSets.Last().PrimaryHand.MaybeItem;
             ItemEntityWeapon stored = Game.Instance.Player.SharedStash.OfType<ItemEntityWeapon>().Single(value => value.Blueprint.AssetGuid.StartsWith(named.AssetGuid + "#CraftMagicItems", StringComparison.Ordinal));
             ItemEntityWeapon pistol = Game.Instance.Player.Inventory.OfType<ItemEntityWeapon>().Single(value => value.Blueprint.Type == Firearm("Pistol").Type && value.Blueprint.AssetGuid.Contains("visual="));
             Record["worn"] = worn == null ? null : CraftOps.Describe(worn);

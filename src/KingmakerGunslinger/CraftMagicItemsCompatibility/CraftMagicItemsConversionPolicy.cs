@@ -83,10 +83,13 @@ namespace KingmakerGunslinger.CraftMagicItemsCompatibility
 
         /// <summary>Reliable works only on a firearm the owner may upgrade,
         /// Seeking only on a ranged weapon.</summary>
+        /// <summary>The elven branched spear's own rule works on that type
+        /// only, and a reforged weapon never keeps its type.</summary>
         internal static bool LosesQuality(bool reliable, bool seeking,
-            bool resultIsFirearm, bool resultIsRanged)
+            bool spearRule, bool resultIsFirearm, bool resultIsRanged)
         {
-            return reliable && !resultIsFirearm || seeking && !resultIsRanged;
+            return spearRule || reliable && !resultIsFirearm ||
+                seeking && !resultIsRanged;
         }
     }
 }

@@ -175,6 +175,12 @@ namespace KmgLoaderCompatHarness
             yield return null;
         }
 
+        private static int Rolled(UnitEntityData unit, UnitEntityData target)
+        {
+            RuleAttackRoll roll = Rulebook.Trigger(new RuleAttackRoll(unit, target, unit.Body.PrimaryHand.MaybeWeapon, 0));
+            return roll.AttackBonus;
+        }
+
         private IEnumerable<object> CraftedMoonlitDamage(HeldBonus bonus, Vector3 from, Vector3 to)
         {
             var row = new JObject();
@@ -182,15 +188,17 @@ namespace KmgLoaderCompatHarness
             UnitEntityData unit = Heir("CraftedMoonlit", FighterClass, from, to, out UnitEntityData target);
             yield return Until("the wielder", () => unit.IsInState && target.IsInState, 10);
             BlueprintItemWeapon copy = CopyOf(bonus.Weapon);
-            // A copy of another type follows that type's own grip rules; only the katana costs a Fighter 4 in one hand.
+            // A copy of another type follows that type's own grip rules; only the katana costs a Fighter 4 in one hand. A
+            // shield fills the other hand: a second weapon has its own penalty, and the game adds 4 for the grip to the roll only.
             bool katana = copy.Type == bonus.Weapon.Type;
             Func<BlueprintItemWeapon, bool, JArray> read = (weapon, twoHands) =>
             {
-                if (twoHands) Equip(unit, weapon); else Wield(unit, new HeldBonus { Weapon = weapon, OneHanded = true });
+                Equip(unit, weapon);
+                if (!twoHands) unit.Body.SecondaryHand.InsertItem(ResourcesLibrary.GetBlueprints<Kingmaker.Blueprints.Items.Shields.BlueprintItemShield>().Where(value => value.WeaponComponent == null && value.ArmorComponent != null && value.ArmorComponent.Enchantments.Count == 0 && value.ArmorComponent.ProficiencyGroup == Kingmaker.Blueprints.Items.Armors.ArmorProficiencyGroup.LightShield && value.AssetGuid.Length == 32).OrderBy(value => value.name, StringComparer.Ordinal).First().CreateEntity());
                 long before = Counter(EasternDiagnostics, "MoonlitDamageApplications");
                 RuleCalculateWeaponStats stats = Rulebook.Trigger(new RuleCalculateWeaponStats(unit, unit.Body.PrimaryHand.MaybeWeapon, null));
                 return new JArray(stats.DamageDescription.First().Bonus, Counter(EasternDiagnostics, "MoonlitDamageApplications") - before,
-                    Rulebook.Trigger(new RuleCalculateAttackBonusWithoutTarget(unit, unit.Body.PrimaryHand.MaybeWeapon, 0)).Result);
+                    Rolled(unit, target));
             };
             var attack = new Dictionary<bool, int>();
             foreach (bool twoHands in new[] { true, false })
@@ -768,8 +776,8 @@ namespace KmgLoaderCompatHarness
             {
                 foreach (HeldBonus bonus in NamedWeaponBonuses().ToArray())
                 {
-                    ItemEntityWeapon saved = Game.Instance.Player.Inventory.OfType<ItemEntityWeapon>().Single(item => item.Blueprint.AssetGuid.StartsWith(bonus.Weapon.AssetGuid + "#CraftMagicItems"));
-                    Expect(ReferenceEquals(saved.Blueprint, CraftedCopy(bonus.Weapon)), bonus.Key + ": the saved copy has another blueprint");
+                    ItemEntityWeapon saved = Game.Instance.Player.Inventory.OfType<ItemEntityWeapon>().FirstOrDefault(item => ReferenceEquals(item.Blueprint, CraftedCopy(bonus.Weapon)));
+                    Expect(saved != null, bonus.Key + ": the saved copy is gone or has another blueprint");
                     foreach (object w in CraftedStat(bonus, from, to)) yield return w;
                 }
             }

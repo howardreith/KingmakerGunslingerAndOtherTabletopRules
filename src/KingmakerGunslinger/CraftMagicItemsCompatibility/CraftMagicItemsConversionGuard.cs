@@ -13,6 +13,7 @@ using Kingmaker.Blueprints.Items.Weapons;
 using Kingmaker.Items;
 using KingmakerGunslinger.Blueprints;
 using KingmakerGunslinger.Bootstrap;
+using KingmakerGunslinger.EasternWeapons;
 using KingmakerGunslinger.Firearms;
 using KingmakerGunslinger.WeaponIdentity;
 
@@ -32,6 +33,8 @@ namespace KingmakerGunslinger.CraftMagicItemsCompatibility
             BindingFlags.Instance | BindingFlags.Public |
             BindingFlags.NonPublic;
         private const string KeepsLabel = "Keeps enchantments: ";
+        private const string ReforgeKeepsLabel = "Keeps: ";
+        private const string Unnamed = "(unnamed)";
 
         private static MethodInfo _label;
         private static ConversionScope _reforge;
@@ -180,16 +183,42 @@ namespace KingmakerGunslinger.CraftMagicItemsCompatibility
         /// </summary>
         internal static void EnchantmentLabel(string label, ItemEntity item)
         {
-            if (item != null && item.Enchantments.Any(value =>
-                    FirearmInternalEnchantmentPresentation.IsInternalMarker(
-                        value.Blueprint)))
+            if (item != null && item.Enchantments.Any(value => IsHidden(
+                    value.Blueprint)))
                 label = KeepsLabel + string.Join(", ", item.Enchantments
-                    .Where(value => !FirearmInternalEnchantmentPresentation
-                        .IsInternalMarker(value.Blueprint))
+                    .Where(value => !IsHidden(value.Blueprint))
                     .Select(value => string.IsNullOrEmpty(
-                        value.Blueprint.Name) ? "(unnamed)" :
+                        value.Blueprint.Name) ? Unnamed :
                         value.Blueprint.Name).ToArray());
             Label(label);
+        }
+
+        /// <summary>The same list for reforging. There the provider reads the
+        /// blueprint, whose only hidden entry is the eastern proficiency rule.
+        /// It does nothing on another type.</summary>
+        internal static void ReforgeLabel(string label, ItemEntity item)
+        {
+            var weapon = item == null ? null :
+                item.Blueprint as BlueprintItemWeapon;
+            int at = weapon != null && weapon.Enchantments.Any(IsHidden) ?
+                label.IndexOf(Unnamed, StringComparison.Ordinal) : -1;
+            if (at >= 0)
+            {
+                string rest = label.Remove(at, Unnamed.Length);
+                label = rest.Substring(at).StartsWith(", ",
+                        StringComparison.Ordinal) ? rest.Remove(at, 2) :
+                    at == ReforgeKeepsLabel.Length ? rest.Insert(at,
+                        "no enchantments") : rest.Remove(at - 2, 2);
+            }
+            Label(label);
+        }
+
+        private static bool IsHidden(BlueprintItemEnchantment value)
+        {
+            return FirearmInternalEnchantmentPresentation.IsInternalMarker(
+                    value) || value != null && value.ComponentsArray != null &&
+                value.ComponentsArray.Any(component => component is
+                    EasternWeaponProficiencyPenaltyComponent);
         }
 
         private static string TransmuteRefusal(ItemEntity item)
@@ -338,6 +367,9 @@ namespace KingmakerGunslinger.CraftMagicItemsCompatibility
             BlueprintItemEquipment blueprint, string group)
         {
             var weapon = blueprint as BlueprintItemWeapon;
+            // The blow with a pistol's butt is a rule item, never a look.
+            if (Feats.FirearmCrossbowFeatIsolation.IsMeleeStandIn(weapon))
+                return null;
             return group != null && CraftMagicItemsRegistrationCatalog
                 .IsFirearm(weapon) ? group + ":" + weapon.Type.AssetGuid :
                 group;
@@ -347,9 +379,23 @@ namespace KingmakerGunslinger.CraftMagicItemsCompatibility
 
         /// <summary>Hands the selected item and target of a panel to this
         /// guard's own button. Nothing else in the panel changes.</summary>
-        internal static IEnumerable<CodeInstruction> Transpile(
+        internal static IEnumerable<CodeInstruction> ReforgePanel(
+            IEnumerable<CodeInstruction> source)
+        {
+            return Transpile(source, Reforge, "ReforgeButton",
+                ReforgeKeepsLabel, "ReforgeLabel");
+        }
+
+        internal static IEnumerable<CodeInstruction> TransmutePanel(
+            IEnumerable<CodeInstruction> source)
+        {
+            return Transpile(source, Transmute, "TransmuteButton", KeepsLabel,
+                "EnchantmentLabel");
+        }
+
+        private static IEnumerable<CodeInstruction> Transpile(
             IEnumerable<CodeInstruction> source, MethodInfo action,
-            string buttonName, bool enchantmentLabel)
+            string buttonName, string keeps, string labelName)
         {
             List<CodeInstruction> values = source.ToList();
             int call = Single(values, value =>
@@ -364,16 +410,15 @@ namespace KingmakerGunslinger.CraftMagicItemsCompatibility
                         values[index], true) < 0))
                 throw Changed("arguments");
             CodeInstruction item = values[first], target = values[first + 1];
-            if (enchantmentLabel)
             {
                 int text = Single(values, value => value.opcode ==
                     OpCodes.Ldstr && string.Equals(value.operand as string,
-                        KeepsLabel, StringComparison.Ordinal), "label");
+                        keeps, StringComparison.Ordinal), "label");
                 int render = values.FindIndex(text, value =>
                     CraftMagicItemsMundaneUiTranspiler.IsCallTo(value,
                         _label));
                 if (render < 0 || render >= button) throw Changed("label");
-                values[render].operand = Own("EnchantmentLabel");
+                values[render].operand = Own(labelName);
                 values.Insert(render, Copy(item));
                 button++;
             }

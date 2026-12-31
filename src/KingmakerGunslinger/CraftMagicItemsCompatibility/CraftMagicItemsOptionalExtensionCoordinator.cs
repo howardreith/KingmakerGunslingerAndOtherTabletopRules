@@ -601,17 +601,13 @@ namespace KingmakerGunslinger.CraftMagicItemsCompatibility
         private static IEnumerable<CodeInstruction> ReforgePanelTranspiler(
             IEnumerable<CodeInstruction> instructions)
         {
-            return CraftMagicItemsConversionGuard.Transpile(instructions,
-                CraftMagicItemsConversionGuard.Reforge, "ReforgeButton",
-                false);
+            return CraftMagicItemsConversionGuard.ReforgePanel(instructions);
         }
 
         private static IEnumerable<CodeInstruction> TransmutePanelTranspiler(
             IEnumerable<CodeInstruction> instructions)
         {
-            return CraftMagicItemsConversionGuard.Transpile(instructions,
-                CraftMagicItemsConversionGuard.Transmute, "TransmuteButton",
-                true);
+            return CraftMagicItemsConversionGuard.TransmutePanel(instructions);
         }
 
         private static void FindSourceRecipePostfix(string __0,

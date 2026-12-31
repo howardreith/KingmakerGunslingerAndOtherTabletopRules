@@ -203,16 +203,18 @@ namespace KingmakerGunslinger.DomainTests
                 decide(true, 0, false, true, false),
                 "An empty firearm was held back over a cartridge.");
             Assertions.True(CraftMagicItemsConversionPolicy.LosesQuality(
-                    true, false, false, true) &&
+                    true, false, false, false, true) &&
                 CraftMagicItemsConversionPolicy.LosesQuality(false, true,
-                    false, false),
-                "Reliable on a bow or Seeking on a sword was kept.");
-            Assertions.False(CraftMagicItemsConversionPolicy.LosesQuality(
-                    true, true, true, true) ||
-                CraftMagicItemsConversionPolicy.LosesQuality(false, true,
-                    false, true) ||
+                    false, false, false) &&
                 CraftMagicItemsConversionPolicy.LosesQuality(false, false,
-                    false, false),
+                    true, true, true),
+                "Reliable on a bow, Seeking on a sword or a spear's own rule was kept.");
+            Assertions.False(CraftMagicItemsConversionPolicy.LosesQuality(
+                    true, true, false, true, true) ||
+                CraftMagicItemsConversionPolicy.LosesQuality(false, true,
+                    false, false, true) ||
+                CraftMagicItemsConversionPolicy.LosesQuality(false, false,
+                    false, false, false),
                 "A quality that still works was left off.");
         }
 

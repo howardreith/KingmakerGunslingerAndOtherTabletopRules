@@ -62,6 +62,12 @@ the entries and presses the button on real drawing passes; only the mouse is rep
 | C18 | Every such copy counts as owned in bag, stash and weapon set. A recorded recovery stays recorded. |
 | C20 | Bulk removal: what it pays and removes is recorded, not judged. Items it did not make stay, and the recovery record stays. A save from O is read with S and its weapons and project are checked. |
 
+Changed after the first run (`20261231T140635Z`, FAIL), before the next one:
+
+- The elven branched spear's own rule is left off, and the new text no longer claims it. The first run showed a Boughkeeper longspear that still promised Weapon Finesse and the +2.
+- A crossbow is not offered the look of the hidden pistol-whip item. The first run listed it as "Pistol".
+- The one-handed katana penalty is read from the attack roll with a shield in the other hand. The old check held a dagger there and measured the two-weapon penalty instead, also in N1 and N2. Its expected number, 4, stays.
+
 A balance point for the owner: the Supplement lets a gun become any other weapon and back for
 the plain price of the new type. This change keeps that rule.
 

@@ -667,7 +667,9 @@ type.
   gunslinger's battered firearm can only become another firearm.
 - **Another weapon to a firearm.** The new firearm is empty and undamaged.
 - **Qualities.** Reliable is left off anything that is not a firearm, and
-  Seeking off melee weapons. The window lists what is left off before you pay.
+  Seeking off melee weapons. The elven branched spear's own bonus against moving
+  enemies works on that type only and is left off too. The window lists what is
+  left off before you pay.
 - **Named weapons** keep their special ability, their name and a note of what
   they were made from. They follow the rules of the new type. They still count
   as the original for the campaign weapon recovery.

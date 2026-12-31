@@ -153,6 +153,8 @@ namespace KingmakerGunslinger.CraftMagicItemsCompatibility
         private static object _mundaneFirearms;
         private static object _ammunition;
         private static object _reliableRecipe;
+        // Reliable without a slot it may be used in: it fits no item.
+        private static object _unusableRecipe;
         private static AmmunitionRenderPlan _ammunitionUiPlan;
         private static string _magicFeatGuid;
         private static object _martialData;
@@ -239,6 +241,7 @@ namespace KingmakerGunslinger.CraftMagicItemsCompatibility
                 _mundaneFirearms = null;
                 _ammunition = null;
                 _reliableRecipe = null;
+                _unusableRecipe = null;
                 _ammunitionUiPlan = null;
                 _magicFeatGuid = null;
                 _martialData = null;
@@ -361,6 +364,7 @@ namespace KingmakerGunslinger.CraftMagicItemsCompatibility
                     _mundaneFirearms = mundaneFirearms;
                     _ammunition = ammunition;
                     _reliableRecipe = null;
+                    _unusableRecipe = null;
                     _ammunitionUiPlan = null;
                     _magicFeatGuid = magicFeatGuid;
                     _martialData = martial;
@@ -504,9 +508,13 @@ namespace KingmakerGunslinger.CraftMagicItemsCompatibility
                     catalog.Reliable.AssetGuid, reliable });
                 SynchronizeMundaneIndexes(contract, catalog,
                     mundaneFirearms);
+                object unusable = CreateReliableRecipe(catalog.Reliable);
+                SetField(unusable, "OnlyForSlots",
+                    new Kingmaker.UI.Common.ItemsFilter.ItemType[0]);
                 lock (Gate)
                 {
                     _reliableRecipe = reliable;
+                    _unusableRecipe = unusable;
                     _ammunitionUiPlan = ammunitionUiPlan;
                     _finalized = true;
                     _snapshot = new CraftMagicItemsGraphSnapshot(_generation,
@@ -812,8 +820,8 @@ namespace KingmakerGunslinger.CraftMagicItemsCompatibility
                 catalog.IsOwnType(item.Blueprint as BlueprintItemWeapon);
         }
 
-        /// <summary>The firearm-only recipe, if that quality has no effect on
-        /// that type; otherwise null.</summary>
+        /// <summary>A recipe that fits nothing, if that quality has no effect
+        /// on that type; otherwise null.</summary>
         internal static object RecipeThatDoesNotFit(string enchantmentGuid,
             BlueprintItemWeapon target)
         {
@@ -822,14 +830,24 @@ namespace KingmakerGunslinger.CraftMagicItemsCompatibility
             lock (Gate)
             {
                 catalog = _catalog;
-                recipe = _reliableRecipe;
+                recipe = _unusableRecipe;
             }
             if (catalog == null || target == null) return null;
             return CraftMagicItemsConversionPolicy.LosesQuality(
                 enchantmentGuid == catalog.Reliable.AssetGuid,
                 enchantmentGuid == catalog.Seeking.AssetGuid,
+                IsSpearRule(enchantmentGuid),
                 catalog.IsUpgradeableFirearm(target), target.IsRanged) ?
                 recipe : null;
+        }
+
+        private static bool IsSpearRule(string enchantmentGuid)
+        {
+            var value = ResourcesLibrary.TryGetBlueprint<
+                BlueprintItemEnchantment>(enchantmentGuid);
+            return value != null && value.ComponentsArray != null &&
+                value.ComponentsArray.Any(component => component is
+                    MovementOpportunityAccuracyComponent);
         }
 
         /// <summary>Why this craft must be declined before payment, or null.
@@ -2565,12 +2583,18 @@ namespace KingmakerGunslinger.CraftMagicItemsCompatibility
         // weapon does. The others describe their old type and its rules.
         private static string ReforgedText(BlueprintItemWeapon named)
         {
+            // A named spear's text also has the rules of its type, so its
+            // ability is taken from the enchantment that carries it.
+            BlueprintItemEnchantment spear = named.Enchantments
+                .FirstOrDefault(value => value.ComponentsArray.Any(component =>
+                    component is NamedSpearEffectComponent));
             bool ownEffect = named.ComponentsArray.Any(value =>
                     value is AddFactToEquipmentWielder) ||
                 named.Enchantments.Any(value => value.ComponentsArray.Any(
-                    component => component is EasternNamedWeaponEffectComponent ||
-                        component is NamedSpearEffectComponent));
-            return "Reforged from " + named.Name + "." + (ownEffect ? " " +
+                    component => component is
+                        EasternNamedWeaponEffectComponent));
+            return "Reforged from " + named.Name + "." + (spear != null ?
+                " " + spear.Description : ownEffect ? " " +
                 named.Description : string.Empty);
         }
 
@@ -2878,6 +2902,7 @@ namespace KingmakerGunslinger.CraftMagicItemsCompatibility
                     _mundaneFirearms = null;
                     _ammunition = null;
                     _reliableRecipe = null;
+                    _unusableRecipe = null;
                     _ammunitionUiPlan = null;
                     _magicFeatGuid = null;
                     _martialData = null;
