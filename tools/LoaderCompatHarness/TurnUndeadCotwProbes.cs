@@ -1800,18 +1800,20 @@ namespace KmgLoaderCompatHarness
                 // Re-read before every factory call, including the iterations after a frame yield. Check the
                 // original baseline before a deliberate collision substitutes its private packs.
                 string stage = "before " + kind;
-                var currentInputs = LiveTurnTextInputs();
-                ObserveRegistrationText(stage, currentInputs, textBefore, entryPacks, requiredKeys);
+                IEnumerable<KeyValuePair<string, IDictionary<string, string>>> currentInputs = LiveTurnTextInputs();
                 IDictionary<string, string> privateCurrent = null;
                 if (!stoppedOnCleanupFailure && registrationRemoveLateDuration && kind == "duplicateFx")
                 {
-                    var current = currentInputs.Single(pack => pack.Key == "CurrentPack");
+                    // The control only removes the key, from a private copy. The one ordinary check below must find it: a
+                    // second check here would keep the control green after the ordinary one was lost.
+                    var read = currentInputs.ToArray();
+                    var current = read.Single(pack => pack.Key == "CurrentPack");
                     privateCurrent = new Dictionary<string, string>(current.Value, StringComparer.Ordinal);
                     row["privateDurationRemoved"] = privateCurrent.Remove(MissingKeyControl);
-                    var privateInputs = currentInputs.Select(pack => pack.Key == current.Key
-                        ? new KeyValuePair<string, IDictionary<string, string>>(pack.Key, privateCurrent) : pack);
-                    ObserveRegistrationText(stage, privateInputs, textBefore, entryPacks, requiredKeys);
+                    currentInputs = read.Select(pack => pack.Key == current.Key
+                        ? new KeyValuePair<string, IDictionary<string, string>>(pack.Key, privateCurrent) : pack).ToArray();
                 }
+                ObserveRegistrationText(stage, currentInputs, textBefore, entryPacks, requiredKeys);
                 try
                 {
                     if (!stoppedOnCleanupFailure)
