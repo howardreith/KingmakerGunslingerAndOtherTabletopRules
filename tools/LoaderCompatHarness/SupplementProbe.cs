@@ -664,7 +664,13 @@ namespace KmgLoaderCompatHarness
             object view = RecoveryView(named);
             Record["ledger"] = new JObject { ["owned"] = ((ICollection)Member(view, "OwnedCopies")).Count, ["recorded"] = (bool)Member(view, "Recorded"), ["refusal"] = (string)Member(view, "Refusal") };
             Expect(others.SequenceEqual(after) && Tokens(control).Length == 1, "the removal touched items the crafting mod did not make");
-            Expect((bool)Record["ledger"]["recorded"] && (string)Record["ledger"]["refusal"] != null, "after the removal the katana could be recovered a second time");
+            // The cheat leaves originals alone. With those gone as well, only the record can stop a second recovery.
+            foreach (ItemsCollection from in new[] { bag, stash })
+                foreach (ItemEntity original in from.Where(value => value.Blueprint == named).ToArray()) from.Remove(original);
+            object alone = RecoveryView(named);
+            Record["ledgerWithNoneLeft"] = new JObject { ["owned"] = ((ICollection)Member(alone, "OwnedCopies")).Count, ["recorded"] = (bool)Member(alone, "Recorded"), ["refusal"] = (string)Member(alone, "Refusal") };
+            Expect((int)Record["ledgerWithNoneLeft"]["owned"] == 0 && (bool)Record["ledgerWithNoneLeft"]["recorded"] && ((string)Record["ledgerWithNoneLeft"]["refusal"] ?? "").Contains("already recorded"),
+                "after the removal the katana could be recovered a second time: " + Record["ledgerWithNoneLeft"]);
             Game.Instance.IsPaused = false;
             yield return GameSeconds(2.0);
             Game.Instance.IsPaused = true;
