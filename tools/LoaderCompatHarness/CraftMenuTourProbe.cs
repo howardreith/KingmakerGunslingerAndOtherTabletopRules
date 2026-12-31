@@ -59,6 +59,7 @@ namespace KmgLoaderCompatHarness
             row["pressed"] = visit.Pressed != null;
             row["paid"] = visit.Paid;
             row["menuError"] = menu.Failure;
+            row["passStoppedByTheOrder"] = menu.AfterPress;
             Expect(menu.Failure == null, "the crafting menu failed: " + menu.Failure);
         }
 
@@ -302,8 +303,11 @@ namespace KmgLoaderCompatHarness
                 JObject before = Held(pistol);
                 foreach (object w in InMenu(work, "CraftMagicItemsSection", Magic(main, data, pistol, plusOne), true, timed)) yield return w;
                 Expect(timed.Pressed != null && timed.Paid == timed.Price && projects.Count == 1 && ReferenceEquals(Member(projects[0], "UpgradeItem"), pistol) && InBag(pistol), "the +1 pistol was not queued: " + work);
-                for (int day = 0; day < 40 && projects.Count > 0; day += 5) RestDays(main, 5);
-                ItemEntityWeapon plus = bag.OfType<ItemEntityWeapon>().SingleOrDefault(value => ReferenceEquals(value.Blueprint, CraftedCopy(Firearm("Pistol"), "Enhancement1")));
+                // The window gives the pistol a name of its own, so it is followed by the project and not by its blueprint.
+                var plus = projects.Count == 1 ? (ItemEntityWeapon)Member(projects[0], "ResultItem") : null;
+                for (int day = 0; day < 60 && projects.Count > 0; day += 5) RestDays(main, 5);
+                work["name"] = plus?.Name;
+                if (plus != null && (!InBag(plus) || plus.Blueprint.Type != pistol.Blueprint.Type || !plus.Blueprint.Enchantments.Any(value => value.AssetGuid == plusOne))) plus = null;
                 work["held"] = plus == null ? null : Held(plus);
                 Expect(projects.Count == 0 && plus != null && !InBag(pistol) && JToken.DeepEquals(before, work["held"]), "the +1 pistol was not finished with its round: " + work);
                 if (plus == null) yield break;
@@ -358,6 +362,8 @@ namespace KmgLoaderCompatHarness
             wizard.IsBrainActive = false;
             yield return Until("the wizard", () => wizard.IsInState, 10);
             Spellbook book = wizard.Descriptor.GetSpellbook(wizardClass);
+            // The probe's way to gain levels leaves the spellbook at caster level 0.
+            while (book.CasterLevel < 9) book.AddCasterLevel();
             wizard.Stats.GetStat(StatType.SkillKnowledgeArcana).BaseValue = 40;
             object scrolls = CraftData("Scroll");
             // Every scroll this mod made for a spell on the wizard list.

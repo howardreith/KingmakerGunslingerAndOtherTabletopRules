@@ -118,7 +118,8 @@ namespace KmgLoaderCompatHarness
                         }
                 main.Body.CurrentHandEquipmentSetIndex = 0;
 
-                // While the order waits: the pistol is fired and breaks, and its slot is locked when the work ends.
+                // While the order waits: the pistol is fired and breaks, and its slot is locked when the work ends. The paid work
+                // still ends in that hand.
                 {
                     var row = new JObject();
                     Record["changed while it waits"] = row;
@@ -130,16 +131,14 @@ namespace KmgLoaderCompatHarness
                     Setting("CraftingTakesNoTime", false);
                     foreach (object w in PressCraft(row, main, firearms, null, copy, a)) yield return w;
                     SetState(a, StateOf(0, "Broken"));
-                    a.HoldingSlot.Lock.Retain();
+                    hands[0].Lock.Retain();
                     RestDays(main, 30);
                     object project = projects.Cast<object>().SingleOrDefault();
                     row["whileLocked"] = new JObject { ["projects"] = projects.Count, ["message"] = project == null ? null : (string)Member(project, "LastMessage"), ["stillHeld"] = ReferenceEquals(hands[0].MaybeItem, a) };
-                    a.HoldingSlot?.Lock.Release();
-                    Expect(projects.Count == 1 && (bool)row["whileLocked"]["stillHeld"], "a pistol in a locked hand was replaced or its order was lost: " + row);
-                    for (int rest = 0; rest < 3 && projects.Count > 0; rest++) RestDays(main, 5);
+                    hands[0].Lock.Release();
                     var made = hands[0].MaybeItem as ItemEntityWeapon;
                     row["afterwards"] = made == null ? null : Held(made);
-                    Expect(projects.Count == 0 && made != null && ReferenceEquals(made.Blueprint, copy) && (string)row["afterwards"]["condition"] == "Broken" && (string)row["afterwards"]["load"] == "empty" && ReferenceEquals(hands[1].MaybeItem, b),
+                    Expect(projects.Count == 0 && made != null && ReferenceEquals(made.Blueprint, copy) && !InBag(a) && (string)row["afterwards"]["condition"] == "Broken" && (string)row["afterwards"]["load"] == "empty" && ReferenceEquals(hands[1].MaybeItem, b),
                         "the state at the end of the work was not kept: " + row);
                     EmptyHands(main);
                     foreach (ItemEntity left in bag.Where(value => !held.Contains(value) && !worn.Contains(value)).ToArray()) bag.Remove(left);

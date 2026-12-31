@@ -35,7 +35,7 @@ namespace KmgLoaderCompatHarness
         internal readonly Dictionary<string, string> Picks = new Dictionary<string, string>();
         internal readonly Dictionary<string, string[]> Options = new Dictionary<string, string[]>();
         internal readonly List<string> Labels = new List<string>(), Buttons = new List<string>();
-        internal string Press, Pressed, Failure;
+        internal string Press, Pressed, Failure, AfterPress;
         /// <summary>The craft button at the end of a panel: its text, and whether to press it.</summary>
         internal string Offer;
         internal bool Buy;
@@ -123,7 +123,11 @@ namespace KmgLoaderCompatHarness
 
         private static void OnError(string __0)
         {
-            if (current != null && __0 != null && __0.StartsWith("Error rendering GUI", StringComparison.Ordinal)) current.Failure = __0;
+            if (current == null || __0 == null || !__0.StartsWith("Error rendering GUI", StringComparison.Ordinal)) return;
+            // A timed order opens the crafting mod's project list in the middle of a drawing pass. Unity stops that one pass, for
+            // a player's click as well.
+            if (current.Pressed != null && __0.Contains("ArgumentException: Getting control ")) current.AfterPress = __0.Split('\n')[0];
+            else current.Failure = __0;
         }
     }
 

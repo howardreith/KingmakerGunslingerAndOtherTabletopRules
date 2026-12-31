@@ -40,6 +40,8 @@ namespace KmgLoaderCompatHarness
 
         private ItemEntityWeapon PaidGun(UnitEntityData chemist, string kind, string cartridge, bool rider, BlueprintAbilityResource pool, IDictionary toggles, JObject row)
         {
+            // One infused shot in a round: the next gun is for the next round.
+            Game.Instance.AdvanceGameTime(TimeSpan.FromSeconds(6.5));
             chemist.Descriptor.Resources.Restore(pool);
             ItemEntityWeapon gun = Equip(chemist, Firearm(kind));
             SetState(gun, EmptyNormal());
@@ -162,6 +164,8 @@ namespace KmgLoaderCompatHarness
                         {
                             if (shot != "hit")
                             {
+                                if (chemist.Body.PrimaryHand.HasItem) chemist.Body.PrimaryHand.RemoveItem();
+                                foreach (ItemEntityWeapon left in bag.OfType<ItemEntityWeapon>().Where(value => !held.Contains(value)).ToArray()) bag.Remove(left);
                                 gun = PaidGun(chemist, kind.Kind, kind.Cartridge, kind.Rider, pool, toggles, new JObject());
                                 foreach (object w in Through(route, main, gun, new JObject(), value => made = value)) yield return w;
                                 if (made == null) continue;
