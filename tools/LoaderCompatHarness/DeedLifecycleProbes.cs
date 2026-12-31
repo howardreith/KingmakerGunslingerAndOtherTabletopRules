@@ -317,7 +317,7 @@ namespace KmgLoaderCompatHarness
             evidenceDirectory = directory;
             this.script = script;
             this.ids = ids ?? new Dictionary<string, string>();
-            upgradedGuns = this.ids.TryGetValue("guns", out string guns) && guns == "upgraded";
+            gunKind = this.ids.TryGetValue("guns", out string guns) ? guns : null;
         }
 
         protected override string Step()
@@ -607,6 +607,16 @@ namespace KmgLoaderCompatHarness
                     case "craftedEligibility": routine = CraftedEligibility(); break;
                     case "craftedPublication": routine = CraftedPublication(); break;
                     case "craftedChangedPanel": routine = CraftedChangedPanel(); break;
+                    case "craftedMenuTour": routine = CraftedMenuTour(); break;
+                    case "craftedPair": routine = CraftedPair(); break;
+                    case "craftedPairShots": routine = CraftedPairShots(); break;
+                    case "craftedPairSaveSetup": routine = CraftedPairSaveSetup(); break;
+                    case "craftedPairSaveCheck": routine = CraftedPairSaveCheck(); break;
+                    case "craftedPaidInfusion": routine = CraftedPaidInfusion(); break;
+                    case "craftedConvertedCombat": routine = CraftedConvertedCombat(); break;
+                    case "craftedForkRevisit": routine = CraftedForkRevisit(); break;
+                    case "craftedTooltips": routine = CraftedTooltips(); break;
+                    case "noCraftingMod": routine = NoCraftingMod(); break;
                     case "craftedSaveSetup": routine = CraftedSaveSetup(); break;
                     case "craftedSaveCheck": routine = CraftedSaveCheck(); break;
                     case "craftedConversions": routine = SupplementConversions(); break;
@@ -998,14 +1008,15 @@ namespace KmgLoaderCompatHarness
             return weapon;
         }
 
-        // A step with "guns": "upgraded" runs its whole probe with the crafting mod's +1 copies in place of the plain guns.
-        private static bool upgradedGuns;
+        // A step with "guns": "upgraded" runs its whole probe with the crafting mod's +1 copies in place of the plain guns;
+        // "reforged" with +1 guns that the Supplement made out of a longsword.
+        private static string gunKind;
 
         private static BlueprintItemWeapon Firearm(string kind)
         {
             object catalog = ProductStatic(Bootstrap, "ProductionFirearms");
             var plain = (BlueprintItemWeapon)Member(Member(catalog, kind), "Item");
-            return upgradedGuns ? CraftedCopy(plain, "Enhancement1") : plain;
+            return gunKind == "upgraded" ? CraftedCopy(plain, "Enhancement1") : gunKind == "reforged" ? ReforgedGun(plain) : plain;
         }
 
         /// <summary>One loaded lead ball in a sound firearm, set through the product's own item-state service.</summary>

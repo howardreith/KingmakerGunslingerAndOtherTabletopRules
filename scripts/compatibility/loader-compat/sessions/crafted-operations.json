@@ -1,0 +1,254 @@
+{
+  "name": "crafted-operations",
+  "description": "Original Craft Magic Items 2.1.0 with Call of the Wild and Favored Class: the crafting mod's own menu from first click to delivery, two pistols with one of them changed, and infusions that a Gun Chemist paid for.",
+  "ownerMods": [
+    "CallOfTheWild",
+    "ZFavoredClass",
+    "CraftMagicItems"
+  ],
+  "fixtureSaves": [
+    "KMCS_AFTER_NORMAL_012_MODONLY.zks"
+  ],
+  "launches": [
+    {
+      "label": "menu",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]",
+          "[craft-magic-items][harmony.installed]"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]",
+          "[timed-projects.unguarded]"
+        ]
+      },
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "craftedMenuTour",
+            "match": "craftedMenuTour",
+            "timeoutSeconds": 600,
+            "continueOnFailure": true,
+            "invariants": {
+              "class": "abca4797366d4df0831a418eee39069a",
+              "grit": "9876b3e744dd422b9c259d19861ad222",
+              "crossbow": "19a5092244dcf99478dcd73c974828b1",
+              "ability": "984386dce5bf4788b508e9f61c7568e5",
+              "buff": "88ca4220e3944b65b2b9fb3afea35b08",
+              "product": "candidate"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "label": "two-pistols",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]",
+          "[craft-magic-items][harmony.installed]"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]",
+          "[timed-projects.unguarded]"
+        ]
+      },
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "craftedPair",
+            "match": "craftedPair",
+            "timeoutSeconds": 420,
+            "continueOnFailure": true,
+            "invariants": {
+              "class": "abca4797366d4df0831a418eee39069a",
+              "grit": "9876b3e744dd422b9c259d19861ad222",
+              "crossbow": "19a5092244dcf99478dcd73c974828b1",
+              "ability": "984386dce5bf4788b508e9f61c7568e5",
+              "buff": "88ca4220e3944b65b2b9fb3afea35b08",
+              "product": "candidate"
+            }
+          },
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "craftedPairSaveSetup",
+            "match": "craftedPairSaveSetup",
+            "timeoutSeconds": 180,
+            "continueOnFailure": true,
+            "invariants": {
+              "class": "abca4797366d4df0831a418eee39069a",
+              "grit": "9876b3e744dd422b9c259d19861ad222",
+              "crossbow": "19a5092244dcf99478dcd73c974828b1",
+              "ability": "984386dce5bf4788b508e9f61c7568e5",
+              "buff": "88ca4220e3944b65b2b9fb3afea35b08",
+              "product": "candidate"
+            }
+          },
+          {
+            "op": "saveGame",
+            "label": "kmgpair",
+            "timeoutSeconds": 120
+          },
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "craftedPairShots",
+            "match": "craftedPairShots",
+            "timeoutSeconds": 420,
+            "continueOnFailure": true,
+            "invariants": {
+              "class": "abca4797366d4df0831a418eee39069a",
+              "grit": "9876b3e744dd422b9c259d19861ad222",
+              "crossbow": "19a5092244dcf99478dcd73c974828b1",
+              "ability": "984386dce5bf4788b508e9f61c7568e5",
+              "buff": "88ca4220e3944b65b2b9fb3afea35b08",
+              "product": "candidate"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "label": "two-pistols-fresh-load",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]",
+          "[craft-magic-items][harmony.installed]"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]",
+          "[timed-projects.unguarded]"
+        ]
+      },
+      "harness": {
+        "save": "$written:kmgpair",
+        "steps": [
+          {
+            "op": "expectLoadedFrom",
+            "match": "kmgpair",
+            "label": "loaded-from-kmgpair"
+          },
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "craftedPairSaveCheck",
+            "match": "craftedPairSaveCheck",
+            "timeoutSeconds": 240,
+            "continueOnFailure": true,
+            "invariants": {
+              "class": "abca4797366d4df0831a418eee39069a",
+              "grit": "9876b3e744dd422b9c259d19861ad222",
+              "crossbow": "19a5092244dcf99478dcd73c974828b1",
+              "ability": "984386dce5bf4788b508e9f61c7568e5",
+              "buff": "88ca4220e3944b65b2b9fb3afea35b08",
+              "product": "candidate"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "label": "paid-infusions",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]",
+          "[craft-magic-items][harmony.installed]"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]",
+          "[timed-projects.unguarded]"
+        ]
+      },
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "craftedPaidInfusion",
+            "match": "craftedPaidInfusion",
+            "timeoutSeconds": 1500,
+            "continueOnFailure": true,
+            "invariants": {
+              "class": "abca4797366d4df0831a418eee39069a",
+              "grit": "9876b3e744dd422b9c259d19861ad222",
+              "crossbow": "19a5092244dcf99478dcd73c974828b1",
+              "ability": "984386dce5bf4788b508e9f61c7568e5",
+              "buff": "88ca4220e3944b65b2b9fb3afea35b08",
+              "product": "candidate"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "label": "loot-and-tooltips",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]",
+          "[craft-magic-items][harmony.installed]"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]",
+          "[timed-projects.unguarded]"
+        ]
+      },
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "craftedForkRevisit",
+            "match": "craftedForkRevisit",
+            "timeoutSeconds": 240,
+            "continueOnFailure": true,
+            "invariants": {
+              "class": "abca4797366d4df0831a418eee39069a",
+              "grit": "9876b3e744dd422b9c259d19861ad222",
+              "crossbow": "19a5092244dcf99478dcd73c974828b1",
+              "ability": "984386dce5bf4788b508e9f61c7568e5",
+              "buff": "88ca4220e3944b65b2b9fb3afea35b08",
+              "product": "candidate"
+            }
+          },
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "craftedTooltips",
+            "match": "craftedTooltips",
+            "timeoutSeconds": 180,
+            "continueOnFailure": true,
+            "invariants": {
+              "class": "abca4797366d4df0831a418eee39069a",
+              "grit": "9876b3e744dd422b9c259d19861ad222",
+              "crossbow": "19a5092244dcf99478dcd73c974828b1",
+              "ability": "984386dce5bf4788b508e9f61c7568e5",
+              "buff": "88ca4220e3944b65b2b9fb3afea35b08",
+              "product": "candidate"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

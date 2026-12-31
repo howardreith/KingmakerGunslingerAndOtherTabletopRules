@@ -1,0 +1,317 @@
+{
+  "name": "supplement-neighbors",
+  "description": "Craft Magic Items Supplement 2.0 with Call of the Wild and Favored Class: existing Fighter, Snap Shot and cartridge checks with guns that the Supplement made out of a longsword, and the Gun Chemist's riders, tooltips and daily crafting beside it.",
+  "ownerMods": [
+    "CallOfTheWild",
+    "ZFavoredClass"
+  ],
+  "fixtureSaves": [
+    "KMCS_AFTER_NORMAL_012_MODONLY.zks"
+  ],
+  "privateMods": [
+    "CraftMagicItemsSupplement"
+  ],
+  "launches": [
+    {
+      "label": "reforged-guns-fighter",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]",
+          "[craft-magic-items][harmony.installed]",
+          "provider=CraftMagicItemsSupplement/1.2.0"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]",
+          "[timed-projects.unguarded]",
+          "[conversion.unguarded]",
+          "[contract.incompatible]"
+        ]
+      },
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "fighterFirearmBonuses",
+            "match": "fighterFirearmBonuses",
+            "timeoutSeconds": 900,
+            "continueOnFailure": true,
+            "invariants": {
+              "class": "abca4797366d4df0831a418eee39069a",
+              "grit": "9876b3e744dd422b9c259d19861ad222",
+              "crossbow": "19a5092244dcf99478dcd73c974828b1",
+              "ability": "984386dce5bf4788b508e9f61c7568e5",
+              "buff": "88ca4220e3944b65b2b9fb3afea35b08",
+              "product": "candidate",
+              "guns": "reforged"
+            }
+          },
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "fighterFirearmGloves",
+            "match": "fighterFirearmGloves",
+            "timeoutSeconds": 900,
+            "continueOnFailure": true,
+            "invariants": {
+              "class": "abca4797366d4df0831a418eee39069a",
+              "grit": "9876b3e744dd422b9c259d19861ad222",
+              "crossbow": "19a5092244dcf99478dcd73c974828b1",
+              "ability": "984386dce5bf4788b508e9f61c7568e5",
+              "buff": "88ca4220e3944b65b2b9fb3afea35b08",
+              "product": "candidate",
+              "guns": "reforged"
+            }
+          },
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "fighterFirearmShots",
+            "match": "fighterFirearmShots",
+            "timeoutSeconds": 900,
+            "continueOnFailure": true,
+            "invariants": {
+              "class": "abca4797366d4df0831a418eee39069a",
+              "grit": "9876b3e744dd422b9c259d19861ad222",
+              "crossbow": "19a5092244dcf99478dcd73c974828b1",
+              "ability": "984386dce5bf4788b508e9f61c7568e5",
+              "buff": "88ca4220e3944b65b2b9fb3afea35b08",
+              "product": "candidate",
+              "guns": "reforged"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "label": "reforged-guns-snap-shot",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]",
+          "[craft-magic-items][harmony.installed]",
+          "provider=CraftMagicItemsSupplement/1.2.0"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]",
+          "[timed-projects.unguarded]",
+          "[conversion.unguarded]",
+          "[contract.incompatible]"
+        ]
+      },
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "followUpSnapShot",
+            "match": "followUpSnapShot",
+            "timeoutSeconds": 780,
+            "continueOnFailure": true,
+            "invariants": {
+              "class": "abca4797366d4df0831a418eee39069a",
+              "grit": "9876b3e744dd422b9c259d19861ad222",
+              "crossbow": "19a5092244dcf99478dcd73c974828b1",
+              "ability": "984386dce5bf4788b508e9f61c7568e5",
+              "buff": "88ca4220e3944b65b2b9fb3afea35b08",
+              "product": "candidate",
+              "guns": "reforged"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "label": "reforged-guns-cartridges",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]",
+          "[craft-magic-items][harmony.installed]",
+          "provider=CraftMagicItemsSupplement/1.2.0"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]",
+          "[timed-projects.unguarded]",
+          "[conversion.unguarded]",
+          "[contract.incompatible]"
+        ]
+      },
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "gunChemistCartridgeResolution",
+            "match": "gunChemistCartridgeResolution",
+            "timeoutSeconds": 300,
+            "continueOnFailure": true,
+            "invariants": {
+              "class": "abca4797366d4df0831a418eee39069a",
+              "grit": "9876b3e744dd422b9c259d19861ad222",
+              "crossbow": "19a5092244dcf99478dcd73c974828b1",
+              "ability": "984386dce5bf4788b508e9f61c7568e5",
+              "buff": "88ca4220e3944b65b2b9fb3afea35b08",
+              "product": "candidate",
+              "guns": "reforged"
+            }
+          },
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "gunChemistTooltips26",
+            "match": "gunChemistTooltips26",
+            "timeoutSeconds": 300,
+            "continueOnFailure": true,
+            "invariants": {
+              "class": "abca4797366d4df0831a418eee39069a",
+              "grit": "9876b3e744dd422b9c259d19861ad222",
+              "crossbow": "19a5092244dcf99478dcd73c974828b1",
+              "ability": "984386dce5bf4788b508e9f61c7568e5",
+              "buff": "88ca4220e3944b65b2b9fb3afea35b08",
+              "product": "candidate"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "label": "gun-chemist-riders",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]",
+          "[craft-magic-items][harmony.installed]",
+          "provider=CraftMagicItemsSupplement/1.2.0"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]",
+          "[timed-projects.unguarded]",
+          "[conversion.unguarded]",
+          "[contract.incompatible]"
+        ]
+      },
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "gunChemistAcceptanceRiders",
+            "match": "gunChemistAcceptanceRiders",
+            "timeoutSeconds": 900,
+            "continueOnFailure": true,
+            "invariants": {
+              "class": "abca4797366d4df0831a418eee39069a",
+              "grit": "9876b3e744dd422b9c259d19861ad222",
+              "crossbow": "19a5092244dcf99478dcd73c974828b1",
+              "ability": "984386dce5bf4788b508e9f61c7568e5",
+              "buff": "88ca4220e3944b65b2b9fb3afea35b08",
+              "product": "candidate",
+              "guns": "upgraded"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "label": "daily-crafting",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]",
+          "[craft-magic-items][harmony.installed]",
+          "provider=CraftMagicItemsSupplement/1.2.0"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]",
+          "[timed-projects.unguarded]",
+          "[conversion.unguarded]",
+          "[contract.incompatible]"
+        ]
+      },
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "gunChemistAcceptanceCraftingSetup",
+            "match": "gunChemistAcceptanceCraftingSetup",
+            "timeoutSeconds": 600,
+            "continueOnFailure": true,
+            "invariants": {
+              "class": "abca4797366d4df0831a418eee39069a",
+              "grit": "9876b3e744dd422b9c259d19861ad222",
+              "crossbow": "19a5092244dcf99478dcd73c974828b1",
+              "ability": "984386dce5bf4788b508e9f61c7568e5",
+              "buff": "88ca4220e3944b65b2b9fb3afea35b08",
+              "product": "candidate"
+            }
+          },
+          {
+            "op": "saveGame",
+            "label": "gcacc1",
+            "timeoutSeconds": 120
+          }
+        ]
+      }
+    },
+    {
+      "label": "daily-crafting-fresh-load",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]",
+          "[craft-magic-items][harmony.installed]",
+          "provider=CraftMagicItemsSupplement/1.2.0"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]",
+          "[timed-projects.unguarded]",
+          "[conversion.unguarded]",
+          "[contract.incompatible]"
+        ]
+      },
+      "harness": {
+        "save": "$written:gcacc1",
+        "steps": [
+          {
+            "op": "expectLoadedFrom",
+            "match": "gcacc1",
+            "label": "loaded-from-gcacc1"
+          },
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "gunChemistAcceptanceCraftingCheck",
+            "match": "gunChemistAcceptanceCraftingCheck",
+            "timeoutSeconds": 600,
+            "continueOnFailure": true,
+            "invariants": {
+              "class": "abca4797366d4df0831a418eee39069a",
+              "grit": "9876b3e744dd422b9c259d19861ad222",
+              "crossbow": "19a5092244dcf99478dcd73c974828b1",
+              "ability": "984386dce5bf4788b508e9f61c7568e5",
+              "buff": "88ca4220e3944b65b2b9fb3afea35b08",
+              "product": "candidate"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

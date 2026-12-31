@@ -277,7 +277,19 @@ namespace KmgLoaderCompatHarness
             Type bridge = Product("KingmakerGunslinger.CraftMagicItemsCompatibility.CraftMagicItemsReflectionBridge");
             var bases = (IEnumerable)Member(bridge.GetField("_exoticData", CraftAny).GetValue(null), "NewItemBaseIDs");
             bool offered = bases.Cast<object>().Any(value => ReferenceEquals(value, katana));
-            bool off = ids.TryGetValue("off", out string module) && module == "eastern";
+            ids.TryGetValue("off", out string module);
+            bool off = module == "eastern";
+            // Each module takes away its own new items and no other's.
+            var offeredBy = new JObject();
+            rows["offeredByModule"] = offeredBy;
+            foreach (KeyValuePair<string, string> one in new Dictionary<string, string> { { "gunslinger", "CraftMundaneKMGFirearms" }, { "eastern", null }, { "spears", null } })
+            {
+                object[] all = ((Array)CraftMain().GetField("ItemCraftingData", CraftAny).GetValue(null)).Cast<object>().ToArray();
+                bool there = one.Key == "gunslinger" ? all.Any(value => (string)Member(value, "Name") == one.Value) : one.Key == "eastern" ? offered :
+                    bases.Cast<BlueprintItem>().Any(value => value != null && value.name.IndexOf("BranchedSpear", StringComparison.OrdinalIgnoreCase) >= 0);
+                offeredBy[one.Key] = there;
+                Expect(there != (module == one.Key), "with " + (module ?? "no module") + " off, new items of \"" + one.Key + "\" are " + (there ? "" : "not ") + "offered");
+            }
             rows["katanaOffered"] = offered;
             Expect(offered != off, "a new katana is " + (offered ? "" : "not ") + "offered");
             ItemEntityWeapon owned = Upgraded(new ItemEntityWeapon(katana), "Enhancement1");

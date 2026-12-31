@@ -12,7 +12,11 @@ using Kingmaker.Blueprints.Items.Equipment;
 using Kingmaker.Blueprints.Items.Weapons;
 using Kingmaker.EntitySystem.Entities;
 using Kingmaker.Items;
+using Kingmaker.Items.Slots;
+using Kingmaker.UnitLogic.Buffs.Blueprints;
 using Kingmaker.UnitLogic.Commands;
+using Kingmaker.RuleSystem;
+using Kingmaker.RuleSystem.Rules;
 using Newtonsoft.Json.Linq;
 using UnityEngine;
 using UnityModManagerNet;
@@ -32,10 +36,14 @@ namespace KmgLoaderCompatHarness
         internal readonly Dictionary<string, string[]> Options = new Dictionary<string, string[]>();
         internal readonly List<string> Labels = new List<string>(), Buttons = new List<string>();
         internal string Press, Pressed, Failure;
+        /// <summary>The craft button at the end of a panel: its text, and whether to press it.</summary>
+        internal string Offer;
+        internal bool Buy;
+        private Action draw;
         internal int Repaints;
         private UnityModManager.ModEntry entry;
 
-        internal static CraftMenu Open(Type main, string section)
+        internal static CraftMenu Open(Type main, string section, Action draw = null)
         {
             const BindingFlags Any = BindingFlags.Static | BindingFlags.NonPublic | BindingFlags.Public;
             if (!installed)
@@ -47,12 +55,14 @@ namespace KmgLoaderCompatHarness
                 harmony.Patch(ui.GetMethod("RenderButton", Any, null, new[] { typeof(string), typeof(bool) }, null), null, own("OnButton"));
                 harmony.Patch(ui.GetMethod("RenderSelection", Any), null, own("OnSelection"));
                 harmony.Patch(typeof(UnityModManager.ModEntry.ModLogger).GetMethod("Error", BindingFlags.Instance | BindingFlags.Public, null, new[] { typeof(string) }, null), own("OnError"), null);
+                harmony.Patch(typeof(GUILayout).GetMethod("Button", new[] { typeof(string), typeof(GUILayoutOption[]) }), null, own("OnCraftButton"));
                 installed = true;
             }
             FieldInfo shown = main.GetField("currentSection", Any);
             shown.SetValue(null, Enum.Parse(shown.FieldType, section));
             var holder = new GameObject("KmgCraftMenu");
             current = holder.AddComponent<CraftMenu>();
+            current.draw = draw;
             current.entry = UnityModManager.modEntries.Single(value => value.Assembly == main.Assembly);
             return current;
         }
@@ -66,9 +76,9 @@ namespace KmgLoaderCompatHarness
         private void OnGUI()
         {
             if (!ReferenceEquals(current, this) || Failure != null || Pressed != null) return;
-            if (Event.current.type == EventType.Layout) { Labels.Clear(); Buttons.Clear(); }
+            if (Event.current.type == EventType.Layout) { Labels.Clear(); Buttons.Clear(); Offer = null; }
             GUILayout.BeginArea(new Rect(20, 20, 1100, 680), GUI.skin.box);
-            try { entry.OnGUI(entry); }
+            try { if (draw != null) draw(); else entry.OnGUI(entry); }
             catch (Exception exception) { if (exception is ExitGUIException) throw; Failure = exception.ToString(); }
             GUILayout.EndArea();
             if (Event.current.type == EventType.Repaint) Repaints++;
@@ -89,12 +99,24 @@ namespace KmgLoaderCompatHarness
             __result = true;
         }
 
+        private static void OnCraftButton(string __0, ref bool __result)
+        {
+            if (current == null || __0 == null || !__0.Contains(" for ") || !__0.StartsWith("Craft ", StringComparison.Ordinal) && !__0.StartsWith("Upgrade ", StringComparison.Ordinal)) return;
+            // A spell panel has one button for every spell; Press names the one that is meant.
+            if (current.Press != null && !__0.Contains(current.Press)) return;
+            current.Offer = __0;
+            if (!current.Buy || current.Pressed != null || current.Repaints < 5 || Event.current.type != EventType.Repaint) return;
+            current.Pressed = __0;
+            __result = true;
+        }
+
+        /// <summary>A pick is an option's exact text, "#" and its place, or "~" and a part of it.</summary>
         private static void OnSelection(string __0, string[] __1, ref int __result)
         {
             if (current == null) return;
             current.Options[__0] = __1.ToArray();
             if (!current.Picks.TryGetValue(__0, out string pick)) return;
-            int index = pick.StartsWith("#", StringComparison.Ordinal) ? int.Parse(pick.Substring(1)) : Array.IndexOf(__1, pick);
+            int index = pick.StartsWith("#", StringComparison.Ordinal) ? int.Parse(pick.Substring(1)) : pick.StartsWith("~", StringComparison.Ordinal) ? Array.FindIndex(__1, value => value.Contains(pick.Substring(1))) : Array.IndexOf(__1, pick);
             if (index < 0 || index >= __1.Length) current.Failure = "no '" + pick + "' under '" + __0 + "': " + string.Join(" | ", __1);
             else __result = index;
         }
@@ -381,6 +403,7 @@ namespace KmgLoaderCompatHarness
             try
             {
                 HeldBonus[] named = NamedWeaponBonuses().ToArray();
+                BlueprintBuff[] forms = ResourcesLibrary.GetBlueprints<BlueprintBuff>().Where(value => value.ComponentsArray.OfType<Kingmaker.UnitLogic.Buffs.Polymorph>().Any()).OrderBy(value => value.name, StringComparer.Ordinal).ToArray();
                 foreach (KeyValuePair<string, Dictionary<BlueprintItemWeapon, BlueprintItemWeapon>> kind in new Dictionary<string, Dictionary<BlueprintItemWeapon, BlueprintItemWeapon>> { { "newLook: ", lookCopies }, { "reforged: ", nestedCopies } })
                 {
                     copyKind = kind.Key;
@@ -390,6 +413,8 @@ namespace KmgLoaderCompatHarness
                     HeldBonus moonlit = named.Single(value => value.OneHanded);
                     if (kind.Value.ContainsKey(moonlit.Weapon)) foreach (object w in CraftedMoonlitDamage(moonlit, from, to)) yield return w;
                     if (kind.Value.ContainsKey(SunderNodachi())) foreach (object w in CraftedCleave(from, to)) yield return w;
+                    foreach (HeldBonus bonus in named.Where(value => kind.Value.ContainsKey(value.Weapon)))
+                        foreach (object w in ThroughForms(new HeldBonus { Key = kind.Key + bonus.Key + "_inForms", Weapon = kind.Value[bonus.Weapon], Grant = bonus.Grant, Read = bonus.Read, Value = bonus.Value, OneHanded = bonus.OneHanded }, forms, false, from, to)) yield return w;
                 }
                 copyKind = "";
                 copyOf = null;
@@ -540,6 +565,26 @@ namespace KmgLoaderCompatHarness
             return Product("KingmakerGunslinger.Acquisition.CampaignWeaponRecovery").GetMethod("Inspect", CraftAny).Invoke(null, new[] { Member(placement, "Key") });
         }
 
+        /// <summary>Whose look a crafted weapon has, from the record in its own identity.</summary>
+        private static string DonorOf(BlueprintItemWeapon weapon)
+        {
+            var match = System.Text.RegularExpressions.Regex.Match(weapon.AssetGuid, "visual=([0-9a-f]{32})");
+            return match.Success ? match.Groups[1].Value : null;
+        }
+
+        /// <summary>The model and the picture of a loaded weapon are those of the one item its identity names.</summary>
+        private JObject LookOf(ItemEntityWeapon item, BlueprintItemWeapon plain)
+        {
+            string guid = DonorOf(item.Blueprint);
+            var donor = guid == null ? null : ResourcesLibrary.TryGetBlueprint<BlueprintItemWeapon>(guid);
+            // The same donor as a fresh process would pick now, so a wrong stored one is seen.
+            BlueprintItemEquipment offered = Looks(plain).First(value => ModelOf(value).name != ModelOf(plain).name);
+            var row = new JObject { ["donor"] = guid, ["donorName"] = donor?.Name, ["offeredFirst"] = offered.AssetGuid, ["model"] = ModelOf(item.Blueprint).name };
+            row["exact"] = donor != null && guid == offered.AssetGuid && ReferenceEquals(ModelOf(item.Blueprint), ModelOf(donor)) && ReferenceEquals(item.Blueprint.Icon, donor.Icon) && !ReferenceEquals(ModelOf(donor), ModelOf(plain));
+            Expect((bool)row["exact"], "the saved look of " + item.Name + " is not its donor's: " + row);
+            return row;
+        }
+
         private IEnumerator<object> SupplementSaveSetup()
         {
             Game.Instance.IsPaused = true;
@@ -556,9 +601,12 @@ namespace KmgLoaderCompatHarness
             ItemEntityWeapon pistol = Give(Firearm("Pistol"));
             LoadRound(pistol);
             var before = new HashSet<ItemEntity>(bag);
-            CraftCall("TransmuteItemAppearance", pistol, Looks(pistol.Blueprint).First(value => ModelOf(value).name != ModelOf(pistol.Blueprint).name));
+            BlueprintItemEquipment donor = Looks(pistol.Blueprint).First(value => ModelOf(value).name != ModelOf(pistol.Blueprint).name);
+            CraftCall("TransmuteItemAppearance", pistol, donor);
             ItemEntityWeapon made = bag.OfType<ItemEntityWeapon>().Single(value => !before.Contains(value));
             Record["pistol"] = CraftOps.Describe(made);
+            Record["pistolDonor"] = donor.AssetGuid;
+            Expect(ReferenceEquals(made.Blueprint, ResourcesLibrary.TryGetBlueprint(made.Blueprint.AssetGuid)) && DonorOf(made.Blueprint) == donor.AssetGuid, "the pistol's own name does not say whose look it has: " + made.Blueprint.AssetGuid);
             // This campaign has recovered the katana before.
             Type ledger = Product("KingmakerGunslinger.Acquisition.UnitPartCampaignWeaponRecovery");
             object part = typeof(Kingmaker.UnitLogic.UnitDescriptor).GetMethods(CraftAny).Single(value => value.Name == "Ensure" && value.IsGenericMethodDefinition && value.GetParameters().Length == 0).MakeGenericMethod(ledger).Invoke(main.Descriptor, null);
@@ -582,7 +630,8 @@ namespace KmgLoaderCompatHarness
             Record["pistol"] = CraftOps.Describe(pistol);
             Record["models"] = new JArray(ModelOf(stored.Blueprint).name, ModelOf(named).name, ModelOf(pistol.Blueprint).name, ModelOf(Firearm("Pistol")).name);
             Expect(worn != null && worn.Blueprint.Description.StartsWith("Reforged from " + named.Name, StringComparison.Ordinal), "the reforged katana lost its history in the save");
-            Expect(ModelOf(stored.Blueprint).name != ModelOf(named).name && ModelOf(pistol.Blueprint).name != ModelOf(Firearm("Pistol")).name && Tokens(pistol).Length == 1, "a new look or the pistol's round did not survive the save");
+            Record["looks"] = new JObject { ["katana"] = LookOf(stored, named), ["pistol"] = LookOf(pistol, Firearm("Pistol")) };
+            Expect(Tokens(pistol).Length == 1, "the pistol's round did not survive the save");
             object view = RecoveryView(named);
             Record["owned"] = new JArray(((IEnumerable)Member(view, "OwnedCopies")).Cast<object>().Select(value => value.ToString()));
             Record["recorded"] = (bool)Member(view, "Recorded");
@@ -595,18 +644,89 @@ namespace KmgLoaderCompatHarness
             try
             {
                 HeldBonus moonlit = NamedWeaponBonuses().Single(value => value.OneHanded);
-                foreach (KeyValuePair<string, BlueprintItemWeapon> one in new Dictionary<string, BlueprintItemWeapon> { { "savedReforged: ", worn.Blueprint }, { "savedNewLook: ", stored.Blueprint } })
+                HandSlot wornIn = main.Body.HandsEquipmentSets.Last().PrimaryHand;
+                wornIn.RemoveItem();
+                if (InBag(worn)) Game.Instance.Player.Inventory.Remove(worn);
+                Game.Instance.Player.SharedStash.Remove(stored);
+                foreach (KeyValuePair<string, ItemEntityWeapon> one in new Dictionary<string, ItemEntityWeapon> { { "savedReforged: ", worn }, { "savedNewLook: ", stored } })
                 {
                     copyKind = one.Key;
-                    copyOf = weapon => one.Value;
+                    copyOf = weapon => one.Value.Blueprint;
+                    entityOf = weapon => one.Value;
                     foreach (object w in CraftedStat(moonlit, from, to)) yield return w;
                 }
+                foreach (object w in SavedLooksInUse(new Dictionary<string, ItemEntityWeapon> { { "pistol", pistol }, { "katana", stored } }, from, to)) yield return w;
+                foreach (ItemEntityWeapon one in new[] { worn, stored }) if (InBag(one)) Game.Instance.Player.Inventory.Remove(one);
+                if (!InBag(pistol)) Game.Instance.Player.Inventory.Add(pistol);
+                wornIn.InsertItem(worn);
+                Game.Instance.Player.SharedStash.Add(stored);
             }
             finally
             {
+                entityOf = null;
                 copyKind = "";
                 copyOf = null;
                 Restore(silenced);
+            }
+        }
+
+        /// <summary>The saved items themselves after the restart: one model, the donor's, in the hand and in an attack, and their own mechanics.</summary>
+        private IEnumerable<object> SavedLooksInUse(Dictionary<string, ItemEntityWeapon> items, Vector3 from, Vector3 to)
+        {
+            foreach (KeyValuePair<string, ItemEntityWeapon> one in items)
+            {
+                var row = new JObject();
+                Record["used after the restart: " + one.Key] = row;
+                bool gun = one.Key == "pistol";
+                BlueprintItemWeapon plain = gun ? Firearm("Pistol") : SavedNamed();
+                string want = ModelOf(one.Value.Blueprint).name, other = ModelOf(plain).name;
+                UnitEntityData unit = SpawnFriendly("Restarted_" + one.Key, from);
+                Level(unit, ClassOf(gun ? "abca4797366d4df0831a418eee39069a" : FighterClass), null, 1);
+                unit.IsBrainActive = false;
+                UnitEntityData mark = SpawnHostile(unit, gun ? Vector3.Lerp(from, to, 0.35f) : from + (to - from).normalized * 1.5f);
+                mark.IsBrainActive = false;
+                observer.Shooters.Add(unit);
+                yield return Until("the wielder", () => unit.IsInState && mark.IsInState, 10);
+                mark.Stats.HitPoints.BaseValue = 100000;
+                unit.Descriptor.Stats.BaseAttackBonus.BaseValue = 50;
+                Hands(unit)[1].RemoveItem();
+                Hands(unit)[0].RemoveItem();
+                if (InBag(one.Value)) Game.Instance.Player.Inventory.Remove(one.Value);
+                unit.Body.PrimaryHand.InsertItem(one.Value);
+                unit.View.HandsEquipment.UpdateAll();
+                unit.View.HandsEquipment.ForceSwitch(true);
+                Game.Instance.IsPaused = false;
+                yield return GameSeconds(2.0);
+                row["inTheHand"] = new JArray(Shown(unit, want), Shown(unit, other));
+                RuleCalculateWeaponStats now = Rulebook.Trigger(new RuleCalculateWeaponStats(unit, one.Value, null)), usual = Rulebook.Trigger(new RuleCalculateWeaponStats(unit, new ItemEntityWeapon(plain), null));
+                row["sameMechanics"] = one.Value.Blueprint.Type == plain.Type && one.Value.Blueprint.Category == plain.Category && now.DamageDescription.First().Dice.ToString() == usual.DamageDescription.First().Dice.ToString() &&
+                    now.CriticalEdge == usual.CriticalEdge && now.CriticalMultiplier == usual.CriticalMultiplier && Fixed(one.Value.Blueprint).SequenceEqual(Fixed(plain));
+                Fight(unit, mark);
+                unit.CombatState.Cooldown.StandardAction = 0f;
+                int hurt = mark.Damage, during = 0;
+                observer.EverySwing = new KeyValuePair<UnitEntityData, int>(unit, Seed(15));
+                var attack = new UnitAttack(mark) { IsSingleAttack = true };
+                attack.IgnoreCooldown(null);
+                unit.Commands.Run(attack);
+                double began = Now();
+                while (!attack.IsFinished && Now() < began + 8d)
+                {
+                    during = Math.Max(during, Shown(unit, want) + 10 * Shown(unit, other));
+                    yield return null;
+                }
+                observer.EverySwing = default;
+                yield return GameSeconds(1.5);
+                Game.Instance.IsPaused = true;
+                row["attack"] = new JObject { ["result"] = attack.Result.ToString(), ["mostShownInOneFrame"] = during, ["damage"] = mark.Damage - hurt, ["after"] = new JArray(Shown(unit, want), Shown(unit, other)), ["rounds"] = gun ? Tokens(one.Value).Length : 0 };
+                Expect((int)row["inTheHand"][0] == 1 && (int)row["inTheHand"][1] == 0 && (bool)row["sameMechanics"] && during == 1 && mark.Damage > hurt && (int)row["attack"]["after"][0] == 1 && (int)row["attack"]["after"][1] == 0 && (int)row["attack"]["rounds"] == 0,
+                    "the saved " + one.Key + " with its new look: " + row);
+                foreach (UnitEntityData two in new[] { unit, mark }) { two.Commands.InterruptAll(true); two.CombatState.LeaveCombat(); }
+                unit.Body.PrimaryHand.RemoveItem();
+                if (InBag(one.Value)) Game.Instance.Player.Inventory.Remove(one.Value);
+                observer.Shooters.Remove(unit);
+                TakeAway(unit, mark);
+                Game.Instance.Player.UpdateIsInCombat();
+                yield return null;
             }
         }
 
@@ -630,6 +750,15 @@ namespace KmgLoaderCompatHarness
             long worth = doomed.Sum(value => (long)value.Blueprint.Cost * Math.Max(1, value.Count)), money = Game.Instance.Player.Money;
             CraftCall("RemoveAllModCreatedItems");
             var upgrades = (IDictionary)CraftMain().GetField("ItemUpgradeProjects", CraftAny).GetValue(null);
+            // What still points at an item that is gone.
+            Func<ItemEntity, bool> gone = value => value != null && doomed.Contains(value) && !bag.Contains(value) && !stash.Contains(value);
+            Record["staleReferences"] = new JObject
+            {
+                ["handSlots"] = Game.Instance.Player.AllCharacters.SelectMany(value => value.Body.HandsEquipmentSets).SelectMany(value => new HandSlot[] { value.PrimaryHand, value.SecondaryHand }).Count(value => gone(value.MaybeItem)),
+                ["projectSources"] = Projects(main, out object clock).Cast<object>().Count(value => gone((ItemEntity)Member(value, "UpgradeItem"))),
+                ["projectResults"] = Projects(main, out clock).Cast<object>().Count(value => gone((ItemEntity)Member(value, "ResultItem"))),
+                ["index"] = upgrades.Keys.Cast<ItemEntity>().Count(gone)
+            };
             Record["removal"] = new JObject
             {
                 ["craftedBefore"] = doomed.Length, ["equippedAmongThem"] = doomed.Count(value => value.Wielder != null), ["listedWorth"] = worth, ["paid"] = Game.Instance.Player.Money - money,

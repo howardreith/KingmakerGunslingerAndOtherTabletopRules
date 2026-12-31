@@ -41,6 +41,8 @@ namespace KmgLoaderCompatHarness
 
         private static Type CraftMain() => CraftOps.CmiMain();
 
+        private static bool HasCrafting() => UnityModManagerNet.UnityModManager.modEntries.Any(value => value.Info.Id.StartsWith("CraftMagicItems", StringComparison.Ordinal));
+
         /// <summary>The crafting mod's copy of a weapon with one more enchantment it does not have yet.</summary>
         private static BlueprintItemWeapon CraftedCopy(BlueprintItemWeapon weapon, string enchantment = null)
         {
@@ -95,17 +97,12 @@ namespace KmgLoaderCompatHarness
                     foreach (object w in CraftedStat(bonus, from, to)) yield return w;
                 foreach (object w in CraftedMoonlitDamage(named.Single(value => value.OneHanded), from, to)) yield return w;
                 foreach (object w in CraftedCleave(from, to)) yield return w;
+                foreach (object w in CraftedNamedControls(from, to)) yield return w;
             }
             finally
             {
                 Restore(silenced);
             }
-        }
-
-        private int StatWith(UnitEntityData unit, UnitEntityData target, HeldBonus bonus, BlueprintItemWeapon weapon)
-        {
-            Wield(unit, new HeldBonus { Weapon = weapon, OneHanded = bonus.OneHanded });
-            return bonus.Read(unit, target);
         }
 
         /// <summary>How the copies under test are made, and what their rows are called. Without it: one ordinary upgrade.</summary>
@@ -114,65 +111,123 @@ namespace KmgLoaderCompatHarness
 
         private BlueprintItemWeapon CopyOf(BlueprintItemWeapon weapon) => copyOf == null ? CraftedCopy(weapon) : copyOf(weapon);
 
-        /// <summary>The buff-based bonuses are earned by the copy itself: a confirmed critical hit or an opportunity attack.</summary>
+        /// <summary>The very item to test, where one was saved; otherwise a new one of its kind.</summary>
+        private Func<BlueprintItemWeapon, ItemEntityWeapon> entityOf;
+
+        private void Hold(UnitEntityData unit, ItemEntityWeapon item, bool oneHanded)
+        {
+            Hands(unit)[1].RemoveItem();
+            Hands(unit)[0].RemoveItem();
+            if (InBag(item)) Game.Instance.Player.Inventory.Remove(item);
+            unit.Body.PrimaryHand.InsertItem(item);
+            if (oneHanded) unit.Body.SecondaryHand.InsertItem(new ItemEntityWeapon(ResourcesLibrary.GetBlueprints<BlueprintItemWeapon>().Single(value => value.name == "StandardDagger")));
+            if (!ReferenceEquals(unit.Body.PrimaryHand.MaybeItem, item)) throw new InvalidOperationException(item.Blueprint.name + " did not stay in the hand");
+        }
+
+        private RuleAttackWithWeapon Strike(UnitEntityData unit, UnitEntityData target, ItemEntityWeapon weapon, int natural, bool opportunity)
+        {
+            UnityEngine.Random.InitState(Seed(natural));
+            return Rulebook.Trigger(new RuleAttackWithWeapon(unit, target, weapon, 0) { IsAttackOfOpportunity = opportunity });
+        }
+
+        private static string Definition(BlueprintItemWeapon weapon) => string.Join(",", Fixed(weapon)) + "|" + weapon.Cost + "|" + weapon.Name + "|" + weapon.Description + "|" + weapon.Type.AssetGuid + "|" + string.Join(",", weapon.Enchantments.SelectMany(value => value.ComponentsArray).Select(value => value == null ? "none" : value.name));
+
+        /// <summary>
+        /// The original, the copy under test and one more copy, each in a hand of its own and each earning its bonus with its
+        /// own attack. A buff-based bonus must not come from a miss or an ordinary hit; every bonus must go with the weapon,
+        /// with the weapon set and after its round, and come back with the weapon while it still runs.
+        /// </summary>
         private IEnumerable<object> CraftedStat(HeldBonus bonus, Vector3 from, Vector3 to)
         {
             var row = new JObject();
             Record[copyKind + bonus.Key] = row;
-            UnitEntityData unit = Heir("Crafted_" + bonus.Key, FighterClass, from, to, out UnitEntityData target);
-            yield return Until("the wielder", () => unit.IsInState && target.IsInState, 10);
-            unit.Descriptor.Stats.BaseAttackBonus.BaseValue = 100;
-            BlueprintItemWeapon copy = CopyOf(bonus.Weapon);
+            // Without a crafting mod only the original is there to be tested.
+            bool crafting = HasCrafting();
+            BlueprintItemWeapon copy = crafting ? CopyOf(bonus.Weapon) : bonus.Weapon;
             row["copy"] = copy.AssetGuid;
             var fact = ResourcesLibrary.GetBlueprints<Kingmaker.Blueprints.Facts.BlueprintUnitFact>().Single(value => value.name == bonus.Key);
             var buff = fact as BlueprintBuff;
             BlueprintItemWeapon plain = ResourcesLibrary.GetBlueprints<BlueprintItemWeapon>().Single(value => value.name == "StandardLongsword");
-            Wield(unit, new HeldBonus { Weapon = copy, OneHanded = bonus.OneHanded });
-            if (buff != null)
+            BlueprintItemWeapon second = !crafting ? copy : CraftedCopy(copy, copy.Enchantments.Any(value => value.name == "Shock") ? "Thundering" : "Shock");
+            string original = Definition(bonus.Weapon), first = Definition(copy);
+            ItemEntityWeapon sibling = GiveItem(bonus.Weapon);
+            int siblingParts = sibling.Enchantments.Count;
+            var kinds = new Dictionary<string, ItemEntityWeapon> { { "original", new ItemEntityWeapon(bonus.Weapon) } };
+            if (crafting)
             {
-                ItemEntityWeapon held = unit.Body.PrimaryHand.MaybeWeapon;
-                if (bonus.Key.Contains("Boughkeeper"))
+                kinds.Add("copy", entityOf == null ? new ItemEntityWeapon(copy) : entityOf(copy));
+                kinds.Add("anotherCopy", new ItemEntityWeapon(second));
+            }
+            foreach (KeyValuePair<string, ItemEntityWeapon> kind in kinds)
+            {
+                var step = new JObject();
+                row[kind.Key] = step;
+                // A new wielder each time: nothing that another weapon earned can be read here.
+                UnitEntityData unit = Heir("Crafted_" + bonus.Key + kind.Key, FighterClass, from, to, out UnitEntityData target);
+                yield return Until("the wielder", () => unit.IsInState && target.IsInState, 10);
+                unit.Descriptor.Stats.BaseAttackBonus.BaseValue = 100;
+                target.Stats.HitPoints.BaseValue = 100000;
+                ItemEntityWeapon held = kind.Value;
+                Hold(unit, new ItemEntityWeapon(plain), bonus.OneHanded);
+                int bare = bonus.Read(unit, target);
+                Hold(unit, held, bonus.OneHanded);
+                if (buff != null)
                 {
-                    AttackBonus(unit, target, held, false);
-                    row["afterOrdinaryAttack"] = OnUnit(unit, buff) != null;
-                    AttackBonus(unit, target, held, true);
+                    bool spear = bonus.Key.Contains("Boughkeeper");
+                    var earned = new JObject();
+                    step["earnedBy"] = earned;
+                    Strike(unit, target, held, 1, spear);
+                    earned[spear ? "missed opportunity attack" : "miss"] = OnUnit(unit, buff) != null;
+                    Strike(unit, target, held, 10, false);
+                    earned["ordinary hit"] = OnUnit(unit, buff) != null;
+                    if (spear) Strike(unit, target, held, 10, true); else ConfirmedCritical(unit, target, held, null);
+                    earned[spear ? "opportunity attack that hits" : "confirmed critical hit"] = OnUnit(unit, buff) != null;
+                    Expect(earned.Properties().Select(value => (bool)value.Value).SequenceEqual(new[] { false, false, true }), copyKind + bonus.Key + ", " + kind.Key + ": earned by " + earned);
                 }
-                else
+                else Expect(unit.Descriptor.HasFact(fact), copyKind + bonus.Key + ", " + kind.Key + ": its feature was not granted");
+                var values = new JObject { ["held"] = bonus.Read(unit, target) - bare };
+                step["bonus"] = values;
+                Hold(unit, new ItemEntityWeapon(plain), bonus.OneHanded);
+                values["another weapon"] = bonus.Read(unit, target) - bare;
+                Hold(unit, held, bonus.OneHanded);
+                values["held again"] = bonus.Read(unit, target) - bare;
+                unit.Body.CurrentHandEquipmentSetIndex = 1;
+                values["other weapon set"] = bonus.Read(unit, target) - bare;
+                unit.Body.CurrentHandEquipmentSetIndex = 0;
+                values["first weapon set"] = bonus.Read(unit, target) - bare;
+                int[] expected = { bonus.Value, 0, bonus.Value, 0, bonus.Value };
+                if (bonus.OneHanded)
                 {
-                    Attack(unit, target, held, 10, false, null);
-                    row["afterOrdinaryAttack"] = OnUnit(unit, buff) != null;
-                    ConfirmedCritical(unit, target, held, null);
+                    Hands(unit)[1].RemoveItem();
+                    values["in two hands"] = bonus.Read(unit, target) - bare;
+                    unit.Body.SecondaryHand.InsertItem(new ItemEntityWeapon(ResourcesLibrary.GetBlueprints<BlueprintItemWeapon>().Where(value => value.Type != null && value.Type.name.Contains("Wakizashi") && value.AssetGuid.Length == 32).OrderBy(value => value.Cost).First()));
+                    values["with a wakizashi"] = bonus.Read(unit, target) - bare;
+                    expected = expected.Concat(new[] { 0, bonus.Value }).ToArray();
                 }
-                Expect(!(bool)row["afterOrdinaryAttack"] && OnUnit(unit, buff) != null, bonus.Key + ": the copy did not earn its bonus");
-                // The buff lasts one round and every reading below is made in this same frame.
+                if (buff != null)
+                {
+                    // Still in the hand when its round is over: the bonus ends by itself.
+                    Game.Instance.IsPaused = false;
+                    yield return GameSeconds(4.0);
+                    values["after four seconds"] = bonus.Read(unit, target) - bare;
+                    yield return GameSeconds(3.0);
+                    Game.Instance.IsPaused = true;
+                    values["after seven seconds"] = bonus.Read(unit, target) - bare;
+                    expected = expected.Concat(new[] { bonus.Value, 0 }).ToArray();
+                    Expect(OnUnit(unit, buff) == null, copyKind + bonus.Key + ", " + kind.Key + ": its buff outlived the round");
+                }
+                Expect(values.Properties().Select(value => (int)value.Value).SequenceEqual(expected), copyKind + bonus.Key + ", " + kind.Key + ": " + values + ", expected " + string.Join(",", expected.Select(value => value.ToString())));
+                Hands(unit)[1].RemoveItem();
+                Hands(unit)[0].RemoveItem();
+                TakeAway(unit, target);
+                yield return null;
             }
-            else Expect(unit.Descriptor.HasFact(fact), bonus.Key + ": the copy does not grant its feature");
-            int withCopy = bonus.Read(unit, target);
-            int withPlain = StatWith(unit, target, bonus, plain);
-            int withOriginal = StatWith(unit, target, bonus, bonus.Weapon);
-            row["plainOriginalCopy"] = new JArray(withPlain, withOriginal, withCopy);
-            Expect(withOriginal - withPlain == bonus.Value, bonus.Key + ": the original gives " + (withOriginal - withPlain));
-            Expect(withCopy == withOriginal, bonus.Key + ": the copy gives " + (withCopy - withPlain) + ", the original " + (withOriginal - withPlain));
-            if (bonus.OneHanded)
-            {
-                Equip(unit, copy);
-                int twoHands = bonus.Read(unit, target);
-                row["copyInTwoHands"] = twoHands;
-                Expect(twoHands == withPlain, bonus.Key + ": the copy keeps its one-handed bonus in two hands");
-            }
-            if (buff != null)
-            {
-                // Still held by the copy when its round is over: the bonus must end by itself.
-                int early = StatWith(unit, target, bonus, copy);
-                Game.Instance.IsPaused = false;
-                yield return GameSeconds(7.0);
-                Game.Instance.IsPaused = true;
-                int late = bonus.Read(unit, target);
-                row["earlyAndAfterSevenSeconds"] = new JArray(early, late);
-                Expect(early == withCopy && late == withPlain && OnUnit(unit, buff) == null, bonus.Key + ": the copy's bonus did not end after one round: " + early + ", " + late);
-            }
-            TakeAway(unit, target);
-            yield return null;
+            // None of this may have reached a definition or an untouched item of the same kind.
+            row["untouched"] = new JObject { ["definition"] = original == Definition(bonus.Weapon), ["copyDefinition"] = first == Definition(copy), ["siblingEnchantments"] = sibling.Enchantments.Count == siblingParts,
+                ["copiesDiffer"] = !crafting || !ReferenceEquals(copy, second) && !Fixed(copy).SequenceEqual(Fixed(second)) };
+            Expect(((JObject)row["untouched"]).Properties().All(value => (bool)value.Value), copyKind + bonus.Key + ": a definition or an untouched weapon changed: " + row["untouched"]);
+            if (InBag(sibling)) Game.Instance.Player.Inventory.Remove(sibling);
+            foreach (ItemEntityWeapon made in kinds.Values) if (InBag(made)) Game.Instance.Player.Inventory.Remove(made);
         }
 
         private static int Rolled(UnitEntityData unit, UnitEntityData target)
@@ -209,6 +264,17 @@ namespace KmgLoaderCompatHarness
                 Expect((int)original[1] == (twoHands ? 1 : 0), "Moonlit Crossing itself applied its damage " + original[1] + " times");
                 Expect(JToken.DeepEquals(original[0], upgraded[0]) && JToken.DeepEquals(original[1], upgraded[1]) && (!katana || JToken.DeepEquals(original, upgraded)), "Moonlit Crossing copy: damage and attack " + upgraded + ", original " + original);
             }
+            // The two points come from the weapon's own feature: without it they are gone, and one hand never had them.
+            var rule = ResourcesLibrary.GetBlueprints<Kingmaker.Blueprints.Facts.BlueprintUnitFact>().Single(value => value.name == bonus.Key);
+            foreach (bool twoHands in new[] { true, false })
+            {
+                int with = (int)read(copy, twoHands)[0];
+                bool had = unit.Descriptor.HasFact(rule);
+                unit.Descriptor.RemoveFact(rule);
+                int without = Rulebook.Trigger(new RuleCalculateWeaponStats(unit, unit.Body.PrimaryHand.MaybeWeapon, null)).DamageDescription.First().Bonus;
+                row[twoHands ? "ownDamageInTwoHands" : "ownDamageInOneHand"] = with - without;
+                Expect(had && with - without == (twoHands ? 2 : 0), "Moonlit Crossing copy adds " + (with - without) + " damage in " + (twoHands ? "two hands" : "one hand"));
+            }
             // A Fighter has the martial two-handed grip only, so the katana costs exactly 4 in one hand.
             Expect(attack[true] - attack[false] == (katana ? 4 : 0), "the katana copy's one-handed penalty is " + (attack[true] - attack[false]));
             TakeAway(unit, target);
@@ -225,8 +291,9 @@ namespace KmgLoaderCompatHarness
                 .OrderBy(value => value.name.Length).First();
             row["ability"] = cleave.name + " " + cleave.AssetGuid;
             BlueprintItemWeapon plain = ResourcesLibrary.GetBlueprints<BlueprintItemWeapon>().Single(value => value.name == "StandardGreatsword");
-            foreach (var test in new[] { new { Name = "ordinary", Weapon = plain, Reach = 2 }, new { Name = "original", Weapon = original, Reach = 3 },
-                new { Name = "copy", Weapon = CopyOf(original), Reach = 3 } }.Where(value => copyKind == "" || value.Name == "copy"))
+            foreach (var test in new[] { new { Name = "ordinary", Weapon = plain, Reach = 2, Greater = false }, new { Name = "original", Weapon = original, Reach = 3, Greater = false },
+                new { Name = "copy", Weapon = CopyOf(original), Reach = 3, Greater = false }, new { Name = "ordinaryWithGreaterCleave", Weapon = plain, Reach = 4, Greater = true },
+                new { Name = "copyWithGreaterCleave", Weapon = CopyOf(original), Reach = 4, Greater = true } }.Where(value => copyKind == "" || value.Name.StartsWith("copy")))
             {
                 UnitEntityData unit = Heir("Cleaver_" + test.Name, FighterClass, from, to, out UnitEntityData first);
                 Vector3 ahead = (to - from).normalized, side = Vector3.Cross(Vector3.up, ahead);
@@ -243,6 +310,7 @@ namespace KmgLoaderCompatHarness
                 }
                 unit.Descriptor.Stats.BaseAttackBonus.BaseValue = 100;
                 unit.Descriptor.AddFact(cleave);
+                if (test.Greater) unit.Descriptor.AddFact(cleave.ComponentsArray.OfType<AbilityCustomCleave>().Single().GreaterFeature);
                 Equip(unit, test.Weapon);
                 foreach (UnitEntityData foe in foes) Fight(unit, foe);
                 foreach (UnitEntityData one in foes.Concat(new[] { unit })) if (!Game.Instance.State.AwakeUnits.Contains(one)) Game.Instance.State.AwakeUnits.Add(one);
@@ -276,12 +344,70 @@ namespace KmgLoaderCompatHarness
             foreach (object w in CraftedForceDamage(CopyOf(original), row, from, to)) yield return w;
         }
 
+        /// <summary>What has no reason to change: Unfixed Form's larger damage in another size, Heirloom traits, and a spear that is not Boughkeeper.</summary>
+        private IEnumerable<object> CraftedNamedControls(Vector3 from, Vector3 to)
+        {
+            var row = new JObject();
+            Record["namedControls"] = row;
+            UnitEntityData unit = Heir("CraftedControl", FighterClass, from, to, out UnitEntityData target);
+            yield return Until("the wielder", () => unit.IsInState && target.IsInState, 10);
+            unit.Descriptor.Stats.BaseAttackBonus.BaseValue = 100;
+            target.Stats.HitPoints.BaseValue = 100000;
+            var unfixed = ResourcesLibrary.GetBlueprints<BlueprintItemWeapon>().Single(value => value.name == "KMG_EasternWeapons_UnfixedForm");
+            foreach (KeyValuePair<string, BlueprintItemWeapon> one in new Dictionary<string, BlueprintItemWeapon> { { "unfixedForm", unfixed }, { "unfixedFormCopy", CraftedCopy(unfixed) } })
+            {
+                ItemEntityWeapon held = Equip(unit, one.Value);
+                Func<string> dice = () => Rulebook.Trigger(new RuleCalculateWeaponStats(unit, held, null)).DamageDescription.First().Dice.ToString();
+                long start = Counter(EasternDiagnostics, "UnfixedFormApplications");
+                string usual = dice();
+                long still = Counter(EasternDiagnostics, "UnfixedFormApplications") - start;
+                Kingmaker.Enums.Size size = unit.Descriptor.State.Size;
+                unit.Descriptor.State.Size = Kingmaker.Enums.Size.Large;
+                string large = dice();
+                unit.Descriptor.State.Size = size;
+                row[one.Key] = new JObject { ["usual"] = usual, ["large"] = large, ["applications"] = new JArray(still, Counter(EasternDiagnostics, "UnfixedFormApplications") - start - still) };
+                Expect(still == 0 && (long)row[one.Key]["applications"][1] == 1 && usual != large, one.Key + ": " + row[one.Key]);
+            }
+            Expect(JToken.DeepEquals(row["unfixedForm"], row["unfixedFormCopy"]), "Unfixed Form and its copy differ: " + row);
+
+            // An upgraded heirloom is still a weapon of the category that its trait names.
+            object nodachi = Member(ProductStatic(Bootstrap, "EasternWeapons"), "HeirloomNodachi");
+            Heirloom katana = KatanaHeirloom(), spear = SpearHeirloom();
+            var plain = ResourcesLibrary.GetBlueprints<BlueprintItemWeapon>().Single(value => value.name == "StandardGreatsword");
+            foreach (HeldBonus trait in new[] { ManeuverHeirloom("heirloomKatana", katana.Maneuver, katana.ManeuverBonus, katana.Masterwork), ManeuverHeirloom("heirloomSpear", spear.Maneuver, spear.ManeuverBonus, spear.Masterwork),
+                ManeuverHeirloom("heirloomNodachi", (BlueprintFeature)Member(nodachi, "CombatManeuver"), (BlueprintFeature)Member(nodachi, "CombatManeuverBonus"),
+                    (BlueprintItemWeapon)((Kingmaker.Blueprints.Classes.Selection.BlueprintFeatureSelection)Member(nodachi, "Selection")).ComponentsArray.OfType<Kingmaker.UnitLogic.FactLogic.AddStartingEquipment>().Single().BasicItems.Single()) })
+            {
+                Equip(unit, plain);
+                trait.Grant(unit);
+                int bare = trait.Read(unit, target);
+                Equip(unit, trait.Weapon);
+                int with = trait.Read(unit, target) - bare;
+                Equip(unit, CraftedCopy(trait.Weapon));
+                int copy = trait.Read(unit, target) - bare;
+                row[trait.Key] = new JArray(with, copy);
+                Expect(with == trait.Value && copy == trait.Value, trait.Key + ": the trait gives " + with + ", with an upgraded weapon " + copy);
+            }
+
+            // An upgraded ordinary spear earns nothing from an opportunity attack.
+            HeldBonus bough = NamedWeaponBonuses().Single(value => value.Key.Contains("Boughkeeper"));
+            var buff = (BlueprintBuff)ResourcesLibrary.GetBlueprints<Kingmaker.Blueprints.Facts.BlueprintUnitFact>().Single(value => value.name == bough.Key);
+            ItemEntityWeapon ordinary = Equip(unit, CraftedCopy(ResourcesLibrary.GetBlueprints<BlueprintItemWeapon>().Single(value => value.name == "StandardLongspear")));
+            Strike(unit, target, ordinary, 10, true);
+            row["ordinarySpearEarnsTheBonus"] = OnUnit(unit, buff) != null;
+            Expect(!(bool)row["ordinarySpearEarnsTheBonus"], "an upgraded longspear earns Boughkeeper's bonus");
+            EmptyHands(unit);
+            TakeAway(unit, target);
+            yield return null;
+        }
+
         private IEnumerable<object> CraftedForceDamage(BlueprintItemWeapon copy, JObject row, Vector3 from, Vector3 to)
         {
             UnitEntityData unit = Heir("CraftedForce", FighterClass, from, to, out UnitEntityData target);
             yield return Until("the wielder", () => unit.IsInState && target.IsInState, 10);
             unit.Descriptor.Stats.BaseAttackBonus.BaseValue = 100;
             unit.Descriptor.AddFact(ResourcesLibrary.GetBlueprints<BlueprintFeature>().Single(value => value.name == "PowerAttackFeature"));
+            target.Stats.HitPoints.BaseValue = 100000;
             ItemEntityWeapon weapon = Equip(unit, copy);
             var power = unit.Descriptor.ActivatableAbilities.Enumerable.Single(value => value.Blueprint.name.StartsWith("PowerAttack"));
             // The toggle is on by default.
@@ -289,6 +415,7 @@ namespace KmgLoaderCompatHarness
             Game.Instance.IsPaused = false;
             yield return Until("Power Attack to end", () => !power.IsRunning, 15);
             long start = Counter(EasternDiagnostics, "MountainSunderApplications");
+            int events = observer.Damage.Count;
             Attack(unit, target, weapon, 10, false, null);
             long without = Counter(EasternDiagnostics, "MountainSunderApplications") - start;
             Game.Instance.IsPaused = false;
@@ -297,9 +424,17 @@ namespace KmgLoaderCompatHarness
             Attack(unit, target, weapon, 10, false, null);
             Attack(unit, target, weapon, 10, false, null);
             long with = Counter(EasternDiagnostics, "MountainSunderApplications") - start - without;
+            int force = (int)Counter(EasternDiagnostics, "LastMountainSunderDamage");
+            // The packet is a damage event of its own, beside the weapon's.
+            JObject[] packets = observer.Damage.Skip(events).OfType<JObject>().Where(value => (string)value["sourceId"] == unit.UniqueId && value["hasAttackRoll"] != null && !(bool)value["hasAttackRoll"]).ToArray();
+            yield return GameSeconds(6.5);
+            Attack(unit, target, weapon, 10, false, null);
+            long next = Counter(EasternDiagnostics, "MountainSunderApplications") - start - without - with;
             Game.Instance.IsPaused = true;
-            row["copyForceWithoutAndWithPowerAttack"] = new JArray(without, with);
-            Expect(without == 0 && with == 1, "the copy's force damage applied " + without + " and " + with + " times, expected 0 and 1");
+            row["copyForceWithoutAndWithPowerAttack"] = new JArray(without, with, next);
+            row["forcePacket"] = new JObject { ["events"] = packets.Length, ["rolled"] = force, ["applied"] = new JArray(packets.Select(value => value["applied"])) };
+            Expect(without == 0 && with == 1 && next == 1, "the copy's force damage applied " + without + ", " + with + " and in the next round " + next + " times, expected 0, 1 and 1");
+            Expect(packets.Length == 1 && force >= 1 && force <= 6 && (int)packets[0]["applied"] == force, "the force damage is not one packet of 1 to 6: " + row["forcePacket"]);
             TakeAway(unit, target);
             yield return null;
         }
@@ -672,17 +807,18 @@ namespace KmgLoaderCompatHarness
                     bag.Transfer(item, stash);
                     int inStash = owned() - none;
                     stash.Remove(item);
+                    // What the hand holds already is put away for the reading and given back.
                     var slot = main.Body.HandsEquipmentSets.Last().PrimaryHand;
-                    int inSet = -1;
-                    if (!slot.HasItem)
-                    {
-                        slot.InsertItem(item);
-                        inSet = owned() - none;
-                        slot.RemoveItem();
-                        if (InBag(item)) bag.Remove(item);
-                    }
+                    ItemEntity worn = slot.MaybeItem;
+                    int offset = 0;
+                    if (worn != null) { slot.RemoveItem(); offset = owned() - none; }
+                    slot.InsertItem(item);
+                    int inSet = ReferenceEquals(slot.MaybeItem, item) ? owned() - none - offset : -1;
+                    slot.RemoveItem();
+                    if (InBag(item)) bag.Remove(item);
+                    if (worn != null) slot.InsertItem(worn);
                     row[name] = new JObject { ["bag"] = inBag, ["stash"] = inStash, ["weaponSet"] = inSet, ["refusal"] = why };
-                    Expect(inBag >= 1 && inStash >= 1 && inSet != 0 && why != null && why.StartsWith("Owned"), key + ": an owned copy is not recognized: " + row[name]);
+                    Expect(inBag >= 1 && inStash >= 1 && inSet == 1 && why != null && why.StartsWith("Owned"), key + ": an owned copy is not recognized: " + row[name]);
                 }
                 // The same type from another root is not this weapon.
                 BlueprintItemWeapon stranger = CraftedCopy(ResourcesLibrary.GetBlueprints<BlueprintItemWeapon>().First(value => value.Type == weapon.Type && value.AssetGuid.Length == 32 && !ReferenceEquals(value, weapon)));
@@ -765,7 +901,10 @@ namespace KmgLoaderCompatHarness
                 {
                     ItemEntityWeapon saved = Game.Instance.Player.Inventory.OfType<ItemEntityWeapon>().FirstOrDefault(item => ReferenceEquals(item.Blueprint, CraftedCopy(bonus.Weapon)));
                     Expect(saved != null, bonus.Key + ": the saved copy is gone or has another blueprint");
+                    // The saved item itself goes into the hand, not a new one of its kind.
+                    entityOf = saved == null ? (Func<BlueprintItemWeapon, ItemEntityWeapon>)null : copy => saved;
                     foreach (object w in CraftedStat(bonus, from, to)) yield return w;
+                    entityOf = null;
                 }
             }
             finally

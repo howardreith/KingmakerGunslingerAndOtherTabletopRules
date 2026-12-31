@@ -39,6 +39,8 @@ namespace KmgLoaderCompatHarness
             /// <summary>The hidden fact a heirloom holds while its weapon is wielded; null for the named weapons.</summary>
             public BlueprintFeature Hidden;
             public bool OneHanded;
+            /// <summary>How often the bonus itself is on the wielder's statistic now; null where a hidden fact shows it.</summary>
+            public Func<UnitEntityData, int> Applied;
         }
 
         private static string FormKind(Polymorph form)
@@ -79,7 +81,8 @@ namespace KmgLoaderCompatHarness
                             if (buff == null) throw new InvalidOperationException(granted.name + " was not granted by its weapon");
                             unit.Descriptor.AddBuff(buff, unit, TimeSpan.FromHours(1));
                         },
-                        Read = (unit, target) => unit.Stats.GetStat(stat).ModifiedValue
+                        Read = (unit, target) => unit.Stats.GetStat(stat).ModifiedValue,
+                        Applied = unit => unit.Stats.GetStat(stat).Modifiers.Count(value => value.SourceComponent != null && value.SourceComponent.EndsWith(type, StringComparison.Ordinal))
                     };
                 }
         }
@@ -142,6 +145,7 @@ namespace KmgLoaderCompatHarness
             row["triedByKind"] = tried;
             row["lostAfter"] = lost;
             row["notApplied"] = refused;
+            int suppressed = 0;
             foreach (BlueprintBuff form in forms)
             {
                 string kind = FormKind(form.ComponentsArray.OfType<Polymorph>().First());
@@ -149,7 +153,10 @@ namespace KmgLoaderCompatHarness
                 Buff buff = unit.Descriptor.AddBuff(form, unit, TimeSpan.FromHours(1));
                 bool changed = buff != null && unit.Body.IsPolymorphed;
                 foreach (object w in Frames(2)) yield return w;
-                bool leaked = changed && bonus.Hidden != null && unit.Descriptor.HasFact(bonus.Hidden);
+                // In a form that puts the weapon away the bonus has to go with it.
+                bool away = changed && (unit.Body.PrimaryHand.MaybeWeapon == null || !ReferenceEquals(unit.Body.PrimaryHand.MaybeWeapon.Blueprint, bonus.Weapon));
+                bool leaked = changed && (bonus.Hidden != null && unit.Descriptor.HasFact(bonus.Hidden) || away && bonus.Applied != null && bonus.Applied(unit) != 0);
+                if (away) suppressed++;
                 if (buff != null) buff.Remove();
                 foreach (object w in Frames(2)) yield return w;
                 if (!changed) { refused.Add(form.name); continue; }
@@ -170,6 +177,8 @@ namespace KmgLoaderCompatHarness
             foreach (string kind in forms.Select(form => FormKind(form.ComponentsArray.OfType<Polymorph>().First())).Distinct())
                 Expect(tried[kind] != null, bonus.Key + ": no form with " + kind + " was applied");
             Expect(lost.Count == 0, bonus.Key + ": the bonus was wrong after " + lost.Count + " forms");
+            row["formsThatPutTheWeaponAway"] = suppressed;
+            Expect(suppressed > 0, bonus.Key + ": no form put the weapon away");
             Discard(unit, target);
             yield return null;
         }
