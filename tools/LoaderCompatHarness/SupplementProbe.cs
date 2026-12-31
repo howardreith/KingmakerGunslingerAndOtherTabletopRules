@@ -434,11 +434,13 @@ namespace KmgLoaderCompatHarness
             Game.Instance.IsPaused = true;
             var photos = new JArray();
             Record["photos"] = photos;
-            FindProjectileLane(out Vector3 from, out Vector3 to);
+            // In the light, beside the main character.
+            Vector3 from = Near(2f, 0f), to = Near(9f, 0f);
             List<UnitEntityData> silenced = SilenceOthers();
             Kingmaker.View.CameraRig rig = Game.Instance.UI.GetCameraRig();
             Vector3 cameraBefore = rig.transform.position;
-            rig.ScrollToImmediately(from);
+            Action closer = null;
+            CloseTurnTutorial();
             try
             {
                 BlueprintItemWeapon katana = ResourcesLibrary.GetBlueprints<BlueprintItemWeapon>().Single(value => value.name == "KMG_EasternWeapons_MoonlitCrossing");
@@ -463,6 +465,11 @@ namespace KmgLoaderCompatHarness
                     yield return Until("the wielder", () => unit.IsInState && mark.IsInState, 10);
                     mark.Stats.HitPoints.BaseValue = 100000;
                     unit.Descriptor.Stats.BaseAttackBonus.BaseValue = 50;
+                    // A new unit fades in for some seconds.
+                    Game.Instance.IsPaused = false;
+                    yield return GameSeconds(4.0);
+                    CloseTurnTutorial();
+                    closer = CloseUp(unit, row);
                     foreach (KeyValuePair<string, ItemEntityWeapon> held in new Dictionary<string, ItemEntityWeapon> { { "ordinaryLook", new ItemEntityWeapon(one.Value) }, { "newLook", made } })
                     {
                         if (unit.Body.PrimaryHand.HasItem) unit.Body.PrimaryHand.RemoveItem();
@@ -500,6 +507,8 @@ namespace KmgLoaderCompatHarness
                         Expect(during == 1 && mark.Damage > hurt && (int)step["attack"]["shownAfter"] == 1 && (int)step["attack"]["otherLookAfter"] == 0, one.Key + " " + held.Key + " in an attack: " + step["attack"]);
                         Game.Instance.IsPaused = true;
                     }
+                    closer?.Invoke();
+                    closer = null;
                     foreach (UnitEntityData one2 in new[] { unit, mark }) { one2.Commands.InterruptAll(true); one2.CombatState.LeaveCombat(); }
                     if (unit.Body.PrimaryHand.HasItem) unit.Body.PrimaryHand.RemoveItem();
                     observer.Shooters.Remove(unit);
@@ -511,20 +520,33 @@ namespace KmgLoaderCompatHarness
                 // In the inventory: the main character wears the new look and the bag shows its picture.
                 Game.Instance.IsPaused = true;
                 UnitEntityData main = Game.Instance.Player.MainCharacter.Value;
-                ItemEntityWeapon spare = Give(CraftedCopy(Firearm("Pistol"), "Enhancement1"));
+                ItemEntityWeapon spare = Give(CraftedCopy(ResourcesLibrary.GetBlueprints<BlueprintItemWeapon>().Single(value => value.name == "KMG_EasternWeapons_MoonlitCrossing")));
                 var bagBefore = new HashSet<ItemEntity>(Game.Instance.Player.Inventory);
                 CraftCall("TransmuteItemAppearance", spare, Looks(spare.Blueprint).First(value => ModelOf(value).name != ModelOf(spare.Blueprint).name));
                 ItemEntityWeapon seen = Game.Instance.Player.Inventory.OfType<ItemEntityWeapon>().Single(value => !bagBefore.Contains(value));
                 var inventory = new JObject();
                 Record["inventory"] = inventory;
+                // A Fighter may hold a katana, in two hands.
+                var set = main.Body.HandsEquipmentSets[0];
+                ItemEntity mainBefore = set.PrimaryHand.MaybeItem, otherBefore = set.SecondaryHand.MaybeItem;
+                if (otherBefore != null) set.SecondaryHand.RemoveItem();
+                if (mainBefore != null) set.PrimaryHand.RemoveItem();
+                set.PrimaryHand.InsertItem(seen);
                 foreach (object w in OpenInventoryFor(main, inventory)) yield return w;
+                CloseTurnTutorial();
                 yield return ReachRealSeconds(1.5f);
                 foreach (object w in CaptureGc(photos, "supplement-inventory")) yield return w;
                 CloseServiceWindow();
+                inventory["worn"] = set.PrimaryHand.MaybeItem?.Blueprint.AssetGuid;
+                Expect(ReferenceEquals(set.PrimaryHand.MaybeItem, seen), "the main character does not hold the katana with the new look");
+                if (set.PrimaryHand.HasItem) set.PrimaryHand.RemoveItem();
+                if (mainBefore != null) set.PrimaryHand.InsertItem(mainBefore);
+                if (otherBefore != null) set.SecondaryHand.InsertItem(otherBefore);
                 Game.Instance.Player.Inventory.Remove(seen);
             }
             finally
             {
+                closer?.Invoke();
                 rig.ScrollToImmediately(cameraBefore);
                 Restore(silenced);
             }
