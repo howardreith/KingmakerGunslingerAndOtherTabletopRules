@@ -1,0 +1,126 @@
+{
+  "name": "repeat-wasp",
+  "description": "The real-time wasp stings three times.",
+  "ownerMods": [
+    "BagOfTricks",
+    "BetterVendors",
+    "CallOfTheWild",
+    "CheatMenu",
+    "CraftMagicItems",
+    "EddicKingmakerRespec",
+    "KingmakerBugfixes",
+    "ProperFlanking2",
+    "RacesUnleashed",
+    "SkipIntro",
+    "TweakOrTreat",
+    "ZFavoredClass"
+  ],
+  "fixtureSaves": [
+    "Manual_298_KMG_AUTOMATION_BASELINE.zks",
+    "Manual_299_KMG_AUTOMATION_WORKING.zks"
+  ],
+  "launches": [
+    {
+      "label": "wasp-real-time-1",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]"
+        ]
+      },
+      "product": {
+        "scenario": "summon-same-turn-rtwp-control",
+        "parameters": {
+          "saveName": "KMG_AUTOMATION_WORKING",
+          "flightCreature": "giant-wasp"
+        },
+        "timeoutSeconds": 900,
+        "timeouts": {
+          "catalogTimeoutSeconds": 180,
+          "selectionTimeoutSeconds": 300,
+          "completionTimeoutSeconds": 240,
+          "mainMenuTimeoutSeconds": 180,
+          "actionResolutionTimeoutSeconds": 180,
+          "actionInvocationTimeoutSeconds": 30,
+          "descriptorResolutionTimeoutSeconds": 30,
+          "loadEntryTimeoutSeconds": 30,
+          "fingerprintTimeoutSeconds": 180
+        }
+      }
+    },
+    {
+      "label": "wasp-real-time-2",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]"
+        ]
+      },
+      "product": {
+        "scenario": "summon-same-turn-rtwp-control",
+        "parameters": {
+          "saveName": "KMG_AUTOMATION_WORKING",
+          "flightCreature": "giant-wasp"
+        },
+        "timeoutSeconds": 900,
+        "timeouts": {
+          "catalogTimeoutSeconds": 180,
+          "selectionTimeoutSeconds": 300,
+          "completionTimeoutSeconds": 240,
+          "mainMenuTimeoutSeconds": 180,
+          "actionResolutionTimeoutSeconds": 180,
+          "actionInvocationTimeoutSeconds": 30,
+          "descriptorResolutionTimeoutSeconds": 30,
+          "loadEntryTimeoutSeconds": 30,
+          "fingerprintTimeoutSeconds": 180
+        }
+      }
+    },
+    {
+      "label": "wasp-real-time-3",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]"
+        ]
+      },
+      "product": {
+        "scenario": "summon-same-turn-rtwp-control",
+        "parameters": {
+          "saveName": "KMG_AUTOMATION_WORKING",
+          "flightCreature": "giant-wasp"
+        },
+        "timeoutSeconds": 900,
+        "timeouts": {
+          "catalogTimeoutSeconds": 180,
+          "selectionTimeoutSeconds": 300,
+          "completionTimeoutSeconds": 240,
+          "mainMenuTimeoutSeconds": 180,
+          "actionResolutionTimeoutSeconds": 180,
+          "actionInvocationTimeoutSeconds": 30,
+          "descriptorResolutionTimeoutSeconds": 30,
+          "loadEntryTimeoutSeconds": 30,
+          "fingerprintTimeoutSeconds": 180
+        }
+      }
+    }
+  ]
+}
