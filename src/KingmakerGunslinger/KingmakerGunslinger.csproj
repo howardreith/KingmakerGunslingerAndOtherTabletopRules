@@ -1447,6 +1447,7 @@
     <Compile Include="Reloading\RapidReloadPrerequisiteRules.cs" />
     <Compile Include="Reloading\ReloadAbilityPresentationPatches.cs" />
     <Compile Include="Reloading\ReloadCastingTimeText.cs" />
+    <Compile Include="Reloading\ReloadTurnBudgetPolicy.cs" />
     <Compile Include="Reloading\ReloadPlayerFacingReasonPolicy.cs" />
     <Compile Include="Feats\FirearmWeaponFocusAttackBonus.cs" />
     <Compile Include="Feats\FirearmWeaponFeatBonus.cs" />

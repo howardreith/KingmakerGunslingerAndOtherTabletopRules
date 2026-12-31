@@ -58,6 +58,25 @@ namespace KingmakerGunslinger.DomainTests
             Assertions.Equal(S, choose(true, false, false, true), "Nothing to load: the choice stands (its reason explains why).");
         }
 
+        private static void ReloadIsPayableOnlyWithTheActionsLeft()
+        {
+            var free = KingmakerGunslinger.Reloading.EffectiveReloadAction.Free;
+            var move = KingmakerGunslinger.Reloading.EffectiveReloadAction.Move;
+            var standard = KingmakerGunslinger.Reloading.EffectiveReloadAction.Standard;
+            var full = KingmakerGunslinger.Reloading.EffectiveReloadAction.FullRound;
+            // The actions left: free, move, standard, surprise round.
+            var pays = (System.Func<KingmakerGunslinger.Reloading.EffectiveReloadAction, bool, bool, bool, bool, bool>)
+                KingmakerGunslinger.Reloading.ReloadTurnBudgetPolicy.Pays;
+            Assertions.True(pays(standard, true, true, true, false) && pays(full, true, true, true, false), "A fresh turn pays for any reload.");
+            Assertions.False(pays(standard, true, true, false, false), "A spent standard action is not replaced by the move action.");
+            Assertions.True(pays(move, true, false, true, false), "The standard action may pay for a move action.");
+            Assertions.False(pays(move, true, false, false, false), "Nothing left for a move action.");
+            Assertions.True(pays(free, true, false, false, false), "A free reload needs neither.");
+            Assertions.False(pays(full, true, false, true, false) || pays(full, true, true, false, false), "A full round needs both actions.");
+            Assertions.False(pays(full, true, true, true, true), "A surprise round has no room for a full round.");
+            Assertions.False(pays(KingmakerGunslinger.Reloading.EffectiveReloadAction.Unknown, true, true, true, false), "No price, no payment.");
+        }
+
         private static void OneHandedFirearmOffHandOffset()
         {
             string runtime = ThirdPlaytestSource("src/KingmakerGunslinger/Assets/FirearmAssetRuntime.cs");
