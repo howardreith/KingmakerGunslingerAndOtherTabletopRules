@@ -46,6 +46,15 @@
       "packageSha256": "804449a182f48b623ce90f54869a9a9f237c4b34081f391091e285ed9a2a3f85",
       "dllSha256": "9bdb33ce58c320e0246d282248b4d7d0ac6e174750d33ec95067dfca191a6df8",
       "dllMvid": "ca4543e5-b4db-477f-b984-a864b76e4d35"
+    },
+    {
+      "version": "0.0.222",
+      "tag": "v0.0.222",
+      "tagCommit": "bfa1090a6518b9b006ddb6ea8ab914bfd60a026f",
+      "asset": "KingmakerGunslinger-0.0.222-localized-builds-fighter-firearms.zip",
+      "packageSha256": "8c575edd92e46fd3c73a6b17d6257ddc8626543d790ee054c343402e03401468",
+      "dllSha256": "eaae583afab2f779f40cdca20229c2ed963e8e7408d45793ab16e50accd8d332",
+      "dllMvid": "1b7ee630-8952-42dc-a4d1-1fae141900b0"
     }
   ]
 }
