@@ -69,7 +69,14 @@ namespace KmgLoaderCompatHarness
                     return !game.Player.IsInCombat && game.SaveManager.IsSaveAllowed();
                 }, 20);
                 Record["afterCombat"] = Impatience(bandits);
-                yield return GameSeconds(4);
+                // The bandits still see the party, so the fight would start again by itself and the game would refuse the save.
+                double calm = Now() + 4d;
+                yield return Until("four quiet seconds", () =>
+                {
+                    foreach (UnitEntityData unit in game.State.Units.Where(unit => unit.CombatState.IsInCombat).ToArray()) unit.CombatState.LeaveCombat();
+                    game.Player.UpdateIsInCombat();
+                    return Now() >= calm && !game.Player.IsInCombat && game.SaveManager.IsSaveAllowed();
+                }, 40);
                 Record["afterWaitWithoutSave"] = Impatience(bandits);
                 game.IsPaused = true;
                 TimeSpan clock = game.TimeController.GameTime;
@@ -139,7 +146,19 @@ namespace KmgLoaderCompatHarness
             var rows = new JObject();
             Record["breaths"] = rows;
             FindProjectileLane(out Vector3 from, out Vector3 to);
-            Vector3 ahead = (to - from).normalized, side = Vector3.Cross(ahead, Vector3.up).normalized;
+            Vector3 ahead = (to - from).normalized;
+            // The cone asks the game's sight lines, not its projectile path: take a direction where nothing stands between.
+            for (int turn = 0; turn < 8; turn++)
+            {
+                Vector3 way = Quaternion.Euler(0f, 45f * turn, 0f) * (to - from).normalized, eye = Vector3.up * 1.6f;
+                Vector3 across = Vector3.Cross(way, Vector3.up).normalized;
+                if (new[] { way * 3.5f, way * 2.2f + across * 0.5f, way * 2.2f - across * 0.7f }.Any(at =>
+                    Kingmaker.Visual.FogOfWar.LineOfSightGeometry.Instance.HasObstacle(from + eye, from + at + eye))) continue;
+                ahead = way;
+                Record["turnedFromTheLane"] = 45 * turn;
+                break;
+            }
+            Vector3 side = Vector3.Cross(ahead, Vector3.up).normalized;
             var silenced = SilenceOthers();
             UnitEntityData breather = SpawnFriendly("MephitBreather", from);
             UnitEntityData enemy = SpawnHostile(breather, from + ahead * 2.2f + side * 0.5f);
@@ -165,6 +184,19 @@ namespace KmgLoaderCompatHarness
                     }
                     var before = units.ToDictionary(pair => pair.Key, pair => pair.Value.Descriptor.Buffs.RawFacts.Count);
                     reader.Rows = units.ToDictionary(pair => pair.Value, pair => new JObject());
+                    var cone = breath.GetComponent<Kingmaker.UnitLogic.Abilities.Components.AbilityDeliverProjectile>();
+                    Vector3 way = (enemy.Position - breather.Position).normalized, launch = breather.EyePosition + way * breather.Corpulence;
+                    foreach (string name in new[] { "enemy", "allyInCone", "allyOutside" })
+                    {
+                        UnitEntityData unit = units[name];
+                        row["placing:" + name] = new JObject
+                        {
+                            ["distance"] = Math.Round(breather.DistanceTo(unit), 2), ["enemyOfBreather"] = unit.IsEnemy(breather), ["inArea"] = unit.IsInState,
+                            ["sightBlocked"] = Kingmaker.Visual.FogOfWar.LineOfSightGeometry.Instance.HasObstacle(launch, unit.EyePosition),
+                            ["insideTheCone"] = cone == null ? null : (JToken)cone.WouldTargetPointCone(launch, unit.EyePosition, unit.View.Corpulence, way.To2D(), 15.Feet().Meters)
+                        };
+                    }
+                    row["breatherCanAct"] = breather.Descriptor.State.CanAct;
                     UnitUseAbility command = Use(breather, breath, enemy, row);
                     yield return Finished(command);
                     yield return GameSeconds(1);

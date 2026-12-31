@@ -137,9 +137,36 @@ namespace KmgLoaderCompatHarness
             var data = new AbilityData(main.Descriptor.Abilities.GetAbility(ResourcesLibrary.TryGetBlueprint<BlueprintAbility>(TreacherousAbility)));
             cast["action"] = data.ActionType.ToString();
             Vector3 point = main.Position + main.OrientationDirection * 1.2f;
-            var command = new UnitUseAbility(data, new TargetWrapper(point));
-            main.Commands.Run(command);
-            yield return Finished(command);
+            var orders = new JArray();
+            cast["orders"] = orders;
+            UnitUseAbility command = null;
+            // A second order is given only if the game drops the first before it acts; both are recorded.
+            for (int attempt = 0; attempt < 2 && (command == null || !command.IsActed); attempt++)
+            {
+                yield return Until("the character to be free", () => main.Commands.Raw.All(value => value == null || value.IsFinished) && main.Descriptor.State.CanAct, 20);
+                var order = new JObject();
+                orders.Add(order);
+                command = new UnitUseAbility(data, new TargetWrapper(point));
+                UnitUseAbility given = command;
+                order["canTarget"] = data.CanTarget(given.Target);
+                order["available"] = data.IsAvailableForCast;
+                main.Commands.InterruptAll(true);
+                main.Commands.Run(given);
+                order["approachRadius"] = Math.Round(given.ApproachRadius, 2);
+                order["closeEnough"] = given.IsUnitEnoughClose;
+                var course = new JArray();
+                order["course"] = course;
+                string last = null;
+                yield return Until("the order to end", () =>
+                {
+                    var now = new JObject { ["started"] = given.IsStarted, ["acted"] = given.IsActed, ["finished"] = given.IsFinished, ["result"] = given.Result.ToString(),
+                        ["canAct"] = main.Descriptor.State.CanAct, ["mode"] = Game.Instance.CurrentMode.ToString(), ["stillHeld"] = main.Commands.Raw.Contains(given),
+                        ["otherCommands"] = new JArray(main.Commands.Raw.Where(value => value != null && !ReferenceEquals(value, given)).Select(value => (object)value.GetType().Name).ToArray()) };
+                    string text = now.ToString(Newtonsoft.Json.Formatting.None);
+                    if (text != last && course.Count < 20) { last = text; now["seconds"] = Math.Round(Now(), 2); course.Add(now); }
+                    return given.IsFinished && (given.ExecutionProcess == null || given.ExecutionProcess.IsEnded);
+                }, 20);
+            }
             yield return GameSeconds(1);
             cast.Merge(Used(command));
             cast["standardCooldown"] = Math.Round(main.CombatState.Cooldown.StandardAction, 1);
@@ -251,7 +278,9 @@ namespace KmgLoaderCompatHarness
                     CheckStackLevel(main, step.Level, row);
                     int ordnance = pool.GetMaxAmount(main.Descriptor), poison = Asset<BlueprintAbilityResource>(PoisonResource).GetMaxAmount(main.Descriptor);
                     row["pools"] = new JObject { ["ordnance"] = Uses(main), ["ordnanceMaximum"] = ordnance, ["poison"] = Poison(main), ["poisonMaximum"] = poison };
-                    Expect(Uses(main) == ordnance && ordnance == step.Level + 4 && Poison(main) == poison && poison == step.Level + 4, step.Name + ": the two pools are not level plus Intelligence");
+                    int expected = step.Level + main.Descriptor.Stats.Intelligence.Bonus;
+                    row["levelPlusIntelligence"] = expected;
+                    Expect(Uses(main) == ordnance && ordnance == expected && Poison(main) == poison && poison == expected, step.Name + ": the two pools are not level plus Intelligence");
                     foreach (object wait in SpendBothPools(main, step.Name, row)) yield return wait;
                 }
                 else
@@ -306,7 +335,9 @@ namespace KmgLoaderCompatHarness
             CheckStackLevel(main, 10, row);
             row["pools"] = new JObject { ["ordnance"] = Uses(main), ["poison"] = Poison(main) };
             // One use of each was spent before the save.
-            Expect(Uses(main) == 13 && Poison(main) == 13, "the pools changed across the save: " + row["pools"]);
+            int left = 10 + main.Descriptor.Stats.Intelligence.Bonus - 1;
+            row["expectedLeft"] = left;
+            Expect(Uses(main) == left && Poison(main) == left, "the pools changed across the save: " + row["pools"]);
             row["mutagenPrerequisites"] = MutagenPrerequisites(main);
             Expect(row["mutagenPrerequisites"].Children<JProperty>().All(entry => !(bool)entry.Value), "something that needs Mutagen accepts the pair after loading");
         }
