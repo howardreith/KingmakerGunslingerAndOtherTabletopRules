@@ -26,16 +26,27 @@ namespace KingmakerGunslinger.Deeds
             BleedingWoundBlueprintSet set = BlueprintBootstrap.GunslingerClass == null ?
                 null : BlueprintBootstrap.GunslingerClass.BleedingWound;
             if (set == null) return;
-            Buff[] armed = attack.Initiator.Descriptor.Buffs.RawFacts.OfType<Buff>()
-                .Where(f => set.TryGetKind(f.Blueprint) != null).ToArray();
-            if (armed.Length == 0) return;
-            if (armed.Length != 1)
+            // Two markers at once are cleared after an attack with any weapon,
+            // so the whole list is read before the weapon matters.
+            Buff marker = null;
+            bool several = false;
+            var facts = attack.Initiator.Descriptor.Buffs.RawFacts;
+            for (int index = 0; index < facts.Count; index++)
             {
-                foreach (Buff duplicate in armed)
+                var buff = facts[index] as Buff;
+                if (buff == null || set.TryGetKind(buff.Blueprint) == null) continue;
+                several = marker != null;
+                if (several) break;
+                marker = buff;
+            }
+            if (marker == null) return;
+            if (several)
+            {
+                foreach (Buff duplicate in facts.OfType<Buff>()
+                    .Where(f => set.TryGetKind(f.Blueprint) != null).ToArray())
                     attack.Initiator.Descriptor.Buffs.RemoveFact(duplicate);
                 return;
             }
-            Buff marker = armed[0];
             BleedingWoundKind kind = set.TryGetKind(marker.Blueprint).Value;
             FirearmMarkerSnapshot firearm =
                 FirearmMarkerLookup.ReadFromRuleEvent(attack);

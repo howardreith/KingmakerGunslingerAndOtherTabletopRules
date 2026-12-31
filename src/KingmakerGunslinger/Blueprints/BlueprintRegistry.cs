@@ -17,6 +17,13 @@ namespace KingmakerGunslinger.Blueprints
     {
         private const string AssetGuidFieldName = "m_AssetGuid";
 
+        // One line for each of some 8,000 blueprints. The bootstrap and module
+        // lines already give the counts, so a player's log only gets the line
+        // when the game was started with this switch.
+        private const string FullLedgerSwitch = "-kmgRegistryLedger";
+        private static readonly bool FullLedger = Array.IndexOf(
+            Environment.GetCommandLineArgs(), FullLedgerSwitch) >= 0;
+
         private readonly LibraryScriptableObject _library;
         private readonly BlueprintManifest _manifest;
         private readonly ModLogger _logger;
@@ -106,6 +113,30 @@ namespace KingmakerGunslinger.Blueprints
         }
 
         private T Register<T>(BlueprintManifestEntry entry, Func<T> factory)
+            where T : BlueprintScriptableObject
+        {
+            try
+            {
+                return RegisterCore(entry, factory);
+            }
+            catch
+            {
+                // Say where registration stopped; the exception itself is
+                // reported in full by whoever handles it.
+                _logger.Warning(
+                    "blueprints",
+                    "registry.registration-failed",
+                    string.Format(
+                        CultureInfo.InvariantCulture,
+                        "Blueprint symbol={0}; guid={1} was not registered; registered before it={2}.",
+                        entry.Symbol,
+                        entry.Id.Value,
+                        _registrationOrder.Count));
+                throw;
+            }
+        }
+
+        private T RegisterCore<T>(BlueprintManifestEntry entry, Func<T> factory)
             where T : BlueprintScriptableObject
         {
             if (factory == null)
@@ -205,14 +236,15 @@ namespace KingmakerGunslinger.Blueprints
 
                 _registeredBySymbol.Add(entry.Symbol, blueprint);
                 _registrationOrder.Add(new RegistrationRecord(entry, blueprint));
-                _logger.Info(
-                    "blueprints",
-                    "registry.registered",
-                    string.Format(
-                        CultureInfo.InvariantCulture,
-                        "Registered blueprint symbol={0}; guid={1}.",
-                        entry.Symbol,
-                        entry.Id.Value));
+                if (FullLedger)
+                    _logger.Info(
+                        "blueprints",
+                        "registry.registered",
+                        string.Format(
+                            CultureInfo.InvariantCulture,
+                            "Registered blueprint symbol={0}; guid={1}.",
+                            entry.Symbol,
+                            entry.Id.Value));
                 return blueprint;
             }
             catch

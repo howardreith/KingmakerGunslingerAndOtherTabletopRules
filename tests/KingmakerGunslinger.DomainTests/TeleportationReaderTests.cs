@@ -67,6 +67,79 @@ namespace KingmakerGunslinger.DomainTests
         { return new TeleportCastSourceSnapshot(id, order, id, "11111111111111111111111111111111", "Scroll", spell,
             TeleportCastSourceKind.Scroll, 5, casterLevel, uses, TeleportCastSourceFacts.RequiredScroll,
             TeleportScrollActivationChance.Native(modifier < 100, modifier, 25, 0, false, 0, "fixture native inputs"), group); }
+        internal static void OrdinaryTeleportIsJudgedOncePerComposition()
+        {
+            var teleports = Enumerable.Range(0, 6).Select(index => GroupReader("reader" + index, index, "variant", 10 + index)).ToArray();
+            var greater = Source(TeleportSpellKind.GreaterTeleport);
+            var recall = Source(TeleportSpellKind.WordOfRecall);
+            var all = teleports.Concat(new[] { greater, recall }).ToArray();
+            int asked = 0;
+            var offered = WorldMapPointSpellActionComposer.Offerable(all, true, () => { asked++; return true; }).ToArray();
+            Assertions.True(offered.SequenceEqual(all), "Every usable source stays, in the same order.");
+            Assertions.Equal(1, asked, "Six Teleport sources share one roster walk.");
+            asked = 0;
+            offered = WorldMapPointSpellActionComposer.Offerable(all, false, () => { asked++; return false; }).ToArray();
+            Assertions.True(offered.SequenceEqual(new[] { greater }), "A refused Teleport and an unknown Recall are both left out.");
+            Assertions.Equal(1, asked, "A refusal is asked for once as well.");
+            asked = 0;
+            WorldMapPointSpellActionComposer.Offerable(new[] { greater, recall }, true, () => { asked++; return true; }).ToArray();
+            Assertions.Equal(0, asked, "Without an ordinary Teleport source the roster is not walked.");
+            bool ready = true;
+            foreach (bool expected in new[] { true, false, true })
+            {
+                ready = expected;
+                Assertions.Equal(expected ? 6 : 0, WorldMapPointSpellActionComposer.Offerable(teleports, true, () => ready).Count(),
+                    "The next composition asks again; no answer survives.");
+            }
+            Assertions.Throws<InvalidOperationException>(() => WorldMapPointSpellActionComposer.Offerable(teleports, true,
+                () => { throw new InvalidOperationException("roster"); }).ToArray(), "An unreadable roster is still an error.");
+        }
+        internal static void SharedFamiliarityReadingFollowsTheSavedText()
+        {
+            var reading = new TeleportFamiliarityState.Reading();
+            string one = "1|1|" + Target + ":1", two = "1|1|" + Target + ":2";
+            var first = reading.For(one);
+            Assertions.True(ReferenceEquals(first, reading.For(new string(one.ToCharArray()))), "The same saved text is parsed once.");
+            Assertions.Equal(1, first.Count(Target), "The reading answers for its text.");
+            Assertions.Equal(2, reading.For(two).Count(Target), "An arrival changes the text and so the reading, at once.");
+            Assertions.Equal(1, reading.For(one).Count(Target), "Going back to an older save gives the older count.");
+            Assertions.Throws<InvalidOperationException>(() => reading.For(one).RecordOrdinaryArrival(Target), "A reader cannot count an arrival.");
+            Assertions.Throws<InvalidOperationException>(() => new TeleportFamiliarityState.Reading().For("1|0").MigrateLegacy(new[] { Target }),
+                "A reader cannot migrate the ledger.");
+            Assertions.Equal(one, reading.For(one).Serialize(), "A refused write leaves the reading as it was.");
+            for (int attempt = 0; attempt < 2; attempt++)
+                Assertions.Throws<FormatException>(() => reading.For("2|1"), "A broken text fails every time.");
+            Assertions.Equal(1, reading.For(one).Count(Target), "A failure is not kept in place of a good reading.");
+            var own = TeleportFamiliarityState.Parse(one);
+            own.RecordOrdinaryArrival(Target);
+            Assertions.Equal(2, own.Count(Target), "A writer's own copy still counts.");
+        }
+        private class HandlerBase { private int Chance = 5; internal int Read() { return Chance; } }
+        private sealed class Handler : HandlerBase { private int chance = 7; internal new int Read() { return chance; } }
+        private sealed class ShadowingHandler : HandlerBase { private int Chance = 9; internal new int Read() { return Chance; } }
+        internal static void HandlerMetadataAnswersAreUnchanged()
+        {
+            for (int pass = 0; pass < 2; pass++)
+            {
+                Assertions.Equal(7, (int)TeleportHandlerReflection.Field(typeof(Handler), "chance").GetValue(new Handler()), "Own field.");
+                Assertions.Equal(5, (int)TeleportHandlerReflection.Field(typeof(Handler), "Chance").GetValue(new Handler()), "Inherited private field.");
+                Assertions.Equal(9, (int)TeleportHandlerReflection.Field(typeof(ShadowingHandler), "Chance").GetValue(new ShadowingHandler()),
+                    "The nearest declaration wins.");
+                Assertions.Throws<MissingFieldException>(() => TeleportHandlerReflection.Field(typeof(Handler), "gone"), "A missing field is an error every time.");
+                Assertions.Equal(typeof(Handler).Assembly.GetName().Name + ":Handler", TeleportHandlerReflection.ContractName(typeof(Handler)),
+                    "Another assembly keeps its own name.");
+                Assertions.True(TeleportHandlerReflection.Loaded("KmgPerfAbsentAssembly") == null, "An absent assembly is null.");
+                Assertions.True(ReferenceEquals(typeof(Handler).Assembly,
+                    TeleportHandlerReflection.Loaded(typeof(Handler).Assembly.GetName().Name)), "A loaded assembly is found.");
+            }
+            string late = "KmgPerfLateAssembly";
+            Assertions.True(TeleportHandlerReflection.Loaded(late) == null, "Not loaded yet.");
+            AppDomain.CurrentDomain.DefineDynamicAssembly(new System.Reflection.AssemblyName(late), System.Reflection.Emit.AssemblyBuilderAccess.Run);
+            Assertions.True(TeleportHandlerReflection.Loaded(late) != null, "An assembly loaded later is seen on the next call.");
+            AppDomain.CurrentDomain.DefineDynamicAssembly(new System.Reflection.AssemblyName(late), System.Reflection.Emit.AssemblyBuilderAccess.Run);
+            for (int pass = 0; pass < 2; pass++)
+                Assertions.Throws<InvalidOperationException>(() => TeleportHandlerReflection.Loaded(late), "Two of the name stay an error.");
+        }
         internal static void EquivalentScrollReadersProduceOneStockRow()
         {
             var low = GroupReader("low", 0, "variant", 10); var best = GroupReader("best", 1, "variant", 100);

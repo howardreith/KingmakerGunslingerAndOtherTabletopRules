@@ -10,7 +10,7 @@ namespace KingmakerGunslinger.DomainTests
     /// The Black Tentacles arithmetic and the encounter pass, run against a scripted world: the dice are a queue, so an
     /// extra roll would both change the next result and be visible in <see cref="World.Rolls"/>.
     /// </summary>
-    internal static class BlackTentaclesTests
+    internal static partial class BlackTentaclesTests
     {
         private static readonly long Second = TimeSpan.FromSeconds(1).Ticks;
 

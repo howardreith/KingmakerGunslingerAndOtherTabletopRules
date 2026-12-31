@@ -149,20 +149,9 @@ namespace KingmakerGunslinger.Spells.Teleportation
 
         private static TeleportScrollActivationChance Unknown(string reason) { return TeleportScrollActivationChance.Unsupported(reason); }
         private static string ContractName(object value)
-        {
-            string assembly = value.GetType().Assembly.GetName().Name;
-            return (assembly == "Assembly-CSharp" ? "native" : assembly == "CallOfTheWild" ? "cotw" :
-                assembly == "KingmakerGunslinger" ? "kmg" : assembly) + ":" + value.GetType().Name;
-        }
+        { return TeleportHandlerReflection.ContractName(value.GetType()); }
         private static object Field(object owner, string name)
-        {
-            for (var type = owner.GetType(); type != null; type = type.BaseType)
-            {
-                var field = type.GetField(name, BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly);
-                if (field != null) return field.GetValue(owner);
-            }
-            throw new MissingFieldException(owner.GetType().FullName, name);
-        }
+        { return TeleportHandlerReflection.Field(owner.GetType(), name).GetValue(owner); }
         private static int Int(object owner, string name) { return Convert.ToInt32(Field(owner, name)); }
         private static StatType Stat(object owner, string name) { return (StatType)Field(owner, name); }
         private static bool HasStat(object owner, string name, StatType stat) { return ((IEnumerable)Field(owner, name)).Cast<object>().Any(value => (StatType)value == stat); }
@@ -186,7 +175,7 @@ namespace KingmakerGunslinger.Spells.Teleportation
         }
         private static bool SkillCheatsInactive()
         {
-            var assembly = AppDomain.CurrentDomain.GetAssemblies().SingleOrDefault(value => value.GetName().Name == "BagOfTricks");
+            var assembly = TeleportHandlerReflection.Loaded("BagOfTricks");
             if (assembly == null) return true;
             var type = assembly.GetType("BagOfTricks.HarmonyPatches", true);
             var settings = type.GetField("settings", BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic).GetValue(null);

@@ -82,6 +82,33 @@ namespace KingmakerGunslinger.DomainTests
             }
         }
 
+        /// <summary>The runtime asks reach, toggle and feat before anything else. That may only leave out what the rule refuses.</summary>
+        internal static void EarlyRefusalsAgreeWithTheRule()
+        {
+            double[] distances = { -1d, 0d, 4.999d, 5d, 5.001d, 5.0011d, 5.00111d, 5.01d, 6d, 1000d, double.NaN,
+                double.PositiveInfinity, double.NegativeInfinity };
+            bool[] both = { false, true };
+            int eligible = 0;
+            foreach (double distance in distances)
+            foreach (bool mode in both)
+            foreach (bool feat in both)
+            {
+                BodyguardEligibilityRequest request = ValidEligibility();
+                request.AdjacencyFeet = 5d;
+                request.DistanceToleranceFeet = 0.0011d;
+                request.ProtectorTargetEdgeDistanceFeet = distance;
+                request.BodyguardModeActive = mode;
+                request.HasBodyguard = feat;
+                bool passes = BodyguardEligibilityPolicy.IsAdjacent(distance, 5d, 0.0011d) && mode && feat;
+                Assertions.Equal(BodyguardEligibilityPolicy.Evaluate(request).Eligible, passes,
+                    "an early refusal differs from the rule at " + distance + ", mode " + mode + ", feat " + feat);
+                if (passes) eligible++;
+            }
+            Assertions.Equal(6, eligible, "distances inside the tolerated reach");
+            Assertions.False(BodyguardEligibilityPolicy.IsAdjacent(1d, -1d, 5d), "a negative reach is no reach");
+            Assertions.False(BodyguardEligibilityPolicy.IsAdjacent(1d, 5d, double.NaN), "an unknown tolerance is no reach");
+        }
+
         internal static void ThreatAndNativeAooRemainAuthoritative()
         {
             BodyguardEligibilityRequest rangedDistant = ValidEligibility();

@@ -30,11 +30,11 @@ try {
     $script:LcCopiesRoot = $copies
 
     foreach ($leaf in @('mounted','mounted-real','mounted-controls','mounted-edges','custom-spells',
-            'mounted-delay','mounted-ordinary','mounted-persistence','mounted-held')) {
+            'mounted-delay','mounted-ordinary','mounted-persistence','mounted-held','mounted-guard')) {
         $bt = Read-LcJSONDocument (Join-Path $PSScriptRoot "sessions\black-tentacles-$leaf.json")
         $mode = Select-LcTentacleRoute $bt 'umm-0.31.1' 'bt-fix-14' $false
         $refusal = Get-Refusal { Assert-LcTentacleProducer 'producer' $mode $bt.value.name }
-        $focused = $leaf -cin @('mounted-delay','mounted-ordinary','mounted-persistence','mounted-held')
+        $focused = $leaf -cin @('mounted-delay','mounted-ordinary','mounted-persistence','mounted-held','mounted-guard')
         Assert-That (($focused -and -not $refusal) -or (-not $focused -and $refusal -like '*pinned mounted*')) "tentacle-$leaf-producer"
         Assert-That ((Get-Refusal { Assert-LcTentacleProducer 'producer' '' $bt.value.name }) -like '*pinned mounted*') "tentacle-$leaf-profile-required"
         $pins = @(Get-LcTentaclePins $mode)
@@ -50,8 +50,9 @@ try {
     $paired = Read-LcJSONDocument (Join-Path $PSScriptRoot 'sessions\black-tentacles-mounted.json')
     $expanded = Read-LcJSONDocument (Join-Path $PSScriptRoot 'sessions\black-tentacles-custom-spells.json')
     Assert-That ((Get-Refusal { Select-LcTentacleRoute $paired 'umm-0.31.1' 'bt-fix-17' $false '0.2.24' }) -like '*validated Mounted*') 'tentacle-unknown-release'
+    Assert-That ((Get-Refusal { Select-LcTentacleRoute $paired 'umm-0.31.1' 'bt-fix-17' $false '0.3.5' }) -like '*validated Mounted*') 'tentacle-unpinned-0.3.5'
     Assert-That ((Get-Refusal { Select-LcTentacleRoute $expanded 'umm-0.31.1' 'bt-fix-17' $false '0.2.23' }) -like '*validated Mounted*') 'tentacle-wrong-stack'
-    foreach ($version in @('0.2.22','0.2.23','0.2.30','0.3.0','0.3.1','0.3.2')) {
+    foreach ($version in @('0.2.22','0.2.23','0.2.30','0.3.0','0.3.1','0.3.2','0.3.6')) {
         $route = Select-LcTentacleRoute $paired 'umm-0.31.1' 'bt-fix-17' $false $version
         $pin = Get-LcTentaclePins $route
         Assert-That ($pin.version -ceq $version) "tentacle-selected-$version"
@@ -898,6 +899,8 @@ $requiredCoverage = @(
     'tentacle-mvid-refused-0.3.1', 'tentacle-dll-refused-0.3.1', 'tentacle-extra-refused-0.3.1',
     'tentacle-selected-0.3.2', 'tentacle-wrong-version-0.3.2', 'tentacle-exact-loaded-0.3.2',
     'tentacle-mvid-refused-0.3.2', 'tentacle-dll-refused-0.3.2', 'tentacle-extra-refused-0.3.2',
+    'tentacle-selected-0.3.6', 'tentacle-wrong-version-0.3.6', 'tentacle-exact-loaded-0.3.6',
+    'tentacle-mvid-refused-0.3.6', 'tentacle-dll-refused-0.3.6', 'tentacle-extra-refused-0.3.6',
     'suggestion-placed-settings-mismatch-restores-and-cleans',
     'suggestion-old-native-observer-refused', 'suggestion-attributed-native-observer-accepted',
     'all-fixture-transactions-released')

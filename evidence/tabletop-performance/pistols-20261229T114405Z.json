@@ -1,0 +1,78 @@
+{
+ "what": "Unchanged extract: the four full attacks with two pistols of one kind in ownership-checks, 20261229T114405Z, on DATA. before/after are the rounds in the first and second pistol.",
+ "build": "bt-fix-326, 961d30a9689549d5e887915f4c65b96882c9b3f1, DLL SHA-256 175d8a72ab4d06de7121d716a92b01045e162924432d2971bf1077d6fd87b304",
+ "sourceSha256": "50d9378dc2af2b91939ba0e1f707ed515dcaa710b87c778e18c77b51781aa5f0",
+ "attacks": [
+  {
+   "case": "both",
+   "before": [
+    1,
+    1
+   ],
+   "after": [
+    0,
+    0
+   ],
+   "shotsByFirst": 1,
+   "shotsBySecond": 1,
+   "swordStrikes": 0,
+   "rolls": [
+    "first",
+    "second"
+   ]
+  },
+  {
+   "case": "first only",
+   "before": [
+    1,
+    0
+   ],
+   "after": [
+    0,
+    0
+   ],
+   "shotsByFirst": 1,
+   "shotsBySecond": 0,
+   "swordStrikes": 0,
+   "rolls": [
+    "first"
+   ]
+  },
+  {
+   "case": "second only",
+   "before": [
+    0,
+    1
+   ],
+   "after": [
+    0,
+    0
+   ],
+   "shotsByFirst": 0,
+   "shotsBySecond": 1,
+   "swordStrikes": 0,
+   "rolls": [
+    "second"
+   ]
+  },
+  {
+   "case": "both, with a sword strike inside the first shot",
+   "before": [
+    1,
+    1
+   ],
+   "after": [
+    0,
+    0
+   ],
+   "shotsByFirst": 1,
+   "shotsBySecond": 1,
+   "swordStrikes": 1,
+   "rolls": [
+    "sword",
+    "first",
+    "second"
+   ]
+  }
+ ]
+}

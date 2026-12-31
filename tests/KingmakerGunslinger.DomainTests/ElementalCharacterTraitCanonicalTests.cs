@@ -39,6 +39,38 @@ namespace KingmakerGunslinger.DomainTests
         { int checks=0;var node=ElementalCharacterTraitCatalog.Nodes()[0];Assertions.Throws<InvalidOperationException>(()=>CharacterTraitCanonicalAdmission.Resolve<Asset>(n=>n.Guid==node.Guid?new Asset{Node=node}:null,(n,a)=>{checks++;return true;}),"Partial route.");Assertions.Equal(0,checks,"Fail before native side effects."); }
         internal static void ValidatorExceptionFailsClosed()
         { var g=Graph();Assertions.Throws<InvalidOperationException>(()=>CharacterTraitCanonicalAdmission.Resolve<Asset>(n=>g[n.Guid],(n,a)=>throw new InvalidOperationException("contract mismatch")),"No fallback/admission.");Assertions.Equal(11,g.Count,"Read-only preflight preserved identities."); }
+        private static Asset[] Counted(Dictionary<string,Asset> graph, IList<Asset> library, Action walked)
+        { return CharacterTraitCanonicalAdmission.Resolve<Asset>(n=>graph.ContainsKey(n.Guid)?graph[n.Guid]:null,
+            (n,a)=>a.Valid && ReferenceEquals(n,a.Node),()=>{ walked();return library; }); }
+        internal static void LibraryWalkedOnceForAllNodes()
+        {
+            var g=Graph();int walks=0;
+            var library=new List<Asset>{null,new Asset()};library.AddRange(g.Values.Reverse());library.Add(new Asset());
+            Assertions.Equal(11,Counted(g,library,()=>walks++).Length,"All eleven occur once.");
+            Assertions.Equal(1,walks,"One walk answers for all eleven.");
+        }
+        internal static void DuplicateOrAbsentReferenceRejected()
+        {
+            var g=Graph();var nodes=ElementalCharacterTraitCatalog.Nodes();
+            foreach(int i in new[]{0,5,10})
+            {
+                var twice=g.Values.ToList();twice.Add(g[nodes[i].Guid]);
+                var error=Assertions.Throws<InvalidOperationException>(()=>Counted(g,twice,()=>{}),"A second registration is foreign.");
+                Assertions.True(error.Message.EndsWith(nodes[i].Symbol,StringComparison.Ordinal),"The refusal names the same node.");
+                var absent=g.Values.Where(a=>!ReferenceEquals(a,g[nodes[i].Guid])).ToList();
+                absent.Add(new Asset{Node=nodes[i]});
+                error=Assertions.Throws<InvalidOperationException>(()=>Counted(g,absent,()=>{}),"An equal copy is not the object.");
+                Assertions.True(error.Message.EndsWith(nodes[i].Symbol,StringComparison.Ordinal),"The refusal names the same node.");
+            }
+        }
+        internal static void LibraryNotWalkedBeforeOwnChecks()
+        {
+            int walks=0;var g=Graph();g[ElementalCharacterTraitCatalog.Nodes()[0].Guid].Valid=false;
+            Assertions.Throws<InvalidOperationException>(()=>Counted(g,new List<Asset>(),()=>walks++),"Own checks come first.");
+            Assertions.True(Counted(new Dictionary<string,Asset>(),new List<Asset>(),()=>walks++)==null,"Create route.");
+            Assertions.Equal(0,walks,"No walk without a candidate.");
+            Assertions.Throws<ArgumentNullException>(()=>Counted(Graph(),null,()=>{}),"No library is a failure, not an admission.");
+        }
         internal static void AcquisitionWithdrawalRetainsIdentity()
         {
             object[] empty=Array.Empty<object>(),selection={new object()};

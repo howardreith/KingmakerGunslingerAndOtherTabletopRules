@@ -39,6 +39,17 @@ namespace KingmakerGunslinger.Spells.Teleportation
         internal TeleportFamiliarityState Read()
         { return _state == null ? new TeleportFamiliarityState() : TeleportFamiliarityState.Parse(_state); }
 
+        [JsonIgnore]
+        private TeleportFamiliarityState.Reading _reading;
+        // For readers that run every frame: the same answers as Read, parsed
+        // again only when the saved text differs. Writers use Read.
+        internal TeleportFamiliarityState ReadShared()
+        {
+            if (_state == null) return new TeleportFamiliarityState();
+            if (_reading == null) _reading = new TeleportFamiliarityState.Reading();
+            return _reading.For(_state);
+        }
+
         internal void MigrateLegacy(IEnumerable<string> visitedIds)
         {
             TeleportFamiliarityState state = Read();

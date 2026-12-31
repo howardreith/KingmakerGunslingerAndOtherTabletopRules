@@ -6,6 +6,44 @@ namespace KingmakerGunslinger.DomainTests
 {
     internal static class ElementalFeatPolicyTests
     {
+        /// <summary>Every order of up to five buffs, read to the end and read until settled, gives both feats one answer.</summary>
+        internal static void ConcealmentReadingStopsOnlyWhenSettled()
+        {
+            // An idle buff, a qualifying source, an unrelated source, invisibility, and invisibility that also conceals.
+            const int kinds = 5;
+            int sequences = 0, bypasses = 0, buffsRead = 0, buffsPresent = 0;
+            for (int length = 0; length <= 5; length++)
+            for (int code = 0, codes = (int)Math.Pow(kinds, length); code < codes; code++)
+            {
+                bool invisible = false, settled = false;
+                int qualifying = 0, unrelated = 0;
+                var early = new ElementalConcealmentTally();
+                for (int index = 0, rest = code; index < length; index++, rest /= kinds)
+                {
+                    int kind = rest % kinds;
+                    bool hides = kind >= 3, conceals = kind == 1 || kind == 2 || kind == 4, qualifies = kind == 1;
+                    invisible |= hides;
+                    if (conceals) { if (qualifies) qualifying++; else unrelated++; }
+                    buffsPresent++;
+                    if (settled) continue;
+                    buffsRead++;
+                    settled = early.Add(hides, conceals, qualifies);
+                }
+                bool whole = ElementalFeatPolicy.FiresightCanBypass(true, true, true, true, invisible, qualifying, unrelated);
+                Assertions.Equal(whole, ElementalFeatPolicy.FiresightCanBypass(true, true, true, true,
+                    early.Invisible, early.Qualifying, early.Unrelated), "Firesight changed for sequence " + code + " of " + length);
+                Assertions.Equal(ElementalFeatPolicy.CloudGazerCanBypass(true, true, true, true, invisible, qualifying, unrelated),
+                    ElementalFeatPolicy.CloudGazerCanBypass(true, true, true, true,
+                    early.Invisible, early.Qualifying, early.Unrelated), "Cloud Gazer changed for sequence " + code + " of " + length);
+                sequences++;
+                if (whole) bypasses++;
+            }
+            Assertions.Equal(3906, sequences, "every sequence was tried");
+            // Idle and qualifying buffs alone, with at least one that qualifies: 2^n - 1 for each length.
+            Assertions.Equal(1 + 3 + 7 + 15 + 31, bypasses, "sequences that let the attack through");
+            Assertions.True(buffsRead < buffsPresent, "settled answers must end the reading");
+        }
+
         internal static void NativeAuditAndReleaseBPoliciesAreExact()
         {
             ElementalFeatNativeAuditTests.GuardedAuditIsReadOnlyAndExact();

@@ -139,12 +139,13 @@ namespace KingmakerGunslinger.Firing
                 if (actor == null || __result == null || __result.Count == 0) return;
                 // Each shot is withheld for its own firearm: the wielder may not fire, or that item is restricted (a
                 // Dragon's Breath load, a live infusion past the round allowance). Another firearm's shots stay (F17).
-                var withheld = new List<bool>(__result.Count);
+                List<bool> withheld = null;
                 ItemEntityWeapon firearm = null;
                 string reason = null;
                 bool roundLimit = false;
-                foreach (AttackHandInfo attack in __result)
+                for (int index = 0; index < __result.Count; index++)
                 {
+                    AttackHandInfo attack = __result[index];
                     string itemReason = null;
                     bool limited = false;
                     bool withhold = FiresFirearm(attack.Hand) &&
@@ -155,10 +156,10 @@ namespace KingmakerGunslinger.Firing
                         reason = itemReason;
                         roundLimit = limited;
                     }
-                    withheld.Add(withhold);
+                    FirearmUsePolicy.NoteAttack(ref withheld, index, withhold);
                 }
+                if (withheld == null) return;
                 List<int> keep = FirearmUsePolicy.KeptUnwithheld(withheld);
-                if (keep.Count == __result.Count) return;
                 if (keep.Count == 0)
                 {
                     // Nothing but shots. Every input route refuses this order before a command exists; a command built
