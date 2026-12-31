@@ -114,10 +114,12 @@ namespace KmgLoaderCompatHarness
             Expect((string)row["upgradedBroken"]["condition"] == "Broken" && (string)row["upgradedBroken"]["owner"] == shooter.UniqueId && (long)row["upgradedBroken"]["sellPrice"] == scrap,
                 "upgrading the Broken pistol changed its condition or owner: " + row["upgradedBroken"]);
 
-            // The player's own repair and reload abilities, out of combat.
+            // The player's own repair and reload abilities. Repairs are refused in combat, so the enemy leaves first.
+            TakeAway(mark);
+            Game.Instance.Player.UpdateIsInCombat();
             hold(second);
             ammunition.Exactly(3, 3, 0);
-            var kit = (BlueprintItem)ProductStatic(Bootstrap, "FirearmRepairKit");
+            var kit = (BlueprintItem)Member(ProductStatic(Bootstrap, "GunsmithingSupplies"), "GunsmithKit");
             bool lent = !Game.Instance.Player.Inventory.Contains(kit);
             if (lent) Game.Instance.Player.Inventory.Add(kit, 1);
             foreach (string ability in new[] { "RepairTestMusketAbility", "ReloadTestMusketAbility" })
@@ -125,6 +127,7 @@ namespace KmgLoaderCompatHarness
                 var step = new JObject();
                 row[ability] = step;
                 Game.Instance.IsPaused = false;
+                step["partyInCombat"] = Game.Instance.Player.IsInCombat;
                 UnitUseAbility use = Use(shooter, (BlueprintAbility)ProductStatic(Bootstrap, ability), shooter, step);
                 double began = Now();
                 yield return Until(ability + " to end", () => use.IsFinished || Now() > began + 30d, 90);
@@ -137,6 +140,11 @@ namespace KmgLoaderCompatHarness
             Expect((string)row["RepairTestMusketAbility"]["after"]["condition"] == "Normal", "the upgraded pistol was not repaired");
             Expect((int)row["ReloadTestMusketAbility"]["after"]["rounds"] == 1 && (int)row["ReloadTestMusketAbility"]["supplies"]["blackPowder"] == 2 &&
                 (int)row["ReloadTestMusketAbility"]["supplies"]["leadBalls"] == 2, "the upgraded pistol was not reloaded for one powder and one ball");
+
+            mark = SpawnHostile(shooter, Vector3.Lerp(from, to, 0.35f));
+            mark.IsBrainActive = false;
+            yield return Until("the second target", () => mark.IsInState, 10);
+            mark.Stats.HitPoints.BaseValue = 100000;
 
             // Two rolls the added quality decides: Reliable against a natural 1, and Seeking against Blur.
             Fight(shooter, mark);
@@ -160,11 +168,12 @@ namespace KmgLoaderCompatHarness
             foreach (KeyValuePair<string, ItemEntityWeapon> gun in new Dictionary<string, ItemEntityWeapon> { { "plainCopy", enhanced }, { "seekingCopy", seeker } })
             {
                 hold(gun.Value);
+                LoadRound(gun.Value);
                 var roll = new RuleAttackRoll(shooter, mark, gun.Value, -100);
-                UnityEngine.Random.InitState(Seed(19));
+                QueueNatural(19);
                 forced.GetMethod("QueueForcedRoll", CraftAny).Invoke(null, new object[] { gun.Value, 1 });
                 try { Rulebook.Trigger(roll); }
-                finally { forced.GetMethod("CancelForcedRoll", CraftAny).Invoke(null, null); }
+                finally { forced.GetMethod("CancelForcedRoll", CraftAny).Invoke(null, null); CancelNatural(); }
                 blurred[gun.Key] = new JObject { ["checked"] = roll.ConcealmentCheck != null, ["result"] = roll.Result.ToString() };
             }
             Expect((bool)blurred["plainCopy"]["checked"] && (string)blurred["plainCopy"]["result"] == "Concealment" && (string)blurred["seekingCopy"]["result"] != "Concealment",
@@ -191,11 +200,8 @@ namespace KmgLoaderCompatHarness
                 .First(value => value.Cost > 0 && value.WeaponComponent == null && value.ArmorComponent != null && value.ArmorComponent.Enchantments.Count == 0 && value.ArmorComponent.AssetGuid.Length == 32);
             // The +1 armor and +1 shield entries of the crafting mod's own recipe file.
             const string armorBonus = "a9ea95c5e02f9b7468447bc1010fe152", shieldBonus = "e90c252e08035294eba39bafce76c119";
-            string shieldArmor = CraftOps.CustomGuid(shield.ArmorComponent.AssetGuid, shieldBonus);
-            MethodInfo parts = patcher.GetType().GetMethod("BuildCustomComponentsItemGuid", CraftAny);
-            string shieldCopy = (string)parts.Invoke(patcher, new object[] { shield.AssetGuid, new[] { shieldArmor, null }, null, null });
             foreach (KeyValuePair<BlueprintItem, string> one in new Dictionary<BlueprintItem, string> { { sword, CraftOps.CustomGuid(sword.AssetGuid, CraftOps.Enchantment("Enhancement1").AssetGuid) },
-                { mail, CraftOps.CustomGuid(mail.AssetGuid, armorBonus) }, { shield, shieldCopy } })
+                { mail, CraftOps.CustomGuid(mail.AssetGuid, armorBonus) }, { shield, CraftOps.CustomGuid(shield.AssetGuid, shieldBonus) } })
             {
                 BlueprintItem copy = ResourcesLibrary.TryGetBlueprint<BlueprintItem>(one.Value);
                 ItemEntity source = bag.Add(one.Key.CreateEntity()), made = copy == null ? null : copy.CreateEntity();
@@ -206,7 +212,7 @@ namespace KmgLoaderCompatHarness
                     craft.Invoke(null, new object[] { made, source });
                     row["resultInBag"] = InBag(made);
                     row["sourceInBag"] = InBag(source);
-                    row["enchantments"] = new JArray((made is ItemEntityShield held ? held.ArmorComponent.Enchantments : made.Enchantments).Select(value => value.Blueprint.name + " " + value.Blueprint.AssetGuid));
+                    row["enchantments"] = new JArray((made is ItemEntityShield held ? held.ArmorComponent.Enchantments.Concat(made.Enchantments) : made.Enchantments).Select(value => value.Blueprint.name + " " + value.Blueprint.AssetGuid));
                 }
                 Expect(made != null && InBag(made) && !InBag(source) && ((JArray)row["enchantments"]).Any(value => new[] { armorBonus, shieldBonus, "d42fc23b92c640846ac137dc26e000d4" }.Any(((string)value).EndsWith)), "the ordinary upgrade of " + one.Key.name + " failed: " + row);
                 foreach (ItemEntity left in new[] { made, source }) if (left != null && InBag(left)) bag.Remove(left);
