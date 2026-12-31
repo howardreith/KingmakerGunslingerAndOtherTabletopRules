@@ -10314,6 +10314,11 @@ namespace KingmakerGunslinger.RuntimeTesting
                 ? RuntimeTestStatuses.Pass : RuntimeTestStatuses.Fail, assertions, null);
         }
 
+        /// <summary>
+        /// The refusals of the automatic full-attack reload. The order here is built by hand: it never starts and its target
+        /// is not in the game, so no reload may be made for it. Reloads that must succeed need an order the engine runs; the
+        /// loader-compat session paper-cartridge-full-attack.json covers those.
+        /// </summary>
         private RuntimeTestResult RunDisposablePaperCartridgeFullAttack()
         {
             Player player = Game.Instance == null ? null : Game.Instance.Player;
@@ -10331,7 +10336,7 @@ namespace KingmakerGunslinger.RuntimeTesting
             UnitEntityData unit = null, target = null;
             ItemEntityWeapon weapon = null;
             ActivatableAbility mode = null;
-            bool repeated = false, autoOff = false, exhausted = false, cleaned = false;
+            bool unstartedRefused = false, autoOff = false, exhausted = false, cleaned = false;
             string observed = null;
             try
             {
@@ -10388,38 +10393,34 @@ namespace KingmakerGunslinger.RuntimeTesting
                     ";reason=" + observedReason;
                 int paperStart = inventory.Count(ReloadInventoryComponent.PaperCartridge);
                 UnitCommand.ResultType result;
-                FirearmRuntimeState.Service.Set(weapon, FirearmState.CreateEmpty());
-                bool firstContinues = FreeActionFullAttackReloadPatch.ApplyForRuntimeTest(
-                    command, out result);
-                bool firstLoaded = FirearmRuntimeState.Service.GetOrCreate(weapon)
-                    .Repository.State.LoadedAmmunition ==
-                    ReloadAmmunitionProfileCatalog.PaperCartridge.LoadedAmmunition;
-                FirearmRuntimeState.Service.Set(weapon, FirearmState.CreateEmpty());
-                bool secondContinues = FreeActionFullAttackReloadPatch.ApplyForRuntimeTest(
-                    command, out result);
-                repeated = firstContinues && secondContinues && firstLoaded &&
-                    inventory.Count(ReloadInventoryComponent.PaperCartridge) == paperStart - 2;
+                // Whether the call ended the attack with an empty pistol and untouched ammunition, and how many reloads the
+                // policy asked for. Auto-use off and an empty supply are refused before a reload is asked for.
+                Func<long, bool> refuses = expectedAttempts =>
+                {
+                    FirearmRuntimeState.Service.Set(weapon, FirearmState.CreateEmpty());
+                    ReloadAmmunitionInventorySnapshot stock = ReloadAmmunitionInventorySnapshot.Capture(inventory);
+                    long attempted = FreeActionFullAttackReloadPatch.Attempted, succeeded = FreeActionFullAttackReloadPatch.Succeeded;
+                    bool continues = FreeActionFullAttackReloadPatch.ApplyForRuntimeTest(command, out result);
+                    return !continues && result == UnitCommand.ResultType.Success &&
+                        FirearmRuntimeState.Service.GetOrCreate(weapon).Repository.State == FirearmState.CreateEmpty() &&
+                        stock.Equals(ReloadAmmunitionInventorySnapshot.Capture(inventory)) &&
+                        FreeActionFullAttackReloadPatch.Attempted - attempted == expectedAttempts &&
+                        FreeActionFullAttackReloadPatch.Succeeded == succeeded;
+                };
+                bool eligible = observedExact && ReferenceEquals(observedFirearm.Weapon, weapon) && command.IsFullAttack &&
+                    paperStart >= 3 && !command.IsStarted && !target.IsInGame;
+                unstartedRefused = eligible && refuses(1) && refuses(1);
 
                 unit.AutoUseAbility = null;
-                FirearmRuntimeState.Service.Set(weapon, FirearmState.CreateEmpty());
-                int beforeOff = inventory.Count(ReloadInventoryComponent.PaperCartridge);
-                bool offContinues = FreeActionFullAttackReloadPatch.ApplyForRuntimeTest(
-                    command, out result);
-                autoOff = !offContinues && result == UnitCommand.ResultType.Success &&
-                    inventory.Count(ReloadInventoryComponent.PaperCartridge) == beforeOff;
+                autoOff = refuses(0);
 
                 unit.AutoUseAbility = new AbilityData(reload);
-                int remaining = inventory.Count(ReloadInventoryComponent.PaperCartridge);
-                if (remaining > 0) inventory.Remove(
-                    ReloadInventoryComponent.PaperCartridge, remaining);
-                FirearmRuntimeState.Service.Set(weapon, FirearmState.CreateEmpty());
-                bool exhaustedContinues = FreeActionFullAttackReloadPatch.ApplyForRuntimeTest(
-                    command, out result);
-                exhausted = !exhaustedContinues && result == UnitCommand.ResultType.Success &&
-                    inventory.Count(ReloadInventoryComponent.BlackPowderCharge) ==
-                        before.BlackPowderCharges &&
-                    inventory.Count(ReloadInventoryComponent.LeadBall) == before.LeadBalls;
-                observed = nativeBoundary + ";repeated=" + repeated + ";autoOff=" + autoOff +
+                inventory.Remove(ReloadInventoryComponent.PaperCartridge,
+                    inventory.Count(ReloadInventoryComponent.PaperCartridge));
+                inventory.Add(ReloadInventoryComponent.BlackPowderCharge, 1);
+                inventory.Add(ReloadInventoryComponent.LeadBall, 1);
+                exhausted = refuses(0);
+                observed = nativeBoundary + ";unstartedRefused=" + unstartedRefused + ";autoOff=" + autoOff +
                     ";exhausted=" + exhausted + ";attempted=" +
                     FreeActionFullAttackReloadPatch.Attempted + ";succeeded=" +
                     FreeActionFullAttackReloadPatch.Succeeded;
@@ -10443,10 +10444,10 @@ namespace KingmakerGunslinger.RuntimeTesting
             observed = (observed ?? "fixture-failed") + ";cleaned=" + cleaned;
             var assertions = new List<RuntimeTestAssertion>
             {
-                Assertion("paper-full-attack-native-boundary",
-                    "two planned iterations on one native UnitAttack reload the exact Pistol",
-                    observed, repeated,
-                    "UnitAttack IsFullAttack/LastAttackRule/PlannedAttack Harmony prefix boundary"),
+                Assertion("paper-full-attack-unstarted-order-refused",
+                    "an order that never started, on a target outside the game, loads and spends nothing and ends before an empty shot",
+                    observed, unstartedRefused,
+                    "the reload is asked for and refused at the live-order check"),
                 Assertion("paper-full-attack-auto-use-control",
                     "auto-use off ends remaining attacks without cartridge consumption",
                     observed, autoOff, "exact native AutoUseAbility identity"),
