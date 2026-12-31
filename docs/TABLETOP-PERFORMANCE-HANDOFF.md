@@ -597,6 +597,9 @@ and 1,070 listed files of the installation are unchanged; the lists before each 
 | cartridge-switch | 165 | 1,185 | 16,815 |
 | localized-compat-publication | 297 | 1,490 | 16,510 |
 
+Pace against the earlier launches, without the overhead of the sessions: Fighter 284 s (before: 311), registration 140 s in English and 138 s in Chinese (193 and 178), ownership 141 s (138). Launch lengths are for
+planning only; they do not measure the mod.
+
 Before the first session two starts were refused before anything was acquired, both by mistakes in the preparation: two archives where the start script expected one, and `Info.json`, an unchanged file of the same
 commit, missing beside the harness. The development filter selected 40 tests, all six terms at least two; none failed.
 
