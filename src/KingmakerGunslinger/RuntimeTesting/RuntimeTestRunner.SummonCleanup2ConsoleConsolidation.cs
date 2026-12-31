@@ -281,8 +281,12 @@ namespace KingmakerGunslinger.RuntimeTesting
                 ["targetingFree"] = Game.Instance.SelectedAbilityHandler?.Ability == null, ["commandQueued"] = !caster.Commands.Empty,
                 ["sourceBudgetsUnspent"] = debit.Unspent, ["availableLevel2Slots"] = CountAvailableExpandedSummoningSlots(book, 2),
                 ["availableBefore"] = available, ["nativeInput"] = "ActionBarSelectorView Use (OnFunc01) on the exhausted original leaf" };
-            bool refused = validation != null && validation.Contains("exhausted") &&
-                outcome.StartsWith("refuse-console-source-no-spend:", StringComparison.Ordinal) && outcome.Contains("exhausted") &&
+            // The refusal has to name the prepared spell, and the slot it would use has to be the spent one.
+            const string spentPreparation = "That prepared spell is no longer available.";
+            row["preparedSlotAvailable"] = spent.Preparation != null && spent.Preparation.Available;
+            bool refused = validation != null && validation.StartsWith(spentPreparation, StringComparison.Ordinal) &&
+                spent.Preparation != null && !spent.Preparation.Available &&
+                outcome == "refuse-console-source-no-spend:" + validation &&
                 (bool)row["selectorStillOwned"] && (bool)row["targetingFree"] && caster.Commands.Empty && debit.Unspent &&
                 CountAvailableExpandedSummoningSlots(book, 2) == available && (bool)row["providerSourceValid"];
             Cleanup2Check("elemental-console-exhausted-source-refused", refused, row,
