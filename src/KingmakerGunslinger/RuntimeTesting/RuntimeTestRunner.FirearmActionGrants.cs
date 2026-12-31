@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Kingmaker.Blueprints.Classes;
 using Kingmaker.Blueprints.Facts;
+using Kingmaker.EntitySystem.Entities;
 using Kingmaker.UnitLogic;
 using Kingmaker.UnitLogic.FactLogic;
 using KingmakerGunslinger.GunChemist;
@@ -34,6 +35,18 @@ namespace KingmakerGunslinger.RuntimeTesting
             return FirearmActionGrantVerdict.Problems(proficiency.AssetGuid, AlchemicalCartridgeRuntime.Blueprints != null,
                 proficiency.ComponentsArray.OfType<AddFacts>().SelectMany(value => value.Facts ?? new BlueprintUnitFact[0])
                     .Select(value => value.AssetGuid), LiveFirearmActions(descriptor));
+        }
+
+        /// <summary>What a new unit's actions lack when it is given only this proficiency.</summary>
+        private static string[] FreshHolderProblems(BlueprintFeature proficiency)
+        {
+            UnitEntityData unit = new Kingmaker.UI.LevelUp.ChargenUnit(Kingmaker.Blueprints.Root.BlueprintRoot.Instance.DefaultPlayerCharacter).Unit;
+            try
+            {
+                if (unit.Descriptor.AddFact(proficiency) == null) return new[] { "not-added:" + proficiency.AssetGuid };
+                return FirearmActionProblems(unit.Descriptor, proficiency);
+            }
+            finally { unit.Dispose(); }
         }
 
         /// <summary>

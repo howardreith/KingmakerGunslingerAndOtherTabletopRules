@@ -9591,7 +9591,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                     observed, ordinaryCannotAcquire && proficiencyCatalog,
                     "all live selection Features/AllFeatures and detached ordinary descriptor"),
                 Assertion("legacy-firearm-proficiency-compatibility",
-                    "stable wrapper grants the stable full proficiency and three distinct action facts",
+                    "stable wrapper grants the stable full proficiency and each specified firearm action once",
                     observed, compatibilityBlueprint && legacyOwnerRetained &&
                         legacyActionsExact,
                     "real AddFact propagation on a detached legacy owner"),
@@ -30409,7 +30409,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                 ballDelta = -1, kitDelta = -1;
             var addedInventory = new List<object>();
             LiveFirearmAction[] actionsBefore = null, actionsAfter = null;
-            string[] actionProblems = null;
+            string[] actionProblems = null, oneHandedProblems = null, twoHandedProblems = null;
             bool brokenActionsReported = false;
             try
             {
@@ -30536,6 +30536,10 @@ namespace KingmakerGunslinger.RuntimeTesting
                 actionProblems = FirearmActionProblems(descriptor, full);
                 actionFactsExact = actionProblems.Length == 0;
                 grit = descriptor.HasFact(BlueprintBootstrap.GunslingerClass.Grit.Feature);
+                oneHandedProblems = FreshHolderProblems(
+                    BlueprintBootstrap.ScopedFirearmProficiencies.OneHanded);
+                twoHandedProblems = FreshHolderProblems(
+                    BlueprintBootstrap.ScopedFirearmProficiencies.TwoHanded);
                 brokenActionsReported = actionFactsExact &&
                     BrokenFirearmActionsAreReported(descriptor, full);
             }
@@ -30590,6 +30594,8 @@ namespace KingmakerGunslinger.RuntimeTesting
                 ";actionsBefore=" + DescribeActions(actionsBefore) +
                 ";actionsAfter=" + DescribeActions(actionsAfter) +
                 ";actionProblems=" + string.Join(",", actionProblems ?? new[] { "not-read" }) +
+                ";oneHandedProblems=" + string.Join(",", oneHandedProblems ?? new[] { "not-read" }) +
+                ";twoHandedProblems=" + string.Join(",", twoHandedProblems ?? new[] { "not-read" }) +
                 ";brokenActionsReported=" + brokenActionsReported +
                 ";starter=" + exactStarterGrant + ";delta=" + pistolDelta +
                 "/" + powderDelta + "/" + ballDelta + "/" + kitDelta +
@@ -30609,6 +30615,11 @@ namespace KingmakerGunslinger.RuntimeTesting
                             FirearmActionGrantVerdict.Expected(FirearmActionGrantVerdict.Full, true)
                                 .Contains(action.Id)),
                     "live abilities and toggles by blueprint ID, source and count before and after native Commit"),
+                Assertion("scoped-proficiency-actions",
+                    "the one-handed and two-handed proficiencies each give a new unit their own specified actions once",
+                    observed, oneHandedProblems != null && oneHandedProblems.Length == 0 &&
+                        twoHandedProblems != null && twoHandedProblems.Length == 0,
+                    "live abilities and toggles on two detached units given only that proficiency"),
                 Assertion("creation-action-check-can-fail",
                     "a missing, substituted (same count), foreign-source or duplicated action is reported",
                     observed, brokenActionsReported,
