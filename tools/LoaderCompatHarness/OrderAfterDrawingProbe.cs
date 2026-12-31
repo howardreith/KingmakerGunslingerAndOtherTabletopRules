@@ -120,7 +120,8 @@ namespace KmgLoaderCompatHarness
             try
             {
                 actor.Body.CurrentHandEquipmentSetIndex = 1;
-                actor.Body.PrimaryHand.InsertItem(dagger);
+                // Quick Draw makes drawing free, not putting another weapon away: that case starts with an empty hand.
+                if (!item.QuickDraw) actor.Body.PrimaryHand.InsertItem(dagger);
                 SetRounds(pistol, item.Loaded);
                 PaperMode(actor, false);
                 if (item.AutoUse) AutoUseReload(actor); else actor.AutoUseAbility = null;
@@ -143,7 +144,24 @@ namespace KmgLoaderCompatHarness
                     SettingsRoot.Instance.EnableTurnBasedMode.CurrentValue = true;
                     controller.Activate();
                     yield return Until("turn-based combat", () => CombatController.IsInTurnBasedCombat() && controller.CurrentTurn != null, 15);
+                    // The game's turn display sometimes never finishes scrolling to the first turn. Then turn mode is started again.
+                    int restarts = 0;
+                    for (; restarts < 3; restarts++)
+                    {
+                        float asked = Time.realtimeSinceStartup;
+                        yield return Until("the turn display", () => !controller.WaitingForUI.Value && controller.CurrentTurn != null &&
+                            controller.CurrentTurn.Status != TurnController.TurnStatus.Scrolling || Time.realtimeSinceStartup > asked + 15f, 30);
+                        if (!controller.WaitingForUI.Value) break;
+                        SettingsRoot.Instance.EnableTurnBasedMode.CurrentValue = false;
+                        controller.Activate();
+                        yield return ReachRealSeconds(2f);
+                        SettingsRoot.Instance.EnableTurnBasedMode.CurrentValue = true;
+                        controller.Activate();
+                        yield return Until("turn-based combat again", () => CombatController.IsInTurnBasedCombat() && controller.CurrentTurn != null, 15);
+                    }
+                    row["turnModeRestarts"] = restarts;
                     foreach (object wait in WaitWitnessTurn(actor, controller, row, "turns")) yield return wait;
+                    if (!WitnessTurnReady(actor, controller)) throw new InvalidOperationException("The character's turn did not come.");
                 }
                 else
                 {
