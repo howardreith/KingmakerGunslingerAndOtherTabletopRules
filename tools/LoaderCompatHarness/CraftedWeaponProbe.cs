@@ -687,10 +687,15 @@ namespace KmgLoaderCompatHarness
         {
             Game.Instance.IsPaused = true;
             string pistol = Firearm("Pistol").AssetGuid;
-            ItemEntityWeapon made = Game.Instance.Player.Inventory.OfType<ItemEntityWeapon>().First(item => item.Blueprint.AssetGuid.StartsWith(pistol + "#CraftMagicItems"));
+            ItemEntityWeapon made = Game.Instance.Player.Inventory.OfType<ItemEntityWeapon>().Single(item => ReferenceEquals(item.Blueprint, CraftedCopy(Firearm("Pistol"), "Enhancement1")));
             Record["pistol"] = CraftOps.Describe(made);
             Record["infusion"] = Infusion(made)?.ToString();
             Expect(Tokens(made).Length == 1 && Infusion(made) != null && Infusion(made).GetType().Name == "OrdnanceInfusionRecord", "the loaded, infused pistol did not survive the save");
+            ItemEntityWeapon repaired = Game.Instance.Player.Inventory.OfType<ItemEntityWeapon>().Single(item => ReferenceEquals(item.Blueprint, CraftedCopy(Firearm("Pistol"), "Frost")));
+            Record["repairedPistol"] = CraftOps.Describe(repaired);
+            Record["repairedCondition"] = FullState(repaired)["condition"];
+            Expect(repaired.Enchantments.Count(value => value.Blueprint.name == "Frost") == 1 && (string)Record["repairedCondition"] != "Broken" && made.Enchantments.Count(value => value.Blueprint.name == "Enhancement1") == 1,
+                "an upgraded pistol lost its added quality or its repair in the save");
             UnitEntityData caster = Game.Instance.Player.MainCharacter.Value;
             ItemsCollection stash = Game.Instance.Player.SharedStash;
             IList projects = Projects(caster, out object timer);

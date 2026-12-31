@@ -70,7 +70,8 @@ namespace KmgLoaderCompatHarness
                 SetState(ordinary, StateOf(0, "Broken"));
                 var worn = new ItemEntityWeapon(Firearm("Pistol"));
                 SetState(worn, StateOf(0, "Broken"));
-                ItemEntityWeapon copy = Upgraded(worn, "Enhancement1");
+                // Another added quality than the pistol of craftedSaveSetup, so the save can tell them apart.
+                ItemEntityWeapon copy = Upgraded(worn, "Frost");
                 foreach (KeyValuePair<string, ItemEntityWeapon> gun in new Dictionary<string, ItemEntityWeapon> { { "ordinary", ordinary }, { "copy", copy } })
                 {
                     var row = new JObject();
@@ -82,7 +83,14 @@ namespace KmgLoaderCompatHarness
                     row["after"] = FullState(gun.Value)["condition"];
                     Expect((string)row["before"] == "Broken" && (string)row["after"] == "Normal", "the " + gun.Key + " pistol was not repaired: " + row);
                 }
+                // The hand is emptied first: a unit that goes away takes the enchantments of what it holds with it.
+                ItemsCollection bag = Game.Instance.Player.Inventory;
+                smith.Body.PrimaryHand.RemoveItem();
                 TakeAway(smith);
+                if (InBag(ordinary)) bag.Remove(ordinary);
+                if (!InBag(copy)) bag.Add(copy);
+                Record["keptForTheSave"] = CraftOps.Describe(copy);
+                Expect(bag.Count(copy.Blueprint) == 1 && copy.Enchantments.Any(value => value.Blueprint.name == "Frost"), "the repaired copy was not ready to be saved");
             }
             finally
             {
