@@ -190,15 +190,39 @@ namespace KingmakerGunslinger.Summoning
             if (!spell && !spellLike || level < 0 ||
                 level > AstralDevaRulesPolicy.LesserGlobeMaximumSpellLevel)
                 return false;
-            foreach (Buff buff in target.Buffs.Enumerable)
+            return AnyCovers(target, level, spell, spellLike, source) &&
+                !IsConstantCircle(context, ability, source);
+        }
+
+        internal static bool IsOn(UnitEntityData target)
+        {
+            var facts = target.Buffs.RawFacts;
+            for (int index = 0; index < facts.Count; index++)
+                if (On(facts[index]) != null) return true;
+            return false;
+        }
+
+        internal static bool AnyCovers(UnitEntityData target, int level, bool spell, bool spellLike, UnitEntityData source)
+        {
+            var facts = target.Buffs.RawFacts;
+            for (int index = 0; index < facts.Count; index++)
             {
-                foreach (AstralProtectiveGlobe globe in buff.SelectComponents<AstralProtectiveGlobe>())
-                {
-                    if (globe.Covers(level, spell, spellLike, source))
-                        return !IsConstantCircle(context, ability, source);
-                }
+                AstralProtectiveGlobe globe = On(facts[index]);
+                if (globe != null && globe.Covers(level, spell, spellLike, source)) return true;
             }
             return false;
+        }
+
+        // The recipient buff carries exactly one globe.
+        private static AstralProtectiveGlobe On(Fact buff)
+        {
+            if (buff == null || buff.Components == null) return null;
+            foreach (GameLogicComponent component in buff.Components)
+            {
+                var globe = component as AstralProtectiveGlobe;
+                if (globe != null) return globe;
+            }
+            return null;
         }
 
         internal bool Covers(int level, bool spell, bool spellLike, UnitEntityData source)

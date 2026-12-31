@@ -1,0 +1,699 @@
+{
+ "what": "Restoration receipts, identities and time of the block with bt-fix-327 on DATA, 2026-12-29. Projected from the private records; paths and the Steam account are left out.",
+ "build": {
+  "package": "bt-fix-327",
+  "commit": "d11cb3c0e090506410e2c4a0116b7767283ff756",
+  "packageSha256": "f51b17d1855be409f2b00d05f1cc1fc53ae1f4622181882ac6d77e96617de40a",
+  "dllSha256": "5c8ece818262a263c634d0674f2082fdd59176fabba0e5b8e23542c6d78f0b49",
+  "dllMvid": "3b51594a-23b4-4adb-95ac-fb68ec78779e",
+  "harnessSha256": "ab736eee8e3ecdadbbe8bfd2958e6bb516ad594d19e158a79a57d31fceac0e63"
+ },
+ "receipts": [
+  {
+   "session": "20261229T150655Z-umm-0.31.1-ownership-checks",
+   "summarySha256": "1180339e7646dcf2a8aece2dcac016923e1f718b147483843ef4727e70568d87",
+   "status": "PASS",
+   "git": "d11cb3c0e090506410e2c4a0116b7767283ff756",
+   "candidateZipSha256": "f51b17d1855be409f2b00d05f1cc1fc53ae1f4622181882ac6d77e96617de40a",
+   "candidateDllSha256": "5c8ece818262a263c634d0674f2082fdd59176fabba0e5b8e23542c6d78f0b49",
+   "runtimeLease": "runtime-20261229T150709Z-630771db8f7d4df6ba94ac5fb84aee11",
+   "transactionId": "825a1ef0ed0640da9c355ec8217ea773",
+   "ownership": "completed",
+   "registryRestore": "applied",
+   "registryRestored": true,
+   "ownerIntegrity": "verified",
+   "ownerSaveFiles": 95,
+   "ownerSavesUnchanged": true,
+   "ownerInstallUnchanged": true,
+   "scenarioPassed": true,
+   "transactionSucceeded": true,
+   "hostConflict": null,
+   "steamCloudOffProven": true,
+   "settingsReadBackSha256": "8156f0e0f64763995e81570c39bd20e3feebfa03390758b8514039376cf85b82",
+   "settingsBackupSha256": "8156f0e0f64763995e81570c39bd20e3feebfa03390758b8514039376cf85b82",
+   "lease": {
+    "status": "Completed",
+    "recoveryRequired": false,
+    "reason": "Loader-compat session completed: game settings restored and read back equal to the verified backup, owner files verified against the intake, host re-checked, then ownership released.",
+    "integrity": {
+     "status": "verified",
+     "ownerSavesUnchanged": true,
+     "ownerInstallUnchanged": true,
+     "ownerSaveChanges": [],
+     "ownerInstallChanges": [],
+     "ownerSaveFiles": 95
+    },
+    "sourceSha256": "c6883fddf7f22ecf6cf878f565e9edba54c50c9fb9eebfbf8f39d5b14062a85a"
+   },
+   "listsTakenBefore": {
+    "savesSha256": "65ff9bfd1aa18f52b704ff5357d2b6ab93a41ffddd7dfec78ea4da34945606aa",
+    "saves": 95,
+    "installSha256": "c16ba0f939864a6ee39edb23437621ab45c3b478cd4fc7b18bf93fd0773ec811",
+    "installFiles": 1070
+   }
+  },
+  {
+   "session": "20261229T1510285219819Z-disposable-acadamae-graduate",
+   "transaction": "compat-20261229T150941Z-b0e2b690698e",
+   "transactionSourceSha256": "8a1fb125b0bcf208a128d99ea0d783956cc47c2b8d967b1d5575b94a4d1388d6",
+   "where": "the installed game",
+   "profileId": "gunslinger-call-of-the-wild",
+   "status": "Restored",
+   "stagedMutationObserved": true,
+   "createdAtUtc": "2026-12-29T15:09:50.3270836Z",
+   "restoredAtUtc": "2026-12-29T15:12:11.3106956Z",
+   "restorationVerified": true,
+   "filesRecordedBefore": 1057,
+   "featureSettings": {
+    "schemaVersion": 1,
+    "originalExists": true,
+    "originalSha256": "6E24B2788A0C8F063D6E561A27C93F9C5349F2FC21B5217689DA8AEFDBB385D0",
+    "restoredExists": true,
+    "restoredSha256": "6E24B2788A0C8F063D6E561A27C93F9C5349F2FC21B5217689DA8AEFDBB385D0",
+    "exactBytesRestored": true
+   },
+   "callOfTheWildSettings": {
+    "progressionMode": "unchanged",
+    "originalSha256": "24CC3F80269992A53EBBFD1F5986E5AAB056841D6B2F43D8E22E764CDB73F6E8",
+    "restoredSha256": "24CC3F80269992A53EBBFD1F5986E5AAB056841D6B2F43D8E22E764CDB73F6E8",
+    "exactBytesRestored": true
+   },
+   "saveInteractionOccurred": false,
+   "gamesRunningBefore": 0,
+   "ownCheckOfSaves": "none: this route compares the Mods folder, the sound bank and the settings only",
+   "betweenTheListsOfTheRunsBeforeAndAfter": {
+    "savesEqual": true,
+    "saves": 95,
+    "gameSettings": {
+     "before": {
+      "what": "read back at the end of the run before",
+      "sha256": "8156f0e0f64763995e81570c39bd20e3feebfa03390758b8514039376cf85b82"
+     },
+     "after": {
+      "what": "exported at the start of the run after",
+      "sha256": "1436e94b493fadc3dccbcaa2569296c2fd4d04922c6952a408cad740c0476c1c"
+     },
+     "values": 66,
+     "equal": 64,
+     "changed": [
+      {
+       "name": "unity.player_session_count_h922449978",
+       "change": "one higher"
+      },
+      {
+       "name": "unity.player_sessionid_h1351336811",
+       "change": "another number; left out here"
+      }
+     ],
+     "note": "The engine writes both by itself at every start of the game. By the rule of the repository (every value equal) the two exports are therefore not equal. They were not put back."
+    },
+    "installFiles": 1070,
+    "changed": [
+     {
+      "file": "Kingmaker_Data/Managed/UnityModManager/Log.txt",
+      "bytesBefore": 183170,
+      "bytesAfter": 205877,
+      "note": "the mod manager's own log, written anew at every start of the game; no copy of the earlier one was kept"
+     }
+    ]
+   },
+   "checkedAgainLater": "later on 2026-12-29: every file under Mods equals the list from before the run (1,057 files, none extra or missing), and so does KMG_Firearms.bnk"
+  },
+  {
+   "session": "20261229T151211Z-umm-0.31.1-black-tentacles-mounted-guard",
+   "summarySha256": "cbe9e070975dae96ba3564be5f9a7822df5e67bc3d2a21fb2776b6c5e1e415ab",
+   "status": "PASS",
+   "git": "d11cb3c0e090506410e2c4a0116b7767283ff756",
+   "candidateZipSha256": "f51b17d1855be409f2b00d05f1cc1fc53ae1f4622181882ac6d77e96617de40a",
+   "candidateDllSha256": "5c8ece818262a263c634d0674f2082fdd59176fabba0e5b8e23542c6d78f0b49",
+   "runtimeLease": "runtime-20261229T151220Z-a30eec6e6d6048a6b4449c9705d9ef29",
+   "transactionId": "de82309f665143a99edf7f28f3026b87",
+   "ownership": "completed",
+   "registryRestore": "applied",
+   "registryRestored": true,
+   "ownerIntegrity": "verified",
+   "ownerSaveFiles": 95,
+   "ownerSavesUnchanged": true,
+   "ownerInstallUnchanged": true,
+   "scenarioPassed": true,
+   "transactionSucceeded": true,
+   "hostConflict": null,
+   "steamCloudOffProven": true,
+   "settingsReadBackSha256": "1436e94b493fadc3dccbcaa2569296c2fd4d04922c6952a408cad740c0476c1c",
+   "settingsBackupSha256": "1436e94b493fadc3dccbcaa2569296c2fd4d04922c6952a408cad740c0476c1c",
+   "lease": {
+    "status": "Completed",
+    "recoveryRequired": false,
+    "reason": "Loader-compat session completed: game settings restored and read back equal to the verified backup, owner files verified against the intake, host re-checked, then ownership released.",
+    "integrity": {
+     "status": "verified",
+     "ownerSavesUnchanged": true,
+     "ownerInstallUnchanged": true,
+     "ownerSaveChanges": [],
+     "ownerInstallChanges": [],
+     "ownerSaveFiles": 95
+    },
+    "sourceSha256": "72a5355d85cc1b5178fc2ef88e9de73749bc37cafcaffac51a04a72b3e555491"
+   },
+   "listsTakenBefore": {
+    "savesSha256": "65ff9bfd1aa18f52b704ff5357d2b6ab93a41ffddd7dfec78ea4da34945606aa",
+    "saves": 95,
+    "installSha256": "2b50a37d03f35cfb0f4e5c69f639ed4476f588d6b56303817f191f32b3c51f17",
+    "installFiles": 1070
+   }
+  },
+  {
+   "session": "20261229T151651Z-umm-0.31.1-firearm-followup-cartridge-switch-candidate",
+   "summarySha256": "c0a566ee06cd018e051f46c27a630314e2e62d892c3204fe564ee96285eea4df",
+   "status": "PASS",
+   "git": "d11cb3c0e090506410e2c4a0116b7767283ff756",
+   "candidateZipSha256": "f51b17d1855be409f2b00d05f1cc1fc53ae1f4622181882ac6d77e96617de40a",
+   "candidateDllSha256": "5c8ece818262a263c634d0674f2082fdd59176fabba0e5b8e23542c6d78f0b49",
+   "runtimeLease": "runtime-20261229T151701Z-c0ddf44e85f44db3ad48a4d1be6249bb",
+   "transactionId": "dec846d8a99141158e843de72cedeb90",
+   "ownership": "completed",
+   "registryRestore": "applied",
+   "registryRestored": true,
+   "ownerIntegrity": "verified",
+   "ownerSaveFiles": 95,
+   "ownerSavesUnchanged": true,
+   "ownerInstallUnchanged": true,
+   "scenarioPassed": true,
+   "transactionSucceeded": true,
+   "hostConflict": null,
+   "steamCloudOffProven": true,
+   "settingsReadBackSha256": "1436e94b493fadc3dccbcaa2569296c2fd4d04922c6952a408cad740c0476c1c",
+   "settingsBackupSha256": "1436e94b493fadc3dccbcaa2569296c2fd4d04922c6952a408cad740c0476c1c",
+   "lease": {
+    "status": "Completed",
+    "recoveryRequired": false,
+    "reason": "Loader-compat session completed: game settings restored and read back equal to the verified backup, owner files verified against the intake, host re-checked, then ownership released.",
+    "integrity": {
+     "status": "verified",
+     "ownerSavesUnchanged": true,
+     "ownerInstallUnchanged": true,
+     "ownerSaveChanges": [],
+     "ownerInstallChanges": [],
+     "ownerSaveFiles": 95
+    },
+    "sourceSha256": "a3b7caab7963529de6fef8f8cf4a2a1da54bba5b9dae924526224ea9bc3dd7d1"
+   },
+   "listsTakenBefore": {
+    "savesSha256": "65ff9bfd1aa18f52b704ff5357d2b6ab93a41ffddd7dfec78ea4da34945606aa",
+    "saves": 95,
+    "installSha256": "2b50a37d03f35cfb0f4e5c69f639ed4476f588d6b56303817f191f32b3c51f17",
+    "installFiles": 1070
+   }
+  },
+  {
+   "session": "20261229T151929Z-umm-0.31.1-reporter-repairs-spellstrike-candidate",
+   "summarySha256": "ac4d503391d9cb23c5be5141f8bf21328967d80ffe102076301c72e7612a0cae",
+   "status": "PASS",
+   "git": "d11cb3c0e090506410e2c4a0116b7767283ff756",
+   "candidateZipSha256": "f51b17d1855be409f2b00d05f1cc1fc53ae1f4622181882ac6d77e96617de40a",
+   "candidateDllSha256": "5c8ece818262a263c634d0674f2082fdd59176fabba0e5b8e23542c6d78f0b49",
+   "runtimeLease": "runtime-20261229T151938Z-cc4539525a6040d893b1df1abd76fb27",
+   "transactionId": "ed62855e6e4b4b31a9b39fa1fdd5ad07",
+   "ownership": "completed",
+   "registryRestore": "applied",
+   "registryRestored": true,
+   "ownerIntegrity": "verified",
+   "ownerSaveFiles": 95,
+   "ownerSavesUnchanged": true,
+   "ownerInstallUnchanged": true,
+   "scenarioPassed": true,
+   "transactionSucceeded": true,
+   "hostConflict": null,
+   "steamCloudOffProven": true,
+   "settingsReadBackSha256": "1436e94b493fadc3dccbcaa2569296c2fd4d04922c6952a408cad740c0476c1c",
+   "settingsBackupSha256": "1436e94b493fadc3dccbcaa2569296c2fd4d04922c6952a408cad740c0476c1c",
+   "lease": {
+    "status": "Completed",
+    "recoveryRequired": false,
+    "reason": "Loader-compat session completed: game settings restored and read back equal to the verified backup, owner files verified against the intake, host re-checked, then ownership released.",
+    "integrity": {
+     "status": "verified",
+     "ownerSavesUnchanged": true,
+     "ownerInstallUnchanged": true,
+     "ownerSaveChanges": [],
+     "ownerInstallChanges": [],
+     "ownerSaveFiles": 95
+    },
+    "sourceSha256": "7865c7322b85e74d3ed750db24da29aae13322a1cc1967c8ae8df0e71a23e0e6"
+   },
+   "listsTakenBefore": {
+    "savesSha256": "65ff9bfd1aa18f52b704ff5357d2b6ab93a41ffddd7dfec78ea4da34945606aa",
+    "saves": 95,
+    "installSha256": "2b50a37d03f35cfb0f4e5c69f639ed4476f588d6b56303817f191f32b3c51f17",
+    "installFiles": 1070
+   }
+  }
+ ],
+ "earlierRunsInTheInstalledGame": {
+  "what": "The five starts of the installed game with bt-fix-326, 2026-12-29 11:46 to 11:59 UTC, by the lists and exports of the game-copy runs before and after them",
+  "settingsBeforeSha256": "9a560d4874e39e0d534d0c0b032d0566f27ff11a0e1fed0ff4a98b2b647f8502",
+  "settingsAfterSha256": "8156f0e0f64763995e81570c39bd20e3feebfa03390758b8514039376cf85b82",
+  "savesEqual": true,
+  "installFiles": 1070,
+  "changed": [
+   {
+    "what": "screen resolution of the game",
+    "before": "1920 x 1080",
+    "after": "1920 x 1200",
+    "note": "two of 66 registry values; why it changed was not examined"
+   },
+   {
+    "what": "UnityModManager/Params.xml",
+    "bytesBefore": 3243,
+    "bytesAfter": 845,
+    "sha256Before": "dfdb68962dadc94ab54515da085c5f9147877e3ec647399ba63f6dc51e0086e8",
+    "sha256After": "777c6ac5a9fb8f88c5a54874befc1a30f366de95e65154fc425dc4c88a42a3f9",
+    "note": "the mod manager kept only the entries of the two mods that were staged. The lost entries say: enabled, no hotkey. An identical copy of the earlier file exists."
+   },
+   {
+    "what": "UnityModManager/Log.txt",
+    "note": "written anew at every start"
+   },
+   {
+    "what": "engine counters",
+    "note": "game starts five higher, another session number"
+   }
+  ],
+  "state": "not put back by this work. Found as before on 2026-12-29 at 16:23 UTC, after a run of another session: resolution 1920 x 1080; Params.xml 3,243 bytes, all entries, only the time of the last update check differs (sha256 b3492feeed7de69255064fc539936971316ce0446267d4d11432373b8b342270)"
+ },
+ "identities": {
+  "20261229T150655Z-umm-0.31.1-ownership-checks": {
+   "recipe": "scripts/compatibility/loader-compat/sessions/ownership-checks.json",
+   "command": "Invoke-LoaderCompatSession.ps1 -SessionFile <recipe> -LoaderProfile umm-0.31.1 -CandidateZip <package> -CandidateDevelopmentPurpose bt-fix-327 -HarnessDir <harness> -LaunchTimeoutSeconds 900",
+   "loader": {
+    "umm": "0.31.1",
+    "ummSha256": "2e038ff23ab01d538dfef792096e1f5c04802d1edac3660db20d0d54c167c2c4",
+    "harmony12Sha256": "aa1cd48317254985d8b700cc74953477d1b40c3022ce9aa4c95ed2b8327e1292",
+    "harmony2": "2.3.1.1",
+    "harmony2Sha256": "5f7ad0df1eb08e81f66d4006d3a9e5cb40fc05e381f36d7bd0513f334f6a251f"
+   },
+   "staged": {
+    "KingmakerGunslinger": {
+     "zipSha256": "f51b17d1855be409f2b00d05f1cc1fc53ae1f4622181882ac6d77e96617de40a",
+     "dllSha256": "5c8ece818262a263c634d0674f2082fdd59176fabba0e5b8e23542c6d78f0b49",
+     "managerVersion": "0.31.1"
+    },
+    "KmgLoaderCompatHarness": {
+     "dllSha256": "ab736eee8e3ecdadbbe8bfd2958e6bb516ad594d19e158a79a57d31fceac0e63"
+    }
+   },
+   "loadedByTheGame": [
+    {
+     "launch": "01-ownership-checks",
+     "verdict": "PASS",
+     "seconds": 138,
+     "mods": [
+      "KingmakerGunslinger 0.0.221",
+      "KmgLoaderCompatHarness 0.1.0"
+     ],
+     "productSha256": "5c8ece818262a263c634d0674f2082fdd59176fabba0e5b8e23542c6d78f0b49"
+    }
+   ]
+  },
+  "20261229T151211Z-umm-0.31.1-black-tentacles-mounted-guard": {
+   "recipe": "scripts/compatibility/loader-compat/sessions/black-tentacles-mounted-guard.json",
+   "command": "Invoke-LoaderCompatSession.ps1 -SessionFile <recipe> -LoaderProfile umm-0.31.1 -CandidateZip <package> -CandidateDevelopmentPurpose bt-fix-327 -HarnessDir <harness> -LaunchTimeoutSeconds 900 -TentacleMountedVersion 0.3.6",
+   "loader": {
+    "umm": "0.31.1",
+    "ummSha256": "2e038ff23ab01d538dfef792096e1f5c04802d1edac3660db20d0d54c167c2c4",
+    "harmony12Sha256": "aa1cd48317254985d8b700cc74953477d1b40c3022ce9aa4c95ed2b8327e1292",
+    "harmony2": "2.3.1.1",
+    "harmony2Sha256": "5f7ad0df1eb08e81f66d4006d3a9e5cb40fc05e381f36d7bd0513f334f6a251f"
+   },
+   "staged": {
+    "KingmakerMountedCombat": {
+     "version": "0.3.6",
+     "managerVersion": "0.31.1",
+     "dllSha256": "bbf72e7097b6da15efea35a93fadd01b9cc74eba443a4d94f297d8c9dc403148"
+    },
+    "KingmakerGunslinger": {
+     "zipSha256": "f51b17d1855be409f2b00d05f1cc1fc53ae1f4622181882ac6d77e96617de40a",
+     "dllSha256": "5c8ece818262a263c634d0674f2082fdd59176fabba0e5b8e23542c6d78f0b49",
+     "managerVersion": "0.31.1"
+    },
+    "KmgLoaderCompatHarness": {
+     "dllSha256": "ab736eee8e3ecdadbbe8bfd2958e6bb516ad594d19e158a79a57d31fceac0e63"
+    }
+   },
+   "loadedByTheGame": [
+    {
+     "launch": "01-black-tentacles-mounted-held",
+     "verdict": "PASS",
+     "seconds": 159,
+     "mods": [
+      "KingmakerGunslinger 0.0.221",
+      "KingmakerMountedCombat 0.3.6",
+      "KmgLoaderCompatHarness 0.1.0"
+     ],
+     "productSha256": "5c8ece818262a263c634d0674f2082fdd59176fabba0e5b8e23542c6d78f0b49"
+    },
+    {
+     "launch": "02-black-tentacles-mounted-held-real",
+     "verdict": "PASS",
+     "seconds": 101,
+     "mods": [
+      "KingmakerGunslinger 0.0.221",
+      "KingmakerMountedCombat 0.3.6",
+      "KmgLoaderCompatHarness 0.1.0"
+     ],
+     "productSha256": "5c8ece818262a263c634d0674f2082fdd59176fabba0e5b8e23542c6d78f0b49"
+    }
+   ],
+   "mountedCombatAsLoaded": {
+    "informationalVersion": "0.3.6",
+    "mvid": "43003765-1454-41ad-b25b-5bcdef6d2ec3",
+    "sha256": "bbf72e7097b6da15efea35a93fadd01b9cc74eba443a4d94f297d8c9dc403148"
+   }
+  },
+  "20261229T151651Z-umm-0.31.1-firearm-followup-cartridge-switch-candidate": {
+   "recipe": "scripts/compatibility/loader-compat/sessions/firearm-followup-cartridge-switch-candidate.json",
+   "command": "Invoke-LoaderCompatSession.ps1 -SessionFile <recipe> -LoaderProfile umm-0.31.1 -CandidateZip <package> -CandidateDevelopmentPurpose bt-fix-327 -HarnessDir <harness> -LaunchTimeoutSeconds 900",
+   "loader": {
+    "umm": "0.31.1",
+    "ummSha256": "2e038ff23ab01d538dfef792096e1f5c04802d1edac3660db20d0d54c167c2c4",
+    "harmony12Sha256": "aa1cd48317254985d8b700cc74953477d1b40c3022ce9aa4c95ed2b8327e1292",
+    "harmony2": "2.3.1.1",
+    "harmony2Sha256": "5f7ad0df1eb08e81f66d4006d3a9e5cb40fc05e381f36d7bd0513f334f6a251f"
+   },
+   "staged": {
+    "CallOfTheWild": {
+     "version": "1.14.4c-2.1",
+     "managerVersion": "0.13.0",
+     "dllSha256": "4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915"
+    },
+    "RacesUnleashed": {
+     "version": "1.0.11",
+     "managerVersion": "0.13.0",
+     "dllSha256": "6d18168cb90ffe60931addc8ee11e42b3ef647ef0e6d4b7ce8980d44659f4cb0"
+    },
+    "TweakOrTreat": {
+     "version": "1.1.0",
+     "managerVersion": "0.22.9",
+     "dllSha256": "a518324e15632aba46d6c467b156a31e9afd282e9827dee3e79ad14673852b92"
+    },
+    "ZFavoredClass": {
+     "version": "1.3.1",
+     "managerVersion": "0.13.0",
+     "dllSha256": "dcd3adf98d1a04c30d772381e7c56ce4beff35a98bcea165aff206a2f0aac26c"
+    },
+    "WeaponFocusPlus": {
+     "version": "1.1.0",
+     "managerVersion": "0.22.9",
+     "dllSha256": "a56ad45b243bfd534dd525aa60ee3248318fb28ff30db4298aa3da3d9b5a6f99"
+    },
+    "KingmakerGunslinger": {
+     "zipSha256": "f51b17d1855be409f2b00d05f1cc1fc53ae1f4622181882ac6d77e96617de40a",
+     "dllSha256": "5c8ece818262a263c634d0674f2082fdd59176fabba0e5b8e23542c6d78f0b49",
+     "managerVersion": "0.31.1"
+    },
+    "KmgLoaderCompatHarness": {
+     "dllSha256": "ab736eee8e3ecdadbbe8bfd2958e6bb516ad594d19e158a79a57d31fceac0e63"
+    }
+   },
+   "loadedByTheGame": [
+    {
+     "launch": "01-cartridge-switch",
+     "verdict": "PASS",
+     "seconds": 139,
+     "mods": [
+      "CallOfTheWild 1.14.4c-2.1",
+      "KingmakerGunslinger 0.0.221",
+      "KmgLoaderCompatHarness 0.1.0",
+      "RacesUnleashed 1.0.11",
+      "TweakOrTreat 1.1.0",
+      "WeaponFocusPlus 1.1.0",
+      "ZFavoredClass 1.3.1"
+     ],
+     "productSha256": "5c8ece818262a263c634d0674f2082fdd59176fabba0e5b8e23542c6d78f0b49"
+    }
+   ]
+  },
+  "20261229T151929Z-umm-0.31.1-reporter-repairs-spellstrike-candidate": {
+   "recipe": "scripts/compatibility/loader-compat/sessions/reporter-repairs-spellstrike-candidate.json",
+   "command": "Invoke-LoaderCompatSession.ps1 -SessionFile <recipe> -LoaderProfile umm-0.31.1 -CandidateZip <package> -CandidateDevelopmentPurpose bt-fix-327 -HarnessDir <harness> -LaunchTimeoutSeconds 900",
+   "loader": {
+    "umm": "0.31.1",
+    "ummSha256": "2e038ff23ab01d538dfef792096e1f5c04802d1edac3660db20d0d54c167c2c4",
+    "harmony12Sha256": "aa1cd48317254985d8b700cc74953477d1b40c3022ce9aa4c95ed2b8327e1292",
+    "harmony2": "2.3.1.1",
+    "harmony2Sha256": "5f7ad0df1eb08e81f66d4006d3a9e5cb40fc05e381f36d7bd0513f334f6a251f"
+   },
+   "staged": {
+    "CallOfTheWild": {
+     "version": "1.14.4c-2.1",
+     "managerVersion": "0.13.0",
+     "dllSha256": "4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915"
+    },
+    "RacesUnleashed": {
+     "version": "1.0.11",
+     "managerVersion": "0.13.0",
+     "dllSha256": "6d18168cb90ffe60931addc8ee11e42b3ef647ef0e6d4b7ce8980d44659f4cb0"
+    },
+    "TweakOrTreat": {
+     "version": "1.1.0",
+     "managerVersion": "0.22.9",
+     "dllSha256": "a518324e15632aba46d6c467b156a31e9afd282e9827dee3e79ad14673852b92"
+    },
+    "ZFavoredClass": {
+     "version": "1.3.1",
+     "managerVersion": "0.13.0",
+     "dllSha256": "dcd3adf98d1a04c30d772381e7c56ce4beff35a98bcea165aff206a2f0aac26c"
+    },
+    "KingmakerGunslinger": {
+     "zipSha256": "f51b17d1855be409f2b00d05f1cc1fc53ae1f4622181882ac6d77e96617de40a",
+     "dllSha256": "5c8ece818262a263c634d0674f2082fdd59176fabba0e5b8e23542c6d78f0b49",
+     "managerVersion": "0.31.1"
+    },
+    "KmgLoaderCompatHarness": {
+     "dllSha256": "ab736eee8e3ecdadbbe8bfd2958e6bb516ad594d19e158a79a57d31fceac0e63"
+    }
+   },
+   "loadedByTheGame": [
+    {
+     "launch": "01-spellstrike",
+     "verdict": "PASS",
+     "seconds": 594,
+     "mods": [
+      "CallOfTheWild 1.14.4c-2.1",
+      "KingmakerGunslinger 0.0.221",
+      "KmgLoaderCompatHarness 0.1.0",
+      "RacesUnleashed 1.0.11",
+      "TweakOrTreat 1.1.0",
+      "ZFavoredClass 1.3.1"
+     ],
+     "productSha256": "5c8ece818262a263c634d0674f2082fdd59176fabba0e5b8e23542c6d78f0b49"
+    }
+   ]
+  },
+  "20261229T1510285219819Z-disposable-acadamae-graduate": {
+   "profile": "gunslinger-call-of-the-wild",
+   "command": "Invoke-KingmakerCompatibilityProfile.ps1 -ProfileId gunslinger-call-of-the-wild -Scenario disposable-acadamae-graduate -DevelopmentPurpose bt-fix-327 -ReuseInstalledArtifact -PackagePath <package> -RuntimeTimeoutSeconds 300",
+   "loader": {
+    "ummSha256": "63e5baf7b1738e4091b5fd17ccb738ecdb4d1dbf246061dfd55dc52835d52691",
+    "harmony12Sha256": "aa1cd48317254985d8b700cc74953477d1b40c3022ce9aa4c95ed2b8327e1292",
+    "umm": "0.33.0",
+    "harmony2Sha256": "df043f05c6e43602fa8e8f38f52a3a2cf962aab7a65a9d85573ea25f01a63e80",
+    "note": "the installed game has its own mod manager, not the 0.31.1 of the game copy; version from the launch log, files from the list taken after the run"
+   },
+   "harness": "none; the scenario is part of the mod",
+   "staged": [
+    {
+     "directory": "CallOfTheWild",
+     "ummId": "CallOfTheWild",
+     "version": "1.14.4c-2.1",
+     "infoSha256": "32C0BC48C26EB22787E99FB1EB86D074DF2CD7DCFE4804CE8EB381A3A589D44D",
+     "assemblies": [
+      {
+       "name": "CallOfTheWild.dll",
+       "sha256": "4EBF8E1ED3E66FFED72EA33EA325595629423DACD5BFFA23E3C9109144B26915",
+       "mvid": "8caab254-aacf-4811-8093-44b9184e6e53"
+      }
+     ]
+    },
+    {
+     "directory": "KingmakerGunslinger",
+     "ummId": "KingmakerGunslinger",
+     "version": "0.0.221",
+     "infoSha256": "6C029BAA9A8C5E48801963C60D088A14027AAFC4A58D0C9453D843112E3B6372",
+     "assemblies": [
+      {
+       "name": "KingmakerGunslinger.dll",
+       "sha256": "5C8ECE818262A263C634D0674F2082FDD59176FABBA0E5B8E23542C6D78F0B49",
+       "mvid": "3b51594a-23b4-4adb-95ac-fb68ec78779e"
+      }
+     ]
+    }
+   ],
+   "loadedByTheGame": {
+    "product": {
+     "semanticVersion": "0.0.221",
+     "gitCommit": "d11cb3c0e090506410e2c4a0116b7767283ff756",
+     "moduleVersionId": "3b51594a-23b4-4adb-95ac-fb68ec78779e",
+     "loadedModuleSha256": "5c8ece818262a263c634d0674f2082fdd59176fabba0e5b8e23542c6d78f0b49"
+    },
+    "launchLogSha256": "a7e22c2505d753b462e170a9e34b1c94d50805e733f87fdd5c8c5b1f1cc78674",
+    "launchLogLines": [
+     "[Manager] Version: 0.33.0.0.",
+     "[CallOfTheWild] Version '1.14.4c-2.1'. Loading.",
+     "[CallOfTheWild] Active.",
+     "[KingmakerGunslinger] Version '0.0.221'. Loading.",
+     "[KingmakerGunslinger] Active.",
+     "[Manager] FINISH. SUCCESSFUL LOADED 2/2 MODS."
+    ],
+    "hooksOnTheCastingTimeQuestion": "target=Kingmaker.UnitLogic.Abilities.AbilityData.get_RequireFullRoundAction();applied=True;cotwOwners=CallOfTheWild;prefixes=;postfixes=0:CallOfTheWild/400/CallOfTheWild.SpellManipulationMechanics.AbilityData__RequireFullRoundAction__Patch.Postfix/before=/after=|1:CallOfTheWild/400/CallOfTheWild.TurnActionMechanics.AbilityData__RequireFullRoundAction__Patch.Postfix/before=/after=|2:KingmakerGunslinger/400/KingmakerGunslinger.Reloading.ReloadAbilityFullRoundPatch.Postfix/before=/after=|3:KingmakerGunslinger/400/KingmakerGunslinger.Acadamae.AcadamaeRequireFullRoundActionPatch.Postfix/before=/after=CallOfTheWild;transpilers=",
+    "errorsInTheLog": "9, all 'The native combat-log view is unavailable': the scenario runs without a save and has no combat log. The scenario expects this; that an entry appears in the log is not shown."
+   },
+   "sourceSha256": "7ff73d39a8ff6699600f82a0317ea190152f1d44f19a68f0eef117ee83d6646d"
+  }
+ },
+ "time": {
+  "limitSeconds": 1800,
+  "block": [
+   {
+    "what": "build of the package",
+    "seconds": 452,
+    "cumulative": 452,
+    "left": 1348,
+    "kind": "measured, rounded to a second; each part includes its restoration"
+   },
+   {
+    "what": "harness",
+    "seconds": 17,
+    "cumulative": 469,
+    "left": 1331,
+    "kind": "measured, rounded to a second; each part includes its restoration"
+   },
+   {
+    "what": "ownership-checks",
+    "seconds": 165,
+    "cumulative": 635,
+    "left": 1165,
+    "kind": "measured, rounded to a second; each part includes its restoration"
+   },
+   {
+    "what": "disposable-acadamae-graduate",
+    "seconds": 151,
+    "cumulative": 786,
+    "left": 1014,
+    "kind": "measured, rounded to a second; each part includes its restoration"
+   },
+   {
+    "what": "black-tentacles-mounted-guard",
+    "seconds": 279,
+    "cumulative": 1065,
+    "left": 735,
+    "kind": "measured, rounded to a second; each part includes its restoration"
+   },
+   {
+    "what": "firearm-followup-cartridge-switch-candidate",
+    "seconds": 159,
+    "cumulative": 1224,
+    "left": 576,
+    "kind": "measured, rounded to a second; each part includes its restoration"
+   },
+   {
+    "what": "reporter-repairs-spellstrike-candidate",
+    "seconds": 612,
+    "cumulative": 1836,
+    "left": -36,
+    "kind": "measured, rounded to a second; each part includes its restoration"
+   }
+  ],
+  "missedStop": "576 s were left before the last run. It was planned with 300 s although docs/REPORTER-REPAIRS-HANDOFF.md records 613 to 639 s, so it should not have been started.",
+  "afterTheLimit": {
+   "limitReachedUtc": "about 2026-12-29T15:29:05Z, counted back from the end",
+   "scenarioFinishedUtc": "2026-12-29T15:29:34Z",
+   "endOfRestorationUtc": "2026-12-29T15:29:41Z",
+   "necessaryRestorationSeconds": 7,
+   "note": "about 29 of the 36 s were still the check itself"
+  },
+  "afterTheBlock": [
+   {
+    "what": "508f3c37e: harness compiled, 15 tests, two trial changes",
+    "seconds": 28,
+    "kind": "measured"
+   },
+   {
+    "what": "required gate at 89460784d, 15 tests",
+    "seconds": 3.6,
+    "kind": "measured by the controller"
+   },
+   {
+    "what": "required gate at 0a608b57f, 15 tests",
+    "seconds": 3.3,
+    "kind": "measured by the controller"
+   },
+   {
+    "what": "long-walk correction: harness compiled, 16 tests, one trial change",
+    "seconds": 25,
+    "kind": "measured"
+   },
+   {
+    "what": "required gate at f995c73bd, 16 tests",
+    "seconds": 8.7,
+    "kind": "measured by the controller"
+   }
+  ],
+  "interimSubtotalSeconds": 1905,
+  "interimSubtotalNote": "Interim only: up to the required gate at f995c73bd, all measured, about 105 s over the limit of 1,800 s.",
+  "afterTheInterimSubtotal": [
+   {
+    "what": "required gate at f0c9967c1",
+    "seconds": 5.0,
+    "kind": "measured by the controller"
+   },
+   {
+    "what": "script tests for R3-F1 (66d36ee08), runs before and on the base included",
+    "seconds": 100,
+    "kind": "estimated"
+   },
+   {
+    "what": "required gates at 66d36ee08 and debc65f1e",
+    "seconds": 27.5,
+    "kind": "measured by the controller"
+   },
+   {
+    "what": "script tests for the corrections after rounds 4 and 5 (40e3715ee, 506538f2a)",
+    "seconds": 150,
+    "kind": "estimated"
+   },
+   {
+    "what": "required gates at 40e3715ee and 506538f2a",
+    "seconds": 11.3,
+    "kind": "measured by the controller"
+   },
+   {
+    "what": "script tests for the correction after round 6, stopped at their time limit; another session used the whole processor",
+    "seconds": 171,
+    "kind": "measured"
+   },
+   {
+    "what": "the same tests again, complete (3f65e5889); another session used the whole processor",
+    "seconds": 221,
+    "kind": "measured"
+   },
+   {
+    "what": "required gate at 3f65e5889",
+    "seconds": 11.2,
+    "kind": "measured by the controller"
+   }
+  ],
+  "totalBeforeReview4": {
+   "seconds": 2602,
+   "measuredSeconds": 2351.6,
+   "estimatedSeconds": 250,
+   "note": "about 800 s over the limit. Waiting, reading records and the Codex reviews are not counted."
+  },
+  "codexReviewSeconds": {
+   "note": "not validation; from the request to the verdict, by the controller's files",
+   "round1": 741, "round2": 437, "round3": 344, "round4": 528, "round5": 430, "round6": 364, "round7": 788
+  },
+  "review4Allowance": "see docs/TABLETOP-PERFORMANCE-HANDOFF.md, After the fourth review: 600 s of offline validation, approved by the owner",
+  "completeSuite": "last run at a3a48a4cf in the round before, 127 s; not part of this ledger and not a result of the present head"
+ }
+}

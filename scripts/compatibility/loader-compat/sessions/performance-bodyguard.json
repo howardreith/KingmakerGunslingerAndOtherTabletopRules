@@ -1,0 +1,77 @@
+{
+  "name": "performance-bodyguard",
+  "description": "Tabletop performance T1: Bodyguard with the feats on, the module switched off in the panel and saved, then the control with the feats off.",
+  "ownerMods": [],
+  "fixtureSaves": [],
+  "launches": [
+    {
+      "label": "bodyguard",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]"
+        ]
+      },
+      "product": {
+        "scenario": "disposable-bodyguard-feats",
+        "parameters": {},
+        "timeoutSeconds": 600
+      }
+    },
+    {
+      "label": "bodyguard-off",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "harness": {
+        "steps": [
+          {
+            "op": "kmgModules",
+            "label": "initial",
+            "match": ""
+          },
+          {
+            "op": "ummPanel",
+            "label": "click-bodyguard",
+            "match": "KingmakerGunslinger",
+            "type": "Bodyguard, In Harm\u2019s Way and Helpful",
+            "save": true,
+            "seconds": 3
+          },
+          {
+            "op": "kmgModules",
+            "label": "after-save",
+            "match": "",
+            "expect": "bodyguard-feats=false"
+          }
+        ]
+      }
+    },
+    {
+      "label": "bodyguard-disabled",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]"
+        ]
+      },
+      "product": {
+        "scenario": "disposable-bodyguard-feats-disabled",
+        "parameters": {},
+        "timeoutSeconds": 600
+      }
+    }
+  ]
+}

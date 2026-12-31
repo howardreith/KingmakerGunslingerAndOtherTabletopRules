@@ -56,7 +56,7 @@ namespace KingmakerGunslinger.Deeds
 
             try
             {
-                Buff buff = __instance.GetBuff(dodge.ArmorClassBuff);
+                Buff buff = BuffScan.First(__instance, dodge.ArmorClassBuff);
                 if (buff == null) return;
 
                 Interlocked.Increment(ref _activeObservations);
@@ -67,10 +67,7 @@ namespace KingmakerGunslinger.Deeds
                 if (game == null || game.TimeController == null) return;
 
                 TimeSpan now = game.TimeController.GameTime;
-                bool expiredByTimeLeft = timeLeft <= TimeSpan.Zero;
-                bool expiredByEndTime = buff.EndTime != TimeSpan.MaxValue &&
-                    buff.EndTime <= now;
-                if (!expiredByTimeLeft && !expiredByEndTime) return;
+                if (!GunslingerDodgeExpiry.IsDue(timeLeft, buff.EndTime, now)) return;
 
                 __instance.RemoveFact(buff);
                 Interlocked.Increment(ref _expiredRemovals);

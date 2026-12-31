@@ -108,7 +108,7 @@ namespace KingmakerGunslinger.Assets
                             "tyrannosaurus silhouette contract");
                     string[] names;
                     AlbedoRequirement requirement;
-                    mesh = BuildMesh(json, out names, out requirement,
+                    mesh = BuildMesh(payload, out names, out requirement,
                         TheropodVisualPolicy.Bones);
                     string reason;
                     albedo = LoadAlbedo(Path.GetDirectoryName(path),

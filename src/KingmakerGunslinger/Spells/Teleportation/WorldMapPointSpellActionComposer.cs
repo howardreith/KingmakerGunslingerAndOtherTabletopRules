@@ -31,6 +31,27 @@ namespace KingmakerGunslinger.Spells.Teleportation
     {
         internal static string ScrollKey(TeleportCastSourceSnapshot value)
         { return value.ScrollGroupId ?? "scroll:" + value.BookId + ":" + (int)value.Spell + ":" + value.CasterLevel + ":" + value.SpellLevel; }
+        /// <summary>
+        /// Leaves out sources whose spell cannot be offered at all. The ordinary
+        /// Teleport question walks the whole roster, so it is asked at most once
+        /// per composition, and not at all without such a source. Read the
+        /// result once: a new composition asks again.
+        /// </summary>
+        internal static IEnumerable<TeleportCastSourceSnapshot> Offerable(IEnumerable<TeleportCastSourceSnapshot> sources,
+            bool recallKnown, Func<bool> ordinaryTeleportReady)
+        {
+            bool? ready = null;
+            foreach (var value in sources)
+            {
+                if (value.Spell == TeleportSpellKind.Teleport)
+                {
+                    if (!ready.HasValue) ready = ordinaryTeleportReady();
+                    if (!ready.Value) continue;
+                }
+                if (value.Spell == TeleportSpellKind.WordOfRecall && !recallKnown) continue;
+                yield return value;
+            }
+        }
         internal static WorldMapPointSpellActions<T> Compose<T>(IReadOnlyList<T> native,
             TeleportDestinationSnapshot destination, string originId, TeleportCastBlock blocks,
             IEnumerable<TeleportCastSourceSnapshot> sources, TeleportForbiddenDestinationCatalog catalog,

@@ -17,6 +17,8 @@ using Kingmaker.UnitLogic.Mechanics.ContextData;
 using Kingmaker.Utility;
 using KingmakerGunslinger.Blueprints;
 using KingmakerGunslinger.Bootstrap;
+using KingmakerGunslinger.Development;
+using KingmakerGunslinger.Diagnostics;
 using KingmakerGunslinger.Rules;
 using KingmakerGunslinger.AidAnotherCompatibility;
 
@@ -70,7 +72,7 @@ namespace KingmakerGunslinger.BodyguardFeats
             {
                 List<RuntimeCandidate> candidates = GatherCandidates(attacker,
                     target);
-                if (candidates.Count == 0) return;
+                if (candidates == null) return;
 
                 string identity = "bodyguard-attack-" +
                     Interlocked.Increment(ref _nextAttackIdentity).ToString(
@@ -87,10 +89,9 @@ namespace KingmakerGunslinger.BodyguardFeats
                 frame.BodyguardFinished = true;
                 frame.CandidateOrder = string.Join(",", candidates.Select(value =>
                     value.Protector.UniqueId).ToArray());
-                BodyguardRuntimeDiagnostics.Frame(DescribeFrame(frame,
-                    "bodyguard-resolved"));
-                LogInfo("frame.bodyguard", DescribeFrame(frame,
-                    "bodyguard-resolved"));
+                string resolved = DescribeFrame(frame, "bodyguard-resolved");
+                BodyguardRuntimeDiagnostics.Frame(resolved);
+                LogInfo("frame.bodyguard", resolved);
             }
             catch (Exception exception)
             {
@@ -522,12 +523,10 @@ namespace KingmakerGunslinger.BodyguardFeats
             DeliveriesByTarget.Add(delivery, runtimeDelivery);
             frame.Deliveries.Add(runtimeDelivery);
             frame.AbilityDeliveryObserved = true;
-            BodyguardRuntimeDiagnostics.Observation(DescribeFrame(frame,
-                "ability-target") + ";deliveryTarget=" +
-                Identity(frame.Interceptor));
-            LogInfo("ability-target.redirected", DescribeFrame(frame,
-                "ability-target") + ";deliveryTarget=" +
-                Identity(frame.Interceptor));
+            string delivered = DescribeFrame(frame, "ability-target") +
+                ";deliveryTarget=" + Identity(frame.Interceptor);
+            BodyguardRuntimeDiagnostics.Observation(delivered);
+            LogInfo("ability-target.redirected", delivered);
         }
 
         internal static void AbilityAttackContextDisposed(
@@ -698,29 +697,34 @@ namespace KingmakerGunslinger.BodyguardFeats
         private static List<RuntimeCandidate> GatherCandidates(
             UnitEntityData attacker, UnitEntityData target)
         {
-            var candidates = new List<RuntimeCandidate>();
             BodyguardFeatBlueprintSet blueprints = BlueprintBootstrap.BodyguardFeats;
             if (blueprints == null || Game.Instance == null ||
                 Game.Instance.State == null || Game.Instance.State.Units == null)
-                return candidates;
+                return null;
 
+            // Every unit is asked anew. A kept list of protectors would be wrong at times: the engine raises no event when a load
+            // or another mod adds a feat, and raises its usual one only after the new feat's own effects have run.
+            List<RuntimeCandidate> candidates = null;
+            bool explain = BodyguardRuntimeDiagnostics.RecordsRejections || CombatTraceSettings.Enabled;
             foreach (UnitEntityData protector in Game.Instance.State.Units.All)
             {
                 if (protector == null || protector.Descriptor == null ||
                     protector.Descriptor.State == null ||
                     string.IsNullOrWhiteSpace(protector.UniqueId)) continue;
+                // Reach, toggle and feat are each required whatever else holds, so they are asked first, cheapest first.
+                double edgeFeet = EdgeDistanceFeet(protector, target);
+                if (!explain && !BodyguardEligibilityPolicy.IsAdjacent(edgeFeet, AdjacencyFeet,
+                        DistanceToleranceFeet)) continue;
+                bool mode = LiveFacts.Has(protector.Descriptor.Buffs,
+                    blueprints.Modes.BodyguardMarker);
+                if (!explain && !mode) continue;
                 bool hasFeat = protector.Descriptor.HasFact(blueprints.Bodyguard);
-                bool mode = protector.Descriptor.Buffs.GetBuff(
-                    blueprints.Modes.BodyguardMarker) != null;
-                if (!hasFeat && !mode) continue;
+                if (explain ? !hasFeat && !mode : !hasFeat) continue;
 
                 int remaining;
                 bool nativeAoo = BodyguardActionEconomyAccess
                     .CanSpendAttackOfOpportunity(protector, attacker,
                         out remaining);
-                string nativeAooState = BodyguardActionEconomyAccess
-                    .DescribeAttackOfOpportunityState(protector, attacker);
-                double edgeFeet = EdgeDistanceFeet(protector, target);
                 BodyguardSelectedAttack selected = null;
                 if (!ReferenceEquals(protector, attacker) &&
                     !ReferenceEquals(protector, target) &&
@@ -757,25 +761,25 @@ namespace KingmakerGunslinger.BodyguardFeats
                     BodyguardEligibilityPolicy.Evaluate(request);
                 if (!decision.Eligible)
                 {
-                    BodyguardRuntimeDiagnostics.Observation(
-                        "stage=candidate-skipped;protector=" +
+                    if (!explain) continue;
+                    string rejection = "protector=" +
                         Identity(protector) + ";ally=" + Identity(target) +
                         ";attacker=" + Identity(attacker) + ";reason=" +
                         decision.Failure + ";edgeFeet=" + edgeFeet.ToString(
                             "0.###", CultureInfo.InvariantCulture) +
-                        ";aooRemaining=" + remaining + ";" + nativeAooState);
-                    LogInfo("candidate.skipped", "protector=" +
-                        Identity(protector) + ";ally=" + Identity(target) +
-                        ";attacker=" + Identity(attacker) + ";reason=" +
-                        decision.Failure + ";edgeFeet=" + edgeFeet.ToString(
-                            "0.###", CultureInfo.InvariantCulture) +
-                        ";aooRemaining=" + remaining + ";" + nativeAooState);
+                        ";aooRemaining=" + remaining + ";" +
+                        BodyguardActionEconomyAccess
+                            .DescribeAttackOfOpportunityState(protector, attacker);
+                    BodyguardRuntimeDiagnostics.Observation("stage=candidate-skipped;" + rejection);
+                    LogInfo("candidate.skipped", rejection);
                     continue;
                 }
+                if (candidates == null) candidates = new List<RuntimeCandidate>();
                 candidates.Add(new RuntimeCandidate(protector, selected,
                     PartyOrder(protector), edgeFeet));
             }
 
+            if (candidates == null || candidates.Count == 1) return candidates;
             return candidates.GroupBy(value => value.Protector.UniqueId,
                     StringComparer.Ordinal).Select(value => value.First())
                 .OrderBy(value => value.PartyOrder)
@@ -1041,8 +1045,9 @@ namespace KingmakerGunslinger.BodyguardFeats
             if (frame.WeaponAttack != null)
                 FramesByWeapon.Remove(frame.WeaponAttack);
             Pop(frame);
-            BodyguardRuntimeDiagnostics.Complete(DescribeFrame(frame, stage));
-            LogInfo("frame.complete", DescribeFrame(frame, stage));
+            string completed = DescribeFrame(frame, stage);
+            BodyguardRuntimeDiagnostics.Complete(completed);
+            LogInfo("frame.complete", completed);
         }
 
         private static void CompleteIntercepted(RuntimeFrame frame, string stage)
@@ -1051,8 +1056,9 @@ namespace KingmakerGunslinger.BodyguardFeats
             {
                 frame.Policy.Complete();
                 frame.Completed = true;
-                BodyguardRuntimeDiagnostics.Complete(DescribeFrame(frame, stage));
-                LogInfo("frame.complete", DescribeFrame(frame, stage));
+                string completed = DescribeFrame(frame, stage);
+                BodyguardRuntimeDiagnostics.Complete(completed);
+                LogInfo("frame.complete", completed);
             }
             if (frame.WeaponAttack != null)
                 FramesByWeapon.Remove(frame.WeaponAttack);

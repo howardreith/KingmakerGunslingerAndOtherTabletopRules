@@ -50,7 +50,7 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
                 BlackTentaclesRuntime.VerifyContract();
                 LibraryScriptableObject library = BlueprintBootstrap.Library;
                 registry = new BlueprintRegistry(library,
-                    BlueprintManifest.Load(Path.GetDirectoryName(s_context.Assembly.Location)), s_context.Logger);
+                    BlueprintManifestGeneration.Shared.For(library, Path.GetDirectoryName(s_context.Assembly.Location)), s_context.Logger);
                 BlackTentaclesRuntime.Blueprints = BlackTentaclesBlueprints.Register(library, registry);
                 OwnedIconAssignments.ApplyBlackTentacles(registry);
                 Status = "registered";

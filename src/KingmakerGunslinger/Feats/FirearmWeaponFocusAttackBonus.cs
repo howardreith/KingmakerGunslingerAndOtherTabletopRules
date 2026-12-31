@@ -15,11 +15,10 @@ namespace KingmakerGunslinger.Feats
         {
             if (evt == null || evt.Weapon == null || evt.Weapon.Blueprint == null ||
                 evt.Weapon.Blueprint.Type == null) return;
-            FirearmDefinitionComponent[] markers = evt.Weapon.Blueprint.Type
-                .ComponentsArray.OfType<FirearmDefinitionComponent>().ToArray();
-            if (markers.Length != 1) return;
+            FirearmDefinitionComponent marker = FirearmMarkers.Single(evt.Weapon.Blueprint.Type);
+            if (ReferenceEquals(marker, null)) return;
             FirearmDefinition definition;
-            try { definition = markers[0].Definition; }
+            try { definition = marker.Definition; }
             catch (Exception) { return; }
             if (definition.Kind == Kind)
                 evt.SetAttackBonusPenalty(evt.AttackBonusPenalty - 1);
