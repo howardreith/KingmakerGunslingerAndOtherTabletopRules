@@ -189,6 +189,8 @@
     <Compile Include="RuntimeTesting\RuntimeTestRunner.Risk06TrampleRoute.cs" />
     <Compile Include="RuntimeTesting\AlphabeticalMenuObservationVerdict.cs" />
     <Compile Include="RuntimeTesting\SunderObservationVerdict.cs" />
+    <Compile Include="RuntimeTesting\FirearmActionGrantVerdict.cs" />
+    <Compile Include="RuntimeTesting\RuntimeTestRunner.FirearmActionGrants.cs" />
     <Compile Include="Summoning\SummonPlaytestR6Policy.cs" />
     <Compile Include="Summoning\SummonAbilityCastCue.cs" />
     <Compile Include="Summoning\SummonCastCueLifecycle.cs" />

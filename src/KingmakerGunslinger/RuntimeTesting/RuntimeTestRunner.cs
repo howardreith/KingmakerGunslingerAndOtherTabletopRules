@@ -9388,15 +9388,10 @@ namespace KingmakerGunslinger.RuntimeTesting
                 if (descriptor.AddFact(legacyProficiency) == null)
                     throw new InvalidOperationException(
                         "Detached legacy owner could not receive its preserved wrapper.");
-                AddFacts actionGrant = (BlueprintBootstrap.FirearmProficiency
-                    .ComponentsArray ?? Array.Empty<BlueprintComponent>())
-                    .OfType<AddFacts>().Single();
                 legacyOwnerRetained = descriptor.HasFact(legacyProficiency) &&
                     descriptor.HasFact(BlueprintBootstrap.FirearmProficiency);
-                legacyActionsExact = actionGrant.Facts != null &&
-                    actionGrant.Facts.Length == 3 &&
-                    actionGrant.Facts.Distinct().Count() == 3 &&
-                    actionGrant.Facts.All(fact => descriptor.HasFact(fact));
+                legacyActionsExact = FirearmActionProblems(descriptor,
+                    BlueprintBootstrap.FirearmProficiency).Length == 0;
             }
             finally { legacyUnit.Dispose(); }
             var menuUnit = new Kingmaker.UI.LevelUp.ChargenUnit(source).Unit;
@@ -30413,6 +30408,9 @@ namespace KingmakerGunslinger.RuntimeTesting
                 kitBefore = -1, pistolDelta = -1, powderDelta = -1,
                 ballDelta = -1, kitDelta = -1;
             var addedInventory = new List<object>();
+            LiveFirearmAction[] actionsBefore = null, actionsAfter = null;
+            string[] actionProblems = null;
+            bool brokenActionsReported = false;
             try
             {
                 entity = new Kingmaker.UI.LevelUp.ChargenUnit(
@@ -30425,6 +30423,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                 if (runtimePlayer == null || runtimePlayer.Inventory == null)
                     throw new InvalidOperationException(
                         "Exact shared inventory is unavailable for rollback.");
+                actionsBefore = LiveFirearmActions(descriptor);
                 startingItems = gunslinger.StartingItems ?? Array.Empty<BlueprintItem>();
                 startingCounts = startingItems.Select(item =>
                     runtimePlayer.Inventory.Count(item)).ToArray();
@@ -30533,14 +30532,12 @@ namespace KingmakerGunslinger.RuntimeTesting
                 proficiencyGrantExact = classGrants.Count(value =>
                     ReferenceEquals(value, full) || value != null &&
                     value.AssetGuid == full.AssetGuid) == 1;
-                BlueprintUnitFact[] actions = (full.ComponentsArray ??
-                    Array.Empty<BlueprintComponent>()).OfType<AddFacts>()
-                    .SelectMany(value => value.Facts ??
-                        Array.Empty<BlueprintUnitFact>()).ToArray();
-                actionFactsExact = actions.Length == 3 &&
-                    actions.Distinct().Count() == 3 &&
-                    actions.All(fact => descriptor.HasFact(fact));
+                actionsAfter = LiveFirearmActions(descriptor);
+                actionProblems = FirearmActionProblems(descriptor, full);
+                actionFactsExact = actionProblems.Length == 0;
                 grit = descriptor.HasFact(BlueprintBootstrap.GunslingerClass.Grit.Feature);
+                brokenActionsReported = actionFactsExact &&
+                    BrokenFirearmActionsAreReported(descriptor, full);
             }
             finally
             {
@@ -30588,6 +30585,12 @@ namespace KingmakerGunslinger.RuntimeTesting
                 ";fullProficiency=" + fullProficiency +
                 ";proficiencyGrantExact=" + proficiencyGrantExact +
                 ";actionFactsExact=" + actionFactsExact + ";grit=" + grit +
+                ";alchemicalCartridges=" +
+                    (GunChemist.AlchemicalCartridgeRuntime.Blueprints != null) +
+                ";actionsBefore=" + DescribeActions(actionsBefore) +
+                ";actionsAfter=" + DescribeActions(actionsAfter) +
+                ";actionProblems=" + string.Join(",", actionProblems ?? new[] { "not-read" }) +
+                ";brokenActionsReported=" + brokenActionsReported +
                 ";starter=" + exactStarterGrant + ";delta=" + pistolDelta +
                 "/" + powderDelta + "/" + ballDelta + "/" + kitDelta +
                 ";repeat=" + repeatedStarterStable +
@@ -30599,10 +30602,17 @@ namespace KingmakerGunslinger.RuntimeTesting
                     observed, selected && previewLevel == 1 && committedLevel == 1 &&
                         callback, "CharGen-mode native Commit on detached player unit"),
                 Assertion("creation-level-one-facts",
-                    "Gunslinger proficiencies grant full proficiency exactly once, three distinct action facts, and grit",
+                    "Gunslinger proficiencies grant full proficiency exactly once, each specified firearm action once from that grant, and grit",
                     observed, proficiencies && fullProficiency &&
-                        proficiencyGrantExact && actionFactsExact && grit,
-                    "exact committed descriptor facts and AddFacts identities after native Commit"),
+                        proficiencyGrantExact && actionFactsExact && grit &&
+                        actionsBefore != null && !actionsBefore.Any(action =>
+                            FirearmActionGrantVerdict.Expected(FirearmActionGrantVerdict.Full, true)
+                                .Contains(action.Id)),
+                    "live abilities and toggles by blueprint ID, source and count before and after native Commit"),
+                Assertion("creation-action-check-can-fail",
+                    "a missing, substituted (same count), foreign-source or duplicated action is reported",
+                    observed, brokenActionsReported,
+                    "the committed disposable unit, altered after it was judged"),
                 Assertion("creation-starter-transaction",
                     "one owner-bound production Pistol, 20 Black Powder, 20 Lead Ball, and one Gunsmith's Kit with no repeated native duplicate",
                     observed, exactStarterGrant && repeatedStarterStable,
