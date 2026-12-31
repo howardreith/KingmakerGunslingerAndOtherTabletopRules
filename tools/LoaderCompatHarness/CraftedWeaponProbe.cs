@@ -1,0 +1,495 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
+using System.Reflection;
+using Kingmaker;
+using Kingmaker.Blueprints;
+using Kingmaker.Blueprints.Classes;
+using Kingmaker.Blueprints.Items.Ecnchantments;
+using Kingmaker.Blueprints.Items.Weapons;
+using Kingmaker.EntitySystem.Entities;
+using Kingmaker.EntitySystem.Stats;
+using Kingmaker.Items;
+using Kingmaker.RuleSystem;
+using Kingmaker.RuleSystem.Rules;
+using Kingmaker.RuleSystem.Rules.Damage;
+using Kingmaker.UnitLogic;
+using Kingmaker.UnitLogic.Abilities.Blueprints;
+using Kingmaker.UnitLogic.Abilities.Components;
+using Kingmaker.UnitLogic.Buffs;
+using Kingmaker.UnitLogic.Buffs.Blueprints;
+using Kingmaker.UnitLogic.Commands;
+using Newtonsoft.Json.Linq;
+using UnityEngine;
+
+namespace KmgLoaderCompatHarness
+{
+    /// <summary>
+    /// Weapons that went through the installed crafting mod's own blueprint builder and its own CraftItem and WorkOnProjects
+    /// methods. "craftedNamedWeapons" compares each named weapon with its upgraded copy; "craftedFirearmProjects" follows
+    /// single pistols through timed projects; "craftedSaveSetup" and "craftedSaveCheck" do the reading across a save.
+    /// Only the crafting mod's IMGUI button is not pressed here.
+    /// </summary>
+    internal sealed partial class DeedLifecycleProbe
+    {
+        private const BindingFlags CraftAny = BindingFlags.Static | BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
+        private const string CarrierType = "KingmakerGunslinger.GunChemist.GunChemistRuntime+Carrier";
+        private const string RecordType = "KingmakerGunslinger.GunChemist.OrdnanceInfusionRecord";
+        private const string GuardType = "KingmakerGunslinger.CraftMagicItemsCompatibility.CraftMagicItemsTransactionGuard";
+
+        private static Type CraftMain() => AppDomain.CurrentDomain.GetAssemblies().Single(a => a.GetName().Name == "CraftMagicItems").GetType("CraftMagicItems.Main", true);
+
+        /// <summary>The crafting mod's copy of a weapon with one more enchantment it does not have yet.</summary>
+        private static BlueprintItemWeapon CraftedCopy(BlueprintItemWeapon weapon, string enchantment = null)
+        {
+            BlueprintWeaponEnchantment added = (enchantment == null ? new[] { "Frost", "Flaming", "Corrosive" } : new[] { enchantment }).Select(CraftOps.Enchantment)
+                .First(value => !weapon.Enchantments.Contains(value));
+            var copy = ResourcesLibrary.TryGetBlueprint<BlueprintItemWeapon>(CraftOps.CustomGuid(weapon.AssetGuid, added.AssetGuid));
+            if (copy == null || ReferenceEquals(copy, weapon) || !copy.Enchantments.Contains(added))
+                throw new InvalidOperationException("the crafting mod made no upgraded copy of " + weapon.name);
+            return copy;
+        }
+
+        private static ItemEntityWeapon GiveItem(BlueprintItemWeapon blueprint) => (ItemEntityWeapon)Game.Instance.Player.Inventory.Add(new ItemEntityWeapon(blueprint));
+
+        private static ItemEntityWeapon CraftNow(ItemEntityWeapon source, BlueprintItemWeapon copy)
+        {
+            var result = new ItemEntityWeapon(copy);
+            CraftMain().GetMethod("CraftItem", CraftAny).Invoke(null, new object[] { result, source });
+            return result;
+        }
+
+        private static bool InBag(ItemEntity item) => Game.Instance.Player.Inventory.Contains(item);
+
+        // ---- named weapons ----
+
+        private IEnumerator<object> CraftedNamedWeapons()
+        {
+            Game.Instance.IsPaused = true;
+            FindProjectileLane(out Vector3 from, out Vector3 to);
+            List<UnitEntityData> silenced = SilenceOthers();
+            try
+            {
+                HeldBonus[] named = NamedWeaponBonuses().ToArray();
+                Expect(named.Length == 4, "expected four named weapon bonuses, found " + named.Length);
+                foreach (HeldBonus bonus in named)
+                    foreach (object w in CraftedStat(bonus, from, to)) yield return w;
+                foreach (object w in CraftedMoonlitDamage(named.Single(value => value.OneHanded), from, to)) yield return w;
+                foreach (object w in CraftedCleave(from, to)) yield return w;
+            }
+            finally
+            {
+                Restore(silenced);
+            }
+        }
+
+        private int StatWith(UnitEntityData unit, UnitEntityData target, HeldBonus bonus, BlueprintItemWeapon weapon)
+        {
+            Wield(unit, new HeldBonus { Weapon = weapon, OneHanded = bonus.OneHanded });
+            return bonus.Read(unit, target);
+        }
+
+        /// <summary>The buff-based bonuses are earned by the copy itself: a confirmed critical hit or an opportunity attack.</summary>
+        private IEnumerable<object> CraftedStat(HeldBonus bonus, Vector3 from, Vector3 to)
+        {
+            var row = new JObject();
+            Record[bonus.Key] = row;
+            UnitEntityData unit = Heir("Crafted_" + bonus.Key, FighterClass, from, to, out UnitEntityData target);
+            yield return Until("the wielder", () => unit.IsInState && target.IsInState, 10);
+            unit.Descriptor.Stats.BaseAttackBonus.BaseValue = 100;
+            BlueprintItemWeapon copy = CraftedCopy(bonus.Weapon);
+            row["copy"] = copy.AssetGuid;
+            var fact = ResourcesLibrary.GetBlueprints<Kingmaker.Blueprints.Facts.BlueprintUnitFact>().Single(value => value.name == bonus.Key);
+            var buff = fact as BlueprintBuff;
+            BlueprintItemWeapon plain = ResourcesLibrary.GetBlueprints<BlueprintItemWeapon>().Single(value => value.name == "StandardLongsword");
+            Wield(unit, new HeldBonus { Weapon = copy, OneHanded = bonus.OneHanded });
+            if (buff != null)
+            {
+                ItemEntityWeapon held = unit.Body.PrimaryHand.MaybeWeapon;
+                if (bonus.Key.Contains("Boughkeeper"))
+                {
+                    AttackBonus(unit, target, held, false);
+                    row["afterOrdinaryAttack"] = OnUnit(unit, buff) != null;
+                    AttackBonus(unit, target, held, true);
+                }
+                else
+                {
+                    Attack(unit, target, held, 10, false, null);
+                    row["afterOrdinaryAttack"] = OnUnit(unit, buff) != null;
+                    ConfirmedCritical(unit, target, held, null);
+                }
+                Expect(!(bool)row["afterOrdinaryAttack"] && OnUnit(unit, buff) != null, bonus.Key + ": the copy did not earn its bonus");
+                // The buff lasts one round and every reading below is made in this same frame.
+            }
+            else Expect(unit.Descriptor.HasFact(fact), bonus.Key + ": the copy does not grant its feature");
+            int withCopy = bonus.Read(unit, target);
+            int withPlain = StatWith(unit, target, bonus, plain);
+            int withOriginal = StatWith(unit, target, bonus, bonus.Weapon);
+            row["plainOriginalCopy"] = new JArray(withPlain, withOriginal, withCopy);
+            Expect(withOriginal - withPlain == bonus.Value, bonus.Key + ": the original gives " + (withOriginal - withPlain));
+            Expect(withCopy == withOriginal, bonus.Key + ": the copy gives " + (withCopy - withPlain) + ", the original " + (withOriginal - withPlain));
+            if (bonus.OneHanded)
+            {
+                Equip(unit, copy);
+                int twoHands = bonus.Read(unit, target);
+                row["copyInTwoHands"] = twoHands;
+                Expect(twoHands == withPlain, bonus.Key + ": the copy keeps its one-handed bonus in two hands");
+            }
+            Discard(unit, target);
+            yield return null;
+        }
+
+        private IEnumerable<object> CraftedMoonlitDamage(HeldBonus bonus, Vector3 from, Vector3 to)
+        {
+            var row = new JObject();
+            Record["moonlitDamage"] = row;
+            UnitEntityData unit = Heir("CraftedMoonlit", FighterClass, from, to, out UnitEntityData target);
+            yield return Until("the wielder", () => unit.IsInState && target.IsInState, 10);
+            BlueprintItemWeapon copy = CraftedCopy(bonus.Weapon);
+            Func<BlueprintItemWeapon, bool, JArray> read = (weapon, twoHands) =>
+            {
+                if (twoHands) Equip(unit, weapon); else Wield(unit, new HeldBonus { Weapon = weapon, OneHanded = true });
+                long before = Counter(EasternDiagnostics, "MoonlitDamageApplications");
+                RuleCalculateWeaponStats stats = Rulebook.Trigger(new RuleCalculateWeaponStats(unit, unit.Body.PrimaryHand.MaybeWeapon, null));
+                return new JArray(stats.DamageDescription.First().Bonus, Counter(EasternDiagnostics, "MoonlitDamageApplications") - before);
+            };
+            foreach (bool twoHands in new[] { true, false })
+            {
+                JArray original = read(bonus.Weapon, twoHands), upgraded = read(copy, twoHands);
+                row[twoHands ? "twoHands" : "oneHand"] = new JObject { ["originalBonusAndApplications"] = original, ["copyBonusAndApplications"] = upgraded };
+                Expect((int)original[1] == (twoHands ? 1 : 0), "Moonlit Crossing itself applied its damage " + original[1] + " times");
+                Expect(JToken.DeepEquals(original, upgraded), "Moonlit Crossing copy: damage " + upgraded + ", original " + original);
+            }
+            Discard(unit, target);
+            yield return null;
+        }
+
+        /// <summary>Kingmaker's Cleave against four neighbours: an ordinary weapon reaches two, Mountain-Sunder and its copy three.</summary>
+        private IEnumerable<object> CraftedCleave(Vector3 from, Vector3 to)
+        {
+            var row = new JObject();
+            Record["mightyCleaving"] = row;
+            var original = ResourcesLibrary.GetBlueprints<BlueprintItemWeapon>().Single(value => value.name == "KMG_EasternWeapons_MountainSunder");
+            var cleave = ResourcesLibrary.GetBlueprints<BlueprintAbility>().Where(value => value.ComponentsArray.OfType<AbilityCustomCleave>().Any())
+                .OrderBy(value => value.name.Length).First();
+            row["ability"] = cleave.name + " " + cleave.AssetGuid;
+            BlueprintItemWeapon plain = ResourcesLibrary.GetBlueprints<BlueprintItemWeapon>().Single(value => value.name == "StandardGreatsword");
+            foreach (var test in new[] { new { Name = "ordinary", Weapon = plain, Reach = 2 }, new { Name = "original", Weapon = original, Reach = 3 },
+                new { Name = "copy", Weapon = CraftedCopy(original), Reach = 3 } })
+            {
+                UnitEntityData unit = Heir("Cleaver_" + test.Name, FighterClass, from, to, out UnitEntityData first);
+                Vector3 ahead = (to - from).normalized, side = Vector3.Cross(Vector3.up, ahead);
+                first.Position = from + ahead * 1.7f;
+                var foes = new List<UnitEntityData> { first };
+                foreach (float shift in new[] { -1.2f, 1.2f, 2.2f })
+                {
+                    UnitEntityData foe = SpawnHostile(unit, from + ahead * 1.2f + side * shift);
+                    foe.IsBrainActive = false;
+                    foes.Add(foe);
+                }
+                yield return Until("the cleaver's neighbours", () => unit.IsInState && foes.All(foe => foe.IsInState), 10);
+                unit.Descriptor.Stats.BaseAttackBonus.BaseValue = 100;
+                unit.Descriptor.AddFact(cleave);
+                Equip(unit, test.Weapon);
+                foreach (UnitEntityData foe in foes) Fight(unit, foe);
+                int[] before = foes.Select(foe => foe.Damage).ToArray();
+                var made = new JObject();
+                row[test.Name] = made;
+                Game.Instance.IsPaused = false;
+                UnitUseAbility command = Use(unit, cleave, first, made);
+                yield return Until("the cleave", () => command.IsFinished && (command.ExecutionProcess == null || command.ExecutionProcess.IsEnded), 20);
+                Game.Instance.IsPaused = true;
+                int hurt = foes.Where((foe, index) => foe.Damage > before[index]).Count();
+                made["command"] = Used(command);
+                made["hurt"] = hurt;
+                Expect(hurt == test.Reach, "Cleave with the " + test.Name + " weapon hurt " + hurt + " of four, expected " + test.Reach);
+                Discard(foes.Concat(new[] { unit }).ToArray());
+                yield return null;
+            }
+
+            foreach (object w in CraftedForceDamage(CraftedCopy(original), row, from, to)) yield return w;
+        }
+
+        private IEnumerable<object> CraftedForceDamage(BlueprintItemWeapon copy, JObject row, Vector3 from, Vector3 to)
+        {
+            UnitEntityData unit = Heir("CraftedForce", FighterClass, from, to, out UnitEntityData target);
+            yield return Until("the wielder", () => unit.IsInState && target.IsInState, 10);
+            unit.Descriptor.Stats.BaseAttackBonus.BaseValue = 100;
+            unit.Descriptor.AddFact(ResourcesLibrary.GetBlueprints<BlueprintFeature>().Single(value => value.name == "PowerAttackFeature"));
+            ItemEntityWeapon weapon = Equip(unit, copy);
+            var power = unit.Descriptor.ActivatableAbilities.Enumerable.Single(value => value.Blueprint.name.StartsWith("PowerAttack"));
+            long start = Counter(EasternDiagnostics, "MountainSunderApplications");
+            Attack(unit, target, weapon, 10, false, null);
+            long without = Counter(EasternDiagnostics, "MountainSunderApplications") - start;
+            Game.Instance.IsPaused = false;
+            power.IsOn = true;
+            yield return Until("Power Attack", () => power.IsRunning, 15);
+            Attack(unit, target, weapon, 10, false, null);
+            Attack(unit, target, weapon, 10, false, null);
+            long with = Counter(EasternDiagnostics, "MountainSunderApplications") - start - without;
+            Game.Instance.IsPaused = true;
+            row["copyForceWithoutAndWithPowerAttack"] = new JArray(without, with);
+            Expect(without == 0 && with == 1, "the copy's force damage applied " + without + " and " + with + " times, expected 0 and 1");
+            Discard(unit, target);
+            yield return null;
+        }
+
+        // ---- firearms in timed projects ----
+
+        private static object InfusionCarrier() => Product(CarrierType).GetField("Instance", CraftAny).GetValue(null);
+
+        private static object Infusion(ItemEntity item)
+        {
+            object read = InfusionCarrier().GetType().GetMethod("Read", CraftAny).Invoke(InfusionCarrier(), new object[] { item });
+            return Member(read, "Status").ToString() == "Absent" ? null : Member(read, "Record") ?? "invalid: " + Member(read, "Reason");
+        }
+
+        private static object Infuse(ItemEntity item, UnitEntityData creator, int level, double ageSeconds)
+        {
+            object record = Product(RecordType).GetMethod("Create", CraftAny).Invoke(null,
+                new object[] { creator.UniqueId, level, 4, 0, 0, (decimal)Math.Floor(Now() - ageSeconds), null });
+            InfusionCarrier().GetType().GetMethod("Attach", CraftAny).Invoke(InfusionCarrier(), new[] { item, record, creator });
+            return record;
+        }
+
+        private static string[] Tokens(ItemEntityWeapon item) => ((JArray)CraftOps.Describe(item)["stateTokens"]).Select(token => (string)token["guid"]).ToArray();
+
+        private static IList Projects(UnitEntityData caster, out object timer)
+        {
+            timer = CraftMain().GetMethod("GetCraftingTimerComponentForCaster", CraftAny).Invoke(null, new object[] { caster.Descriptor, true });
+            return (IList)Member(timer, "CraftingProjects");
+        }
+
+        /// <summary>A paid timed upgrade with one point of work left, built by the crafting mod's own project constructor.</summary>
+        private static object Queue(UnitEntityData caster, ItemEntityWeapon source, ItemEntityWeapon result, int gold)
+        {
+            IList projects = Projects(caster, out object timer);
+            Type type = projects.GetType().GetGenericArguments()[0];
+            ConstructorInfo constructor = type.GetConstructors(CraftAny).Single(value => value.GetParameters().Length > 5);
+            object[] arguments = constructor.GetParameters().Select(value => value.HasDefaultValue ? value.DefaultValue : null).ToArray();
+            arguments[0] = caster; arguments[1] = 1; arguments[2] = gold; arguments[3] = 1; arguments[4] = result; arguments[5] = "KMGMagicFirearms";
+            arguments[Array.FindIndex(constructor.GetParameters(), value => value.Name == "upgradeItem")] = source;
+            foreach (string list in new[] { "spellPrerequisites", "featPrerequisites", "crafterPrerequisites" })
+            {
+                int index = Array.FindIndex(constructor.GetParameters(), value => value.Name == list);
+                arguments[index] = Array.CreateInstance(constructor.GetParameters()[index].ParameterType.GetElementType(), 0);
+            }
+            object project = constructor.Invoke(arguments);
+            timer.GetType().GetMethod("AddProject", CraftAny).Invoke(timer, new[] { project });
+            ((IDictionary)CraftMain().GetField("ItemUpgradeProjects", CraftAny).GetValue(null))[source] = project;
+            return project;
+        }
+
+        private static void Work(UnitEntityData caster)
+        {
+            Projects(caster, out object timer);
+            timer.GetType().GetField("LastUpdated", CraftAny).SetValue(timer, Game.Instance.Player.GameTime - TimeSpan.FromDays(3));
+            CraftMain().GetMethod("WorkOnProjects", CraftAny).Invoke(null, new object[] { caster.Descriptor, false });
+        }
+
+        private IEnumerator<object> CraftedFirearmProjects()
+        {
+            Game.Instance.IsPaused = true;
+            UnitEntityData caster = Game.Instance.Player.MainCharacter.Value;
+            ModifiableValue arcana = caster.Stats.GetStat(StatType.SkillKnowledgeArcana);
+            int skill = arcana.BaseValue;
+            arcana.BaseValue = 60;
+            var given = new List<ItemEntityWeapon>();
+            Func<ItemEntityWeapon> pistol = () => { ItemEntityWeapon item = GiveItem(Firearm("Pistol")); given.Add(item); return item; };
+            BlueprintItemWeapon copy = CraftedCopy(Firearm("Pistol"), "Enhancement1");
+            Func<ItemEntityWeapon> result = () => { var item = new ItemEntityWeapon(copy); given.Add(item); return item; };
+            IList projects = Projects(caster, out object timer);
+            Expect(projects.Count == 0, "the fixture already has " + projects.Count + " projects");
+            Func<object, string> message = project => (string)Member(project, "LastMessage") ?? "";
+            try
+            {
+                // 1. A loaded, infused pistol beside an identical plain one.
+                ItemEntityWeapon paid = pistol(), twin = pistol(), made = result();
+                LoadRound(paid);
+                object layer = Infuse(paid, caster, 8, 0);
+                string[] tokens = Tokens(paid);
+                TimeSpan? ends = paid.Enchantments.Single(value => ReferenceEquals(value.Blueprint, Member(ProductStatic(GunChemistRuntimeType, "Blueprints"), "Infusion"))).EndTime;
+                Queue(caster, paid, made, 100);
+                Work(caster);
+                var row = new JObject { ["sourceTokens"] = new JArray(tokens), ["resultTokens"] = new JArray(Tokens(made)), ["resultInfusion"] = Infusion(made)?.ToString(),
+                    ["sameRecord"] = layer.Equals(Infusion(made)), ["projectsLeft"] = projects.Count, ["resultInBag"] = InBag(made), ["sourceInBag"] = InBag(paid), ["twinInBag"] = InBag(twin) };
+                Record["finished"] = row;
+                Expect(tokens.Length == 1 && tokens.SequenceEqual(Tokens(made)), "the loaded round did not move to the upgraded pistol");
+                Expect(layer.Equals(Infusion(made)), "the paid infusion did not move to the upgraded pistol");
+                Expect(made.Enchantments.Any(value => ReferenceEquals(value.Blueprint, Member(ProductStatic(GunChemistRuntimeType, "Blueprints"), "Infusion")) && value.EndTime == ends), "the infusion's deadline changed");
+                Expect(projects.Count == 0 && InBag(made) && !InBag(paid) && InBag(twin) && Tokens(twin).Length == 0 && Infusion(twin) == null, "the finished upgrade left the wrong items");
+
+                // 2. The original is out of reach while its identical twin is in the bag; then it comes back.
+                ItemEntityWeapon away = pistol(), second = result();
+                LoadRound(away);
+                object waiting = Queue(caster, away, second, 100);
+                Game.Instance.Player.Inventory.Remove(away);
+                Work(caster);
+                TimeSpan clock = (TimeSpan)Member(timer, "LastUpdated");
+                row = new JObject { ["message"] = message(waiting), ["kept"] = projects.Contains(waiting), ["sameInput"] = ReferenceEquals(Member(waiting, "UpgradeItem"), away),
+                    ["twinInBag"] = InBag(twin), ["resultInBag"] = InBag(second), ["clockBehindSeconds"] = (Game.Instance.Player.GameTime - clock).TotalSeconds };
+                Record["missingOriginal"] = row;
+                Expect((bool)row["kept"] && (bool)row["sameInput"] && InBag(twin) && !InBag(second), "a look-alike paid for the missing pistol");
+                Expect(message(waiting).StartsWith("Waiting for the original"), "no waiting message: " + message(waiting));
+                Expect((double)row["clockBehindSeconds"] <= 0, "waiting days are still owed as work");
+                Game.Instance.Player.Inventory.Add(away);
+                Work(caster);
+                row["afterReturn"] = new JObject { ["projectsLeft"] = projects.Count, ["resultTokens"] = Tokens(second).Length, ["twinInBag"] = InBag(twin) };
+                Expect(projects.Count == 0 && InBag(second) && !InBag(away) && InBag(twin) && Tokens(second).Length == 1, "the returned pistol did not finish its own project");
+
+                // 3. An unclear loading record holds the project; cancelling it refunds the price.
+                ItemEntityWeapon unclear = pistol(), third = result();
+                LoadRound(unclear);
+                var other = ResourcesLibrary.GetBlueprints<BlueprintWeaponEnchantment>().First(value => value.AssetGuid != Tokens(unclear)[0] &&
+                    value.ComponentsArray.Any(part => part != null && part.GetType().Name == "FirearmStateTokenComponent"));
+                unclear.AddEnchantment(other, new Kingmaker.UnitLogic.Mechanics.MechanicsContext(caster, caster.Descriptor, other), null);
+                object held = Queue(caster, unclear, third, 100);
+                Work(caster);
+                long money = Game.Instance.Player.Money;
+                row = new JObject { ["message"] = message(held), ["kept"] = projects.Contains(held), ["sourceInBag"] = InBag(unclear), ["resultInBag"] = InBag(third) };
+                Record["unclearState"] = row;
+                Expect((bool)row["kept"] && InBag(unclear) && !InBag(third), "an unclear pistol was replaced or its project was lost");
+                CraftMain().GetMethod("CancelCraftingProject", CraftAny).Invoke(null, new[] { held });
+                row["refund"] = Game.Instance.Player.Money - money;
+                row["projectsLeft"] = projects.Count;
+                Expect((long)row["refund"] == 100 && projects.Count == 0, "cancelling refunded " + row["refund"] + " of 100");
+
+                // 4. The final transfer itself fails: another infusion is already on the result.
+                ItemEntityWeapon good = pistol(), blocked = result();
+                Infuse(good, caster, 8, 0);
+                Infuse(blocked, caster, 9, 0);
+                object failed = Queue(caster, good, blocked, 100);
+                Work(caster);
+                row = new JObject { ["message"] = message(failed), ["kept"] = projects.Contains(failed), ["sourceInBag"] = InBag(good), ["resultInBag"] = InBag(blocked),
+                    ["indexed"] = ((IDictionary)CraftMain().GetField("ItemUpgradeProjects", CraftAny).GetValue(null)).Contains(good) };
+                Record["failedTransfer"] = row;
+                Expect((bool)row["kept"] && (bool)row["indexed"] && InBag(good) && !InBag(blocked), "a failed transfer lost the project or the pistol");
+                if (projects.Contains(failed)) CraftMain().GetMethod("CancelCraftingProject", CraftAny).Invoke(null, new[] { failed });
+
+                // 5. An expired layer stays behind; the plain round moves.
+                ItemEntityWeapon late = pistol();
+                LoadRound(late);
+                Infuse(late, caster, 8, 100000);
+                ItemEntityWeapon plain = CraftNow(late, copy);
+                given.Add(plain);
+                Record["expired"] = new JObject { ["infusion"] = Infusion(plain)?.ToString(), ["tokens"] = Tokens(plain).Length, ["inBag"] = InBag(plain) };
+                Expect(Infusion(plain) == null && Tokens(plain).Length == 1 && InBag(plain), "an expired infusion was carried over, or its round was lost");
+
+                // 6. The guard's own refund for an instant craft, with the price taken as the crafting mod takes it.
+                Type guard = Product("KingmakerGunslinger.Bootstrap.BlueprintBootstrap").Assembly.GetType(GuardType);
+                if (guard == null) findings.Add("this build has no crafting guard");
+                else
+                {
+                    ItemEntityWeapon kept = pistol(), refused = result();
+                    Infuse(kept, caster, 8, 0);
+                    Infuse(refused, caster, 9, 0);
+                    long purse = Game.Instance.Player.Money;
+                    object[] control = { new object[] { caster, null, null, 1, copy, kept }, null };
+                    bool shown = (bool)guard.GetMethod("BeforeCraftControl", CraftAny).Invoke(null, control);
+                    Game.Instance.Player.SpendMoney(50);
+                    CraftMain().GetMethod("CraftItem", CraftAny).Invoke(null, new object[] { refused, kept });
+                    long paidPurse = Game.Instance.Player.Money;
+                    guard.GetMethod("AfterCraftControl", CraftAny).Invoke(null, new[] { control[1] });
+                    Record["instantRefund"] = new JObject { ["shown"] = shown, ["spent"] = purse - paidPurse, ["missingAfter"] = purse - Game.Instance.Player.Money, ["sourceInBag"] = InBag(kept) };
+                    Expect(shown && purse - paidPurse == 50 && Game.Instance.Player.Money == purse && InBag(kept) && !InBag(refused), "an instant craft that failed was not refunded");
+
+                    // 7. Types the owner can never craft or upgrade, and an owned Advanced Rifle.
+                    MethodInfo refusal = guard.Assembly.GetType("KingmakerGunslinger.CraftMagicItemsCompatibility.CraftMagicItemsReflectionBridge", true).GetMethod("CraftRefusal", CraftAny);
+                    var types = new JObject();
+                    Record["typeRules"] = types;
+                    foreach (string kind in new[] { "Pistol", "Rifle", "Revolver" })
+                    {
+                        object weapon = Member(ProductStatic(Bootstrap, "ProductionFirearms"), kind);
+                        if (weapon == null) { types[kind] = "not in this catalog"; continue; }
+                        var blueprint = (BlueprintItemWeapon)Member(weapon, "Item");
+                        string create = (string)refusal.Invoke(null, new object[] { blueprint, null, null });
+                        string upgrade = (string)refusal.Invoke(null, new object[] { blueprint, new ItemEntityWeapon(blueprint), null });
+                        types[kind] = new JObject { ["create"] = create ?? "allowed", ["upgrade"] = upgrade ?? "allowed" };
+                        Expect((create == null) == (kind == "Pistol") && (upgrade == null) == (kind != "Revolver"), kind + " crafting rules are wrong: " + types[kind]);
+                    }
+                }
+            }
+            finally
+            {
+                arcana.BaseValue = skill;
+                foreach (object project in projects.Cast<object>().ToArray()) projects.Remove(project);
+                foreach (ItemEntityWeapon item in given) if (InBag(item)) Game.Instance.Player.Inventory.Remove(item);
+            }
+            yield return null;
+        }
+
+        // ---- across a save ----
+
+        private IEnumerator<object> CraftedSaveSetup()
+        {
+            UnitEntityData caster = Game.Instance.Player.MainCharacter.Value;
+            ItemEntityWeapon source = GiveItem(Firearm("Pistol"));
+            LoadRound(source);
+            Infuse(source, caster, 8, 0);
+            ItemEntityWeapon made = CraftNow(source, CraftedCopy(source.Blueprint, "Enhancement1"));
+            Record["pistol"] = CraftOps.Describe(made);
+            Expect(InBag(made) && Tokens(made).Length == 1 && Infusion(made) != null, "the crafted pistol was not ready to be saved");
+
+            // Two identical pistols in the stash; the project belongs to the second, loaded one.
+            ItemsCollection stash = Game.Instance.Player.SharedStash;
+            stash.Add(new ItemEntityWeapon(Firearm("Pistol")));
+            var stored = (ItemEntityWeapon)stash.Add(new ItemEntityWeapon(Firearm("Pistol")));
+            LoadRound(stored);
+            Queue(caster, stored, new ItemEntityWeapon(CraftedCopy(Firearm("Pistol"), "Enhancement1")), 100);
+            Record["stashedPlace"] = stash.ToList().IndexOf(stored);
+            foreach (HeldBonus bonus in NamedWeaponBonuses())
+            {
+                ItemEntityWeapon item = CraftNow(GiveItem(bonus.Weapon), CraftedCopy(bonus.Weapon));
+                Expect(InBag(item), bonus.Key + ": the crafted copy is not in the bag");
+            }
+            yield return null;
+        }
+
+        private IEnumerator<object> CraftedSaveCheck()
+        {
+            Game.Instance.IsPaused = true;
+            string pistol = Firearm("Pistol").AssetGuid;
+            ItemEntityWeapon made = Game.Instance.Player.Inventory.OfType<ItemEntityWeapon>().First(item => item.Blueprint.AssetGuid.StartsWith(pistol + "#CraftMagicItems"));
+            Record["pistol"] = CraftOps.Describe(made);
+            Record["infusion"] = Infusion(made)?.ToString();
+            Expect(Tokens(made).Length == 1 && Infusion(made) != null && Infusion(made).GetType().Name == "OrdnanceInfusionRecord", "the loaded, infused pistol did not survive the save");
+            UnitEntityData caster = Game.Instance.Player.MainCharacter.Value;
+            ItemsCollection stash = Game.Instance.Player.SharedStash;
+            IList projects = Projects(caster, out object timer);
+            object project = projects.Cast<object>().Single();
+            var input = (ItemEntityWeapon)Member(project, "UpgradeItem");
+            ItemEntityWeapon[] stored = stash.OfType<ItemEntityWeapon>().Where(item => item.Blueprint.AssetGuid == pistol).ToArray();
+            var row = new JObject { ["pistolsInStash"] = stored.Length, ["inputIsLive"] = stored.Contains(input), ["inputTokens"] = Tokens(input).Length };
+            Record["stashedProject"] = row;
+            Expect(stored.Length == 2 && stored.Contains(input) && Tokens(input).Length == 1, "the reloaded project does not point at its own stashed pistol");
+            stash.Transfer(input, Game.Instance.Player.Inventory);
+            row["sameObjectAfterMove"] = ReferenceEquals(input.Collection, Game.Instance.Player.Inventory);
+            ModifiableValue arcana = caster.Stats.GetStat(StatType.SkillKnowledgeArcana);
+            int skill = arcana.BaseValue;
+            arcana.BaseValue = 60;
+            try { Work(caster); }
+            finally { arcana.BaseValue = skill; }
+            var finished = (ItemEntityWeapon)Member(project, "ResultItem");
+            row["projectsLeft"] = projects.Count;
+            row["message"] = (string)Member(project, "LastMessage");
+            Expect(projects.Count == 0 && InBag(finished) && Tokens(finished).Length == 1 && stash.OfType<ItemEntityWeapon>().Count(item => item.Blueprint.AssetGuid == pistol) == 1,
+                "the reloaded project did not finish with its own pistol");
+            FindProjectileLane(out Vector3 from, out Vector3 to);
+            List<UnitEntityData> silenced = SilenceOthers();
+            try
+            {
+                foreach (HeldBonus bonus in NamedWeaponBonuses().ToArray())
+                {
+                    ItemEntityWeapon saved = Game.Instance.Player.Inventory.OfType<ItemEntityWeapon>().Single(item => item.Blueprint.AssetGuid.StartsWith(bonus.Weapon.AssetGuid + "#CraftMagicItems"));
+                    Expect(ReferenceEquals(saved.Blueprint, CraftedCopy(bonus.Weapon)), bonus.Key + ": the saved copy has another blueprint");
+                    foreach (object w in CraftedStat(bonus, from, to)) yield return w;
+                }
+            }
+            finally
+            {
+                Restore(silenced);
+            }
+        }
+    }
+}

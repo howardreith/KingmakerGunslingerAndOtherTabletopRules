@@ -115,6 +115,30 @@ namespace KingmakerGunslinger.DomainTests
                 "Another mod's ordinary project was changed.");
         }
 
+        internal static void StashedProjectFindsItsReloadedItem()
+        {
+            // Same letter is the same kind of item; each array is one stash.
+            string[] saved = { new string('p', 1), new string('s', 1),
+                new string('p', 1) };
+            string[] live = { "p", "s", "p" };
+            Func<string, string, bool> same = (left, right) => left == right;
+            Assertions.Equal(2, CraftMagicItemsCompatibilityPolicy
+                .FindReloadedPlace(saved[2], saved, live, same),
+                "The second of two identical pistols was not told apart.");
+            Assertions.Equal(0, CraftMagicItemsCompatibilityPolicy
+                .FindReloadedPlace(saved[0], saved, live, same),
+                "The first of two identical pistols was not told apart.");
+            Assertions.Equal(-1, CraftMagicItemsCompatibilityPolicy
+                .FindReloadedPlace(saved[0], saved, new[] { "p" }, same),
+                "A different container was taken for the stash.");
+            Assertions.Equal(-1, CraftMagicItemsCompatibilityPolicy
+                .FindReloadedPlace(saved[0], saved, new[] { "p", "p", "s" },
+                    same), "A rearranged stash was matched by place.");
+            Assertions.Equal(-1, CraftMagicItemsCompatibilityPolicy
+                .FindReloadedPlace(new string('p', 1), saved, live, same),
+                "An item outside the saved stash was matched.");
+        }
+
         internal static void ContractProbeAcceptsExactShape()
         {
             CraftMagicItemsContractResolution result =

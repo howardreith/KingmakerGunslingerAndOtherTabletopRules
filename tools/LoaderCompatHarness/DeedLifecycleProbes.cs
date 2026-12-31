@@ -586,6 +586,10 @@ namespace KmgLoaderCompatHarness
                     case "heirloomCreation": routine = HeirloomCreation(); break;
                     case "heirloomPersistCheck": routine = HeirloomPersistCheck(); break;
                     case "weaponBonusPolymorph": routine = WeaponBonusPolymorph(); break;
+                    case "craftedNamedWeapons": routine = CraftedNamedWeapons(); break;
+                    case "craftedFirearmProjects": routine = CraftedFirearmProjects(); break;
+                    case "craftedSaveSetup": routine = CraftedSaveSetup(); break;
+                    case "craftedSaveCheck": routine = CraftedSaveCheck(); break;
                     case "weaponBonusNamedInForm": routine = WeaponBonusNamedInForm(); break;
                     case "weaponBonusSavedFormSetup": routine = WeaponBonusSavedFormSetup(); break;
                     case "weaponBonusSavedFormKeepPlaying": routine = WeaponBonusSavedFormCheck("1 saved, in the form"); break;

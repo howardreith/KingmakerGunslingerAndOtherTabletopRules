@@ -11,6 +11,7 @@ using System.Security.Cryptography;
 using Harmony12;
 using Kingmaker.Blueprints.Items;
 using Kingmaker.Blueprints.Items.Equipment;
+using Kingmaker;
 using Kingmaker.Items;
 using Kingmaker.UnitLogic;
 using KingmakerGunslinger.Bootstrap;
@@ -300,6 +301,11 @@ namespace KingmakerGunslinger.CraftMagicItemsCompatibility
                         CraftMagicItemsTransactionGuard.WorkOnProjects,
                         Callback("WorkOnProjectsPrefix"), null, null,
                         Callback("WorkOnProjectsFinalizer"));
+                if (CraftMagicItemsTransactionGuard.Missing == null)
+                    Apply("stashed-projects", harmony, patch,
+                        methodConstructor, typeof(Player).GetMethod("PostLoad",
+                            Type.EmptyTypes), null,
+                        Callback("PlayerPostLoadPostfix"));
                 Apply("ammunition-ui-inner-seam", harmony, patch,
                     methodConstructor, contract.RenderMundane, null, null,
                     Callback("RenderMundaneTranspiler"));
@@ -501,6 +507,16 @@ namespace KingmakerGunslinger.CraftMagicItemsCompatibility
         private static void WorkOnProjectsPrefix(UnitDescriptor __0,
             out CraftMagicItemsTransactionGuard.ProjectScope __state)
         { CraftMagicItemsTransactionGuard.BeforeWork(__0, out __state); }
+
+        private static void PlayerPostLoadPostfix()
+        {
+            // A load must never fail over a crafting project. A project that
+            // stays detached waits for its firearm and can be cancelled.
+            try { CraftMagicItemsTransactionGuard.AfterPlayerLoad(); }
+            catch (Exception exception)
+            { _context.Logger.Failure("craft-magic-items",
+                "stashed-projects.failed", "projectsKept=true", exception); }
+        }
 
         private static void WorkOnProjectsFinalizer(
             CraftMagicItemsTransactionGuard.ProjectScope __state)

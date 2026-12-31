@@ -8,6 +8,7 @@ using Kingmaker.Blueprints.Items;
 using Kingmaker.Blueprints.Items.Weapons;
 using Kingmaker.EntitySystem.Entities;
 using Kingmaker.Items;
+using Kingmaker.UI.Common;
 using Kingmaker.UnitLogic;
 using Kingmaker.UnitLogic.Abilities.Blueprints;
 using KingmakerGunslinger.Bootstrap;
@@ -207,6 +208,52 @@ namespace KingmakerGunslinger.CraftMagicItemsCompatibility
             if (scope.ResetClock &&
                 (TimeSpan)_lastUpdated.GetValue(scope.Timer) < now)
                 _lastUpdated.SetValue(scope.Timer, now);
+        }
+
+        /// <summary>
+        /// After a load, points a project for a stashed firearm at the live
+        /// item again. Runs once, before anything can be moved.
+        /// </summary>
+        internal static void AfterPlayerLoad()
+        {
+            var stash = Game.Instance.Player.SharedStash;
+            ItemEntity[] live = stash.ToArray();
+            var index = (IDictionary)_upgradeProjects.GetValue(null);
+            foreach (UnitEntityData unit in UIUtility.GetGroup(true))
+            {
+                object timer = _contract.GetCraftingTimer.Invoke(null,
+                    new object[] { unit.Descriptor, false });
+                IList projects = timer == null ? null :
+                    _contract.TimerProjectsField.GetValue(timer) as IList;
+                if (projects == null) continue;
+                foreach (object project in projects)
+                {
+                    var input = _contract.ProjectUpgradeItemField.GetValue(
+                        project) as ItemEntity;
+                    if (!CraftMagicItemsReflectionBridge.IsAnyFirearm(input) ||
+                        input.Collection == null ||
+                        ReferenceEquals(input.Collection, stash) ||
+                        ReferenceEquals(input.Collection,
+                            Game.Instance.Player.Inventory)) continue;
+                    int place = CraftMagicItemsCompatibilityPolicy
+                        .FindReloadedPlace(input, input.Collection.ToArray(),
+                            live, SameSavedItem);
+                    if (place < 0) continue;
+                    index.Remove(input);
+                    index[live[place]] = project;
+                    _contract.ProjectUpgradeItemField.SetValue(project,
+                        live[place]);
+                }
+            }
+        }
+
+        private static bool SameSavedItem(ItemEntity left, ItemEntity right)
+        {
+            return ReferenceEquals(left.Blueprint, right.Blueprint) &&
+                left.Count == right.Count && left.Time == right.Time &&
+                left.Enchantments.Select(value => value.Blueprint)
+                    .SequenceEqual(right.Enchantments.Select(value =>
+                        value.Blueprint));
         }
 
         private static string HoldMessage(object project, object[] all)

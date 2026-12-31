@@ -727,7 +727,7 @@ namespace KingmakerGunslinger.CraftMagicItemsCompatibility
                 BatteredFirearmOriginRuntime.TryGetOwner(source, out owner);
                 return null;
             }
-            catch (InvalidOperationException)
+            catch (Exception)
             {
                 return source.Name + " cannot be upgraded." + repair;
             }

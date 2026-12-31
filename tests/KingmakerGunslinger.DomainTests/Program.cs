@@ -603,6 +603,7 @@ namespace KingmakerGunslinger.DomainTests
             Case("craft-magic-items.named-ability-source", CraftMagicItemsCompatibilityTests.NamedAbilityFollowsItsOwnSource),
             Case("craft-magic-items.firearm-type-boundary", CraftMagicItemsCompatibilityTests.FirearmTypeBoundsUpgradesAndCreation),
             Case("craft-magic-items.project-input-identity", CraftMagicItemsCompatibilityTests.ProjectNeverTakesALookAlikeFirearm),
+            Case("craft-magic-items.reloaded-stash-item", CraftMagicItemsCompatibilityTests.StashedProjectFindsItsReloadedItem),
             Case("craft-magic-items.paid-infusion-transfer", GunChemistOrdnanceTests.PaidLayerFollowsAReplacedFirearm),
             Case("craft-magic-items.lifecycle-package", CraftMagicItemsCompatibilityTests.LifecycleAndPackagingRemainOptional),
             Case("favored-class.rank-divisor-four-decomposition", FavoredClassRankPolicyTests.DivisorFourDecompositionMatchesHostFacts),
