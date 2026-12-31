@@ -137,8 +137,8 @@ namespace KingmakerGunslinger.Firing
                         ref __result);
                 return true;
             }
-            var disposition = SingleDecision(executor, firearm,
-                NativeFirearmAttackOrder.ClaimConstruction(executor, __1, firearm.Weapon),
+            bool freshPlayerOrder = NativeFirearmAttackOrder.ClaimConstruction(executor, __1, firearm.Weapon);
+            var disposition = SingleDecision(executor, firearm, freshPlayerOrder,
                 continuation: BrokenSequenceSuppressionRuntime.Orders.ClaimContinuation(executor, firearm.Weapon, __1));
             if (disposition == EmptyFirearmCommandDisposition.Allow) return true;
             if (disposition == EmptyFirearmCommandDisposition.UseOther)
@@ -156,7 +156,7 @@ namespace KingmakerGunslinger.Firing
                 : disposition == EmptyFirearmCommandDisposition.RejectWrecked
                 ? firearm.Firearm.ItemDisplayName + " is Wrecked."
                 : firearm.Firearm.ItemDisplayName + " is unloaded.";
-            return Reject(executor, __1, disposition, message, ref __result);
+            return Reject(executor, __1, disposition, message, ref __result, freshPlayerOrder: freshPlayerOrder);
         }
 
         // This query is also safe before the brain has chosen its action. Do not claim an
@@ -180,7 +180,7 @@ namespace KingmakerGunslinger.Firing
             bool interrupted = orders.IsSuppressed(executor, item) || orders.RequiresOrder(executor, item);
             bool autoReload = IsReloadAutoUse(executor);
             bool reloadLegal = autoReload && firearm.Firearm.Repository.State.IsEmpty &&
-                ReferenceEquals(executor.GetAvailableAutoUseAbility(), executor.AutoUseAbility);
+                OpeningReload(executor, freshPlayerOrder) != null;
             var supply = firearm.EffectiveCondition == Firearms.FirearmCondition.Wrecked
                 ? EmptyFirearmCommandDisposition.RejectWrecked
                 : EmptyFirearmAttackPolicy.Evaluate(true, false,
@@ -189,6 +189,30 @@ namespace KingmakerGunslinger.Firing
                 (executor.Body.PrimaryHand.MaybeItem != null && executor.Body.SecondaryHand.MaybeItem != null ||
                 executor.Body.AdditionalLimbs != null && executor.Body.AdditionalLimbs.Count != 0) &&
                 FirearmUseEligibility.OtherAttackSlot(executor) != null), continuation);
+        }
+
+        /// <summary>
+        /// The reload that opens an attack on an empty firearm. In real time a move action that is still running down, as
+        /// after drawing the weapon, does not lose a player's order: the reload is queued and waits for it, as the game's
+        /// own commands do. Ammunition, weapon, target and auto-use are judged again when it starts. In turns a spent move
+        /// action still refuses the order, and automatic attacks are decided as before.
+        /// </summary>
+        private static AbilityData OpeningReload(UnitEntityData executor, bool freshPlayerOrder)
+        {
+            AbilityData ready = executor.GetAvailableAutoUseAbility();
+            if (ready != null || !freshPlayerOrder || !IsReloadAutoUse(executor) ||
+                TurnBased.Controllers.CombatController.IsInTurnBasedCombat()) return ready;
+            var attack = executor.Commands.Attack;
+            if (attack != null && attack.IsRunning) return null;
+            AutomaticReloadScope.Enter();
+            try
+            {
+                AbilityData reload = executor.AutoUseAbility;
+                return reload.ActionType == UnitCommand.CommandType.Move &&
+                    executor.CombatState.HasCooldownForCommand(UnitCommand.CommandType.Move) &&
+                    reload.IsAvailable ? reload : null;
+            }
+            finally { AutomaticReloadScope.Exit(); }
         }
 
         private static bool IsReloadAutoUse(UnitEntityData executor)
@@ -201,7 +225,7 @@ namespace KingmakerGunslinger.Firing
 
         private static bool Reject(UnitEntityData executor, UnitEntityData target,
             EmptyFirearmCommandDisposition disposition, string message,
-            ref UnitCommand result, bool roundLimit = false)
+            ref UnitCommand result, bool roundLimit = false, bool freshPlayerOrder = false)
         {
             Interlocked.Increment(ref _rejected);
             if (disposition == EmptyFirearmCommandDisposition.QueueReload)
@@ -220,7 +244,7 @@ namespace KingmakerGunslinger.Firing
             if (disposition == EmptyFirearmCommandDisposition.QueueReload &&
                 executor != null)
             {
-                var reload = executor.GetAvailableAutoUseAbility();
+                var reload = OpeningReload(executor, freshPlayerOrder);
                 if (reload != null)
                 {
                     var command = new UnitUseAbility(reload,

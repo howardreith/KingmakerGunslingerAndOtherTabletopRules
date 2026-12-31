@@ -138,6 +138,22 @@ namespace KingmakerGunslinger.DomainTests
                 order.Contains("Bridge"), "No frame, stack, or test-bridge authorization.");
         }
 
+        internal static void WiringOrderWaitsForTheDraw()
+        {
+            string source = Read("src/KingmakerGunslinger/Firing", "EmptyFirearmAttackCommandPatch.cs");
+            int start = source.IndexOf("private static AbilityData OpeningReload(", StringComparison.Ordinal);
+            Assertions.True(start > 0, "the reload that opens an attack has one owner");
+            string body = source.Substring(start, source.IndexOf("private static bool IsReloadAutoUse(", start, StringComparison.Ordinal) - start);
+            Assertions.True(body.Contains("!freshPlayerOrder") && body.Contains("!IsReloadAutoUse(executor)") &&
+                body.Contains("CombatController.IsInTurnBasedCombat()"), "only a player's own order in real time waits");
+            Assertions.True(body.Contains("reload.ActionType == UnitCommand.CommandType.Move") &&
+                body.Contains("HasCooldownForCommand(UnitCommand.CommandType.Move)") && body.Contains("reload.IsAvailable"),
+                "only a move action that is still running down is waited for, and only for a reload that is otherwise ready");
+            Assertions.False(body.Contains("MoveAction =") || body.Contains("IgnoreCooldown"), "no cooldown is changed or skipped");
+            Assertions.Equal(1, source.Split(new[] { "executor.GetAvailableAutoUseAbility()" }, StringSplitOptions.None).Length - 1,
+                "the decision and the queued command ask the same question");
+        }
+
         internal static void WiringAllCommitPathsNotifyInterruption()
         {
             // Review R2: every production committed-degradation writer must

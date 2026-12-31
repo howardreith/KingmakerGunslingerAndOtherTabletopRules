@@ -1,0 +1,276 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Kingmaker;
+using Kingmaker.Blueprints;
+using Kingmaker.Blueprints.Classes;
+using Kingmaker.Controllers.Clicks.Handlers;
+using Kingmaker.EntitySystem.Entities;
+using Kingmaker.Items;
+using Kingmaker.UI.SettingsUI;
+using Kingmaker.UnitLogic;
+using Kingmaker.UnitLogic.Commands;
+using Kingmaker.UnitLogic.Commands.Base;
+using Newtonsoft.Json.Linq;
+using TurnBased.Controllers;
+using UnityEngine;
+
+namespace KmgLoaderCompatHarness
+{
+    /// <summary>
+    /// "orderAfterDrawing": a Gunslinger in a real-time fight changes from a dagger to an early pistol with auto-use Reload
+    /// Firearm and Rapid Reload (a move-action reload), and the player clicks an enemy once. Drawing costs the engine's own
+    /// move action. The click, the draw and everything after it are the game's; only the d20 face is chosen.
+    /// </summary>
+    internal sealed partial class DeedLifecycleProbe
+    {
+        private sealed class DrawCase
+        {
+            internal string Name, Then;
+            /// <summary>Seconds of the draw's move action left at the click; null clicks in the frame of the weapon change.</summary>
+            internal float? Left = 2.5f;
+            internal bool Loaded, QuickDraw, AutoUse = true;
+            internal int Rounds = 5, Reloads = 1, Shots = 1, Clicks = 1;
+        }
+
+        private static readonly DrawCase[] DrawCases =
+        {
+            new DrawCase { Name = "sameFrame", Left = null },
+            new DrawCase { Name = "justDrawn" },
+            new DrawCase { Name = "partway", Left = 1.2f },
+            new DrawCase { Name = "afterwards", Left = 0f },
+            new DrawCase { Name = "loaded", Loaded = true, Reloads = 0 },
+            new DrawCase { Name = "quickDraw", QuickDraw = true },
+            new DrawCase { Name = "twoClicks", Clicks = 2 },
+            new DrawCase { Name = "noAmmunition", Rounds = 0, Reloads = 0, Shots = 0 },
+            new DrawCase { Name = "autoUseOff", AutoUse = false, Reloads = 0, Shots = 0 },
+            new DrawCase { Name = "stopped", Then = "stop", Reloads = 0, Shots = 0 },
+            new DrawCase { Name = "targetDied", Then = "kill", Reloads = 0, Shots = 0 },
+            new DrawCase { Name = "ammunitionLost", Then = "ammunition", Reloads = 0, Shots = 0 },
+            new DrawCase { Name = "weaponChanged", Then = "weapon", Reloads = 0, Shots = 0 },
+            new DrawCase { Name = "autoUseTurnedOff", Then = "autoUse", Reloads = 0, Shots = 0 },
+            new DrawCase { Name = "otherTarget", Then = "other" }
+        };
+
+        private IEnumerator<object> OrderAfterDrawing()
+        {
+            Game.Instance.IsPaused = true;
+            FindProjectileLane(out Vector3 from, out Vector3 to);
+            var rows = new JObject();
+            Record["orderAfterDrawing"] = rows;
+            var silenced = SilenceOthers();
+            try
+            {
+                foreach (DrawCase item in DrawCases)
+                {
+                    DrawCase one = item;
+                    foreach (object wait in Round2Step(one.Name, rows, () => DrawOrder(one, from, to, rows, false))) yield return wait;
+                    Expect(rows[one.Name + "Fault"] == null, one.Name + ": " + rows[one.Name + "Fault"]);
+                }
+                var turn = new DrawCase { Name = "turnMoveSpent", Reloads = 0, Shots = 0 };
+                foreach (object wait in Round2Step(turn.Name, rows, () => DrawOrder(turn, from, to, rows, true))) yield return wait;
+                Expect(rows[turn.Name + "Fault"] == null, turn.Name + ": " + rows[turn.Name + "Fault"]);
+            }
+            finally { Restore(silenced); }
+        }
+
+        private static JObject DrawCommands(UnitEntityData actor)
+        {
+            Func<UnitCommand, JToken> show = command => command == null ? null : new JObject { ["type"] = command.GetType().Name,
+                ["spell"] = (command as UnitUseAbility)?.Spell?.Blueprint?.name, ["started"] = command.IsStarted, ["finished"] = command.IsFinished };
+            return new JObject { ["raw"] = new JArray(actor.Commands.Raw.Where(command => command != null).Select(show)),
+                ["queue"] = new JArray(actor.Commands.Queue.Select(show)) };
+        }
+
+        private IEnumerable<object> DrawOrder(DrawCase item, Vector3 from, Vector3 to, JObject rows, bool inTurns)
+        {
+            var row = new JObject();
+            rows[item.Name] = row;
+            Game game = Game.Instance;
+            CombatController controller = game.TurnBasedCombatController;
+            bool wasTurnBased = SettingsRoot.Instance.EnableTurnBasedMode.CurrentValue;
+            game.IsPaused = true;
+            UnitEntityData actor = DualWitness("OrderAfterDrawing", from, to, out UnitEntityData target, out ItemEntityWeapon pistol,
+                out ItemEntityWeapon spare), other = null, main = game.Player.MainCharacter.Value;
+            actor.Body.SecondaryHand.RemoveItem(false);
+            spare.Dispose();
+            AddFeat(actor, RapidReloadPistolChoice);
+            if (item.QuickDraw) AddFeat(actor, (ResourcesLibrary.TryGetBlueprint<BlueprintFeature>(FallbackQuickDraw) ??
+                ResourcesLibrary.TryGetBlueprint<BlueprintFeature>(ProviderQuickDraw)).AssetGuid);
+            var dagger = new ItemEntityWeapon(PlainWeapon(Kingmaker.Enums.WeaponCategory.Dagger));
+            var ammunition = new AmmunitionScope();
+            var log = new ProductLogTap("[firearms]");
+            try
+            {
+                actor.Body.CurrentHandEquipmentSetIndex = 1;
+                actor.Body.PrimaryHand.InsertItem(dagger);
+                SetRounds(pistol, item.Loaded);
+                PaperMode(actor, false);
+                if (item.AutoUse) AutoUseReload(actor); else actor.AutoUseAbility = null;
+                ammunition.Exactly(item.Rounds, item.Rounds, 0);
+                if (item.Then == "other") other = Dummy(actor, Vector3.Lerp(from, to, 0.6f) + Vector3.Cross(to - from, Vector3.up).normalized * 2.5f);
+                Fight(actor, target);
+                if (other != null) Fight(actor, other);
+                if (inTurns)
+                {
+                    SettingsRoot.Instance.EnableTurnBasedMode.CurrentValue = false;
+                    controller.Activate();
+                    main.JoinCombat();
+                    if (!target.Memory.Contains(main)) target.Memory.Add(main);
+                    game.Player.UpdateIsInCombat();
+                }
+                yield return GameSeconds(0.6);
+                if (inTurns)
+                {
+                    SettingsRoot.Instance.EnableTurnBasedMode.CurrentValue = true;
+                    controller.Activate();
+                    yield return Until("turn-based combat", () => CombatController.IsInTurnBasedCombat() && controller.CurrentTurn != null, 15);
+                    foreach (object wait in WaitWitnessTurn(actor, controller, row, "turns")) yield return wait;
+                }
+                else
+                {
+                    actor.CombatState.Cooldown.MoveAction = 0f;
+                    actor.CombatState.Cooldown.StandardAction = 0f;
+                }
+                yield return Until("the actor may act", () => actor.CombatState.CanActInCombat, 10);
+                actor.Commands.InterruptAll(true);
+                game.UI.SelectionManager.SelectUnit(actor.View, true, false, false);
+
+                // The weapon change, then the click at the chosen point of its move action.
+                float most = 0f;
+                double changed = Now(), realChanged = Time.realtimeSinceStartup;
+                actor.Body.CurrentHandEquipmentSetIndex = 0;
+                if (inTurns)
+                {
+                    yield return Until("the draw to use the move action", () => !actor.HasMoveAction() || Time.realtimeSinceStartup > realChanged + 8d, 20);
+                    row["moveActionLeft"] = actor.HasMoveAction();
+                    row["standardActionLeft"] = actor.HasStandardAction();
+                    yield return ReachRealSeconds(1f);
+                }
+                else if (item.Left != null)
+                    yield return Until("the chosen point of the draw", () =>
+                    {
+                        float left = actor.CombatState.Cooldown.MoveAction;
+                        most = Math.Max(most, left);
+                        return (most > 0f || item.QuickDraw || Now() > changed + 4d) && left <= item.Left.Value && Now() > changed + 0.4d;
+                    }, 30);
+                row["drawCost"] = most;
+                row["secondsLeftAtClick"] = actor.CombatState.Cooldown.MoveAction;
+                row["holdsPistol"] = ReferenceEquals(actor.Body.PrimaryHand.MaybeWeapon, pistol);
+                row["reloadAction"] = actor.AutoUseAbility == null ? null : actor.AutoUseAbility.ActionType.ToString();
+                row["autoUseOfferedByGame"] = actor.GetAvailableAutoUseAbility() != null;
+                JObject stock = ammunition.Counts();
+                int before = observer.Shots.Count;
+                QueueNatural(19);
+                double clicked = Now(), realClicked = Time.realtimeSinceStartup;
+                var clicks = new JArray();
+                row["clicksHandled"] = clicks;
+                for (int click = 0; click < item.Clicks; click++) clicks.Add(new ClickUnitHandler().OnClick(target.View.gameObject, target.Position, 0));
+                row["commandsAfterClick"] = DrawCommands(actor);
+                if (item.Then != null)
+                {
+                    yield return GameSeconds(0.3);
+                    row["reloadsBeforeChange"] = (int)stock["blackPowder"] - (int)ammunition.Counts()["blackPowder"];
+                    if (item.Then == "stop") game.UI.SelectionManager.Stop();
+                    if (item.Then == "ammunition") ammunition.Exactly(0, 0, 0);
+                    if (item.Then == "weapon") actor.Body.CurrentHandEquipmentSetIndex = 1;
+                    if (item.Then == "autoUse") actor.AutoUseAbility = null;
+                    if (item.Then == "other") clicks.Add(new ClickUnitHandler().OnClick(other.View.gameObject, other.Position, 0));
+                    if (item.Then == "kill")
+                    {
+                        target.Descriptor.State.Immortality.Release();
+                        target.Descriptor.Damage = target.Descriptor.Stats.HitPoints.ModifiedValue + target.Descriptor.Stats.Constitution.ModifiedValue + 100;
+                    }
+                    if (item.Then == "ammunition") stock = ammunition.Counts();
+                    row["commandsAfterChange"] = DrawCommands(actor);
+                }
+                var course = new JArray();
+                row["course"] = course;
+                string last = null;
+                double? reloadedAt = null, shotAt = null;
+                yield return Until("the order to run its course", () =>
+                {
+                    double at = inTurns ? Time.realtimeSinceStartup - realClicked : Now() - clicked;
+                    if (reloadedAt == null && (int)stock["blackPowder"] - (int)ammunition.Counts()["blackPowder"] > 0) reloadedAt = at;
+                    if (shotAt == null && observer.Shots.Count > before) shotAt = at;
+                    string now = DrawCommands(actor).ToString(Newtonsoft.Json.Formatting.None);
+                    if (now != last && course.Count < 30)
+                    {
+                        last = now;
+                        course.Add(new JObject { ["seconds"] = Math.Round(at, 2), ["moveLeft"] = Math.Round(actor.CombatState.Cooldown.MoveAction, 2),
+                            ["shots"] = observer.Shots.Count - before, ["commands"] = DrawCommands(actor) });
+                    }
+                    // Long enough for a late shot or a second reload to show.
+                    return at > (inTurns ? 6d : 10d);
+                }, 60);
+                CancelNatural();
+                row["reloadSeconds"] = reloadedAt;
+                row["shotSeconds"] = shotAt;
+                var shots = observer.Shots.Skip(before).Select(shot => shot.Key).ToArray();
+                row["shots"] = new JArray(shots.Select(shot => new JObject { ["samePistol"] = ReferenceEquals(shot.Weapon, pistol),
+                    ["target"] = ReferenceEquals(shot.Target, target) ? "clicked" : ReferenceEquals(shot.Target, other) ? "other" : "unknown" }));
+                JObject after = ammunition.Counts();
+                row["spent"] = new JObject { ["blackPowder"] = (int)stock["blackPowder"] - (int)after["blackPowder"],
+                    ["leadBalls"] = (int)stock["leadBalls"] - (int)after["leadBalls"] };
+                row["productLog"] = log.Lines;
+                JudgeDrawOrder(item, row, inTurns);
+            }
+            finally
+            {
+                CancelNatural();
+                log.Dispose();
+                ammunition.Dispose();
+                foreach (UnitEntityData unit in new[] { actor, target, other, main }.Where(unit => unit != null)) unit.CombatState.LeaveCombat();
+                game.Player.UpdateIsInCombat();
+                if (SettingsRoot.Instance.EnableTurnBasedMode.CurrentValue != wasTurnBased)
+                {
+                    SettingsRoot.Instance.EnableTurnBasedMode.CurrentValue = wasTurnBased;
+                    controller.Activate();
+                }
+                actor.Commands.InterruptAll(true);
+                Kingmaker.Items.Slots.ItemSlot.IgnoreLock.Retain();
+                try
+                {
+                    foreach (int set in new[] { 1, 0 })
+                    {
+                        actor.Body.CurrentHandEquipmentSetIndex = set;
+                        if (actor.Body.PrimaryHand.HasItem) actor.Body.PrimaryHand.RemoveItem(false);
+                    }
+                }
+                finally { Kingmaker.Items.Slots.ItemSlot.IgnoreLock.Release(); }
+                pistol.Dispose();
+                dagger.Dispose();
+                if (other != null)
+                {
+                    observer.Units.Remove(other);
+                    RemoveWitness(other);
+                    spawned.Remove(other);
+                }
+                ReleaseWitness(actor, target);
+            }
+            game.IsPaused = false;
+            yield return GameSeconds(0.3);
+        }
+
+        private void JudgeDrawOrder(DrawCase item, JObject row, bool inTurns)
+        {
+            Action<bool, string> check = (passed, text) => Expect(passed, item.Name + ": " + text);
+            float left = (float)row["secondsLeftAtClick"];
+            check((bool)row["holdsPistol"] && (bool)row["clicksHandled"][0], "the click did not reach a character holding the pistol");
+            if (item.AutoUse) check((string)row["reloadAction"] == "Move", "the reload is a " + row["reloadAction"] + " action, not a move action");
+            // Without this the case would not have measured the moment it names.
+            if (inTurns) check(!(bool)row["moveActionLeft"] && (bool)row["standardActionLeft"], "the draw did not spend exactly the move action of the turn");
+            else if (item.QuickDraw) check((float)row["drawCost"] == 0f, "Quick Draw still cost " + row["drawCost"]);
+            else if (item.Left > 0f) check(left > 0.5f, "only " + left + " s of the draw were left at the click");
+            var shots = (JArray)row["shots"];
+            check(shots.Count == item.Shots, "expected " + item.Shots + " shots, saw " + shots.Count);
+            check(shots.All(shot => (bool)shot["samePistol"] && (string)shot["target"] == (item.Then == "other" ? "other" : "clicked")), "a shot used another pistol or target");
+            check((int)row["spent"]["blackPowder"] == item.Reloads && (int)row["spent"]["leadBalls"] == item.Reloads, "spent " +
+                row["spent"].ToString(Newtonsoft.Json.Formatting.None) + ", expected " + item.Reloads + " of each");
+            if (item.Then != null) check((int)row["reloadsBeforeChange"] == 0, "the reload was over before the change");
+            // The wait is the engine's: no reload while the draw still runs.
+            if (item.Reloads == 1 && row["reloadSeconds"].Type != JTokenType.Null)
+                check((double)row["reloadSeconds"] >= left - 0.1f, "the reload came after " + row["reloadSeconds"] + " s with " + left + " s of the draw left");
+        }
+    }
+}
