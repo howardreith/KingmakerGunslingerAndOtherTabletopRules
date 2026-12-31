@@ -103,6 +103,7 @@
     <Compile Include="SelectionBoundaryPreservationTests.cs" />
     <Compile Include="..\..\src\KingmakerGunslinger\Compatibility\SelectionBoundaryPreservation.cs"><Link>Compatibility\SelectionBoundaryPreservation.cs</Link></Compile>
     <Compile Include="CraftMagicItemsCompatibilityTests.cs" />
+    <Compile Include="..\..\src\KingmakerGunslinger\WeaponIdentity\NamedWeaponSourcePolicy.cs"><Link>WeaponIdentity\NamedWeaponSourcePolicy.cs</Link></Compile>
     <Compile Include="..\..\src\KingmakerGunslinger\CraftMagicItemsCompatibility\CraftMagicItemsCompatibilityPolicy.cs"><Link>CraftMagicItemsCompatibility\CraftMagicItemsCompatibilityPolicy.cs</Link></Compile>
     <Compile Include="..\..\src\KingmakerGunslinger\CraftMagicItemsCompatibility\CraftMagicItemsCompatibilityStatus.cs"><Link>CraftMagicItemsCompatibility\CraftMagicItemsCompatibilityStatus.cs</Link></Compile>
     <Compile Include="..\..\src\KingmakerGunslinger\CraftMagicItemsCompatibility\CraftMagicItemsContractProbe.cs"><Link>CraftMagicItemsCompatibility\CraftMagicItemsContractProbe.cs</Link></Compile>

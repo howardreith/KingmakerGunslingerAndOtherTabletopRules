@@ -7,6 +7,7 @@ using System.Reflection.Emit;
 using System.Text.RegularExpressions;
 using KingmakerGunslinger.Ammunition;
 using KingmakerGunslinger.CraftMagicItemsCompatibility;
+using KingmakerGunslinger.WeaponIdentity;
 
 #pragma warning disable 0169, 0649 // Reflection-only external contract fixture.
 
@@ -43,6 +44,75 @@ namespace KingmakerGunslinger.DomainTests
                     "render-fault", 0, 0, 0).Display,
                 "A KMG UI fault must not be mislabeled as an incompatible CMI contract.");
             AssertNoStaticDependency();
+        }
+
+        internal static void NamedAbilityFollowsItsOwnSource()
+        {
+            object canonical = new object(), copy = new object();
+            object source = new object(), other = new object();
+            Assertions.True(NamedWeaponSourcePolicy.Carries(canonical,
+                canonical, source, null),
+                "The unmodified weapon lost its own ability.");
+            Assertions.True(NamedWeaponSourcePolicy.Carries(copy, canonical,
+                source, new[] { other, source }),
+                "A modified copy that keeps the source lost the ability.");
+            Assertions.False(NamedWeaponSourcePolicy.Carries(copy, canonical,
+                source, new[] { other }),
+                "A weapon without the source gained the ability.");
+            Assertions.False(NamedWeaponSourcePolicy.Carries(copy, canonical,
+                source, new object[] { null }) ||
+                NamedWeaponSourcePolicy.Carries(copy, canonical, null,
+                    new object[] { null }) ||
+                NamedWeaponSourcePolicy.Carries(null, canonical, source,
+                    new[] { source }) ||
+                NamedWeaponSourcePolicy.Carries(copy, canonical, source, null),
+                "A missing source, weapon or list conferred the ability.");
+        }
+
+        internal static void FirearmTypeBoundsUpgradesAndCreation()
+        {
+            object pistol = new object(), rifle = new object();
+            object revolver = new object();
+            object[] recognized = { pistol, rifle }, created = { pistol };
+            Assertions.True(CraftMagicItemsCompatibilityPolicy
+                .IsFirearmOfType(1, rifle, recognized) &&
+                !CraftMagicItemsCompatibilityPolicy
+                    .IsFirearmOfType(1, rifle, created),
+                "An owned Advanced Rifle is upgradeable but never created.");
+            Assertions.False(CraftMagicItemsCompatibilityPolicy
+                .IsFirearmOfType(1, revolver, recognized),
+                "The firearm marker alone admitted the unavailable Revolver.");
+            Assertions.False(CraftMagicItemsCompatibilityPolicy
+                .IsFirearmOfType(0, pistol, recognized) ||
+                CraftMagicItemsCompatibilityPolicy
+                    .IsFirearmOfType(2, pistol, recognized) ||
+                CraftMagicItemsCompatibilityPolicy
+                    .IsFirearmOfType(1, null, new object[] { null }),
+                "A look-alike or ambiguous marker was accepted.");
+        }
+
+        internal static void ProjectNeverTakesALookAlikeFirearm()
+        {
+            Assertions.Equal(CraftMagicItemsProjectDecision.HoldMissingInput,
+                CraftMagicItemsCompatibilityPolicy.DecideProject(true, false,
+                    true, null),
+                "A look-alike pistol could satisfy a missing project input.");
+            Assertions.Equal(CraftMagicItemsProjectDecision.Proceed,
+                CraftMagicItemsCompatibilityPolicy.DecideProject(true, false,
+                    false, null),
+                "Without a look-alike CMI's own missing-item message applies.");
+            Assertions.Equal(CraftMagicItemsProjectDecision.HoldUnsafeTransfer,
+                CraftMagicItemsCompatibilityPolicy.DecideProject(true, true,
+                    true, "ambiguous"),
+                "An unsafe transfer was allowed to finish and lose the work.");
+            Assertions.Equal(CraftMagicItemsProjectDecision.Proceed,
+                CraftMagicItemsCompatibilityPolicy.DecideProject(true, true,
+                    true, null),
+                "A reachable firearm was held back.");
+            Assertions.Equal(CraftMagicItemsProjectDecision.Proceed,
+                CraftMagicItemsCompatibilityPolicy.DecideProject(false, false,
+                    true, "ambiguous"),
+                "Another mod's ordinary project was changed.");
         }
 
         internal static void ContractProbeAcceptsExactShape()
@@ -612,7 +682,7 @@ namespace KingmakerGunslinger.DomainTests
                 "BeforeEquipmentIndexes", "TryFinalizeTargetedGraph",                "TryFinalizeLateAttachment", "RepeatTargetedFinalizationForQualification",                "toggle-observer", "targeted-finalization",
                 "ExternalDisabled", "HarmonyLib.Harmony",
                 "first-update-after-umm-load", "late-attachment",
-                "patches=13", "RollbackCompatibilityGraph",
+                "\"craft-payment\"", "\"timed-projects\"", "RollbackCompatibilityGraph",
                 "TryRestoreNewItemBaseState", "object[] __args",
                 "BlueprintBootstrap.IsInitialized", "blueprints.pending",
                 "SynchronizeMundaneIndexes", "UnpatchAll",

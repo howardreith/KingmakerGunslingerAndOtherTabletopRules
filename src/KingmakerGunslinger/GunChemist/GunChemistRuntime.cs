@@ -563,6 +563,19 @@ namespace KingmakerGunslinger.GunChemist
             lock (Gate) return Provenance.TryGetValue(attack, out record) ? record : null;
         }
 
+        /// <summary>Carries a live paid layer to the item that replaces its firearm, with the original context and expiry.</summary>
+        internal static bool TransferPaidLayer(ItemEntityWeapon source, ItemEntityWeapon target)
+        {
+            if (_set == null || source == null || target == null) return false;
+            return OrdnanceInfusionService.TransferPaidLayer(Carrier.Instance, source, target, GameSeconds(), () => {
+                ItemEnchantment layer = source.Enchantments.Single(value => value != null &&
+                    ReferenceEquals(value.Blueprint, _set.Infusion));
+                ItemEnchantment copy = target.AddEnchantment(_set.Infusion, layer.ParentContext, null);
+                if (copy == null) throw new InvalidOperationException("Kingmaker refused the infusion layer.");
+                copy.EndTime = layer.EndTime;
+            });
+        }
+
         internal static void CommitDeadShot(UnitEntityData wielder, ItemEntityWeapon weapon,
             OrdnanceDischargeEvaluation evaluation)
         {

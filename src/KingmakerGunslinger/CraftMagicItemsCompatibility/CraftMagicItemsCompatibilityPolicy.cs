@@ -230,6 +230,13 @@ namespace KingmakerGunslinger.CraftMagicItemsCompatibility
         internal string FailedCheck { get; private set; }
     }
 
+    internal enum CraftMagicItemsProjectDecision
+    {
+        Proceed = 0,
+        HoldMissingInput = 1,
+        HoldUnsafeTransfer = 2
+    }
+
     internal static class CraftMagicItemsCompatibilityPolicy
     {
         internal const int AmmunitionBatchCount = 20;
@@ -323,6 +330,38 @@ namespace KingmakerGunslinger.CraftMagicItemsCompatibility
 
         internal static bool ReliableApplies(int firearmMarkerCount)
         { return firearmMarkerCount == 1; }
+
+        /// <summary>
+        /// A firearm marker alone also exists on unavailable weapons. An
+        /// upgrade needs the exact type of a recognized base; a new item needs
+        /// the exact type of a creation base.
+        /// </summary>
+        internal static bool IsFirearmOfType(int firearmMarkerCount,
+            object weaponType, IEnumerable<object> allowedTypes)
+        {
+            return firearmMarkerCount == 1 && weaponType != null &&
+                allowedTypes != null && allowedTypes.Any(value =>
+                    ReferenceEquals(value, weaponType));
+        }
+
+        /// <summary>
+        /// CMI replaces an unreachable project input with any item of the same
+        /// blueprint. A firearm has its own round, condition and origin, so a
+        /// look-alike must not pay for it: the project waits instead.
+        /// </summary>
+        internal static CraftMagicItemsProjectDecision DecideProject(
+            bool firearmInput, bool inputReachable, bool lookAlikeAvailable,
+            string transferRefusal)
+        {
+            if (!firearmInput) return CraftMagicItemsProjectDecision.Proceed;
+            if (!inputReachable)
+                return lookAlikeAvailable
+                    ? CraftMagicItemsProjectDecision.HoldMissingInput
+                    : CraftMagicItemsProjectDecision.Proceed;
+            return string.IsNullOrEmpty(transferRefusal)
+                ? CraftMagicItemsProjectDecision.Proceed
+                : CraftMagicItemsProjectDecision.HoldUnsafeTransfer;
+        }
 
         internal static CraftMagicItemsBlueprintIntegrityDecision
             ValidateCustomClone(

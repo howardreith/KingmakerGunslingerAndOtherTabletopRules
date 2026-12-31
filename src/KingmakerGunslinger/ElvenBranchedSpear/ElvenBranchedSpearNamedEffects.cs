@@ -21,6 +21,7 @@ using Kingmaker.UnitLogic.Buffs;
 using Kingmaker.UnitLogic.Buffs.Blueprints;
 using Kingmaker.UnitLogic.Commands;
 using KingmakerGunslinger.Diagnostics;
+using KingmakerGunslinger.WeaponIdentity;
 
 namespace KingmakerGunslinger.ElvenBranchedSpear
 {
@@ -282,6 +283,7 @@ namespace KingmakerGunslinger.ElvenBranchedSpear
         IUnitActiveEquipmentSetHandler, IUnitBuffHandler, IUnitSubscriber
     {
         public BlueprintItemWeapon Boughkeeper;
+        public BlueprintScriptableObject Source;
         private ModifiableValue.Modifier _modifier;
 
         public override void OnTurnOn() { Refresh(); }
@@ -314,10 +316,8 @@ namespace KingmakerGunslinger.ElvenBranchedSpear
                 Owner.Body.PrimaryHand.MaybeWeapon;
             ItemEntityWeapon secondary = Owner.Body.SecondaryHand == null ? null :
                 Owner.Body.SecondaryHand.MaybeWeapon;
-            return (primary != null &&
-                    ReferenceEquals(primary.Blueprint, Boughkeeper)) ||
-                (secondary != null &&
-                    ReferenceEquals(secondary.Blueprint, Boughkeeper));
+            return NamedWeaponSource.IsCarriedBy(primary, Boughkeeper, Source) ||
+                NamedWeaponSource.IsCarriedBy(secondary, Boughkeeper, Source);
         }
 
         private void Refresh()

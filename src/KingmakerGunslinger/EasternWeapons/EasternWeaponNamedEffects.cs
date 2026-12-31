@@ -25,6 +25,7 @@ using Kingmaker.UnitLogic.ActivatableAbilities;
 using Kingmaker.UnitLogic.Buffs;
 using Kingmaker.UnitLogic.Buffs.Blueprints;
 using Kingmaker.Utility;
+using KingmakerGunslinger.WeaponIdentity;
 
 namespace KingmakerGunslinger.EasternWeapons
 {
@@ -131,6 +132,7 @@ namespace KingmakerGunslinger.EasternWeapons
         IUnitActiveEquipmentSetHandler, IUnitBuffHandler, IUnitSubscriber
     {
         public BlueprintItemWeapon Weapon;
+        public BlueprintScriptableObject Source;
         public StatType Stat;
         public int Value;
         public ModifierDescriptor Descriptor;
@@ -182,12 +184,12 @@ namespace KingmakerGunslinger.EasternWeapons
         {
             ItemEntityWeapon primary = Owner.Body.PrimaryHand == null ? null :
                 Owner.Body.PrimaryHand.MaybeWeapon;
-            if (primary != null && ReferenceEquals(primary.Blueprint, Weapon))
+            if (NamedWeaponSource.IsCarriedBy(primary, Weapon, Source))
                 return primary;
             ItemEntityWeapon secondary = Owner.Body.SecondaryHand == null ? null :
                 Owner.Body.SecondaryHand.MaybeWeapon;
-            return secondary != null && ReferenceEquals(secondary.Blueprint,
-                Weapon) ? secondary : null;
+            return NamedWeaponSource.IsCarriedBy(secondary, Weapon, Source) ?
+                secondary : null;
         }
 
         private bool IsElectedFact()
@@ -216,13 +218,14 @@ namespace KingmakerGunslinger.EasternWeapons
         IInitiatorRulebookHandler<RuleCalculateWeaponStats>
     {
         public BlueprintItemWeapon Weapon;
+        public BlueprintScriptableObject Source;
 
         public void OnEventAboutToTrigger(RuleCalculateWeaponStats evt)
         {
             if (Owner == null || Weapon == null || evt == null ||
                 evt.Initiator == null || evt.Weapon == null ||
                 !ReferenceEquals(evt.Initiator.Descriptor, Owner) ||
-                !ReferenceEquals(evt.Weapon.Blueprint, Weapon) ||
+                !NamedWeaponSource.IsCarriedBy(evt.Weapon, Weapon, Source) ||
                 !evt.Weapon.HoldInTwoHands) return;
             evt.AddBonusDamage(2);
             EasternNamedWeaponEffectDiagnostics.MoonlitDamageApplications++;
@@ -254,23 +257,27 @@ namespace KingmakerGunslinger.EasternWeapons
         private const string ThreatHandField = "<threatHand>5__4";
         private const string IsGreaterField = "<isGreater>5__3";
         private static BlueprintItemWeapon _mountainSunder;
+        private static BlueprintScriptableObject _source;
 
-        internal static void Configure(BlueprintItemWeapon mountainSunder)
+        internal static void Configure(BlueprintItemWeapon mountainSunder,
+            BlueprintScriptableObject source)
         {
             if (mountainSunder == null) throw new ArgumentNullException(
                 "mountainSunder");
+            if (source == null) throw new ArgumentNullException("source");
             if (_mountainSunder != null &&
                 !ReferenceEquals(_mountainSunder, mountainSunder))
                 throw new InvalidOperationException(
                     "Mighty Cleaving was configured with another blueprint.");
             _mountainSunder = mountainSunder;
+            _source = source;
         }
 
         internal static IEnumerator<AbilityDeliveryTarget> Wrap(
             IEnumerator<AbilityDeliveryTarget> delivery)
         {
             return delivery == null || _mountainSunder == null ? delivery :
-                new MightyCleavingEnumerator(delivery, _mountainSunder);
+                new MightyCleavingEnumerator(delivery, _mountainSunder, _source);
         }
 
         private sealed class MightyCleavingEnumerator :
@@ -278,6 +285,7 @@ namespace KingmakerGunslinger.EasternWeapons
         {
             private readonly IEnumerator<AbilityDeliveryTarget> _inner;
             private readonly BlueprintItemWeapon _weapon;
+            private readonly BlueprintScriptableObject _weaponSource;
             private FieldInfo _isGreaterField;
             private bool _initialized;
             private bool _eligible;
@@ -286,8 +294,8 @@ namespace KingmakerGunslinger.EasternWeapons
 
             internal MightyCleavingEnumerator(
                 IEnumerator<AbilityDeliveryTarget> inner,
-                BlueprintItemWeapon weapon)
-            { _inner = inner; _weapon = weapon; }
+                BlueprintItemWeapon weapon, BlueprintScriptableObject source)
+            { _inner = inner; _weapon = weapon; _weaponSource = source; }
 
             public AbilityDeliveryTarget Current { get { return _inner.Current; } }
             object IEnumerator.Current { get { return Current; } }
@@ -338,8 +346,8 @@ namespace KingmakerGunslinger.EasternWeapons
                 WeaponSlot slot = (WeaponSlot)threatHand.GetValue(_inner);
                 ItemEntityWeapon active = slot == null ? null :
                     slot.MaybeWeapon;
-                _eligible = active != null && ReferenceEquals(active.Blueprint,
-                    _weapon);
+                _eligible = NamedWeaponSource.IsCarriedBy(active, _weapon,
+                    _weaponSource);
                 _nativeGreater = (bool)_isGreaterField.GetValue(_inner);
                 _initialized = true;
             }

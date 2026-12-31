@@ -1163,6 +1163,35 @@ namespace KingmakerGunslinger.DomainTests
             public override int GetHashCode() { return Blueprint.GetHashCode(); }
         }
 
+        internal static void PaidLayerFollowsAReplacedFirearm()
+        {
+            var carrier = new MemoryCarrier();
+            OrdnanceInfusionRecord paid = OrdnanceInfusionRecord.Create("creator", 5, 4, 0, 0, 100m);
+            object source = new object(), result = new object();
+            carrier.Attach(source, paid, null);
+            int copies = 0;
+            Action copy = () => { copies++; carrier.Attach(result, paid, null); };
+            Assertions.True(OrdnanceInfusionService.TransferPaidLayer(carrier, source, result, 110m, copy) &&
+                paid.Equals(carrier.Read(result).Record), "The live paid round did not keep its record and deadline.");
+            Assertions.True(OrdnanceInfusionService.TransferPaidLayer(carrier, source, result, 110m, copy) && copies == 1,
+                "An equal layer that was already moved was written twice.");
+
+            object late = new object();
+            Assertions.False(OrdnanceInfusionService.TransferPaidLayer(carrier, source, late, paid.ExpirySeconds,
+                () => carrier.Attach(late, paid, null)), "An expired infusion was revived.");
+            Assertions.Equal(OrdnanceCarrierStatus.Absent, carrier.Read(late).Status, "An expired layer reached the result.");
+            Assertions.False(OrdnanceInfusionService.TransferPaidLayer(carrier, new object(), late, 110m, copy),
+                "A plain round gained an infusion.");
+
+            object other = new object();
+            carrier.Attach(other, OrdnanceInfusionRecord.Create("another", 5, 4, 0, 0, 100m), null);
+            Assertions.Throws<InvalidOperationException>(() => OrdnanceInfusionService.TransferPaidLayer(carrier, source,
+                other, 110m, copy), "A contradictory layer on the result was accepted.");
+            object silent = new object();
+            Assertions.Throws<InvalidOperationException>(() => OrdnanceInfusionService.TransferPaidLayer(carrier, source,
+                silent, 110m, () => { }), "A copy that never arrived was reported as moved.");
+        }
+
         private sealed class MemoryCarrier : IOrdnanceInfusionCarrier
         {
             private readonly ConditionalWeakTable<object, int[]> _slots = new ConditionalWeakTable<object, int[]>();

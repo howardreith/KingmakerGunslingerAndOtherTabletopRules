@@ -192,6 +192,27 @@ namespace KingmakerGunslinger.CraftMagicItemsCompatibility
         internal static bool IsFirearm(BlueprintItemWeapon weapon)
         { return MarkerCount(weapon) == 1; }
 
+        /// <summary>A firearm an owner may upgrade: the exact type of a
+        /// recognized base. Unavailable weapons also carry the marker.</summary>
+        internal bool IsUpgradeableFirearm(BlueprintItemWeapon weapon)
+        { return IsFirearmOf(weapon, FirearmRecognitionBases); }
+
+        /// <summary>A firearm that may come from crafting as a new item.
+        /// </summary>
+        internal bool IsCreatableFirearm(BlueprintItemWeapon weapon)
+        {
+            return IsFirearmOf(weapon, FirearmCreationBases) &&
+                !IsNamedUpgradeOnly(weapon);
+        }
+
+        private static bool IsFirearmOf(BlueprintItemWeapon weapon,
+            IEnumerable<BlueprintItemWeapon> bases)
+        {
+            return weapon != null && CraftMagicItemsCompatibilityPolicy
+                .IsFirearmOfType(MarkerCount(weapon), weapon.Type,
+                    bases.Select(value => (object)value.Type));
+        }
+
         internal bool IsNamedUpgradeOnly(BlueprintItemWeapon weapon)
         {
             if (weapon == null || string.IsNullOrWhiteSpace(weapon.AssetGuid))
