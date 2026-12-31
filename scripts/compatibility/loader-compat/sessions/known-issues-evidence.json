@@ -1,0 +1,46 @@
+{
+  "name": "known-issues-evidence",
+  "description": "Characterization for the undecided known issues: what a firearm's enhancement adds to Pistol-Whip. Records values for a decision; judges only its own fixture.",
+  "ownerMods": [],
+  "fixtureSaves": [
+    "KMCS_AFTER_NORMAL_012_MODONLY.zks"
+  ],
+  "launches": [
+    {
+      "label": "pistol-whip-enhancement",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]",
+          "TypeInitializationException"
+        ]
+      },
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "expectMods",
+            "match": "KingmakerGunslinger,KmgLoaderCompatHarness"
+          },
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "pistolWhipEnhancement",
+            "match": "pistolWhipEnhancement",
+            "invariants": {
+              "class": "abca4797366d4df0831a418eee39069a",
+              "grit": "9876b3e744dd422b9c259d19861ad222",
+              "whip": "9c011fb0a9d34a78b93f6bec673f8210"
+            },
+            "timeoutSeconds": 300
+          }
+        ]
+      }
+    }
+  ]
+}
