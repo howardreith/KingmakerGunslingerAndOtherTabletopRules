@@ -1,0 +1,411 @@
+{
+ "run": "53023608481",
+ "scenario": "disposable-teleportation-casting",
+ "machine": "HOWARD-LAPTOP",
+ "commit": "3ad9a5482415054a75aecb8cdf3318bf15580df6",
+ "result": "pass",
+ "started": "2026-12-31T19:47:46.3476962Z",
+ "build": {
+  "candidateSha256": "A0769AFBB526B444E7D602BBA5FD9CCC831753394E9A006D6424495B47C460B1",
+  "loadedModVersion": "0.0.222",
+  "gitCommit": "3ad9a5482415054a75aecb8cdf3318bf15580df6",
+  "gameVersion": "2.1.7b"
+ },
+ "restoration": {
+  "disposition": "verified",
+  "modFolderBefore": {
+   "files": 138,
+   "sha256": "A6FCDD54E5E69AD4690D16FBAE079AE326B69636339F19C82DDC207B60A14FAA"
+  },
+  "modFolderWithTestBuild": {
+   "files": 491,
+   "sha256": "E945828D32FB086979573749E819577817B278B2E16FB4160E0FE48330E17C36"
+  },
+  "modFolderAfterRestore": {
+   "files": 138,
+   "sha256": "A6FCDD54E5E69AD4690D16FBAE079AE326B69636339F19C82DDC207B60A14FAA"
+  },
+  "loaderSettings": "restored",
+  "savesUnchanged": true,
+  "registryAndResolution": "not recorded by this runner"
+ },
+ "product": {
+  "resultSha256": "5ace9f30e3906a8dc5874bf02058d7a5046be7a628afb1db8452c4c604966448",
+  "scenario": "disposable-teleportation-casting",
+  "status": "PASS",
+  "assertions": [
+   {
+    "name": "teleportation-context-prekingdom-recall-state",
+    "expected": "native absent-kingdom state resolves before establishment",
+    "observed": "kingdomAbsent=True",
+    "status": "PASS"
+   },
+   {
+    "name": "teleportation-context-native-state",
+    "expected": "usable native stationary world-map party and campaign context",
+    "observed": "blocks=None;origin=00afbe29e976df24db85cda2c4c67864;area=76f2987ea128d624490e3dfa56ec8a47;mode=GlobalMap;recall=capital-region-unclaimed",
+    "status": "PASS"
+   },
+   {
+    "name": "teleportation-context-no-spell-source",
+    "expected": "no magical actions before real fixture spellbooks",
+    "observed": "actions=0",
+    "status": "PASS"
+   },
+   {
+    "name": "teleportation-ui-vanilla-no-spell",
+    "expected": "native selection opens only its existing panel/actions; no spell UI or travel change",
+    "observed": "rows=0",
+    "status": "PASS"
+   },
+   {
+    "name": "teleportation-context-live-native-flags-no-visit-bypass",
+    "expected": "Teleport and Greater absent before/after native script exploration, reveal, seen and open flags",
+    "observed": "before=True;script=True;unlock=True",
+    "status": "PASS"
+   },
+   {
+    "name": "teleportation-context-recall-sanctuary-without-teleport-visits",
+    "expected": "exact pre-capital Oleg Recall remains; both Teleport families absent",
+    "observed": "rows=1",
+    "status": "PASS"
+   },
+   {
+    "name": "teleportation-context-real-sources",
+    "expected": "six actual Greater/Teleport rows; three distinct sources per spell",
+    "observed": "actions=6",
+    "status": "PASS"
+   },
+   {
+    "name": "teleportation-context-current-point",
+    "expected": "no relocation spell at occupied point",
+    "observed": "actions=0",
+    "status": "PASS"
+   },
+   {
+    "name": "teleportation-context-precapital-recall",
+    "expected": "Recall only at Oleg before capital-region claim",
+    "observed": "recall=capital-region-unclaimed",
+    "status": "PASS"
+   },
+   {
+    "name": "teleportation-context-capital-recall",
+    "expected": "Recall only at exact capital after capital-region claim",
+    "observed": "established-capital",
+    "status": "PASS"
+   },
+   {
+    "name": "teleportation-context-invalid-capital-no-fallback",
+    "expected": "missing established capital suppresses Recall everywhere",
+    "observed": "established-capital-invalid-no-fallback",
+    "status": "PASS"
+   },
+   {
+    "name": "teleportation-context-closed-destination",
+    "expected": "native campaign closure omits every magical action",
+    "observed": "actions=0",
+    "status": "PASS"
+   },
+   {
+    "name": "teleportation-context-hidden-destination",
+    "expected": "unrevealed destination omits every magical action",
+    "observed": "actions=0",
+    "status": "PASS"
+   },
+   {
+    "name": "teleportation-context-unvisited-destination",
+    "expected": "unvisited destination omits every magical action",
+    "observed": "actions=0",
+    "status": "PASS"
+   },
+   {
+    "name": "teleportation-context-pending-relocation",
+    "expected": "another pending request omits actions",
+    "observed": "blocks=RelocationPending;origin=00afbe29e976df24db85cda2c4c67864;area=76f2987ea128d624490e3dfa56ec8a47;mode=GlobalMap;recall=established-capital",
+    "status": "PASS"
+   },
+   {
+    "name": "teleportation-context-reads-preserve-state",
+    "expected": "all point reads and repeated source composition preserve native state/resources",
+    "observed": "points=611",
+    "status": "PASS"
+   },
+   {
+    "name": "teleportation-ui-native-actions-preserved",
+    "expected": "native buttons, order, labels, active state and serialized callbacks unchanged",
+    "observed": "nativeButtonsMatch=True",
+    "status": "PASS"
+   },
+   {
+    "name": "teleportation-ui-real-source-rows",
+    "expected": "six distinct caster/book rows with exact current labels and isolated callbacks",
+    "observed": "rows=6",
+    "status": "PASS"
+   },
+   {
+    "name": "teleportation-ui-native-layout",
+    "expected": "appended native style row viewport has positive measured geometry sized to the settled native action extent",
+    "observed": "width=386.1398;height=229.4756",
+    "status": "PASS"
+   },
+   {
+    "name": "teleportation-ui-reopen-deduplicates",
+    "expected": "one row container and one row per source after repeated native selection",
+    "observed": "containers=1",
+    "status": "PASS"
+   },
+   {
+    "name": "teleportation-ui-cancel-context",
+    "expected": "no slot expenditure, travel, or remaining rows",
+    "observed": "slotsUnchanged=True",
+    "status": "PASS"
+   },
+   {
+    "name": "teleportation-ui-cancel-confirmation",
+    "expected": "native Cancel closes confirmation and spends no spell use",
+    "observed": "transaction=Cancelled",
+    "status": "PASS"
+   },
+   {
+    "name": "teleportation-ui-confirmation-odds",
+    "expected": "selected caster, destination, resource and exact Viewed once d100 percentages",
+    "observed": "Cast Teleport?\n\nCaster: Hedwirg, Wizard\nDestination: Selected crossroads\nAvailable: 1 prepared\n\nViewed once · Overland visits 1\n\nOn target 76%\nOff target 12%\nBadly off target 8%\nMishap 4%\nEach mishap deals 1d10 damage to the whole party, including pets. Roll again.\n\nThis consumes one prepared Teleport.\n",
+    "status": "PASS"
+   },
+   {
+    "name": "teleportation-ui-teleport-on-target-native-notification",
+    "expected": "ordinary Teleport retains one outcome notification",
+    "observed": "Teleport — On target.",
+    "status": "PASS"
+   },
+   {
+    "name": "teleportation-ui-teleport-on-target",
+    "expected": "native row -> native Cast confirmation -> one real slot -> protected canonical relocation",
+    "observed": "outcome=OnTarget;point=01c614529730fa24ebd26d88c4121c02",
+    "status": "PASS"
+   },
+   {
+    "name": "teleportation-ui-teleport-on-target-duplicate-confirmation",
+    "expected": "duplicate native callback spends nothing further",
+    "observed": "unchanged=True",
+    "status": "PASS"
+   },
+   {
+    "name": "teleportation-ui-greater-exact-native-notification",
+    "expected": "no native warning publication for a successful direct spell",
+    "observed": "",
+    "status": "PASS"
+   },
+   {
+    "name": "teleportation-ui-greater-exact",
+    "expected": "native row settles the exact spell directly: one real slot, exact relocation, no confirmation dialog",
+    "observed": "outcome=OnTarget;point=01c614529730fa24ebd26d88c4121c02",
+    "status": "PASS"
+   },
+   {
+    "name": "teleportation-ui-greater-exact-duplicate-confirmation",
+    "expected": "the settled direct cast leaves no pending request and no confirmation dialog to double-spend",
+    "observed": "pending=False",
+    "status": "PASS"
+   },
+   {
+    "name": "teleportation-ui-recall-precapital-native-notification",
+    "expected": "no native warning publication for a successful direct spell",
+    "observed": "",
+    "status": "PASS"
+   },
+   {
+    "name": "teleportation-ui-recall-precapital",
+    "expected": "native row settles the exact spell directly: one real slot, exact relocation, no confirmation dialog",
+    "observed": "outcome=OnTarget;point=758559f44d15fc844bf30a10a83154d5",
+    "status": "PASS"
+   },
+   {
+    "name": "teleportation-ui-recall-precapital-duplicate-confirmation",
+    "expected": "the settled direct cast leaves no pending request and no confirmation dialog to double-spend",
+    "observed": "pending=False",
+    "status": "PASS"
+   },
+   {
+    "name": "teleportation-ui-recall-established-capital-native-notification",
+    "expected": "no native warning publication for a successful direct spell",
+    "observed": "",
+    "status": "PASS"
+   },
+   {
+    "name": "teleportation-ui-recall-established-capital",
+    "expected": "native row settles the exact spell directly: one real slot, exact relocation, no confirmation dialog",
+    "observed": "outcome=OnTarget;point=f83de5c382e087b4ab6ce0b7397a2a13",
+    "status": "PASS"
+   },
+   {
+    "name": "teleportation-ui-recall-established-capital-duplicate-confirmation",
+    "expected": "the settled direct cast leaves no pending request and no confirmation dialog to double-spend",
+    "observed": "pending=False",
+    "status": "PASS"
+   },
+   {
+    "name": "teleportation-ui-teleport-off-target-native-notification",
+    "expected": "ordinary Teleport retains one outcome notification",
+    "observed": "Teleport: Off target. The party arrived at Capital of the Barony.",
+    "status": "PASS"
+   },
+   {
+    "name": "teleportation-ui-teleport-off-target",
+    "expected": "native row -> native Cast confirmation -> one real slot -> protected canonical relocation",
+    "observed": "outcome=OffTarget;point=f83de5c382e087b4ab6ce0b7397a2a13",
+    "status": "PASS"
+   },
+   {
+    "name": "teleportation-ui-teleport-off-target-duplicate-confirmation",
+    "expected": "duplicate native callback spends nothing further",
+    "observed": "unchanged=True",
+    "status": "PASS"
+   },
+   {
+    "name": "teleportation-ui-teleport-similar-location-native-notification",
+    "expected": "ordinary Teleport retains one outcome notification",
+    "observed": "Teleport: Badly off target. The party arrived at Oleg's Trading Post.",
+    "status": "PASS"
+   },
+   {
+    "name": "teleportation-ui-teleport-similar-location",
+    "expected": "native row -> native Cast confirmation -> one real slot -> protected canonical relocation",
+    "observed": "outcome=SimilarLocation;point=758559f44d15fc844bf30a10a83154d5",
+    "status": "PASS"
+   },
+   {
+    "name": "teleportation-ui-teleport-similar-location-duplicate-confirmation",
+    "expected": "duplicate native callback spends nothing further",
+    "observed": "unchanged=True",
+    "status": "PASS"
+   },
+   {
+    "name": "teleportation-ui-canonical-native-dice",
+    "expected": "normal production RNG through the same row and confirmation; no injected sequence",
+    "observed": "roll=77",
+    "status": "PASS"
+   },
+   {
+    "name": "teleportation-ui-no-legal-alternate",
+    "expected": "rules-level failure stays at origin with one real use spent",
+    "observed": "transaction=Completed",
+    "status": "PASS"
+   },
+   {
+    "name": "teleportation-ui-pre-effect-compensation",
+    "expected": "request-local dice failure restores the exact native use before any damage or relocation",
+    "observed": "transaction=TechnicalFailureCompensated",
+    "status": "PASS"
+   },
+   {
+    "name": "teleportation-ui-mishap-native-notification",
+    "expected": "ordinary Teleport retains one outcome warning after actual native mishap damage; it is not a scroll activation failure",
+    "observed": "Teleport — On target.",
+    "status": "PASS"
+   },
+   {
+    "name": "teleportation-ui-mishap",
+    "expected": "native contextual cast deals exact shared d10 damage to each traveler who is not dead, rerolls and spends once",
+    "observed": "transaction=Completed;d10Count=1",
+    "status": "PASS"
+   },
+   {
+    "name": "teleportation-ui-repeated-mishap-native-notification",
+    "expected": "ordinary Teleport retains one outcome warning after actual native mishap damage; it is not a scroll activation failure",
+    "observed": "Teleport — On target.",
+    "status": "PASS"
+   },
+   {
+    "name": "teleportation-ui-repeated-mishap",
+    "expected": "native contextual cast deals exact shared d10 damage to each traveler who is not dead, rerolls and spends once",
+    "observed": "transaction=Completed;d10Count=2",
+    "status": "PASS"
+   },
+   {
+    "name": "teleportation-ui-stale-destination",
+    "expected": "native confirmation revalidates destination and spends zero",
+    "observed": "transaction=Cancelled",
+    "status": "PASS"
+   },
+   {
+    "name": "teleportation-ui-stale-caster",
+    "expected": "lost active caster cancels native confirmation with zero spell expenditure",
+    "observed": "transaction=Cancelled",
+    "status": "PASS"
+   },
+   {
+    "name": "teleportation-ui-replaced-spellbook",
+    "expected": "a new physical book with the same blueprint/caster/count cannot satisfy an existing confirmation",
+    "observed": "transaction=Cancelled",
+    "status": "PASS"
+   },
+   {
+    "name": "teleportation-divine-recall-cleric-level",
+    "expected": "the class list alone teaches Word of Recall at spell level 6 and the book prepares it there",
+    "observed": "knownLevels=6;listLevel=6;prepared=1",
+    "status": "PASS"
+   },
+   {
+    "name": "teleportation-divine-recall-cleric-refusal",
+    "expected": "no Recall row away from the return point; a return point that changed after the offer casts nothing and spends nothing",
+    "observed": "wrongPointRow=-1;noCast=True;ready=1->1",
+    "status": "PASS"
+   },
+   {
+    "name": "teleportation-divine-recall-cleric-precapital",
+    "expected": "the prepared level 6 spell takes the party to its return point and spends exactly one of its own slots",
+    "observed": "transaction=Completed;level=6;ready=1->0;point=758559f44d15fc844bf30a10a83154d5",
+    "status": "PASS"
+   },
+   {
+    "name": "teleportation-divine-recall-cleric-capital",
+    "expected": "the prepared level 6 spell takes the party to its return point and spends exactly one of its own slots",
+    "observed": "transaction=Completed;level=6;ready=1->0;point=f83de5c382e087b4ab6ce0b7397a2a13",
+    "status": "PASS"
+   },
+   {
+    "name": "teleportation-divine-recall-druid-level",
+    "expected": "the class list alone teaches Word of Recall at spell level 8 and the book prepares it there",
+    "observed": "knownLevels=8;listLevel=8;prepared=1",
+    "status": "PASS"
+   },
+   {
+    "name": "teleportation-divine-recall-druid-refusal",
+    "expected": "no Recall row away from the return point; a return point that changed after the offer casts nothing and spends nothing",
+    "observed": "wrongPointRow=-1;noCast=True;ready=1->1",
+    "status": "PASS"
+   },
+   {
+    "name": "teleportation-divine-recall-druid-precapital",
+    "expected": "the prepared level 8 spell takes the party to its return point and spends exactly one of its own slots",
+    "observed": "transaction=Completed;level=8;ready=1->0;point=758559f44d15fc844bf30a10a83154d5",
+    "status": "PASS"
+   },
+   {
+    "name": "teleportation-divine-recall-druid-capital",
+    "expected": "the prepared level 8 spell takes the party to its return point and spends exactly one of its own slots",
+    "observed": "transaction=Completed;level=8;ready=1->0;point=f83de5c382e087b4ab6ce0b7397a2a13",
+    "status": "PASS"
+   },
+   {
+    "name": "teleportation-context-fixture-cleanup",
+    "expected": "exact map/ledger/capital/resources restored; no save writes",
+    "observed": "cleaned=True",
+    "status": "PASS"
+   },
+   {
+    "name": "save-load-observer-cleanup",
+    "expected": "Request-local error listener and five diagnostic hooks removed; native settings retained",
+    "observed": "cleaned=True",
+    "status": "PASS"
+   },
+   {
+    "name": "save-load-native-main-character",
+    "expected": "Native Player.PostLoad completed with one matching main character before and after cross-scene PostLoad",
+    "observed": "loadCompleted=True",
+    "status": "PASS"
+   }
+  ]
+ }
+}
