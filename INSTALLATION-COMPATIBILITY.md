@@ -614,16 +614,29 @@ the Gunslinger package.
 
 With both mods active, CMI gains dedicated **Firearms** mundane and magic item
 types. Their from-scratch bases are exactly Pistol, Musket, and Blunderbuss.
-Legacy Advanced Rifle and Advanced Revolver remain registered, loadable,
-firearm-mechanical, Reliable-compatible, indexed for pricing/base recognition,
-and eligible for upgrades when already owned, but are not ordinary campaign
-creation bases or official support. Wakizashi and Katana enter CMI's Exotic Weapons bases, Nodachi
+Legacy Advanced Rifle and Advanced Revolver stay registered so old saves load,
+and neither can be crafted. An Advanced Rifle you already own can be upgraded;
+the Advanced Revolver cannot be used or upgraded. Wakizashi and Katana enter CMI's Exotic Weapons bases, Nodachi
 enters Martial Weapons, and Elven Branched Spear enters Exotic Weapons. There
 is no separate Eastern and Elven Weapons magic category: craft the canonical
 mundane base through Martial/Exotic, then enchant the owned item through CMI's
 ordinary Arms and Armor category. Authored masterwork, material, and +1
 variants remain exact owned-item upgrade targets. Named campaign weapons may
 be upgraded only when already owned and never become from-scratch bases.
+
+Named weapons keep their own abilities on the upgraded copy: Wayfarer's Oath,
+Falling Petal, Moonlit Crossing, Mountain-Sunder and Boughkeeper. An upgraded
+firearm keeps its loaded round, condition, battered owner and a live Alchemical
+Ordnance infusion with its original expiry. An expired infusion is not carried
+over; the plain round is.
+
+A timed firearm upgrade belongs to one exact firearm. If that firearm is not in
+the shared inventory or stash, the project waits, and an identical firearm is
+not used in its place. Bring the original back, or cancel the project for a
+refund. If you drop a firearm on the ground, save and load, and then pick it up,
+the project may no longer recognize it: cancel the project and start it again.
+If a finished upgrade cannot be handed over safely, the original stays as it
+was and the project is kept.
 
 The **Firearm Ammunition** category makes the exact inventory identities used
 by Gunslinger in batches of 20. Its shared KMG policy charges 10% of retail,

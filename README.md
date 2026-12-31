@@ -559,8 +559,9 @@ ammunition projects use target 5 and KMG's scoped 10%-of-retail price policy:
 settings immediately after the KMG ammunition operation. Official firearm support is exactly Pistol, Musket, and
 Blunderbuss. Advanced Rifle and Advanced Revolver are hidden legacy identities:
 they remain registered only so old-save or deliberately Toy Box-spawned items
-load and can be upgraded, but they have no normal selection, starting grant,
-vendor, loot, or crafting path. Eastern and Elven weapons use CMI's existing
+load, but they have no normal selection, starting grant, vendor, loot, or
+crafting path. An owned Advanced Rifle can be upgraded; the Advanced Revolver
+cannot be used or upgraded. Eastern and Elven weapons use CMI's existing
 Martial/Exotic mundane categories followed by ordinary Arms and Armor upgrades,
 and KMG's internal firearm state/origin enchantments no longer leak `<null>`
 tooltip blocks. Named campaign weapons remain upgrade-only, feature-module

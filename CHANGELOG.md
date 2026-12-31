@@ -1,3 +1,11 @@
+## Unreleased - Craft Magic Items
+
+- Wayfarer's Oath, Falling Petal, Moonlit Crossing, Mountain-Sunder and Boughkeeper keep all their abilities after you upgrade them with Craft Magic Items. Some of their bonuses were lost before.
+- Upgrading a firearm keeps the infusion you paid for in its loaded round, with the same time left.
+- A timed firearm upgrade no longer uses an identical firearm when the original is missing. The project waits for the original, or you can cancel it for a refund.
+- If a firearm upgrade cannot be finished safely, you keep the firearm and the project, or get your money back.
+- The Advanced Revolver, which cannot be used, is no longer offered for upgrades.
+
 ## 0.0.222 - Translated versions of other mods, and firearms training for Fighters
 
 - Translated or rebuilt versions of Call of the Wild 1.14.4c and Favored Class 1.3.1 are no longer refused just because the file differs. The mod now checks the code that each feature depends on. Favored class rewards, the combined Toxicant / Gun Chemist archetype, the Urban Barbarian status and the action bar repair are decided separately, so a problem with one no longer turns off the others. If something is refused, the log names the reason.

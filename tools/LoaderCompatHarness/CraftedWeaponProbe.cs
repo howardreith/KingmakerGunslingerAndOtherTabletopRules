@@ -398,15 +398,14 @@ namespace KmgLoaderCompatHarness
                     MethodInfo refusal = guard.Assembly.GetType("KingmakerGunslinger.CraftMagicItemsCompatibility.CraftMagicItemsReflectionBridge", true).GetMethod("CraftRefusal", CraftAny);
                     var types = new JObject();
                     Record["typeRules"] = types;
-                    foreach (string kind in new[] { "Pistol", "Rifle", "Revolver" })
+                    foreach (string kind in new[] { "Pistol", "AdvancedRifle", "AdvancedRevolver" })
                     {
                         object weapon = Member(ProductStatic(Bootstrap, "ProductionFirearms"), kind);
-                        if (weapon == null) { types[kind] = "not in this catalog"; continue; }
                         var blueprint = (BlueprintItemWeapon)Member(weapon, "Item");
                         string create = (string)refusal.Invoke(null, new object[] { blueprint, null, null });
                         string upgrade = (string)refusal.Invoke(null, new object[] { blueprint, new ItemEntityWeapon(blueprint), null });
                         types[kind] = new JObject { ["create"] = create ?? "allowed", ["upgrade"] = upgrade ?? "allowed" };
-                        Expect((create == null) == (kind == "Pistol") && (upgrade == null) == (kind != "Revolver"), kind + " crafting rules are wrong: " + types[kind]);
+                        Expect((create == null) == (kind == "Pistol") && (upgrade == null) == (kind != "AdvancedRevolver"), kind + " crafting rules are wrong: " + types[kind]);
                     }
                 }
             }
