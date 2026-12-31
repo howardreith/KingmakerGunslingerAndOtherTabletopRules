@@ -544,6 +544,8 @@ namespace KmgLoaderCompatHarness
             mark.IsBrainActive = false;
             observer.Shooters.Add(shooter);
             yield return Until("the gunner", () => shooter.IsInState && mark.IsInState, 10);
+            // The game ends an attack order against a target that is already down.
+            mark.Stats.HitPoints.BaseValue = 100000;
             Fight(shooter, mark);
             Func<ItemEntityWeapon> paidPistol = () => { var item = new ItemEntityWeapon(Firearm("Pistol")); LoadRound(item); Infuse(item, shooter, 8, 0); return item; };
             ItemEntityWeapon source = paidPistol();
@@ -553,7 +555,7 @@ namespace KmgLoaderCompatHarness
             var shots = new JObject();
             row["shots"] = shots;
             Game.Instance.IsPaused = false;
-            foreach (KeyValuePair<string, ItemEntityWeapon> gun in new Dictionary<string, ItemEntityWeapon> { { "ordinary", paidPistol() }, { "copy", made } })
+            foreach (KeyValuePair<string, ItemEntityWeapon> gun in new Dictionary<string, ItemEntityWeapon> { { "copy", made }, { "ordinary", paidPistol() } })
             {
                 if (shooter.Body.PrimaryHand.HasItem) shooter.Body.PrimaryHand.RemoveItem();
                 shooter.Body.PrimaryHand.InsertItem(gun.Value);
