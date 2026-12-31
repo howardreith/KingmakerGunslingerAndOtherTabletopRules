@@ -58,6 +58,8 @@ namespace KmgLoaderCompatHarness
 
         public object Result { get { return record; } }
 
+        private bool? turnBasedBefore;
+
         public void OnEventAboutToTrigger(RuleAttackWithWeapon evt) { }
 
         public void OnEventDidTrigger(RuleAttackWithWeapon evt) { attacks.Add(evt); }
@@ -99,6 +101,11 @@ namespace KmgLoaderCompatHarness
             {
                 new KeyValuePair<string, Action>("event subscription", () => { if (subscribed) EventBus.Unsubscribe(this); subscribed = false; }),
                 new KeyValuePair<string, Action>("pause", () => Game.Instance.IsPaused = true),
+                new KeyValuePair<string, Action>("turn-based setting", () =>
+                {
+                    if (turnBasedBefore.HasValue) Kingmaker.UI.SettingsUI.SettingsRoot.Instance.EnableTurnBasedMode.CurrentValue = turnBasedBefore.Value;
+                    turnBasedBefore = null;
+                }),
                 new KeyValuePair<string, Action>("hostile", () =>
                 {
                     if (hostile == null) return;
@@ -191,9 +198,16 @@ namespace KmgLoaderCompatHarness
 
             UnitEntityData main = game.Player.MainCharacter.Value;
             hostile = Hostile(main, main.Position + new Vector3(2.5f, 0f, 3f));
+            // The game adds a spawned unit only while it runs.
+            game.IsPaused = false;
             yield return Until("the hostile", () => hostile.IsInState, 15);
+            game.IsPaused = true;
             hostile.IsBrainActive = false;
             hostile.Descriptor.State.AddCondition(UnitCondition.CantMove);
+            var turnBased = Kingmaker.UI.SettingsUI.SettingsRoot.Instance.EnableTurnBasedMode;
+            turnBasedBefore = turnBased.CurrentValue;
+            record["turnBasedModeBefore"] = turnBasedBefore;
+            turnBased.CurrentValue = false;
             var next = new JObject();
             record["nextAttack"] = next;
             foreach (var pair in units)
