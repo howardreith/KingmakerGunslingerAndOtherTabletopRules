@@ -101,6 +101,19 @@ work the crafting mod's own window from the first choice to delivery. `supplemen
 | C12, C25 | The tooltip shows none of the three internal marks and every real quality. |
 | C03, C19 | T: the named weapons work and no crafting support exists. S: with Gunslinger, Eastern Weapons or Elven Branched Spears off, only that module's new items are missing. |
 
+Changed after the first run of these sessions (candidate `2f49abfd6`, all FAIL), before the next one:
+
+- C16, product: if putting the source back fails as well, for example because the bag refuses it, the source is now put back
+  directly. The first run showed the message "unchanged" while the source was gone. The attempt to put it back no longer writes "received" lines to the combat log.
+- C13, C24: a pistol in a hand that is locked when its paid work ends is replaced in that hand. The test had expected the
+  project to wait. The crafting mod never checks locks at delivery, and the copy arrived in the right hand with the right condition.
+- C25: one infused shot a round is this mod's own rule, so the test now lets a round pass between two infused shots.
+- C10-C12: when an order adds a project, the crafting mod's window draws one more line in the middle of a pass. Unity stops
+  that pass and the crafting mod logs it, for a player's click too. The test records it and no longer calls it a failure.
+- C27 with reforged guns: guns that the crafting mod made are counted with the gun they copy.
+- C08 without a crafting mod: the shape-change check left enemies without a body behind, and Cleave failed on them. They are now removed completely.
+- Gun Chemist, paired bombs: the target may fail or make its save, so the message may name the flash or the save.
+
 A balance point for the owner: the Supplement lets a gun become any other weapon and back for
 the plain price of the new type. This change keeps that rule.
 
