@@ -557,6 +557,7 @@ namespace KmgLoaderCompatHarness
                     case "reporterOrdnance": routine = ReporterOrdnance(); break;
                     case "reporterSaveSetup": routine = ReporterSaveSetup(); break;
                     case "reporterSaveCheck": routine = ReporterSaveCheck(); break;
+                    case "realTimeKill": routine = RealTimeKill(); break;
                     case "impatienceAfterSave": routine = ImpatienceAfterSave(); break;
                     case "mephitBreathSaves": routine = MephitBreathSaves(); break;
                     case "firearmFeatNames": routine = FirearmFeatNames(); break;

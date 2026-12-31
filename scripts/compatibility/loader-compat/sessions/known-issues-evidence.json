@@ -117,6 +117,18 @@
             },
             "timeoutSeconds": 360,
             "continueOnFailure": true
+          },
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "realTimeKill",
+            "match": "realTimeKill",
+            "invariants": {
+              "class": "abca4797366d4df0831a418eee39069a",
+              "grit": "9876b3e744dd422b9c259d19861ad222",
+              "quickClear": "c191d9cac2b349d1b9cb79e4172664be"
+            },
+            "timeoutSeconds": 420,
+            "continueOnFailure": true
           }
         ]
       }
