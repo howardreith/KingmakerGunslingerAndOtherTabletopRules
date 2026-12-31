@@ -301,8 +301,14 @@ namespace KingmakerGunslinger.BrownFur
             string text = "surface=" + ArchetypeSurface + ";action=published;before=" + Text(surface.Before.Length) +
                 ";after=" + Text(surface.After.Length) + ";boundary=" + surface.BoundaryFound + ";index=" +
                 Text(surface.Index);
-            if (!r.Evidence.Any(value => value != null && value.Contains(text)))
+            // The whole line, and the only one for this surface: "index=6" is also inside "index=60", and a second line
+            // could say something else.
+            string[] lines = r.Evidence.Where(value => value != null &&
+                value.StartsWith("surface=" + ArchetypeSurface + ";", StringComparison.Ordinal)).ToArray();
+            if (!lines.Contains(text, StringComparer.Ordinal))
                 problems.Add("the evidence text does not say '" + text + "'");
+            if (lines.Length != 1)
+                problems.Add(Text(lines.Length) + " evidence lines for the archetype surface; one is expected");
             if (r.ReconciledSelector == null)
                 problems.Add("no selector was recorded at reconciliation");
             else if (!r.ReconciledSelector.SequenceEqual(surface.Before, StringComparer.Ordinal))

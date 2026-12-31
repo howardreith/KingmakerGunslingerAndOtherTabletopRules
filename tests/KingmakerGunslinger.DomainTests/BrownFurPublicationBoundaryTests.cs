@@ -214,6 +214,37 @@ namespace KingmakerGunslinger.DomainTests
             Assertions.True(audit.Result(BrownFurPublicationAudit.Transaction).Observed.Contains(
                 "the evidence text does not say"), "The disagreement was not named.");
 
+            // The position is compared whole: 60 and 16 are not 6, and neither is a line without a position or with
+            // something after it. A line about another surface does not speak for this one.
+            foreach (Func<string, string> change in new Func<string, string>[] {
+                value => value.Replace("index=6", "index=60"), value => value.Replace("index=6", "index=16"),
+                value => value.Replace(";index=6", string.Empty), value => value.Replace("index=6", "index=6;index=60"),
+                value => value.Replace("surface=" + BrownFurPublicationAudit.ArchetypeSurface, "surface=another-surface"),
+                value => "not-" + value })
+            {
+                reading = published();
+                string line = reading.Evidence.Single(value => value.Contains("index=6"));
+                Assertions.True(change(line) != line, "A changed evidence line is the same as the original.");
+                reading.Evidence = reading.Evidence.Select(value => value == line ? change(line) : value).ToList();
+                audit = Judge(reading);
+                OnlyFails(audit, "The evidence line '" + change(line) + "' passed for a record at position 6.",
+                    BrownFurPublicationAudit.Transaction);
+                Assertions.True(audit.Result(BrownFurPublicationAudit.Transaction).Observed.Contains(
+                    "the evidence text does not say"), "The disagreement in '" + change(line) + "' was not named.");
+            }
+
+            // The right line beside one that contradicts it, and the right line twice.
+            foreach (string index in new[] { "index=60", "index=6" })
+            {
+                reading = published();
+                string line = reading.Evidence.Single(value => value.Contains("index=6"));
+                reading.Evidence = reading.Evidence.Concat(new[] { line.Replace("index=6", index) }).ToList();
+                audit = Judge(reading);
+                OnlyFails(audit, "A second evidence line with " + index + " passed.", BrownFurPublicationAudit.Transaction);
+                Assertions.True(audit.Result(BrownFurPublicationAudit.Transaction).Observed.Contains(
+                    "2 evidence lines for the archetype surface"), "The second line was not counted.");
+            }
+
             // The record itself is not an insertion: an entry it found is gone afterwards.
             reading = published();
             BrownFurSurfaceObservation real = reading.Observations.Single();
