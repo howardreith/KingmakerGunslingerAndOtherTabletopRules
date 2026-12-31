@@ -41,3 +41,80 @@ Added later, before the session that first ran them (script `craftedLifecycle`):
 | C25 | A pistol with a Flare cartridge and a blunderbuss with a Dragon's Breath cartridge keep that cartridge and a paid infusion through an upgrade. |
 | C27 | The training also gives +1 damage to the pistol and its copy. The katana copy has the attack and damage of the original in both grips, 4 lower attack in one hand for a Fighter. |
 | C19 | A longsword, a mail shirt, a shield, a Black Tentacles scroll and a Magic Missile scroll are made as the crafting mod makes them. |
+
+## Results
+
+The tested product code is `910f85a18`; later commits change records only.
+All native sessions ran on DATA in the isolated game copy with game 2.1.7b and Unity Mod Manager 0.31.1.
+Each one put the owner's files and settings back and verified them.
+
+| Ref | Session record | Commit | Result |
+| --- | --- | --- | --- |
+| N1 | `20261231T091533Z-umm-0.31.1-crafted-weapons` (O) | `910f85a18` | PASS, 2 launches, 247 s |
+| N2 | `20261231T091956Z-umm-0.31.1-crafted-weapons-cotw` (O with Call of the Wild) | `910f85a18` | PASS, 2 launches, 312 s |
+| N3 | `20261231T092525Z-umm-0.31.1-cmi-bugfixes` (O with Kingmaker Bugfixes) | `910f85a18` | PASS, 4 launches, 289 s |
+| N4 | `20261231T065822Z-umm-0.31.1-alone` (T) | `f7d8e4e9e` | FAIL, 9 of 11 launches passed |
+| N5 | `20261231T071401Z-umm-0.31.1-alone-two-released` (T, released v0.0.222) | `bfa1090a6` | FAIL, both launches, same observations as N4 |
+
+The two N4 failures are `gunslinger-creation-commit` (`actionFactsExact=False`) and `paper-cartridge-full-attack`
+(`attempted=2;succeeded=0`). N5 shows that the released v0.0.222 fails them in the same way, so this change did not cause them.
+They are not repaired here.
+
+Identities:
+
+- N1 to N3 candidate: package `2e62b91f8c1a6b5c298e9108b05aac2f97eff10687fbb63946b7c7fab73b8c01`, DLL `1951406764c5d3b06abb76eab8bcb5f2183a4f12805de77092234d461163b580`, test harness `095b9248a130b08c9c12ea0c10265e0b11444909e3b1c5b9d9a665a194c327c5`.
+- N4 candidate: package `024ca8f7e44b91d40bf9122ab9101db59f34914ea8026a867a727c4231778797`, DLL `921c7b566cd4a34e350a917d9f943ee896641ccd9c5f643b9d99704e6f985ec5`. The only product change after it is inside the guard that runs with a crafting mod, so T was not repeated.
+- CraftMagicItems 2.1.0 `f7c06f32f18932e67bd8e36fa380bf593ec1e88a262c9f9ddb0812bc1d8b209a`. This is not the source build `4ae2da61...` of the older report.
+- CallOfTheWild 1.14.4c-2.1 `4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915`, ZFavoredClass 1.3.1 `dcd3adf98d1a04c30d772381e7c56ce4beff35a98bcea165aff206a2f0aac26c`.
+
+"D" is the domain suite: 3,563 registered, 3,562 passed, 0 failed, 1 not applicable at `910f85a18` (91 s). The sealed v0.0.222 source
+check refuses any unreleased branch, so the suite ran without it; the candidate build passed its development form. There the focused gate passed for
+`craft-magic-items` (20), `eastern-weapons` (18), `elven-branched-spear` (30), `gun-chemist` (92) and `fighter-firearms` (5).
+
+Native here means the running game. N1 and N2 call the crafting mod's own methods; N3 draws its real panels. No session clicked
+its buttons with a mouse.
+
+**Every S cell is BLOCKED on the Supplement 2.0 archive.** The status column is for O and T.
+
+| ID | Observed with O (or T) | Evidence | O / T | Still open |
+| --- | --- | --- | --- | --- |
+| C01 | One active provider, version 2.1.0, with the staged DLL above | N1-N3 | PASS | S; module MVID not recorded |
+| C02 | Not applicable to O | none | S only: BLOCKED | The whole row |
+| C03 | O crafts, saves and reloads. T: 9 of 11 pass, 2 fail as in v0.0.222 | N1-N5 | PARTIAL | The two older T failures |
+| C04 | One graph after repeated finalization. Absent, rejected and disabled shapes | N3, D | PARTIAL | Late start and failed start in the running game |
+| C05 | +2 initiative on original and copy, also after a fresh load | N1, N2 | PASS | S |
+| C06 | Nothing from an ordinary hit; +1 AC after a critical hit with the copy; gone seven seconds later | N1, N2 | PASS | S |
+| C07 | +1 AC in one hand, gone in two; damage in two hands as the original | N1, N2 | PASS | S |
+| C08 | Cleave hurts 2 with a greatsword, 3 with original and copy. Force damage 0 without Power Attack, 1 with | N1, N2 | PASS | S |
+| C09 | Sheathed copy and look-alike 0; two together count once; right after each of four kinds of form | N1, N2 | PASS | S |
+| C10 | Create Pistol, Musket, Blunderbuss. Upgrade an owned Advanced Rifle. Advanced Revolver neither. Named weapons upgrade only | N1-N3, D | PASS | S |
+| C11 | Batches of 20 for 20, 2 and 24 gp; a timed batch finished; a cancelled one refunded; an older project moved to target 5 once | N3, D | PASS | S |
+| C12 | Reliable +1, caster level 8, 9,300 gp; a natural 1 does not break the copy. Seeking decides a blurred shot. Reliable refused on a non-firearm | N1-N3 | PASS | S recipes |
+| C13 | Battered owner and 22 gp price kept through two upgrades (sound copy 825 gp). Misfire breaks the copy; a new upgrade leaves it Broken; reload and repair work; it fires | N1, N2 | PASS | S |
+| C14 | O has no such operation: its DLL and data have no text for it | DLL inspection | S only: BLOCKED | The whole row |
+| C15 | As C14 | DLL inspection | S only: BLOCKED | The whole row |
+| C16 | Refused transfer keeps firearm and project; cancel returns the exact 100 gp; a failed instant craft returns its price | N1-N3 | PASS | S |
+| C17 | Copies, infusion, repaired pistol and a stashed project are right in a fresh process | N1, N2 | PARTIAL | A save written by an older release |
+| C18 | Once and twice upgraded copies count as owned in bag, stash and weapon set; an unrelated copy does not | N1, N2, D | PARTIAL | Ledger and Moonlit Fork history with a copy in the running game |
+| C19 | Longsword, armor, shield, Black Tentacles scroll and Magic Missile scroll made normally | N1, N2, D | PARTIAL | A disabled module in the running game |
+| C20 | Nothing run. X was not available | none | BLOCKED | O to S switching, refund, X |
+| C21 | Gates above | D | Open until review | Independent review |
+| C22 | Every session restored and verified | N1-N5 | Open until handoff | Review and remote handoff |
+| C23 | Nothing from an ordinary hit; +1 AC after an opportunity hit with the copy; gone seven seconds later | N1, N2 | PASS | S |
+| C24 | Twin untouched, project waits without owed days, finishes when the original returns. The second of two stashed twins is found after a fresh load | N1, N2, D | PARTIAL | Swapping hands between start and finish |
+| C25 | Both cartridges and a paid infusion stay loaded through an upgrade. The recipe list has neither | N1-N3 | PARTIAL | Firing each from the upgraded gun |
+| C26 | Same record and expiry on the copy; spent once by a real shot, as an ordinary pistol; an expired one dropped with the round kept | N1, N2, D | PARTIAL | An older record, and captured bomb gear, in the running game |
+| C27 | Fighter training +1 attack and damage on pistol and copy, 0 on an upgraded crossbow. The katana copy equals the original in both grips | N1, N2 | PARTIAL | Snap Shot with Call of the Wild and an upgraded pistol |
+
+### Found and repaired
+
+- Named weapon effects compared the held blueprint with the original object, so an upgraded copy lost bonuses. They now follow the exact source that the copy carries.
+- A timed upgrade could take an identical firearm when the original was missing. It now waits.
+- An upgrade dropped a paid infusion. It now moves with its original expiry.
+- An upgrade that failed after payment could lose the price or the project. Both are now kept or refunded. The self-review also found that an error in the middle of the guard could drop a waiting project; it is now registered first.
+
+### Known limits
+
+- A firearm that was dropped, saved, reloaded and picked up again may not be recognized by its project. Cancel the project for a refund.
+- One laptop run (`4354490a7`, HOWARD-LAPTOP, manager 0.32.4) failed before the test turned off turn-based mode there. It was not repeated.
+- Earlier development runs failed on mistakes in the test scripts and are kept in the evidence folder. The final scripts passed in full.
