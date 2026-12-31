@@ -1,0 +1,24 @@
+{
+  "name": "firearm-action-grants",
+  "description": "TRE alone: a Gunslinger committed by native character creation holds each specified firearm action exactly once, and the firearm-dependent feats still see the same actions.",
+  "ownerMods": [],
+  "fixtureSaves": [],
+  "launches": [
+    {
+      "product": {
+        "scenario": "disposable-gunslinger-creation-commit",
+        "parameters": {},
+        "timeoutSeconds": 600
+      },
+      "label": "gunslinger-creation-commit"
+    },
+    {
+      "product": {
+        "scenario": "disposable-firearm-dependent-feats",
+        "parameters": {},
+        "timeoutSeconds": 600
+      },
+      "label": "firearm-dependent-feats"
+    }
+  ]
+}

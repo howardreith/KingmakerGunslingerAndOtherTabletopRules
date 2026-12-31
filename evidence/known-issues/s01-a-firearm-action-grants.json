@@ -1,0 +1,221 @@
+{
+ "run": "20261231T165840Z-umm-0.32.4-firearm-action-grants",
+ "session": "firearm-action-grants",
+ "machine": "OLD LAPTOP (HOWARD-LAPTOP), disposable game copy",
+ "summarySha256": "3142b29c09b1a452f31e4628eac4ca0fbc14fcfaacc76a2677847f9a32073d97",
+ "package": {
+  "mode": "development",
+  "version": "0.0.222",
+  "producerCommit": "5ae9fbc0a488e47e7180b3e8244f062a821d1de0",
+  "packageSha256": "32bd0db54b21bfbcac0d3bbe3270846f012dda2b7edd171e2fd8dcfaf3ec31d7",
+  "dllSha256": "dc9a9d922d1b600c1c2261d9d0e96085133210f6be211346a30a83e4e084ad27"
+ },
+ "loader": "umm-0.32.4",
+ "mods": {
+  "KingmakerGunslinger": {
+   "dllSha256": "dc9a9d922d1b600c1c2261d9d0e96085133210f6be211346a30a83e4e084ad27"
+  },
+  "KmgLoaderCompatHarness": {
+   "dllSha256": "71e27e3a3bc3f8ed2651034b5012eb50974ff1203fb55daaec9107edbd4dc9cf"
+  }
+ },
+ "result": "pass",
+ "restoration": {
+  "transactionSucceeded": true,
+  "registryRestored": true,
+  "ownerIntegrity": "verified",
+  "ownerSaveFiles": 118,
+  "ownerSavesUnchanged": true,
+  "ownerInstallUnchanged": true
+ },
+ "launches": [
+  {
+   "label": "01-gunslinger-creation-commit",
+   "seconds": 81,
+   "verdict": "PASS",
+   "problems": [],
+   "harness": null,
+   "log": null,
+   "activeMods": [
+    "KingmakerGunslinger 0.0.222",
+    "KmgLoaderCompatHarness 0.1.0"
+   ],
+   "product": {
+    "resultSha256": "293b93632af8241f1c66e6d6c202f799e62882639c2e142cbcd1b93cdc5e0c72",
+    "scenario": "disposable-gunslinger-creation-commit",
+    "status": "PASS",
+    "assertions": [
+     {
+      "name": "native-character-creation-commit",
+      "expected": "preview and committed Gunslinger level one with success callback",
+      "observed": "selected=True;preview=1;committed=1;callback=True;proficiencies=True;fullProficiency=True;proficiencyGrantExact=True;actionFactsExact=True;grit=True;gunChemist=ready;actionsArriveWithCommit=True;actionProblems=;oneHandedProblems=;twoHandedProblems=;starter=True;delta=1/20/20/1;repeat=True;receiptCleanup=True",
+      "status": "PASS"
+     },
+     {
+      "name": "creation-level-one-facts",
+      "expected": "Gunslinger proficiencies grant full proficiency exactly once, each specified firearm action once from that grant, and grit",
+      "observed": "selected=True;preview=1;committed=1;callback=True;proficiencies=True;fullProficiency=True;proficiencyGrantExact=True;actionFactsExact=True;grit=True;gunChemist=ready;actionsArriveWithCommit=True;actionProblems=;oneHandedProblems=;twoHandedProblems=;starter=True;delta=1/20/20/1;repeat=True;receiptCleanup=True",
+      "status": "PASS"
+     },
+     {
+      "name": "creation-actions-arrive-with-commit",
+      "expected": "one unit and one unchanged grant throughout; no specified action before Commit, each once after it, the same after the starting items are repeated",
+      "observed": "start{unit=22ba8f94-0377-49d7-bb52-9c7695c7a2c8;holdsProficiency=False;cartridgesRegistered=True;grant=(19e24b74331f437282077ce58e739d0f,3bf6d00c24d94d32a69c1f700a6eeb36,b0f16e90dc4e48929e111a7d56b62e5d,3b60fba35ef64d409a9dcccb6cfee963,d1be309f91f74f28beca4375b4fb610c,555d7c13b79644fb9f953be34b9fc36d);live=[c78506dd0e14f7c45a599990e4e65038<]};before-commit{unit=22ba8f94-0377-49d7-bb52-9c7695c7a2c8;holdsProficiency=False;cartridgesRegistered=True;grant=(19e24b74331f437282077ce58e739d0f,3bf6d00c24d94d32a69c1f700a6eeb36,b0f16e90dc4e48929e111a7d56b62e5d,3b60fba35ef64d409a9dcccb6cfee963,d1be309f91f74f28beca4375b4fb610c,555d7c13b79644fb9f953be34b9fc36d);live=[c78506dd0e14f7c45a599990e4e65038<]};after-commit{unit=22ba8f94-0377-49d7-bb52-9c7695c7a2c8;holdsProficiency=True;cartridgesRegistered=True;grant=(19e24b74331f437282077ce58e739d0f,3bf6d00c24d94d32a69c1f700a6eeb36,b0f16e90dc4e48929e111a7d56b62e5d,3b60fba35ef64d409a9dcccb6cfee963,d1be309f91f74f28beca4375b4fb610c,555d7c13b79644fb9f953be34b9fc36d);live=[09d742e8b50b0214fb71acfc99cc00b3<ca22afeb94442b64fb8536e7a9f7dc11,19e24b74331f437282077ce58e739d0f<5148f69223044799800b65732b6cabea,32280b137ca642c45be17e2d92898758<,3b60fba35ef64d409a9dcccb6cfee963<5148f69223044799800b65732b6cabea,3bf6d00c24d94d32a69c1f700a6eeb36<5148f69223044799800b65732b6cabea,4843cb4c23951f54290c5149a4907f54<,4aa939484d6e4300a4ca821780d8a731<a8d93e64a1694e689bce70b910ed5a83,4be5757b85af47545a5789f1d03abda9<,555d7c13b79644fb9f953be34b9fc36d<5148f69223044799800b65732b6cabea,7d2233c3b7a0b984ba058a83b736e6ac<,8d7bb3a3e9444600b636fa58076a219b<a8d93e64a1694e689bce70b910ed5a83,936ffac5400b46b3a72fe503e0947288<a8d93e64a1694e689bce70b910ed5a83,984386dce5bf4788b508e9f61c7568e5<d7d30d84c6524b54bb7526745bc22166,9eec64400c8c47c5924552279ce45c77<f26ad67ad83b465daf688805199cd4cb,a6ea61a048ca4d18899c2bbf78e70411<5c3ca8be372b4fc2a6bcc6bbfa59e17d,a925d532c00d46d69056d38cce4813d5<a8d93e64a1694e689bce70b910ed5a83,ad3bd5d24e5844d89181eb660efad9c2<a8d93e64a1694e689bce70b910ed5a83,b0f16e90dc4e48929e111a7d56b62e5d<5148f69223044799800b65732b6cabea,c191d9cac2b349d1b9cb79e4172664be<5c3ca8be372b4fc2a6bcc6bbfa59e17d,c78506dd0e14f7c45a599990e4e65038<,c914b3c0786463b7a1e17e47447ee5b1<a8d93e64a1694e689bce70b910ed5a83,d1be309f91f74f28beca4375b4fb610c<5148f69223044799800b65732b6cabea]};after-repeated-items{unit=22ba8f94-0377-49d7-bb52-9c7695c7a2c8;holdsProficiency=True;cartridgesRegistered=True;grant=(19e24b74331f437282077ce58e739d0f,3bf6d00c24d94d32a69c1f700a6eeb36,b0f16e90dc4e48929e111a7d56b62e5d,3b60fba35ef64d409a9dcccb6cfee963,d1be309f91f74f28beca4375b4fb610c,555d7c13b79644fb9f953be34b9fc36d);live=[09d742e8b50b0214fb71acfc99cc00b3<ca22afeb94442b64fb8536e7a9f7dc11,19e24b74331f437282077ce58e739d0f<5148f69223044799800b65732b6cabea,32280b137ca642c45be17e2d92898758<,3b60fba35ef64d409a9dcccb6cfee963<5148f69223044799800b65732b6cabea,3bf6d00c24d94d32a69c1f700a6eeb36<5148f69223044799800b65732b6cabea,4843cb4c23951f54290c5149a4907f54<,4aa939484d6e4300a4ca821780d8a731<a8d93e64a1694e689bce70b910ed5a83,4be5757b85af47545a5789f1d03abda9<,555d7c13b79644fb9f953be34b9fc36d<5148f69223044799800b65732b6cabea,7d2233c3b7a0b984ba058a83b736e6ac<,8d7bb3a3e9444600b636fa58076a219b<a8d93e64a1694e689bce70b910ed5a83,936ffac5400b46b3a72fe503e0947288<a8d93e64a1694e689bce70b910ed5a83,984386dce5bf4788b508e9f61c7568e5<d7d30d84c6524b54bb7526745bc22166,9eec64400c8c47c5924552279ce45c77<f26ad67ad83b465daf688805199cd4cb,a6ea61a048ca4d18899c2bbf78e70411<5c3ca8be372b4fc2a6bcc6bbfa59e17d,a925d532c00d46d69056d38cce4813d5<a8d93e64a1694e689bce70b910ed5a83,ad3bd5d24e5844d89181eb660efad9c2<a8d93e64a1694e689bce70b910ed5a83,b0f16e90dc4e48929e111a7d56b62e5d<5148f69223044799800b65732b6cabea,c191d9cac2b349d1b9cb79e4172664be<5c3ca8be372b4fc2a6bcc6bbfa59e17d,c78506dd0e14f7c45a599990e4e65038<,c914b3c0786463b7a1e17e47447ee5b1<a8d93e64a1694e689bce70b910ed5a83,d1be309f91f74f28beca4375b4fb610c<5148f69223044799800b65732b6cabea]}",
+      "status": "PASS"
+     },
+     {
+      "name": "scoped-proficiency-actions",
+      "expected": "the one-handed and two-handed proficiencies each give a new unit their own specified actions once",
+      "observed": "selected=True;preview=1;committed=1;callback=True;proficiencies=True;fullProficiency=True;proficiencyGrantExact=True;actionFactsExact=True;grit=True;gunChemist=ready;actionsArriveWithCommit=True;actionProblems=;oneHandedProblems=;twoHandedProblems=;starter=True;delta=1/20/20/1;repeat=True;receiptCleanup=True",
+      "status": "PASS"
+     },
+     {
+      "name": "creation-action-check-can-fail",
+      "expected": "each deliberate fault is reported by name",
+      "observed": "split-grant=>grant-components-2;cartridges-failed-to-register=>cartridges-not-registered,grant-names-0:3b60fba35ef64d409a9dcccb6cfee963,live-0:3b60fba35ef64d409a9dcccb6cfee963,grant-names-0:d1be309f91f74f28beca4375b4fb610c,live-0:d1be309f91f74f28beca4375b4fb610c,grant-names-0:555d7c13b79644fb9f953be34b9fc36d,live-0:555d7c13b79644fb9f953be34b9fc36d;missing=>live-0:19e24b74331f437282077ce58e739d0f;substituted-same-count=>live-0:19e24b74331f437282077ce58e739d0f;foreign-source=>source-none:19e24b74331f437282077ce58e739d0f;duplicated=>live-2:19e24b74331f437282077ce58e739d0f,source-none:19e24b74331f437282077ce58e739d0f,source-none:19e24b74331f437282077ce58e739d0f",
+      "status": "PASS"
+     },
+     {
+      "name": "creation-starter-transaction",
+      "expected": "one owner-bound production Pistol, 20 Black Powder, 20 Lead Ball, and one Gunsmith's Kit with no repeated native duplicate",
+      "observed": "selected=True;preview=1;committed=1;callback=True;proficiencies=True;fullProficiency=True;proficiencyGrantExact=True;actionFactsExact=True;grit=True;gunChemist=ready;actionsArriveWithCommit=True;actionProblems=;oneHandedProblems=;twoHandedProblems=;starter=True;delta=1/20/20/1;repeat=True;receiptCleanup=True",
+      "status": "PASS"
+     },
+     {
+      "name": "external-isolation",
+      "expected": "unchanged party, units, cross-scene, companions, inventory, and money",
+      "observed": "cleaned=True",
+      "status": "PASS"
+     },
+     {
+      "name": "loaded-mod-version",
+      "expected": "0.0.222",
+      "observed": "0.0.222",
+      "status": "PASS"
+     }
+    ]
+   }
+  },
+  {
+   "label": "02-firearm-dependent-feats",
+   "seconds": 81,
+   "verdict": "PASS",
+   "problems": [],
+   "harness": null,
+   "log": null,
+   "activeMods": [
+    "KingmakerGunslinger 0.0.222",
+    "KmgLoaderCompatHarness 0.1.0"
+   ],
+   "product": {
+    "resultSha256": "086b0c4eb29c50cf38210709a2b3cb0ed7a94392de11a8e99b1ce7a79fdca650",
+    "scenario": "disposable-firearm-dependent-feats",
+    "status": "PASS",
+    "assertions": [
+     {
+      "name": "dependent-feat-catalog",
+      "expected": "obsolete wrappers hidden and absent from native catalogs",
+      "observed": "catalog=True;prerequisites=True;effects=True;isolation=True;nativeMenus=True;levelUpMenus=True;levelUpCommit=True;iconMap=Blunderbuss=native-monogram:B|Musket=native-monogram:M|Pistol=native-monogram:P;rapid=KMG_Icon_rapid-reload;native=WeaponFocus,WeaponFocusGreater,WeaponSpecialization,WeaponSpecializationGreater,tag_ImprovedCritical;nativeTopLevelIconsPreserved=True;rapidChoiceIconsExact=True;dependentChoiceIconsExact=True;legacyHidden=True;proficiencyCatalog=True;compatibilityBlueprint=True;ordinaryCannotAcquire=True;legacyOwnerRetained=True;legacyActionsExact=True",
+      "status": "PASS"
+     },
+     {
+      "name": "native-firearm-parameter-menus",
+      "expected": "Blunderbuss, Musket, and Pistol alphabetically inside each native feat submenu",
+      "observed": "catalog=True;prerequisites=True;effects=True;isolation=True;nativeMenus=True;levelUpMenus=True;levelUpCommit=True;iconMap=Blunderbuss=native-monogram:B|Musket=native-monogram:M|Pistol=native-monogram:P;rapid=KMG_Icon_rapid-reload;native=WeaponFocus,WeaponFocusGreater,WeaponSpecialization,WeaponSpecializationGreater,tag_ImprovedCritical;nativeTopLevelIconsPreserved=True;rapidChoiceIconsExact=True;dependentChoiceIconsExact=True;legacyHidden=True;proficiencyCatalog=True;compatibilityBlueprint=True;ordinaryCannotAcquire=True;legacyOwnerRetained=True;legacyActionsExact=True",
+      "status": "PASS"
+     },
+     {
+      "name": "native-firearm-level-up-parameter-menus",
+      "expected": "exactly Blunderbuss, Musket, and Pistol appear through the actual unit-aware native level-up enumeration path",
+      "observed": "catalog=True;prerequisites=True;effects=True;isolation=True;nativeMenus=True;levelUpMenus=True;levelUpCommit=True;iconMap=Blunderbuss=native-monogram:B|Musket=native-monogram:M|Pistol=native-monogram:P;rapid=KMG_Icon_rapid-reload;native=WeaponFocus,WeaponFocusGreater,WeaponSpecialization,WeaponSpecializationGreater,tag_ImprovedCritical;nativeTopLevelIconsPreserved=True;rapidChoiceIconsExact=True;dependentChoiceIconsExact=True;legacyHidden=True;proficiencyCatalog=True;compatibilityBlueprint=True;ordinaryCannotAcquire=True;legacyOwnerRetained=True;legacyActionsExact=True",
+      "status": "PASS"
+     },
+     {
+      "name": "firearm-feat-icon-map",
+      "expected": "three distinct B/M/P monograms in all native weapon-feat menus and Rapid Reload choices; separate Rapid Reload top icon; native top icons preserved",
+      "observed": "Blunderbuss=native-monogram:B|Musket=native-monogram:M|Pistol=native-monogram:P;rapid=KMG_Icon_rapid-reload;native=WeaponFocus,WeaponFocusGreater,WeaponSpecialization,WeaponSpecializationGreater,tag_ImprovedCritical",
+      "status": "PASS"
+     },
+     {
+      "name": "native-weapon-focus-level-up-commit",
+      "expected": "the native Weapon Focus selection state commits the Pistol parameter",
+      "observed": "catalog=True;prerequisites=True;effects=True;isolation=True;nativeMenus=True;levelUpMenus=True;levelUpCommit=True;iconMap=Blunderbuss=native-monogram:B|Musket=native-monogram:M|Pistol=native-monogram:P;rapid=KMG_Icon_rapid-reload;native=WeaponFocus,WeaponFocusGreater,WeaponSpecialization,WeaponSpecializationGreater,tag_ImprovedCritical;nativeTopLevelIconsPreserved=True;rapidChoiceIconsExact=True;dependentChoiceIconsExact=True;legacyHidden=True;proficiencyCatalog=True;compatibilityBlueprint=True;ordinaryCannotAcquire=True;legacyOwnerRetained=True;legacyActionsExact=True",
+      "status": "PASS"
+     },
+     {
+      "name": "dependent-feat-prerequisites",
+      "expected": "native level/BAB shapes plus exact firearm dependency",
+      "observed": "catalog=True;prerequisites=True;effects=True;isolation=True;nativeMenus=True;levelUpMenus=True;levelUpCommit=True;iconMap=Blunderbuss=native-monogram:B|Musket=native-monogram:M|Pistol=native-monogram:P;rapid=KMG_Icon_rapid-reload;native=WeaponFocus,WeaponFocusGreater,WeaponSpecialization,WeaponSpecializationGreater,tag_ImprovedCritical;nativeTopLevelIconsPreserved=True;rapidChoiceIconsExact=True;dependentChoiceIconsExact=True;legacyHidden=True;proficiencyCatalog=True;compatibilityBlueprint=True;ordinaryCannotAcquire=True;legacyOwnerRetained=True;legacyActionsExact=True",
+      "status": "PASS"
+     },
+     {
+      "name": "dependent-feat-effects",
+      "expected": "+1 attack, +4 combined specialization damage, doubled critical edge",
+      "observed": "catalog=True;prerequisites=True;effects=True;isolation=True;nativeMenus=True;levelUpMenus=True;levelUpCommit=True;iconMap=Blunderbuss=native-monogram:B|Musket=native-monogram:M|Pistol=native-monogram:P;rapid=KMG_Icon_rapid-reload;native=WeaponFocus,WeaponFocusGreater,WeaponSpecialization,WeaponSpecializationGreater,tag_ImprovedCritical;nativeTopLevelIconsPreserved=True;rapidChoiceIconsExact=True;dependentChoiceIconsExact=True;legacyHidden=True;proficiencyCatalog=True;compatibilityBlueprint=True;ordinaryCannotAcquire=True;legacyOwnerRetained=True;legacyActionsExact=True",
+      "status": "PASS"
+     },
+     {
+      "name": "dependent-feat-isolation",
+      "expected": "wrong firearm kind and native crossbow unchanged",
+      "observed": "catalog=True;prerequisites=True;effects=True;isolation=True;nativeMenus=True;levelUpMenus=True;levelUpCommit=True;iconMap=Blunderbuss=native-monogram:B|Musket=native-monogram:M|Pistol=native-monogram:P;rapid=KMG_Icon_rapid-reload;native=WeaponFocus,WeaponFocusGreater,WeaponSpecialization,WeaponSpecializationGreater,tag_ImprovedCritical;nativeTopLevelIconsPreserved=True;rapidChoiceIconsExact=True;dependentChoiceIconsExact=True;legacyHidden=True;proficiencyCatalog=True;compatibilityBlueprint=True;ordinaryCannotAcquire=True;legacyOwnerRetained=True;legacyActionsExact=True",
+      "status": "PASS"
+     },
+     {
+      "name": "legacy-weapon-focus-compatibility",
+      "expected": "legacy selection retained and hidden",
+      "observed": "catalog=True;prerequisites=True;effects=True;isolation=True;nativeMenus=True;levelUpMenus=True;levelUpCommit=True;iconMap=Blunderbuss=native-monogram:B|Musket=native-monogram:M|Pistol=native-monogram:P;rapid=KMG_Icon_rapid-reload;native=WeaponFocus,WeaponFocusGreater,WeaponSpecialization,WeaponSpecializationGreater,tag_ImprovedCritical;nativeTopLevelIconsPreserved=True;rapidChoiceIconsExact=True;dependentChoiceIconsExact=True;legacyHidden=True;proficiencyCatalog=True;compatibilityBlueprint=True;ordinaryCannotAcquire=True;legacyOwnerRetained=True;legacyActionsExact=True",
+      "status": "PASS"
+     },
+     {
+      "name": "firearm-proficiency-acquisition-policy",
+      "expected": "no selection or FeatureGroup route for a new ordinary character",
+      "observed": "catalog=True;prerequisites=True;effects=True;isolation=True;nativeMenus=True;levelUpMenus=True;levelUpCommit=True;iconMap=Blunderbuss=native-monogram:B|Musket=native-monogram:M|Pistol=native-monogram:P;rapid=KMG_Icon_rapid-reload;native=WeaponFocus,WeaponFocusGreater,WeaponSpecialization,WeaponSpecializationGreater,tag_ImprovedCritical;nativeTopLevelIconsPreserved=True;rapidChoiceIconsExact=True;dependentChoiceIconsExact=True;legacyHidden=True;proficiencyCatalog=True;compatibilityBlueprint=True;ordinaryCannotAcquire=True;legacyOwnerRetained=True;legacyActionsExact=True",
+      "status": "PASS"
+     },
+     {
+      "name": "legacy-firearm-proficiency-compatibility",
+      "expected": "stable wrapper grants the stable full proficiency and each specified firearm action once",
+      "observed": "catalog=True;prerequisites=True;effects=True;isolation=True;nativeMenus=True;levelUpMenus=True;levelUpCommit=True;iconMap=Blunderbuss=native-monogram:B|Musket=native-monogram:M|Pistol=native-monogram:P;rapid=KMG_Icon_rapid-reload;native=WeaponFocus,WeaponFocusGreater,WeaponSpecialization,WeaponSpecializationGreater,tag_ImprovedCritical;nativeTopLevelIconsPreserved=True;rapidChoiceIconsExact=True;dependentChoiceIconsExact=True;legacyHidden=True;proficiencyCatalog=True;compatibilityBlueprint=True;ordinaryCannotAcquire=True;legacyOwnerRetained=True;legacyActionsExact=True",
+      "status": "PASS"
+     },
+     {
+      "name": "loaded-mod-version",
+      "expected": "0.0.222",
+      "observed": "0.0.222",
+      "status": "PASS"
+     },
+     {
+      "name": "selection-boundary-native-custom-weapon-contribution",
+      "expected": "the real postfix contributes its own rows, keeps every native row, preserves both synthetic foreign rows BY REFERENCE and in their original relative order, introduces no duplicate reference, and leaves the understood rows in the composing caller's alphabetical contract. Asserted on the complete IFeatureSelectionItem sequence, never a FeatureUIData projection",
+      "observed": "hostRows=5;composedRows=9;added=4;nativeKept=True;foreignSurvivors=2;foreignByReference=True;noDuplicates=True;understoodAlphabetical=True",
+      "status": "PASS"
+     },
+     {
+      "name": "selection-boundary-native-custom-weapon-no-contribution",
+      "expected": "when the real postfix contributes nothing, the host sequence is returned with every entry and its exact order intact - including the interleaved synthetic foreign rows, which the superseded OfType<FeatureUIData>() narrowing dropped silently",
+      "observed": "hostRows=5;returnedRows=5;referenceIdenticalInOrder=True",
+      "status": "PASS"
+     },
+     {
+      "name": "selection-boundary-native-native-firearm-feat-contribution",
+      "expected": "the real postfix contributes its own rows, keeps every native row, preserves both synthetic foreign rows BY REFERENCE and in their original relative order, introduces no duplicate reference, and leaves the understood rows in the composing caller's alphabetical contract. Asserted on the complete IFeatureSelectionItem sequence, never a FeatureUIData projection",
+      "observed": "hostRows=5;composedRows=8;added=3;nativeKept=True;foreignSurvivors=2;foreignByReference=True;noDuplicates=True;understoodAlphabetical=True",
+      "status": "PASS"
+     },
+     {
+      "name": "selection-boundary-native-native-firearm-feat-no-contribution",
+      "expected": "when the real postfix contributes nothing, the host sequence is returned with every entry and its exact order intact - including the interleaved synthetic foreign rows, which the superseded OfType<FeatureUIData>() narrowing dropped silently",
+      "observed": "hostRows=5;returnedRows=5;referenceIdenticalInOrder=True",
+      "status": "PASS"
+     },
+     {
+      "name": "selection-boundary-native-composed",
+      "expected": "running both real postfixes in sequence still preserves both synthetic foreign rows by reference and in order, and introduces no duplicate reference - the second handler must not discard what the first composed",
+      "observed": "afterFirst=9;afterBoth=12;foreignSurvivors=2;foreignByReference=True;noDuplicates=True",
+      "status": "PASS"
+     }
+    ]
+   }
+  }
+ ]
+}

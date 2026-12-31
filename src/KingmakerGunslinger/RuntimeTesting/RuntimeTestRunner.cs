@@ -9388,15 +9388,10 @@ namespace KingmakerGunslinger.RuntimeTesting
                 if (descriptor.AddFact(legacyProficiency) == null)
                     throw new InvalidOperationException(
                         "Detached legacy owner could not receive its preserved wrapper.");
-                AddFacts actionGrant = (BlueprintBootstrap.FirearmProficiency
-                    .ComponentsArray ?? Array.Empty<BlueprintComponent>())
-                    .OfType<AddFacts>().Single();
                 legacyOwnerRetained = descriptor.HasFact(legacyProficiency) &&
                     descriptor.HasFact(BlueprintBootstrap.FirearmProficiency);
-                legacyActionsExact = actionGrant.Facts != null &&
-                    actionGrant.Facts.Length == 3 &&
-                    actionGrant.Facts.Distinct().Count() == 3 &&
-                    actionGrant.Facts.All(fact => descriptor.HasFact(fact));
+                legacyActionsExact = FirearmActionProblems(descriptor,
+                    BlueprintBootstrap.FirearmProficiency).Length == 0;
             }
             finally { legacyUnit.Dispose(); }
             var menuUnit = new Kingmaker.UI.LevelUp.ChargenUnit(source).Unit;
@@ -9596,7 +9591,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                     observed, ordinaryCannotAcquire && proficiencyCatalog,
                     "all live selection Features/AllFeatures and detached ordinary descriptor"),
                 Assertion("legacy-firearm-proficiency-compatibility",
-                    "stable wrapper grants the stable full proficiency and three distinct action facts",
+                    "stable wrapper grants the stable full proficiency and each specified firearm action once",
                     observed, compatibilityBlueprint && legacyOwnerRetained &&
                         legacyActionsExact,
                     "real AddFact propagation on a detached legacy owner"),
@@ -30413,6 +30408,10 @@ namespace KingmakerGunslinger.RuntimeTesting
                 kitBefore = -1, pistolDelta = -1, powderDelta = -1,
                 ballDelta = -1, kitDelta = -1;
             var addedInventory = new List<object>();
+            var actionStages = new List<FirearmActionSnapshot>();
+            string[] actionProblems = null, oneHandedProblems = null, twoHandedProblems = null;
+            bool actionsArriveWithCommit = false;
+            KeyValuePair<string, bool>[] actionFaults = null;
             try
             {
                 entity = new Kingmaker.UI.LevelUp.ChargenUnit(
@@ -30425,6 +30424,8 @@ namespace KingmakerGunslinger.RuntimeTesting
                 if (runtimePlayer == null || runtimePlayer.Inventory == null)
                     throw new InvalidOperationException(
                         "Exact shared inventory is unavailable for rollback.");
+                BlueprintFeature full = BlueprintBootstrap.FirearmProficiency;
+                actionStages.Add(new FirearmActionSnapshot("start", descriptor, full));
                 startingItems = gunslinger.StartingItems ?? Array.Empty<BlueprintItem>();
                 startingCounts = startingItems.Select(item =>
                     runtimePlayer.Inventory.Count(item)).ToArray();
@@ -30471,8 +30472,10 @@ namespace KingmakerGunslinger.RuntimeTesting
                     Kingmaker.UnitLogic.UnitDescriptor;
                 previewLevel = preview == null ? -1 :
                     preview.Progression.GetClassLevel(gunslinger);
+                actionStages.Add(new FirearmActionSnapshot("before-commit", descriptor, full));
                 commit.Invoke(controller, null);
                 controller = null;
+                actionStages.Add(new FirearmActionSnapshot("after-commit", descriptor, full));
                 addedInventory.AddRange(EnumerateRuntimeInventory(runtimePlayer.Inventory)
                     .Where(item => !inventoryBefore.Any(existing =>
                         ReferenceEquals(existing, item))));
@@ -30524,7 +30527,6 @@ namespace KingmakerGunslinger.RuntimeTesting
                 committedLevel = descriptor.Progression.GetClassLevel(gunslinger);
                 proficiencies = descriptor.HasFact(
                     BlueprintBootstrap.GunslingerClass.Proficiencies);
-                BlueprintFeature full = BlueprintBootstrap.FirearmProficiency;
                 fullProficiency = descriptor.HasFact(full);
                 BlueprintUnitFact[] classGrants = (BlueprintBootstrap.GunslingerClass
                     .Proficiencies.ComponentsArray ?? Array.Empty<BlueprintComponent>())
@@ -30533,14 +30535,17 @@ namespace KingmakerGunslinger.RuntimeTesting
                 proficiencyGrantExact = classGrants.Count(value =>
                     ReferenceEquals(value, full) || value != null &&
                     value.AssetGuid == full.AssetGuid) == 1;
-                BlueprintUnitFact[] actions = (full.ComponentsArray ??
-                    Array.Empty<BlueprintComponent>()).OfType<AddFacts>()
-                    .SelectMany(value => value.Facts ??
-                        Array.Empty<BlueprintUnitFact>()).ToArray();
-                actionFactsExact = actions.Length == 3 &&
-                    actions.Distinct().Count() == 3 &&
-                    actions.All(fact => descriptor.HasFact(fact));
+                actionStages.Add(new FirearmActionSnapshot("after-repeated-items", descriptor, full));
+                actionProblems = actionStages[2].Problems(full.AssetGuid);
+                actionFactsExact = actionProblems.Length == 0;
+                actionsArriveWithCommit = ActionsArriveWithCommit(actionStages, full);
                 grit = descriptor.HasFact(BlueprintBootstrap.GunslingerClass.Grit.Feature);
+                oneHandedProblems = FreshHolderProblems(
+                    BlueprintBootstrap.ScopedFirearmProficiencies.OneHanded);
+                twoHandedProblems = FreshHolderProblems(
+                    BlueprintBootstrap.ScopedFirearmProficiencies.TwoHanded);
+                if (actionFactsExact)
+                    actionFaults = FirearmActionFaults(descriptor, full, actionStages[2]);
             }
             finally
             {
@@ -30588,6 +30593,11 @@ namespace KingmakerGunslinger.RuntimeTesting
                 ";fullProficiency=" + fullProficiency +
                 ";proficiencyGrantExact=" + proficiencyGrantExact +
                 ";actionFactsExact=" + actionFactsExact + ";grit=" + grit +
+                ";gunChemist=" + GunChemist.GunChemistModule.Status +
+                ";actionsArriveWithCommit=" + actionsArriveWithCommit +
+                ";actionProblems=" + string.Join(",", actionProblems ?? new[] { "not-read" }) +
+                ";oneHandedProblems=" + string.Join(",", oneHandedProblems ?? new[] { "not-read" }) +
+                ";twoHandedProblems=" + string.Join(",", twoHandedProblems ?? new[] { "not-read" }) +
                 ";starter=" + exactStarterGrant + ";delta=" + pistolDelta +
                 "/" + powderDelta + "/" + ballDelta + "/" + kitDelta +
                 ";repeat=" + repeatedStarterStable +
@@ -30599,10 +30609,24 @@ namespace KingmakerGunslinger.RuntimeTesting
                     observed, selected && previewLevel == 1 && committedLevel == 1 &&
                         callback, "CharGen-mode native Commit on detached player unit"),
                 Assertion("creation-level-one-facts",
-                    "Gunslinger proficiencies grant full proficiency exactly once, three distinct action facts, and grit",
+                    "Gunslinger proficiencies grant full proficiency exactly once, each specified firearm action once from that grant, and grit",
                     observed, proficiencies && fullProficiency &&
                         proficiencyGrantExact && actionFactsExact && grit,
-                    "exact committed descriptor facts and AddFacts identities after native Commit"),
+                    "live abilities and toggles by blueprint ID, source and count straight after native Commit"),
+                Assertion("creation-actions-arrive-with-commit",
+                    "one unit and one unchanged grant throughout; no specified action before Commit, each once after it, the same after the starting items are repeated",
+                    string.Join(";", actionStages), actionsArriveWithCommit,
+                    "declared grant and live actions of the same unit at the start, before Commit, after Commit and after the repeat, all before the deliberate faults"),
+                Assertion("scoped-proficiency-actions",
+                    "the one-handed and two-handed proficiencies each give a new unit their own specified actions once",
+                    observed, oneHandedProblems != null && oneHandedProblems.Length == 0 &&
+                        twoHandedProblems != null && twoHandedProblems.Length == 0,
+                    "live abilities and toggles on two detached units given only that proficiency"),
+                Assertion("creation-action-check-can-fail",
+                    "each deliberate fault is reported by name",
+                    actionFaults == null ? "not-run" : string.Join(";", actionFaults.Select(value => value.Key + (value.Value ? "" : " WRONG"))),
+                    actionFaults != null && actionFaults.Length == 6 && actionFaults.All(value => value.Value),
+                    "the committed disposable unit, altered after it was judged, and altered copies of its recorded grant"),
                 Assertion("creation-starter-transaction",
                     "one owner-bound production Pistol, 20 Black Powder, 20 Lead Ball, and one Gunsmith's Kit with no repeated native duplicate",
                     observed, exactStarterGrant && repeatedStarterStable,

@@ -74,6 +74,7 @@
     <Compile Include="..\..\src\KingmakerGunslinger\Summoning\MastodonTrampleAiPolicy.cs"><Link>Summoning\MastodonTrampleAiPolicy.cs</Link></Compile>
     <Compile Include="..\..\src\KingmakerGunslinger\RuntimeTesting\AlphabeticalMenuObservationVerdict.cs"><Link>RuntimeTesting\AlphabeticalMenuObservationVerdict.cs</Link></Compile>
     <Compile Include="..\..\src\KingmakerGunslinger\RuntimeTesting\SunderObservationVerdict.cs"><Link>RuntimeTesting\SunderObservationVerdict.cs</Link></Compile>
+    <Compile Include="..\..\src\KingmakerGunslinger\RuntimeTesting\FirearmActionGrantVerdict.cs"><Link>RuntimeTesting\FirearmActionGrantVerdict.cs</Link></Compile>
     <Compile Include="..\..\src\KingmakerGunslinger\RuntimeTesting\UpCloseAndDeadlyCaseVerdict.cs"><Link>RuntimeTesting\UpCloseAndDeadlyCaseVerdict.cs</Link></Compile>
     <Compile Include="..\..\src\KingmakerGunslinger\RuntimeTesting\SummonClericObservationVerdict.cs"><Link>RuntimeTesting\SummonClericObservationVerdict.cs</Link></Compile>
     <Compile Include="..\..\src\KingmakerGunslinger\RuntimeTesting\Pol06ConversionObservationVerdict.cs"><Link>RuntimeTesting\Pol06ConversionObservationVerdict.cs</Link></Compile>
@@ -758,6 +759,7 @@
     <Compile Include="FirearmFeatIconTests.cs" />
     <Compile Include="ScrollItemIconTests.cs" />
     <Compile Include="FighterFirearmTrainingTests.cs" />
+    <Compile Include="FirearmActionGrantTests.cs" />
     <Compile Include="..\..\src\KingmakerGunslinger\Feats\FirearmWeaponGroupPolicy.cs"><Link>Feats\FirearmWeaponGroupPolicy.cs</Link></Compile>
     <Compile Include="..\..\src\KingmakerGunslinger\Feats\FirearmCategoryIsolationPolicy.cs"><Link>Feats\FirearmCategoryIsolationPolicy.cs</Link></Compile>
     <Compile Include="..\..\src\KingmakerGunslinger\Feats\FirearmNativeMonogramPolicy.cs"><Link>Feats\FirearmNativeMonogramPolicy.cs</Link></Compile>
