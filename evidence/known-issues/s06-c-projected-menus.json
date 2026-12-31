@@ -1,0 +1,214 @@
+{
+ "case": "S06-C",
+ "machine": "see each run",
+ "runs": {
+  "before": {
+   "what": "The unchanged test on an older build: fails",
+   "run": "51640276261",
+   "scenario": "disposable-expanded-summoning-projected-menu",
+   "machine": "HOWARD-LAPTOP",
+   "commit": "b7b3d59489b6c4962be7cd04e2b1f566502751a4",
+   "result": "test-failed",
+   "started": "2026-12-24T18:17:19.2781885Z",
+   "build": {
+    "candidateSha256": "76727EA546B61D1C7BA88B74CFE46550FF5F472F5EAB1582728BD198D3B4443C",
+    "loadedModVersion": "0.0.217",
+    "gitCommit": "b7b3d59489b6c4962be7cd04e2b1f566502751a4",
+    "gameVersion": "2.1.7b"
+   },
+   "restoration": {
+    "disposition": "verified",
+    "modFolderBefore": {
+     "files": 138,
+     "sha256": "A6FCDD54E5E69AD4690D16FBAE079AE326B69636339F19C82DDC207B60A14FAA"
+    },
+    "modFolderWithTestBuild": {
+     "files": 491,
+     "sha256": "6A9C4EDD32039775730F53A964B0FCEEAB086DE402E667988AAC53C642ECE016"
+    },
+    "modFolderAfterRestore": {
+     "files": 138,
+     "sha256": "A6FCDD54E5E69AD4690D16FBAE079AE326B69636339F19C82DDC207B60A14FAA"
+    },
+    "loaderSettings": "restored",
+    "savesUnchanged": true,
+    "registryAndResolution": "not recorded by this runner"
+   },
+   "product": {
+    "resultSha256": "eaa9871d952d22172322704d9a9c2641d8a2ce0792f6359d3dab8cf83c5f7075",
+    "scenario": "disposable-expanded-summoning-projected-menu",
+    "status": "FAIL",
+    "assertions": [
+     {
+      "name": "expanded-summoning-projected-menu",
+      "expected": "120 Summon Monster and 110 Nature's Ally entries render; every entry reachable; popup inside the safe area; scrolling exact; open under 250ms; no slot growth across three cycles",
+      "observed": "subject=path=party-member;unit=StartGamePregenFighterUnit(Hedwirg);attempts=StartGamePregenFighterUnit(Hedwirg):groupSlots=42 | setup=install disabled: it hung the UI rebuild | FAILED[Monster/1:slots=116 for 120 entries,Monster/2:slots=116 for 120 entries,Monster/3:slots=116 for 120 entries,NaturesAlly/1:slots=106 for 110 entries,NaturesAlly/2:slots=106 for 110 entries,NaturesAlly/3:slots=106 for 110 entries] Monster/120/cycle1:rendered=True;slots=116;first=True;middle=True;last=True;bounded=True;scrollNeeded=False;scrollExact=True;firstVisible=True;openMs=3474;cold=True;toggleMs=3474;firstFrameMs=1060;settleMs=5574;frameMs=1866.7;nativeSlots=116;bytes=14401536;slotDelta=0;resolution=1280x720;uiScale=0.667;tooltips=348;shot=projected-menu-Monster-cycle1.png;measured;native=[-391.2,-328.8 550x550];entries=[-391.2,-328.8 550x550];desired=550x550;final=[-341.2,-341.6 550x550];rendered=[-391.2,-328.8 550x550];viewport=<none>;safe=[-955,-535 1910x1070];anchor=[-391.2,-391.6 50x50];direction=Up;topClamped=False;bottomClamped=False;firstSlot=[-391.2,171.2 50x50];lastSlot=[-141.2,-328.8 50x50] | Monster/120/cycle2:rendered=True;slots=116;first=True;middle=True;last=True;bounded=True;scrollNeeded=False;scrollExact=True;firstVisible=True;openMs=116;cold=False;toggleMs=116;firstFrameMs=343;settleMs=1506;frameMs=493.6;nativeSlots=116;bytes=4907008;slotDelta=0;resolution=1280x720;uiScale=0.667;tooltips=348;shot=projected-menu-Monster-cycle2.png;measured;native=[-391.2,-328.8 550x550];entries=[-391.2,-328.8 550x550];desired=550x550;final=[-341.2,-341.6 550x550];rendered=[-391.2,-328.8 550x550];viewport=<none>;safe=[-955,-535 1910x1070];anchor=[-391.2,-391.6 50x50];direction=Up;topClamped=False;bottomClamped=False;firstSlot=[-391.2,171.2 50x50];lastSlot=[-141.2,-328.8 50x50] | Monster/120/cycle3:rendered=True;slots=116;first=True;middle=True;last=True;bounded=True;scrollNeeded=False;scrollExact=True;firstVisible=True;openMs=113;cold=False;toggleMs=113;firstFrameMs=346;settleMs=1516;frameMs=499.3;nativeSlots=116;bytes=4902912;slotDelta=0;resolution=1280x720;uiScale=0.667;tooltips=348;shot=projected-menu-Monster-cycle3.png;measured;native=[-391.2,-328.8 550x550];entries=[-391.2,-328.8 550x550];desired=550x550;final=[-341.2,-341.6 550x550];rendered=[-391.2,-328.8 550x550];viewport=<none>;safe=[-955,-535 1910x1070];anchor=[-391.2,-391.6 50x50];direction=Up;topClamped=False;bottomClamped=False;firstSlot=[-391.2,171.2 50x50];lastSlot=[-141.2,-328.8 50x50] | NaturesAlly/110/cycle1:rendered=True;slots=106;first=True;middle=True;last=True;bounded=True;scrollNeeded=False;scrollExact=True;firstVisible=True;openMs=115;cold=False;toggleMs=115;firstFrameMs=343;settleMs=1528;frameMs=489.4;nativeSlots=106;bytes=4911104;slotDelta=0;resolution=1280x720;uiScale=0.667;tooltips=318;shot=projected-menu-NaturesAlly-cycle1.png;measured;native=[-391.2,-328.8 550x500];entries=[-391.2,-328.8 550x500];desired=550x500;final=[-341.2,-341.6 550x500];rendered=[-391.2,-328.8 550x500];viewport=<none>;safe=[-955,-535 1910x1070];anchor=[-391.2,-391.6 50x50];direction=Up;topClamped=False;bottomClamped=False;firstSlot=[-391.2,121.2 50x50];lastSlot=[-91.2,-328.8 50x50] | NaturesAlly/110/cycle2:rendered=True;slots=106;first=True;middle=True;last=True;bounded=True;scrollNeeded=False;scrollExact=True;firstVisible=True;openMs=120;cold=False;toggleMs=120;firstFrameMs=358;settleMs=1556;frameMs=513.6;nativeSlots=106;bytes=4616192;slotDelta=0;resolution=1280x720;uiScale=0.667;tooltips=318;shot=projected-menu-NaturesAlly-cycle2.png;measured;native=[-391.2,-328.8 550x500];entries=[-391.2,-328.8 550x500];desired=550x500;final=[-341.2,-341.6 550x500];rendered=[-391.2,-328.8 550x500];viewport=<none>;safe=[-955,-535 1910x1070];anchor=[-391.2,-391.6 50x50];direction=Up;topClamped=False;bottomClamped=False;firstSlot=[-391.2,121.2 50x50];lastSlot=[-91.2,-328.8 50x50] | NaturesAlly/110/cycle3:rendered=True;slots=106;first=True;middle=True;last=True;bounded=True;scrollNeeded=False;scrollExact=True;firstVisible=True;openMs=110;cold=False;toggleMs=110;firstFrameMs=348;settleMs=1532;frameMs=505.2;nativeSlots=106;bytes=5017600;slotDelta=0;resolution=1280x720;uiScale=0.667;tooltips=318;shot=projected-menu-NaturesAlly-cycle3.png;measured;native=[-391.2,-328.8 550x500];entries=[-391.2,-328.8 550x500];desired=550x500;final=[-341.2,-341.6 550x500];rendered=[-391.2,-328.8 550x500];viewport=<none>;safe=[-955,-535 1910x1070];anchor=[-391.2,-391.6 50x50];direction=Up;topClamped=False;bottomClamped=False;firstSlot=[-391.2,121.2 50x50];lastSlot=[-91.2,-328.8 50x50]",
+      "status": "FAIL"
+     },
+     {
+      "name": "expanded-summoning-projected-menu-publishes-nothing",
+      "expected": "the live publication surface is unchanged by the measurement",
+      "observed": "publishedParents=18;placements=1179;nativeOptions=29;preservation=0;unclassified=0;placementsExact=True;nativeVariants=8;spiderRows=38;unreadable=0",
+      "status": "PASS"
+     },
+     {
+      "name": "loaded-mod-version",
+      "expected": "0.0.217",
+      "observed": "0.0.217",
+      "status": "PASS"
+     }
+    ]
+   }
+  },
+  "corrected": {
+   "what": "The corrected test with the mods Howie has installed",
+   "run": "20261231T220511Z-owner-0.33.0-projected-summon-menus",
+   "session": "projected-summon-menus",
+   "machine": "DATA (Windows 10), disposable game copy",
+   "summarySha256": "b6e9ddfe2b3009c377ef37c71440ea8dfc068362ef0fcb0faa445049f9f49cfa",
+   "package": {
+    "mode": "development",
+    "version": "0.0.222",
+    "producerCommit": "c4d54582aae93dc850488201b07c2990dc44d742",
+    "packageSha256": "2c576f23af7e3ddf204325c64832202a96120c5282bcc1b47c2aab6f9e6558e6",
+    "dllSha256": "61046daaf79af4fff8548e10b6a45abf7e2d201ba478fbc8d19ef2055d87ea71"
+   },
+   "loader": "owner-0.33.0",
+   "mods": {
+    "BagOfTricks": {
+     "version": "1.16.4",
+     "dllSha256": "d03626594ece0f339aeef03ec7259684af7ddeb8b2edf41936f144848059a0e6"
+    },
+    "BetterVendors": {
+     "version": "2.0.8",
+     "dllSha256": "8843509852964d9016d2996a3050bfbe6f068360c4f2f6b8ff7f6440ca712009"
+    },
+    "CallOfTheWild": {
+     "version": "1.14.4c-2.1",
+     "dllSha256": "4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915"
+    },
+    "CheatMenu": {
+     "version": "1.2.3",
+     "dllSha256": "7d659eb092073ab9e059414f8bfbdfe46991cede56b394f58f7ea2bcc1ff0845"
+    },
+    "CraftMagicItems": {
+     "version": "2.1.0",
+     "dllSha256": "f7c06f32f18932e67bd8e36fa380bf593ec1e88a262c9f9ddb0812bc1d8b209a"
+    },
+    "EddicKingmakerRespec": {
+     "version": "1.0",
+     "dllSha256": "385c1ed87b5acb70092875ce28527cefb5698c64b61d3f706a27dc37161fc4d6"
+    },
+    "KingmakerBugfixes": {
+     "version": "1.3.3",
+     "dllSha256": "87888cbe4ca1b62e151560a8697bf07073dff4446a2e2bc522fac1804b63dca1"
+    },
+    "ProperFlanking2": {
+     "version": "1.2.3-2.1",
+     "dllSha256": "b12baf538f0568b51c3b0e26d8d061d0cc3ad61a18b3e63c8b008c439b8a2666"
+    },
+    "RacesUnleashed": {
+     "version": "1.0.11",
+     "dllSha256": "6d18168cb90ffe60931addc8ee11e42b3ef647ef0e6d4b7ce8980d44659f4cb0"
+    },
+    "SkipIntro": {
+     "version": "1.3.1",
+     "dllSha256": "39802e09decb9a8c6665f97e4f347bd1d9a3acd4bfed2c98f2c72fb28ecc093a"
+    },
+    "TweakOrTreat": {
+     "version": "1.1.0",
+     "dllSha256": "a518324e15632aba46d6c467b156a31e9afd282e9827dee3e79ad14673852b92"
+    },
+    "ZFavoredClass": {
+     "version": "1.3.1",
+     "dllSha256": "dcd3adf98d1a04c30d772381e7c56ce4beff35a98bcea165aff206a2f0aac26c"
+    },
+    "KingmakerGunslinger": {
+     "dllSha256": "61046daaf79af4fff8548e10b6a45abf7e2d201ba478fbc8d19ef2055d87ea71"
+    },
+    "KmgLoaderCompatHarness": {
+     "dllSha256": "97f90ef46127793cfa79c2f45d30ecff79ae05b33d425c922e5d4e32de46e219"
+    }
+   },
+   "result": "pass",
+   "restoration": {
+    "transactionSucceeded": true,
+    "registryRestored": true,
+    "ownerIntegrity": "verified",
+    "ownerSaveFiles": 95,
+    "ownerSavesUnchanged": true,
+    "ownerInstallUnchanged": true,
+    "registry": {
+     "status": "verified",
+     "sha256Before": "cde8c4b87b10ceda36b824311605c817ea48f2e4e03ecb946ce48908f158f5cb",
+     "sha256After": "cde8c4b87b10ceda36b824311605c817ea48f2e4e03ecb946ce48908f158f5cb"
+    }
+   },
+   "launches": [
+    {
+     "label": "01-projected-menus",
+     "seconds": 115,
+     "verdict": "PASS",
+     "problems": [],
+     "harness": "passed",
+     "log": {
+      "present": [
+       "[blueprints][initialize.complete] x1"
+      ],
+      "absent": [
+       "[initialize.root-cause] x0",
+       "[initialize.failed] x0"
+      ],
+      "once": []
+     },
+     "activeMods": [
+      "BagOfTricks 1.16.4",
+      "BetterVendors 2.0.8",
+      "CallOfTheWild 1.14.4c-2.1",
+      "CheatMenu 1.2.3",
+      "CraftMagicItems 2.1.0",
+      "EddicKingmakerRespec 1.0",
+      "KingmakerBugfixes 1.3.3",
+      "KingmakerGunslinger 0.0.222",
+      "KmgLoaderCompatHarness 0.1.0",
+      "ProperFlanking2 1.2.3-2.1",
+      "RacesUnleashed 1.0.11",
+      "SkipIntro 1.3.1",
+      "TweakOrTreat 1.1.0",
+      "ZFavoredClass 1.3.1"
+     ],
+     "harnessResultSha256": "202587041f9bcd0029e1bce00e3f798a7b1b59f5d63ece4196f87ce9df18d137",
+     "steps": [],
+     "observations": {
+      "conditions": {}
+     },
+     "product": {
+      "resultSha256": "240a87aae40759379f4552bf6e6b2063b9e0091ab553db9617c4cea131a14c62",
+      "scenario": "disposable-expanded-summoning-projected-menu",
+      "status": "PASS",
+      "assertions": [
+       {
+        "name": "expanded-summoning-projected-menu",
+        "expected": "120 Summon Monster and 110 Nature's Ally entries render; every entry reachable; popup inside the safe area; scrolling exact; open under 250ms; no slot growth across three cycles",
+        "observed": "subject=path=party-member;unit=StartGamePregenFighterUnit(Hedwirg);attempts=StartGamePregenFighterUnit(Hedwirg):groupSlots=42 | setup=install disabled: it hung the UI rebuild | offered=[SummonMonsterIXBase:116/120,SummonNaturesAllyIX:107/111] | notOfferedToSubject=[KMG_Summoning_Spider_SM_Tier9_GiantTarantula_OneD4PlusOne,KMG_Summoning_Spider_SM_Tier9_GiantBlackWidow_OneD4PlusOne,KMG_Summoning_Spider_SM_Tier9_CrabSpider_OneD4PlusOne,KMG_Summoning_Spider_SNA_Tier9_CrabSpider_OneD4PlusOne,KMG_Summoning_Spider_SNA_Tier9_GiantBlackWidow_OneD4PlusOne,KMG_Summoning_Spider_SM_Tier9_OgreSpider_OneD4PlusOne,KMG_Summoning_Spider_SNA_Tier9_GiantTarantula_OneD4PlusOne,KMG_Summoning_Spider_SNA_Tier9_OgreSpider_OneD4PlusOne] | ordinaryRowsIfHidden=[hidden-row:KMG_Summoning_Ability_SNA_Tier9_StormGiant_One:9f7a70c05e894a5c94050cedd9fe2351,hidden-row:KMG_Summoning_Ability_SM_Tier9_TrumpetArchon_One:b94fadda3c9449bdb39585a1f5567425] | Monster/120/cycle1:rendered=True;slots=120;first=True;middle=True;last=True;bounded=True;scrollNeeded=False;scrollExact=True;firstVisible=True;openMs=2024;cold=True;toggleMs=2024;firstFrameMs=218;settleMs=2851;frameMs=981.1;nativeSlots=120;bytes=18784256;slotDelta=0;resolution=1920x1080;uiScale=1.000;tooltips=360;shot=projected-menu-Monster-cycle1.png;measured;native=[-391.2,-328.8 550x550];entries=[-391.2,-328.8 550x550];desired=550x550;final=[-341.2,-341.6 550x550];rendered=[-391.2,-328.8 550x550];viewport=<none>;safe=[-955,-535 1910x1070];anchor=[-391.2,-391.6 50x50];direction=Up;topClamped=False;bottomClamped=False;firstSlot=[-391.2,171.2 50x50];lastSlot=[58.8,-328.8 50x50] | Monster/120/cycle2:rendered=True;slots=120;first=True;middle=True;last=True;bounded=True;scrollNeeded=False;scrollExact=True;firstVisible=True;openMs=46;cold=False;toggleMs=46;firstFrameMs=213;settleMs=876;frameMs=282.2;nativeSlots=120;bytes=6946816;slotDelta=0;resolution=1920x1080;uiScale=1.000;tooltips=360;shot=projected-menu-Monster-cycle2.png;measured;native=[-391.2,-328.8 550x550];entries=[-391.2,-328.8 550x550];desired=550x550;final=[-341.2,-341.6 550x550];rendered=[-391.2,-328.8 550x550];viewport=<none>;safe=[-955,-535 1910x1070];anchor=[-391.2,-391.6 50x50];direction=Up;topClamped=False;bottomClamped=False;firstSlot=[-391.2,171.2 50x50];lastSlot=[58.8,-328.8 50x50] | Monster/120/cycle3:rendered=True;slots=120;first=True;middle=True;last=True;bounded=True;scrollNeeded=False;scrollExact=True;firstVisible=True;openMs=53;cold=False;toggleMs=53;firstFrameMs=208;settleMs=821;frameMs=284.9;nativeSlots=120;bytes=5980160;slotDelta=0;resolution=1920x1080;uiScale=1.000;tooltips=360;shot=projected-menu-Monster-cycle3.png;measured;native=[-391.2,-328.8 550x550];entries=[-391.2,-328.8 550x550];desired=550x550;final=[-341.2,-341.6 550x550];rendered=[-391.2,-328.8 550x550];viewport=<none>;safe=[-955,-535 1910x1070];anchor=[-391.2,-391.6 50x50];direction=Up;topClamped=False;bottomClamped=False;firstSlot=[-391.2,171.2 50x50];lastSlot=[58.8,-328.8 50x50] | NaturesAlly/110/cycle1:rendered=True;slots=110;first=True;middle=True;last=True;bounded=True;scrollNeeded=False;scrollExact=True;firstVisible=True;openMs=49;cold=False;toggleMs=49;firstFrameMs=197;settleMs=844;frameMs=294.0;nativeSlots=110;bytes=6078464;slotDelta=0;resolution=1920x1080;uiScale=1.000;tooltips=330;shot=projected-menu-NaturesAlly-cycle1.png;measured;native=[-391.2,-328.8 550x500];entries=[-391.2,-328.8 550x500];desired=550x500;final=[-341.2,-341.6 550x500];rendered=[-391.2,-328.8 550x500];viewport=<none>;safe=[-955,-535 1910x1070];anchor=[-391.2,-391.6 50x50];direction=Up;topClamped=False;bottomClamped=False;firstSlot=[-391.2,121.2 50x50];lastSlot=[108.8,-328.8 50x50] | NaturesAlly/110/cycle2:rendered=True;slots=110;first=True;middle=True;last=True;bounded=True;scrollNeeded=False;scrollExact=True;firstVisible=True;openMs=42;cold=False;toggleMs=42;firstFrameMs=199;settleMs=872;frameMs=282.0;nativeSlots=110;bytes=5763072;slotDelta=0;resolution=1920x1080;uiScale=1.000;tooltips=330;shot=projected-menu-NaturesAlly-cycle2.png;measured;native=[-391.2,-328.8 550x500];entries=[-391.2,-328.8 550x500];desired=550x500;final=[-341.2,-341.6 550x500];rendered=[-391.2,-328.8 550x500];viewport=<none>;safe=[-955,-535 1910x1070];anchor=[-391.2,-391.6 50x50];direction=Up;topClamped=False;bottomClamped=False;firstSlot=[-391.2,121.2 50x50];lastSlot=[108.8,-328.8 50x50] | NaturesAlly/110/cycle3:rendered=True;slots=110;first=True;middle=True;last=True;bounded=True;scrollNeeded=False;scrollExact=True;firstVisible=True;openMs=47;cold=False;toggleMs=47;firstFrameMs=204;settleMs=859;frameMs=309.2;nativeSlots=110;bytes=5771264;slotDelta=0;resolution=1920x1080;uiScale=1.000;tooltips=330;shot=projected-menu-NaturesAlly-cycle3.png;measured;native=[-391.2,-328.8 550x500];entries=[-391.2,-328.8 550x500];desired=550x500;final=[-341.2,-341.6 550x500];rendered=[-391.2,-328.8 550x500];viewport=<none>;safe=[-955,-535 1910x1070];anchor=[-391.2,-391.6 50x50];direction=Up;topClamped=False;bottomClamped=False;firstSlot=[-391.2,121.2 50x50];lastSlot=[108.8,-328.8 50x50]",
+        "status": "PASS"
+       },
+       {
+        "name": "expanded-summoning-projected-menu-publishes-nothing",
+        "expected": "the live publication surface is unchanged by the measurement",
+        "observed": "publishedParents=18;placements=1179;nativeOptions=29;preservation=0;unclassified=0;placementsExact=True;nativeVariants=8;spiderRows=38;unreadable=0",
+        "status": "PASS"
+       },
+       {
+        "name": "loaded-mod-version",
+        "expected": "0.0.222",
+        "observed": "0.0.222",
+        "status": "PASS"
+       }
+      ]
+     }
+    }
+   ]
+  }
+ }
+}
