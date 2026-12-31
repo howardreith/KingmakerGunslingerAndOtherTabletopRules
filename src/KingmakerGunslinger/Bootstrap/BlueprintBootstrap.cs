@@ -722,7 +722,7 @@ namespace KingmakerGunslinger.Bootstrap
                 throw new InvalidOperationException("The installed mod directory could not be resolved from the assembly location.");
             }
 
-            BlueprintManifest manifest = BlueprintManifest.Load(modDirectory);
+            BlueprintManifest manifest = BlueprintManifestGeneration.Shared.For(library, modDirectory);
             context.Logger.Info(
                 "blueprints",
                 "manifest.loaded",

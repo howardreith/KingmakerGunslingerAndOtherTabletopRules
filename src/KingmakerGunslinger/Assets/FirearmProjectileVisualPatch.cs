@@ -45,8 +45,12 @@ namespace KingmakerGunslinger.Assets
                 Hidden.Remove(projectile.View);
                 Hidden.Add(projectile.View, disabled);
                 System.Threading.Interlocked.Increment(ref _hidden);
-                RecordOrigin(projectile, disabled.Length);
-                FirearmMuzzleDischargeCue.Play(projectile);
+                // One search serves the record and the flash: the same shot, weapon and hand.
+                bool offHand;
+                Transform muzzle = FirearmMuzzleDischargeCue.FindMuzzle(projectile.Launcher,
+                    projectile.AttackRoll == null ? null : projectile.AttackRoll.Weapon, out offHand);
+                RecordOrigin(projectile, disabled.Length, muzzle);
+                FirearmMuzzleDischargeCue.Play(projectile, muzzle);
             }
             catch (Exception exception)
             {
@@ -61,6 +65,9 @@ namespace KingmakerGunslinger.Assets
         internal static void Restore(GameObject instance)
         {
             Renderer[] disabled;
+            // The pool releases every effect in the game through here. Each hidden view raises the first count and each
+            // restored one the second, so equal counts mean that none is waiting.
+            if (HiddenViews == RestoredViews) return;
             if (instance == null || !Hidden.TryGetValue(instance, out disabled)) return;
             Hidden.Remove(instance);
             foreach (Renderer renderer in disabled)
@@ -69,22 +76,21 @@ namespace KingmakerGunslinger.Assets
         }
 
         /// <summary>Records the projectile's actual engine origin against the firing pistol's authored muzzle.</summary>
-        private static void RecordOrigin(Projectile projectile, int hiddenRenderers)
+        private static void RecordOrigin(Projectile projectile, int hiddenRenderers, Transform muzzle)
         {
             ModContext context;
             if (!ModContext.TryGet(out context)) return;
             ItemEntityWeapon weapon = projectile.AttackRoll == null ? null : projectile.AttackRoll.Weapon;
             string hand = "unknown";
-            Transform muzzle = null;
             var launcher = projectile.Launcher;
             if (weapon != null && launcher != null && launcher.Body != null && launcher.View != null &&
                 launcher.View.HandsEquipment != null)
             {
                 bool offHand = ReferenceEquals(launcher.Body.SecondaryHand.MaybeWeapon, weapon);
                 hand = offHand ? "off" : ReferenceEquals(launcher.Body.PrimaryHand.MaybeWeapon, weapon) ? "main" : "neither";
-                GameObject model = launcher.View.HandsEquipment.GetWeaponModel(offHand);
-                muzzle = model == null ? null : model.GetComponentsInChildren<Transform>(true)
-                    .FirstOrDefault(marker => marker.name == "Muzzle");
+                // A weapon in neither hand flashes nowhere; the record then measures from the main hand's model.
+                if (hand == "neither")
+                    muzzle = FirearmMuzzleDischargeCue.MuzzleOf(launcher.View.HandsEquipment.GetWeaponModel(false));
             }
             context.Logger.Info("presentation", "firearm-projectile.hidden", string.Format(CultureInfo.InvariantCulture,
                 "hand={0};item={1};sourceBone={2};launch={3};muzzleToLaunchMeters={4};renderersHidden={5}",

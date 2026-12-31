@@ -19,7 +19,9 @@ namespace KingmakerGunslinger.ElementalRaces
         private static ModContext _context;
         private static DormantElementalCharacterTraitGraph _graph;
         private static ElementalCharacterTraitPublicationTransaction<BlueprintFeature> _publication;
+        private const string SettingsGui="favored-class-settings-gui-completed";
         private static bool _attached, _reconciling;
+        private static string _reported;
         private static UnityModManager.ModEntry _host;
         private static Action<UnityModManager.ModEntry> _hostGui, _hostSave;
         private static Func<UnityModManager.ModEntry,bool,bool> _hostToggle;
@@ -73,7 +75,7 @@ namespace KingmakerGunslinger.ElementalRaces
             if(host==null || ReferenceEquals(_host,host)) return;
             if(_host!=null) throw new InvalidOperationException("Foreign host replacement during the current process.");
             _host=host; _hostGui=host.OnGUI; _hostSave=host.OnSaveGUI; _hostToggle=host.OnToggle;
-            host.OnGUI=entry=> { try { _hostGui?.Invoke(entry); } finally { Reconcile("favored-class-settings-gui-completed"); } };
+            host.OnGUI=entry=> { try { _hostGui?.Invoke(entry); } finally { Reconcile(SettingsGui); } };
             host.OnSaveGUI=entry=> { try { _hostSave?.Invoke(entry); } finally { Reconcile("favored-class-settings-save-completed"); } };
             host.OnToggle=(entry,enabled)=>
             {
@@ -106,14 +108,15 @@ namespace KingmakerGunslinger.ElementalRaces
                 var graph=resolved ?? (created=DormantElementalCharacterTraitFactory.CreateDetached(library,races,wings,host,ProviderModuleEnabled,ProjectAssetIcons.RequireIcon));
                 ElementalCharacterTraitNativeGraph.Validate(graph,races.OrderedRaces(),wings);
                 if(host.IsCompatible) ElementalCharacterTraitNativeGraph.BindExactRacePrerequisites(graph,races.OrderedRaces(),host.Contract);
-                registration=new ElementalCharacterTraitNativeRegistration(library,BlueprintManifest.Load(_context.ModEntry.Path),graph,existing);
+                registration=new ElementalCharacterTraitNativeRegistration(library,BlueprintManifestGeneration.Shared.For(library,_context.ModEntry.Path),graph,existing);
                 bool ready=host.IsCompatible && host.Contract.TraitsEnabled && ProviderModuleEnabled;
                 if(!ready)
                 {
                     RemoveAcquisition();
                     registration.Apply();
                     _graph=graph; Failure=null;
-                    _context.Logger.Info("elemental-character-traits","identities-resolvable-acquisition-off",checkpoint);
+                    if(Changed(checkpoint,"off"))
+                        _context.Logger.Info("elemental-character-traits","identities-resolvable-acquisition-off",checkpoint);
                     return true;
                 }
                 if(_publication!=null)
@@ -124,7 +127,7 @@ namespace KingmakerGunslinger.ElementalRaces
                         if(selection.AllFeatures.Count(f=>ReferenceEquals(f,graph.Features[i]))!=1)
                             throw new InvalidOperationException("Owned selector membership changed after publication.");
                     registration.Apply();
-                    _graph=graph; Failure=null;return true;
+                    _graph=graph; Failure=null; _reported="published"; return true;
                 }
                 var target=host.Contract.RaceTraits;
                 var conditions=new ElementalCharacterTraitPublicationConditions(true,true,true,true,true,target.AssetGuid,
@@ -140,7 +143,7 @@ namespace KingmakerGunslinger.ElementalRaces
                         ElementalCharacterTraitNativeGraph.Validate(graph,races.OrderedRaces(),wings);
                     },new CharacterTraitPublicationStep(registration.Apply,registration.Rollback));
                 transaction.Commit();
-                _graph=graph; _publication=transaction; Failure=null;
+                _graph=graph; _publication=transaction; Failure=null; _reported="published";
                 _context.Logger.Info("elemental-character-traits","all-four-published",checkpoint+";registered=11;racial_traits=4;foreign-preserved=true");
                 return true;
             }
@@ -152,10 +155,20 @@ namespace KingmakerGunslinger.ElementalRaces
                 if(created!=null && !ElementalCharacterTraitCatalog.Nodes().Any(n=>
                     BlueprintBootstrap.Library.BlueprintsByAssetId.ContainsKey(n.Guid)))
                     try { created.Dispose(); } catch(Exception cleanup) { Failure+="\n"+cleanup; }
-                _context.Logger.Failure("elemental-character-traits","publication-blocked",checkpoint,error);
+                if(Changed(checkpoint,Failure))
+                    _context.Logger.Failure("elemental-character-traits","publication-blocked",checkpoint,error);
                 return false;
             }
             finally { _reconciling=false; }
+        }
+        // The host's settings window repeats its checkpoint for every GUI event.
+        // The same outcome is then reported once; any other checkpoint, and any
+        // different outcome or error, is always reported.
+        private static bool Changed(string checkpoint,string outcome)
+        {
+            bool repeated=checkpoint==SettingsGui && _reported==outcome;
+            _reported=outcome;
+            return !repeated;
         }
         internal static void RemoveAcquisition()
         {

@@ -1,0 +1,1602 @@
+{
+ "what": "Unchanged values from the four sessions of bt-fix-328 on DATA, 2026-12-31, disposable game copy. Each run names the SHA-256 of the private record it was read from. Fighter rows are attack/damage bonus and training rank. Identifiers of creatures are replaced.",
+ "build": {
+  "package": "bt-fix-328",
+  "commit": "082af19da1796399941871242cda277e038bd21b",
+  "packageFile": "KingmakerGunslinger-0.0.222-development-bt-fix-328-082af19da179.zip",
+  "packageSha256": "37bbf6b897d88bb50515924919de5e5870be302839e4dd31ff3f65635bb206af",
+  "packageBytes": 75683690,
+  "dllSha256": "73836aab4d14f5fea065aeaf097d88a9f80594258c6e443b55abe717493ce342",
+  "dllMvid": "3f778f0e-3302-4849-b6df-1bac1e79c8d2",
+  "dllBytes": 23327744,
+  "harnessSha256": "9e84ba3c9343483beebb5a766f52cc264af1c976c9bb8c7b4db348dca822ab5b",
+  "harnessBytes": 5864960,
+  "selectedTests": {
+   "terms": {"loader-compat": 16, "fighter-firearms.": 5, "blueprints.manifest-generation": 5, "firearm-followup.snap-shot": 2, "gun-chemist.stacking-": 8, "localized-compat.": 4},
+   "total": 40,
+   "failed": 0,
+   "logSha256": "d4d4f43e5f08993b485afa746cf66f4b00254b07cf7a64eaccbd081dafbdd4d7"
+  },
+  "contains": "master v0.0.222 (bfa1090a6)"
+ },
+ "fighterFirearms": {
+  "session": "20261231T053059Z",
+  "sourceSha256": "3cfdaa8551b9755963d57d54b92c7b911896920f6369d983042cec6b18113d84",
+  "status": "passed",
+  "failure": null,
+  "startedUtc": "2026-12-31T05:31:40.7263436Z",
+  "finishedUtc": "2026-12-31T05:36:06.8024561Z",
+  "steps": [
+   {"step": "expectMods(KingmakerGunslinger,CallOfTheWild,KmgLoaderCompatHarness)", "status": "Done", "failure": null, "isolationRestored": true},
+   {"step": "kmgDeedLifecycle[fighterFirearmLevels](fighterFirearmLevels)", "status": "Done", "failure": null, "isolationRestored": true},
+   {"step": "kmgDeedLifecycle[fighterFirearmBonuses](fighterFirearmBonuses)", "status": "Done", "failure": null, "isolationRestored": true},
+   {"step": "kmgDeedLifecycle[fighterFirearmGloves](fighterFirearmGloves)", "status": "Done", "failure": null, "isolationRestored": true},
+   {"step": "kmgDeedLifecycle[fighterFirearmShots](fighterFirearmShots)", "status": "Done", "failure": null, "isolationRestored": true},
+   {"step": "kmgDeedLifecycle[fighterFirearmOrdnance](fighterFirearmOrdnance)", "status": "Done", "failure": null, "isolationRestored": true}
+  ],
+  "clean-up": [
+   {"step": "fighterFirearmLevels", "findings": [], "endedBecause": "", "cleanupSteps": 13, "cleanupFailures": [], "passed": true, "isolationRestored": true},
+   {"step": "fighterFirearmBonuses", "findings": [], "endedBecause": "", "cleanupSteps": 10, "cleanupFailures": [], "passed": true, "isolationRestored": true},
+   {"step": "fighterFirearmGloves", "findings": [], "endedBecause": "", "cleanupSteps": 12, "cleanupFailures": [], "passed": true, "isolationRestored": true},
+   {"step": "fighterFirearmShots", "findings": [], "endedBecause": "", "cleanupSteps": 14, "cleanupFailures": [], "passed": true, "isolationRestored": true},
+   {"step": "fighterFirearmOrdnance", "findings": [], "endedBecause": "", "cleanupSteps": 14, "cleanupFailures": [], "passed": true, "isolationRestored": true}
+  ],
+  "equalToTheRecordInDocsEvidence": {
+   "ranks by level": true,
+   "advanced training at level 9": true,
+   "both choice lists without Firearms equal the released 0.0.221, Firearms once": true,
+   "attack and damage bonuses (seven rank combinations, Test Musket, Gun Training)": true,
+   "a gun swung as a club": true,
+   "gloves, nine stages": true,
+   "cancelled choice": true,
+   "character sheets of the shooters": true,
+   "verdicts of the shot comparisons": true
+  },
+  "ranksByLevel": {"native": "00001111222233334", "first": "00001111222233334", "late": "00000000111122223"},
+  "advancedTrainingAt9": {
+   "crossbowsFirst": {
+    "choices": {
+     "VersatileWeaponTraining": {"open": true, "requirements": {"0:PrerequisiteFeaturesFromList": true}},
+     "DazzlingIntimidationAdvancedWeaponTrainingFeature": {"open": true, "requirements": {"0:PrerequisiteFeaturesFromList": true}},
+     "DefensiveWeaponTrainingAdvancedWeaponTrainingFeature": {"open": true, "requirements": {"0:PrerequisiteFeaturesFromList": true}},
+     "FightersFinesseAdvancedWeaponTrainingFeature": {"open": false, "requirements": {"0:PrerequisiteFeature": false, "1:PrerequisiteFeaturesFromList": true}},
+     "FocusedWeaponAdvancedWeaponTrainingFeatureSelection": {"open": true, "requirements": {"0:PrerequisiteFeaturesFromList": true}},
+     "TrainedGraceeAdvancedWeaponTrainingFeature": {"open": false, "requirements": {"0:PrerequisiteFeature": false, "1:PrerequisiteFeaturesFromList": true}},
+     "TrainedThrowAdvancedWeaponTrainingFeature": {"open": true, "requirements": {"0:PrerequisiteFeaturesFromList": true}},
+     "WarriorSpiritEnchancementFeatureSelection": {"open": true, "requirements": {"0:PrerequisiteNoFeature": true, "1:PrerequisiteFeaturesFromList": true}}
+    },
+    "feats": {
+     "AdvancedWeaponTrainingExtra1FeatureSelection": {"open": true, "requirements": {"0:PrerequisiteClassLevel": true, "1:PrerequisiteFeaturesFromList": true, "2:PrerequisiteNoFeature": true}},
+     "AdvancedWeaponTrainingExtra2FeatureSelection": {"open": false, "requirements": {"0:PrerequisiteClassLevel": false, "1:PrerequisiteFeaturesFromList": true, "2:PrerequisiteNoFeature": true}},
+     "AdvancedWeaponTrainingExtra3FeatureSelection": {"open": false, "requirements": {"0:PrerequisiteClassLevel": false, "1:PrerequisiteFeaturesFromList": true, "2:PrerequisiteNoFeature": true}},
+     "AdvancedWeaponTrainingExtra4FeatureSelection": {"open": false, "requirements": {"0:PrerequisiteClassLevel": false, "1:PrerequisiteFeaturesFromList": true, "2:PrerequisiteNoFeature": true}}
+    },
+    "focusedWeaponCount": 77,
+    "focusedWeapon": ["HeavyCrossbowFocusedWeaponAdvancedWeaponTrainingFeatureSelection", "LightCrossbowFocusedWeaponAdvancedWeaponTrainingFeatureSelection"]
+   },
+   "firearmsFirst": {
+    "choices": {
+     "VersatileWeaponTraining": {"open": false, "requirements": {"0:PrerequisiteFeaturesFromList": false}},
+     "DazzlingIntimidationAdvancedWeaponTrainingFeature": {"open": false, "requirements": {"0:PrerequisiteFeaturesFromList": false}},
+     "DefensiveWeaponTrainingAdvancedWeaponTrainingFeature": {"open": false, "requirements": {"0:PrerequisiteFeaturesFromList": false}},
+     "FightersFinesseAdvancedWeaponTrainingFeature": {"open": false, "requirements": {"0:PrerequisiteFeature": false, "1:PrerequisiteFeaturesFromList": false}},
+     "FocusedWeaponAdvancedWeaponTrainingFeatureSelection": {"open": false, "requirements": {"0:PrerequisiteFeaturesFromList": false}},
+     "TrainedGraceeAdvancedWeaponTrainingFeature": {"open": false, "requirements": {"0:PrerequisiteFeature": false, "1:PrerequisiteFeaturesFromList": false}},
+     "TrainedThrowAdvancedWeaponTrainingFeature": {"open": false, "requirements": {"0:PrerequisiteFeaturesFromList": false}},
+     "WarriorSpiritEnchancementFeatureSelection": {"open": false, "requirements": {"0:PrerequisiteNoFeature": true, "1:PrerequisiteFeaturesFromList": false}}
+    },
+    "feats": {
+     "AdvancedWeaponTrainingExtra1FeatureSelection": {"open": false, "requirements": {"0:PrerequisiteClassLevel": true, "1:PrerequisiteFeaturesFromList": false, "2:PrerequisiteNoFeature": true}},
+     "AdvancedWeaponTrainingExtra2FeatureSelection": {"open": false, "requirements": {"0:PrerequisiteClassLevel": false, "1:PrerequisiteFeaturesFromList": false, "2:PrerequisiteNoFeature": true}},
+     "AdvancedWeaponTrainingExtra3FeatureSelection": {"open": false, "requirements": {"0:PrerequisiteClassLevel": false, "1:PrerequisiteFeaturesFromList": false, "2:PrerequisiteNoFeature": true}},
+     "AdvancedWeaponTrainingExtra4FeatureSelection": {"open": false, "requirements": {"0:PrerequisiteClassLevel": false, "1:PrerequisiteFeaturesFromList": false, "2:PrerequisiteNoFeature": true}}
+    },
+    "focusedWeaponCount": 77,
+    "focusedWeapon": []
+   }
+  },
+  "covered weapons": 40,
+  "numbers read": 2324,
+  "bonuses": {
+   "firearms/crossbows ranks": {
+    "0/0": {
+     "KMG_EarlyPistol_Item": "14/0 rank 0",
+     "KMG_EarlyMusket_Item": "14/0 rank 0",
+     "KMG_EarlyBlunderbuss_Item": "14/0 rank 0",
+     "StandardLightCrossbow": "14/0 rank 0",
+     "StandardHeavyCrossbow": "14/0 rank 0",
+     "KMG_EasternWeapons_Nodachi_ColdIron_Item": "12/3 rank 0"
+    },
+    "0/1": {
+     "KMG_EarlyPistol_Item": "14/0 rank 0",
+     "KMG_EarlyMusket_Item": "14/0 rank 0",
+     "KMG_EarlyBlunderbuss_Item": "14/0 rank 0",
+     "StandardLightCrossbow": "15/1 rank 1",
+     "StandardHeavyCrossbow": "15/1 rank 1",
+     "KMG_EasternWeapons_Nodachi_ColdIron_Item": "12/3 rank 0"
+    },
+    "1/0": {
+     "KMG_EarlyPistol_Item": "15/1 rank 1",
+     "KMG_EarlyMusket_Item": "15/1 rank 1",
+     "KMG_EarlyBlunderbuss_Item": "15/1 rank 1",
+     "StandardLightCrossbow": "14/0 rank 0",
+     "StandardHeavyCrossbow": "14/0 rank 0",
+     "KMG_EasternWeapons_Nodachi_ColdIron_Item": "12/3 rank 0"
+    },
+    "1/1": {
+     "KMG_EarlyPistol_Item": "15/1 rank 1",
+     "KMG_EarlyMusket_Item": "15/1 rank 1",
+     "KMG_EarlyBlunderbuss_Item": "15/1 rank 1",
+     "StandardLightCrossbow": "15/1 rank 1",
+     "StandardHeavyCrossbow": "15/1 rank 1",
+     "KMG_EasternWeapons_Nodachi_ColdIron_Item": "12/3 rank 0"
+    },
+    "1/3": {
+     "KMG_EarlyPistol_Item": "15/1 rank 1",
+     "KMG_EarlyMusket_Item": "15/1 rank 1",
+     "KMG_EarlyBlunderbuss_Item": "15/1 rank 1",
+     "StandardLightCrossbow": "17/3 rank 3",
+     "StandardHeavyCrossbow": "17/3 rank 3",
+     "KMG_EasternWeapons_Nodachi_ColdIron_Item": "12/3 rank 0"
+    },
+    "3/1": {
+     "KMG_EarlyPistol_Item": "17/3 rank 3",
+     "KMG_EarlyMusket_Item": "17/3 rank 3",
+     "KMG_EarlyBlunderbuss_Item": "17/3 rank 3",
+     "StandardLightCrossbow": "15/1 rank 1",
+     "StandardHeavyCrossbow": "15/1 rank 1",
+     "KMG_EasternWeapons_Nodachi_ColdIron_Item": "12/3 rank 0"
+    },
+    "4/0": {
+     "KMG_EarlyPistol_Item": "18/4 rank 4",
+     "KMG_EarlyMusket_Item": "18/4 rank 4",
+     "KMG_EarlyBlunderbuss_Item": "18/4 rank 4",
+     "StandardLightCrossbow": "14/0 rank 0",
+     "StandardHeavyCrossbow": "14/0 rank 0",
+     "KMG_EasternWeapons_Nodachi_ColdIron_Item": "12/3 rank 0"
+    }
+   },
+   "Test Musket": {
+    "0/0": {"test": "14/0 rank 0", "production": "14/0 rank 0", "battered": "14/0 rank 0"},
+    "3/0": {"test": "14/0 rank 0", "production": "17/3 rank 3", "battered": "17/3 rank 3"},
+    "0/3": {"test": "14/0 rank 0", "production": "14/0 rank 0", "battered": "14/0 rank 0"},
+    "3/3": {"test": "14/0 rank 0", "production": "17/3 rank 3", "battered": "17/3 rank 3"}
+   },
+   "Gun Training": {
+    "gunTraining": {
+     "KMG_EarlyPistol_Item": "14/4 rank 0",
+     "KMG_EarlyMusket_Item": "14/0 rank 0",
+     "KMG_EarlyBlunderbuss_Item": "14/0 rank 0",
+     "StandardLightCrossbow": "14/0 rank 0",
+     "StandardHeavyCrossbow": "14/0 rank 0",
+     "KMG_EasternWeapons_Nodachi_ColdIron_Item": "12/3 rank 0"
+    },
+    "both": {
+     "KMG_EarlyPistol_Item": "15/5 rank 1",
+     "KMG_EarlyMusket_Item": "15/1 rank 1",
+     "KMG_EarlyBlunderbuss_Item": "15/1 rank 1",
+     "StandardLightCrossbow": "14/0 rank 0",
+     "StandardHeavyCrossbow": "14/0 rank 0",
+     "KMG_EasternWeapons_Nodachi_ColdIron_Item": "12/3 rank 0"
+    }
+   },
+   "gun swung as a club": {"club": "KMG_PistolWhip_TwoHanded_Item", "plain": "12/3 rank 0", "trained": "12/3 rank 0", "trained+twoHanded": "13/4 rank 1", "twoHanded": "13/4 rank 1"}
+  },
+  "gloves": {
+   "level 4, gloves worn": {
+    "gain over the Bows Fighter": {"firearms": "0/0", "crossbows": "0/0"},
+    "ranks": {"firearms": {}, "crossbows": {}},
+    "numbers": {"firearms": {"pistol": "13/0 rank 0", "crossbow": "13/0 rank 0"}, "crossbows": {"pistol": "13/0 rank 0", "crossbow": "13/0 rank 0"}, "bows": {"pistol": "13/0 rank 0", "crossbow": "13/0 rank 0"}}
+   },
+   "choice previewed and cancelled": {
+    "gain over the Bows Fighter": {"firearms": "0/0", "crossbows": "0/0"},
+    "ranks": {"firearms": {}, "crossbows": {}},
+    "numbers": {"firearms": {"pistol": "13/0 rank 0", "crossbow": "13/0 rank 0"}, "crossbows": {"pistol": "13/0 rank 0", "crossbow": "13/0 rank 0"}, "bows": {"pistol": "13/0 rank 0", "crossbow": "13/0 rank 0"}}
+   },
+   "level 5 taken with the gloves worn": {
+    "gain over the Bows Fighter": {"firearms": "1/1", "crossbows": "1/1"},
+    "ranks": {"firearms": {"KMG_WeaponTrainingFirearms": 1}, "crossbows": {"WeaponTrainingCrossbows": 1}},
+    "numbers": {"firearms": {"pistol": "15/1 rank 1", "crossbow": "14/0 rank 0"}, "crossbows": {"pistol": "14/0 rank 0", "crossbow": "15/1 rank 1"}, "bows": {"pistol": "14/0 rank 0", "crossbow": "14/0 rank 0"}}
+   },
+   "gloves taken off": {
+    "gain over the Bows Fighter": {"firearms": "1/1", "crossbows": "1/1"},
+    "ranks": {"firearms": {"KMG_WeaponTrainingFirearms": 1}, "crossbows": {"WeaponTrainingCrossbows": 1}},
+    "numbers": {"firearms": {"pistol": "15/1 rank 1", "crossbow": "14/0 rank 0"}, "crossbows": {"pistol": "14/0 rank 0", "crossbow": "15/1 rank 1"}, "bows": {"pistol": "14/0 rank 0", "crossbow": "14/0 rank 0"}}
+   },
+   "gloves put on again": {
+    "gain over the Bows Fighter": {"firearms": "3/3", "crossbows": "3/3"},
+    "ranks": {"firearms": {"KMG_WeaponTrainingFirearms": 3}, "crossbows": {"WeaponTrainingCrossbows": 3}},
+    "numbers": {"firearms": {"pistol": "17/3 rank 3", "crossbow": "14/0 rank 0"}, "crossbows": {"pistol": "14/0 rank 0", "crossbow": "17/3 rank 3"}, "bows": {"pistol": "14/0 rank 0", "crossbow": "14/0 rank 0"}}
+   },
+   "gloves taken off again": {
+    "gain over the Bows Fighter": {"firearms": "1/1", "crossbows": "1/1"},
+    "ranks": {"firearms": {"KMG_WeaponTrainingFirearms": 1}, "crossbows": {"WeaponTrainingCrossbows": 1}},
+    "numbers": {"firearms": {"pistol": "15/1 rank 1", "crossbow": "14/0 rank 0"}, "crossbows": {"pistol": "14/0 rank 0", "crossbow": "15/1 rank 1"}, "bows": {"pistol": "14/0 rank 0", "crossbow": "14/0 rank 0"}}
+   },
+   "level 9 raised with the gloves worn": {
+    "gain over the Bows Fighter": {"firearms": "4/4", "crossbows": "4/4"},
+    "ranks": {"firearms": {"KMG_WeaponTrainingFirearms": 4, "WeaponTrainingAxes": 1}, "crossbows": {"WeaponTrainingCrossbows": 4, "WeaponTrainingAxes": 1}},
+    "numbers": {"firearms": {"pistol": "23/4 rank 4", "crossbow": "19/0 rank 0"}, "crossbows": {"pistol": "19/0 rank 0", "crossbow": "23/4 rank 4"}, "bows": {"pistol": "19/0 rank 0", "crossbow": "19/0 rank 0"}}
+   },
+   "level 9, gloves taken off": {
+    "gain over the Bows Fighter": {"firearms": "2/2", "crossbows": "2/2"},
+    "ranks": {"firearms": {"KMG_WeaponTrainingFirearms": 2, "WeaponTrainingAxes": 1}, "crossbows": {"WeaponTrainingCrossbows": 2, "WeaponTrainingAxes": 1}},
+    "numbers": {"firearms": {"pistol": "21/2 rank 2", "crossbow": "19/0 rank 0"}, "crossbows": {"pistol": "19/0 rank 0", "crossbow": "21/2 rank 2"}, "bows": {"pistol": "19/0 rank 0", "crossbow": "19/0 rank 0"}}
+   },
+   "level 9, gloves put on again": {
+    "gain over the Bows Fighter": {"firearms": "4/4", "crossbows": "4/4"},
+    "ranks": {"firearms": {"KMG_WeaponTrainingFirearms": 4, "WeaponTrainingAxes": 3}, "crossbows": {"WeaponTrainingCrossbows": 4, "WeaponTrainingAxes": 3}},
+    "numbers": {"firearms": {"pistol": "23/4 rank 4", "crossbow": "19/0 rank 0"}, "crossbows": {"pistol": "19/0 rank 0", "crossbow": "23/4 rank 4"}, "bows": {"pistol": "19/0 rank 0", "crossbow": "19/0 rank 0"}}
+   }
+  },
+  "cancelledChoice": {"firearms": {"previewTrainings": {"KMG_WeaponTrainingFirearms": 1}, "cancelled": true, "classLevelAfter": 4}, "crossbows": {"previewTrainings": {"WeaponTrainingCrossbows": 1}, "cancelled": true, "classLevelAfter": 4}},
+  "shots": {
+   "pistol natural 15": {
+    "verdict": "ok",
+    "trained": {
+     "attacks": [
+      {
+       "weapon": "KMG_EarlyPistol_Item",
+       "hand": "primary",
+       "target": "id A",
+       "natural": 15,
+       "attack bonus": 82,
+       "hit": true,
+       "critical": false,
+       "training in attack": ["f47b94d0eb924f21a4c536e584739edf:1"],
+       "training in damage": ["f47b94d0eb924f21a4c536e584739edf:1"],
+       "weapon damage": [[{"type": "PhysicalDamage", "dice": "1d8", "flat": 11}]]
+      }
+     ],
+     "command": {"acted": true, "finished": true, "result": "Success"}
+    },
+    "control": {
+     "attacks": [
+      {
+       "weapon": "KMG_EarlyPistol_Item",
+       "hand": "primary",
+       "target": "id A",
+       "natural": 15,
+       "attack bonus": 81,
+       "hit": true,
+       "critical": false,
+       "training in attack": [],
+       "training in damage": [],
+       "weapon damage": [[{"type": "PhysicalDamage", "dice": "1d8", "flat": 10}]]
+      }
+     ],
+     "command": {"acted": true, "finished": true, "result": "Success"}
+    }
+   },
+   "pistol natural 20": {
+    "verdict": "ok",
+    "trained": {
+     "attacks": [
+      {
+       "weapon": "KMG_EarlyPistol_Item",
+       "hand": "primary",
+       "target": "id A",
+       "natural": 20,
+       "attack bonus": 82,
+       "hit": true,
+       "critical": true,
+       "training in attack": ["f47b94d0eb924f21a4c536e584739edf:1"],
+       "training in damage": ["f47b94d0eb924f21a4c536e584739edf:1"],
+       "weapon damage": [[{"type": "PhysicalDamage", "dice": "1d8", "flat": 11}]]
+      }
+     ],
+     "command": {"acted": true, "finished": true, "result": "Success"}
+    },
+    "control": {
+     "attacks": [
+      {
+       "weapon": "KMG_EarlyPistol_Item",
+       "hand": "primary",
+       "target": "id A",
+       "natural": 20,
+       "attack bonus": 81,
+       "hit": true,
+       "critical": true,
+       "training in attack": [],
+       "training in damage": [],
+       "weapon damage": [[{"type": "PhysicalDamage", "dice": "1d8", "flat": 10}]]
+      }
+     ],
+     "command": {"acted": true, "finished": true, "result": "Success"}
+    }
+   },
+   "musket natural 15": {
+    "verdict": "ok",
+    "trained": {
+     "attacks": [
+      {
+       "weapon": "KMG_EarlyMusket_Item",
+       "hand": "primary",
+       "target": "id A",
+       "natural": 15,
+       "attack bonus": 82,
+       "hit": true,
+       "critical": false,
+       "training in attack": ["f47b94d0eb924f21a4c536e584739edf:1"],
+       "training in damage": ["f47b94d0eb924f21a4c536e584739edf:1"],
+       "weapon damage": [[{"type": "PhysicalDamage", "dice": "1d12", "flat": 1}]]
+      }
+     ],
+     "command": {"acted": true, "finished": true, "result": "Success"}
+    },
+    "control": {
+     "attacks": [
+      {
+       "weapon": "KMG_EarlyMusket_Item",
+       "hand": "primary",
+       "target": "id A",
+       "natural": 15,
+       "attack bonus": 81,
+       "hit": true,
+       "critical": false,
+       "training in attack": [],
+       "training in damage": [],
+       "weapon damage": [[{"type": "PhysicalDamage", "dice": "1d12", "flat": 0}]]
+      }
+     ],
+     "command": {"acted": true, "finished": true, "result": "Success"}
+    }
+   },
+   "musket natural 20": {
+    "verdict": "ok",
+    "trained": {
+     "attacks": [
+      {
+       "weapon": "KMG_EarlyMusket_Item",
+       "hand": "primary",
+       "target": "id A",
+       "natural": 20,
+       "attack bonus": 82,
+       "hit": true,
+       "critical": true,
+       "training in attack": ["f47b94d0eb924f21a4c536e584739edf:1"],
+       "training in damage": ["f47b94d0eb924f21a4c536e584739edf:1"],
+       "weapon damage": [[{"type": "PhysicalDamage", "dice": "1d12", "flat": 1}]]
+      }
+     ],
+     "command": {"acted": true, "finished": true, "result": "Success"}
+    },
+    "control": {
+     "attacks": [
+      {
+       "weapon": "KMG_EarlyMusket_Item",
+       "hand": "primary",
+       "target": "id A",
+       "natural": 20,
+       "attack bonus": 81,
+       "hit": true,
+       "critical": true,
+       "training in attack": [],
+       "training in damage": [],
+       "weapon damage": [[{"type": "PhysicalDamage", "dice": "1d12", "flat": 0}]]
+      }
+     ],
+     "command": {"acted": true, "finished": true, "result": "Success"}
+    }
+   },
+   "blunderbuss natural 15": {
+    "verdict": "ok",
+    "trained": {
+     "attacks": [
+      {
+       "weapon": "KMG_EarlyBlunderbuss_Item",
+       "hand": "primary",
+       "target": "id A",
+       "natural": 15,
+       "attack bonus": 82,
+       "hit": true,
+       "critical": false,
+       "training in attack": ["f47b94d0eb924f21a4c536e584739edf:1"],
+       "training in damage": ["f47b94d0eb924f21a4c536e584739edf:1"],
+       "weapon damage": [[{"type": "PhysicalDamage", "dice": "1d8", "flat": 1}]]
+      }
+     ],
+     "command": {"acted": true, "finished": true, "result": "Success"}
+    },
+    "control": {
+     "attacks": [
+      {
+       "weapon": "KMG_EarlyBlunderbuss_Item",
+       "hand": "primary",
+       "target": "id A",
+       "natural": 15,
+       "attack bonus": 81,
+       "hit": true,
+       "critical": false,
+       "training in attack": [],
+       "training in damage": [],
+       "weapon damage": [[{"type": "PhysicalDamage", "dice": "1d8", "flat": 0}]]
+      }
+     ],
+     "command": {"acted": true, "finished": true, "result": "Success"}
+    }
+   },
+   "blunderbuss natural 20": {
+    "verdict": "ok",
+    "trained": {
+     "attacks": [
+      {
+       "weapon": "KMG_EarlyBlunderbuss_Item",
+       "hand": "primary",
+       "target": "id A",
+       "natural": 20,
+       "attack bonus": 82,
+       "hit": true,
+       "critical": true,
+       "training in attack": ["f47b94d0eb924f21a4c536e584739edf:1"],
+       "training in damage": ["f47b94d0eb924f21a4c536e584739edf:1"],
+       "weapon damage": [[{"type": "PhysicalDamage", "dice": "1d8", "flat": 1}]]
+      }
+     ],
+     "command": {"acted": true, "finished": true, "result": "Success"}
+    },
+    "control": {
+     "attacks": [
+      {
+       "weapon": "KMG_EarlyBlunderbuss_Item",
+       "hand": "primary",
+       "target": "id A",
+       "natural": 20,
+       "attack bonus": 81,
+       "hit": true,
+       "critical": true,
+       "training in attack": [],
+       "training in damage": [],
+       "weapon damage": [[{"type": "PhysicalDamage", "dice": "1d8", "flat": 0}]]
+      }
+     ],
+     "command": {"acted": true, "finished": true, "result": "Success"}
+    }
+   },
+   "named pistol natural 15": {
+    "verdict": "ok",
+    "trained": {
+     "attacks": [
+      {
+       "weapon": "KMG_DuelistsRebuttal_Item",
+       "hand": "primary",
+       "target": "id A",
+       "natural": 15,
+       "attack bonus": 84,
+       "hit": true,
+       "critical": false,
+       "training in attack": ["f47b94d0eb924f21a4c536e584739edf:1"],
+       "training in damage": ["f47b94d0eb924f21a4c536e584739edf:1"],
+       "weapon damage": [[{"type": "PhysicalDamage", "dice": "1d8", "flat": 13}]]
+      }
+     ],
+     "command": {"acted": true, "finished": true, "result": "Success"}
+    },
+    "control": {
+     "attacks": [
+      {
+       "weapon": "KMG_DuelistsRebuttal_Item",
+       "hand": "primary",
+       "target": "id A",
+       "natural": 15,
+       "attack bonus": 83,
+       "hit": true,
+       "critical": false,
+       "training in attack": [],
+       "training in damage": [],
+       "weapon damage": [[{"type": "PhysicalDamage", "dice": "1d8", "flat": 12}]]
+      }
+     ],
+     "command": {"acted": true, "finished": true, "result": "Success"}
+    }
+   },
+   "musket +1 natural 15": {
+    "verdict": "ok",
+    "trained": {
+     "attacks": [
+      {
+       "weapon": "KMG_MusketPlus1_Item",
+       "hand": "primary",
+       "target": "id A",
+       "natural": 15,
+       "attack bonus": 83,
+       "hit": true,
+       "critical": false,
+       "training in attack": ["f47b94d0eb924f21a4c536e584739edf:1"],
+       "training in damage": ["f47b94d0eb924f21a4c536e584739edf:1"],
+       "weapon damage": [[{"type": "PhysicalDamage", "dice": "1d12", "flat": 2}]]
+      }
+     ],
+     "command": {"acted": true, "finished": true, "result": "Success"}
+    },
+    "control": {
+     "attacks": [
+      {
+       "weapon": "KMG_MusketPlus1_Item",
+       "hand": "primary",
+       "target": "id A",
+       "natural": 15,
+       "attack bonus": 82,
+       "hit": true,
+       "critical": false,
+       "training in attack": [],
+       "training in damage": [],
+       "weapon damage": [[{"type": "PhysicalDamage", "dice": "1d12", "flat": 1}]]
+      }
+     ],
+     "command": {"acted": true, "finished": true, "result": "Success"}
+    }
+   },
+   "battered pistol natural 15": {
+    "verdict": "ok",
+    "trained": {
+     "attacks": [
+      {
+       "weapon": "KMG_EarlyPistol_Item",
+       "hand": "primary",
+       "target": "id A",
+       "natural": 15,
+       "attack bonus": 82,
+       "hit": true,
+       "critical": false,
+       "training in attack": ["f47b94d0eb924f21a4c536e584739edf:1"],
+       "training in damage": ["f47b94d0eb924f21a4c536e584739edf:1"],
+       "weapon damage": [[{"type": "PhysicalDamage", "dice": "1d8", "flat": 11}]]
+      }
+     ],
+     "command": {"acted": true, "finished": true, "result": "Success"}
+    },
+    "control": {
+     "attacks": [
+      {
+       "weapon": "KMG_EarlyPistol_Item",
+       "hand": "primary",
+       "target": "id A",
+       "natural": 15,
+       "attack bonus": 81,
+       "hit": true,
+       "critical": false,
+       "training in attack": [],
+       "training in damage": [],
+       "weapon damage": [[{"type": "PhysicalDamage", "dice": "1d8", "flat": 10}]]
+      }
+     ],
+     "command": {"acted": true, "finished": true, "result": "Success"}
+    }
+   },
+   "flaming pistol natural 15": {
+    "verdict": "ok",
+    "trained": {
+     "attacks": [
+      {
+       "weapon": "KMG_EarlyPistol_Item",
+       "hand": "primary",
+       "target": "id A",
+       "natural": 15,
+       "attack bonus": 82,
+       "hit": true,
+       "critical": false,
+       "training in attack": ["f47b94d0eb924f21a4c536e584739edf:1"],
+       "training in damage": ["f47b94d0eb924f21a4c536e584739edf:1"],
+       "weapon damage": [[{"type": "PhysicalDamage", "dice": "1d8", "flat": 11}, {"type": "EnergyDamage:Fire", "dice": "1d6", "flat": 0}]]
+      }
+     ],
+     "command": {"acted": true, "finished": true, "result": "Success"}
+    },
+    "control": {
+     "attacks": [
+      {
+       "weapon": "KMG_EarlyPistol_Item",
+       "hand": "primary",
+       "target": "id A",
+       "natural": 15,
+       "attack bonus": 81,
+       "hit": true,
+       "critical": false,
+       "training in attack": [],
+       "training in damage": [],
+       "weapon damage": [[{"type": "PhysicalDamage", "dice": "1d8", "flat": 10}, {"type": "EnergyDamage:Fire", "dice": "1d6", "flat": 0}]]
+      }
+     ],
+     "command": {"acted": true, "finished": true, "result": "Success"}
+    }
+   },
+   "light crossbow natural 15": {
+    "verdict": "ok",
+    "trained": {
+     "attacks": [
+      {
+       "weapon": "StandardLightCrossbow",
+       "hand": "primary",
+       "target": "id A",
+       "natural": 15,
+       "attack bonus": 81,
+       "hit": true,
+       "critical": false,
+       "training in attack": [],
+       "training in damage": [],
+       "weapon damage": [[{"type": "PhysicalDamage", "dice": "1d8", "flat": 0}]]
+      }
+     ],
+     "command": {"acted": true, "finished": true, "result": "Success"}
+    },
+    "control": {
+     "attacks": [
+      {
+       "weapon": "StandardLightCrossbow",
+       "hand": "primary",
+       "target": "id A",
+       "natural": 15,
+       "attack bonus": 81,
+       "hit": true,
+       "critical": false,
+       "training in attack": [],
+       "training in damage": [],
+       "weapon damage": [[{"type": "PhysicalDamage", "dice": "1d8", "flat": 0}]]
+      }
+     ],
+     "command": {"acted": true, "finished": true, "result": "Success"}
+    }
+   },
+   "light crossbow natural 20": {
+    "verdict": "ok",
+    "trained": {
+     "attacks": [
+      {
+       "weapon": "StandardLightCrossbow",
+       "hand": "primary",
+       "target": "id A",
+       "natural": 20,
+       "attack bonus": 81,
+       "hit": true,
+       "critical": true,
+       "training in attack": [],
+       "training in damage": [],
+       "weapon damage": [[{"type": "PhysicalDamage", "dice": "1d8", "flat": 0}]]
+      }
+     ],
+     "command": {"acted": true, "finished": true, "result": "Success"}
+    },
+    "control": {
+     "attacks": [
+      {
+       "weapon": "StandardLightCrossbow",
+       "hand": "primary",
+       "target": "id A",
+       "natural": 20,
+       "attack bonus": 81,
+       "hit": true,
+       "critical": true,
+       "training in attack": [],
+       "training in damage": [],
+       "weapon damage": [[{"type": "PhysicalDamage", "dice": "1d8", "flat": 0}]]
+      }
+     ],
+     "command": {"acted": true, "finished": true, "result": "Success"}
+    }
+   }
+  },
+  "misfireOn1": {
+   "trained": {
+    "attacks": [
+     {
+      "weapon": "KMG_EarlyMusket_Item",
+      "hand": "primary",
+      "target": "id A",
+      "natural": 1,
+      "attack bonus": 82,
+      "hit": false,
+      "critical": false,
+      "training in attack": ["f47b94d0eb924f21a4c536e584739edf:1"],
+      "training in damage": ["f47b94d0eb924f21a4c536e584739edf:1"],
+      "weapon damage": []
+     }
+    ],
+    "command": {"acted": true, "finished": true, "result": "Success"},
+    "weapon": {"blueprint": "KMG_EarlyMusket_Item", "loadedRounds": 0, "loadedAmmunition": null, "condition": "Broken"}
+   },
+   "control": {
+    "attacks": [{"weapon": "KMG_EarlyMusket_Item", "hand": "primary", "target": "id A", "natural": 1, "attack bonus": 81, "hit": false, "critical": false, "training in attack": [], "training in damage": [], "weapon damage": []}],
+    "command": {"acted": true, "finished": true, "result": "Success"},
+    "weapon": {"blueprint": "KMG_EarlyMusket_Item", "loadedRounds": 0, "loadedAmmunition": null, "condition": "Broken"}
+   }
+  },
+  "twoPistols": {
+   "verdict": "ok",
+   "trained": {
+    "attacks": [
+     {
+      "weapon": "KMG_EarlyPistol_Item",
+      "hand": "primary",
+      "target": "id A",
+      "natural": 5,
+      "attack bonus": 76,
+      "hit": true,
+      "critical": false,
+      "training in attack": ["f47b94d0eb924f21a4c536e584739edf:1"],
+      "training in damage": ["f47b94d0eb924f21a4c536e584739edf:1"],
+      "weapon damage": [[{"type": "PhysicalDamage", "dice": "1d8", "flat": 11}]]
+     },
+     {
+      "weapon": "KMG_EarlyPistol_Item",
+      "hand": "secondary",
+      "target": "id A",
+      "natural": 9,
+      "attack bonus": 72,
+      "hit": true,
+      "critical": false,
+      "training in attack": ["f47b94d0eb924f21a4c536e584739edf:1"],
+      "training in damage": ["f47b94d0eb924f21a4c536e584739edf:1"],
+      "weapon damage": [[{"type": "PhysicalDamage", "dice": "1d8", "flat": 11}]]
+     }
+    ],
+    "command": {"acted": true, "finished": true, "result": "Success"}
+   },
+   "control": {
+    "attacks": [
+     {
+      "weapon": "KMG_EarlyPistol_Item",
+      "hand": "primary",
+      "target": "id A",
+      "natural": 18,
+      "attack bonus": 75,
+      "hit": true,
+      "critical": false,
+      "training in attack": [],
+      "training in damage": [],
+      "weapon damage": [[{"type": "PhysicalDamage", "dice": "1d8", "flat": 10}]]
+     },
+     {
+      "weapon": "KMG_EarlyPistol_Item",
+      "hand": "secondary",
+      "target": "id A",
+      "natural": 7,
+      "attack bonus": 71,
+      "hit": true,
+      "critical": false,
+      "training in attack": [],
+      "training in damage": [],
+      "weapon damage": [[{"type": "PhysicalDamage", "dice": "1d8", "flat": 10}]]
+     }
+    ],
+    "command": {"acted": true, "finished": true, "result": "Success"}
+   },
+   "volleys": {"trained": 1, "control": 2}
+  },
+  "cone": {
+   "verdict": "ok",
+   "trained": {
+    "attacks": [
+     {
+      "weapon": "KMG_EarlyBlunderbuss_Item",
+      "hand": "primary",
+      "target": "id B",
+      "natural": 15,
+      "attack bonus": 80,
+      "hit": true,
+      "critical": false,
+      "training in attack": ["f47b94d0eb924f21a4c536e584739edf:1"],
+      "training in damage": ["f47b94d0eb924f21a4c536e584739edf:1"],
+      "weapon damage": [[{"type": "PhysicalDamage", "dice": "1d8", "flat": 1}]]
+     },
+     {
+      "weapon": "KMG_EarlyBlunderbuss_Item",
+      "hand": "primary",
+      "target": "id C",
+      "natural": 15,
+      "attack bonus": 80,
+      "hit": true,
+      "critical": false,
+      "training in attack": ["f47b94d0eb924f21a4c536e584739edf:1"],
+      "training in damage": ["f47b94d0eb924f21a4c536e584739edf:1"],
+      "weapon damage": [[{"type": "PhysicalDamage", "dice": "1d8", "flat": 1}]]
+     }
+    ],
+    "error": null
+   },
+   "control": {
+    "attacks": [
+     {
+      "weapon": "KMG_EarlyBlunderbuss_Item",
+      "hand": "primary",
+      "target": "id B",
+      "natural": 15,
+      "attack bonus": 79,
+      "hit": true,
+      "critical": false,
+      "training in attack": [],
+      "training in damage": [],
+      "weapon damage": [[{"type": "PhysicalDamage", "dice": "1d8", "flat": 0}]]
+     },
+     {
+      "weapon": "KMG_EarlyBlunderbuss_Item",
+      "hand": "primary",
+      "target": "id C",
+      "natural": 15,
+      "attack bonus": 79,
+      "hit": true,
+      "critical": false,
+      "training in attack": [],
+      "training in damage": [],
+      "weapon damage": [[{"type": "PhysicalDamage", "dice": "1d8", "flat": 0}]]
+     }
+    ],
+    "error": null
+   }
+  },
+  "ordnance": {
+   "infused": {
+    "verdict": "ok",
+    "trained": {
+     "attacks": [
+      {
+       "weapon": "KMG_EarlyPistol_Item",
+       "hand": "primary",
+       "target": "id D",
+       "natural": 15,
+       "attack bonus": 80,
+       "hit": true,
+       "critical": false,
+       "training in attack": ["f47b94d0eb924f21a4c536e584739edf:1"],
+       "training in damage": ["f47b94d0eb924f21a4c536e584739edf:1"],
+       "weapon damage": [[{"type": "PhysicalDamage", "dice": "1d8", "flat": 1}]]
+      }
+     ],
+     "other damage": [{"target": "id D", "packets": [{"type": "EnergyDamage:Fire", "dice": "2d6", "flat": 4}]}],
+     "command": {"acted": true, "finished": true, "result": "Success"},
+     "ordnanceBefore": 7,
+     "ordnanceAfter": 7,
+     "maximum": 8,
+     "mayFire": true,
+     "roundsAfter": 0
+    },
+    "control": {
+     "attacks": [
+      {
+       "weapon": "KMG_EarlyPistol_Item",
+       "hand": "primary",
+       "target": "id D",
+       "natural": 15,
+       "attack bonus": 79,
+       "hit": true,
+       "critical": false,
+       "training in attack": [],
+       "training in damage": [],
+       "weapon damage": [[{"type": "PhysicalDamage", "dice": "1d8", "flat": 0}]]
+      }
+     ],
+     "other damage": [{"target": "id D", "packets": [{"type": "EnergyDamage:Fire", "dice": "2d6", "flat": 4}]}],
+     "command": {"acted": true, "finished": true, "result": "Success"},
+     "ordnanceBefore": 7,
+     "ordnanceAfter": 7,
+     "maximum": 8,
+     "mayFire": true,
+     "roundsAfter": 0
+    }
+   },
+   "infused flaming": {
+    "verdict": "ok",
+    "trained": {
+     "attacks": [
+      {
+       "weapon": "KMG_EarlyPistol_Item",
+       "hand": "primary",
+       "target": "id D",
+       "natural": 15,
+       "attack bonus": 80,
+       "hit": true,
+       "critical": false,
+       "training in attack": ["f47b94d0eb924f21a4c536e584739edf:1"],
+       "training in damage": ["f47b94d0eb924f21a4c536e584739edf:1"],
+       "weapon damage": [[{"type": "PhysicalDamage", "dice": "1d8", "flat": 1}, {"type": "EnergyDamage:Fire", "dice": "1d6", "flat": 0}]]
+      }
+     ],
+     "other damage": [{"target": "id D", "packets": [{"type": "EnergyDamage:Fire", "dice": "2d6", "flat": 4}]}],
+     "command": {"acted": true, "finished": true, "result": "Success"},
+     "ordnanceBefore": 7,
+     "ordnanceAfter": 7,
+     "maximum": 8,
+     "mayFire": true,
+     "roundsAfter": 0
+    },
+    "control": {
+     "attacks": [
+      {
+       "weapon": "KMG_EarlyPistol_Item",
+       "hand": "primary",
+       "target": "id D",
+       "natural": 15,
+       "attack bonus": 79,
+       "hit": true,
+       "critical": false,
+       "training in attack": [],
+       "training in damage": [],
+       "weapon damage": [[{"type": "PhysicalDamage", "dice": "1d8", "flat": 0}, {"type": "EnergyDamage:Fire", "dice": "1d6", "flat": 0}]]
+      }
+     ],
+     "other damage": [{"target": "id D", "packets": [{"type": "EnergyDamage:Fire", "dice": "2d6", "flat": 4}]}],
+     "command": {"acted": true, "finished": true, "result": "Success"},
+     "ordnanceBefore": 7,
+     "ordnanceAfter": 7,
+     "maximum": 8,
+     "mayFire": true,
+     "roundsAfter": 0
+    }
+   },
+   "ordinary at zero ordnance": {
+    "verdict": "ok",
+    "trained": {
+     "attacks": [
+      {
+       "weapon": "KMG_EarlyPistol_Item",
+       "hand": "primary",
+       "target": "id D",
+       "natural": 15,
+       "attack bonus": 80,
+       "hit": true,
+       "critical": false,
+       "training in attack": ["f47b94d0eb924f21a4c536e584739edf:1"],
+       "training in damage": ["f47b94d0eb924f21a4c536e584739edf:1"],
+       "weapon damage": [[{"type": "PhysicalDamage", "dice": "1d8", "flat": 1}]]
+      }
+     ],
+     "command": {"acted": true, "finished": true, "result": "Success"},
+     "ordnanceBefore": 0,
+     "ordnanceAfter": 0,
+     "maximum": 8,
+     "mayFire": true,
+     "roundsAfter": 0
+    },
+    "control": {
+     "attacks": [
+      {
+       "weapon": "KMG_EarlyPistol_Item",
+       "hand": "primary",
+       "target": "id D",
+       "natural": 15,
+       "attack bonus": 79,
+       "hit": true,
+       "critical": false,
+       "training in attack": [],
+       "training in damage": [],
+       "weapon damage": [[{"type": "PhysicalDamage", "dice": "1d8", "flat": 0}]]
+      }
+     ],
+     "command": {"acted": true, "finished": true, "result": "Success"},
+     "ordnanceBefore": 0,
+     "ordnanceAfter": 0,
+     "maximum": 8,
+     "mayFire": true,
+     "roundsAfter": 0
+    }
+   },
+   "infused scatter": {
+    "verdict": "ok",
+    "trained": {
+     "attacks": [
+      {
+       "weapon": "KMG_EarlyBlunderbuss_Item",
+       "hand": "primary",
+       "target": "id E",
+       "natural": 15,
+       "attack bonus": 78,
+       "hit": true,
+       "critical": false,
+       "training in attack": ["f47b94d0eb924f21a4c536e584739edf:1"],
+       "training in damage": ["f47b94d0eb924f21a4c536e584739edf:1"],
+       "weapon damage": [[{"type": "PhysicalDamage", "dice": "1d8", "flat": 1}]]
+      },
+      {
+       "weapon": "KMG_EarlyBlunderbuss_Item",
+       "hand": "primary",
+       "target": "id F",
+       "natural": 15,
+       "attack bonus": 78,
+       "hit": true,
+       "critical": false,
+       "training in attack": ["f47b94d0eb924f21a4c536e584739edf:1"],
+       "training in damage": ["f47b94d0eb924f21a4c536e584739edf:1"],
+       "weapon damage": [[{"type": "PhysicalDamage", "dice": "1d8", "flat": 1}]]
+      }
+     ],
+     "other damage": [{"target": "id E", "packets": [{"type": "EnergyDamage:Fire", "dice": "0d6", "flat": 6}]}, {"target": "id F", "packets": [{"type": "EnergyDamage:Fire", "dice": "0d6", "flat": 6}]}],
+     "error": null
+    },
+    "control": {
+     "attacks": [
+      {
+       "weapon": "KMG_EarlyBlunderbuss_Item",
+       "hand": "primary",
+       "target": "id E",
+       "natural": 15,
+       "attack bonus": 77,
+       "hit": true,
+       "critical": false,
+       "training in attack": [],
+       "training in damage": [],
+       "weapon damage": [[{"type": "PhysicalDamage", "dice": "1d8", "flat": 0}]]
+      },
+      {
+       "weapon": "KMG_EarlyBlunderbuss_Item",
+       "hand": "primary",
+       "target": "id F",
+       "natural": 15,
+       "attack bonus": 77,
+       "hit": true,
+       "critical": false,
+       "training in attack": [],
+       "training in damage": [],
+       "weapon damage": [[{"type": "PhysicalDamage", "dice": "1d8", "flat": 0}]]
+      }
+     ],
+     "other damage": [{"target": "id E", "packets": [{"type": "EnergyDamage:Fire", "dice": "0d6", "flat": 6}]}, {"target": "id F", "packets": [{"type": "EnergyDamage:Fire", "dice": "0d6", "flat": 6}]}],
+     "error": null
+    }
+   }
+  },
+  "comparisonRefusesAMovedBonus": {"moved": "id D|primary|0: weapon packet 0 {\"type\":\"PhysicalDamage\",\"dice\":\"1d8\",\"flat\":0} -> {\"type\":\"PhysicalDamage\",\"dice\":\"1d8\",\"flat\":0}", "alsoOnOrdnance": "another damage event changed"}
+ },
+ "ownershipChecks": {
+  "session": "20261231T053629Z",
+  "sourceSha256": "941ca75c760f037212af58a5d740008178031c04b4d5a723a1ab9e53c1cb1e6b",
+  "status": "passed",
+  "failure": null,
+  "startedUtc": "2026-12-31T05:36:51.9663018Z",
+  "finishedUtc": "2026-12-31T05:39:01.8790140Z",
+  "steps": [
+   {"step": "kmgDeedLifecycle[firearm-identity](firearmIdentity)", "status": "Done", "failure": null, "isolationRestored": true},
+   {"step": "kmgDeedLifecycle[tentacle-pass-within-damage](blackTentaclesCombat)", "status": "Done", "failure": null, "isolationRestored": true},
+   {"step": "kmgDeedLifecycle[tentacle-hand-edits](blackTentaclesCombat)", "status": "Done", "failure": null, "isolationRestored": true},
+   {"step": "kmgDeedLifecycle[visual-ownership](visualOwnership)", "status": "Done", "failure": null, "isolationRestored": true}
+  ],
+  "clean-up": [
+   {"step": "firearm-identity", "findings": [], "endedBecause": "", "cleanupSteps": 17, "cleanupFailures": [], "passed": true, "isolationRestored": true},
+   {"step": "tentacle-pass-within-damage", "findings": [], "endedBecause": "", "cleanupSteps": 13, "cleanupFailures": [], "passed": true, "isolationRestored": true},
+   {"step": "tentacle-hand-edits", "findings": [], "endedBecause": "", "cleanupSteps": 15, "cleanupFailures": [], "passed": true, "isolationRestored": true},
+   {"step": "visual-ownership", "findings": [], "endedBecause": "", "cleanupSteps": 10, "cleanupFailures": [], "passed": true, "isolationRestored": true}
+  ],
+  "creaturesQuietedByThePistolStep": 25,
+  "attacks": [
+   {"case": "both", "before": [1, 1], "after": [0, 0], "shotsByFirst": 1, "shotsBySecond": 1, "swordStrikes": 0, "swordResolved": false, "rolls": ["first", "second"]},
+   {"case": "first only", "before": [1, 0], "after": [0, 0], "shotsByFirst": 1, "shotsBySecond": 0, "swordStrikes": 0, "swordResolved": false, "rolls": ["first"]},
+   {"case": "second only", "before": [0, 1], "after": [0, 0], "shotsByFirst": 0, "shotsBySecond": 1, "swordStrikes": 0, "swordResolved": false, "rolls": ["second"]},
+   {"case": "both, with a sword strike inside the first shot", "before": [1, 1], "after": [0, 0], "shotsByFirst": 1, "shotsBySecond": 1, "swordStrikes": 1, "swordResolved": true, "rolls": ["sword", "first", "second"]}
+  ],
+  "attackEvents": 17,
+  "nestedPass": {"innerPasses": 1, "checksInside": 3, "held": [true, true], "damaged": [6, 5]},
+  "nestedChecks": 4,
+  "handEdits": {
+   "loadingBecomesLegal": {
+    "gameChecks": 0,
+    "held": true,
+    "offeredBefore": false,
+    "reasonBefore": "You can't reload while held by the Black Tentacles.",
+    "offeredAfter": true,
+    "sameFrame": true,
+    "sameArray": true,
+    "price": "Standard",
+    "finished": true,
+    "acted": true,
+    "result": "Success",
+    "roundsSpent": 0,
+    "powderSpent": 0,
+    "booked": {"looks": 81, "standard": 4.3, "move": 0.0},
+    "heldToTheEnd": true
+   },
+   "loadingBecomesImpossible": {
+    "gameChecks": 0,
+    "held": true,
+    "offeredBefore": true,
+    "waiting": true,
+    "offeredAfter": false,
+    "reasonAfter": "You can't reload while held by the Black Tentacles.",
+    "sameFrame": true,
+    "sameArray": true,
+    "price": "Standard",
+    "finished": true,
+    "acted": false,
+    "result": "Interrupt",
+    "roundsSpent": 0,
+    "powderSpent": 0,
+    "booked": {"looks": 18, "standard": 0.0, "move": 0.0},
+    "control": {"acted": true, "result": "Success", "standard": 4.3},
+    "heldToTheEnd": true
+   },
+   "nestedStrikeBecomesLegal": {
+    "gameChecks": 0,
+    "held": true,
+    "offeredBefore": false,
+    "reasonBefore": "You can't use a two-handed weapon while held by the Black Tentacles.",
+    "offeredAfter": true,
+    "sameFrame": true,
+    "sameArray": true,
+    "price": "Standard",
+    "finished": true,
+    "acted": true,
+    "result": "Success",
+    "roundsSpent": 0,
+    "powderSpent": 0,
+    "booked": {"looks": 84, "standard": 5.4, "move": 0.0},
+    "heldToTheEnd": true
+   },
+   "nestedStrikeBecomesImpossible": {
+    "gameChecks": 0,
+    "held": true,
+    "offeredBefore": true,
+    "waiting": true,
+    "offeredAfter": false,
+    "reasonAfter": "You can't use a two-handed weapon while held by the Black Tentacles.",
+    "sameFrame": true,
+    "sameArray": true,
+    "price": "Standard",
+    "finished": true,
+    "acted": false,
+    "result": "Interrupt",
+    "roundsSpent": 0,
+    "powderSpent": 0,
+    "booked": {"looks": 17, "standard": 0.0, "move": 0.0},
+    "control": {"acted": true, "result": "Success", "standard": 5.4},
+    "heldToTheEnd": true
+   }
+  },
+  "textures": {
+   "shader": "Standard",
+   "property": "_DetailAlbedoMap",
+   "materials": 3914,
+   "sweepMs": {"median": 4.157, "max": 6.368},
+   "running fortyGoneAfterMs": 32.0,
+   "running looks": 3,
+   "running looksWhilePaused": 0,
+   "running outcome": "outstanding=0;sweeps=12;retired-unbound=41;left-bound-after-deadline=0",
+   "paused fortyGoneAfterMs": 33.0,
+   "paused looks": 10,
+   "paused looksWhilePaused": 10,
+   "paused outcome": "outstanding=0;sweeps=24;retired-unbound=82;left-bound-after-deadline=0",
+   "holderScene": "DontDestroyOnLoad",
+   "afterDeadline": "outstanding=0;sweeps=62;retired-unbound=82;left-bound-after-deadline=1"
+  },
+  "areaChange": {
+   "secondsUntilArrival": 4.7,
+   "outcomeOnArrival": "outstanding=2;sweeps=81;retired-unbound=82;left-bound-after-deadline=1",
+   "retirementCameAlong": true,
+   "lateGone": true,
+   "heldKept": true,
+   "outcome": "outstanding=0;sweeps=102;retired-unbound=84;left-bound-after-deadline=2"
+  },
+  "strikeTargets": {"framesUntilNewBonesCount": 10},
+  "rim": {"pooledEffect": ["recoloured", "its own", "recoloured", "its own"], "creature": "KMG_Summoning_Unit_DustMephit", "order": ["recoloured", "left alone", "recoloured", "left alone"]},
+  "comparedWithBtFix327": {
+   "equal": ["attacks", "attackEvents", "nestedPass", "nestedChecks", "strikeTargets", "rim", "retired textures"],
+   "differs": {"looks during the four orders, one per frame": [[298, 59, 299, 57], [81, 18, 84, 17]], "one pass over the loaded materials, median ms of 20": [1.064, 4.157], "loaded materials": [3913, 3914]},
+   "note": "The older run first. The code of that pass did not change between the two builds. That points to a slower machine at that time, not to the merge; another session was working on it too. The checks compare states, not times. This is not a timing of the mod."
+  }
+ },
+ "cartridgeSwitch": {
+  "session": "20261231T053914Z",
+  "sourceSha256": "fed5bec15fee81b8324b94303cd70095be057d85de19ddaa5a1c970cf782393c",
+  "status": "passed",
+  "failure": null,
+  "startedUtc": "2026-12-31T05:39:39.9374889Z",
+  "finishedUtc": "2026-12-31T05:41:51.3946565Z",
+  "steps": [
+   {"step": "expectMods(KingmakerGunslinger,CallOfTheWild,RacesUnleashed,TweakOrTreat,ZFavoredClass,WeaponFocusPlus,KmgLoaderCompatHarness)", "status": "Done", "failure": null, "isolationRestored": true},
+   {"step": "kmgDeedLifecycle[followUpSnapShot-supply](followUpSnapShot)", "status": "Done", "failure": null, "isolationRestored": true}
+  ],
+  "clean-up": [{"step": "followUpSnapShot-supply", "findings": [], "endedBecause": "", "cleanupSteps": 13, "cleanupFailures": [], "passed": true, "isolationRestored": true}],
+  "cases": {
+   "flare-ordered": {
+    "choices": {
+     "first": {"chosen": "Paper", "free": true, "lightning": false, "holsters": false},
+     "flare": {"chosen": "Flare", "free": true, "lightning": false, "holsters": false},
+     "again": {"chosen": "Paper", "free": true, "lightning": false, "holsters": false}
+    },
+    "accepted": true,
+    "ordered": true,
+    "spent": 1,
+    "answers": 0,
+    "reloads": 0,
+    "cartridges": {"before": {"blackPowder": 20, "leadBalls": 20, "paperCartridges": 20}, "after": {"blackPowder": 20, "leadBalls": 20, "paperCartridges": 20}},
+    "rounds": {"before": {"loadedRounds": 0, "condition": "Normal"}, "after": {"loadedRounds": 0, "condition": "Normal"}},
+    "flares": {"before": 20, "after": 20},
+    "chosenAfter": "Flare",
+    "standardAction": 0.0,
+    "moveAction": 0.0,
+    "swiftAction": 0.0,
+    "unfinished": 0,
+    "shots": 0
+   },
+   "flare-pair-ordered": {
+    "choices": {
+     "first": {"chosen": "Paper", "free": true, "lightning": false, "holsters": true},
+     "flare": {"chosen": "Flare", "free": true, "lightning": false, "holsters": true},
+     "again": {"chosen": "Paper", "free": true, "lightning": false, "holsters": true}
+    },
+    "accepted": true,
+    "ordered": true,
+    "spent": 1,
+    "answers": 0,
+    "reloads": 0,
+    "cartridges": {"before": {"blackPowder": 20, "leadBalls": 20, "paperCartridges": 20}, "after": {"blackPowder": 20, "leadBalls": 20, "paperCartridges": 20}},
+    "rounds": {"before": {"loadedRounds": 0, "condition": "Normal"}, "after": {"loadedRounds": 0, "condition": "Normal"}},
+    "flares": {"before": 20, "after": 20},
+    "chosenAfter": "Flare",
+    "standardAction": 0.0,
+    "moveAction": 0.0,
+    "swiftAction": 0.0,
+    "unfinished": 0,
+    "shots": 0
+   },
+   "flare-pair-answer": {
+    "choices": {
+     "first": {"chosen": "Paper", "free": true, "lightning": false, "holsters": true},
+     "flare": {"chosen": "Flare", "free": true, "lightning": false, "holsters": true},
+     "again": {"chosen": "Paper", "free": true, "lightning": false, "holsters": true}
+    },
+    "accepted": true,
+    "ordered": true,
+    "spent": 1,
+    "answers": 1,
+    "reloads": 0,
+    "cartridges": {"before": {"blackPowder": 20, "leadBalls": 20, "paperCartridges": 20}, "after": {"blackPowder": 20, "leadBalls": 20, "paperCartridges": 20}},
+    "rounds": {"before": {"loadedRounds": 0, "condition": "Normal"}, "after": {"loadedRounds": 0, "condition": "Normal"}},
+    "flares": {"before": 20, "after": 20},
+    "chosenAfter": "Flare",
+    "standardAction": 0.0,
+    "moveAction": 0.0,
+    "swiftAction": 0.0,
+    "unfinished": 0,
+    "shots": 1
+   },
+   "paper-kept-pair": {
+    "choices": {
+     "first": {"chosen": "Paper", "free": true, "lightning": false, "holsters": true},
+     "flare": {"chosen": "Flare", "free": true, "lightning": false, "holsters": true},
+     "again": {"chosen": "Paper", "free": true, "lightning": false, "holsters": true}
+    },
+    "accepted": true,
+    "ordered": true,
+    "spent": 1,
+    "answers": 2,
+    "reloads": 1,
+    "cartridges": {"before": {"blackPowder": 20, "leadBalls": 20, "paperCartridges": 20}, "after": {"blackPowder": 20, "leadBalls": 20, "paperCartridges": 19}},
+    "rounds": {"before": {"loadedRounds": 0, "condition": "Normal"}, "after": {"loadedRounds": 0, "condition": "Normal"}},
+    "flares": {"before": 20, "after": 20},
+    "chosenAfter": "Paper",
+    "standardAction": 0.0,
+    "moveAction": 0.0,
+    "swiftAction": 0.0,
+    "unfinished": 0,
+    "shots": 3
+   },
+   "paper-kept": {
+    "choices": {
+     "first": {"chosen": "Paper", "free": true, "lightning": false, "holsters": false},
+     "flare": {"chosen": "Flare", "free": true, "lightning": false, "holsters": false},
+     "again": {"chosen": "Paper", "free": true, "lightning": false, "holsters": false}
+    },
+    "accepted": true,
+    "ordered": true,
+    "spent": 1,
+    "answers": 1,
+    "reloads": 1,
+    "cartridges": {"before": {"blackPowder": 20, "leadBalls": 20, "paperCartridges": 20}, "after": {"blackPowder": 20, "leadBalls": 20, "paperCartridges": 19}},
+    "rounds": {"before": {"loadedRounds": 0, "condition": "Normal"}, "after": {"loadedRounds": 0, "condition": "Normal"}},
+    "flares": {"before": 20, "after": 20},
+    "chosenAfter": "Paper",
+    "standardAction": 0.0,
+    "moveAction": 0.0,
+    "swiftAction": 0.0,
+    "unfinished": 0,
+    "shots": 2
+   },
+   "flare-answer": {
+    "choices": {
+     "first": {"chosen": "Paper", "free": true, "lightning": false, "holsters": false},
+     "flare": {"chosen": "Flare", "free": true, "lightning": false, "holsters": false},
+     "again": {"chosen": "Paper", "free": true, "lightning": false, "holsters": false}
+    },
+    "accepted": true,
+    "ordered": true,
+    "spent": 1,
+    "answers": 1,
+    "reloads": 0,
+    "cartridges": {"before": {"blackPowder": 20, "leadBalls": 20, "paperCartridges": 20}, "after": {"blackPowder": 20, "leadBalls": 20, "paperCartridges": 20}},
+    "rounds": {"before": {"loadedRounds": 0, "condition": "Normal"}, "after": {"loadedRounds": 0, "condition": "Normal"}},
+    "flares": {"before": 20, "after": 20},
+    "chosenAfter": "Flare",
+    "standardAction": 0.0,
+    "moveAction": 0.0,
+    "swiftAction": 0.0,
+    "unfinished": 0,
+    "shots": 1
+   },
+   "flare-after-reload": {
+    "choices": {
+     "first": {"chosen": "Paper", "free": true, "lightning": false, "holsters": false},
+     "flare": {"chosen": "Flare", "free": true, "lightning": false, "holsters": false},
+     "again": {"chosen": "Paper", "free": true, "lightning": false, "holsters": false}
+    },
+    "accepted": true,
+    "ordered": false,
+    "spent": 1,
+    "answers": 1,
+    "reloads": 1,
+    "cartridges": {"before": {"blackPowder": 20, "leadBalls": 20, "paperCartridges": 20}, "after": {"blackPowder": 20, "leadBalls": 20, "paperCartridges": 19}},
+    "rounds": {"before": {"loadedRounds": 0, "condition": "Normal"}, "after": {"loadedRounds": 0, "condition": "Normal"}},
+    "flares": {"before": 20, "after": 20},
+    "chosenAfter": "Flare",
+    "standardAction": 0.0,
+    "moveAction": 0.0,
+    "swiftAction": 0.0,
+    "unfinished": 0,
+    "shots": 2
+   },
+   "flare-already-loaded": {
+    "choices": {
+     "first": {"chosen": "Paper", "free": false, "lightning": null, "holsters": null},
+     "flare": {"chosen": "Flare", "free": false, "lightning": null, "holsters": null},
+     "again": {"chosen": "Paper", "free": false, "lightning": null, "holsters": null}
+    },
+    "accepted": true,
+    "ordered": true,
+    "spent": 1,
+    "answers": 0,
+    "reloads": 0,
+    "cartridges": {"before": {"blackPowder": 20, "leadBalls": 20, "paperCartridges": 20}, "after": {"blackPowder": 20, "leadBalls": 20, "paperCartridges": 20}},
+    "rounds": {"before": {"loadedRounds": 1, "condition": "Normal"}, "after": {"loadedRounds": 0, "condition": "Normal"}},
+    "flares": {"before": 20, "after": 20},
+    "chosenAfter": "Flare",
+    "standardAction": 0.0,
+    "moveAction": 0.0,
+    "swiftAction": 0.0,
+    "unfinished": 0,
+    "shots": 1
+   },
+   "flare-lightning-ordered": {
+    "choices": {
+     "first": {"chosen": "Loose", "free": true, "lightning": true, "holsters": false},
+     "flare": {"chosen": "Flare", "free": true, "lightning": false, "holsters": false},
+     "again": {"chosen": "Loose", "free": true, "lightning": true, "holsters": false}
+    },
+    "accepted": true,
+    "ordered": true,
+    "spent": 1,
+    "answers": 0,
+    "reloads": 0,
+    "cartridges": {"before": {"blackPowder": 20, "leadBalls": 20, "paperCartridges": 20}, "after": {"blackPowder": 20, "leadBalls": 20, "paperCartridges": 20}},
+    "rounds": {"before": {"loadedRounds": 0, "condition": "Normal"}, "after": {"loadedRounds": 0, "condition": "Normal"}},
+    "flares": {"before": 20, "after": 20},
+    "chosenAfter": "Flare",
+    "standardAction": 0.0,
+    "moveAction": 0.0,
+    "swiftAction": 0.0,
+    "unfinished": 0,
+    "shots": 0
+   }
+  },
+  "equalToBtFix327": "all nine cases, every recorded value"
+ },
+ "publication": {
+  "session": "20261231T054207Z",
+  "English": {
+   "sourceSha256": "0af10923aa96630db0ae078417d359962639c032825b9d24d9bcff08c2a304a8",
+   "status": "passed",
+   "failure": null,
+   "startedUtc": "2026-12-31T05:42:31.3244479Z",
+   "finishedUtc": "2026-12-31T05:44:36.0388113Z",
+   "steps": [
+    {"step": "expectMods(KingmakerGunslinger,CallOfTheWild,ZFavoredClass,KmgLoaderCompatHarness)", "status": "Done", "failure": null, "isolationRestored": true},
+    {"step": "kmgDeedLifecycle[gunChemistStackPublication](gunChemistStackPublication)", "status": "Done", "failure": null, "isolationRestored": true}
+   ],
+   "clean-up": [{"step": "gunChemistStackPublication", "findings": [], "endedBecause": "", "cleanupSteps": 9, "cleanupFailures": [], "passed": true, "isolationRestored": true}],
+   "registrationCases": 54,
+   "passed": 54,
+   "equalToTheRecordInDocsEvidence": "all 54 cases, the hooks, the status at the end and of the second pass",
+   "statusAtInstall": "pending",
+   "cleanBeforeRealAttempt": true,
+   "hookRestored": true,
+   "predicateRestored": true,
+   "finalStatus": "offered",
+   "secondPass": "offered;reused",
+   "rowsBefore": 15,
+   "rowsAfter": 16,
+   "toxicantDiscoveryPrerequisites": 3,
+   "pairName": "Toxicant / Gun Chemist",
+   "nameOfAHostRow": "Grenadier / Toxicant",
+   "cases": [
+    {"case": "fault before AddIdentity", "expected": "failed: InvalidOperationException", "status": "failed: InvalidOperationException", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "fault before SetPrivate", "expected": "failed: InvalidOperationException", "status": "failed: InvalidOperationException", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "fault after AddIdentity", "expected": "failed: InvalidOperationException", "status": "failed: InvalidOperationException", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "fault before AddLookup", "expected": "failed: InvalidOperationException", "status": "failed: InvalidOperationException", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "fault after AddLookup", "expected": "failed: InvalidOperationException", "status": "failed: InvalidOperationException", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "fault before AddRow", "expected": "failed: InvalidOperationException", "status": "failed: InvalidOperationException", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "fault after AddRow", "expected": "failed: InvalidOperationException", "status": "failed: InvalidOperationException", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "fault before Verify", "expected": "failed: InvalidOperationException", "status": "failed: InvalidOperationException", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "fault after Verify", "expected": "failed: InvalidOperationException", "status": "failed: InvalidOperationException", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "foreign feature on the pair ID", "expected": "withheld: identity-occupied", "status": "withheld: identity-occupied", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "lookalike marker", "expected": "withheld: identity-occupied", "status": "withheld: identity-occupied", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "reversed members", "expected": "withheld: identity-occupied", "status": "withheld: identity-occupied", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "null member", "expected": "withheld: identity-occupied", "status": "withheld: identity-occupied", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "repeated member", "expected": "withheld: identity-occupied", "status": "withheld: identity-occupied", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "third member", "expected": "withheld: identity-occupied", "status": "withheld: identity-occupied", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "partial earlier row", "expected": "withheld: stale-entry", "status": "withheld: stale-entry", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "the same short text on other members", "expected": "withheld: identity-occupied", "status": "withheld: identity-occupied", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "otherwise complete row with null removals", "expected": "withheld: identity-occupied", "status": "withheld: identity-occupied", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "otherwise complete row with an extra empty level", "expected": "withheld: identity-occupied", "status": "withheld: identity-occupied", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "otherwise complete row with no name", "expected": "withheld: pair-name-missing", "status": "withheld: pair-name-missing", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "otherwise complete row with the name of one member", "expected": "withheld: pair-name-of-a-member", "status": "withheld: pair-name-of-a-member", "stateHeld": true, "restored": true, "passed": true},
+    {
+     "case": "otherwise complete row with the description of one member",
+     "expected": "withheld: pair-description-of-a-member",
+     "status": "withheld: pair-description-of-a-member",
+     "stateHeld": true,
+     "restored": true,
+     "passed": true
+    },
+    {"case": "otherwise complete row with a short translated text", "expected": "offered;reused", "status": "offered;reused", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "reversed row in the selector", "expected": "withheld: selector-conflict", "status": "withheld: selector-conflict", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "both members and a repeat in the selector, without a stored parent", "expected": "withheld: selector-conflict", "status": "withheld: selector-conflict", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "complete row missing from the blueprint list", "expected": "withheld: identity-occupied", "status": "withheld: identity-occupied", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "both members through another combination", "expected": "withheld: selector-conflict", "status": "withheld: selector-conflict", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "reversed row in the host map only", "expected": "withheld: rival-claim", "status": "withheld: rival-claim", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "stale row in the blueprint list only", "expected": "withheld: rival-claim", "status": "withheld: rival-claim", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "host map name taken", "expected": "withheld: host-lookup-occupied", "status": "withheld: host-lookup-occupied", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "host map missing", "expected": "withheld: host-lookup-missing", "status": "withheld: host-lookup-missing", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "host map empty", "expected": "withheld: no-verified-alchemist-combination", "status": "withheld: no-verified-alchemist-combination", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "Toxicant missing", "expected": "withheld: ToxicantArchetype-missing", "status": "withheld: ToxicantArchetype-missing", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "Gun Chemist replaced in the library", "expected": "withheld: KMG_GunChemist_Archetype-replaced", "status": "withheld: KMG_GunChemist_Archetype-replaced", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "host stopped before its last Toxicant combination", "expected": "hidden: host-combinations-incomplete", "status": "hidden: host-combinations-incomplete", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "discoveries that ask for another Toxicant object", "expected": "hidden: ToxicantArchetype-replaced", "status": "hidden: ToxicantArchetype-replaced", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "an unrelated archetype the host cannot compare", "expected": "hidden: offer-check-NullReferenceException", "status": "hidden: offer-check-NullReferenceException", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "host postfix missing", "expected": "withheld: host-hook-not-installed", "status": "withheld: host-hook-not-installed", "stateHeld": true, "restored": true, "passed": true},
+    {
+     "case": "host postfix under another owner",
+     "expected": "withheld: host-hook-owner=KmgLoaderCompatHarness.Stack",
+     "status": "withheld: host-hook-owner=KmgLoaderCompatHarness.Stack",
+     "stateHeld": true,
+     "restored": true,
+     "passed": true
+    },
+    {"case": "host postfix twice", "expected": "withheld: host-hook-count=2", "status": "withheld: host-hook-count=2", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "host postfix as a prefix", "expected": "withheld: host-hook-role", "status": "withheld: host-hook-role", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "host refuses the pair", "expected": "hidden: host-refused", "status": "hidden: host-refused", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "Gunslinger module off", "expected": "hidden: gunslinger-module-disabled", "status": "hidden: gunslinger-module-disabled", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "Toxicant without its grants", "expected": "hidden: ToxicantArchetype-grants", "status": "hidden: ToxicantArchetype-grants", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "Gun Chemist without its grants", "expected": "hidden: KMG_GunChemist_Archetype-grants", "status": "hidden: KMG_GunChemist_Archetype-grants", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "an extra grant without an ID, module off", "expected": "hidden: gunslinger-module-disabled", "status": "hidden: gunslinger-module-disabled", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "Toxicant with a caster change", "expected": "hidden: ToxicantArchetype-unsupported=caster", "status": "hidden: ToxicantArchetype-unsupported=caster", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "the same with the module off", "expected": "hidden: gunslinger-module-disabled", "status": "hidden: gunslinger-module-disabled", "stateHeld": true, "restored": true, "passed": true},
+    {
+     "case": "mutagen moved to level 2",
+     "expected": "hidden: class-progression-differs=1:cee8f65448ce71c4b8b8ca13751dd8ea",
+     "status": "hidden: class-progression-differs=1:cee8f65448ce71c4b8b8ca13751dd8ea",
+     "stateHeld": true,
+     "restored": true,
+     "passed": true
+    },
+    {
+     "case": "mutagen replaced by an equal object",
+     "expected": "hidden: class-progression-differs=1:cee8f65448ce71c4b8b8ca13751dd8ea",
+     "status": "hidden: class-progression-differs=1:cee8f65448ce71c4b8b8ca13751dd8ea",
+     "stateHeld": true,
+     "restored": true,
+     "passed": true
+    },
+    {"case": "duplicated level row", "expected": "hidden: ToxicantArchetype-trade", "status": "hidden: ToxicantArchetype-trade", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "shared removal", "expected": "hidden: shared-removal=2:c9022272c87bd66429176ce5c597989c", "status": "hidden: shared-removal=2:c9022272c87bd66429176ce5c597989c", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "existing valid pair", "status": "offered;reused", "passed": true},
+    {"case": "unverified trailing row", "status": "offered", "passed": true}
+   ]
+  },
+  "Chinese": {
+   "sourceSha256": "42b5ff6451306eaf29a695223ea7617d67f6f48950f586b8e912c692dc8bb9e1",
+   "status": "passed",
+   "failure": null,
+   "startedUtc": "2026-12-31T05:44:52.1207990Z",
+   "finishedUtc": "2026-12-31T05:46:57.1899270Z",
+   "steps": [
+    {"step": "expectMods(KingmakerGunslinger,CallOfTheWild,ZFavoredClass,KmgLoaderCompatHarness)", "status": "Done", "failure": null, "isolationRestored": true},
+    {"step": "kmgDeedLifecycle[gunChemistStackPublication](gunChemistStackPublication)", "status": "Done", "failure": null, "isolationRestored": true}
+   ],
+   "clean-up": [{"step": "gunChemistStackPublication", "findings": [], "endedBecause": "", "cleanupSteps": 9, "cleanupFailures": [], "passed": true, "isolationRestored": true}],
+   "registrationCases": 54,
+   "passed": 54,
+   "equalToTheRecordInDocsEvidence": "all 54 cases, the hooks, the status at the end and of the second pass",
+   "statusAtInstall": "pending",
+   "cleanBeforeRealAttempt": true,
+   "hookRestored": true,
+   "predicateRestored": true,
+   "finalStatus": "offered",
+   "secondPass": "offered;reused",
+   "rowsBefore": 15,
+   "rowsAfter": 16,
+   "toxicantDiscoveryPrerequisites": 3,
+   "pairName": "Toxicant / Gun Chemist",
+   "nameOfAHostRow": "掷弹兵 / Toxicant",
+   "cases": [
+    {"case": "fault before AddIdentity", "expected": "failed: InvalidOperationException", "status": "failed: InvalidOperationException", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "fault before SetPrivate", "expected": "failed: InvalidOperationException", "status": "failed: InvalidOperationException", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "fault after AddIdentity", "expected": "failed: InvalidOperationException", "status": "failed: InvalidOperationException", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "fault before AddLookup", "expected": "failed: InvalidOperationException", "status": "failed: InvalidOperationException", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "fault after AddLookup", "expected": "failed: InvalidOperationException", "status": "failed: InvalidOperationException", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "fault before AddRow", "expected": "failed: InvalidOperationException", "status": "failed: InvalidOperationException", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "fault after AddRow", "expected": "failed: InvalidOperationException", "status": "failed: InvalidOperationException", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "fault before Verify", "expected": "failed: InvalidOperationException", "status": "failed: InvalidOperationException", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "fault after Verify", "expected": "failed: InvalidOperationException", "status": "failed: InvalidOperationException", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "foreign feature on the pair ID", "expected": "withheld: identity-occupied", "status": "withheld: identity-occupied", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "lookalike marker", "expected": "withheld: identity-occupied", "status": "withheld: identity-occupied", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "reversed members", "expected": "withheld: identity-occupied", "status": "withheld: identity-occupied", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "null member", "expected": "withheld: identity-occupied", "status": "withheld: identity-occupied", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "repeated member", "expected": "withheld: identity-occupied", "status": "withheld: identity-occupied", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "third member", "expected": "withheld: identity-occupied", "status": "withheld: identity-occupied", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "partial earlier row", "expected": "withheld: stale-entry", "status": "withheld: stale-entry", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "the same short text on other members", "expected": "withheld: identity-occupied", "status": "withheld: identity-occupied", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "otherwise complete row with null removals", "expected": "withheld: identity-occupied", "status": "withheld: identity-occupied", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "otherwise complete row with an extra empty level", "expected": "withheld: identity-occupied", "status": "withheld: identity-occupied", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "otherwise complete row with no name", "expected": "withheld: pair-name-missing", "status": "withheld: pair-name-missing", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "otherwise complete row with the name of one member", "expected": "withheld: pair-name-of-a-member", "status": "withheld: pair-name-of-a-member", "stateHeld": true, "restored": true, "passed": true},
+    {
+     "case": "otherwise complete row with the description of one member",
+     "expected": "withheld: pair-description-of-a-member",
+     "status": "withheld: pair-description-of-a-member",
+     "stateHeld": true,
+     "restored": true,
+     "passed": true
+    },
+    {"case": "otherwise complete row with a short translated text", "expected": "offered;reused", "status": "offered;reused", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "reversed row in the selector", "expected": "withheld: selector-conflict", "status": "withheld: selector-conflict", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "both members and a repeat in the selector, without a stored parent", "expected": "withheld: selector-conflict", "status": "withheld: selector-conflict", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "complete row missing from the blueprint list", "expected": "withheld: identity-occupied", "status": "withheld: identity-occupied", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "both members through another combination", "expected": "withheld: selector-conflict", "status": "withheld: selector-conflict", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "reversed row in the host map only", "expected": "withheld: rival-claim", "status": "withheld: rival-claim", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "stale row in the blueprint list only", "expected": "withheld: rival-claim", "status": "withheld: rival-claim", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "host map name taken", "expected": "withheld: host-lookup-occupied", "status": "withheld: host-lookup-occupied", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "host map missing", "expected": "withheld: host-lookup-missing", "status": "withheld: host-lookup-missing", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "host map empty", "expected": "withheld: no-verified-alchemist-combination", "status": "withheld: no-verified-alchemist-combination", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "Toxicant missing", "expected": "withheld: ToxicantArchetype-missing", "status": "withheld: ToxicantArchetype-missing", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "Gun Chemist replaced in the library", "expected": "withheld: KMG_GunChemist_Archetype-replaced", "status": "withheld: KMG_GunChemist_Archetype-replaced", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "host stopped before its last Toxicant combination", "expected": "hidden: host-combinations-incomplete", "status": "hidden: host-combinations-incomplete", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "discoveries that ask for another Toxicant object", "expected": "hidden: ToxicantArchetype-replaced", "status": "hidden: ToxicantArchetype-replaced", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "an unrelated archetype the host cannot compare", "expected": "hidden: offer-check-NullReferenceException", "status": "hidden: offer-check-NullReferenceException", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "host postfix missing", "expected": "withheld: host-hook-not-installed", "status": "withheld: host-hook-not-installed", "stateHeld": true, "restored": true, "passed": true},
+    {
+     "case": "host postfix under another owner",
+     "expected": "withheld: host-hook-owner=KmgLoaderCompatHarness.Stack",
+     "status": "withheld: host-hook-owner=KmgLoaderCompatHarness.Stack",
+     "stateHeld": true,
+     "restored": true,
+     "passed": true
+    },
+    {"case": "host postfix twice", "expected": "withheld: host-hook-count=2", "status": "withheld: host-hook-count=2", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "host postfix as a prefix", "expected": "withheld: host-hook-role", "status": "withheld: host-hook-role", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "host refuses the pair", "expected": "hidden: host-refused", "status": "hidden: host-refused", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "Gunslinger module off", "expected": "hidden: gunslinger-module-disabled", "status": "hidden: gunslinger-module-disabled", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "Toxicant without its grants", "expected": "hidden: ToxicantArchetype-grants", "status": "hidden: ToxicantArchetype-grants", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "Gun Chemist without its grants", "expected": "hidden: KMG_GunChemist_Archetype-grants", "status": "hidden: KMG_GunChemist_Archetype-grants", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "an extra grant without an ID, module off", "expected": "hidden: gunslinger-module-disabled", "status": "hidden: gunslinger-module-disabled", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "Toxicant with a caster change", "expected": "hidden: ToxicantArchetype-unsupported=caster", "status": "hidden: ToxicantArchetype-unsupported=caster", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "the same with the module off", "expected": "hidden: gunslinger-module-disabled", "status": "hidden: gunslinger-module-disabled", "stateHeld": true, "restored": true, "passed": true},
+    {
+     "case": "mutagen moved to level 2",
+     "expected": "hidden: class-progression-differs=1:cee8f65448ce71c4b8b8ca13751dd8ea",
+     "status": "hidden: class-progression-differs=1:cee8f65448ce71c4b8b8ca13751dd8ea",
+     "stateHeld": true,
+     "restored": true,
+     "passed": true
+    },
+    {
+     "case": "mutagen replaced by an equal object",
+     "expected": "hidden: class-progression-differs=1:cee8f65448ce71c4b8b8ca13751dd8ea",
+     "status": "hidden: class-progression-differs=1:cee8f65448ce71c4b8b8ca13751dd8ea",
+     "stateHeld": true,
+     "restored": true,
+     "passed": true
+    },
+    {"case": "duplicated level row", "expected": "hidden: ToxicantArchetype-trade", "status": "hidden: ToxicantArchetype-trade", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "shared removal", "expected": "hidden: shared-removal=2:c9022272c87bd66429176ce5c597989c", "status": "hidden: shared-removal=2:c9022272c87bd66429176ce5c597989c", "stateHeld": true, "restored": true, "passed": true},
+    {"case": "existing valid pair", "status": "offered;reused", "passed": true},
+    {"case": "unverified trailing row", "status": "offered", "passed": true}
+   ]
+  }
+ }
+}
