@@ -1515,6 +1515,7 @@
     <Compile Include="Spells\Teleportation\TeleportationConfirmationSurface.cs" />
     <Compile Include="Spells\Teleportation\WorldMapPointConsoleSpellActionPatches.cs" />
     <Compile Include="Spells\Teleportation\WorldMapPointConsoleSpellActionRuntime.cs" />
+    <Compile Include="RuntimeTesting\RuntimeTestRunner.TeleportationDivineRecall.cs" />
     <Compile Include="RuntimeTesting\RuntimeTestRunner.TeleportationGamepad.cs" />
     <Compile Include="RuntimeTesting\RuntimeTestRunner.TeleportationSpellbookUi.cs" />
     <Compile Include="RuntimeTesting\RuntimeTestRunner.TeleportationScrollIcons.cs" />

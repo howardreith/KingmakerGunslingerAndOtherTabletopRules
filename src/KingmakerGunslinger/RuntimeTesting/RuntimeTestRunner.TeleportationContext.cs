@@ -252,8 +252,13 @@ namespace KingmakerGunslinger.RuntimeTesting
                     map.Edges.Count == edgeRecords.Length && resources == string.Join("|", books.Select(TeleportResourceFingerprint)) &&
                     familiar == ledger.Read().Serialize() && map.TravelData == null && originalTime == player.GameTime &&
                     actions.Select(value => value.Key).SequenceEqual(compose(points[1].Blueprint).Select(value => value.Key)), path));
-                if (casting) RunTeleportationContextualCasts(points[0], points[1], oleg, capital,
-                    books, capitalRegion, setClaimed, assertions, captures, path);
+                if (casting)
+                {
+                    RunTeleportationContextualCasts(points[0], points[1], oleg, capital,
+                        books, capitalRegion, setClaimed, assertions, captures, path);
+                    RunTeleportationDivineRecalls(points[0], oleg, capital, fixtures, capitalRegion, setClaimed,
+                        assertions, captures, path);
+                }
             }
             catch (Exception exception) { failure = exception; }
             finally

@@ -1,0 +1,134 @@
+{
+  "B": "bfa1090a6518b9b006ddb6ea8ab914bfd60a026f",
+  "H": "848e0c7b86e2917a00ba2c14a551a95849aa27ab",
+  "M": "bfa1090a6518b9b006ddb6ea8ab914bfd60a026f",
+  "amendment_revision": null,
+  "amendment_sha256": "none",
+  "checkpoint_id": "final",
+  "checkpoint_type": "final",
+  "fatal": false,
+  "guidance_revision": null,
+  "guidance_sha256": "none",
+  "invocation": {
+    "completed": true,
+    "duration_s": 173.8,
+    "errors": [],
+    "exit_code": 0,
+    "failed": false,
+    "observed": {
+      "approval_policy": "never",
+      "cli_version": "0.179.0",
+      "network": "restricted",
+      "observed_effort": "max",
+      "observed_model": "gpt-6.3-astra",
+      "plan_type": "pro",
+      "rollout_found": true,
+      "sandbox": "read-only",
+      "source": "Codex session rollout (CLI-recorded thread settings; not model-authored)",
+      "subagent_suspected": false,
+      "turn_efforts": [
+        "max"
+      ],
+      "turn_models": [
+        "gpt-6.3-astra"
+      ],
+      "usage": {
+        "cache_write_input_tokens": 0,
+        "cached_input_tokens": 1194320,
+        "input_tokens": 1295334,
+        "output_tokens": 6257,
+        "reasoning_output_tokens": 837,
+        "total_tokens": 1301591
+      }
+    },
+    "requested": {
+      "effort": "max",
+      "model": "gpt-6.3-astra",
+      "sandbox": "read-only"
+    },
+    "thread_id": "01a2ce31-8902-7851-828b-5d9aa8e0762d",
+    "timed_out": false
+  },
+  "mission": {
+    "id": "known-issue-s11-c-mission",
+    "sha256": "1bdce8c7e08122d4ab81ec807ac6f305298697a09d9f3dd46aaee95ad0f637e3"
+  },
+  "ok": true,
+  "path": "C:\\Dev\\KingmakerGunslingerLab\\agent-review-state\\kmg-codex-ki-s11c-divine-recall-20261231151642-1fd5\\rounds\\r03\\envelope-1.json",
+  "pr": 335,
+  "project_sha256": "0ffbd11cde7e42f57e7c1058d223f97a526734cb9f40c76aeef916f9cbdae5ba",
+  "protocol": "agent-review.v1",
+  "publication": "r03-review",
+  "published": [
+    {
+      "comment_id": 8266892632,
+      "of": 1,
+      "part": 1,
+      "url": "https://github.com/howardreith/KingmakerGunslingerAndOtherTabletopRules/pull/335#issuecomment-8266892632"
+    }
+  ],
+  "raw_result_if_rejected": null,
+  "reasons": [],
+  "repository": "howardreith/KingmakerGunslingerAndOtherTabletopRules",
+  "request_id": "kmg-codex-ki-s11c-divine-recall-20261231151642-1fd5-r03-0fb9b9",
+  "response_sha256": "8bc0872ecb3f2aa64bd19500bffa885b4fd8eba8cabb42a7e56a24bfb7899987",
+  "result": {
+    "candidate_commit": "848e0c7b86e2917a00ba2c14a551a95849aa27ab",
+    "checkpoint_id": "final",
+    "checkpoint_type": "final",
+    "decision": "ready_for_owner_review",
+    "decision_rationale": "R1-F1 is resolved. The new guarded DATA transaction supplies contemporaneous restoration evidence for the qualifying native run. The controller report explicitly confines its confirmation to that run and preserves the earlier laptop uncertainty. Both divine casting routes have appropriate native evidence, the conditional Hassuf case is accurately blocked, and the required focused gate passed on the candidate.",
+    "evidence_assessment": {
+      "executed_verification": [
+        "Confirmed the candidate HEAD and mission SHA-256 against the controller inputs. Both the repair and full feature diffs passed git diff --check.",
+        "Verified the controller's focused gate receipt and matching log SHA-256 for 848e0c7b86e2917a00ba2c14a551a95849aa27ab. Production compilation succeeded. Of 3,554 selected tests, 3,553 passed, one was not applicable and zero failed. Duration was 140.2 seconds.",
+        "Checked DATA session 20261231T220238Z-owner-0.33.0-divine-recall-casting against its recipe, package identity, active profile and recorded results. All 62 distinct assertions passed in the 115-second launch. All eight divine assertions match the expected spell levels, refusal behavior, slot deltas and destination GUIDs.",
+        "Verified that the DATA restoration record contains matching registry hashes, 95 unchanged owner save files, verified installation integrity and successful transaction completion.",
+        "Compared the OLD LAPTOP job 53023608481 record with round 2 and confirmed its previous contents are preserved. The service verdict remains unknown, the recovered mechanics verdict is pass, and restoration remains partly verified."
+      ],
+      "inspected": [
+        "Mission, repository instructions, developer report, prior findings ledger, controller receipt and log, correction diff, handoff and committed native evidence.",
+        "The new divine-recall-casting session recipe and its loader-compat admission, profile isolation, registry restoration, owner-file comparison and transaction completion paths.",
+        "The divine casting observer, surrounding context and fixture cleanup, spellbook resource accounting, destination policy and conditional merchant selection."
+      ],
+      "limitations": [
+        "Review was read-only. No build, native launch or external service access was attempted. The foreground developer transcript was withheld. Native conclusions rely on the committed structured observations and inspected runner contracts. Raw machine-local session files were unavailable.",
+        "The DATA native package was produced at 7895ce0141c5512c61983e7f1c6ab8827f111b5b. The subsequent candidate changes only the handoff and evidence. Resolution protection is represented by the complete game-settings registry comparison.",
+        "OLD LAPTOP registry state and resolution were not recorded for its earlier run. That run remains unsuitable for confirming exact restoration.",
+        "The focused gate's symbolic-link test was not applicable because Windows denied symbolic-link creation. Full release qualification was outside scope."
+      ],
+      "required_gaps": [],
+      "source_inspection_only": [
+        "Confirmed that the owner installation manifest recursively covers Mods and UnityModManager, including Params.xml, and that the transaction verifies registry readback and both owner manifests before releasing ownership.",
+        "Confirmed that the harness redirects save and area-cache storage into the disposable profile and that the product request selects KMG_AUTOMATION_WORKING.",
+        "Confirmed that the observer requires naturally known class-list spells, checks the selected caster and book, verifies actual relocation and exact expenditure, and restores temporary fixture state.",
+        "Confirmed that the production supplier decision requires genuine absence of Zarcie's table before selecting Hassuf."
+      ]
+    },
+    "findings": [],
+    "prior_finding_assessments": [
+      {
+        "assessment": "fix_verified",
+        "finding_id": "R1-F1",
+        "rationale": "The new DATA game-copy transaction independently satisfies the restoration obligation for the qualifying run. Its record at evidence/known-issues/s11-c-divine-recall.json lines 76\u201387 shows verified registry readback with identical intake and restoration hashes, unchanged saves and installation, and successful transaction completion. The inspected runner includes Mods and Params.xml in its installation comparison. The developer report expressly limits restored_confirmed to DATA. The earlier OLD LAPTOP record at lines 565\u2013590 retains its missing registry and resolution observations and partial disposition. No retroactive confirmation or resubmission of the unknown laptop job is claimed."
+      }
+    ],
+    "request_id": "kmg-codex-ki-s11c-divine-recall-20261231151642-1fd5-r03-0fb9b9",
+    "round": 3,
+    "schema_version": "agent-review.review.v1",
+    "summary": {
+      "delivered_behavior": "The guarded scenario verifies Cleric level 6 and Druid level 8 Word of Recall through native spellbooks and map callbacks. Both classes refuse stale destinations without spending a slot and reach Oleg or the established capital with exactly one appropriate debit. The qualifying DATA run records successful restoration. No gameplay or version change was introduced.",
+      "pending_later_phase_work": [],
+      "remaining_owner_review": [
+        "Review the draft and decide whether to merge. Release remains a separate owner decision."
+      ],
+      "scope_reviewed": "Round 3 restoration repair, DATA session configuration and evidence, retained laptop evidence, loader-compat transaction and profile isolation, working-save guards, divine casting checks, resource accounting, destination selection, fixture cleanup and the conditional Hassuf boundary.",
+      "unresolved_questions": [
+        "Hassuf fallback remains BLOCKED pending an admitted installation where Zarcie's content is genuinely absent. No merchant or stock-grant verification is claimed for that condition."
+      ]
+    }
+  },
+  "round": 3,
+  "validated_at": "2026-12-31T22:24:18Z",
+  "workflow_fingerprint": "85362faeb520f5135e8b6f164b88ed8ea42aa095f3262576fb94515527ea44b1"
+}
