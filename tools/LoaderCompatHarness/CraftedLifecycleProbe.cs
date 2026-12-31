@@ -273,7 +273,7 @@ namespace KmgLoaderCompatHarness
             }
             Expect((string)rows["before"]["state"] == "Active" && (int)rows["before"]["bases"] > 0, "the crafting support was not active: " + rows["before"]);
 
-            BlueprintItemWeapon katana = ResourcesLibrary.TryGetBlueprint<BlueprintItemWeapon>("83a507873a518b54793d0da632def246");
+            BlueprintItemWeapon katana = ResourcesLibrary.TryGetBlueprint<BlueprintItemWeapon>("aba40a9e8302b31e4daa2acf6ab48a46");
             Type bridge = Product("KingmakerGunslinger.CraftMagicItemsCompatibility.CraftMagicItemsReflectionBridge");
             var bases = (IEnumerable)Member(bridge.GetField("_exoticData", CraftAny).GetValue(null), "NewItemBaseIDs");
             bool offered = bases.Cast<object>().Any(value => ReferenceEquals(value, katana));

@@ -500,9 +500,11 @@ namespace KingmakerGunslinger.RuntimeTesting
                     "applications=" + CraftMagicItemsMundaneUiTranspiler
                         .ApplicationCount + ";seam=" + uiAfter.PatchSeam,
                     CraftMagicItemsMundaneUiTranspiler.ApplicationCount == 1 &&
-                    uiAfter.PatchSeam.Contains("ordinary=IL_014d") &&
-                    uiAfter.PatchSeam.Contains("new-item-bases=IL_0186") &&
-                    uiAfter.PatchSeam.Contains("footer=IL_0774"),
+                    // The contract probe has already checked the order of
+                    // these places; the offsets differ between providers.
+                    uiAfter.PatchSeam.StartsWith(
+                        "post-selected-crafting-data:",
+                        StringComparison.Ordinal),
                     "exact live CMI MethodBody probe plus applied transpiler diagnostics");
                 Add(assertions, "outer-selector-owner",
                     "CraftMagicItems", uiAfter.OuterSelectorOwner,

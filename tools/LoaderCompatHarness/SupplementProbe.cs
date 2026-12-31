@@ -177,7 +177,8 @@ namespace KmgLoaderCompatHarness
             Expect(menu.Failure == null, "the crafting window failed: " + menu.Failure);
         }
 
-        private static JObject Held(ItemEntityWeapon item) => new JObject { ["tokens"] = new JArray(Tokens(item)), ["load"] = LoadedWith(item), ["condition"] = FullState(item)["condition"],
+        /// <summary>A gun nobody has used has no record yet; that is an empty, sound gun.</summary>
+        private static JObject Held(ItemEntityWeapon item) => new JObject { ["tokens"] = new JArray(Tokens(item)), ["load"] = LoadedWith(item), ["condition"] = (string)FullState(item)["condition"] ?? "Normal",
             ["infusion"] = Infusion(item)?.ToString(), ["owner"] = ProductItems.BatteredOwner(item)?.UniqueId };
 
         private IEnumerator<object> SupplementConversions()
@@ -301,7 +302,8 @@ namespace KmgLoaderCompatHarness
                     int count = Game.Instance.Player.Inventory.Count();
                     CraftCall("ReforgeItem", source, target, new List<BlueprintItemEnchantment>(source.Blueprint.Enchantments), target.Cost);
                     row["directCallChanged"] = Game.Instance.Player.Money != money || Game.Instance.Player.Inventory.Count() != count || !InBag(source);
-                    Expect(!(bool)row["directCallChanged"] && JToken.DeepEquals(before, Held(source)), test.Key + ": the refused operation changed something");
+                    row["afterRefusal"] = Held(source);
+                    Expect(!(bool)row["directCallChanged"] && JToken.DeepEquals(before, row["afterRefusal"]), test.Key + ": the refused operation changed something");
                     Game.Instance.Player.Inventory.Remove(source);
                     continue;
                 }

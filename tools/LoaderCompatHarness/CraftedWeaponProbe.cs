@@ -194,7 +194,7 @@ namespace KmgLoaderCompatHarness
             Func<BlueprintItemWeapon, bool, JArray> read = (weapon, twoHands) =>
             {
                 Equip(unit, weapon);
-                if (!twoHands) unit.Body.SecondaryHand.InsertItem(ResourcesLibrary.GetBlueprints<Kingmaker.Blueprints.Items.Shields.BlueprintItemShield>().Where(value => value.WeaponComponent == null && value.ArmorComponent != null && value.ArmorComponent.Enchantments.Count == 0 && value.ArmorComponent.ProficiencyGroup == Kingmaker.Blueprints.Items.Armors.ArmorProficiencyGroup.LightShield && value.AssetGuid.Length == 32).OrderBy(value => value.name, StringComparer.Ordinal).First().CreateEntity());
+                if (!twoHands) unit.Body.SecondaryHand.InsertItem(ResourcesLibrary.GetBlueprints<Kingmaker.Blueprints.Items.Shields.BlueprintItemShield>().Where(value => value.WeaponComponent == null && value.ArmorComponent != null && value.ArmorComponent.Enchantments.Count == 0 && value.ArmorComponent.ProficiencyGroup != Kingmaker.Blueprints.Items.Armors.ArmorProficiencyGroup.TowerShield && value.AssetGuid.Length == 32).OrderBy(value => value.ArmorComponent.ProficiencyGroup == Kingmaker.Blueprints.Items.Armors.ArmorProficiencyGroup.Buckler ? 0 : 1).ThenBy(value => value.name, StringComparer.Ordinal).First().CreateEntity());
                 long before = Counter(EasternDiagnostics, "MoonlitDamageApplications");
                 RuleCalculateWeaponStats stats = Rulebook.Trigger(new RuleCalculateWeaponStats(unit, unit.Body.PrimaryHand.MaybeWeapon, null));
                 return new JArray(stats.DamageDescription.First().Bonus, Counter(EasternDiagnostics, "MoonlitDamageApplications") - before,
