@@ -2,6 +2,7 @@
   "name": "firearm-action-grants",
   "description": "TRE alone: a Gunslinger committed by native character creation holds each specified firearm action exactly once, and the firearm-dependent feats still see the same actions.",
   "ownerMods": [],
+  "fixtureSaves": [],
   "launches": [
     {
       "product": {
