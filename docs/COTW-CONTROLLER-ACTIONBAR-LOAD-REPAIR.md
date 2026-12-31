@@ -124,6 +124,9 @@ matching installed IL (private extracts under artifacts/actionbar-inspection).
 
 ## Narrow adapter
 
+(Since 2026-12-28 another build of CotW is accepted when the prefix and what it
+calls are the same code; see [LOCALIZED-COMPATIBILITY.md](LOCALIZED-COMPATIBILITY.md).)
+
 CotwSpontaneousSlotCompatibility applies only to the exact observed CotW/game
 MVIDs, prefix signature/size and three verified getter calls. It transpiles
 those calls to a type-checked spontaneous-slot read. It does NOT unpatch,

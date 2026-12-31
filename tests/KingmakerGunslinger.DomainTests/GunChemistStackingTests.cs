@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using KingmakerGunslinger.Compatibility;
 using KingmakerGunslinger.FavoredClass;
 using KingmakerGunslinger.GunChemist;
 using Newtonsoft.Json.Linq;
@@ -131,9 +132,10 @@ namespace KingmakerGunslinger.DomainTests
             made.Add("ac");
             Assertions.True(ToxicantStackRules.HostFinished(singles, accepts, combined), "a refused pair is not missing");
             Assertions.False(ToxicantStackRules.HostFinished(singles, (left, right) => true, combined), "the last pair is missing");
-            Assertions.True(ToxicantStackRules.KeepWaiting(false, 0) && ToxicantStackRules.KeepWaiting(false, 7), "pending");
+            Assertions.True(ToxicantStackRules.KeepWaiting(false, 0) && ToxicantStackRules.KeepWaiting(false, LiveProvider.StartUpdates +
+                FavoredClassHostWait.LibraryUpdates), "pending, for as long as the coordinator itself may wait");
             Assertions.False(ToxicantStackRules.KeepWaiting(true, 0), "ready at once");
-            Assertions.False(ToxicantStackRules.KeepWaiting(false, 8), "a coordinator that never finishes");
+            Assertions.False(ToxicantStackRules.KeepWaiting(false, ToxicantStackRules.MaximumPendingUpdates), "a coordinator that never finishes");
         }
 
         internal static void ExistingClaimsAreNeverOverwritten()

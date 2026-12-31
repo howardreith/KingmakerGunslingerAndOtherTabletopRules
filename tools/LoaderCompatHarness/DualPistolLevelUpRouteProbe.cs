@@ -236,6 +236,7 @@ namespace KmgLoaderCompatHarness
                 {
                     row["previewHadExtraGritRanks"] = controller.Preview.Progression.Features.GetRank(ResourcesLibrary.TryGetBlueprint<BlueprintFeature>(ExtraGritFeat));
                     row["previewHadAmateur"] = controller.Preview.HasFact(ResourcesLibrary.TryGetBlueprint<BlueprintFeature>(AmateurGunslingerFeat));
+                    row["previewTrainings"] = TrainingRanks(controller.Preview);
                     controller.Cancel();
                     row["cancelled"] = true;
                     row["classLevelAfter"] = unit.Descriptor.Progression.GetClassLevel(characterClass);

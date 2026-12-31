@@ -1,0 +1,29 @@
+{
+  "name": "localized-compat-gameplay",
+  "description": "Fractional elemental rewards and Controlled Rage with a rage power, through the product's own guarded scenarios.",
+  "ownerMods": [
+    "CallOfTheWild",
+    "ZFavoredClass"
+  ],
+  "fixtureSaves": [
+    "KMCS_AFTER_NORMAL_012_MODONLY.zks"
+  ],
+  "launches": [
+    {
+      "label": "disposable-favored-class-elemental-core",
+      "product": {
+        "scenario": "disposable-favored-class-elemental-core",
+        "parameters": {},
+        "timeoutSeconds": 900
+      }
+    },
+    {
+      "label": "disposable-urban-barbarian-focused",
+      "product": {
+        "scenario": "disposable-urban-barbarian-focused",
+        "parameters": {},
+        "timeoutSeconds": 900
+      }
+    }
+  ]
+}

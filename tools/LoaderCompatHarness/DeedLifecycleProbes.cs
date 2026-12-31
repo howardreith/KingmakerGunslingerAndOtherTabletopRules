@@ -403,6 +403,12 @@ namespace KmgLoaderCompatHarness
                     case "gunChemistCombinedAttacks": routine = GunChemistCombinedAttacks(); break;
                     case "gunChemistShotBoundaries": routine = GunChemistShotBoundaries(); break;
                     case "gunChemistPublication": routine = GunChemistPublication(); break;
+                    case "localizedCompatibility": routine = LocalizedCompatibility(); break;
+                    case "localizedProviderStart": routine = LocalizedProviderStart(); break;
+                    case "localizedLiveDefects": routine = LocalizedLiveDefects(); break;
+                    case "localizedRagePowers": routine = LocalizedRagePowers(); break;
+                    case "localizedRewardSetup": routine = LocalizedRewardSetup(); break;
+                    case "localizedRewardCheck": routine = LocalizedRewardCheck(); break;
                     case "gunChemistStackPublication": routine = GunChemistStackPublication(); break;
                     case "gunChemistStackRoster": routine = GunChemistStackRoster(); break;
                     case "gunChemistStackLevels": routine = GunChemistStackLevels(); break;
@@ -539,6 +545,16 @@ namespace KmgLoaderCompatHarness
                     case "reporterSpellstrike": routine = ReporterSpellstrike(); break;
                     case "reporterReach": routine = ReporterSpellstrike(true); break;
                     case "reporterModifiers": routine = ReporterModifiers(); break;
+                    case "fighterFirearmLevels": routine = FighterFirearmLevels(); break;
+                    case "fighterFirearmBonuses": routine = FighterFirearmBonuses(); break;
+                    case "fighterFirearmShots": routine = FighterFirearmShots(); break;
+                    case "fighterFirearmOrdnance": routine = FighterFirearmOrdnance(); break;
+                    case "fighterFirearmGloves": routine = FighterFirearmGloves(); break;
+                    case "fighterFirearmSaveSetup": routine = FighterFirearmSaveSetup(); break;
+                    case "fighterFirearmSaveCheck": routine = FighterFirearmSaveCheck(); break;
+                    case "fighterFirearmModuleSetup": routine = FighterFirearmModuleSetup(); break;
+                    case "fighterFirearmModuleLevel": routine = FighterFirearmModuleLevel(); break;
+                    case "fighterFirearmModuleReturn": routine = FighterFirearmModuleReturn(); break;
                     case "reporterPresentation": routine = ReporterPresentation(); break;
                     case "reporterOrdnance": routine = ReporterOrdnance(); break;
                     case "reporterSaveSetup": routine = ReporterSaveSetup(); break;
@@ -652,6 +668,8 @@ namespace KmgLoaderCompatHarness
             {
                 observer.Units.Remove(unit);
                 unit.Commands.InterruptAll(true);
+                // One still waiting for the engine to add it would block every unit after it.
+                Unqueue(unit);
                 unit.Dispose();
             }));
 

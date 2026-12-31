@@ -43,8 +43,8 @@ namespace KingmakerGunslinger.FavoredClass.Hooks
     /// geniekin parent is added: every native exact-race result stays, every
     /// other prerequisite, race and host policy is untouched, and nothing
     /// changes the unit's race. The scope belongs to the racial trait, so it
-    /// is prepared whenever the exact host is ready, independently of the
-    /// favored-class integration switch.
+    /// is prepared whenever the host's race check is verified and the host is
+    /// ready, independently of our own bonuses and of their switch.
     /// </summary>
     internal static class FavoredClassHostRaceBridge
     {
@@ -82,9 +82,9 @@ namespace KingmakerGunslinger.FavoredClass.Hooks
             BlueprintRace human, LibraryScriptableObject library)
         {
             if (harmony == null) throw new ArgumentNullException("harmony");
-            if (host == null || !host.Decision.IsReady || host.PrerequisiteRaceType == null ||
+            if (host == null || !host.RaceDecision.IsReady || host.PrerequisiteRaceType == null ||
                 host.PrerequisiteRaceField == null)
-                throw new InvalidOperationException("The ancestry bridge needs a ready exact host.");
+                throw new InvalidOperationException("The ancestry bridge needs a verified, ready host.");
             if (human == null) throw new ArgumentNullException("human");
             if (library == null || library.BlueprintsByAssetId == null)
                 throw new ArgumentNullException("library");

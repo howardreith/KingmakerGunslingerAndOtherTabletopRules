@@ -118,6 +118,10 @@
     <Compile Include="..\..\src\KingmakerGunslinger\FavoredClass\FavoredClassEligibility.cs"><Link>FavoredClass\FavoredClassEligibility.cs</Link></Compile>
     <Compile Include="..\..\src\KingmakerGunslinger\FavoredClass\FavoredClassRaceIdentity.cs"><Link>FavoredClass\FavoredClassRaceIdentity.cs</Link></Compile>
     <Compile Include="FavoredClassHostContractTests.cs" />
+    <Compile Include="..\..\src\KingmakerGunslinger\Compatibility\LiveProvider.cs"><Link>Compatibility\LiveProvider.cs</Link></Compile>
+    <Compile Include="..\..\src\KingmakerGunslinger\Compatibility\ProviderBuild.cs"><Link>Compatibility\ProviderBuild.cs</Link></Compile>
+    <Compile Include="..\..\src\KingmakerGunslinger\Compatibility\ProviderContract.cs"><Link>Compatibility\ProviderContract.cs</Link></Compile>
+    <Compile Include="..\..\src\KingmakerGunslinger\Compatibility\ResolvedMethodText.cs"><Link>Compatibility\ResolvedMethodText.cs</Link></Compile>
     <Compile Include="..\..\src\KingmakerGunslinger\FavoredClass\FavoredClassHostContract.cs"><Link>FavoredClass\FavoredClassHostContract.cs</Link></Compile>
     <Compile Include="FavoredClassLeafCatalogTests.cs" />
     <Compile Include="FavoredClassGunslingerCoreTests.cs" />
@@ -742,6 +746,8 @@
     <Compile Include="PaperCartridgeFoundationTests.cs" />
     <Compile Include="GunChemistOrdnanceTests.cs" />
     <Compile Include="GunChemistStackingTests.cs" />
+    <Compile Include="LocalizedCompatibilityTests.cs" />
+    <Compile Include="ResolvedMethodTextTests.cs" />
     <Compile Include="..\..\src\KingmakerGunslinger\GunChemist\ToxicantStackRules.cs"><Link>GunChemist\ToxicantStackRules.cs</Link></Compile>
     <Compile Include="GunChemistCartridgeTests.cs" />
     <Compile Include="GunChemistResolutionTests.cs" />
@@ -787,6 +793,8 @@
     <Compile Include="..\..\tools\LoaderCompatHarness\FirearmDecisionObservation.cs"><Link>LoaderCompatHarness\FirearmDecisionObservation.cs</Link></Compile>
     <Compile Include="FirearmFeatIconTests.cs" />
     <Compile Include="ScrollItemIconTests.cs" />
+    <Compile Include="FighterFirearmTrainingTests.cs" />
+    <Compile Include="..\..\src\KingmakerGunslinger\Feats\FirearmWeaponGroupPolicy.cs"><Link>Feats\FirearmWeaponGroupPolicy.cs</Link></Compile>
     <Compile Include="..\..\src\KingmakerGunslinger\Feats\FirearmCategoryIsolationPolicy.cs"><Link>Feats\FirearmCategoryIsolationPolicy.cs</Link></Compile>
     <Compile Include="..\..\src\KingmakerGunslinger\Feats\FirearmNativeMonogramPolicy.cs"><Link>Feats\FirearmNativeMonogramPolicy.cs</Link></Compile>
     <Compile Include="NativeRacialActionIconFixtureTests.cs" />
@@ -794,6 +802,8 @@
     <Compile Include="..\..\src\KingmakerGunslinger\RuntimeTesting\FirearmHigherFeatRootsRules.cs"><Link>RuntimeTesting\FirearmHigherFeatRootsRules.cs</Link></Compile>
     <Compile Include="..\..\src\KingmakerGunslinger\RuntimeTesting\NativeRacialActionIconRules.cs"><Link>RuntimeTesting\NativeRacialActionIconRules.cs</Link></Compile>
     <Compile Include="IconGraphSnapshotTests.cs" />
+    <Compile Include="..\..\src\KingmakerGunslinger\RuntimeTesting\DeclaredProviderPolicy.cs"><Link>RuntimeTesting\DeclaredProviderPolicy.cs</Link></Compile>
+    <Compile Include="..\..\src\KingmakerGunslinger\RuntimeTesting\ElementalRewardPolicy.cs"><Link>RuntimeTesting\ElementalRewardPolicy.cs</Link></Compile>
     <Compile Include="..\..\src\KingmakerGunslinger\RuntimeTesting\IconCensusControlPolicy.cs"><Link>RuntimeTesting\IconCensusControlPolicy.cs</Link></Compile>
     <Compile Include="..\..\src\KingmakerGunslinger\RuntimeTesting\IconGraphSnapshot.cs"><Link>RuntimeTesting\IconGraphSnapshot.cs</Link></Compile>
     <Compile Include="..\..\src\KingmakerGunslinger\Audio\FirearmSoundEventCatalog.cs"><Link>Audio\FirearmSoundEventCatalog.cs</Link></Compile>

@@ -410,6 +410,56 @@ function Resolve-LcStagingNames($Paths, [string[]]$OwnerMods, [string]$ProductFo
     return , $entries
 }
 
+# Controlled rebuilds for a compatibility test. The root holds a complete Mods/<name> for each owner mod of the session. Its
+# controlled-providers.json lists every rebuilt DLL as { file, sha256, originalSha256 }. Every other file must be the
+# pristine copy's, and each original must be the DLL in the pristine copy, so nothing from elsewhere enters by this route.
+function Resolve-LcControlledProviders($Paths, [string]$Root, [string[]]$OwnerMods) {
+    $full = (Resolve-Path -LiteralPath $Root).Path.TrimEnd('\')
+    foreach ($outside in @($Paths.InstallDir, (Split-Path -Parent $Paths.ModsDir))) {
+        if ("$full\".StartsWith([IO.Path]::GetFullPath($outside).TrimEnd('\') + '\', [StringComparison]::OrdinalIgnoreCase)) {
+            throw 'Controlled providers must be outside the game folders.'
+        }
+    }
+    $manifest = @((Read-LcJSONDocument (Join-Path $full 'controlled-providers.json')).value.rebuilt)
+    if ($manifest.Count -eq 0) { throw 'controlled-providers.json lists no rebuilt DLL.' }
+    # One entry per file, whatever its letter case or separators: a repeated entry would pay for another file's change.
+    $listed = [Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
+    foreach ($entry in $manifest) {
+        if (-not $listed.Add(([string]$entry.file).Replace('\', '/'))) { throw "controlled-providers.json lists a DLL twice: $($entry.file)" }
+    }
+    $trees = [ordered]@{}
+    $seen = @()
+    foreach ($name in $OwnerMods) {
+        if ($name -notmatch '^[A-Za-z0-9_-]+$') { throw "Controlled providers need plain owner names: $name" }
+        [string[]]$original = Get-LcTreeManifest (Join-Path $Paths.Pristine "Mods\$name")
+        [string[]]$rebuilt = Get-LcTreeManifest (Join-Path $full "Mods\$name")
+        $changed = @($manifest | Where-Object { ([string]$_.file).Replace('\', '/') -like "$name/*" })
+        foreach ($entry in $changed) {
+            if ($entry.file -cne "$name/$name.dll") { throw "Only a mod's own DLL may be rebuilt: $($entry.file)" }
+            if ((Get-LcSha256 (Join-Path $Paths.Pristine "Mods\$($entry.file)")) -cne $entry.originalSha256) { throw "Not a rebuild of the pristine DLL: $($entry.file)" }
+            if ((Get-LcSha256 (Join-Path $full "Mods\$($entry.file)")) -cne $entry.sha256 -or $entry.sha256 -ceq $entry.originalSha256) { throw "The rebuilt DLL is not the listed one: $($entry.file)" }
+            $seen += $entry.file
+        }
+        # Exactly the listed files, each from its listed original to its listed rebuild; nothing added, removed or renamed.
+        [string[]]$expected = @($original | ForEach-Object {
+            $line = $_
+            foreach ($entry in $changed) { if ($line -ceq "$name.dll|$($entry.originalSha256)") { $line = "$name.dll|$($entry.sha256)" } }
+            $line
+        })
+        [Array]::Sort($expected, [StringComparer]::Ordinal)
+        if (($expected -join "`n") -cne ($rebuilt -join "`n")) { throw "A file of $name other than its rebuilt DLL differs from the pristine copy." }
+        $trees[$name] = $rebuilt -join "`n"
+    }
+    if ($seen.Count -ne $manifest.Count) { throw 'controlled-providers.json names a DLL outside the session''s mods.' }
+    return [pscustomobject]@{ root = $full; rebuilt = $manifest; trees = $trees }
+}
+
+function Assert-LcControlledProviders([string]$ModsRoot, $Controlled) {
+    foreach ($name in $Controlled.trees.Keys) {
+        if ((Get-LcTreeManifest (Join-Path $ModsRoot $name)) -join "`n" -cne $Controlled.trees[$name]) { throw "The staged controlled provider changed: $name" }
+    }
+}
+
 # Stages the copy's Mods: the owner set from the pristine copy, the admitted product tree and the harness. The complete
 # replacement is prepared and verified beside Mods (every product file, Info.json and the non-DLL files included, must be
 # the admitted archive's), then swapped in; any failure before the swap leaves the previous Mods untouched, and a failed

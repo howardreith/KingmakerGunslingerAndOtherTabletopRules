@@ -100,12 +100,15 @@ namespace KingmakerGunslinger.DomainTests
         internal const int HeirloomWeaponLedgerIdentityCount = 10;
         // The conditional Toxicant / Gun Chemist combination row.
         internal const int GunChemistStackingLedgerIdentityCount = 1;
+
+        // The Fighter's Weapon Training (Firearms).
+        internal const int FighterFirearmsLedgerIdentityCount = 1;
         internal const int AppendedLedgerIdentityCount =
             AppendedCatalogIdentityCount +
             Sprint36ReservedIdentityCount + SpiderSummonerLedgerIdentityCount +
             TurnUndeadLedgerIdentityCount + DualPistolsLedgerIdentityCount + GunChemistLedgerIdentityCount +
             BlackTentaclesLedgerIdentityCount + HeirloomWeaponLedgerIdentityCount +
-            GunChemistStackingLedgerIdentityCount;
+            GunChemistStackingLedgerIdentityCount + FighterFirearmsLedgerIdentityCount;
         internal static int RegisteredCreatureCount => ExpandedSummoningCatalog.All.Count;
         internal static int RegisteredMonsterCreatureCount => ExpandedSummoningCatalog.All.Count(value => value.MonsterTier.HasValue);
         internal static int RegisteredNatureAllyCreatureCount => ExpandedSummoningCatalog.All.Count(value => value.NaturesAllyTier.HasValue);

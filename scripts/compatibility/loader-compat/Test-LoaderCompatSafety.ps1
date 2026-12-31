@@ -316,6 +316,60 @@ try {
         $scope.providers[0].staged.contentSha256 -ceq $admittedProvider.expectedContentSha256 -and
         -not (Test-Path -LiteralPath (Join-Path $stagePaths.ModsDir 'retained.txt'))) 'suggestion-placed-matching-set-commits'
 
+    # Controlled provider rebuilds: only the listed DLL may differ from the pristine copy, and only for this copy.
+    $controlledRoot = Join-Path $fixture 'controlled'
+    $pristineOwner = Join-Path $stagePaths.Pristine 'Mods\CallOfTheWild'
+    $rebuiltOwner = Join-Path $controlledRoot 'Mods\CallOfTheWild'
+    $rebuiltDll = Join-Path $rebuiltOwner 'CallOfTheWild.dll'
+    $controlledManifest = Join-Path $controlledRoot 'controlled-providers.json'
+    $resetControlled = {
+        if (Test-Path -LiteralPath $controlledRoot) { Remove-Item -LiteralPath $controlledRoot -Recurse -Force }
+        New-Item -ItemType Directory -Force -Path (Split-Path -Parent $rebuiltOwner) | Out-Null
+        Copy-Item -LiteralPath $pristineOwner -Destination $rebuiltOwner -Recurse
+        [IO.File]::WriteAllText($rebuiltDll, 'offline fixture rebuild')
+        [ordered]@{ rebuilt = @([ordered]@{ file = 'CallOfTheWild/CallOfTheWild.dll'; sha256 = (Get-LcSha256 $rebuiltDll)
+            originalSha256 = (Get-LcSha256 (Join-Path $pristineOwner 'CallOfTheWild.dll')) }) } | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath $controlledManifest
+    }
+    & $resetControlled
+    $controlled = Resolve-LcControlledProviders $stagePaths $controlledRoot @('CallOfTheWild')
+    Assert-That ($controlled.rebuilt.Count -eq 1 -and $null -eq (Get-Refusal { Assert-LcControlledProviders (Join-Path $controlledRoot 'Mods') $controlled })) 'controlled-provider-listed-rebuild-accepted'
+    [IO.File]::WriteAllText($rebuiltDll, 'changed after the check')
+    Assert-That ((Get-Refusal { Assert-LcControlledProviders (Join-Path $controlledRoot 'Mods') $controlled }) -like '*staged controlled provider changed*') 'controlled-provider-later-change-refused'
+    Assert-That ((Get-Refusal { Resolve-LcControlledProviders $stagePaths $controlledRoot @('CallOfTheWild') }) -like '*not the listed one*') 'controlled-provider-unlisted-bytes-refused'
+    & $resetControlled
+    [IO.File]::WriteAllText((Join-Path $rebuiltOwner 'settings.json'), '{"changed":true}')
+    Assert-That ((Get-Refusal { Resolve-LcControlledProviders $stagePaths $controlledRoot @('CallOfTheWild') }) -like '*other than its rebuilt DLL*') 'controlled-provider-other-file-refused'
+    # Repeating the listed DLL must not make room for a change nobody listed.
+    $repeat = { param([string]$file)
+        $entry = (Get-Content -LiteralPath $controlledManifest -Raw | ConvertFrom-Json).rebuilt[0]
+        $second = $entry | Select-Object *; $second.file = $file
+        @{ rebuilt = @($entry, $second) } | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath $controlledManifest
+    }
+    & $resetControlled
+    & $repeat 'CallOfTheWild/CallOfTheWild.dll'
+    Assert-That ((Get-Refusal { Resolve-LcControlledProviders $stagePaths $controlledRoot @('CallOfTheWild') }) -like '*lists a DLL twice*') 'controlled-provider-repeated-entry-refused'
+    [IO.File]::WriteAllText((Join-Path $rebuiltOwner 'settings.json'), '{"changed":true}')
+    Assert-That ((Get-Refusal { Resolve-LcControlledProviders $stagePaths $controlledRoot @('CallOfTheWild') }) -like '*lists a DLL twice*') 'controlled-provider-repeated-entry-hides-no-change'
+    foreach ($variant in 'callofthewild/CALLOFTHEWILD.dll', 'CallOfTheWild\CallOfTheWild.dll') {
+        & $resetControlled
+        & $repeat $variant
+        Assert-That ((Get-Refusal { Resolve-LcControlledProviders $stagePaths $controlledRoot @('CallOfTheWild') }) -like '*lists a DLL twice*') "controlled-provider-same-path-refused-$($variant.Length)"
+    }
+    & $resetControlled
+    [IO.File]::WriteAllText((Join-Path $rebuiltOwner 'Added.dll'), 'nobody listed this')
+    Assert-That ((Get-Refusal { Resolve-LcControlledProviders $stagePaths $controlledRoot @('CallOfTheWild') }) -like '*other than its rebuilt DLL*') 'controlled-provider-added-file-refused'
+    & $resetControlled
+    $gone = Get-ChildItem -LiteralPath $rebuiltOwner -Recurse -File | Where-Object Name -ne 'CallOfTheWild.dll' | Select-Object -First 1
+    if ($gone) { Remove-Item -LiteralPath $gone.FullName } else { [IO.File]::WriteAllText((Join-Path $rebuiltOwner 'Added.txt'), 'x') }
+    Assert-That ((Get-Refusal { Resolve-LcControlledProviders $stagePaths $controlledRoot @('CallOfTheWild') }) -like '*other than its rebuilt DLL*') 'controlled-provider-removed-file-refused'
+    & $resetControlled
+    (Get-Content -LiteralPath $controlledManifest -Raw) -replace 'CallOfTheWild/CallOfTheWild', 'CallOfTheWild/Harmony' | Set-Content -LiteralPath $controlledManifest
+    Assert-That ((Get-Refusal { Resolve-LcControlledProviders $stagePaths $controlledRoot @('CallOfTheWild') }) -like "*Only a mod's own DLL*") 'controlled-provider-other-dll-refused'
+    & $resetControlled
+    (Get-Content -LiteralPath $controlledManifest -Raw) -replace '("originalSha256":\s*")[0-9a-f]{4}', '${1}0000' | Set-Content -LiteralPath $controlledManifest
+    Assert-That ((Get-Refusal { Resolve-LcControlledProviders $stagePaths $controlledRoot @('CallOfTheWild') }) -like '*Not a rebuild of the pristine DLL*') 'controlled-provider-foreign-origin-refused'
+    Assert-That ((Get-Refusal { Resolve-LcControlledProviders $stagePaths $stagePaths.Pristine @('CallOfTheWild') }) -like '*outside the game folders*') 'controlled-provider-inside-the-copy-refused'
+
     # Staging names: every refusal comes before anything is copied or created, leaving the existing Mods, the preparation
     # parent and the protected files unchanged; a valid alternate product folder and owner folder stage the admitted trees.
     $namesModsBefore = (Get-LcTreeManifest $stagePaths.ModsDir) -join '|'
@@ -824,6 +878,8 @@ $requiredCoverage = @(
     'suggestion-harness-staged-dll-refused',
     'suggestion-placed-mismatch-refuses-before-launch', 'suggestion-placed-mismatch-restores-complete-previous-mods',
     'suggestion-placed-mismatch-cleans-failed-staging', 'suggestion-placed-matching-set-commits',
+    'controlled-provider-listed-rebuild-accepted', 'controlled-provider-repeated-entry-refused', 'controlled-provider-repeated-entry-hides-no-change', 'controlled-provider-added-file-refused', 'controlled-provider-removed-file-refused', 'controlled-provider-other-dll-refused', 'controlled-provider-later-change-refused', 'controlled-provider-unlisted-bytes-refused',
+    'controlled-provider-other-file-refused', 'controlled-provider-foreign-origin-refused', 'controlled-provider-inside-the-copy-refused',
     'staging-name-parent-product-refused', 'staging-name-reserved-product-refused', 'staging-name-trailing-dot-product-refused',
     'staging-name-parent-owner-folder-refused', 'staging-name-reserved-owner-folder-refused', 'staging-name-source-escape-refused',
     'staging-name-collision-with-product-refused', 'staging-name-collision-with-harness-refused',

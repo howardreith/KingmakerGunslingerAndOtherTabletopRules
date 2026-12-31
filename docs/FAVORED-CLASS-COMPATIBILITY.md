@@ -7,8 +7,13 @@ confirmation is recorded separately in the mission evidence index.
 
 ## Qualified profile
 
-Only this exact binary profile is supported. A matching version string alone
-never qualifies another binary.
+This is the reference profile. The fingerprints below and every measured result in
+this document belong to it. Since the change described in
+[LOCALIZED-COMPATIBILITY.md](LOCALIZED-COMPATIBILITY.md), another build of the same
+mods, such as a translated one, is also accepted when each piece of code the
+integration depends on is the same. A matching version string, or a similar file,
+never qualifies a build. A build that lacks one required piece loses only the
+feature that needs it, and the log names the piece.
 
 | Component | UMM id / version | SHA-256 | MVID |
 | --- | --- | --- | --- |

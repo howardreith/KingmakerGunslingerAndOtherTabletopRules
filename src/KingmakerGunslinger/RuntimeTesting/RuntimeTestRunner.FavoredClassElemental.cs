@@ -159,8 +159,11 @@ namespace KingmakerGunslinger.RuntimeTesting
             bool cleaned = false;
             try
             {
-                evidence["menus"] = RunElementalMenus(host, leaves, menuFailures);
-                evidence["progressions"] = RunElementalProgressions(host, leaves, progressionFailures);
+                // Each part answers for itself: what stops one is its own failure and no reason to skip the next.
+                Observe(evidence, "menus", menuFailures, () => RunElementalMenus(host, leaves, menuFailures));
+                var progressions = new JObject();
+                evidence["progressions"] = progressions;
+                RunElementalProgressions(progressions, host, leaves, progressionFailures);
                 BlueprintUnit source = BlueprintRoot.Instance.DefaultPlayerCharacter;
                 Func<UnitEntityData> create = () =>
                 {
@@ -168,7 +171,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                     disposables.Add(unit);
                     return unit;
                 };
-                evidence["mechanics"] = ObserveElementalMechanics(create, leaves, mechanicsFailures);
+                Observe(evidence, "mechanics", mechanicsFailures, () => ObserveElementalMechanics(create, leaves, mechanicsFailures));
             }
             catch (Exception exception)
             {
@@ -190,10 +193,18 @@ namespace KingmakerGunslinger.RuntimeTesting
                     SameReferences(unitsBefore, SnapshotReferences(allUnits));
             }
             string evidencePath = WriteFavoredClassEvidence("favored-class-elemental-core.json", evidence);
+            // A verdict needs the measurements themselves. An empty list of failures alone also describes a run that never began.
+            menuFailures.AddRange(ElementalRewardPolicy.MenuProblems(evidence["menus"]));
+            progressionFailures.AddRange(ElementalRewardPolicy.ProgressionProblems(evidence["progressions"]));
+            if (evidence["mechanics"] == null) mechanicsFailures.Add("not observed");
             assertions.Add(Assertion("fcb-elemental-class-menus",
                 "each class's own host menu offers exactly its adopted geniekin counter to that ancestry (Ifrit Alchemist/Inquisitor/Rogue, Oread Fighter/Monk, Undine Monk/Cleric), never to other ancestries, and not to a Vivisectionist",
                 Describe(evidence["menus"], menuFailures), menuFailures.Count == 0,
                 "level-1 native visit per race and class; BlueprintFeatureSelection.CanSelect"));
+            assertions.Add(Assertion("fcb-elemental-fractional-threshold",
+                "at each investment exactly one leaf is selectable and one rank is committed; the Undine Monk's grapple CMD rises every time and the Stunning Fist uses only with every third investment",
+                Describe(ElementalRewardPolicy.Rows(evidence["progressions"]), progressionFailures), progressionFailures.Count == 0,
+                "BlueprintFeatureSelection.CanSelect; committed ranks; RuleCalculateCMD and BlueprintAbilityResource.GetMaxAmount over the lockstep control after every level"));
             assertions.Add(Assertion("fcb-elemental-native-progressions",
                 "native level-ups bank the mixed-rate Undine Monk counter (every investment +1 grapple CMD, every third +1 Stunning Fist use) and the divisor-one Oread Fighter counter (+1 bull rush CMD each) over lockstep controls",
                 Describe(evidence["progressions"], progressionFailures), progressionFailures.Count == 0,
@@ -212,6 +223,12 @@ namespace KingmakerGunslinger.RuntimeTesting
                 ? RuntimeTestStatuses.Pass : RuntimeTestStatuses.Fail, assertions, null);
             result.EvidenceFiles.Add(evidencePath);
             return result;
+        }
+
+        private static void Observe(JObject evidence, string name, ICollection<string> failures, Func<JToken> observe)
+        {
+            try { evidence[name] = observe(); }
+            catch (Exception exception) { failures.Add(name + ": interrupted: " + exception); }
         }
 
         private JArray RunElementalMenus(FavoredClassHostHandles host, FavoredClassBlueprintSet leaves,
@@ -305,16 +322,15 @@ namespace KingmakerGunslinger.RuntimeTesting
             return rows;
         }
 
-        private JObject RunElementalProgressions(FavoredClassHostHandles host, FavoredClassBlueprintSet leaves,
-            IList<string> failures)
+        private void RunElementalProgressions(JObject result, FavoredClassHostHandles host, FavoredClassBlueprintSet leaves,
+            ICollection<string> failures)
         {
-            var result = new JObject();
             FavoredClassLeafPair grapple = leaves.Pair(FavoredClassCatalog.EffectGrappleStunning, null);
             FavoredClassLeafPair bullRush = leaves.Pair(FavoredClassCatalog.EffectBullRushDragDefense, null);
             BlueprintAbilityResource stunning = BlueprintLibraryLookup.RequireExact<BlueprintAbilityResource>(
                 BlueprintBootstrap.Library, FavoredClassBlueprints.StunningFistResourceGuid, "Stunning Fist resource");
-            result["undineMonk"] = RunLockstepProgression("undine monk", FavoredClassAncestry.Undine,
-                grapple, 6, host, (test, control, target) =>
+            Observe(result, "undineMonk", failures, () => RunLockstepProgression("undine monk", FavoredClassAncestry.Undine,
+                grapple, 6, host, (test, control, target, investments) =>
                 {
                     var row = new JObject();
                     int cmd = CmdAgainst(target, test, CombatManeuver.Grapple) -
@@ -327,13 +343,13 @@ namespace KingmakerGunslinger.RuntimeTesting
                     row["stunningUsesDelta"] = uses;
                     row["ranks"] = FavoredClassLevelUpHarness.Rank(test.Descriptor, grapple.Full) + "/" +
                         FavoredClassLevelUpHarness.Rank(test.Descriptor, grapple.Partial);
-                    if (cmd != 6) failures.Add("undine monk grapple CMD delta " + cmd + " expected 6");
+                    if (cmd != investments) failures.Add(Fmt("undine monk grapple CMD delta {0} after {1}", cmd, investments));
                     if (bullRushDelta != 0) failures.Add("undine monk bull rush CMD changed");
-                    if (uses != 2) failures.Add("undine monk Stunning Fist delta " + uses + " expected 2");
+                    if (uses != investments / 3) failures.Add(Fmt("undine monk Stunning Fist delta {0} after {1}", uses, investments));
                     return row;
-                }, failures);
-            result["oreadFighter"] = RunLockstepProgression("oread fighter", FavoredClassAncestry.Oread,
-                bullRush, 3, host, (test, control, target) =>
+                }, failures));
+            Observe(result, "oreadFighter", failures, () => RunLockstepProgression("oread fighter", FavoredClassAncestry.Oread,
+                bullRush, 3, host, (test, control, target, investments) =>
                 {
                     var row = new JObject();
                     int cmd = CmdAgainst(target, test, CombatManeuver.BullRush) -
@@ -343,11 +359,10 @@ namespace KingmakerGunslinger.RuntimeTesting
                     row["bullRushCmdDelta"] = cmd;
                     row["tripCmdDelta"] = trip;
                     row["rank"] = FavoredClassLevelUpHarness.Rank(test.Descriptor, bullRush.Full);
-                    if (cmd != 3) failures.Add("oread fighter bull rush CMD delta " + cmd + " expected 3");
+                    if (cmd != investments) failures.Add(Fmt("oread fighter bull rush CMD delta {0} after {1}", cmd, investments));
                     if (trip != 0) failures.Add("oread fighter trip CMD changed");
                     return row;
-                }, failures);
-            return result;
+                }, failures));
         }
 
         private static int CmdAgainst(UnitEntityData attacker, UnitEntityData defender, CombatManeuver maneuver)
@@ -357,7 +372,7 @@ namespace KingmakerGunslinger.RuntimeTesting
 
         private JObject RunLockstepProgression(string label, string ancestry, FavoredClassLeafPair pair,
             int levels, FavoredClassHostHandles host,
-            Func<UnitEntityData, UnitEntityData, UnitEntityData, JObject> observe, IList<string> failures)
+            Func<UnitEntityData, UnitEntityData, UnitEntityData, int, JObject> observe, ICollection<string> failures)
         {
             var result = new JObject();
             BlueprintCharacterClass characterClass = BlueprintLibraryLookup.RequireExact<BlueprintCharacterClass>(
@@ -365,6 +380,11 @@ namespace KingmakerGunslinger.RuntimeTesting
             BlueprintFeatureSelection selection = host.BonusSelectionFor(characterClass.AssetGuid);
             BlueprintRace race = BlueprintLibraryLookup.RequireExact<BlueprintRace>(BlueprintBootstrap.Library,
                 FavoredClassRaceIdentities.All.Single(identity => identity.Ancestry == ancestry).RaceGuid, ancestry);
+            if (selection == null)
+            {
+                failures.Add(label + ": Favored Class has no bonus menu for this class");
+                return result;
+            }
             var reserved = new HashSet<string>(StringComparer.Ordinal) { selection.AssetGuid };
             UnitEntityData test = null, control = null, target = null;
             try
@@ -373,10 +393,15 @@ namespace KingmakerGunslinger.RuntimeTesting
                 control = FavoredClassLevelUpHarness.CreateUnit(14);
                 target = FavoredClassLevelUpHarness.CreateUnit(10);
                 var rows = new JArray();
+                // One short line per investment: what the native menu allowed, what was committed and what it is worth.
+                var steps = new JArray();
+                result["investments"] = steps;
+                Func<int> ranks = () => FavoredClassLevelUpHarness.Rank(test.Descriptor, pair.Full) +
+                    FavoredClassLevelUpHarness.Rank(test.Descriptor, pair.Partial);
                 for (int level = 1; level <= levels; level++)
                 {
-                    int before = FavoredClassLevelUpHarness.Rank(test.Descriptor, pair.Full) +
-                        FavoredClassLevelUpHarness.Rank(test.Descriptor, pair.Partial);
+                    int before = ranks();
+                    string selectable = null;
                     bool full = FavoredClassRankPolicy.NextInvestmentIsFull(before, pair.Effect.Rate.Divisor);
                     var row = new JObject { ["level"] = level };
                     foreach (bool isTest in new[] { true, false })
@@ -395,6 +420,14 @@ namespace KingmakerGunslinger.RuntimeTesting
                             FavoredClassLevelUpHarness.FillOthers(controller, reserved);
                             FeatureSelectionState fcb = FavoredClassLevelUpHarness.FindOpenState(controller,
                                 selection.AssetGuid);
+                            if (isTest && fcb != null)
+                            {
+                                selectable = string.Join("+", new[] { pair.Full, pair.Partial }.Where(leaf => leaf != null &&
+                                    FavoredClassLevelUpHarness.CanSelect(controller, fcb, leaf)).Select(leaf =>
+                                    ReferenceEquals(leaf, pair.Full) ? "full" : "partial").ToArray());
+                                if (selectable != (full ? "full" : "partial"))
+                                    failures.Add(Fmt("{0} level {1}: selectable {2}", label, level, selectable));
+                            }
                             if (fcb == null || !FavoredClassLevelUpHarness.Select(controller, fcb, choice))
                                 failures.Add(Fmt("{0} level {1}: could not take {2}", label, level, choice.name));
                             FavoredClassLevelUpHarness.FillOthers(controller, reserved);
@@ -408,9 +441,14 @@ namespace KingmakerGunslinger.RuntimeTesting
                         row[isTest ? "test" : "control"] = visit;
                     }
                     rows.Add(row);
+                    JObject step = observe(test, control, target, level);
+                    step["investment"] = level;
+                    step["selectable"] = selectable;
+                    step["committed"] = ranks() - before;
+                    steps.Add(step);
+                    if ((int)step["committed"] != 1) failures.Add(Fmt("{0} level {1}: committed {2}", label, level, step["committed"]));
                 }
                 result["levels"] = rows;
-                result["observed"] = observe(test, control, target);
             }
             catch (Exception exception)
             {

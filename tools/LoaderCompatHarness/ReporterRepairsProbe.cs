@@ -761,7 +761,8 @@ namespace KmgLoaderCompatHarness
             JObject pistolFocus = with(PistolFocusParam(), ranged);
             focus["pistol"] = pistolFocus;
             Judge((int)pistolFocus[pistol.name]["attack"] == (int)plain[pistol.name]["attack"] + 1, "Weapon Focus (pistol) is not exactly +1");
-            Judge(Same(plain, pistolFocus, light.name) && Same(plain, pistolFocus, heavy.name), "Weapon Focus (pistol) reaches a crossbow");
+            foreach (BlueprintItemWeapon other in new[] { musket, blunderbuss, light, heavy })
+                Judge(Same(plain, pistolFocus, other.name), "Weapon Focus (pistol) reaches " + other.name);
 
             // Call of the Wild's own category rules, each from the same Weapon Focus (Light Crossbow) state.
             Assembly cotw = AppDomain.CurrentDomain.GetAssemblies().FirstOrDefault(a => a.GetName().Name == "CallOfTheWild");
@@ -1095,7 +1096,10 @@ namespace KmgLoaderCompatHarness
                 int direct = ((JArray)shot["packets"]).Count(p => ((JArray)p["packets"]).Any(x => ((string)x).StartsWith("ForceDamage:0d6") || ((string)x).StartsWith("ForceDamage") && ((string)x).EndsWith("=" + test.Direct)));
                 Judge((int)shot["deliveriesDelta"] == 1 && (int)shot["usesSpent"] == 1, test.Name + ": not exactly one delivery for one use");
                 Judge(record.Contains("dc=" + test.Dc) || record.Contains("saveDc=" + test.Dc) || record.Contains("DC " + test.Dc), test.Name + ": record " + record);
-                if (test.Force) Judge(ReflexSaves(target).Count == 1 && (int)ReflexSaves(target)[0] == test.Dc, test.Name + ": the target's own save is not one at DC " + test.Dc);
+                // The companions fight as well and may hit this target with something of their own.
+                int[] forced = repairWatch.Saves.OfType<JObject>().Where(save => (string)save["who"] == target.UniqueId && (string)save["type"] == "Reflex" &&
+                    (string)save["from"] == chemist.UniqueId).Select(save => (int)save["dc"]).ToArray();
+                if (test.Force) Judge(forced.Length == 1 && forced[0] == test.Dc, test.Name + ": the target's own save is not one at DC " + test.Dc);
                 Judge(delivery.Contains(test.Dice + "d" + (test.Force ? 4 : 6)) || delivery.Contains("dice=" + test.Dice), test.Name + ": delivery " + delivery);
                 if (Candidate) Judge(delivery.Contains(";gear=" + test.Direct + ";") || test.Direct > 0 && delivery.Contains(";gear=") && !delivery.Contains(";gear=0;"), test.Name + ": direct gear damage in " + delivery);
                 if (item != null && slot.HasItem) TakeOff(slot);

@@ -20,12 +20,12 @@ namespace KingmakerGunslinger.FavoredClass
     internal static class FavoredClassIntegrationCoordinator
     {
         internal const string Phase = "favored-class";
-        internal const int MaximumPendingUpdateRetries = 2;
 
         private static readonly object Gate = new object();
         private static ModContext _context;
         private static bool _attached;
-        private static int _pendingRetries;
+        /// <summary>Shared with the combined archetype, which looks at the host after this coordinator has finished.</summary>
+        internal static readonly FavoredClassHostWait Wait = new FavoredClassHostWait();
         private static FavoredClassPublication _publication;
         private static FavoredClassHostHandles _host;
         private static FavoredClassSettingsResult _settings;
@@ -110,22 +110,15 @@ namespace KingmakerGunslinger.FavoredClass
             // Waiting for our own registration is not an unsupported host and
             // must not consume the optional host's bounded retry allowance.
             if (context != null && !BlueprintBootstrap.IsInitialized && !context.IsFailed) return;
-            bool retry = !TryResolveAndPublish("first-update-after-load-dictionary");
-            lock (Gate)
-            {
-                if (retry && _pendingRetries < MaximumPendingUpdateRetries)
-                {
-                    _pendingRetries++;
-                    return;
-                }
-                _attached = false;
-            }
+            if (!TryResolveAndPublish("first-update-after-load-dictionary")) return;
+            lock (Gate) _attached = false;
             if (context != null) context.ModEntry.OnUpdate -= FirstUpdate;
         }
 
         /// <summary>
         /// Resolves and publishes. Returns false only for a pending state
-        /// that a later update may resolve (library not yet assigned).
+        /// that a later update may resolve (a provider that has not started,
+        /// or a library not yet assigned), and only a bounded number of times.
         /// Repeated calls are idempotent.
         /// </summary>
         internal static bool TryResolveAndPublish(string checkpoint)
@@ -165,34 +158,47 @@ namespace KingmakerGunslinger.FavoredClass
                     return true;
                 }
                 FavoredClassProfileState profile = FavoredClassRuntime.Profile;
-                FavoredClassHostHandles host = FavoredClassHostAdapter.Resolve(context.ModEntry,
+                FavoredClassHostHandles host = FavoredClassHostAdapter.Resolve(context,
                     set.GunslingerClassGuid);
                 lock (Gate) _host = host;
+                bool first = Wait.Used == 0;
+                if (Wait.Again(host.Decision, host.RaceDecision))
+                {
+                    if (first)
+                        context.Logger.Info(Phase, "late-publication.waiting", "checkpoint=" + checkpoint + ";host=" + host.Decision +
+                            ";race=" + host.RaceDecision);
+                    return false;
+                }
                 if (!host.Decision.IsReady)
                 {
                     FavoredClassRuntime.DeactivateHost("host-" + host.Decision.State);
-                    bool pending = host.Decision.State == FavoredClassHostState.IncompleteInitialization &&
-                        host.Decision.Reason == "library-unassigned";
+                    // A build with a changed bonus can still have the race check the Mostly Human access needs.
+                    string access = "withheld";
+                    if (host.RaceDecision.IsReady)
+                    {
+                        access = PrepareAncestryBridge(context, host) ? "kept" : "unavailable";
+                        bridgeResolved = true;
+                    }
                     Report(context, new FavoredClassIntegrationStatus(
                         profile.IntegrationEnabled
                             ? FavoredClassIntegrationStatus.FromHostState(host.Decision.State)
                             : FavoredClassIntegrationAvailability.IntegrationDisabled,
-                        profile.IntegrationEnabled ? host.Decision.ToString() :
+                        profile.IntegrationEnabled ? host.Decision + ";withheld=our-favored-class-bonuses;mostlyHumanAccess=" + access :
                             "The favored-class integration is disabled; owned identities stay registered for saves.",
                         0, null), checkpoint);
-                    return !pending;
+                    return true;
                 }
                 // The Mostly Human racial trait's human access is part of the
                 // trait, not of the favored-class integration: its scope is
-                // prepared whenever the exact host is ready.
-                PrepareAncestryBridge(context, host);
+                // prepared whenever the host is ready.
+                string attached = PrepareAncestryBridge(context, host) ? string.Empty : ";mostlyHumanAccess=unavailable";
                 bridgeResolved = true;
                 if (!profile.IntegrationEnabled)
                 {
                     FavoredClassRuntime.DeactivateHost("integration-disabled");
                     Report(context, new FavoredClassIntegrationStatus(
                         FavoredClassIntegrationAvailability.IntegrationDisabled,
-                        "The favored-class integration is disabled; owned identities stay registered for saves.",
+                        "The favored-class integration is disabled; owned identities stay registered for saves." + attached,
                         0, null), checkpoint);
                     return true;
                 }
@@ -292,7 +298,7 @@ namespace KingmakerGunslinger.FavoredClass
                 FavoredClassRuntime.ActivateHost("published");
                 Report(context, new FavoredClassIntegrationStatus(
                     FavoredClassIntegrationAvailability.Published,
-                    "host=" + host.Decision + ";gunslinger=" + host.GunslingerDecision +
+                    "host=" + host.Decision + ";gunslinger=" + host.GunslingerDecision + attached +
                     ";evidence=" + string.Join("|", publication.Evidence.ToArray()),
                     publication.Surfaces.Count, publication.Skipped), checkpoint);
                 return true;
@@ -418,7 +424,7 @@ namespace KingmakerGunslinger.FavoredClass
         /// traits). A failure clears only the bridge, so geniekin keep their
         /// native access and nothing is widened.
         /// </summary>
-        private static void PrepareAncestryBridge(ModContext context, FavoredClassHostHandles host)
+        private static bool PrepareAncestryBridge(ModContext context, FavoredClassHostHandles host)
         {
             try
             {
@@ -431,12 +437,14 @@ namespace KingmakerGunslinger.FavoredClass
                     "favoredClassLeafPrerequisites={0};otherHumanPrerequisites={1}:{2};permission=mostly-human-geniekin-only",
                     scope.FavoredClassLeafPrerequisites, scope.OtherHumanPrerequisites.Count,
                     string.Join(",", scope.OtherHumanPrerequisites.ToArray())));
+                return true;
             }
             catch (Exception exception)
             {
                 Hooks.FavoredClassHostRaceBridge.Clear();
                 context.Logger.Warning(Phase, "ancestry-bridge.unavailable",
                     exception.GetType().Name + ": " + exception.Message);
+                return false;
             }
         }
 
