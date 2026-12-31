@@ -23,7 +23,8 @@ existed before the alchemical cartridges. Nothing a player sees changes.
 | Gunslinger made by the game's own character creation | v0.0.222 failed with `actionFactsExact=False`: the grant names six actions, the test demanded exactly three | The expected actions are written down by permanent blueprint ID for each proficiency, with and without alchemical cartridges. The live actions are compared by ID, source and count, before and after creation | Pass: all six live once, each from full proficiency, none before creation |
 | One-handed and two-handed proficiency on new units | Not tested | Same check | Pass |
 | Old proficiency wrapper (`disposable-firearm-dependent-feats`) | Same three-action assumption | Same check | Pass |
-| Can the check fail? | The old test compared the grant with itself | On the created unit: the grant split in two, cartridges that failed to register, one action removed, another put in its place with the same total, the action restored from elsewhere, the action held twice | All six are reported by name |
+| Can the check fail? Changes to the created character | The old test compared the grant with itself | One action removed; another put in its place with the same total; the action restored from elsewhere; the action held twice | All four are reported by name |
+| Can the check fail? Altered copies of the recorded data | Not tested | The recorded grant split into two parts; the recorded grant and actions reduced to the three original ones, with the cartridges marked as not registered. The character and the mod are not touched | Both are reported by name |
 
 `Test-Sprint100DisposableCreationCommit.ps1` did not contain the three-action assumption and is unchanged.
 
