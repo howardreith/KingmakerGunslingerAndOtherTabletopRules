@@ -439,7 +439,10 @@ function Enter-KmgCompatibilityTransaction {
         [Parameter(Mandatory = $true)][string]$StateRoot,
         [Parameter(Mandatory = $true)][ValidatePattern('^[A-Za-z0-9._-]{1,100}$')][string]$RunId,
         [switch]$FixtureMode,
-        [int[]]$KnownKingmakerProcessIds
+        [int[]]$KnownKingmakerProcessIds,
+        # Asked once this run holds the lock and before anything is moved or
+        # written: if it throws, the lock is given back and nothing has changed.
+        [scriptblock]$LockedAdmission
     )
     if (-not $Resolution.runtimeCapable) { throw "Profile is not runtime-capable: $($Resolution.profileId)" }
     if ($PSBoundParameters.ContainsKey('KnownKingmakerProcessIds')) { Assert-KmgCompatibilityNoKingmakerProcess -KnownProcessIds $KnownKingmakerProcessIds } else { Assert-KmgCompatibilityNoKingmakerProcess }
@@ -453,6 +456,7 @@ function Enter-KmgCompatibilityTransaction {
     try {
         if ($PSBoundParameters.ContainsKey('KnownKingmakerProcessIds')) { Assert-KmgCompatibilityNoKingmakerProcess -KnownProcessIds $KnownKingmakerProcessIds }
         else { Assert-KmgCompatibilityNoKingmakerProcess }
+        if ($null -ne $LockedAdmission) { & $LockedAdmission | Out-Null }
     } catch { Remove-KmgCompatibilityOwnedLock $lockPath $RunId; throw }
     $mods = Join-Path $install 'Mods'
     $backup = Join-Path $install ("Mods.kmg-compat-$RunId.original")

@@ -55,7 +55,7 @@ namespace KingmakerGunslinger.Assets
                     throw new InvalidDataException("HoundArchon anatomy/donor contract");
                 string[] names;
                 AlbedoRequirement requirement;
-                mesh = BuildMesh(json, out names, out requirement, HoundArchonVisualPolicy.Bones);
+                mesh = BuildMesh(payload, out names, out requirement, HoundArchonVisualPolicy.Bones);
                 string reason;
                 albedo = LoadAlbedo(Path.GetDirectoryName(path), requirement, out reason);
                 if (albedo == null) throw new InvalidDataException("albedo:" + reason);

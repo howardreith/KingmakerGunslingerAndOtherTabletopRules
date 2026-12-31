@@ -1,6 +1,6 @@
 using System;
+using System.Collections.Generic;
 using System.Globalization;
-using System.Linq;
 using Harmony12;
 using Kingmaker.EntitySystem.Entities;
 using Kingmaker.RuleSystem;
@@ -25,12 +25,11 @@ namespace KingmakerGunslinger.Summoning
         private SkinnedMeshRenderer _renderer;
         private Transform _tail;
         private Transform _root;
-        private UnitEntityData _target;
+        private readonly StrikeCourse<UnitEntityData> _strike =
+            new StrikeCourse<UnitEntityData>(false);
         private Vector3 _tipLocal;
         private int _tipIndex = -1;
         private Mesh _baked;
-        private float _startedAt = -1f;
-        private float _impactAt = -1f;
         private Quaternion _nativeTail;
         private Quaternion _appliedTail;
         private Vector3 _nativeRoot;
@@ -39,6 +38,14 @@ namespace KingmakerGunslinger.Summoning
         private float _gapBefore = -1f;
         private float _gapAfter = -1f;
         private float _bakedGapAfter = -1f;
+        private bool _bakedGapMeasured;
+        private int _appliedFrame = -1;
+        // The hit that the pose in place was made for. Only the observers ask.
+        private WeakReference _impactOf;
+        private Bounds _appliedTarget;
+        private readonly StrikeTargetRenderer _targetRenderer =
+            new StrikeTargetRenderer();
+        private readonly List<Vector3> _bakedVertices = new List<Vector3>();
         private int _begins;
         private int _impacts;
 
@@ -125,70 +132,101 @@ namespace KingmakerGunslinger.Summoning
         {
             if (_view == null || _tail == null || target == null ||
                 target.View == null) return;
-            _target = target;
-            _startedAt = Time.unscaledTime;
-            _impactAt = -1f;
+            _targetRenderer.Clear();
+            _strike.Begin(target, Time.unscaledTime);
             _begins++;
         }
 
-        internal void Impact(UnitEntityData target)
+        internal static bool IsSting(RuleAttackWithWeapon attack)
         {
+            return attack != null && attack.Weapon != null &&
+                attack.Weapon.Blueprint != null &&
+                attack.Weapon.Blueprint.name ==
+                    "KMG_Summoning_Natural_WaspSting1d8";
+        }
+
+        internal void Impact(RuleAttackWithWeapon attack)
+        {
+            UnitEntityData target = attack.Target;
+            _impactOf = new WeakReference(attack);
+            // Whatever an observer reads after this hit belongs to this hit, or
+            // is missing: two stings can land in one frame.
+            _appliedFrame = -1;
             if (target == null || target.View == null) return;
-            if (_startedAt < 0f || !ReferenceEquals(_target, target))
-                Begin(target);
-            _impactAt = Time.unscaledTime;
+            // The body is chosen anew for the hit itself, also when its bones
+            // have changed under the same mesh since the approach.
+            _targetRenderer.Clear();
+            if (_strike.Impact(target, Time.unscaledTime)) _begins++;
             _impacts++;
             ApplyAtCurrentTime();
         }
 
-        internal string Describe()
+        /// <summary>The hit whose pose is in place now, or null.</summary>
+        internal object ImpactOf
+        { get { return _impactOf == null ? null : _impactOf.Target; } }
+
+        internal string Describe(object attack)
         {
             return "begins=" + _begins + ";impacts=" + _impacts +
                 ";tip=" + _tipIndex +
                 ";gap=" + _gapBefore.ToString("0.###",
                     CultureInfo.InvariantCulture) + "->" +
                 _gapAfter.ToString("0.###", CultureInfo.InvariantCulture) +
-                ";bakedGap=" + _bakedGapAfter.ToString("0.###",
-                    CultureInfo.InvariantCulture);
+                ";bakedGap=" + (!ReferenceEquals(attack, ImpactOf) ?
+                    "of-another-attack" : MeasureBakedGap().ToString("0.###",
+                    CultureInfo.InvariantCulture));
         }
 
-        internal float BakedGapAfter { get { return _bakedGapAfter; } }
+        /// <summary>
+        /// The distance between the stinger tip as it is skinned now and the
+        /// target's bounds, or -1 when no corrected pose is in place. Only
+        /// the observers ask, so only they pay for the second bake: it runs
+        /// at the call, on the pose this very frame applied. An answer is
+        /// kept for that pose alone and never outlives it.
+        /// </summary>
+        internal float MeasureBakedGap()
+        {
+            if (!_poseApplied || _appliedFrame != Time.frameCount ||
+                _renderer == null || _baked == null) return -1f;
+            if (_bakedGapMeasured) return _bakedGapAfter;
+            Vector3 bakedTip = BakeTip();
+            _bakedGapAfter = Vector3.Distance(bakedTip,
+                _appliedTarget.ClosestPoint(bakedTip));
+            _bakedGapMeasured = true;
+            return _bakedGapAfter;
+        }
+
+        // One vertex is wanted, but the engine hands out all of them. They are
+        // copied into the same list every time instead of into a new array.
+        private Vector3 BakeTip()
+        {
+            _renderer.BakeMesh(_baked);
+            _baked.GetVertices(_bakedVertices);
+            return _renderer.transform.TransformPoint(
+                _bakedVertices[_tipIndex]);
+        }
 
         private void LateUpdate()
         { ApplyAtCurrentTime(); }
 
         private void ApplyAtCurrentTime()
         {
-            if (_tail == null || _root == null) return;
             RestoreNative();
-            if (_view == null || _target == null || _target.View == null ||
-                _startedAt < 0f) return;
-            float elapsed = Time.unscaledTime - _startedAt;
-            float sinceImpact = _impactAt < 0f ? -1f :
-                Time.unscaledTime - _impactAt;
-            float weight = EagleAttackLungePolicy.Weight(elapsed, sinceImpact);
-            if (weight <= 0f)
+            // Time ends a strike, whatever has become of either body.
+            float weight = _strike.Weight(Time.unscaledTime, false);
+            UnitEntityData target = _strike.Target;
+            if (weight <= 0f || _tail == null || _root == null ||
+                _view == null || target == null || target.View == null)
             {
-                if (elapsed > EagleAttackLungePolicy.PreImpactLimitSeconds +
-                    EagleAttackLungePolicy.ReturnSeconds || _impactAt >= 0f)
-                    _target = null;
+                _targetRenderer.Clear();
                 return;
             }
-            SkinnedMeshRenderer targetRenderer = _target.View
-                .GetComponentsInChildren<SkinnedMeshRenderer>(true)
-                .Where(value => value != null && value.enabled &&
-                    value.sharedMesh != null && value.sharedMesh.vertexCount >= 100 &&
-                    value.bones != null && value.bones.Length >= 8)
-                .OrderByDescending(value => value.bones.Length)
-                .ThenByDescending(value => value.bounds.size.sqrMagnitude)
-                .FirstOrDefault();
+            SkinnedMeshRenderer targetRenderer = _targetRenderer.Find(target.View);
             if (targetRenderer == null) return;
             Bounds targetBounds = targetRenderer.bounds;
             _nativeTail = _tail.rotation;
             _nativeRoot = _root.position;
-            _renderer.BakeMesh(_baked);
-            _tipLocal = _tail.InverseTransformPoint(_renderer.transform
-                .TransformPoint(_baked.vertices[_tipIndex]));
+            _tipLocal = _tail.InverseTransformPoint(BakeTip());
             Vector3 tip = _tail.TransformPoint(_tipLocal);
             Vector3 current = tip - _tail.position;
             Vector3 desired = targetBounds.ClosestPoint(_tail.position) -
@@ -208,13 +246,11 @@ namespace KingmakerGunslinger.Summoning
             _appliedTail = _tail.rotation;
             _appliedRoot = _root.position;
             _poseApplied = true;
+            _appliedFrame = Time.frameCount;
+            _appliedTarget = targetBounds;
+            _bakedGapMeasured = false;
             tip = _tail.TransformPoint(_tipLocal);
             _gapAfter = Vector3.Distance(tip, targetBounds.ClosestPoint(tip));
-            _renderer.BakeMesh(_baked);
-            Vector3 bakedTip = _renderer.transform.TransformPoint(
-                _baked.vertices[_tipIndex]);
-            _bakedGapAfter = Vector3.Distance(bakedTip,
-                targetBounds.ClosestPoint(bakedTip));
         }
 
         private void RestoreNative()
@@ -230,7 +266,11 @@ namespace KingmakerGunslinger.Summoning
         }
 
         private void OnDisable()
-        { RestoreNative(); }
+        {
+            RestoreNative();
+            _strike.End();
+            _targetRenderer.Clear();
+        }
 
         private void OnDestroy()
         {
@@ -256,14 +296,11 @@ namespace KingmakerGunslinger.Summoning
     {
         private static void Prefix(RuleAttackWithWeapon __instance)
         {
-            if (__instance == null || __instance.Weapon == null ||
-                __instance.Weapon.Blueprint == null ||
-                __instance.Weapon.Blueprint.name !=
-                    "KMG_Summoning_Natural_WaspSting1d8") return;
+            if (!GiantWaspVisualSting.IsSting(__instance)) return;
             GiantWaspVisualSting pose = GiantWaspVisualSting.For(
                 __instance.Initiator);
             if (pose == null) return;
-            try { pose.Impact(__instance.Target); }
+            try { pose.Impact(__instance); }
             catch (Exception error)
             {
                 // A visual pose must never cancel the game's weapon rule.

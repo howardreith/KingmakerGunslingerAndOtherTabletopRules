@@ -86,8 +86,11 @@ namespace KingmakerGunslinger.EasternWeapons
             return values.ToArray();
         }
 
+        // The catalog's values are constants. Every grip question in the game asks this one.
+        private static readonly WeaponCategory Katana = Category(EasternWeaponFamily.Katana);
+
         internal static bool IsKatana(WeaponCategory category)
-        { return category.Equals(Category(EasternWeaponFamily.Katana)); }
+        { return category == Katana; }
 
         internal static bool PresentationEnabled
         { get { return _presentationEnabled; } }

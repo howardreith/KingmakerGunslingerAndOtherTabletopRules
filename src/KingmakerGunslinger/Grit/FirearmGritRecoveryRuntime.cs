@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
-using System.Linq;
 using Kingmaker.EntitySystem.Entities;
 using Kingmaker.RuleSystem.Rules;
 using Kingmaker.RuleSystem.Rules.Damage;
@@ -33,6 +32,14 @@ namespace KingmakerGunslinger.Grit
 
             try
             {
+                // Grit comes from firearm shots only; no other attack is remembered.
+                if (!FirearmMarkerLookup.ReadFromRuleEvent(attackRoll).IsExactFirearm)
+                {
+                    FirearmGritRecoveryRuntimeDiagnostics.RecordIgnored(
+                        GritRecoveryEventKind.ConfirmedCritical,
+                        GritRecoveryStatus.NotQualifyingOutcome);
+                    return;
+                }
                 AttackRecoveryContext context = GetAttackContext(attackRoll);
                 if (!context.TryMarkCritical())
                 {
@@ -69,6 +76,8 @@ namespace KingmakerGunslinger.Grit
             {
                 UnitEntityData target = resolve.Target;
                 if (target == null || target.Descriptor == null) return;
+                // Without a snapshot the postfix records the hit as not qualifying, which is all it does for other weapons.
+                if (!FirearmMarkerLookup.ReadFromRuleEvent(resolve.AttackRoll).IsExactFirearm) return;
                 lock (ContextGate)
                 {
                     PreHit.Remove(resolve);
@@ -107,7 +116,7 @@ namespace KingmakerGunslinger.Grit
                 lock (ContextGate)
                 {
                     if (!PreHit.TryGetValue(resolve, out before)) before = null;
-                    PreHit.Remove(resolve);
+                    else PreHit.Remove(resolve);
                 }
                 if (target == null || before == null || !ReferenceEquals(before.Target, target) ||
                     !ReferenceEquals(target, attackRoll.Target) ||
@@ -158,9 +167,8 @@ namespace KingmakerGunslinger.Grit
             UnitEntityData initiator = attackRoll.Initiator;
             GunslingerClassBlueprintSet blueprints = BlueprintBootstrap.GunslingerClass;
             if (blueprints != null && initiator != null &&
-                initiator.Descriptor.Buffs.RawFacts.Any(value =>
-                    ReferenceEquals(value.Blueprint,
-                        blueprints.DeathsShot.ArmedMarker)))
+                Deeds.BuffScan.First(initiator.Descriptor.Buffs,
+                    blueprints.DeathsShot.ArmedMarker) != null)
             {
                 FirearmGritRecoveryRuntimeDiagnostics.RecordIgnored(kind,
                     GritRecoveryStatus.NotQualifyingOutcome);

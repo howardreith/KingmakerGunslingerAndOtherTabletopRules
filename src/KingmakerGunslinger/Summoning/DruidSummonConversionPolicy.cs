@@ -24,6 +24,20 @@ namespace KingmakerGunslinger.Summoning
         internal const string HeraldCallerFeatureGuid = "f6c112a579a81c0439c597f9ee222243";
         internal const string HeraldTierOneParentGuid = "8fd74eddd9b6c224693d9ab241f25e84";
 
+        /// <summary>The records of a menu's rows that are still current, each once and in
+        /// row order. Many rows share one record, and checking one is expensive.</summary>
+        internal static TRecord[] CurrentRecords<TRow, TRecord>(IEnumerable<TRow> rows, Func<TRow, TRecord> recordOf,
+            Func<TRecord, bool> current) where TRecord : class
+        {
+            var distinct = new List<TRecord>();
+            foreach (TRow row in rows)
+            {
+                TRecord record = recordOf(row);
+                if (record != null && !distinct.Any(value => ReferenceEquals(value, record))) distinct.Add(record);
+            }
+            return distinct.Where(current).ToArray();
+        }
+
         internal static readonly SummonConversionRoute Druid =
             new SummonConversionRoute(DruidClassGuid, FeatureGuid, SummonFamily.NaturesAlly, TierOneParentGuid);
         internal static readonly SummonConversionRoute Herald =

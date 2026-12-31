@@ -129,20 +129,31 @@ namespace KmgLoaderCompatHarness
 
         private List<UnitEntityData> SilenceOthers()
         {
-            var silenced = Game.Instance.State.Units.Where(unit => unit != null && unit.IsBrainActive && !spawned.Contains(unit)).ToList();
-            foreach (UnitEntityData unit in silenced)
+            var silenced = new List<UnitEntityData>();
+            try { SilenceOthers(silenced); }
+            catch
+            {
+                // The caller gets no list then, so they are woken here. What fails in that is reported with the probe's clean-up.
+                tentacles.Hold("silenced brains", () => Restore(silenced)).Dispose();
+                throw;
+            }
+            return silenced;
+        }
+
+        /// <summary>For a caller that holds the way back before the first creature is touched.</summary>
+        private void SilenceOthers(List<UnitEntityData> silenced)
+        {
+            Quieting.Apply(Game.Instance.State.Units.Where(unit => unit != null && unit.IsBrainActive && !spawned.Contains(unit)).ToList(), silenced, unit =>
             {
                 unit.IsBrainActive = false;
                 unit.Commands.InterruptAll(true);
-            }
+            });
             Record["silencedUnits"] = silenced.Count;
-            return silenced;
         }
 
         private static void Restore(List<UnitEntityData> silenced)
         {
-            foreach (UnitEntityData unit in silenced)
-                if (unit != null) unit.IsBrainActive = true;
+            Quieting.Undo(silenced, unit => { if (unit != null) unit.IsBrainActive = true; });
         }
 
         private static string ItemName(ItemEntity item) => item == null ? null : item.Blueprint.name;

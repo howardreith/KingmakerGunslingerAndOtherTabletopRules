@@ -24,7 +24,20 @@ namespace KingmakerGunslinger.Spells.Teleportation
         internal TeleportCastBlock Blocks;
         internal string OriginId;
         internal WordOfRecallCapitalState Recall;
-        internal string Diagnostic;
+        private string _diagnostic;
+        private Func<string> _describe;
+        // Written out only when somebody reads it; the text still describes the
+        // moment of the capture, because only captured values go into it.
+        internal string Diagnostic
+        {
+            get
+            {
+                if (_describe != null) { _diagnostic = _describe(); _describe = null; }
+                return _diagnostic;
+            }
+            set { _describe = null; _diagnostic = value; }
+        }
+        internal void DescribeLater(Func<string> describe) { _describe = describe; }
         internal bool Usable { get { return Blocks == TeleportCastBlock.None; } }
     }
 
@@ -103,15 +116,19 @@ namespace KingmakerGunslinger.Spells.Teleportation
                 // Migration belongs to native area-load/ordinary movement, never a menu read.
                 var owner = game.Player.MainCharacter.Value;
                 UnitPartTeleportFamiliarity ledger = owner == null ? null : owner.Descriptor.Get<UnitPartTeleportFamiliarity>();
-                if (ledger == null || !(result.Familiarity = ledger.Read()).LegacyMigrationComplete)
+                if (ledger == null || !(result.Familiarity = ledger.ReadShared()).LegacyMigrationComplete)
                     result.Blocks |= TeleportCastBlock.UnknownState;
                 if (ledger != null) ledger.ReadExplorationBoundary();
                 if (result.Blocks == TeleportCastBlock.None)
                     new TeleportExplorationBoundary(game.CurrentlyLoadedArea.AssetGuid, result.OriginId, result.Map.MilesTravelled);
                 result.Recall = ReadRecall(game.Player);
-                result.Diagnostic = "blocks=" + result.Blocks + ";origin=" + result.OriginId +
-                    ";area=" + (game.CurrentlyLoadedArea == null ? null : game.CurrentlyLoadedArea.AssetGuid) +
-                    ";mode=" + game.CurrentMode + ";recall=" + result.Recall.Diagnostic;
+                TeleportCastBlock blocks = result.Blocks;
+                string originId = result.OriginId;
+                string areaId = game.CurrentlyLoadedArea == null ? null : game.CurrentlyLoadedArea.AssetGuid;
+                GameModeType mode = game.CurrentMode;
+                string recall = result.Recall.Diagnostic;
+                result.DescribeLater(() => "blocks=" + blocks + ";origin=" + originId +
+                    ";area=" + areaId + ";mode=" + mode + ";recall=" + recall);
             }
             catch (Exception exception)
             {
@@ -131,6 +148,7 @@ namespace KingmakerGunslinger.Spells.Teleportation
             GlobalMapLocation anchor = null;
             bool nativeVisited = false;
             int count = 0;
+            bool? single = null;
             try
             {
                 if (TeleportDestinationPolicy.IsStableId(id) && blueprint.GetType() == typeof(BlueprintLocation) &&
@@ -149,10 +167,9 @@ namespace KingmakerGunslinger.Spells.Teleportation
                 if (anchor != null && anchor.gameObject.activeInHierarchy && anchor.enabled)
                     facts |= TeleportDestinationFacts.Active;
                 if (anchor != null && anchor.GetType() == typeof(GlobalMapLocation) &&
-                    ReferenceEquals(anchor.Blueprint, blueprint) && GlobalMapLocation.Instances.Count(value =>
-                        value != null && value.Blueprint != null && value.Blueprint.AssetGuid == id) == 1)
+                    ReferenceEquals(anchor.Blueprint, blueprint) && (single = SingleInstance(blueprint)).Value)
                     facts |= TeleportDestinationFacts.Current;
-                if (HasCurrentAnchor(anchor, context.Rules, blueprint))
+                if (HasCurrentAnchor(anchor, context.Rules, blueprint, single))
                     facts |= TeleportDestinationFacts.PlacementSupported | TeleportDestinationFacts.SameGlobalMap;
                 if (anchor != null && anchor.LocationTooltipPoint != null)
                     facts |= TeleportDestinationFacts.Selectable;
@@ -175,16 +192,22 @@ namespace KingmakerGunslinger.Spells.Teleportation
             if (!TeleportDestinationPolicy.EvaluateSafety(point, context.OriginId, Forbidden).Eligible)
                 return new WorldMapPointSpellAction[0];
             var sources = TeleportationSpellbookAdapter.Enumerate(context.Player).Select(value => value.Snapshot)
-                .Concat(TeleportationScrollAdapter.Enumerate(context.Player))
-                // The composer requires a persisted arrival for both Teleport
-                // families. Ordinary Teleport also needs a usable mishap path.
-                .Where(value => value.Spell != TeleportSpellKind.Teleport ||
-                    (TeleportationCastExecution.FamiliarityFor(context, point.Id) != TeleportFamiliarity.Unvisited &&
-                    (TeleportRollTable.For(TeleportationCastExecution.FamiliarityFor(context, point.Id)).MishapPercent == 0 ||
-                    TeleportationMishapDamageTarget.CanApply(TeleportationTravelers.Read(context.Player)))))
-                .Where(value => context.Recall.Known || value.Spell != TeleportSpellKind.WordOfRecall);
+                .Concat(TeleportationScrollAdapter.Enumerate(context.Player));
             return WorldMapPointSpellActionComposer.Compose(new object[0], point, context.OriginId,
-                context.Blocks, sources, Forbidden, context.Recall.Established, context.Recall.DestinationId).SpellActions;
+                context.Blocks, WorldMapPointSpellActionComposer.Offerable(sources, context.Recall.Known,
+                    () => OrdinaryTeleportReady(context, point.Id)),
+                Forbidden, context.Recall.Established, context.Recall.DestinationId).SpellActions;
+        }
+
+        // The composer requires a persisted arrival for both Teleport families.
+        // Ordinary Teleport also needs a usable mishap path. The answer belongs
+        // to the party and the destination, not to one caster or scroll.
+        private static bool OrdinaryTeleportReady(TeleportationWorldMapContext context, string pointId)
+        {
+            TeleportFamiliarity familiarity = TeleportationCastExecution.FamiliarityFor(context, pointId);
+            return familiarity != TeleportFamiliarity.Unvisited &&
+                (TeleportRollTable.For(familiarity).MishapPercent == 0 ||
+                TeleportationMishapDamageTarget.CanApply(TeleportationTravelers.Read(context.Player)));
         }
 
         internal static WordOfRecallCapitalState ReadRecall(Player player)
@@ -204,15 +227,21 @@ namespace KingmakerGunslinger.Spells.Teleportation
                 settlement == null || settlement.Location == null ? null : settlement.Location.AssetGuid);
         }
 
-        private static bool HasCurrentAnchor(GlobalMapLocation anchor, GlobalMapRules rules, BlueprintLocation blueprint)
+        // "single" is SingleInstance's answer when this same read already has it.
+        private static bool HasCurrentAnchor(GlobalMapLocation anchor, GlobalMapRules rules, BlueprintLocation blueprint,
+            bool? single = null)
         {
             return anchor != null && rules != null && blueprint != null && anchor.GetType() == typeof(GlobalMapLocation) &&
                 ReferenceEquals(anchor.Blueprint, blueprint) && ReferenceEquals(rules.GetLocationObject(blueprint), anchor) &&
                 ReferenceEquals(ResourcesLibrary.TryGetBlueprint<BlueprintLocation>(blueprint.AssetGuid), blueprint) &&
                 anchor.isActiveAndEnabled && anchor.gameObject.scene.IsValid() && anchor.gameObject.scene.isLoaded &&
                 anchor.gameObject.scene == rules.gameObject.scene && anchor.transform != null && Finite(anchor.transform.position) &&
-                GlobalMapLocation.Instances.Count(value => value != null && value.Blueprint != null &&
-                    value.Blueprint.AssetGuid == blueprint.AssetGuid) == 1;
+                (single ?? SingleInstance(blueprint));
+        }
+        private static bool SingleInstance(BlueprintLocation blueprint)
+        {
+            return GlobalMapLocation.Instances.Count(value => value != null && value.Blueprint != null &&
+                value.Blueprint.AssetGuid == blueprint.AssetGuid) == 1;
         }
         private static bool Finite(Vector3 value)
         { return Finite(value.x) && Finite(value.y) && Finite(value.z); }

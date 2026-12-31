@@ -157,7 +157,7 @@ namespace KingmakerGunslinger.Assets
                             "elephant body contract");
                     string[] names;
                     AlbedoRequirement requirement;
-                    mesh = BuildMesh(json, out names, out requirement,
+                    mesh = BuildMesh(payload, out names, out requirement,
                         GiantBodyVisualPolicy.BonesFor(key));
                     string reason;
                     albedo = LoadAlbedo(Path.GetDirectoryName(path),

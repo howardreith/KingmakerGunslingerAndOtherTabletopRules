@@ -50,7 +50,7 @@ namespace KingmakerGunslinger.Diagnostics
                     ? null
                     : state.Frames.Peek();
                 FirearmMarkerSnapshot localMarker =
-                    FirearmMarkerLookup.ReadFromRuleEvent(ruleEvent);
+                    FirearmMarkerLookup.DescribeRuleEvent(ruleEvent);
                 bool localConflict = localMarker.HasWeapon && !localMarker.IsExactFirearm;
                 FirearmMarkerSnapshot effectiveMarker = localMarker.HasWeapon
                     ? localMarker

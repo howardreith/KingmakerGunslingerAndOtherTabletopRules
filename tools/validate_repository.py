@@ -198,6 +198,7 @@ VALIDATORS = {
     "0.0.220": "validate_firearm_followup_release220.py",
     "0.0.221": "validate_mounted_versions_release221.py",
     "0.0.222": "validate_localized_fighter_release222.py",
+    "0.0.223": "validate_performance_release223.py",
     "0.0.212": "validate_gun_chemist_release212.py",
     "0.0.211": "validate_gun_chemist_release211.py",
 }

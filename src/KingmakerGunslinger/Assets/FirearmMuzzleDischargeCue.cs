@@ -1,5 +1,5 @@
 using System;
-using System.Linq;
+using System.Collections.Generic;
 using System.Threading;
 using Kingmaker.Controllers.Projectiles;
 using Kingmaker.EntitySystem.Entities;
@@ -39,16 +39,28 @@ namespace KingmakerGunslinger.Assets
                 launcher.View.HandsEquipment == null) return null;
             offHand = ReferenceEquals(launcher.Body.SecondaryHand.MaybeWeapon, weapon);
             if (!offHand && !ReferenceEquals(launcher.Body.PrimaryHand.MaybeWeapon, weapon)) return null;
-            GameObject model = launcher.View.HandsEquipment.GetWeaponModel(offHand);
-            return model == null ? null : model.GetComponentsInChildren<Transform>(true)
-                .FirstOrDefault(marker => marker.name == "Muzzle");
+            return MuzzleOf(launcher.View.HandsEquipment.GetWeaponModel(offHand));
         }
 
-        internal static void Play(Projectile projectile)
+        // Reused for the search and empty outside it.
+        private static readonly List<Transform> Parts = new List<Transform>();
+
+        internal static Transform MuzzleOf(GameObject model)
         {
-            ItemEntityWeapon weapon = projectile.AttackRoll == null ? null : projectile.AttackRoll.Weapon;
-            bool offHand;
-            Transform muzzle = FindMuzzle(projectile.Launcher, weapon, out offHand);
+            if (model == null) return null;
+            try
+            {
+                model.GetComponentsInChildren(true, Parts);
+                for (int index = 0; index < Parts.Count; index++)
+                    if (Parts[index].name == "Muzzle") return Parts[index];
+                return null;
+            }
+            finally { Parts.Clear(); }
+        }
+
+        /// <param name="muzzle">What <see cref="FindMuzzle"/> returned for this projectile's launcher and weapon.</param>
+        internal static void Play(Projectile projectile, Transform muzzle)
+        {
             if (muzzle == null)
             {
                 Interlocked.Increment(ref _missingMuzzle);
