@@ -1,0 +1,362 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Kingmaker;
+using Kingmaker.Blueprints;
+using Kingmaker.Blueprints.Classes;
+using Kingmaker.Blueprints.Classes.Selection;
+using Kingmaker.EntitySystem.Entities;
+using Kingmaker.EntitySystem.Persistence;
+using Kingmaker.Enums;
+using Kingmaker.Blueprints.Items.Weapons;
+using Kingmaker.Items;
+using Kingmaker.PubSubSystem;
+using Kingmaker.RuleSystem;
+using Kingmaker.RuleSystem.Rules;
+using Kingmaker.RuleSystem.Rules.Abilities;
+using Kingmaker.RuleSystem.Rules.Damage;
+using Kingmaker.UnitLogic;
+using Kingmaker.UnitLogic.Abilities;
+using Kingmaker.UnitLogic.Abilities.Blueprints;
+using Kingmaker.UnitLogic.Buffs;
+using Kingmaker.UnitLogic.Commands;
+using Kingmaker.Utility;
+using Newtonsoft.Json.Linq;
+using UnityEngine;
+
+namespace KmgLoaderCompatHarness
+{
+    /// <summary>
+    /// Observations for known issues that need a decision or only a check. Each script records values and judges its own
+    /// fixture; it does not say what the right rule is.
+    /// </summary>
+    internal sealed partial class DeedLifecycleProbe
+    {
+        // ---- S07-A ----
+
+        /// <summary>
+        /// The game's own Impatience buff on two ordinary bandits, with no summon, swallow or spell anywhere: one save, and
+        /// the same wait without a save before it. The buff's owner is the bandit's own ImpatienceTickingFeature.
+        /// </summary>
+        private IEnumerator<object> ImpatienceAfterSave()
+        {
+            Game game = Game.Instance;
+            UnitEntityData main = game.Player.MainCharacter.Value;
+            var silenced = SilenceOthers();
+            BlueprintUnit source = ResourcesLibrary.GetBlueprints<BlueprintUnit>().Single(unit => unit.name == "CR7_BanditFighterRangedLevel8");
+            var bandits = new List<UnitEntityData>();
+            foreach (float side in new[] { 3f, 5f })
+            {
+                UnitEntityData unit = game.EntityCreator.SpawnUnit(source, Near(side, 2f), Quaternion.identity, game.State.LoadedAreaState.MainState);
+                spawned.Add(unit);
+                bandits.Add(unit);
+            }
+            try
+            {
+                yield return Until("both bandits in the area", () => bandits.All(unit => unit.IsInState && unit.Descriptor.IsTurnedOn), 20);
+                foreach (UnitEntityData unit in bandits) { unit.IsBrainActive = false; unit.Commands.InterruptAll(true); }
+                Record["feature"] = bandits.All(unit => unit.Descriptor.Progression.Features.Enumerable.Any(fact => fact.Blueprint.name == "ImpatienceTickingFeature"));
+                Record["beforeCombat"] = Impatience(bandits);
+                foreach (UnitEntityData unit in bandits) Fight(main, unit);
+                game.Player.UpdateIsInCombat();
+                yield return GameSeconds(0.5);
+                Record["inCombat"] = Impatience(bandits);
+                // Every fighter leaves together, as at the end of a fight; the game refuses a save in combat.
+                yield return Until("the fight to be over", () =>
+                {
+                    foreach (UnitEntityData unit in game.State.Units.Where(unit => unit.CombatState.IsInCombat).ToArray()) unit.CombatState.LeaveCombat();
+                    game.Player.UpdateIsInCombat();
+                    return !game.Player.IsInCombat && game.SaveManager.IsSaveAllowed();
+                }, 20);
+                Record["afterCombat"] = Impatience(bandits);
+                yield return GameSeconds(4);
+                Record["afterWaitWithoutSave"] = Impatience(bandits);
+                game.IsPaused = true;
+                TimeSpan clock = game.TimeController.GameTime;
+                bool saved = false;
+                game.SaveGame(game.SaveManager.CreateNewSave("kis07a"), () => saved = true);
+                float deadline = Time.realtimeSinceStartup + 90f;
+                while (!(saved && !game.SaveManager.CommitInProgress && !LoadingProcess.Instance.IsLoadingInProcess) && Time.realtimeSinceStartup < deadline) yield return null;
+                Record["saveCompleted"] = saved;
+                Record["clockUnchanged"] = game.TimeController.GameTime == clock;
+                Record["afterSave"] = Impatience(bandits);
+                yield return GameSeconds(1);
+                foreach (UnitEntityData unit in bandits) Fight(main, unit);
+                yield return GameSeconds(0.5);
+                Record["nextFight"] = Impatience(bandits);
+                Expect(saved, "the save did not finish");
+                Expect((bool)Record["feature"], "the bandits do not carry the game's Impatience feature");
+                foreach (KeyValuePair<string, int> wanted in new Dictionary<string, int> { ["inCombat"] = 2, ["afterCombat"] = 2, ["afterWaitWithoutSave"] = 2, ["afterSave"] = 0 })
+                    if (((JArray)Record[wanted.Key]).Count(row => (bool)row["ticking"]) != wanted.Value)
+                        findings.Add(wanted.Key + ": expected the buff on " + wanted.Value + " of 2 bandits");
+            }
+            finally
+            {
+                foreach (UnitEntityData unit in bandits.Concat(new[] { main })) unit.CombatState.LeaveCombat();
+                game.Player.UpdateIsInCombat();
+                Restore(silenced);
+            }
+        }
+
+        private static JArray Impatience(IEnumerable<UnitEntityData> units)
+        {
+            return new JArray(units.Select(unit =>
+            {
+                Buff buff = unit.Descriptor.Buffs.RawFacts.OfType<Buff>().FirstOrDefault(value => value.Blueprint.name == "ImpatienceTickingBuff");
+                return new JObject
+                {
+                    ["unit"] = unit.UniqueId, ["ticking"] = buff != null, ["own"] = buff == null ? null : (JToken)ReferenceEquals(buff.Context?.MaybeCaster, unit),
+                    ["hiddenInUi"] = buff == null ? null : (JToken)buff.Blueprint.IsHiddenInUI, ["inCombat"] = unit.CombatState.IsInCombat
+                };
+            }));
+        }
+
+        // ---- S07-D ----
+
+        private sealed class BreathReader : IGlobalRulebookHandler<RuleSavingThrow>, IGlobalRulebookHandler<RuleDealDamage>
+        {
+            internal Dictionary<UnitEntityData, JObject> Rows = new Dictionary<UnitEntityData, JObject>();
+            public void OnEventAboutToTrigger(RuleSavingThrow evt) { }
+            public void OnEventAboutToTrigger(RuleDealDamage evt) { }
+            private static void Add(JObject row, string key, int value) { row[key] = ((int?)row[key] ?? 0) + value; }
+
+            public void OnEventDidTrigger(RuleSavingThrow evt)
+            {
+                JObject row;
+                if (Rows.TryGetValue(evt.Initiator, out row)) { Add(row, "saves:" + evt.Type, 1); row["dc"] = evt.DifficultyClass; }
+            }
+
+            public void OnEventDidTrigger(RuleDealDamage evt)
+            {
+                JObject row;
+                if (Rows.TryGetValue(evt.Target, out row)) { Add(row, "damageEvents", 1); Add(row, "damage", evt.Damage); }
+            }
+        }
+
+        /// <summary>Every summoned mephit breath over an enemy, an ally of the breather and an ally outside the cone.</summary>
+        private IEnumerator<object> MephitBreathSaves()
+        {
+            var rows = new JObject();
+            Record["breaths"] = rows;
+            FindProjectileLane(out Vector3 from, out Vector3 to);
+            Vector3 ahead = (to - from).normalized, side = Vector3.Cross(ahead, Vector3.up).normalized;
+            var silenced = SilenceOthers();
+            UnitEntityData breather = SpawnFriendly("MephitBreather", from);
+            UnitEntityData enemy = SpawnHostile(breather, from + ahead * 2.2f + side * 0.5f);
+            UnitEntityData ally = SpawnFriendly("MephitAlly", from + ahead * 2.2f - side * 0.7f);
+            UnitEntityData outside = SpawnFriendly("MephitOutside", from - ahead * 2.5f);
+            var units = new Dictionary<string, UnitEntityData> { ["enemy"] = enemy, ["allyInCone"] = ally, ["allyOutside"] = outside, ["breather"] = breather };
+            foreach (UnitEntityData unit in units.Values) unit.IsBrainActive = false;
+            foreach (UnitEntityData unit in new[] { enemy, ally, outside }) unit.Descriptor.State.AddCondition(UnitCondition.CantMove);
+            var reader = new BreathReader();
+            IDisposable watching = EventBus.Subscribe(reader);
+            try
+            {
+                yield return GameSeconds(0.4);
+                foreach (BlueprintAbility breath in Blueprints<BlueprintAbility>("breaths"))
+                {
+                    var row = new JObject();
+                    rows[breath.name] = row;
+                    if (!breather.Descriptor.HasFact(breath)) breather.Descriptor.AddFact(breath);
+                    foreach (UnitEntityData unit in units.Values)
+                    {
+                        unit.Descriptor.Damage = 0;
+                        foreach (Buff buff in unit.Descriptor.Buffs.RawFacts.OfType<Buff>().ToArray()) buff.Remove();
+                    }
+                    var before = units.ToDictionary(pair => pair.Key, pair => pair.Value.Descriptor.Buffs.RawFacts.Count);
+                    reader.Rows = units.ToDictionary(pair => pair.Value, pair => new JObject());
+                    UnitUseAbility command = Use(breather, breath, enemy, row);
+                    yield return Finished(command);
+                    yield return GameSeconds(1);
+                    row.Merge(Used(command));
+                    foreach (KeyValuePair<string, UnitEntityData> pair in units)
+                    {
+                        JObject seen = reader.Rows[pair.Value];
+                        seen["newBuffs"] = new JArray(pair.Value.Descriptor.Buffs.RawFacts.OfType<Buff>().Skip(before[pair.Key]).Select(buff => (object)buff.Blueprint.name).ToArray());
+                        row[pair.Key] = seen;
+                    }
+                    Expect((int?)row["enemy"]["saves:Reflex"] == 1, breath.name + ": the enemy in the cone did not roll one Reflex save");
+                    Expect(row["allyOutside"]["saves:Reflex"] == null, breath.name + ": the ally outside the cone rolled a save");
+                    breather.Descriptor.RemoveFact(breath);
+                }
+            }
+            finally
+            {
+                watching.Dispose();
+                Restore(silenced);
+            }
+        }
+
+        // ---- S05-A ----
+
+        /// <summary>The names the game shows for a learned feat with a chosen weapon: two firearms and one ordinary weapon.</summary>
+        private IEnumerator<object> FirearmFeatNames()
+        {
+            UnitEntityData unit = SpawnFriendly("FeatNames", Near(3f, 3f));
+            yield return GameSeconds(0.2);
+            var rows = new JArray();
+            Record["names"] = rows;
+            string[] wanted = { "WeaponFocus", "WeaponFocusGreater", "WeaponSpecialization", "WeaponSpecializationGreater", "PointBlankMaster", "ImprovedCritical", "WeaponMasteryParametrized" };
+            foreach (BlueprintParametrizedFeature feat in ResourcesLibrary.GetBlueprints<BlueprintParametrizedFeature>().Where(value => wanted.Contains(value.name)).OrderBy(value => value.name, StringComparer.Ordinal))
+            {
+                var choices = new List<KeyValuePair<string, FeatureParam>> { new KeyValuePair<string, FeatureParam>("Longbow", new FeatureParam(WeaponCategory.Longbow)) };
+                foreach (BlueprintFeature firearm in Blueprints<BlueprintFeature>("choices")) choices.Add(new KeyValuePair<string, FeatureParam>(firearm.name, new FeatureParam(firearm)));
+                foreach (KeyValuePair<string, FeatureParam> choice in choices)
+                {
+                    var fact = (Feature)unit.Descriptor.Progression.Features.AddFeature(feat, null);
+                    fact.Param = choice.Value;
+                    IFeatureSelectionItem item = feat.Items == null ? null : feat.Items.FirstOrDefault(value => value.Param != null && value.Param == choice.Value);
+                    rows.Add(new JObject
+                    {
+                        ["feat"] = feat.name, ["choice"] = choice.Key, ["characterSheet"] = fact.Name,
+                        ["selectionList"] = item == null ? null : ((Kingmaker.UI.IUIDataProvider)item).Name, ["feature"] = feat.Name
+                    });
+                    unit.Descriptor.Progression.Features.RemoveFact(fact);
+                }
+            }
+            Expect(rows.Count > 0, "no feat with a chosen weapon was found");
+        }
+
+        // ---- S05-C ----
+
+        /// <summary>
+        /// What the action bar counts and allows for deeds that need grit, at 0, 1 and full grit, and what using them
+        /// costs. A level-20 Musket Master holds every deed; Steady Aim is repeated with its True Grit choice.
+        /// </summary>
+        private IEnumerator<object> GritCounters()
+        {
+            FindProjectileLane(out Vector3 from, out Vector3 to);
+            var silenced = SilenceOthers();
+            UnitEntityData actor = Gunslinger("GritCounters", from, 20, 20, Blueprint<BlueprintArchetype>("archetype"));
+            UnitEntityData target = SpawnHostile(actor, from + (to - from).normalized * 6f);
+            actor.IsBrainActive = target.IsBrainActive = false;
+            target.Descriptor.State.AddCondition(UnitCondition.CantMove);
+            target.Descriptor.Stats.HitPoints.AddModifier(5000, (GameLogicComponent)null, ModifierDescriptor.None);
+            BlueprintAbilityResource grit = Blueprint<BlueprintAbilityResource>("grit");
+            var rows = new JArray();
+            Record["deeds"] = rows;
+            Record["maximumGrit"] = Grit(actor);
+            try
+            {
+                foreach (string deed in new[] { "steadyAim", "steadyAimTrueGrit", "quickClear", "utilityShot", "startlingShot", "lightningReload", "deadeye" })
+                {
+                    BlueprintAbility ability = Blueprint<BlueprintAbility>(deed == "steadyAimTrueGrit" ? "steadyAim" : deed);
+                    BlueprintFeature trueGrit = deed == "steadyAimTrueGrit" ? Blueprint<BlueprintFeature>("trueGritSteadyAim") : null;
+                    if (trueGrit != null) actor.Descriptor.AddFact(trueGrit);
+                    bool added = actor.Descriptor.Abilities.GetAbility(ability) == null;
+                    if (added) actor.Descriptor.AddFact(ability);
+                    foreach (int amount in new[] { 0, 1, 5 })
+                    {
+                        var row = new JObject { ["deed"] = deed, ["gritSet"] = amount, ["fixtureGrantedTheDeed"] = added };
+                        rows.Add(row);
+                        actor.Commands.InterruptAll(true);
+                        foreach (Buff buff in actor.Descriptor.Buffs.RawFacts.OfType<Buff>().Where(value => value.Blueprint.name.IndexOf("SteadyAim", StringComparison.Ordinal) >= 0 ||
+                            value.Blueprint.name.IndexOf("Deadeye", StringComparison.Ordinal) >= 0).ToArray()) buff.Remove();
+                        ItemEntityWeapon weapon = Equip(actor, Firearm("Musket"));
+                        // Each deed's own ordinary situation: a Broken gun to clear, an empty one to reload, otherwise loaded.
+                        SetRounds(weapon, deed != "lightningReload");
+                        if (deed == "quickClear") BreakFirearm(weapon);
+                        Fight(actor, target);
+                        actor.Descriptor.Resources.Restore(grit, 100);
+                        int full = Grit(actor);
+                        if (full > amount) actor.Descriptor.Resources.Spend(grit, full - amount);
+                        yield return GameSeconds(0.3);
+                        var data = new AbilityData(actor.Descriptor.Abilities.GetAbility(ability));
+                        row["gritBefore"] = Grit(actor);
+                        row["counterShown"] = data.GetAvailableForCastCount();
+                        row["available"] = data.IsAvailable;
+                        row["availableForCast"] = data.IsAvailableForCast;
+                        row["reason"] = data.IsAvailableForCast ? null : data.GetUnavailableReason();
+                        var command = new UnitUseAbility(data, new TargetWrapper(ability.CanTargetSelf && !ability.CanTargetEnemies ? actor : target));
+                        command.IgnoreCooldown(null);
+                        actor.Commands.Run(command);
+                        yield return Finished(command);
+                        yield return GameSeconds(0.3);
+                        row.Merge(Used(command));
+                        row["gritAfter"] = Grit(actor);
+                        row["weaponAfter"] = FullState(weapon);
+                        row["armedBuffs"] = new JArray(actor.Descriptor.Buffs.RawFacts.OfType<Buff>().Select(value => value.Blueprint.name).Where(name =>
+                            name.IndexOf("SteadyAim", StringComparison.Ordinal) >= 0 || name.IndexOf("Deadeye", StringComparison.Ordinal) >= 0).Cast<object>().ToArray());
+                        Expect((int)row["gritBefore"] == amount, deed + ": the fixture did not reach " + amount + " grit");
+                    }
+                    if (added) actor.Descriptor.RemoveFact(ability);
+                    if (trueGrit != null) actor.Descriptor.RemoveFact(trueGrit);
+                }
+            }
+            finally
+            {
+                actor.CombatState.LeaveCombat();
+                target.CombatState.LeaveCombat();
+                Restore(silenced);
+            }
+        }
+
+        // ---- S08-E ----
+
+        private static void WriteCondition(ItemEntityWeapon weapon, string condition)
+        {
+            Type stateType = Product("KingmakerGunslinger.Firearms.FirearmState");
+            object lead = ProductStatic("KingmakerGunslinger.Firearms.FirearmStateTokenCatalog", "DiagnosticLeadBall");
+            object schema = stateType.GetField("CurrentSchemaVersion", Any).GetValue(null);
+            object state = stateType.GetConstructors(Any).Single(constructor => constructor.GetParameters().Length == 4)
+                .Invoke(new[] { schema, condition == "Wrecked" ? 0 : 1, condition == "Wrecked" ? null : lead, Enum.Parse(Product("KingmakerGunslinger.Firearms.FirearmCondition"), condition) });
+            object service = ProductStatic("KingmakerGunslinger.Firearms.FirearmRuntimeState", "Service");
+            service.GetType().GetMethods(Any).Single(method => method.Name == "Set" && method.GetParameters().Length == 2).Invoke(service, new[] { (object)weapon, state });
+        }
+
+        private static void BreakFirearm(ItemEntityWeapon weapon) => WriteCondition(weapon, "Broken");
+
+        /// <summary>Attack, damage, misfire range and legality of every firearm family, sound, Broken, repaired and Wrecked.</summary>
+        private IEnumerator<object> BrokenFirearmFamilies()
+        {
+            FindProjectileLane(out Vector3 from, out Vector3 to);
+            var silenced = SilenceOthers();
+            UnitEntityData actor = Gunslinger("BrokenFamilies", from, 5, 14);
+            UnitEntityData target = SpawnHostile(actor, from + (to - from).normalized * 2.5f);
+            actor.IsBrainActive = target.IsBrainActive = false;
+            var rows = new JObject();
+            Record["families"] = rows;
+            var families = new List<KeyValuePair<string, BlueprintItemWeapon>>();
+            foreach (string kind in new[] { "Pistol", "Musket", "Blunderbuss", "Revolver", "Rifle" })
+            {
+                try { families.Add(new KeyValuePair<string, BlueprintItemWeapon>(kind, Firearm(kind))); }
+                catch (MissingMemberException) { rows[kind] = "not in the production catalog"; }
+            }
+            try
+            {
+                Fight(actor, target);
+                yield return GameSeconds(0.3);
+                foreach (KeyValuePair<string, BlueprintItemWeapon> family in families)
+                {
+                    var row = new JObject();
+                    rows[family.Key] = row;
+                    if (family.Value == null) { row["missing"] = true; continue; }
+                    ItemEntityWeapon weapon = Equip(actor, family.Value);
+                    foreach (string stage in new[] { "Normal", "Broken", "Normal again", "Wrecked" })
+                    {
+                        WriteCondition(weapon, stage.Split(' ')[0]);
+                        yield return GameSeconds(0.1);
+                        var bonus = Rulebook.Trigger(new RuleCalculateAttackBonus(actor, target, weapon, 0));
+                        var stats = Rulebook.Trigger(new RuleCalculateWeaponStats(actor, weapon, null));
+                        var attack = new UnitAttack(target);
+                        attack.Init(actor);
+                        row[stage] = new JObject
+                        {
+                            ["state"] = FullState(weapon), ["attackBonus"] = bonus.Result,
+                            ["damage"] = new JArray(stats.DamageDescription.Select(value => (object)(value.Dice + "+" + value.Bonus)).ToArray()),
+                            ["attackCanStart"] = attack.CanStart, ["autoReload"] = actor.AutoUseAbility?.Blueprint?.name
+                        };
+                    }
+                    Expect(JToken.DeepEquals(row["Normal"]["attackBonus"], row["Normal again"]["attackBonus"]) && JToken.DeepEquals(row["Normal"]["damage"], row["Normal again"]["damage"]),
+                        family.Key + ": the repaired gun differs from the sound one");
+                }
+            }
+            finally
+            {
+                actor.CombatState.LeaveCombat();
+                target.CombatState.LeaveCombat();
+                Restore(silenced);
+            }
+        }
+    }
+}

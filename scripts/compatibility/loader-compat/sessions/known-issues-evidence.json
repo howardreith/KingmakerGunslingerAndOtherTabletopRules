@@ -1,13 +1,13 @@
 {
   "name": "known-issues-evidence",
-  "description": "Characterization for the undecided known issues: what a firearm's enhancement adds to Pistol-Whip. Records values for a decision; judges only its own fixture.",
+  "description": "Observations for known issues that need a decision or only a check. Records values; judges only its own fixtures.",
   "ownerMods": [],
   "fixtureSaves": [
     "KMCS_AFTER_NORMAL_012_MODONLY.zks"
   ],
   "launches": [
     {
-      "label": "pistol-whip-enhancement",
+      "label": "known-issues-evidence",
       "gameArguments": [
         "locale=enGB"
       ],
@@ -37,7 +37,73 @@
               "grit": "9876b3e744dd422b9c259d19861ad222",
               "whip": "9c011fb0a9d34a78b93f6bec673f8210"
             },
-            "timeoutSeconds": 300
+            "timeoutSeconds": 300,
+            "continueOnFailure": true
+          },
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "firearmFeatNames",
+            "match": "firearmFeatNames",
+            "invariants": {
+              "class": "abca4797366d4df0831a418eee39069a",
+              "grit": "9876b3e744dd422b9c259d19861ad222",
+              "choices": "8b39bd79d27048dda58e0a513e529f2c,939f52fce6ec4c5d8df2bb1cf793416a"
+            },
+            "timeoutSeconds": 90,
+            "continueOnFailure": true
+          },
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "brokenFirearmFamilies",
+            "match": "brokenFirearmFamilies",
+            "invariants": {
+              "class": "abca4797366d4df0831a418eee39069a",
+              "grit": "9876b3e744dd422b9c259d19861ad222"
+            },
+            "timeoutSeconds": 90,
+            "continueOnFailure": true
+          },
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "mephitBreathSaves",
+            "match": "mephitBreathSaves",
+            "invariants": {
+              "class": "abca4797366d4df0831a418eee39069a",
+              "grit": "9876b3e744dd422b9c259d19861ad222",
+              "breaths": "9bf56be04a0c452fa628136a7a454b22,fe4016ec0ea04b0da8bc2a08c984818c,512be3e38f524cc4ba045e4b3167c54c,3d5cd0f7990646eaa6477247b60412dc,0082eea8755740dc8a4de5308d9faff8,146c6326b7c7430c9bf33cad288fceef,02ef2120cb744fedbd66b0f3367616bd,69687d6ef52a4bbdb858266c0665c099,4405eaeee2694b68951b46f18328c6d7,c5e193883de64a4db377a4be030568bb"
+            },
+            "timeoutSeconds": 240,
+            "continueOnFailure": true
+          },
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "gritCounters",
+            "match": "gritCounters",
+            "invariants": {
+              "class": "abca4797366d4df0831a418eee39069a",
+              "grit": "9876b3e744dd422b9c259d19861ad222",
+              "archetype": "468ebf7536f04f498749869396189fbd",
+              "steadyAim": "6309970e44b949db80bfd2fda8b62e31",
+              "trueGritSteadyAim": "7b49e3ca3b6b4cacb7c7fefb1f57616c",
+              "quickClear": "c191d9cac2b349d1b9cb79e4172664be",
+              "utilityShot": "6c9cebcc46604ec09d3c0ea49e48bdad",
+              "startlingShot": "19a40245da23459ba478e6333df031c8",
+              "lightningReload": "13626eb6f20248b5934172c3270d167f",
+              "deadeye": "984386dce5bf4788b508e9f61c7568e5"
+            },
+            "timeoutSeconds": 300,
+            "continueOnFailure": true
+          },
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "impatienceAfterSave",
+            "match": "impatienceAfterSave",
+            "invariants": {
+              "class": "abca4797366d4df0831a418eee39069a",
+              "grit": "9876b3e744dd422b9c259d19861ad222"
+            },
+            "timeoutSeconds": 240,
+            "continueOnFailure": true
           }
         ]
       }
