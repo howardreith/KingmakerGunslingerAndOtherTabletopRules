@@ -7,10 +7,10 @@ Players are not affected. Only a test is added; no gameplay changes.
 ## Scope
 
 - Base: `master` at `bfa1090a6518b9b006ddb6ea8ab914bfd60a026f` (v0.0.222), still current at the check before handoff.
-- Other open PRs, all drafts, checked at intake and again before handoff on 31 December 2026, 15:03: #303 (`664ef57df`), #329
-  (`060c038e0`), #331 (`1ffe92869`), #332 (`fba749676`), #333 (`3080939da`) and #334 (`d0e4610db`). Shared is only one registration line
-  in the project file (#329, #331, #332).
-- Changed: one new part of the guarded scenario `disposable-teleportation-casting`.
+- Other open PRs, all drafts, checked at intake and again before handoff on 31 December 2026, 17:06: #303 (`664ef57df`), #329 (`4ac9ac9a1`),
+  #331 (`2f49abfd6`), #332 (`fba749676`), #333 (`3080939da`), #334 (`d0e4610db`).
+  Shared is only one registration line in the project file (#329, #331, #332).
+- Changed: one new part of the guarded scenario `disposable-teleportation-casting`, and a game-copy session that runs it.
 
 ## Cause and change
 
@@ -27,24 +27,25 @@ Recall. The new part gives each class a new book that has to know the spell from
 
 ## Proof
 
-- OLD LAPTOP (HOWARD-LAPTOP), guarded scenario `disposable-teleportation-casting` at `3ad9a5482`, run 53023608481. The later commits of
-  this branch change only documents. **Two verdicts:** the test service says `unknown`, because GitHub refused the upload; the verdict
-  recovered from the laptop is `pass`, 62 of 62 checks, 8 of them new. All values: `evidence/known-issues/s11-c-divine-recall.json`.
+- **The run that counts:** DATA (Windows 10), session `divine-recall-casting`, run `20261231T220238Z`: pass, 62 of 62 checks, 8 of them new. It
+  ran in a disposable copy of the game with disposable copies of the automation saves, the mods that Howie has installed, and loader 0.33.0.
 - Observed for both classes: the spell is known at the class's level only (6 and 8); no Recall is offered away from the return point; when
   the return point changes after the offer, nothing is cast and the slot stays; both casts end at the right place, and the one prepared
   slot is used.
-- Tested build: made from `3ad9a5482` on the laptop. The built, the deployed and the loaded `KingmakerGunslinger.dll` have the same SHA-256
-  (`86021c2f…`), the package is `a0769afb…`. Twelve mods were enabled in the loader's settings; the evidence file lists them.
-- Restoration, **partly verified:**
+- Tested build: package `a5628248…`, DLL `d51dcdc9…`, made from `7895ce014`. The later commits change only documents and the record.
+- Restoration of that run, recorded before and after in the same transaction:
 
   | Protected state | Result |
   |---|---|
-  | This mod's folder | Same as before the run (138 files, same hash) |
-  | Loader settings (`Params.xml`) | Same hash before and after |
-  | Saves | Unchanged; the scenario saw no save being written |
-  | Game settings in the registry, screen resolution | **Not recorded**, so not verified |
-  | Loader version, versions of the other mods | **Not recorded** in this run |
+  | Game settings in the registry, including the resolution | Same hash before and after (`cde8c4b8…`) |
+  | Saves of the installed game (95 files) | Unchanged |
+  | Installed game, its mods and the loader | Unchanged |
 
+- **Earlier run on OLD LAPTOP** (HOWARD-LAPTOP), run 53023608481 at `3ad9a5482`: the same 62 checks passed. The test service says `unknown`,
+  because GitHub refused the upload; `pass` is the verdict recovered from the laptop. Its restoration is only **partly verified**: this mod's
+  folder, the loader settings and the saves are the same as before, but the registry and the resolution were not recorded. That run is kept as a
+  second observation and is not used as proof of restoration.
+- All values of both runs: `evidence/known-issues/s11-c-divine-recall.json`.
 - Wide gate (`-Filter .`): 3554 of 3558 registered tests, 0 failures.
 
 ## How the test sets this up
@@ -57,10 +58,6 @@ Recall. The new part gives each class a new book that has to know the spell from
 - The kingdom and its capital are a temporary state in memory. Books, abilities and kingdom are put back at the end (observed).
 
 ## Limits
-
-- **Qualification gap:** exact restoration of the laptop is not proven for the registry and the resolution. The guarded laptop runner does not
-  record them, and a later look at the machine would not prove it. To close the gap, that runner has to record both before and after a run,
-  and the scenario has to run once more then. The launcher's own protection belongs to #329 and is not touched here.
 
 - **Hassuf as the replacement merchant: `BLOCKED`.** It only applies if Zarcie's content is missing, and here it is always present. Deleting it
   would only simulate the case. It needs an admitted installation without that content.
