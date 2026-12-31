@@ -126,7 +126,7 @@ namespace KingmakerGunslinger.CraftMagicItemsCompatibility
         private static CodeInstruction Bare(CodeInstruction source)
         { return new CodeInstruction(source.opcode, source.operand); }
 
-        private static bool IsCallTo(CodeInstruction instruction,
+        internal static bool IsCallTo(CodeInstruction instruction,
             MethodBase method)
         {
             MethodBase operand = instruction == null ? null :
@@ -180,7 +180,7 @@ namespace KingmakerGunslinger.CraftMagicItemsCompatibility
         private static bool IsBranchTrue(OpCode value)
         { return value == OpCodes.Brtrue || value == OpCodes.Brtrue_S; }
 
-        private static int LocalIndex(CodeInstruction value, bool load)
+        internal static int LocalIndex(CodeInstruction value, bool load)
         {
             if (value == null) return -1;
             if (load)

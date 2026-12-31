@@ -269,6 +269,10 @@
     <Compile Include="CraftMagicItemsCompatibility\CraftMagicItemsAmmunitionUiRuntimeAdapter.cs" />
     <Compile Include="CraftMagicItemsCompatibility\CraftMagicItemsAmmunitionCostScope.cs" />
     <Compile Include="CraftMagicItemsCompatibility\CraftMagicItemsRegistrationCatalog.cs" />
+    <Compile Include="CraftMagicItemsCompatibility\CraftMagicItemsProjectPolicy.cs" />
+    <Compile Include="CraftMagicItemsCompatibility\CraftMagicItemsConversionPolicy.cs" />
+    <Compile Include="CraftMagicItemsCompatibility\CraftMagicItemsConversionGuard.cs" />
+    <Compile Include="CraftMagicItemsCompatibility\CraftMagicItemsTransactionGuard.cs" />
     <Compile Include="CraftMagicItemsCompatibility\CraftMagicItemsReflectionBridge.cs" />
     <Compile Include="CraftMagicItemsCompatibility\CraftMagicItemsOptionalExtensionCoordinator.cs" />
     <Compile Include="UrbanBarbarian\ControlledRageAllocation.cs" />
@@ -305,6 +309,9 @@
     <Compile Include="EasternWeapons\EasternWeaponCatalog.cs" />
     <Compile Include="EasternWeapons\KatanaGripStylePolicy.cs" />
     <Compile Include="EasternWeapons\EasternWeaponNamedCatalog.cs" />
+    <Compile Include="WeaponIdentity\NamedWeaponSourcePolicy.cs" />
+    <Compile Include="WeaponIdentity\NamedWeaponSource.cs" />
+    <Compile Include="WeaponIdentity\ReforgedWeaponIdentity.cs" />
     <Compile Include="EasternWeapons\EasternWeaponNamedEffects.cs" />
     <Compile Include="EasternWeapons\EasternWeaponCategoryRuntime.cs" />
     <Compile Include="EasternWeapons\EasternWeaponProficiencyRuntime.cs" />

@@ -1,0 +1,30 @@
+{
+  "name": "supplement-menu",
+  "description": "Craft Magic Items Supplement 2.0 with Call of the Wild and Favored Class: the two product scenarios that check the published catalog and work the crafting menu.",
+  "ownerMods": [
+    "CallOfTheWild",
+    "ZFavoredClass"
+  ],
+  "fixtureSaves": [],
+  "launches": [
+    {
+      "label": "observe-cmi-compatibility",
+      "product": {
+        "scenario": "observe-craft-magic-items-compatibility",
+        "parameters": {},
+        "timeoutSeconds": 600
+      }
+    },
+    {
+      "label": "observe-cmi-ammunition-ui",
+      "product": {
+        "scenario": "observe-craft-magic-items-ammunition-ui",
+        "parameters": {},
+        "timeoutSeconds": 600
+      }
+    }
+  ],
+  "privateMods": [
+    "CraftMagicItemsSupplement"
+  ]
+}

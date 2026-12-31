@@ -4,12 +4,14 @@ using System.Linq;
 using Kingmaker.Blueprints.Items;
 using Kingmaker.Blueprints.Items.Ecnchantments;
 using Kingmaker.Blueprints.Items.Weapons;
+using KingmakerGunslinger.Acquisition;
 using KingmakerGunslinger.Blueprints;
 using KingmakerGunslinger.Bootstrap;
 using KingmakerGunslinger.ElvenBranchedSpear;
 using KingmakerGunslinger.EasternWeapons;
 using KingmakerGunslinger.FeatureModules;
 using KingmakerGunslinger.Firearms;
+using KingmakerGunslinger.WeaponIdentity;
 
 namespace KingmakerGunslinger.CraftMagicItemsCompatibility
 {
@@ -54,14 +56,24 @@ namespace KingmakerGunslinger.CraftMagicItemsCompatibility
             CraftMagicItemsCatalogDecision decision,
             CraftMagicItemsAmmunitionRegistration[] ammunition,
             BlueprintWeaponEnchantment reliable,
+            BlueprintWeaponEnchantment seeking,
             CraftMagicItemsModuleState modules)
         {
             Weapons = weapons;
             Decision = decision;
             Ammunition = ammunition;
             Reliable = reliable;
+            Seeking = seeking;
             Modules = modules;
+            Named = weapons.Where(value => value.Policy.Role ==
+                    CraftMagicItemsCatalogRole.NamedUpgradeOnly)
+                .ToDictionary(value => value.Item, value =>
+                    BlueprintItemAccess.DescriptionKey(value.Item));
         }
+
+        /// <summary>Every named weapon and its description key.</summary>
+        internal Dictionary<BlueprintItemWeapon, string> Named
+        { get; private set; }
 
         internal CraftMagicItemsWeaponRegistration[] Weapons
         { get; private set; }
@@ -69,6 +81,7 @@ namespace KingmakerGunslinger.CraftMagicItemsCompatibility
         internal CraftMagicItemsAmmunitionRegistration[] Ammunition
         { get; private set; }
         internal BlueprintWeaponEnchantment Reliable { get; private set; }
+        internal BlueprintWeaponEnchantment Seeking { get; private set; }
         internal CraftMagicItemsModuleState Modules { get; private set; }
 
         internal BlueprintItemWeapon[] FirearmCreationBases
@@ -103,7 +116,7 @@ namespace KingmakerGunslinger.CraftMagicItemsCompatibility
                 BlueprintBootstrap.BasicAmmunition;
             if (firearms == null || magic == null || eastern == null ||
                 eastern.Named == null || spear == null || spear.Named == null ||
-                ammunition == null || magic.Reliable == null)
+                ammunition == null || magic.Reliable == null || magic.Seeking == null)
                 throw new InvalidOperationException(
                     "The finalized Gunslinger blueprint catalogs are incomplete.");
 
@@ -184,7 +197,7 @@ namespace KingmakerGunslinger.CraftMagicItemsCompatibility
                 } : new CraftMagicItemsAmmunitionRegistration[0];
             var result = new CraftMagicItemsRegistrationCatalog(
                 registrations.ToArray(), decision, ammunitionPlans,
-                magic.Reliable, modules);
+                magic.Reliable, magic.Seeking, modules);
             result.Validate();
             return result;
         }
@@ -192,14 +205,59 @@ namespace KingmakerGunslinger.CraftMagicItemsCompatibility
         internal static bool IsFirearm(BlueprintItemWeapon weapon)
         { return MarkerCount(weapon) == 1; }
 
+        /// <summary>A firearm an owner may upgrade: the exact type of a
+        /// recognized base. Unavailable weapons also carry the marker.</summary>
+        internal bool IsUpgradeableFirearm(BlueprintItemWeapon weapon)
+        { return IsFirearmOf(weapon, FirearmRecognitionBases); }
+
+        /// <summary>A firearm that may come from crafting as a new item.
+        /// </summary>
+        internal bool IsCreatableFirearm(BlueprintItemWeapon weapon)
+        {
+            return IsFirearmOf(weapon, FirearmCreationBases) &&
+                !IsNamedUpgradeOnly(weapon);
+        }
+
+        private static bool IsFirearmOf(BlueprintItemWeapon weapon,
+            IEnumerable<BlueprintItemWeapon> bases)
+        {
+            return weapon != null && CraftMagicItemsProjectPolicy
+                .IsFirearmOfType(MarkerCount(weapon), weapon.Type,
+                    bases.Select(value => (object)value.Type));
+        }
+
         internal bool IsNamedUpgradeOnly(BlueprintItemWeapon weapon)
         {
-            if (weapon == null || string.IsNullOrWhiteSpace(weapon.AssetGuid))
-                return false;
-            return Decision.NamedUpgradeOnly.Any(value => string.Equals(
-                    value.Identity, weapon.AssetGuid, StringComparison.Ordinal) ||
-                weapon.AssetGuid.StartsWith(value.Identity +
-                    "#CraftMagicItems", StringComparison.Ordinal));
+            return NamedAncestor(weapon) != null;
+        }
+
+        /// <summary>The named weapon this one is, or was made from. Weapons of
+        /// a switched-off module count too: they stay owned.</summary>
+        internal BlueprintItemWeapon NamedAncestor(BlueprintItemWeapon weapon)
+        {
+            string guid = weapon == null ? null : weapon.AssetGuid;
+            if (string.IsNullOrWhiteSpace(guid)) return null;
+            return Named.Where(value => CampaignWeaponRecoveryPolicy
+                    .IsOwnedIdentity(value.Key.AssetGuid, guid, value.Value))
+                .Select(value => value.Key).SingleOrDefault();
+        }
+
+        /// <summary>The named weapon behind a reforged identity, or null.
+        /// </summary>
+        internal BlueprintItemWeapon ReforgedFrom(string craftedGuid)
+        {
+            if (ReforgedWeaponIdentity.ReadKey(craftedGuid) == null)
+                return null;
+            return Named.Where(value => ReforgedWeaponIdentity.IsReforgedFrom(
+                    value.Key.AssetGuid, value.Value, craftedGuid))
+                .Select(value => value.Key).SingleOrDefault();
+        }
+
+        /// <summary>A weapon type that this mod adds.</summary>
+        internal bool IsOwnType(BlueprintItemWeapon weapon)
+        {
+            return weapon != null && weapon.Type != null && Weapons.Any(
+                value => ReferenceEquals(value.Item.Type, weapon.Type));
         }
 
         private BlueprintItemWeapon[] Resolve(

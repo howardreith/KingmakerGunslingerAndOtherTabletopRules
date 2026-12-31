@@ -5,8 +5,10 @@ using System.Linq;
 using System.Reflection;
 using System.Reflection.Emit;
 using System.Text.RegularExpressions;
+using KingmakerGunslinger.Acquisition;
 using KingmakerGunslinger.Ammunition;
 using KingmakerGunslinger.CraftMagicItemsCompatibility;
+using KingmakerGunslinger.WeaponIdentity;
 
 #pragma warning disable 0169, 0649 // Reflection-only external contract fixture.
 
@@ -43,6 +45,212 @@ namespace KingmakerGunslinger.DomainTests
                     "render-fault", 0, 0, 0).Display,
                 "A KMG UI fault must not be mislabeled as an incompatible CMI contract.");
             AssertNoStaticDependency();
+        }
+
+        internal static void NamedAbilityFollowsItsOwnSource()
+        {
+            object canonical = new object(), copy = new object();
+            object source = new object(), other = new object();
+            Assertions.True(NamedWeaponSourcePolicy.Carries(canonical,
+                canonical, source, null),
+                "The unmodified weapon lost its own ability.");
+            Assertions.True(NamedWeaponSourcePolicy.Carries(copy, canonical,
+                source, new[] { other, source }),
+                "A modified copy that keeps the source lost the ability.");
+            Assertions.False(NamedWeaponSourcePolicy.Carries(copy, canonical,
+                source, new[] { other }),
+                "A weapon without the source gained the ability.");
+            Assertions.False(NamedWeaponSourcePolicy.Carries(copy, canonical,
+                source, new object[] { null }) ||
+                NamedWeaponSourcePolicy.Carries(copy, canonical, null,
+                    new object[] { null }) ||
+                NamedWeaponSourcePolicy.Carries(null, canonical, source,
+                    new[] { source }) ||
+                NamedWeaponSourcePolicy.Carries(copy, canonical, source, null),
+                "A missing source, weapon or list conferred the ability.");
+        }
+
+        internal static void FirearmTypeBoundsUpgradesAndCreation()
+        {
+            object pistol = new object(), rifle = new object();
+            object revolver = new object();
+            object[] recognized = { pistol, rifle }, created = { pistol };
+            Assertions.True(CraftMagicItemsProjectPolicy
+                .IsFirearmOfType(1, rifle, recognized) &&
+                !CraftMagicItemsProjectPolicy
+                    .IsFirearmOfType(1, rifle, created),
+                "An owned Advanced Rifle is upgradeable but never created.");
+            Assertions.False(CraftMagicItemsProjectPolicy
+                .IsFirearmOfType(1, revolver, recognized),
+                "The firearm marker alone admitted the unavailable Revolver.");
+            Assertions.False(CraftMagicItemsProjectPolicy
+                .IsFirearmOfType(0, pistol, recognized) ||
+                CraftMagicItemsProjectPolicy
+                    .IsFirearmOfType(2, pistol, recognized) ||
+                CraftMagicItemsProjectPolicy
+                    .IsFirearmOfType(1, null, new object[] { null }),
+                "A look-alike or ambiguous marker was accepted.");
+        }
+
+        internal static void ProjectNeverTakesALookAlikeFirearm()
+        {
+            Assertions.Equal(CraftMagicItemsProjectDecision.HoldMissingInput,
+                CraftMagicItemsProjectPolicy.DecideProject(true, false,
+                    true, null),
+                "A look-alike pistol could satisfy a missing project input.");
+            Assertions.Equal(CraftMagicItemsProjectDecision.Proceed,
+                CraftMagicItemsProjectPolicy.DecideProject(true, false,
+                    false, null),
+                "Without a look-alike CMI's own missing-item message applies.");
+            Assertions.Equal(CraftMagicItemsProjectDecision.HoldUnsafeTransfer,
+                CraftMagicItemsProjectPolicy.DecideProject(true, true,
+                    true, "ambiguous"),
+                "An unsafe transfer was allowed to finish and lose the work.");
+            Assertions.Equal(CraftMagicItemsProjectDecision.Proceed,
+                CraftMagicItemsProjectPolicy.DecideProject(true, true,
+                    true, null),
+                "A reachable firearm was held back.");
+            Assertions.Equal(CraftMagicItemsProjectDecision.Proceed,
+                CraftMagicItemsProjectPolicy.DecideProject(false, false,
+                    true, "ambiguous"),
+                "Another mod's ordinary project was changed.");
+        }
+
+        internal static void StashedProjectFindsItsReloadedItem()
+        {
+            // Same letter is the same kind of item; each array is one stash.
+            string[] saved = { new string('p', 1), new string('s', 1),
+                new string('p', 1) };
+            string[] live = { "p", "s", "p" };
+            Func<string, string, bool> same = (left, right) => left == right;
+            Assertions.Equal(2, CraftMagicItemsProjectPolicy
+                .FindReloadedPlace(saved[2], saved, live, same),
+                "The second of two identical pistols was not told apart.");
+            Assertions.Equal(0, CraftMagicItemsProjectPolicy
+                .FindReloadedPlace(saved[0], saved, live, same),
+                "The first of two identical pistols was not told apart.");
+            Assertions.Equal(-1, CraftMagicItemsProjectPolicy
+                .FindReloadedPlace(saved[0], saved, new[] { "p" }, same),
+                "A different container was taken for the stash.");
+            Assertions.Equal(-1, CraftMagicItemsProjectPolicy
+                .FindReloadedPlace(saved[0], saved, new[] { "p", "p", "s" },
+                    same), "A rearranged stash was matched by place.");
+            Assertions.Equal(-1, CraftMagicItemsProjectPolicy
+                .FindReloadedPlace(new string('p', 1), saved, live, same),
+                "An item outside the saved stash was matched.");
+        }
+
+        internal static void OneWorkingProviderIsSelected()
+        {
+            Func<string, bool, bool, CraftMagicItemsProviderState> mod =
+                (id, enabled, failed) => new CraftMagicItemsProviderState(id,
+                    enabled, failed);
+            const string original = "CraftMagicItems";
+            const string supplement = "CraftMagicItemsSupplement";
+            Assertions.Equal(CraftMagicItemsProviderPolicy.None,
+                CraftMagicItemsProviderPolicy.Select(new[] {
+                    mod("CraftMagicItemsTranslation", true, false),
+                    mod(null, true, false) }),
+                "An unrelated mod was taken for a crafting provider.");
+            Assertions.Equal(1, CraftMagicItemsProviderPolicy.Select(new[] {
+                    mod("CallOfTheWild", true, false),
+                    mod(supplement, true, false) }),
+                "The Supplement was not recognized.");
+            Assertions.Equal(0, CraftMagicItemsProviderPolicy.Select(new[] {
+                    mod(original, true, false) }),
+                "The original mod was not recognized.");
+            Assertions.Equal(CraftMagicItemsProviderPolicy.Ambiguous,
+                CraftMagicItemsProviderPolicy.Select(new[] {
+                    mod(original, true, false),
+                    mod(supplement, true, false) }),
+                "Two switched-on providers were not refused.");
+            Assertions.Equal(1, CraftMagicItemsProviderPolicy.Select(new[] {
+                    mod(original, false, false),
+                    mod(supplement, true, false) }),
+                "A switched-off original displaced the working Supplement.");
+            Assertions.Equal(0, CraftMagicItemsProviderPolicy.Select(new[] {
+                    mod(original, true, false),
+                    mod(supplement, true, true) }),
+                "A broken Supplement displaced the working original.");
+            Assertions.Equal(0, CraftMagicItemsProviderPolicy.Select(new[] {
+                    mod(supplement, false, false) }),
+                "A switched-off provider was reported as missing.");
+        }
+
+        internal static void ReforgeNeverDestroysFirearmState()
+        {
+            Func<bool, int, bool, bool, bool, FirearmReforgeDecision> decide =
+                CraftMagicItemsConversionPolicy.DecideReforge;
+            Assertions.Equal(FirearmReforgeDecision.Allowed,
+                decide(false, 0, false, true, false),
+                "An empty sound firearm could not become another weapon.");
+            Assertions.Equal(FirearmReforgeDecision.LoadedRound,
+                decide(false, 1, false, true, false),
+                "A loaded round was destroyed.");
+            Assertions.Equal(FirearmReforgeDecision.Damaged,
+                decide(false, 0, false, false, false),
+                "Reforging to a sword and back repaired a firearm for free.");
+            Assertions.Equal(FirearmReforgeDecision.BatteredOwner,
+                decide(false, 1, false, false, true),
+                "Reforging washed out the owner of a battered firearm.");
+            Assertions.Equal(FirearmReforgeDecision.Allowed,
+                decide(true, 1, true, false, true),
+                "A round, damage and owner that all fit were refused.");
+            Assertions.Equal(FirearmReforgeDecision.CartridgeDoesNotFit,
+                decide(true, 1, false, true, false),
+                "A cartridge moved into a firearm that cannot fire it.");
+            Assertions.Equal(FirearmReforgeDecision.Allowed,
+                decide(true, 0, false, true, false),
+                "An empty firearm was held back over a cartridge.");
+            Assertions.True(CraftMagicItemsConversionPolicy.LosesQuality(
+                    true, false, false, true) &&
+                CraftMagicItemsConversionPolicy.LosesQuality(false, true,
+                    false, false),
+                "Reliable on a bow or Seeking on a sword was kept.");
+            Assertions.False(CraftMagicItemsConversionPolicy.LosesQuality(
+                    true, true, true, true) ||
+                CraftMagicItemsConversionPolicy.LosesQuality(false, true,
+                    false, true) ||
+                CraftMagicItemsConversionPolicy.LosesQuality(false, false,
+                    false, false),
+                "A quality that still works was left off.");
+        }
+
+        internal static void ReforgedNamedWeaponStaysRecognized()
+        {
+            const string named = "0123456789abcdef0123456789abcdef";
+            const string other = "fedcba9876543210fedcba9876543210";
+            const string sword = "6fd0a849531617844b195f452661b2cd";
+            const string start = sword + "#CraftMagicItems(enchantments=(aa;bb)";
+            string key = ",descriptionId=" + ReforgedWeaponIdentity.KeyFor(
+                named);
+            Func<string, bool> owned = guid => CampaignWeaponRecoveryPolicy
+                .IsOwnedIdentity(named, guid, "KMG.Named.Description");
+            foreach (string guid in new[] { start + key + ")",
+                start + ",name=Oath\u2714" + key + ")",
+                start + ",name=Oath\u2714,visual=" + other + key + ")",
+                start + ",name=A, (b)\u2714" + key + ",secondEnd=" + other + ")",
+                start + ",descriptionId=KMG.Named.Description)",
+                named, named + "#CraftMagicItems(enchantments=(aa))" })
+                Assertions.True(owned(guid),
+                    "An owned named weapon was not recognized: " + guid);
+            foreach (string guid in new[] { sword, start + ")", null, "",
+                start + ",name=x" + key + "\u2714)",
+                start + ",name=x" + key + ")",
+                start + ",descriptionId=" + ReforgedWeaponIdentity.KeyFor(
+                    other) + ")",
+                start + key + "0)", start + key,
+                start + ",visual=" + named + ")",
+                start + ",descriptionId=)",
+                "x" + start + key + ")", other + key + ")" })
+                Assertions.False(owned(guid),
+                    "An unrelated identity counted as the named weapon: " +
+                    guid);
+            Assertions.False(ReforgedWeaponIdentity.IsReforgedFrom(named,
+                    null, start + ")") ||
+                ReforgedWeaponIdentity.IsReforgedFrom(null, null,
+                    start + key + ")"),
+                "A missing key matched a missing key.");
         }
 
         internal static void ContractProbeAcceptsExactShape()
@@ -359,8 +567,9 @@ namespace KingmakerGunslinger.DomainTests
             Assertions.False(Regex.IsMatch(runtime,
                     "\\\"[0-9a-fA-F]{32}\\\""),
                 "The compatibility catalog introduced a loose GUID list.");
-            Assertions.True(runtime.Contains("value.Identity +") &&
-                runtime.Contains("#CraftMagicItems"),
+            // The rule itself is exercised by craft-magic-items.reforged-identity.
+            Assertions.True(runtime.Contains("CampaignWeaponRecoveryPolicy") &&
+                runtime.Contains(".IsOwnedIdentity("),
                 "CMI clones of named campaign items are not kept upgrade-only.");
         }
 
@@ -612,7 +821,7 @@ namespace KingmakerGunslinger.DomainTests
                 "BeforeEquipmentIndexes", "TryFinalizeTargetedGraph",                "TryFinalizeLateAttachment", "RepeatTargetedFinalizationForQualification",                "toggle-observer", "targeted-finalization",
                 "ExternalDisabled", "HarmonyLib.Harmony",
                 "first-update-after-umm-load", "late-attachment",
-                "patches=13", "RollbackCompatibilityGraph",
+                "\"craft-payment\"", "\"timed-projects\"", "RollbackCompatibilityGraph",
                 "TryRestoreNewItemBaseState", "object[] __args",
                 "BlueprintBootstrap.IsInitialized", "blueprints.pending",
                 "SynchronizeMundaneIndexes", "UnpatchAll",

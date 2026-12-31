@@ -558,7 +558,7 @@ not require an exhaustive game-launch release matrix.
   exact ON/ON and Gunslinger-OFF/Acadamae-ON catalog publication plus full
   Acadamae/Cord mechanics. This is targeted exact compatibility evidence, not a
   claim that every older comprehensive or human selector scenario was rerun.
-- Craft Magic Items 2.1.0 has an optional reflection-only integration described
+- Craft Magic Items 2.1.0 and Craft Magic Items Supplement 2.0 have an optional reflection-only integration described
   below. Eddic Respec and Bag of Tricks remain
   `UNAVAILABLE-LOCAL-REFERENCE`; no claim is made for them.
 - The approved asset bundle was built with the locally installed, licensed Unity
@@ -574,10 +574,23 @@ by itself prove campaign or cross-mod compatibility.
 
 ## Optional Craft Magic Items integration
 
-When the Unity Mod Manager entry with ID `CraftMagicItems` is installed and
-active, Gunslinger 0.0.112 probes `CraftMagicItems.Main` and enables the bridge
-only if the required 2.1.0 data-loading, recipe, indexing, crafting, and Harmony
-surfaces match. There is no required assembly reference: Gunslinger continues
+Two versions of the crafting mod are supported. Install exactly one:
+
+- **Craft Magic Items 2.1.0**, the original (mod ID `CraftMagicItems`).
+- **Craft Magic Items Supplement 2.0**, Nexus Kingmaker mod 374, main file (mod ID
+  `CraftMagicItemsSupplement`; the mod manager shows version 1.2.0). It replaces
+  the original. Remove the original first; its author says that running both
+  conflicts. The separate 1.2.1 Test Copy has not been tested.
+
+If both are switched on, this mod's crafting support stays off and the log names
+both. A switched-off copy does no harm. The Supplement was tested together with
+Call of the Wild 1.14.4c-2.1 and Favored Class 1.3.1. Call of the Wild is not
+required.
+
+When one of these entries is installed and
+active, the mod probes `CraftMagicItems.Main` and enables the bridge
+only if the required data-loading, recipe, indexing, crafting, and Harmony
+surfaces match. The check looks at the code it needs, not at a version or file hash. There is no required assembly reference: Gunslinger continues
 normally when CMI is absent or disabled, and an incompatible external contract
 disables only this bridge. The Gunslinger UMM panel reports `active`, `not
 installed`, `installed but disabled`, or `incompatible, see log`; a KMG lower
@@ -614,16 +627,58 @@ the Gunslinger package.
 
 With both mods active, CMI gains dedicated **Firearms** mundane and magic item
 types. Their from-scratch bases are exactly Pistol, Musket, and Blunderbuss.
-Legacy Advanced Rifle and Advanced Revolver remain registered, loadable,
-firearm-mechanical, Reliable-compatible, indexed for pricing/base recognition,
-and eligible for upgrades when already owned, but are not ordinary campaign
-creation bases or official support. Wakizashi and Katana enter CMI's Exotic Weapons bases, Nodachi
+Legacy Advanced Rifle and Advanced Revolver stay registered so old saves load,
+and neither can be crafted. An Advanced Rifle you already own can be upgraded;
+the Advanced Revolver cannot be used or upgraded. Wakizashi and Katana enter CMI's Exotic Weapons bases, Nodachi
 enters Martial Weapons, and Elven Branched Spear enters Exotic Weapons. There
 is no separate Eastern and Elven Weapons magic category: craft the canonical
 mundane base through Martial/Exotic, then enchant the owned item through CMI's
 ordinary Arms and Armor category. Authored masterwork, material, and +1
 variants remain exact owned-item upgrade targets. Named campaign weapons may
 be upgraded only when already owned and never become from-scratch bases.
+
+Named weapons keep their own abilities on the upgraded copy: Wayfarer's Oath,
+Falling Petal, Moonlit Crossing, Mountain-Sunder and Boughkeeper. An upgraded
+firearm keeps its loaded round, condition, battered owner and a live Alchemical
+Ordnance infusion with its original expiry. An expired infusion is not carried
+over; the plain round is.
+
+A timed firearm upgrade belongs to one exact firearm. If that firearm is not in
+the shared inventory or stash, the project waits, and an identical firearm is
+not used in its place. Bring the original back, or cancel the project for a
+refund. If you drop a firearm on the ground, save and load, and then pick it up,
+the project may no longer recognize it: cancel the project and start it again.
+If a finished upgrade cannot be handed over safely, the original stays as it
+was and the project is kept.
+
+### New looks and new types (Supplement only)
+
+The Supplement's **Transmute Appearance** section can change the look of a
+weapon for free, or reforge it into another type for the plain price of that
+type.
+
+- **Look.** A firearm is offered only the looks of its own type. Crossbows are
+  not offered firearm looks. Nothing but the look changes. Muskets and
+  blunderbusses have one look each at present, so there is nothing to choose.
+- **Firearm to firearm.** The loaded round, its infusion, the condition and a
+  battered firearm's owner move along. If the new firearm cannot fire the loaded
+  cartridge, for example Dragon's Breath in a pistol, fire it first.
+- **Firearm to another weapon.** The firearm must be empty and undamaged. A
+  gunslinger's battered firearm can only become another firearm.
+- **Another weapon to a firearm.** The new firearm is empty and undamaged.
+- **Qualities.** Reliable is left off anything that is not a firearm, and
+  Seeking off melee weapons. The window lists what is left off before you pay.
+- **Named weapons** keep their special ability, their name and a note of what
+  they were made from. They follow the rules of the new type. They still count
+  as the original for the campaign weapon recovery.
+- Named weapons, the Advanced Rifle and the Advanced Revolver are never offered
+  as a new type.
+
+When a change is not possible, the reason is shown in place of the button and
+nothing is paid.
+
+The Supplement's cheat that removes everything it made pays out and deletes your
+upgraded weapons too. That is its author's design; this mod does not change it.
 
 The **Firearm Ammunition** category makes the exact inventory identities used
 by Gunslinger in batches of 20. Its shared KMG policy charges 10% of retail,

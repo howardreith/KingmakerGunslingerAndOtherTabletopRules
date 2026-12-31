@@ -379,7 +379,7 @@ function Get-LcTreeManifest([string]$Directory) {
 # the product folder and the harness folder) a distinct immediate child of the preparation directory: plain names only
 # (letters, digits, '_', '-', '.'), never '.'/'..', a trailing dot, a reserved device name, or a name that collides with
 # another destination after normalization (case-insensitive). Returns the owner entries as Name/Folder pairs.
-function Resolve-LcStagingNames($Paths, [string[]]$OwnerMods, [string]$ProductFolder) {
+function Resolve-LcStagingNames($Paths, [string[]]$OwnerMods, [string]$ProductFolder, $PrivateSources = @{}) {
     $reserved = '^(?i)(CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])(\..*)?$'
     $plain = { param([string]$Value) $Value -cmatch '^[A-Za-z0-9_.-]+$' -and $Value -notmatch '^\.+$' -and $Value -notmatch '\.$' -and $Value -notmatch $reserved }
     if (-not (& $plain $ProductFolder)) { throw "Invalid staging name for the product folder: $ProductFolder" }
@@ -405,7 +405,14 @@ function Resolve-LcStagingNames($Paths, [string[]]$OwnerMods, [string]$ProductFo
         if ($destinations.ContainsKey($folder)) { throw "Invalid staging names: the destination $folder is used twice." }
         $destinations[$folder] = $true
         if (-not (Test-Path -LiteralPath $source -PathType Container)) { throw "Mod not found in the pristine set: $name" }
-        $entries += [pscustomobject]@{ Name = $name; Folder = $folder }
+        $entries += [pscustomobject]@{ Name = $name; Folder = $folder; Source = $source }
+    }
+    # Checked private distributions (Resolve-LcPrivateMods) are staged under their own mod name.
+    foreach ($name in @($PrivateSources.Keys | Sort-Object)) {
+        if (-not (& $plain $name) -or $name -eq 'KingmakerGunslinger') { throw "Invalid staging name for a private mod: $name" }
+        if ($destinations.ContainsKey($name)) { throw "Invalid staging names: the destination $name is used twice." }
+        $destinations[$name] = $true
+        $entries += [pscustomobject]@{ Name = $name; Folder = $name; Source = $PrivateSources[$name] }
     }
     return , $entries
 }
@@ -466,11 +473,11 @@ function Assert-LcControlledProviders([string]$ModsRoot, $Controlled) {
 # swap restores it. The admitted private copy is removed in every outcome; after a swap its removal is part of the rollback
 # scope, so a cleanup failure restores the previous Mods.
 function Set-LcGameCopyMods($Paths, [string[]]$OwnerMods, $Admitted, [string]$HarnessDir,
-    [scriptblock]$VerifyMods, [string]$ProductFolder = 'KingmakerGunslinger') {
+    [scriptblock]$VerifyMods, [string]$ProductFolder = 'KingmakerGunslinger', $PrivateSources = @{}) {
     # The product folder name only changes where the admitted tree is placed, and an owner entry "Name@Folder" stages that
     # owner mod under Folder (its files unchanged): the mod manager loads mods in folder order unless a mod declares an
     # order, so these control the load order a session observes. Every name is validated before anything is copied.
-    $ownerEntries = Resolve-LcStagingNames $Paths $OwnerMods $ProductFolder
+    $ownerEntries = Resolve-LcStagingNames $Paths $OwnerMods $ProductFolder $PrivateSources
     $staged = [ordered]@{}
     $copyCleanupAttempted = $false
     try {
@@ -489,7 +496,7 @@ function Set-LcGameCopyMods($Paths, [string[]]$OwnerMods, $Admitted, [string]$Ha
             foreach ($ownerEntry in $ownerEntries) {
                 $name = $ownerEntry.Name
                 $folder = $ownerEntry.Folder
-                $source = Join-Path $Paths.Pristine "Mods\$name"
+                $source = $ownerEntry.Source
                 Copy-Item -LiteralPath $source -Destination (Join-Path $preparing $folder) -Recurse
                 $info = Get-Content -LiteralPath (Join-Path $source 'Info.json') -Raw | ConvertFrom-Json
                 $dll = Get-ChildItem -LiteralPath $source -Filter '*.dll' -File | Where-Object { $_.Name -eq $(if ($info.PSObject.Properties['AssemblyName'] -and $info.AssemblyName) { $info.AssemblyName } else { "$name.dll" }) }

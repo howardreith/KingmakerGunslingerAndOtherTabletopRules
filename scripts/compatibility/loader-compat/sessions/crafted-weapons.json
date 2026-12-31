@@ -1,0 +1,122 @@
+{
+  "name": "crafted-weapons",
+  "description": "Named weapons and single pistols through the crafting mod's own copy, craft and timed-project methods, then a save read in a fresh process, with original Craft Magic Items 2.1.0.",
+  "ownerMods": [
+    "CraftMagicItems"
+  ],
+  "fixtureSaves": [
+    "KMCS_AFTER_NORMAL_012_MODONLY.zks"
+  ],
+  "launches": [
+    {
+      "label": "craft",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]",
+          "[craft-magic-items][harmony.installed]"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]",
+          "[timed-projects.unguarded]"
+        ]
+      },
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "craftedRepair",
+            "match": "craftedRepair",
+            "timeoutSeconds": 180,
+            "continueOnFailure": true,
+            "invariants": {}
+          },
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "craftedFirearmProjects",
+            "match": "craftedFirearmProjects",
+            "timeoutSeconds": 180,
+            "continueOnFailure": true,
+            "invariants": {}
+          },
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "craftedSaveSetup",
+            "match": "craftedSaveSetup",
+            "timeoutSeconds": 120,
+            "continueOnFailure": true,
+            "invariants": {}
+          },
+          {
+            "op": "saveGame",
+            "label": "kmgcrafted",
+            "timeoutSeconds": 120
+          },
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "craftedNamedWeapons",
+            "match": "craftedNamedWeapons",
+            "timeoutSeconds": 420,
+            "continueOnFailure": true,
+            "invariants": {}
+          },
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "craftedControls",
+            "match": "craftedControls",
+            "timeoutSeconds": 420,
+            "continueOnFailure": true,
+            "invariants": {}
+          },
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "craftedLifecycle",
+            "match": "craftedLifecycle",
+            "timeoutSeconds": 300,
+            "continueOnFailure": true,
+            "invariants": {}
+          }
+        ]
+      }
+    },
+    {
+      "label": "fresh-load",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]",
+          "[craft-magic-items][harmony.installed]"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]",
+          "[timed-projects.unguarded]"
+        ]
+      },
+      "harness": {
+        "save": "$written:kmgcrafted",
+        "steps": [
+          {
+            "op": "expectLoadedFrom",
+            "match": "kmgcrafted",
+            "label": "loaded-from-kmgcrafted"
+          },
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "craftedSaveCheck",
+            "match": "craftedSaveCheck",
+            "timeoutSeconds": 240,
+            "continueOnFailure": true,
+            "invariants": {}
+          }
+        ]
+      }
+    }
+  ]
+}

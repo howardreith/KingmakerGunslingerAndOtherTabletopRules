@@ -34,9 +34,8 @@ namespace KingmakerGunslinger.RuntimeTesting
                 CraftMagicItemsOptionalExtensionCoordinator.Contract;
             Assembly cmiAssembly = entry == null ? null : entry.Assembly;
             bool exactEntry = entry != null && entry.Info != null &&
-                string.Equals(entry.Info.Id,
-                    CraftMagicItemsContractProbe.ModId,
-                    StringComparison.Ordinal) && entry.Loaded && entry.Active &&
+                CraftMagicItemsProviderPolicy.IsProvider(entry.Info.Id) &&
+                entry.Loaded && entry.Active &&
                 entry.HasAssembly && !entry.ErrorOnLoading &&
                 cmiAssembly != null && contract != null &&
                 ReferenceEquals(contract.Assembly, cmiAssembly) &&
@@ -44,7 +43,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                     CraftMagicItemsContractProbe.MainTypeName,
                     StringComparison.Ordinal);
             Add(assertions, "exact-live-cmi-entry",
-                "one active CraftMagicItems UMM entry with CraftMagicItems.Main contract",
+                "one active Craft Magic Items UMM entry (original or Supplement) with CraftMagicItems.Main contract",
                 DescribeEntry(entry), exactEntry,
                 "live UMM ModEntry plus capability-probed adapter contract");
 

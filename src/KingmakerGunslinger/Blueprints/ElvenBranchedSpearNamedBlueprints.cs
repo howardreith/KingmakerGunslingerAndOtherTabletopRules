@@ -113,6 +113,7 @@ namespace KingmakerGunslinger.Blueprints
             BoughkeeperArmorClassBonus boughComponent = buffs.Boughkeeper
                 .ComponentsArray.OfType<BoughkeeperArmorClassBonus>().Single();
             boughComponent.Boughkeeper = boughkeeper;
+            boughComponent.Source = enchantments.Boughkeeper;
             Validate(entries.ToArray(), weaponType, typeAccess, buffs,
                 enchantments);
             logger.Info("elven-branched-spear", "named.ready",

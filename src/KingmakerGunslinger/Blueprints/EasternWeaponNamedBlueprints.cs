@@ -129,9 +129,10 @@ namespace KingmakerGunslinger.Blueprints
                     eastern.Require(value.Spec.Family).WeaponType)))
                 throw new InvalidOperationException(
                     "Eastern named item registration is malformed.");
-            BindItemReferences(result, buffs);
+            BindItemReferences(result, buffs, custom);
             MightyCleavingRuntime.Configure(result.Single(value =>
-                value.Spec.Kind == EasternWeaponNamedKind.MountainSunder).Item);
+                value.Spec.Kind == EasternWeaponNamedKind.MountainSunder).Item,
+                custom.For(EasternWeaponNamedKind.MountainSunder));
             logger.Info("eastern-weapons", "named-native.ready",
                 "Registered all eighteen save-stable named Eastern weapons with exact native enchantments and five exact bespoke-effect implementations.");
             return new EasternWeaponNamedBlueprintSet(result, buffs, custom);
@@ -388,7 +389,8 @@ namespace KingmakerGunslinger.Blueprints
 
         private static void BindItemReferences(
             EasternWeaponNamedBlueprintEntry[] entries,
-            EasternWeaponNamedBuffSet buffs)
+            EasternWeaponNamedBuffSet buffs,
+            EasternWeaponNamedEnchantmentSet custom)
         {
             BlueprintItemWeapon wayfarer = entries.Single(value =>
                 value.Spec.Kind == EasternWeaponNamedKind.WayfarersOath).Item;
@@ -396,15 +398,24 @@ namespace KingmakerGunslinger.Blueprints
                 value.Spec.Kind == EasternWeaponNamedKind.FallingPetal).Item;
             BlueprintItemWeapon moonlit = entries.Single(value =>
                 value.Spec.Kind == EasternWeaponNamedKind.MoonlitCrossing).Item;
-            buffs.WayfarersOath.ComponentsArray.OfType<
-                EasternEquipmentStatBonus>().Single().Weapon = wayfarer;
-            buffs.FallingPetal.ComponentsArray.OfType<
-                EasternEquipmentStatBonus>().Single().Weapon = falling;
+            // Each bonus also names what a modified copy of its weapon still
+            // carries: the equipped fact itself, or the item's enchantment.
+            EasternEquipmentStatBonus oath = buffs.WayfarersOath
+                .ComponentsArray.OfType<EasternEquipmentStatBonus>().Single();
+            oath.Weapon = wayfarer;
+            oath.Source = buffs.WayfarersOath;
+            EasternEquipmentStatBonus petal = buffs.FallingPetal
+                .ComponentsArray.OfType<EasternEquipmentStatBonus>().Single();
+            petal.Weapon = falling;
+            petal.Source = custom.For(EasternWeaponNamedKind.FallingPetal);
             EasternEquipmentStatBonus moonlitArmor = buffs.MoonlitCrossing
                 .ComponentsArray.OfType<EasternEquipmentStatBonus>().Single();
             moonlitArmor.Weapon = moonlit;
-            buffs.MoonlitCrossing.ComponentsArray.OfType<
-                MoonlitCrossingDamageBonus>().Single().Weapon = moonlit;
+            moonlitArmor.Source = buffs.MoonlitCrossing;
+            MoonlitCrossingDamageBonus moonlitDamage = buffs.MoonlitCrossing
+                .ComponentsArray.OfType<MoonlitCrossingDamageBonus>().Single();
+            moonlitDamage.Weapon = moonlit;
+            moonlitDamage.Source = buffs.MoonlitCrossing;
         }
 
         private static BlueprintBuff Buff(string internalName, string name,

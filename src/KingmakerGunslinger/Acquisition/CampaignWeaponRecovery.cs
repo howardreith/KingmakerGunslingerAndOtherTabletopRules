@@ -50,11 +50,14 @@ namespace KingmakerGunslinger.Acquisition
             result.DestinationVisited = player.VisitedAreasData.ContainsKey(target.Area);
             var part = main.Descriptor.Get<UnitPartCampaignWeaponRecovery>();
             result.Recorded = part != null && part.HasRecord(spec.Item.AssetGuid);
+            string descriptionKey = BlueprintItemAccess.DescriptionKey(spec.Item);
+            Func<ItemEntity, bool> owns = item => CampaignWeaponRecoveryPolicy.IsOwnedIdentity(spec.Item.AssetGuid,
+                item.Blueprint.AssetGuid, descriptionKey);
             Action<ItemsCollection, string> scan = (collection, where) =>
             {
                 if (collection == null) { result.OwnershipInspectionComplete = false; return; }
                 foreach (ItemEntity item in collection.Items)
-                    if (CampaignWeaponRecoveryPolicy.IsOwnedIdentity(spec.Item.AssetGuid, item.Blueprint.AssetGuid))
+                    if (owns(item))
                         result.OwnedCopies.Add(where + ";item=" + item.Blueprint.AssetGuid + ";count=" + item.Count);
             };
             scan(player.Inventory, "party shared inventory"); scan(player.SharedStash, "shared stash");
@@ -67,7 +70,7 @@ namespace KingmakerGunslinger.Acquisition
                 scan(unit.Inventory, "companion inventory " + unit.CharacterName + ":" + unit.UniqueId);
                 if (unit.Body == null) { result.OwnershipInspectionComplete = false; continue; }
                 foreach (var slot in unit.Body.AllSlots)
-                    if (slot.HasItem && CampaignWeaponRecoveryPolicy.IsOwnedIdentity(spec.Item.AssetGuid, slot.Item.Blueprint.AssetGuid))
+                    if (slot.HasItem && owns(slot.Item))
                         result.OwnedCopies.Add("equipment " + unit.CharacterName + ":" + unit.UniqueId +
                             ";slot=" + slot.GetType().Name + ";item=" + slot.Item.Blueprint.AssetGuid + ";count=" + slot.Item.Count);
             }
@@ -77,7 +80,7 @@ namespace KingmakerGunslinger.Acquisition
             {
                 if (loot.MapObject == null || loot.MapObject.Data == null)
                 { result.ContainerStates.Add("UNVERIFIED: scene object has no persistent entity"); continue; }
-                bool present = loot.Loot.Items.Any(value => CampaignWeaponRecoveryPolicy.IsOwnedIdentity(spec.Item.AssetGuid, value.Blueprint.AssetGuid));
+                bool present = loot.Loot.Items.Any(value => owns(value));
                 string description = loot.gameObject.scene.name + ":" + loot.MapObject.Data.UniqueId +
                     ";viewed=" + loot.LootViewed + ";weaponPresent=" + present + ";canInteract=" + loot.CanInteract();
                 result.ContainerStates.Add(description);
@@ -89,7 +92,7 @@ namespace KingmakerGunslinger.Acquisition
             foreach (var loot in UnityEngine.Resources.FindObjectsOfTypeAll<LootComponent>().Where(value =>
                 value != null && value.gameObject.scene.IsValid() && value.gameObject.scene.isLoaded &&
                 value.MapObject != null && value.MapObject.Data != null && !objects.Contains(value)))
-                if (loot.Loot.Items.Any(value => CampaignWeaponRecoveryPolicy.IsOwnedIdentity(spec.Item.AssetGuid, value.Blueprint.AssetGuid)))
+                if (loot.Loot.Items.Any(value => owns(value)))
                 {
                     available = "loaded historical scene " + loot.gameObject.scene.name + ":" + loot.MapObject.Data.UniqueId;
                     result.ContainerStates.Add(available);
@@ -101,7 +104,7 @@ namespace KingmakerGunslinger.Acquisition
                 {
                     var data = entity.GetComponentData<LootComponent.LootPersistentData>();
                     if (data == null || data.Loot == null) continue;
-                    if (data.Loot.Items.Any(value => CampaignWeaponRecoveryPolicy.IsOwnedIdentity(spec.Item.AssetGuid, value.Blueprint.AssetGuid)))
+                    if (data.Loot.Items.Any(value => owns(value)))
                         available = "cached scene " + area.AreaGuid + ":" + entity.UniqueId;
                 }
             if (objects.Length == 0) result.ContainerStates.Add("UNVERIFIED: destination object is not loaded; old generation and historical ownership unknown");

@@ -166,7 +166,6 @@ namespace KingmakerGunslinger.CraftMagicItemsCompatibility
 
     internal static class CraftMagicItemsContractProbe
     {
-        internal const string ModId = "CraftMagicItems";
         internal const string AssemblyName = "CraftMagicItems";
         internal const string MainTypeName = "CraftMagicItems.Main";
         private const BindingFlags Static = BindingFlags.Static |

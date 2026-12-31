@@ -62,6 +62,13 @@ namespace KingmakerGunslinger.Blueprints
             return new BlueprintItemAccess();
         }
 
+        /// <summary>The key of the item's own description text, or null.</summary>
+        internal static string DescriptionKey(BlueprintItem item)
+        {
+            var text = item == null ? null : Resolve()._description.GetValue(item) as LocalizedString;
+            return text == null || string.IsNullOrEmpty(text.Key) ? null : text.Key;
+        }
+
         internal void SetIcon(BlueprintItem item, Sprite icon)
         {
             if (item == null) throw new ArgumentNullException("item");

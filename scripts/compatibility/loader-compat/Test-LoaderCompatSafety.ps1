@@ -9,6 +9,7 @@ param([switch]$ListChecks)
 # query only; no game, loader, registry or owner file is touched.
 . (Join-Path $PSScriptRoot 'LoaderCompat.Common.ps1')
 . (Join-Path $PSScriptRoot 'SuggestionProfile.Intake.ps1')
+. (Join-Path $PSScriptRoot 'PrivateMods.Intake.ps1')
 . (Join-Path $PSScriptRoot 'BlackTentaclesProfile.Intake.ps1')
 
 $failures = [Collections.Generic.List[string]]::new()
@@ -368,6 +369,42 @@ try {
     (Get-Content -LiteralPath $controlledManifest -Raw) -replace '("originalSha256":\s*")[0-9a-f]{4}', '${1}0000' | Set-Content -LiteralPath $controlledManifest
     Assert-That ((Get-Refusal { Resolve-LcControlledProviders $stagePaths $controlledRoot @('CallOfTheWild') }) -like '*Not a rebuild of the pristine DLL*') 'controlled-provider-foreign-origin-refused'
     Assert-That ((Get-Refusal { Resolve-LcControlledProviders $stagePaths $stagePaths.Pristine @('CallOfTheWild') }) -like '*outside the game folders*') 'controlled-provider-inside-the-copy-refused'
+
+    # Private distributions: only the complete recorded tree, never beside the mod it replaces, never from a game folder.
+    $privateRoot = Join-Path $fixture 'private-mods'
+    $privateTree = Join-Path $privateRoot 'CraftMagicItemsSupplement'
+    New-Item -ItemType Directory -Force -Path (Join-Path $privateTree 'Data') | Out-Null
+    [IO.File]::WriteAllText((Join-Path $privateTree 'CraftMagicItems.dll'), 'offline fixture provider')
+    [IO.File]::WriteAllText((Join-Path $privateTree 'Data\recipes.json'), '[]')
+    [IO.File]::WriteAllText((Join-Path $privateTree 'Info.json'), '{"Id":"CraftMagicItemsSupplement","Version":"1.2.0","AssemblyName":"CraftMagicItems.dll","EntryMethod":"CraftMagicItems.Main.Load"}')
+    $privateRecord = [pscustomobject]@{ id = 'CraftMagicItemsSupplement'; version = '1.2.0'; replaces = @('CraftMagicItems'); assemblyFile = 'CraftMagicItems.dll'
+        entryMethod = 'CraftMagicItems.Main.Load'; assemblySha256 = (Get-LcSha256 (Join-Path $privateTree 'CraftMagicItems.dll')); assemblyMvid = 'fixture-mvid'
+        manifestSha256 = (Get-LcSha256 (Join-Path $privateTree 'Info.json')); contentSha256 = (Get-LcSuggestionContentDigest (Get-LcTreeManifest $privateTree)); archiveSha256 = 'fixture' }
+    $privateRecords = [pscustomobject]@{ mods = @($privateRecord) }
+    $privateSession = [pscustomobject]@{ ownerMods = @('CallOfTheWild'); privateMods = @('CraftMagicItemsSupplement') }
+    $privateMods = Resolve-LcPrivateMods $stagePaths $privateSession $privateRoot $privateRecords
+    Assert-That ($privateMods.sources['CraftMagicItemsSupplement'] -ceq $privateTree) 'private-mod-recorded-tree-accepted'
+    Assert-That ($null -eq (Resolve-LcPrivateMods $stagePaths ([pscustomobject]@{ ownerMods = @('CallOfTheWild') }) '' $privateRecords)) 'private-mod-other-sessions-unchanged'
+    Assert-That ((Get-Refusal { Resolve-LcPrivateMods $stagePaths ([pscustomobject]@{ ownerMods = @('CallOfTheWild') }) $privateRoot $privateRecords }) -like '*names no private mod*') 'private-mod-undeclared-refused'
+    Assert-That ((Get-Refusal { Resolve-LcPrivateMods $stagePaths $privateSession '' $privateRecords }) -like '*needs -PrivateModRoot*') 'private-mod-missing-root-refused'
+    Assert-That ((Get-Refusal { Resolve-LcPrivateMods $stagePaths ([pscustomobject]@{ ownerMods = @('CraftMagicItems@zz-Original'); privateMods = @('CraftMagicItemsSupplement') }) $privateRoot $privateRecords }) -like '*together with the installed mod*') 'private-mod-beside-the-original-refused'
+    Assert-That ((Get-Refusal { Resolve-LcPrivateMods $stagePaths ([pscustomobject]@{ ownerMods = @(); privateMods = @('Unknown') }) $privateRoot $privateRecords }) -like '*No recorded identity*') 'private-mod-unrecorded-refused'
+    Assert-That ((Get-Refusal { Resolve-LcPrivateMods $stagePaths $privateSession $stagePaths.Pristine $privateRecords }) -like '*outside the game folders*') 'private-mod-inside-the-copy-refused'
+    $privateFixture = New-SuggestionSwapFixture
+    $privateStaging = Set-LcGameCopyMods $stagePaths @('CallOfTheWild') $privateFixture $harnessFixture -PrivateSources $privateMods.sources -VerifyMods { param($mods) Assert-LcPrivateMods $mods $privateMods }
+    Assert-That (((Get-LcTreeManifest (Join-Path $stagePaths.ModsDir 'CraftMagicItemsSupplement')) -join '|') -ceq ((Get-LcTreeManifest $privateTree) -join '|') -and
+        $privateStaging.CraftMagicItemsSupplement.dllSha256 -ceq $privateRecord.assemblySha256 -and (Test-Path -LiteralPath (Join-Path $stagePaths.ModsDir 'CallOfTheWild'))) 'private-mod-complete-tree-staged'
+    $privateLoaded = { param($mvid, $active) [pscustomobject]@{ modEntries = @([pscustomobject]@{ id = 'CraftMagicItemsSupplement'; version = '1.2.0'; active = $active; loaded = $true; errorOnLoading = $false
+        assembly = [pscustomobject]@{ location = (Join-Path $stagePaths.ModsDir 'CraftMagicItemsSupplement\CraftMagicItems.dll'); sha256 = $privateRecord.assemblySha256; mvid = $mvid } }) } }
+    Assert-That (@(Read-LcLoadedPrivateMods (& $privateLoaded 'fixture-mvid' $true) $privateMods $stagePaths.ModsDir).Count -eq 1) 'private-mod-loaded-identity-accepted'
+    Assert-That ((Get-Refusal { Read-LcLoadedPrivateMods (& $privateLoaded 'another-mvid' $true) $privateMods $stagePaths.ModsDir }) -like '*module identity differs*') 'private-mod-other-module-refused'
+    Assert-That ((Get-Refusal { Read-LcLoadedPrivateMods (& $privateLoaded 'fixture-mvid' $false) $privateMods $stagePaths.ModsDir }) -like '*differ*') 'private-mod-inactive-refused'
+    $privateModsBefore = (Get-LcTreeManifest $stagePaths.ModsDir) -join '|'
+    [IO.File]::WriteAllText((Join-Path $privateTree 'Data\recipes.json'), '[1]')
+    Assert-That ((Get-Refusal { Resolve-LcPrivateMods $stagePaths $privateSession $privateRoot $privateRecords }) -like '*content differs*') 'private-mod-changed-data-refused'
+    $privateFixture = New-SuggestionSwapFixture
+    Assert-That ((Get-Refusal { Set-LcGameCopyMods $stagePaths @('CallOfTheWild') $privateFixture $harnessFixture -PrivateSources $privateMods.sources -VerifyMods { param($mods) Assert-LcPrivateMods $mods $privateMods } }) -like '*content differs*' -and
+        ((Get-LcTreeManifest $stagePaths.ModsDir) -join '|') -ceq $privateModsBefore) 'private-mod-later-change-stages-nothing'
 
     # Staging names: every refusal comes before anything is copied or created, leaving the existing Mods, the preparation
     # parent and the protected files unchanged; a valid alternate product folder and owner folder stage the admitted trees.
@@ -877,6 +914,7 @@ $requiredCoverage = @(
     'suggestion-harness-staged-dll-refused',
     'suggestion-placed-mismatch-refuses-before-launch', 'suggestion-placed-mismatch-restores-complete-previous-mods',
     'suggestion-placed-mismatch-cleans-failed-staging', 'suggestion-placed-matching-set-commits',
+    'private-mod-recorded-tree-accepted', 'private-mod-other-sessions-unchanged', 'private-mod-undeclared-refused', 'private-mod-missing-root-refused', 'private-mod-beside-the-original-refused', 'private-mod-unrecorded-refused', 'private-mod-inside-the-copy-refused', 'private-mod-complete-tree-staged', 'private-mod-loaded-identity-accepted', 'private-mod-other-module-refused', 'private-mod-inactive-refused', 'private-mod-changed-data-refused', 'private-mod-later-change-stages-nothing',
     'controlled-provider-listed-rebuild-accepted', 'controlled-provider-repeated-entry-refused', 'controlled-provider-repeated-entry-hides-no-change', 'controlled-provider-added-file-refused', 'controlled-provider-removed-file-refused', 'controlled-provider-other-dll-refused', 'controlled-provider-later-change-refused', 'controlled-provider-unlisted-bytes-refused',
     'controlled-provider-other-file-refused', 'controlled-provider-foreign-origin-refused', 'controlled-provider-inside-the-copy-refused',
     'staging-name-parent-product-refused', 'staging-name-reserved-product-refused', 'staging-name-trailing-dot-product-refused',

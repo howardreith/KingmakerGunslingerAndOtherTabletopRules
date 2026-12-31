@@ -133,6 +133,7 @@ namespace KmgLoaderCompatHarness
             private bool exactWatchedInstancePresentAtStart;
             /// <summary>A native generator seed for the next roll by a shooter, set as that roll starts so nothing else draws from it first.</summary>
             public int? NextSeed;
+            public KeyValuePair<UnitEntityData, int> EverySwing;
             private bool armedAtStart;
             private bool secondaryArmedAtStart;
             private long messagesAtStart;
@@ -221,6 +222,7 @@ namespace KmgLoaderCompatHarness
             }
             public void OnEventAboutToTrigger(RuleAttackRoll evt)
             {
+                if (evt.Initiator != null && ReferenceEquals(evt.Initiator, EverySwing.Key)) UnityEngine.Random.InitState(EverySwing.Value);
                 if (evt.Initiator == null || !Shooters.Contains(evt.Initiator)) return;
                 SteadyAimWitness?.CaptureStart(evt);
                 DeadeyeWitness?.CaptureStart(evt);
@@ -315,6 +317,7 @@ namespace KmgLoaderCompatHarness
             evidenceDirectory = directory;
             this.script = script;
             this.ids = ids ?? new Dictionary<string, string>();
+            upgradedGuns = this.ids.TryGetValue("guns", out string guns) && guns == "upgraded";
         }
 
         protected override string Step()
@@ -344,7 +347,8 @@ namespace KmgLoaderCompatHarness
                 Record["turnBasedSetting"] = turnBased.CurrentValue;
                 // These scripts wait for real time. The machine's own setting decides otherwise. A script about turns sets it
                 // again itself, and the session puts the player's settings back.
-                if (script.StartsWith("gunChemist", StringComparison.Ordinal) && turnBased.CurrentValue) turnBased.CurrentValue = false;
+                if ((script.StartsWith("gunChemist", StringComparison.Ordinal) || script.StartsWith("crafted", StringComparison.Ordinal)) &&
+                    turnBased.CurrentValue) turnBased.CurrentValue = false;
                 finishCallOfTheWildCreation = script.StartsWith("gunChemist", StringComparison.Ordinal) &&
                     AppDomain.CurrentDomain.GetAssemblies().Any(value => value.GetName().Name == "CallOfTheWild");
                 EventBus.Subscribe(observer);
@@ -586,6 +590,20 @@ namespace KmgLoaderCompatHarness
                     case "heirloomCreation": routine = HeirloomCreation(); break;
                     case "heirloomPersistCheck": routine = HeirloomPersistCheck(); break;
                     case "weaponBonusPolymorph": routine = WeaponBonusPolymorph(); break;
+                    case "craftedNamedWeapons": routine = CraftedNamedWeapons(); break;
+                    case "craftedControls": routine = CraftedControls(); break;
+                    case "craftedLifecycle": routine = CraftedLifecycle(); break;
+                    case "craftedRepair": routine = CraftedRepair(); break;
+                    case "craftedProviderSwitch": routine = CraftedProviderSwitch(); break;
+                    case "craftedFirearmProjects": routine = CraftedFirearmProjects(); break;
+                    case "craftedSaveSetup": routine = CraftedSaveSetup(); break;
+                    case "craftedSaveCheck": routine = CraftedSaveCheck(); break;
+                    case "craftedConversions": routine = SupplementConversions(); break;
+                    case "craftedNewLooks": routine = SupplementVisible(); break;
+                    case "craftedReforgedNamed": routine = SupplementNamedWeapons(); break;
+                    case "craftedConvertedSaveSetup": routine = SupplementSaveSetup(); break;
+                    case "craftedConvertedSaveCheck": routine = SupplementSaveCheck(); break;
+                    case "craftedBulkRemoval": routine = SupplementBulkRemoval(); break;
                     case "weaponBonusNamedInForm": routine = WeaponBonusNamedInForm(); break;
                     case "weaponBonusSavedFormSetup": routine = WeaponBonusSavedFormSetup(); break;
                     case "weaponBonusSavedFormKeepPlaying": routine = WeaponBonusSavedFormCheck("1 saved, in the form"); break;
@@ -969,10 +987,14 @@ namespace KmgLoaderCompatHarness
             return weapon;
         }
 
+        // A step with "guns": "upgraded" runs its whole probe with the crafting mod's +1 copies in place of the plain guns.
+        private static bool upgradedGuns;
+
         private static BlueprintItemWeapon Firearm(string kind)
         {
             object catalog = ProductStatic(Bootstrap, "ProductionFirearms");
-            return (BlueprintItemWeapon)Member(Member(catalog, kind), "Item");
+            var plain = (BlueprintItemWeapon)Member(Member(catalog, kind), "Item");
+            return upgradedGuns ? CraftedCopy(plain, "Enhancement1") : plain;
         }
 
         /// <summary>One loaded lead ball in a sound firearm, set through the product's own item-state service.</summary>

@@ -163,6 +163,38 @@ namespace KingmakerGunslinger.GunChemist
     /// </summary>
     internal static class OrdnanceInfusionService
     {
+        /// <summary>
+        /// An item that replaces another one takes over its paid layer: the same record, never a new use, round or clock.
+        /// An expired or unreadable layer is not carried, so the replacement holds the plain round. The copy is written by
+        /// the carrier because only it can keep the original context and deadline.
+        /// </summary>
+        internal static bool TransferPaidLayer(IOrdnanceInfusionCarrier carrier, object source, object target,
+            decimal nowSeconds, Action copyLayer)
+        {
+            if (carrier == null) throw new ArgumentNullException("carrier");
+            if (source == null) throw new ArgumentNullException("source");
+            if (target == null) throw new ArgumentNullException("target");
+            if (copyLayer == null) throw new ArgumentNullException("copyLayer");
+            if (ReferenceEquals(source, target)) return false;
+            OrdnanceCarrierRead paid = carrier.Read(source);
+            OrdnanceCarrierRead existing = carrier.Read(target);
+            bool live = paid.Status == OrdnanceCarrierStatus.Present && !paid.Record.IsExpiredAt(nowSeconds);
+            if (existing.Status != OrdnanceCarrierStatus.Absent)
+            {
+                // The provider may already have moved the item's state. The same record counts once; any other is refused.
+                if (live && existing.Status == OrdnanceCarrierStatus.Present && paid.Record.Equals(existing.Record))
+                    return true;
+                throw new InvalidOperationException("The replacement firearm already carries another infusion layer.");
+            }
+            if (!live) return false;
+            copyLayer();
+            OrdnanceCarrierRead verify = carrier.Read(target);
+            if (verify.Status != OrdnanceCarrierStatus.Present || !paid.Record.Equals(verify.Record))
+                throw new InvalidOperationException("The replacement firearm did not keep the paid infusion: " +
+                    verify.Status + " " + verify.Reason);
+            return true;
+        }
+
         internal static OrdnanceDischargeEvaluation Evaluate(IOrdnanceInfusionCarrier carrier, object item,
             decimal nowSeconds, bool wielderUsedAllowanceThisRound, bool fastOrdnanceSequenceAllowsRepeat)
         {
