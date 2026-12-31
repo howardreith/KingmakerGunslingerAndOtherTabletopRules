@@ -34,7 +34,7 @@ signature, not by version. Without Arms and Armor, or with a differently built o
 Four sessions on DATA (Windows 10), each in its own disposable game copy, loader 0.31.1. The number is what an attack roll loses because of
 missing training. It compares the same wizard, weapon and enemy with and without the exact exotic proficiency.
 
-| Katana, wizard with Heirloom Weapon | 0.0.222 with Arms and Armor | Repaired, with Arms and Armor | Repaired, with your mods | Repaired, without Arms and Armor |
+| Katana, wizard with Heirloom Weapon | 0.0.222 with Arms and Armor | Repaired, with Arms and Armor | Repaired, three mods together | Repaired, without Arms and Armor |
 |---|---|---|---|---|
 | Two hands | **4** | 0 | 0 | 0 |
 | One hand (a dagger in the other) | 4 | 4 | 4 | 4 |
@@ -43,7 +43,7 @@ missing training. It compares the same wizard, weapon and enemy with and without
 | Saved and loaded | Not reached | 0 | 0 | 0 |
 | Session | `20261231T212141Z`, fail as expected | `20261231T212340Z`, pass | `20261231T212709Z`, pass | `20261231T213223Z`, pass |
 
-- "Your mods" are Call of the Wild 1.14.4c-2.1, ZFavoredClass 1.3.1 and Arms and Armor 1.0.10.
+- The three mods are Call of the Wild 1.14.4c-2.1, ZFavoredClass 1.3.1 and Arms and Armor 1.0.10, the versions Howie has installed.
 - An attack that the game itself carries out has a total of -2 on 0.0.222 and +2 on the repaired build, with the same flanking bonus.
 - Neighbors, the same before and after: an untrained wizard loses 4 once, with either grip. Broad martial training loses 0 in two hands and 4 in
   one. Exact exotic proficiency loses 0. Wakizashi, nodachi and branched spear lose 4. A greatsword loses 4 with Arms and Armor's option on and
