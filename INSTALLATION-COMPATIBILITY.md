@@ -692,7 +692,8 @@ the project may no longer recognize it: cancel the project and start it again.
 If the record of a firearm's round or infusion is unclear, the upgrade is refused
 before you pay. If handing over a finished upgrade fails, this mod puts the original
 back and keeps the project, or returns the price of an upgrade without a waiting
-time.
+time. In the rare case that the original cannot be put back either, a message says
+so. Then load an earlier save.
 
 ### New looks and new types (Supplement only)
 
@@ -713,8 +714,8 @@ type.
   Seeking off melee weapons. The elven branched spear's own bonus against moving
   enemies works on that type only and is left off too. The window lists what is
   left off before you pay.
-- **Named weapons** keep their special ability, their name and a note of what
-  they were made from. They follow the rules of the new type. They still count
+- **Named weapons** (the five named above) keep their special ability, their name
+  and a note of what they were made from, also as a pistol, musket or blunderbuss. They follow the rules of the new type. They still count
   as the original for the campaign weapon recovery.
 - Named weapons, the Advanced Rifle and the Advanced Revolver are never offered
   as a new type.

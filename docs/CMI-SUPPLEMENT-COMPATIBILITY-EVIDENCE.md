@@ -387,6 +387,17 @@ Nothing here is a result for the final code. The records stay in the evidence fo
 - Crafting support returns when the crafting mod is switched on again in a running game.
 - With the Supplement: unsafe gun conversions are refused before payment, rules that cannot work are left off and named, and a gun gets only looks of its own type.
 
+Found through review round 2 and repaired in `3cdfd01da`, `9bf786055` and `10c434f3d`:
+
+- The two empty pistols of the pair test after a restart (R1-F10) were a defect of this mod, not of the save. The game removes a round's record when a
+  gun goes into a hand. This mod puts it back, but it read a list that the game renews once a frame, and the crafting mod makes the gun and puts it in
+  the hand in one frame. So an upgraded gun in a hand lost its round, and the old test read the same outdated list before the save. This mod now reads the live records.
+- A new named weapon or advanced firearm that is made without the menu is refused at the handover (R1-F4). Before, only changes of an existing item were checked there.
+- A named weapon may become a Pistol, Musket or Blunderbuss (R2-F1). Before, the finished gun was refused after the payment.
+- A damaged generated ID no longer counts as a named weapon (R1-F5).
+- If putting the original back fails, the message says what was reached, and the price or the project is settled to match (R1-F1).
+- If the crafting mod lacks a member that the guard needs, paid firearm projects wait and can be cancelled (R1-F6).
+
 ### Known limits
 
 - A damaged ID of a crafted item can hang the game inside the crafting mod's own pattern, in both mods, with or without this mod. Neither writes one itself.
