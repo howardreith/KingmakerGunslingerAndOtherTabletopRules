@@ -1,0 +1,19 @@
+{
+  "name": "s11d-teleport",
+  "description": "The save-free teleportation interaction scenario inside a game-copy session, so that saves, settings and registry are compared before and after. The short name keeps the evidence paths under the Windows limit.",
+  "ownerMods": [],
+  "fixtureSaves": [],
+  "launches": [
+    {
+      "label": "teleport",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "product": {
+        "scenario": "disposable-teleportation-interaction",
+        "parameters": {},
+        "timeoutSeconds": 900
+      }
+    }
+  ]
+}
