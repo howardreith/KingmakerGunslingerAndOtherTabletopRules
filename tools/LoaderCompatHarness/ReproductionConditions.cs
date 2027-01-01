@@ -106,7 +106,7 @@ namespace KmgLoaderCompatHarness
             {
                 if (!known.Contains(name) && !SpearRepairConditions.Known.Contains(name) && !WeightConditions.Known.Contains(name) && !MagicCircleConditions.Known.Contains(name) && name != ControlledRageObserver.Condition &&
                     name != BrownFurObserver.Condition && name != HoldLifecycleObserver.Condition && name != ThornstepFixture.Condition && name != HeldClock.Condition &&
-                    name != LocalizedStartFixture.Condition && name != MissingRewardMenuFixture.Condition)
+                    name != LocalizedStartFixture.Condition && name != MissingRewardMenuFixture.Condition && name != StolenLandsObserver.Condition)
                     throw new InvalidOperationException("unknown harness condition " + name);
             }
 
@@ -152,6 +152,12 @@ namespace KmgLoaderCompatHarness
             {
                 MissingRewardMenuFixture.Install(harmony, conditions[MissingRewardMenuFixture.Condition]);
                 applied[MissingRewardMenuFixture.Condition] = conditions[MissingRewardMenuFixture.Condition];
+            }
+
+            if (Enabled(conditions, StolenLandsObserver.Condition))
+            {
+                StolenLandsObserver.Install(harmony, ProductProbes.Entry().Assembly);
+                applied[StolenLandsObserver.Condition] = "record the native Daze before and after the private Lillend spell is built";
             }
 
             SpearRepairConditions.Apply(harmony, conditions, applied);

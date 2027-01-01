@@ -1,0 +1,42 @@
+{
+  "distributions": [
+    {
+      "name": "lab-774a7a94",
+      "origin": "compiled on the test machine from https://github.com/TheZachDude/Kingmaker-StolenLandsFixes at 774a7a949b1ca89edb8c0d3924f3b4082298eeb0; not the Nexus file",
+      "version": "1.0.0",
+      "files": {
+        "Info.json": "b0768772afbf5af02958cb451ffd660c5cd67adda33d488d64903c17537b4348",
+        "StolenLandsFixes.dll": "45f837a072a17df21ae47a0e8d435c2c55a39ed1e6481a0ea1793f37b680f2e3"
+      },
+      "options": [
+        "FixBloodthirst",
+        "FixStalwartDefenderInternalFortitude",
+        "FixCreateUndeadSummoningDescriptor",
+        "FixAnimateDeadSummoningDescriptor",
+        "FixTacticalLeaderTacticianDuration",
+        "FixArcaneProtectionCompulsions",
+        "FixArtificeDomainAuraDR",
+        "FixArtificeDomainEcclesitheurgeSpells",
+        "FixSunDomainNimbusDC",
+        "FixArmoredHulkSwiftness",
+        "FixDarknessDomainMoonfireLycanthropes",
+        "FixAsmodeusFavoredWeapon",
+        "FixBlackSaltAbilityDamage",
+        "FixDivineInterventionReach",
+        "FixDazeImmunity",
+        "FixStagHelmetInsightBonus",
+        "FixAmethystRingName",
+        "FixBracersOfArcheryDescriptions",
+        "FixDuranceEnchantmentName",
+        "FixStalwartDefenderIncreasedDR",
+        "FixWeaponGroupAttackBonus",
+        "FixMagusSpellCombatActionType",
+        "FixMagusSpellstrikeOnFailedCast",
+        "FixChargeTooltipRange",
+        "SortClassListAlphabetically",
+        "SortRaceListAlphabetically",
+        "EnableDebugLogging"
+      ]
+    }
+  ]
+}

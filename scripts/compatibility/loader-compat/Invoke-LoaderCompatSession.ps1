@@ -70,12 +70,15 @@ param(
     # Runs the offline session-guard checks (Test-LoaderCompatSafety.ps1) and exits.
     [switch]$SafetyTests,
     # With -HistoricalReleaseControl: the recorded release version (scripts/historical-release-records.json).
-    [string]$HistoricalReleaseVersion
+    [string]$HistoricalReleaseVersion,
+    # A private folder with the recorded StolenLandsFixes files, for a session that uses them (StolenLandsFixes.Intake.ps1).
+    [string]$StolenLandsRoot
 )
 
 . (Join-Path $PSScriptRoot 'LoaderCompat.Common.ps1')
 . (Join-Path $PSScriptRoot 'SuggestionProfile.Intake.ps1')
 . (Join-Path $PSScriptRoot 'BlackTentaclesProfile.Intake.ps1')
+. (Join-Path $PSScriptRoot 'StolenLandsFixes.Intake.ps1')
 
 if ($Report) {
     if ($Report -notmatch '^[0-9]{8}T[0-9]{6}Z-[A-Za-z0-9.\-]+$') { throw '-Report takes a session id such as 20261121T171410Z-umm-0.31.1-spear-bootstrap-simulated.' }
@@ -174,6 +177,9 @@ if ($ControlledProviderRoot -and ($suggestionSelected -or $tentacleMode)) { thro
 $suggestionHarness = if ($suggestionSelected) { Read-LcSuggestionHarnessBuild $HarnessDir $repoRoot } else { $null }
 $copyRoot = Assert-LcGameCopy $GameCopy
 $paths = Get-LcCopyPaths $copyRoot
+$stolenLands = Resolve-LcStolenLands $paths $session $StolenLandsRoot (Read-LcJSONDocument (Join-Path $PSScriptRoot 'stolen-lands-fixes.json')).value
+if ($stolenLands -and ($suggestionSelected -or $tentacleMode)) { throw 'Stolen Lands Fixes is not for a pinned provider profile.' }
+[string[]]$modsOff = @($(if ($session.PSObject.Properties['modsOff']) { $session.modsOff }) | Where-Object { $_ })
 $sessionId = [DateTime]::UtcNow.ToString('yyyyMMddTHHmmssZ') + '-' + $LoaderProfile + '-' + $session.name
 $evidence = Join-Path $script:LcEvidenceRoot $sessionId
 $profileDir = Join-Path $evidence 'profile'
@@ -227,6 +233,7 @@ try {
 
     Initialize-LcGameCopy $paths
     $summary.loaderInstall = Install-LcLoaderProfile $paths $LoaderProfile
+    if ($modsOff.Count) { Set-LcModsOff $paths $modsOff; $summary.modsOff = $modsOff }
     $controlled = $null
     $verifyModSet = if ($suggestionIntake) { { param($mods) Verify-LcSuggestionModSet $mods $suggestionIntake } } else { $null }
     $productFolder = if ($session.PSObject.Properties['productFolder'] -and $session.productFolder) { [string]$session.productFolder } else { 'KingmakerGunslinger' }
@@ -247,7 +254,13 @@ try {
         $stagePaths.Pristine = $controlled.root
         $verifyModSet = { param($mods) Assert-LcControlledProviders $mods $controlled }
     }
-    $summary.stagedMods = Set-LcGameCopyMods $stagePaths @($session.ownerMods) $admitted $HarnessDir -VerifyMods $verifyModSet -ProductFolder $productFolder
+    $addMods = $null
+    if ($stolenLands) {
+        $addMods = { param($mods) Add-LcStolenLands $mods $stolenLands }
+        $verifyOthers = $verifyModSet
+        $verifyModSet = { param($mods) if ($verifyOthers) { & $verifyOthers $mods }; Assert-LcStolenLandsFiles (Join-Path $mods $stolenLands.folder) $stolenLands.record $stolenLands.settings }
+    }
+    $summary.stagedMods = Set-LcGameCopyMods $stagePaths @($session.ownerMods) $admitted $HarnessDir -VerifyMods $verifyModSet -ProductFolder $productFolder -AddMods $addMods
     # The product's guarded request must name the staged candidate's own version.
     $candidateVersion = [string](Get-Content -LiteralPath (Join-Path (Join-Path $paths.ModsDir $productFolder) 'Info.json') -Raw | ConvertFrom-Json).Version
     $summary.candidateVersion = $candidateVersion
@@ -351,12 +364,15 @@ try {
             $record.identity = [ordered]@{ umm = $identity.unityModManager.version; ummSha256 = $identity.unityModManager.sha256
                 ummReported = $identity.unityModManagerReportedVersion
                 harmony2 = @($identity.harmony2 | ForEach-Object { $_.version + ' ' + $_.sha256 }); harmony12Sha256 = $identity.harmony12.sha256
-                productSha256 = $(if ($productEntry.Count -eq 1) { $productEntry[0].assembly.sha256 })
+                productSha256 = $(if ($productEntry.Count -eq 1) { Get-LcReportValue (Get-LcReportValue $productEntry[0] 'assembly') 'sha256' })
                 activeMods = @($identity.modEntries | Where-Object { $_.active } | ForEach-Object { $_.id + ' ' + $_.version }) }
             if ($identity.unityModManager.sha256 -ne $expectedUmm) { $record.problems += "in-process UnityModManager $($identity.unityModManager.sha256) is not the installed profile file" }
             if (@($identity.harmony2).Count -ne 1 -or $identity.harmony2[0].sha256 -ne $expectedHarmony2) { $record.problems += 'in-process 0Harmony is not exactly the profile file' }
             if ($identity.harmony12.sha256 -ne $expectedHarmony12) { $record.problems += 'in-process 0Harmony12 is not the profile file' }
-            if ($record.identity.productSha256 -ne $expectedProduct) { $record.problems += 'in-process product DLL is not the candidate' }
+            if ($modsOff -ccontains 'KingmakerGunslinger') {
+                if ($productEntry.Count -ne 1 -or $productEntry[0].active -or $productEntry[0].loaded) { $record.problems += 'the product was not switched off' }
+            }
+            elseif ($record.identity.productSha256 -ne $expectedProduct) { $record.problems += 'in-process product DLL is not the candidate' }
             # The verdicts of a run belong to the provider files the process really loaded.
             $record.identity.providers = [ordered]@{}
             foreach ($provider in @('CallOfTheWild', 'ZFavoredClass') | Where-Object { @($session.ownerMods) -ccontains $_ }) {
@@ -367,6 +383,10 @@ try {
             }
             if ($tentacleIntake) {
                 try { $record.tentacleProviders = @(Read-LcTentacleLoadedProviders $identity $tentacleIntake $paths.ModsDir) }
+                catch { $record.problems += $_.Exception.Message }
+            }
+            if ($stolenLands) {
+                try { $record.stolenLands = Read-LcLoadedStolenLands $identity $stolenLands $paths.ModsDir ($modsOff -ccontains 'StolenLandsFixes') }
                 catch { $record.problems += $_.Exception.Message }
             }
             if ($suggestionIntake) {

@@ -1,0 +1,47 @@
+{
+  "name": "slf-baseline-first",
+  "description": "Unrepaired v0.0.223 with Stolen Lands Fixes loading first: the product's one initialization stops at the changed native Daze.",
+  "ownerMods": [],
+  "stolenLands": {
+    "distribution": "lab-774a7a94",
+    "folder": "AStolenLandsFixes"
+  },
+  "fixtureSaves": [],
+  "launches": [
+    {
+      "label": "startup",
+      "conditions": {
+        "observeStolenLandsDaze": "true"
+      },
+      "harness": {
+        "steps": [
+          {
+            "op": "expectMods",
+            "match": "KingmakerGunslinger,StolenLandsFixes,KmgLoaderCompatHarness"
+          },
+          {
+            "op": "kmgStolenLandsGraph",
+            "label": "graph",
+            "invariants": {
+              "provider.active": "true",
+              "provider.fixDaze": "true",
+              "build.count": "1",
+              "build.nativeAlreadyFixed": "true",
+              "build.returned": "false",
+              "native.marker.targeting": "true",
+              "native.marker.guard": "true",
+              "stagHelmet.replaced": "true"
+            },
+            "continueOnFailure": true
+          },
+          {
+            "op": "kmgInitialization",
+            "label": "failed",
+            "expect": "failed",
+            "match": "Native Daze"
+          }
+        ]
+      }
+    }
+  ]
+}

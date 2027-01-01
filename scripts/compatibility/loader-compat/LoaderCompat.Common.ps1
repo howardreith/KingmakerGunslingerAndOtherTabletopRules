@@ -466,7 +466,7 @@ function Assert-LcControlledProviders([string]$ModsRoot, $Controlled) {
 # swap restores it. The admitted private copy is removed in every outcome; after a swap its removal is part of the rollback
 # scope, so a cleanup failure restores the previous Mods.
 function Set-LcGameCopyMods($Paths, [string[]]$OwnerMods, $Admitted, [string]$HarnessDir,
-    [scriptblock]$VerifyMods, [string]$ProductFolder = 'KingmakerGunslinger') {
+    [scriptblock]$VerifyMods, [string]$ProductFolder = 'KingmakerGunslinger', [scriptblock]$AddMods) {
     # The product folder name only changes where the admitted tree is placed, and an owner entry "Name@Folder" stages that
     # owner mod under Folder (its files unchanged): the mod manager loads mods in folder order unless a mod declares an
     # order, so these control the load order a session observes. Every name is validated before anything is copied.
@@ -510,6 +510,8 @@ function Set-LcGameCopyMods($Paths, [string[]]$OwnerMods, $Admitted, [string]$Ha
             if ($preparedDllSha256 -cne [string]$Admitted.dllSha256) { throw 'The prepared candidate DLL is not the admitted DLL; nothing was staged.' }
             $preparedManagerVersion = (Get-Content -LiteralPath (Join-Path $product 'Info.json') -Raw | ConvertFrom-Json).ManagerVersion
             $preparedHarnessSha256 = Get-LcSha256 (Join-Path $harnessTarget 'KmgLoaderCompatHarness.dll')
+            # A mod that is not in the pristine set; its own intake checks the files.
+            if ($AddMods) { [void](& $AddMods $preparing) }
             if ($VerifyMods) { [void](& $VerifyMods $preparing) }
             # The previous tree is kept until the destination check after the swap and the removal of the admitted private
             # copy (its last read was before the swap) have both succeeded; any failure from the swap through that cleanup

@@ -520,6 +520,30 @@ namespace KmgLoaderCompatHarness
                     return unreadableClasses.Count == 0 ? StepStatus.Done : Fail(string.Join("; ", unreadableClasses.ToArray()));
                 }
 
+                case "kmgStolenLandsGraph":
+                {
+                    // "invariants" are the answers this profile must give; see StolenLandsObserver.Final.
+                    string name = step.Label ?? stepIndex.ToString();
+                    JObject state = StolenLandsObserver.Final(out JObject facts);
+                    evidence.WriteJson("stolen-lands-" + name + ".json", state);
+                    result["kmgStolenLandsGraph_" + name] = new JObject { ["provider"] = state["provider"], ["facts"] = facts, ["libraryPatches"] = state["libraryPatches"],
+                        ["nativeSha256"] = state["native"]["sha256"], ["ownSha256"] = state["own"]["sha256"], ["ownBuffSha256"] = state["ownBuff"]["sha256"], ["ownImmunitySha256"] = state["ownImmunity"]["sha256"] };
+                    string[] wrong = step.Invariants.Where(wanted => facts[wanted.Key] == null || !string.Equals(facts[wanted.Key].ToString(), wanted.Value, StringComparison.OrdinalIgnoreCase))
+                        .Select(wanted => wanted.Key + " is " + (facts[wanted.Key] == null ? "unknown" : facts[wanted.Key].ToString()) + ", expected " + wanted.Value).ToArray();
+                    return wrong.Length == 0 ? StepStatus.Done : Fail(string.Join("; ", wrong));
+                }
+
+                case "kmgStolenLandsDaze":
+                {
+                    // "match" names the part of StolenLandsDazeProbe to run in the loaded save.
+                    string identity = StepIdentity(step);
+                    if (!probes.IsActive) probes.Begin(identity, new StolenLandsDazeProbe(evidence.Directory, step.Label ?? stepIndex.ToString(), step.Match, step.Invariants));
+                    ProbeOutcome outcome = probes.Poll(identity);
+                    if (outcome == null) return StepStatus.Running;
+                    RecordProbe(outcome);
+                    return outcome.Passed ? StepStatus.Done : Fail(outcome.Failure);
+                }
+
                 case "kmgDeedLifecycle":
                 {
                     // "match" names the script (dodge, armed, bleeds, condition, fallingPetal, mountainSunder);

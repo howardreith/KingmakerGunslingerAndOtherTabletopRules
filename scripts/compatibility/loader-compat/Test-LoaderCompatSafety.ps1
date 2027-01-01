@@ -10,6 +10,7 @@ param([switch]$ListChecks)
 . (Join-Path $PSScriptRoot 'LoaderCompat.Common.ps1')
 . (Join-Path $PSScriptRoot 'SuggestionProfile.Intake.ps1')
 . (Join-Path $PSScriptRoot 'BlackTentaclesProfile.Intake.ps1')
+. (Join-Path $PSScriptRoot 'StolenLandsFixes.Intake.ps1')
 
 $failures = [Collections.Generic.List[string]]::new()
 $ran = [Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
@@ -399,6 +400,69 @@ try {
         -not (Test-Path -LiteralPath (Join-Path $stagePaths.ModsDir 'CallOfTheWild')) -and
         $alternateStaging.KingmakerGunslinger.dllSha256 -ceq $alternate.dllSha256 -and
         ((Get-LcTreeManifest (Join-Path $stagePaths.Pristine 'Mods')) -join '|') -ceq $namesPristineBefore) 'staging-name-alternate-product-and-owner-folders-staged'
+
+    # Stolen Lands Fixes: only the recorded files, the settings the session asks for, and its own folder.
+    $slfRoot = Join-Path $fixture 'stolen-lands'
+    $slfMod = Join-Path $slfRoot 'StolenLandsFixes'
+    $resetSlf = {
+        if (Test-Path -LiteralPath $slfRoot) { Remove-Item -LiteralPath $slfRoot -Recurse -Force }
+        New-Item -ItemType Directory -Force -Path $slfMod | Out-Null
+        [IO.File]::WriteAllText((Join-Path $slfMod 'Info.json'), '{"Id":"StolenLandsFixes"}')
+        [IO.File]::WriteAllText((Join-Path $slfMod 'StolenLandsFixes.dll'), 'offline fixture provider')
+    }
+    & $resetSlf
+    $slfRecords = [pscustomobject]@{ distributions = @([pscustomobject]@{ name = 'fixture'; origin = 'offline'; version = '1.0.0'; options = @('FixDazeImmunity')
+        files = [pscustomobject]@{ 'Info.json' = (Get-LcSha256 (Join-Path $slfMod 'Info.json')); 'StolenLandsFixes.dll' = (Get-LcSha256 (Join-Path $slfMod 'StolenLandsFixes.dll')) } }) }
+    $slfSession = { param($folder, $settings, $distribution = 'fixture') ConvertFrom-Json (ConvertTo-Json -Depth 5 @{ ownerMods = @('CallOfTheWild'); stolenLands = @{ distribution = $distribution; folder = $folder; settings = $settings } }) }
+    $slfIntake = Resolve-LcStolenLands $stagePaths (& $slfSession 'AStolenLandsFixes' @{ FixDazeImmunity = $false }) $slfRoot $slfRecords
+    Assert-That ($slfIntake.folder -ceq 'AStolenLandsFixes' -and $slfIntake.settings['FixDazeImmunity'] -eq $false) 'stolen-lands-recorded-files-accepted'
+    Assert-That ($null -eq (Resolve-LcStolenLands $stagePaths ([pscustomobject]@{ ownerMods = @() }) '' $slfRecords)) 'stolen-lands-not-used'
+    Assert-That ((Get-Refusal { Resolve-LcStolenLands $stagePaths ([pscustomobject]@{ ownerMods = @() }) $slfRoot $slfRecords }) -like '*does not use*') 'stolen-lands-unasked-refused'
+    Assert-That ((Get-Refusal { Resolve-LcStolenLands $stagePaths (& $slfSession 'StolenLandsFixes' $null) '' $slfRecords }) -like '*needs -StolenLandsRoot*') 'stolen-lands-missing-root-refused'
+    Assert-That ((Get-Refusal { Resolve-LcStolenLands $stagePaths (& $slfSession 'StolenLandsFixes' $null 'nexus') $slfRoot $slfRecords }) -like '*No recorded*') 'stolen-lands-unrecorded-distribution-refused'
+    Assert-That ((Get-Refusal { Resolve-LcStolenLands $stagePaths (& $slfSession 'StolenLandsFixes' @{ FixDaze = $false }) $slfRoot $slfRecords }) -like '*Not a Stolen Lands Fixes option*') 'stolen-lands-unknown-option-refused'
+    Assert-That ((Get-Refusal { Resolve-LcStolenLands $stagePaths (& $slfSession 'StolenLandsFixes' @{ FixDazeImmunity = 'no' }) $slfRoot $slfRecords }) -like '*Not a Stolen Lands Fixes option*') 'stolen-lands-untyped-option-refused'
+    foreach ($taken in '..', 'KingmakerGunslinger', 'KmgLoaderCompatHarness', 'CallOfTheWild') {
+        Assert-That ((Get-Refusal { Resolve-LcStolenLands $stagePaths (& $slfSession $taken $null) $slfRoot $slfRecords }) -like '*Invalid staging folder*') "stolen-lands-folder-refused-$taken"
+    }
+    $slfInside = Join-Path $stagePaths.Pristine 'slf'
+    New-Item -ItemType Directory -Force -Path $slfInside | Out-Null
+    Assert-That ((Get-Refusal { Resolve-LcStolenLands $stagePaths (& $slfSession 'StolenLandsFixes' $null) $slfInside $slfRecords }) -like '*outside the game folders*') 'stolen-lands-inside-the-copy-refused'
+    Remove-Item -LiteralPath $slfInside
+    [IO.File]::WriteAllText((Join-Path $slfMod 'StolenLandsFixes.dll'), 'another provider')
+    Assert-That ((Get-Refusal { Resolve-LcStolenLands $stagePaths (& $slfSession 'StolenLandsFixes' $null) $slfRoot $slfRecords }) -like '*not the recorded distribution: StolenLandsFixes.dll*') 'stolen-lands-wrong-provider-refused'
+    & $resetSlf
+    Remove-Item -LiteralPath (Join-Path $slfMod 'Info.json')
+    Assert-That ((Get-Refusal { Resolve-LcStolenLands $stagePaths (& $slfSession 'StolenLandsFixes' $null) $slfRoot $slfRecords }) -like '*not the recorded distribution: Info.json*') 'stolen-lands-missing-file-refused'
+    & $resetSlf
+    [IO.File]::WriteAllText((Join-Path $slfMod 'Settings.xml'), '<Settings />')
+    Assert-That ((Get-Refusal { Resolve-LcStolenLands $stagePaths (& $slfSession 'StolenLandsFixes' $null) $slfRoot $slfRecords }) -like '*not the recorded distribution: Settings.xml*') 'stolen-lands-foreign-settings-refused'
+    & $resetSlf
+    $slfAdd = { param($mods) Add-LcStolenLands $mods $slfIntake }
+    $slfVerify = { param($mods) Assert-LcStolenLandsFiles (Join-Path $mods $slfIntake.folder) $slfIntake.record $slfIntake.settings }
+    $slfBefore = (Get-LcTreeManifest $stagePaths.ModsDir) -join '|'
+    $slfBad = New-SuggestionSwapFixture
+    $slfRefusal = Get-Refusal { Set-LcGameCopyMods $stagePaths @('CallOfTheWild') $slfBad $harnessFixture -AddMods $slfAdd -VerifyMods {
+        param($mods)
+        if ($mods -eq $stagePaths.ModsDir) { [IO.File]::WriteAllText((Join-Path $mods 'AStolenLandsFixes\Settings.xml'), '<Settings><FixDazeImmunity>true</FixDazeImmunity></Settings>') }
+        & $slfVerify $mods
+    } }
+    Assert-That ($slfRefusal -like '*not the recorded distribution: Settings.xml*' -and ((Get-LcTreeManifest $stagePaths.ModsDir) -join '|') -ceq $slfBefore -and
+        @(Get-ChildItem -LiteralPath $stageCopy -Directory -Filter 'Mods.kmg-*').Count -eq 0 -and -not (Test-Path -LiteralPath (Split-Path -Parent $slfBad.privateCopy))) 'stolen-lands-changed-settings-refused-restored-and-cleaned'
+    $slfGood = New-SuggestionSwapFixture
+    [void](Set-LcGameCopyMods $stagePaths @('CallOfTheWild') $slfGood $harnessFixture -AddMods $slfAdd -VerifyMods $slfVerify)
+    Assert-That ((Get-Content -LiteralPath (Join-Path $stagePaths.ModsDir 'AStolenLandsFixes\Settings.xml') -Raw) -like '*<FixDazeImmunity>false</FixDazeImmunity>*' -and
+        -not (Test-Path -LiteralPath (Join-Path $slfMod 'Settings.xml'))) 'stolen-lands-staged-with-its-settings'
+    $slfEntry = [pscustomobject]@{ id = 'StolenLandsFixes'; version = '1.0.0'; enabled = $true; active = $true; loaded = $true; errorOnLoading = $false; path = (Join-Path $stagePaths.ModsDir 'AStolenLandsFixes')
+        assembly = [pscustomobject]@{ location = (Join-Path $stagePaths.ModsDir 'AStolenLandsFixes\StolenLandsFixes.dll.12.cache'); sha256 = $slfIntake.record.files.'StolenLandsFixes.dll'; mvid = 'fixture' } }
+    $slfIdentity = [pscustomobject]@{ modEntries = @($slfEntry) }
+    Assert-That ((Read-LcLoadedStolenLands $slfIdentity $slfIntake $stagePaths.ModsDir $false).sha256 -ceq $slfEntry.assembly.sha256) 'stolen-lands-loaded-file-accepted'
+    Assert-That ((Get-Refusal { Read-LcLoadedStolenLands $slfIdentity $slfIntake $stagePaths.ModsDir $true }) -like '*not simply switched off*') 'stolen-lands-active-when-off-refused'
+    $slfEntry.assembly.sha256 = 'other'
+    Assert-That ((Get-Refusal { Read-LcLoadedStolenLands $slfIdentity $slfIntake $stagePaths.ModsDir $false }) -like '*not the recorded file*') 'stolen-lands-loaded-other-file-refused'
+    $slfEntry.active = $false
+    Assert-That ((Get-Refusal { Read-LcLoadedStolenLands $slfIdentity $slfIntake $stagePaths.ModsDir $false }) -like '*not the recorded file, active*') 'stolen-lands-inactive-refused'
+    Assert-That ((Get-Refusal { Set-LcModsOff $stagePaths @('CallOfTheWild') }) -like '*Only these can be switched off*') 'mods-off-other-mod-refused'
 
     $proof = Join-Path $PSScriptRoot '../../../docs/evidence/tabletop-followup-s3'
     $namedStep = 'kmgSuggestionEffects_bound-links-and-damage-removal'
