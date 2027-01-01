@@ -478,7 +478,17 @@ namespace KmgLoaderCompatHarness
             // Read before anything changes: a setup that fails half way must still give every unit its brain back.
             List<UnitEntityData> thinking = game.State.Units.Where(unit => unit != null && unit.IsBrainActive).ToList();
             // Each is given back on its own: one that fails is reported and keeps none of the others from being given back.
-            using (tentacles.Hold("brains", () => Restore(thinking)))
+            using (tentacles.Hold("brains", () =>
+            {
+                // The cleanup control: this release forgets one creature and says nothing. Only the comparison afterwards can see it.
+                if (InjectedFault == "kept")
+                {
+                    UnitEntityData forgotten = thinking.First(unit => unit.IsPlayerFaction);
+                    thinking.Remove(forgotten);
+                    Record["forgotten"] = forgotten.UniqueId;
+                }
+                Restore(thinking);
+            }))
             using (tentacles.Hold("turn-based mode", () =>
             {
                 SettingsRoot.Instance.EnableTurnBasedMode.CurrentValue = wasEnabled;
@@ -639,7 +649,7 @@ namespace KmgLoaderCompatHarness
                     using (tentacles.Hold("sight wall", () => { if (screen != null) screen.Dispose(); }))
                     {
                         if (test.Blocked) screen = new ReachScreen(Vector3.Lerp(actor.Position, target.Position, 0.35f), away);
-                        if (FaultHere("mid-step") || FaultHere("release-after-error")) throw new InvalidOperationException("injected mid-step failure");
+                        if (FaultHere("mid-step") || FaultHere("release-after-error") || FaultHere("kept")) throw new InvalidOperationException("injected mid-step failure");
                         // No end of its own: only the time limit of the runner's step ends this wait.
                         if (FaultHere("timeout")) yield return Until("the injected stall", () => false, 3600);
                         if (FaultHere("release-after-success")) yield break;

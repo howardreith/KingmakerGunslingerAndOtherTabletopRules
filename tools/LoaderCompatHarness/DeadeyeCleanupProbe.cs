@@ -19,6 +19,8 @@ namespace KmgLoaderCompatHarness
     /// runner starts, times and ends like any other; a second step then compares the game with the state read before the first
     /// fault. Nothing here starts or ends a probe itself. Last comes one ordinary case, to show that the next step still works.
     /// A launch whose release is made to fail has to stop there, so it is compared while that release is still being reported.
+    /// A comparison that finds something left behind, or that does not finish, counts as a failed release of its own step: isolation
+    /// is not restored then, and the runner starts no further step, whatever the session says about going on after a failure.
     /// </summary>
     internal sealed partial class DeedLifecycleProbe
     {
@@ -35,6 +37,10 @@ namespace KmgLoaderCompatHarness
             internal static JObject AtFault;
             internal static string[] Spawned;
         }
+
+        /// <summary>What this step's comparisons found left behind, and how many of them came to their end.</summary>
+        private readonly List<string> residue = new List<string>();
+        private int compared;
 
         private string InjectedFault
         {
@@ -90,7 +96,7 @@ namespace KmgLoaderCompatHarness
                 ["comparisonSays"] = Named(seen), ["comparisonSaysAfterRemoval"] = Named(afterwards), ["registeredAfterRemoval"] = Named(Registrations(waiting).ToArray()) };
             Expect(knownIn.Contains("the entity-creation queue") && !listedUnits.Contains(waiting), "the witness was not waiting to be created");
             Expect(seen.Any(text => text == "waiting to be created " + waiting), "the comparison does not see a unit that waits to be created");
-            Expect(afterwards.Length == 0 && Registrations(waiting).Count == 0, "the waiting witness was not removed");
+            if (afterwards.Length != 0 || Registrations(waiting).Count != 0) LeftBehind("the waiting witness was not removed");
 
             DeadeyeWatch.Area = area;
             DeadeyeWatch.LeaveByThemselves = Gone(area).Length != 0;
@@ -100,7 +106,8 @@ namespace KmgLoaderCompatHarness
 
         private IEnumerator<object> DeadeyeCleanupAfter()
         {
-            string fault = Id("after");
+            string fault = Id("after"), unreadable;
+            if (ids.TryGetValue("unreadable", out unreadable)) throw new InvalidOperationException("the comparison is made unreadable by the test");
             if (DeadeyeWatch.Running == null) throw new InvalidOperationException("the state before the faults was not read in this launch");
             // First as the runner left it, then after the game has run for a moment: a unit that still waited would join only then.
             JudgeDeadeyeCleanup(fault, DeadeyeWatch.Running, "atOnce");
@@ -112,6 +119,12 @@ namespace KmgLoaderCompatHarness
             DeadeyeWatch.Fault = null;
             DeadeyeWatch.AtFault = null;
             DeadeyeWatch.Spawned = null;
+        }
+
+        private void LeftBehind(string text)
+        {
+            findings.Add(text);
+            residue.Add(text);
         }
 
         /// <summary>Compares the game with the state before the faults. Also fails if the fault was not reached or had changed nothing.</summary>
@@ -128,10 +141,11 @@ namespace KmgLoaderCompatHarness
                 ["areaUnitsGone"] = Named(DeadeyeWatch.Area, gone), ["state"] = after,
                 ["changedAtFault"] = dirty == null ? null : Named(CleanupDifferences(DeadeyeWatch.Running, dirty).ToArray())
             };
-            if (left.Length != 0) findings.Add(fault + ": left behind " + string.Join(", ", left));
-            if (registered.Length != 0) findings.Add(fault + ": spawned units are still registered: " + string.Join(", ", registered));
-            if (gone.Length != 0 && !DeadeyeWatch.LeaveByThemselves) findings.Add(fault + ": units of the area are gone, and none left with no probe in the game");
-            if (gone.Any(id => !DeadeyeWatch.Area.ContainsKey(id) || DeadeyeWatch.Area[id].Descriptor.State.IsDead)) findings.Add(fault + ": a unit of the area died");
+            if (left.Length != 0) LeftBehind(fault + ": left behind " + string.Join(", ", left));
+            if (registered.Length != 0) LeftBehind(fault + ": spawned units are still registered: " + string.Join(", ", registered));
+            if (gone.Length != 0 && !DeadeyeWatch.LeaveByThemselves) LeftBehind(fault + ": units of the area are gone, and none left with no probe in the game");
+            if (gone.Any(id => !DeadeyeWatch.Area.ContainsKey(id) || DeadeyeWatch.Area[id].Descriptor.State.IsDead)) LeftBehind(fault + ": a unit of the area died");
+            compared++;
             if (fault == "none")
             {
                 if (DeadeyeWatch.Fault != null) findings.Add("an earlier fault was not judged");
@@ -148,11 +162,15 @@ namespace KmgLoaderCompatHarness
         }
 
         /// <summary>
-        /// Called when everything was released. A launch in which a release failed has to stop, so no later step can look: the comparison is
+        /// Called when everything was released. What a comparison step found left behind, or could not find out, joins its report, so the
+        /// runner goes no further. A launch in which a release failed has to stop as well, so no later step can look: that comparison is
         /// made here and joins the report of that failure.
         /// </summary>
         private void NoteDeadeyeRelease(CleanupReport report)
         {
+            if (script == "deadeyeCleanupBefore" || script == "deadeyeCleanupAfter")
+                foreach (string text in residue.Distinct()) report.Failures.Add("control: " + text);
+            if (script == "deadeyeCleanupAfter" && compared < 2) report.Failures.Add("control: the comparison did not finish");
             if (script == "deadeyeCleanupBefore") DeadeyeWatch.Released = CleanupState();
             if (script != "deadeyeArmedRange" || !ReleaseMustFail) return;
             if (DeadeyeWatch.Released == null) { report.Failures.Add("control: the state before the fault was not read in this launch"); return; }

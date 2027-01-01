@@ -1,6 +1,6 @@
 {
   "name": "deadeye-probe-cleanup",
-  "description": "The armed-range probe is ended in ways it does not choose. First launch: its setup fails, a step throws, and the runner's own time limit ends it while it waits; after each, a residue step compares the game with the state before. Then one ordinary case runs. Second and third launch: one release is made to fail, once after an ordinary end and once after an error; the other releases must still run, both failures must be reported, and the launch must stop before the next step.",
+  "description": "The armed-range probe is ended in ways it does not choose. First launch: its setup fails, a step throws, and the runner's own time limit ends it while it waits; after each, a residue step compares the game with the state before. Then one ordinary case runs. Second and third launch: one release is made to fail, once after an ordinary end and once after an error; the other releases must still run, both failures must be reported, and the launch must stop before the next step. Fourth launch: a release silently forgets one creature; the residue step must name it and the launch must stop there. Fifth launch: the residue step cannot make its comparison, and the launch must stop as well.",
   "ownerMods": [],
   "fixtureSaves": [
     "KMCS_AFTER_NORMAL_012_MODONLY.zks"
@@ -252,6 +252,160 @@
               "after": "release-after-error"
             },
             "timeoutSeconds": 60
+          }
+        ]
+      }
+    },
+    {
+      "label": "residue-kept",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]"
+        ]
+      },
+      "expectHarnessFailure": [
+        "control: kept: left behind silenced",
+        "could not all be released"
+      ],
+      "expectStepsNotRun": [
+        "next-step"
+      ],
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "before",
+            "match": "deadeyeCleanupBefore",
+            "invariants": {},
+            "timeoutSeconds": 180
+          },
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "fault-kept",
+            "match": "deadeyeArmedRange",
+            "invariants": {
+              "ability": "984386dce5bf4788b508e9f61c7568e5",
+              "buff": "88ca4220e3944b65b2b9fb3afea35b08",
+              "class": "abca4797366d4df0831a418eee39069a",
+              "grit": "9876b3e744dd422b9c259d19861ad222",
+              "scatter": "3bf6d00c24d94d32a69c1f700a6eeb36",
+              "mode": "cleanup",
+              "fault": "kept"
+            },
+            "timeoutSeconds": 60,
+            "expectFailure": "injected mid-step failure"
+          },
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "after-kept",
+            "match": "deadeyeCleanupAfter",
+            "invariants": {
+              "after": "kept"
+            },
+            "timeoutSeconds": 60,
+            "continueOnFailure": true
+          },
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "next-step",
+            "match": "deadeyeArmedRange",
+            "invariants": {
+              "ability": "984386dce5bf4788b508e9f61c7568e5",
+              "buff": "88ca4220e3944b65b2b9fb3afea35b08",
+              "class": "abca4797366d4df0831a418eee39069a",
+              "grit": "9876b3e744dd422b9c259d19861ad222",
+              "scatter": "3bf6d00c24d94d32a69c1f700a6eeb36",
+              "mode": "cleanup",
+              "fault": "none"
+            },
+            "timeoutSeconds": 240,
+            "continueOnFailure": true
+          }
+        ]
+      }
+    },
+    {
+      "label": "comparison-broken",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]"
+        ]
+      },
+      "expectHarnessFailure": [
+        "the comparison is made unreadable by the test",
+        "control: the comparison did not finish",
+        "could not all be released"
+      ],
+      "expectStepsNotRun": [
+        "next-step"
+      ],
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "before",
+            "match": "deadeyeCleanupBefore",
+            "invariants": {},
+            "timeoutSeconds": 180
+          },
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "fault-mid-step",
+            "match": "deadeyeArmedRange",
+            "invariants": {
+              "ability": "984386dce5bf4788b508e9f61c7568e5",
+              "buff": "88ca4220e3944b65b2b9fb3afea35b08",
+              "class": "abca4797366d4df0831a418eee39069a",
+              "grit": "9876b3e744dd422b9c259d19861ad222",
+              "scatter": "3bf6d00c24d94d32a69c1f700a6eeb36",
+              "mode": "cleanup",
+              "fault": "mid-step"
+            },
+            "timeoutSeconds": 60,
+            "expectFailure": "injected mid-step failure"
+          },
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "after-mid-step",
+            "match": "deadeyeCleanupAfter",
+            "invariants": {
+              "after": "mid-step",
+              "unreadable": "1"
+            },
+            "timeoutSeconds": 60,
+            "continueOnFailure": true
+          },
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "next-step",
+            "match": "deadeyeArmedRange",
+            "invariants": {
+              "ability": "984386dce5bf4788b508e9f61c7568e5",
+              "buff": "88ca4220e3944b65b2b9fb3afea35b08",
+              "class": "abca4797366d4df0831a418eee39069a",
+              "grit": "9876b3e744dd422b9c259d19861ad222",
+              "scatter": "3bf6d00c24d94d32a69c1f700a6eeb36",
+              "mode": "cleanup",
+              "fault": "none"
+            },
+            "timeoutSeconds": 240,
+            "continueOnFailure": true
           }
         ]
       }
