@@ -221,6 +221,9 @@ namespace KmgLoaderCompatHarness
                 unit.CombatState.Cooldown.StandardAction = 0f;
                 if (!unit.Memory.Contains(hostile)) unit.Memory.Add(hostile);
                 hostile.Descriptor.Damage = 0;
+                // Each attacker has its own side of the enemy, so that the earlier ones cannot stand in the way of the last.
+                Vector3 side = Quaternion.Euler(0f, 90f * next.Count, 0f) * Vector3.forward;
+                unit.Translocate(hostile.Position + side * 1.8f, null);
                 int before = attacks.Count;
                 var command = new UnitAttack(hostile);
                 unit.Commands.InterruptAll(true);
