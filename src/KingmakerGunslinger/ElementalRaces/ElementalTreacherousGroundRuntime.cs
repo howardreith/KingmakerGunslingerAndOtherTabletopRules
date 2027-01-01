@@ -5,6 +5,7 @@ using Kingmaker.UnitLogic.Abilities;
 using Kingmaker.UnitLogic.Abilities.Blueprints;
 using Kingmaker.Utility;
 using Kingmaker.Visual.FogOfWar;
+using KingmakerGunslinger.Spells.BlackTentacles;
 using Pathfinding;
 using UnityEngine;
 
@@ -21,9 +22,12 @@ namespace KingmakerGunslinger.ElementalRaces
     // floors. This does not classify material or claim that navigation is earth.
     internal static class ElementalTreacherousGroundRuntime
     {
-        // Contact tolerance for native millimetre-quantized triangles. Never
-        // project an arbitrary height or a point outside the triangle footprint.
+        // How far an aimed point may lie from the floor itself. A point in the air is no ground.
         internal const float ContactToleranceMeters = .1f;
+        // Creatures, clicks and effects rest on the floor's colliders. The walkable triangles of an
+        // authored area only follow that floor: in one hall they lie up to 0.8 m above or below it.
+        // Storeys are farther apart than this. The triangle must still be straight above or below.
+        internal const float WalkableOffsetMeters = 1f;
         private const float EndpointToleranceMeters = .005f;
 
         internal static bool TryTarget(UnitEntityData caster, TargetWrapper target,
@@ -35,15 +39,22 @@ namespace KingmakerGunslinger.ElementalRaces
                 ability.Range != AbilityRange.Touch || ability.Type != AbilityType.Supernatural)
                 return false;
             ElementalGroundPoint origin;
-            if (!TryGround(caster.Position, out origin) || !TryGround(target.Point, out ground)) return false;
+            if (!TryGround(caster.Position, out origin) || !TryGround(target.Point, out ground) ||
+                !OnFloor(target.Point)) return false;
             // Use the actual native touch command's distance, including the
             // caster's current size. No spell range or metamagic is introduced.
             float reach = new AbilityData(ability, caster.Descriptor).GetApproachDistance();
             return ElementalTreacherousPolicy.Eligible(true, Finite(reach) && reach >= 0 &&
-                Vector3.Distance(caster.Position, ground.Position) <= reach,
+                Vector3.Distance(caster.Position, target.Point) <= reach,
                 LineOfSightGeometry.Instance != null &&
-                !LineOfSightGeometry.Instance.HasObstacle(caster.Position, ground.Position, 0),
+                !LineOfSightGeometry.Instance.HasObstacle(caster.Position, target.Point, 0),
                 ConnectedSurface(origin, ground));
+        }
+
+        private static bool OnFloor(Vector3 point)
+        {
+            float height;
+            return BlackTentaclesGround.Floor(point, out height) && Math.Abs(height - point.y) <= ContactToleranceMeters;
         }
 
         internal static bool SamePatchGround(Vector3 center, Vector3 position)
@@ -68,30 +79,54 @@ namespace KingmakerGunslinger.ElementalRaces
                 if (!(graph is IRaycastableGraph)) continue;
                 var mesh = graph as NavMeshGraph;
                 var recast = graph as RecastGraph;
-                NNInfo found = new NNInfo(null);
-                float distance = float.PositiveInfinity;
-                // QueryClosest uses the installed native triangle's full 3D
-                // closest point, unlike the game's XZ-only inside-navmesh check.
-                if (mesh != null && mesh.bbTree != null)
-                    found = mesh.bbTree.QueryClosest(point, constraint, out distance);
-                else if (recast != null)
+                // The closest triangle can lie beside the point when the walkable ground is above or below
+                // the floor. Asking again at that triangle's height finds the one straight above or below.
+                Vector3 asked = point;
+                for (int attempt = 0; attempt < 3; attempt++)
                 {
-                    var tiles = recast.GetTiles();
-                    if (tiles == null) continue;
-                    foreach (var tile in tiles)
-                        if (tile != null && tile.bbTree != null)
-                            found = tile.bbTree.QueryClosest(point, constraint, ref distance, found);
+                    NNInfo found = new NNInfo(null);
+                    float distance = float.PositiveInfinity;
+                    // QueryClosest uses the installed native triangle's full 3D
+                    // closest point, unlike the game's XZ-only inside-navmesh check.
+                    if (mesh != null && mesh.bbTree != null)
+                        found = mesh.bbTree.QueryClosest(asked, constraint, out distance);
+                    else if (recast != null)
+                    {
+                        var tiles = recast.GetTiles();
+                        if (tiles == null) break;
+                        foreach (var tile in tiles)
+                            if (tile != null && tile.bbTree != null)
+                                found = tile.bbTree.QueryClosest(asked, constraint, ref distance, found);
+                    }
+                    else break; // unavailable or unsupported geometry fails closed
+                    var node = found.constrainedNode as TriangleMeshNode;
+                    if (node == null) break;
+                    Vector3 contact = node.ClosestPointOnNode(asked);
+                    if (!Finite(contact)) break;
+                    if (!node.Walkable || !node.ContainsPoint((Int3)asked))
+                    {
+                        if (Math.Abs(contact.y - point.y) > WalkableOffsetMeters || Math.Abs(contact.y - asked.y) < .001f) break;
+                        asked.y = contact.y;
+                        continue;
+                    }
+                    // On a slope the closest point is not the one straight above or below.
+                    contact = Straight(node, point);
+                    float error = Math.Abs(contact.y - point.y);
+                    if (!Finite(contact) || error > WalkableOffsetMeters || error >= best) break;
+                    best = error;
+                    ground = new ElementalGroundPoint { Graph = graph, Node = node, Position = contact };
+                    break;
                 }
-                else continue; // unavailable or unsupported geometry fails closed
-                var node = found.constrainedNode as TriangleMeshNode;
-                if (node == null || !node.Walkable || !node.ContainsPoint((Int3)point)) continue;
-                Vector3 contact = node.ClosestPointOnNode(point);
-                float error = (point - contact).sqrMagnitude;
-                if (!Finite(contact) || error > ContactToleranceMeters * ContactToleranceMeters || error >= best) continue;
-                best = error;
-                ground = new ElementalGroundPoint { Graph = graph, Node = node, Position = contact };
             }
             return ground.Node != null;
+        }
+
+        private static Vector3 Straight(TriangleMeshNode node, Vector3 point)
+        {
+            Vector3 a = (Vector3)node.GetVertex(0), b = (Vector3)node.GetVertex(1), c = (Vector3)node.GetVertex(2);
+            Vector3 normal = Vector3.Cross(b - a, c - a);
+            return Math.Abs(normal.y) < 1e-6f ? new Vector3(float.NaN, 0, 0) : new Vector3(point.x,
+                a.y - (normal.x * (point.x - a.x) + normal.z * (point.z - a.z)) / normal.y, point.z);
         }
 
         internal static bool ConnectedSurface(ElementalGroundPoint origin, ElementalGroundPoint target)

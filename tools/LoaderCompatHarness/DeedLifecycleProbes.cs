@@ -346,7 +346,7 @@ namespace KmgLoaderCompatHarness
                 Record["turnBasedSetting"] = turnBased.CurrentValue;
                 // These scripts wait for real time. The machine's own setting decides otherwise. A script about turns sets it
                 // again itself, and the session puts the player's settings back.
-                if (script.StartsWith("gunChemist", StringComparison.Ordinal) && turnBased.CurrentValue) turnBased.CurrentValue = false;
+                if ((script.StartsWith("gunChemist", StringComparison.Ordinal) || script.StartsWith("oreadTreacherous", StringComparison.Ordinal)) && turnBased.CurrentValue) turnBased.CurrentValue = false;
                 finishCallOfTheWildCreation = script.StartsWith("gunChemist", StringComparison.Ordinal) &&
                     AppDomain.CurrentDomain.GetAssemblies().Any(value => value.GetName().Name == "CallOfTheWild");
                 EventBus.Subscribe(observer);
@@ -559,6 +559,8 @@ namespace KmgLoaderCompatHarness
                     case "reporterOrdnance": routine = ReporterOrdnance(); break;
                     case "reporterSaveSetup": routine = ReporterSaveSetup(); break;
                     case "reporterSaveCheck": routine = ReporterSaveCheck(); break;
+                    case "oreadTreacherousSetup": routine = OreadTreacherousSetup(); break;
+                    case "oreadTreacherousLoaded": routine = OreadTreacherousLoaded(); break;
                     case "reporterProficiency": routine = ReporterProficiency(); break;
                     case "followUpPointBlankMaster": routine = FollowUpPointBlankMaster(); break;
                     case "followUpRangedStudy": routine = FollowUpRangedStudy(); break;

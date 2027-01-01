@@ -78,7 +78,8 @@ namespace KingmakerGunslinger.ElementalRaces
             if (!ElementalTreacherousGroundRuntime.TryTarget(caster, Target, Ability, out ground)) return;
             // Native commitment has already occurred once. Revalidate moving
             // obstacles/ground before spawning; never refund an accepted use.
-            Spawn(Context, Area, new TargetWrapper(ground.Position));
+            // The patch lies on the floor that was touched, not on the walkable triangles near it.
+            Spawn(Context, Area, new TargetWrapper(Target.Point));
         }
         internal static AreaEffectEntityData Spawn(MechanicsContext context,
             BlueprintAbilityAreaEffect area, TargetWrapper point)

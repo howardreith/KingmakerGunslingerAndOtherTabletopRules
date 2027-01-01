@@ -73,6 +73,11 @@ namespace KingmakerGunslinger.RuntimeTesting
                     !can(new Vector3(float.NaN, 0, 0)) && !can(new Vector3(float.PositiveInfinity, 0, 0)) &&
                     !ElementalTreacherousGroundRuntime.TryGround(new Vector3(17, 0, 0), out contact),
                     "contact is a verified 3D triangle point; floating, below-floor, nonfinite and off-mesh points fail closed");
+                Check(assertions, rows, "ground-walkable-triangles-beside-the-floor",
+                    FloorOffset(caster, subject, can, new Vector3(6, 0, -10), .6f) && FloorOffset(caster, subject, can, new Vector3(6, 0, 10), -.6f) &&
+                    !FloorOffset(caster, subject, can, new Vector3(-6, 0, -10), 1.4f),
+                    "authored areas: triangles .6 m above or below the floor still make it walkable ground; 1.4 m is another level");
+                PlaceTerrainActor(caster, Vector3.zero);
                 float reach = data.GetApproachDistance();
                 Check(assertions, rows, "ground-native-touch-boundary",
                     can(new Vector3(0, 0, reach - .02f)) && !can(new Vector3(0, 0, reach + .02f)) &&
@@ -167,6 +172,31 @@ namespace KingmakerGunslinger.RuntimeTesting
                     { "qualificationBoundary", "production checker on request-owned native triangles: contact, slope, bridge, gap, stacked floors, obstruction, range and owned area membership; authored-area and complete native Player/save qualification remain separate" },
                     { "observations", rows } }.ToString(Formatting.Indented));
                 files.Add(path);
+            }
+        }
+
+        // The graph's own triangles are moved, the floor's collider stays: what an authored hall looks like to this rule.
+        private static bool FloorOffset(UnitEntityData caster, UnitEntityData subject, Func<Vector3, bool> can, Vector3 place, float offset)
+        {
+            var graph = (NavMeshGraph)AstarPath.active.graphs[0];
+            Int3[] vertices = graph.vertices, before = vertices.ToArray();
+            try
+            {
+                // The corners of the fixture's ground plane.
+                int[] plane = Enumerable.Range(0, vertices.Length).Where(index => vertices[index].y == 0 &&
+                    Math.Abs(vertices[index].x) == 16000 && Math.Abs(vertices[index].z) == 16000).ToArray();
+                if (plane.Length < 4) throw new InvalidOperationException("The fixture's ground plane was not found.");
+                foreach (int index in plane) vertices[index].y += (int)Math.Round(offset * 1000);
+                NavMeshGraph.RebuildBBTree(graph);
+                PlaceTerrainActor(caster, place);
+                PlaceTerrainActor(subject, place + Vector3.right);
+                return can(place + Vector3.right) && !can(place + new Vector3(1, offset, 0)) && !can(place + new Vector3(1, .2f, 0)) &&
+                    ElementalTreacherousGroundRuntime.SamePatchGround(place + Vector3.right, subject.Position);
+            }
+            finally
+            {
+                before.CopyTo(vertices, 0);
+                NavMeshGraph.RebuildBBTree(graph);
             }
         }
 
