@@ -139,7 +139,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                         ["predicates"] = predicates, ["rejectedPredicates"] = new JArray(rejected),
                         ["originalExecutionPhase"] = primaryPhase, ["originalExecutionException"] = primaryFailure?.ToString(),
                         ["optionShowOriginalSummonElemental"] = OriginalSummonElementalVisibility.Show,
-                        ["scope"] = "Save-free targeted itinerary: the mixed book and metamagic tab (hidden, revealed), one original-source preparation/unprepare and the mixed-fixture restoration first; then one revealed level-up session on a disposable Wizard2 (ordinary row, native selection, live-state native replacement, normal cancellation). No committed character, save hydration, console or casting claim." },
+                        ["scope"] = "Save-free targeted itinerary: the mixed book and metamagic tab (hidden, revealed), one original-source preparation/unprepare and the mixed-fixture restoration first; then two level-up sessions on a disposable Wizard2, the option off (no original row) and on (ordinary row, native selection, live-state native replacement, normal cancellation). No committed character, save hydration, console or casting claim." },
                         "Owned native screens close and original party, selection, creator owner, source objects and pins remain exact.");
                     if (!exact) throw new InvalidOperationException("Desktop learning restoration is unverified: " + string.Join("|", rejected), primaryFailure);
                 }
@@ -669,11 +669,15 @@ namespace KingmakerGunslinger.RuntimeTesting
                     throw new InvalidOperationException("Unknown original source on native Wizard2 required.");
                 typeof(UnitProgressionData).GetProperty("Experience").SetValue(unit.Descriptor.Progression, game.BlueprintRoot.Progression.XPTable.GetBonus(3), null);
                 if (!LevelUpController.CanLevelUp(unit.Descriptor)) throw new InvalidOperationException("Native Wizard3 XP prerequisite absent.");
-                // The hidden session ("hidden") is retained in the method but not
-                // replayed: candidate 0d944a262f observed it. Session B (revealed):
-                // option on before opening. A fresh module-OFF run has nothing to
-                // hide and runs the same session.
-                if (!off) OriginalSummonElementalVisibility.Show = true;
+                // Two level-ups, each opened anew: the option off (hidden), then on (revealed).
+                // A fresh module-OFF run has nothing to hide and runs the second only.
+                if (!off)
+                {
+                    OriginalSummonElementalVisibility.Show = false;
+                    foreach (int frame in Cleanup2DesktopLearningSession(fixture, wizard, unit, book, source, screens, levelUpIntake, "hidden", globalBefore, originalBuildUnit)) yield return frame;
+                    for (int frame = 0; frame < 8; frame++) yield return 0;
+                    OriginalSummonElementalVisibility.Show = true;
+                }
                 foreach (int frame in Cleanup2DesktopLearningSession(fixture, wizard, unit, book, source, screens, levelUpIntake, "revealed", globalBefore, originalBuildUnit)) yield return frame;
             }
             finally
