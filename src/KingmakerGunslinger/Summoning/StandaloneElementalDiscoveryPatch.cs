@@ -65,10 +65,8 @@ namespace KingmakerGunslinger.Summoning
                 Spellbook preview = PreviewBook(controller, selection);
                 Spellbook uiBook = vm == null || ConsolePreviewBook == null ? null :
                     ConsolePreviewBook.GetValue(vm) as Spellbook;
-                // The phase keeps the preview book it was created with, and the controller replaces its preview with every
-                // later choice (class, skills, feats), so only the kind of book can be compared. Another kind of book is an
-                // unclassified special route.
-                if (preview == null || uiBook == null || !ReferenceEquals(preview.Blueprint, uiBook.Blueprint)) preview = null;
+                // A different VM book is an unclassified special route.
+                if (!ReferenceEquals(preview, uiBook)) preview = null;
                 return FilterLearningSpells(rows, list, level, selection, preview);
             }
             catch (Exception exception)
