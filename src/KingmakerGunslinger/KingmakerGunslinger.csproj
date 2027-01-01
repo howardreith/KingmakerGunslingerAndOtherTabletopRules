@@ -1588,6 +1588,7 @@
     <Compile Include="RuntimeTesting\RuntimeTestRunner.TeleportationInteraction.cs" />
     <Compile Include="RuntimeTesting\RuntimeTestRunner.TeleportationTravelers.cs" />
     <Compile Include="Compatibility\EasternWeaponArmsArmorCompatibility.cs" />
+    <Compile Include="Compatibility\EasternWeaponArmsArmorPenalty.cs" />
     <Compile Include="Blueprints\RepairTestMusketAbilityBlueprints.cs" />
     <Compile Include="Development\KingmakerDevelopmentBridge.Sprint29.cs" />
     <Compile Include="Development\KingmakerDevelopmentBridge.RareFirearms.cs" />
