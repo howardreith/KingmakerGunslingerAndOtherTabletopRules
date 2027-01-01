@@ -479,15 +479,13 @@ namespace KmgLoaderCompatHarness
             List<UnitEntityData> thinking = game.State.Units.Where(unit => unit != null && unit.IsBrainActive).ToList();
             // Each is given back on its own: one that fails is reported and keeps none of the others from being given back.
             using (tentacles.Hold("brains", () => Restore(thinking)))
-            using (tentacles.Hold("the release that the cleanup control breaks", () =>
-            {
-                if (ReleaseMustFail) throw new InvalidOperationException("made to fail by the test");
-            }))
             using (tentacles.Hold("turn-based mode", () =>
             {
                 SettingsRoot.Instance.EnableTurnBasedMode.CurrentValue = wasEnabled;
                 controller.Activate();
                 Record["turnBasedRestored"] = !CombatController.IsInTurnBasedCombat() && SettingsRoot.Instance.EnableTurnBasedMode.CurrentValue == wasEnabled;
+                // The cleanup control: this release reports a failure while the brains are still waiting for theirs.
+                if (ReleaseMustFail) throw new InvalidOperationException("made to fail by the test");
             }))
                 foreach (object wait in ArmedRangeCases(game, controller)) yield return wait;
         }

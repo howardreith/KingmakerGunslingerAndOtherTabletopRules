@@ -152,7 +152,7 @@
         ]
       },
       "expectHarnessFailure": [
-        "the release that the cleanup control breaks: InvalidOperationException: made to fail by the test",
+        "turn-based mode: InvalidOperationException: made to fail by the test",
         "control: everything else was given back",
         "could not all be released"
       ],
@@ -212,7 +212,7 @@
       },
       "expectHarnessFailure": [
         "injected mid-step failure",
-        "the release that the cleanup control breaks: InvalidOperationException: made to fail by the test",
+        "turn-based mode: InvalidOperationException: made to fail by the test",
         "control: everything else was given back",
         "could not all be released"
       ],
