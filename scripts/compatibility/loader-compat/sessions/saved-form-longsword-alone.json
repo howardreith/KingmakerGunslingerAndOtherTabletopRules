@@ -1,6 +1,6 @@
 {
   "name": "saved-form-longsword-alone",
-  "description": "An ordinary longsword and one of the game's own forms: ended without a save, after saving and playing on, and after a fresh load. The form runs out, is dispelled or is removed. The product with no other content mod.",
+  "description": "An ordinary longsword and one of the game's own forms: ended after saving and playing on, after a fresh load, and, by other characters in a third game, without any save. The form runs out, is dispelled or is removed. The product with no other content mod.",
   "ownerMods": [],
   "fixtureSaves": [
     "KMCS_AFTER_NORMAL_012_MODONLY.zks"
@@ -14,6 +14,10 @@
       "harness": {
         "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
         "steps": [
+          {
+            "op": "expectMods",
+            "match": "KingmakerGunslinger,KmgLoaderCompatHarness"
+          },
           {
             "op": "kmgSavedForm",
             "label": "setup",
@@ -43,6 +47,10 @@
         "save": "$written:kmgform1",
         "steps": [
           {
+            "op": "expectMods",
+            "match": "KingmakerGunslinger,KmgLoaderCompatHarness"
+          },
+          {
             "op": "expectLoadedFrom",
             "match": "kmgform1",
             "label": "loaded-from-kmgform1"
@@ -51,6 +59,27 @@
             "op": "kmgSavedForm",
             "label": "loaded",
             "match": "loaded",
+            "timeoutSeconds": 240
+          }
+        ]
+      }
+    },
+    {
+      "label": "form-never-saved",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "expectMods",
+            "match": "KingmakerGunslinger,KmgLoaderCompatHarness"
+          },
+          {
+            "op": "kmgSavedForm",
+            "label": "unsaved",
+            "match": "unsaved",
             "timeoutSeconds": 240
           }
         ]

@@ -673,3 +673,42 @@ function Get-LcTurnColdReloadProblems([string]$Control, $Result, [object[]]$Even
         "Turn cold reload [$Control] has an unexpected continuation event sequence"
     }
 }
+
+# Starting saves that were made without the product and contain nothing of it. A save is only loaded without the product
+# when it is one of these, byte for byte, or was written by the same session.
+$script:LcProductFreeSaves = @{ 'KMCS_AFTER_NORMAL_012_MODONLY.zks' = '0be64b3f58a0e0bea1b4951f0f6d145e27fd72e6da566acbf5b0b4aff8eda249' }
+# Steps that use the game's own types only.
+$script:LcProductFreeSteps = @('expectMods', 'expectLoadedFrom', 'saveGame', 'kmgSavedForm')
+
+# Whether this session compares with the game alone ("withoutProduct": true). Everything unclear is refused, before anything is acquired.
+function Test-LcProductOmission($Session, [string]$FixtureDir) {
+    $flag = $Session.PSObject.Properties['withoutProduct']
+    if (-not $flag) { return $false }
+    if ($flag.Value -isnot [bool]) { throw 'withoutProduct must be true or false.' }
+    if (-not $flag.Value) { return $false }
+    if (@($Session.ownerMods | Where-Object { $_ }).Count) { throw 'A session without the product runs the game alone: it names other mods.' }
+    $starting = @($Session.fixtureSaves | Where-Object { $_ })
+    foreach ($name in $starting) {
+        if (-not $script:LcProductFreeSaves.ContainsKey($name)) { throw "A session without the product cannot load $name`: it is not known to be free of it." }
+        if ((Get-LcSha256 (Join-Path $FixtureDir $name)) -ne $script:LcProductFreeSaves[$name]) { throw "A session without the product cannot load $name`: it has changed." }
+    }
+    $written = @()
+    foreach ($launch in @($Session.launches)) {
+        if ($launch.PSObject.Properties['product'] -or -not $launch.PSObject.Properties['harness']) { throw 'A session without the product cannot run a product scenario.' }
+        $steps = @($launch.harness.steps)
+        foreach ($step in $steps) { if ($script:LcProductFreeSteps -cnotcontains $step.op) { throw "A session without the product cannot run the step $($step.op)." } }
+        $first = @($steps)[0]
+        if ($first.op -cne 'expectMods' -or $first.match -cne 'KmgLoaderCompatHarness') { throw 'Each launch without the product has to check first that only the test mod is loaded.' }
+        $save = if ($launch.harness.PSObject.Properties['save']) { [string]$launch.harness.save } else { '' }
+        $own = $save.StartsWith('$written:') -and $written -ccontains $save.Substring(9)
+        if (-not $own -and $starting -cnotcontains $save) { throw "A session without the product cannot load '$save'." }
+        $written += @($steps | Where-Object { $_.op -ceq 'saveGame' } | ForEach-Object { [string]$_.label })
+    }
+    return $true
+}
+
+# What a launch's own report says about the product DLL, compared with what the session wants there.
+function Get-LcProductIdentityProblem([bool]$WithoutProduct, [int]$ProductEntries, [string]$Loaded, [string]$Expected) {
+    if ($WithoutProduct) { if ($ProductEntries -or $Loaded) { return 'the product was loaded in a session without it' } }
+    elseif (-not $Loaded -or $Loaded -ne $Expected) { return 'in-process product DLL is not the candidate' }
+}

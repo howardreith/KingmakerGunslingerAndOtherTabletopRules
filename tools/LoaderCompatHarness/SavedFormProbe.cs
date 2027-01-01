@@ -28,10 +28,13 @@ namespace KmgLoaderCompatHarness
     /// with and without the product installed. Three party members hold the game's longsword and take the game's own form; the
     /// form of one runs out, one is dispelled through the game's dispel rule and one is removed directly. A fourth holds the
     /// same sword and takes no form.
-    ///   setup    enters and leaves the form without a save, then enters it again and leaves the game ready to save;
+    ///   unsaved  enters and leaves the form, attacks and never saves;
+    ///   setup    enters the form and leaves the game ready to save;
     ///   continue ends the forms in the process that saved;
     ///   loaded   ends the forms in a new process that loaded the save.
-    /// Without a load every sword must come back. What a load does is recorded, not judged.
+    /// The dispel has a bonus of 100, so that its check cannot fail: it stands for a dispel that succeeded, not for a caster's odds.
+    /// Every sword carries its own mark in the item's saved time, since the game gives an item no lasting identity. Object
+    /// numbers in the record hold within one process only. Without a load every sword must come back. What a load does is recorded, not judged.
     /// </summary>
     internal sealed class SavedFormProbe : IOwnedProbe, IGlobalRulebookHandler<RuleAttackWithWeapon>
     {
@@ -74,7 +77,7 @@ namespace KmgLoaderCompatHarness
                     record["productLoaded"] = AppDomain.CurrentDomain.GetAssemblies().Any(value => value.GetName().Name == "KingmakerGunslinger");
                     EventBus.Subscribe(this);
                     subscribed = true;
-                    routine = stage == "setup" ? Setup() : stage == "continue" || stage == "loaded" ? End(stage) : throw new ArgumentException("unknown stage " + stage);
+                    routine = stage == "setup" || stage == "unsaved" ? Setup(stage == "unsaved") : stage == "continue" || stage == "loaded" ? End(stage) : throw new ArgumentException("unknown stage " + stage);
                 }
 
                 if (waiting != null)
@@ -144,7 +147,7 @@ namespace KmgLoaderCompatHarness
 
         private static Buff FormOn(UnitEntityData unit) { return unit.Buffs.RawFacts.OfType<Buff>().FirstOrDefault(value => value.Blueprint.name == FormName); }
 
-        private IEnumerator<object> Setup()
+        private IEnumerator<object> Setup(bool unsaved)
         {
             Game game = Game.Instance;
             Func<bool> maySave = () => !game.Player.IsInCombat && game.SaveManager.IsSaveAllowed();
@@ -161,23 +164,21 @@ namespace KmgLoaderCompatHarness
                 LevelOnce(unit);
                 foreach (HandSlot hand in new[] { unit.Body.SecondaryHand, unit.Body.PrimaryHand }) if (hand.HasItem) hand.RemoveItem();
                 unit.Body.PrimaryHand.InsertItem(new ItemEntityWeapon(longsword));
+                unit.Body.PrimaryHand.MaybeItem.Time = Mark(name);
             }
             yield return Frames(5);
             Remember(units);
             Observe("0 armed", units);
 
-            foreach (string name in Ends) units[name].Descriptor.AddBuff(Form(), units[name], TimeSpan.FromSeconds(6));
-            yield return Frames(3);
-            Observe("1 in the form, not saved", units);
-            foreach (string name in Ends) Expect(units[name].Body.IsPolymorphed, name + " did not take the form");
-            foreach (object wait in EndForms(units)) yield return wait;
-            Observe("2 form ended, no save", units);
-            Kept("2 form ended, no save", Ends);
-
             foreach (string name in Ends) units[name].Descriptor.AddBuff(Form(), units[name], TimeSpan.FromSeconds(FormSeconds));
             yield return Frames(3);
-            Observe("3 in the form, saving", units);
-            foreach (string name in Ends) Expect(units[name].Body.IsPolymorphed, name + " is not in the form before saving");
+            Observe("1 in the form, " + (unsaved ? "never saved" : "saving"), units);
+            foreach (string name in Ends) Expect(units[name].Body.IsPolymorphed, name + " did not take the form");
+            if (unsaved)
+            {
+                foreach (object wait in EndAttackAndSwitch("unsaved", units)) yield return wait;
+                yield break;
+            }
             Expect(maySave(), "the game does not allow a save here");
         }
 
@@ -189,12 +190,21 @@ namespace KmgLoaderCompatHarness
             var units = Ends.Concat(new[] { Bystander }).ToDictionary(name => name,
                 name => game.Player.PartyCharacters.Select(value => value.Value).Single(value => value != null && value.Descriptor.CustomName == Prefix + name));
             Remember(units);
-            Observe("4 " + from + ", in the form", units);
+            Observe("2 " + from + ", in the form", units);
             foreach (string name in Ends) Expect(units[name].Body.IsPolymorphed, name + " is not in the form after the save");
-            foreach (object wait in EndForms(units)) yield return wait;
-            string ended = "5 " + from + ", form ended";
+            foreach (object wait in EndAttackAndSwitch(from, units)) yield return wait;
+        }
+
+        private static TimeSpan Mark(string name) { return TimeSpan.FromSeconds(7001 + (name == Bystander ? Ends.Length : Array.IndexOf(Ends, name))); }
+
+        /// <summary>Ends the forms, lets everyone attack once and switches the weapon sets.</summary>
+        private IEnumerable<object> EndAttackAndSwitch(string from, Dictionary<string, UnitEntityData> units)
+        {
+            Game game = Game.Instance;
+            foreach (object wait in EndForms(from, units)) yield return wait;
+            string ended = "5 " + from + ", every form ended";
             Observe(ended, units);
-            Kept(ended, from == "continue" ? Ends.Concat(new[] { Bystander }) : new[] { Bystander });
+            Kept(ended, from != "loaded" ? Ends.Concat(new[] { Bystander }) : new[] { Bystander });
 
             UnitEntityData main = game.Player.MainCharacter.Value;
             hostile = Hostile(main, main.Position + new Vector3(2.5f, 0f, 3f));
@@ -234,12 +244,13 @@ namespace KmgLoaderCompatHarness
                 RuleAttackWithWeapon attack = attacks.Skip(before).FirstOrDefault(value => ReferenceEquals(value.Initiator, unit));
                 next[pair.Key] = attack == null ? null : new JObject
                 {
-                    ["weapon"] = attack.Weapon.Blueprint.name, ["ownSword"] = ReferenceEquals(attack.Weapon, swords[pair.Key]),
+                    ["weapon"] = attack.Weapon.Blueprint.name, ["weaponObject"] = Number(attack.Weapon), ["ownSword"] = ReferenceEquals(attack.Weapon, swords[pair.Key]),
                     ["attackBonus"] = attack.AttackRoll == null ? 0 : attack.AttackRoll.AttackBonus,
+                    ["attackBonusFrom"] = attack.AttackRoll == null || attack.AttackRoll.AttackBonusRule == null ? null : Sources(attack.AttackRoll.AttackBonusRule.BonusSources),
                     ["damageDice"] = attack.WeaponStats == null ? null : attack.WeaponStats.DamageDescription.Count == 0 ? null : attack.WeaponStats.DamageDescription[0].Dice.ToString()
                 };
                 Expect(attack != null, pair.Key + " made no attack (" + command.Result + ", enemy conscious " + hostile.Descriptor.State.IsConscious + ")");
-                if (attack != null && (from == "continue" || pair.Key == Bystander)) Expect((bool)next[pair.Key]["ownSword"], pair.Key + " did not attack with its own sword");
+                if (attack != null && (from != "loaded" || pair.Key == Bystander)) Expect((bool)next[pair.Key]["ownSword"], pair.Key + " did not attack with its own sword");
                 unit.Commands.InterruptAll(true);
             }
             Observe("6 " + from + ", after the attack", units);
@@ -256,18 +267,24 @@ namespace KmgLoaderCompatHarness
             Kept("7 " + from + ", weapon sets switched and back", Ends.Concat(new[] { Bystander }));
         }
 
-        private IEnumerable<object> EndForms(Dictionary<string, UnitEntityData> units)
+        private IEnumerable<object> EndForms(string from, Dictionary<string, UnitEntityData> units)
         {
             Game game = Game.Instance;
             UnitEntityData caster = units["dispelled"];
             var dispel = new RuleDispelMagic(caster, caster, FormOn(caster), RuleDispelMagic.CheckType.CasterLevel, Kingmaker.EntitySystem.Stats.StatType.Unknown) { Bonus = 100 };
             Rulebook.Trigger(dispel);
             Expect(dispel.Success, "the dispel check failed");
+            Observe("3 " + from + ", dispelled, same frame", units);
             FormOn(units["removed"]).Remove();
+            Observe("3 " + from + ", dispelled and removed, same frame", units);
+            Expect(!units["dispelled"].Body.IsPolymorphed && !units["removed"].Body.IsPolymorphed && units["expires"].Body.IsPolymorphed, "the dispelled and the removed form did not end first");
+            yield return Frames(3);
+            Observe("4 " + from + ", dispelled and removed, three frames later", units);
             game.IsPaused = false;
             double started = Now();
             yield return Until("the form to run out", () => FormOn(units["expires"]) == null, (float)FormSeconds + 60);
-            record["secondsUntilExpiry_" + record.Count] = Math.Round(Now() - started, 1);
+            record["secondsUntilExpiry"] = Math.Round(Now() - started, 1);
+            Observe("4 " + from + ", expired, the frame it was seen", units);
             yield return Frames(30);
             game.IsPaused = true;
             foreach (string name in Ends) Expect(!units[name].Body.IsPolymorphed, name + " is still in the form");
@@ -294,27 +311,68 @@ namespace KmgLoaderCompatHarness
                 rows[pair.Key] = new JObject
                 {
                     ["unit"] = unit.UniqueId, ["inForm"] = unit.Body.IsPolymorphed, ["set"] = unit.Body.CurrentHandEquipmentSetIndex,
-                    ["ownPrimary"] = Slot(own.PrimaryHand), ["ownSecondary"] = Slot(own.SecondaryHand),
+                    ["ownPrimary"] = Slot(own.PrimaryHand, sword), ["ownSecondary"] = Slot(own.SecondaryHand, sword),
                     ["handWeapon"] = unit.Body.PrimaryHand.MaybeWeapon == null ? null : unit.Body.PrimaryHand.MaybeWeapon.Blueprint.name,
                     ["attackWeapon"] = attackWeapon == null ? null : attackWeapon.Blueprint.name,
                     ["ownSwordInHand"] = sword != null && ReferenceEquals(unit.Body.PrimaryHand.MaybeWeapon, sword) && ReferenceEquals(attackWeapon, sword),
-                    ["swordInstance"] = sword == null ? null : System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(sword).ToString("x8"),
+                    ["attackWeaponObject"] = Number(attackWeapon), ["trackedSwordObject"] = Number(sword), ["markExpected"] = Mark(pair.Key).TotalSeconds,
                     ["swordsInParty"] = Game.Instance.Player.Inventory.Count(value => value.Blueprint.name == Sword),
-                    ["attackBonus"] = unit.Stats.AdditionalAttackBonus.ModifiedValue, ["damageBonus"] = unit.Stats.AdditionalDamage.ModifiedValue,
-                    ["facts"] = unit.Descriptor.Progression.Features.Enumerable.Count(), ["buffs"] = unit.Buffs.RawFacts.Count,
-                    ["abilities"] = unit.Descriptor.Abilities.Enumerable.Count(), ["toggles"] = unit.Descriptor.ActivatableAbilities.Enumerable.Count()
+                    ["attackBonus"] = unit.Stats.AdditionalAttackBonus.ModifiedValue, ["attackBonusFrom"] = Modifiers(unit.Stats.AdditionalAttackBonus),
+                    ["damageBonus"] = unit.Stats.AdditionalDamage.ModifiedValue, ["damageBonusFrom"] = Modifiers(unit.Stats.AdditionalDamage),
+                    ["withThisWeapon"] = attackWeapon == null ? null : WithWeapon(unit, attackWeapon),
+                    ["features"] = Names(unit.Descriptor.Progression.Features.RawFacts.Select(value => value.Blueprint.name)),
+                    ["buffs"] = Names(unit.Buffs.RawFacts.OfType<Buff>().Select(value => value.Blueprint.name)),
+                    ["abilities"] = Names(unit.Descriptor.Abilities.RawFacts.Select(value => value.Blueprint.name + (new Kingmaker.UnitLogic.Abilities.AbilityData((Kingmaker.UnitLogic.Abilities.Ability)value).IsAvailable ? "" : " (unavailable)"))),
+                    ["toggles"] = Names(unit.Descriptor.ActivatableAbilities.RawFacts.Cast<Kingmaker.UnitLogic.ActivatableAbilities.ActivatableAbility>()
+                        .Select(value => value.Blueprint.name + (value.IsOn ? " (on" : " (off") + (value.IsAvailable ? ")" : ", unavailable)")))
                 };
             }
         }
 
-        private static JObject Slot(HandSlot slot)
+        private static JArray Names(IEnumerable<string> names) { return new JArray(names.OrderBy(value => value, StringComparer.Ordinal).Cast<object>().ToArray()); }
+
+        private static string Number(ItemEntity item) { return item == null ? null : System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(item).ToString("x8"); }
+
+        private static JArray Modifiers(Kingmaker.EntitySystem.Stats.ModifiableValue value)
         {
-            return new JObject { ["item"] = slot.MaybeItem == null ? null : slot.MaybeItem.Blueprint.name, ["active"] = slot.Active, ["disabled"] = slot.Disabled };
+            return Names(value.Modifiers.Select(one => one.ModDescriptor + " " + one.ModValue + " from " + (one.Source == null ? "?" : one.Source.Blueprint.name)));
+        }
+
+        private static JArray Sources(IEnumerable<BonusSource> sources)
+        {
+            return Names(sources.Select(one => one.Bonus + " from " + (one.Source == null ? "?" : one.Source.Blueprint.name)));
+        }
+
+        /// <summary>What the game would add to an attack with the weapon that it would use now. Nothing is rolled.</summary>
+        private static JObject WithWeapon(UnitEntityData unit, ItemEntityWeapon weapon)
+        {
+            var bonus = Rulebook.Trigger(new RuleCalculateAttackBonusWithoutTarget(unit, weapon, 0));
+            var stats = Rulebook.Trigger(new RuleCalculateWeaponStats(unit, weapon, null));
+            return new JObject
+            {
+                ["attackBonus"] = bonus.Result, ["from"] = Sources(bonus.BonusSources),
+                ["damage"] = Names(stats.DamageDescription.Select(one => one.Dice + "+" + one.Bonus)), ["enhancement"] = stats.EnhancementTotal
+            };
+        }
+
+        /// <summary>What lies in the slot now, and whether that is the very sword the unit started this stage with.</summary>
+        private static JObject Slot(HandSlot slot, ItemEntity tracked)
+        {
+            ItemEntity item = slot.MaybeItem;
+            return new JObject
+            {
+                ["item"] = item == null ? null : item.Blueprint.name, ["object"] = Number(item), ["isTheTrackedSword"] = item != null && ReferenceEquals(item, tracked),
+                ["mark"] = item == null ? null : (JToken)item.Time.TotalSeconds, ["active"] = slot.Active, ["disabled"] = slot.Disabled
+            };
         }
 
         private void Kept(string moment, IEnumerable<string> names)
         {
             foreach (string name in names) Expect((bool)record[moment][name]["ownSwordInHand"], moment + ": " + name + " does not hold its sword");
+            // Whatever the hand shows: each sword stays in its own slot, and it is the one that was marked before the save.
+            foreach (JProperty row in ((JObject)record[moment]).Properties())
+                Expect((bool)row.Value["ownPrimary"]["isTheTrackedSword"] && (double)row.Value["ownPrimary"]["mark"] == (double)row.Value["markExpected"] && (int)row.Value["swordsInParty"] == Ends.Length + 1,
+                    moment + ": " + row.Name + "'s own slot does not hold its own sword");
         }
 
         private static UnitEntityData Companion(string name, Vector3 at)

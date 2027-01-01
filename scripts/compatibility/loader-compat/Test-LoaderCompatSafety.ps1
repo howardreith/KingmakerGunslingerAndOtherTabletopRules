@@ -47,6 +47,39 @@ try {
         $bt.value.PSObject.Properties.Remove('tentacleProfile')
         Assert-That ((Get-Refusal { Select-LcTentacleRoute $bt 'umm-0.31.1' 'bt-fix-14' $false }) -like '*pinned recipe*') "tentacle-$leaf-missing-refused"
     }
+    # Leaving the product out: only for the recipe whose every input is free of it, and only when it says so plainly.
+    $freeDir = Join-Path $fixture 'product-free'
+    New-Item -ItemType Directory -Force -Path $freeDir | Out-Null
+    $freeSave = 'KMCS_AFTER_NORMAL_012_MODONLY.zks'
+    'stands for the save' | Set-Content (Join-Path $freeDir $freeSave)
+    $realFreeSaves = $script:LcProductFreeSaves
+    $script:LcProductFreeSaves = @{ $freeSave = (Get-LcSha256 (Join-Path $freeDir $freeSave)) }
+    try {
+        $omit = { param([scriptblock]$Change) $one = (Read-LcJSONDocument (Join-Path $PSScriptRoot 'sessions\saved-form-longsword-game-only.json')).value; if ($Change) { & $Change $one | Out-Null }; Test-LcProductOmission $one $freeDir }
+        $refuse = { param([string]$Name, [string]$Expected, [scriptblock]$Change) Assert-That ((Get-Refusal { & $omit $Change }) -like $Expected) $Name }
+        Assert-That ((& $omit $null) -eq $true) 'omission-clean-recipe-accepted'
+        Assert-That ((& $omit { param($s) $s.PSObject.Properties.Remove('withoutProduct') }) -eq $false) 'omission-absent-flag-keeps-product'
+        Assert-That ((& $omit { param($s) $s.withoutProduct = $false }) -eq $false) 'omission-false-flag-keeps-product'
+        foreach ($bad in @('false', 'true', 1, 0, $null)) { & $refuse 'omission-malformed-flag-refused' '*must be true or false*' { param($s) $s.withoutProduct = $bad } }
+        & $refuse 'omission-product-scenario-refused' '*product scenario*' { param($s) $s.launches[0] | Add-Member product ([pscustomobject]@{ scenario = 'any' }) }
+        & $refuse 'omission-other-mods-refused' '*names other mods*' { param($s) $s.ownerMods = @('CallOfTheWild') }
+        & $refuse 'omission-product-step-refused' '*cannot run the step kmgDeedLifecycle*' { param($s) $s.launches[0].harness.steps[1].op = 'kmgDeedLifecycle' }
+        & $refuse 'omission-dependent-save-refused' '*not known to be free*' { param($s) $s.fixtureSaves = @('Manual_299_KMG_AUTOMATION_WORKING.zks') }
+        & $refuse 'omission-unnamed-save-refused' "*cannot load 'Manual_299*" { param($s) $s.launches[0].harness.save = 'Manual_299_KMG_AUTOMATION_WORKING.zks' }
+        & $refuse 'omission-foreign-written-save-refused' '*cannot load*written*' { param($s) $s.launches[1].harness.save = '$written:another' }
+        & $refuse 'omission-missing-mod-check-refused' '*check first*' { param($s) $s.launches[2].harness.steps[0].match = 'KingmakerGunslinger,KmgLoaderCompatHarness' }
+        'another content' | Set-Content (Join-Path $freeDir $freeSave)
+        & $refuse 'omission-changed-save-refused' '*it has changed*' $null
+        $written = (Read-LcJSONDocument (Join-Path $PSScriptRoot 'sessions\saved-form-longsword-alone.json')).value
+        Assert-That ((Test-LcProductOmission $written $freeDir) -eq $false) 'omission-ordinary-session-keeps-product'
+    }
+    finally { $script:LcProductFreeSaves = $realFreeSaves }
+    Assert-That (-not (Get-LcProductIdentityProblem $true 0 '' '')) 'omission-identity-none-accepted'
+    Assert-That ((Get-LcProductIdentityProblem $true 1 'aa' '') -like '*was loaded*') 'omission-identity-loaded-refused'
+    Assert-That (-not (Get-LcProductIdentityProblem $false 1 'aa' 'aa')) 'ordinary-identity-accepted'
+    Assert-That ((Get-LcProductIdentityProblem $false 1 'bb' 'aa') -like '*not the candidate*') 'ordinary-identity-other-dll-refused'
+    Assert-That ((Get-LcProductIdentityProblem $false 0 '' 'aa') -like '*not the candidate*') 'ordinary-identity-missing-refused'
+
     $paired = Read-LcJSONDocument (Join-Path $PSScriptRoot 'sessions\black-tentacles-mounted.json')
     $expanded = Read-LcJSONDocument (Join-Path $PSScriptRoot 'sessions\black-tentacles-custom-spells.json')
     Assert-That ((Get-Refusal { Select-LcTentacleRoute $paired 'umm-0.31.1' 'bt-fix-17' $false '0.2.24' }) -like '*validated Mounted*') 'tentacle-unknown-release'
@@ -903,6 +936,11 @@ $requiredCoverage = @(
     'tentacle-mvid-refused-0.3.6', 'tentacle-dll-refused-0.3.6', 'tentacle-extra-refused-0.3.6',
     'suggestion-placed-settings-mismatch-restores-and-cleans',
     'suggestion-old-native-observer-refused', 'suggestion-attributed-native-observer-accepted',
+    'omission-clean-recipe-accepted', 'omission-absent-flag-keeps-product', 'omission-false-flag-keeps-product', 'omission-malformed-flag-refused',
+    'omission-product-scenario-refused', 'omission-other-mods-refused', 'omission-product-step-refused', 'omission-dependent-save-refused',
+    'omission-unnamed-save-refused', 'omission-foreign-written-save-refused', 'omission-missing-mod-check-refused', 'omission-changed-save-refused',
+    'omission-ordinary-session-keeps-product', 'omission-identity-none-accepted', 'omission-identity-loaded-refused',
+    'ordinary-identity-accepted', 'ordinary-identity-other-dll-refused', 'ordinary-identity-missing-refused',
     'all-fixture-transactions-released')
 $missing = @($requiredCoverage | Where-Object { -not $ran.Contains($_) })
 if ($checks -eq 0 -or $missing.Count) { throw "Loader-compatibility safety checks did not run the required coverage ($checks checks; missing: $($missing -join ', '))." }
