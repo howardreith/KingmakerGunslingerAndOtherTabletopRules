@@ -476,8 +476,10 @@ namespace KmgLoaderCompatHarness
             return record;
         }
 
-        /// <summary>Read from the item's own collection: the list behind Enchantments is refreshed only once in a frame.</summary>
-        private static string[] Tokens(ItemEntityWeapon item) => item.EnchantmentsCollection.RawFacts.Where(value => value.Blueprint.ComponentsArray.Any(part => part != null && part.GetType().Name == "FirearmStateTokenComponent")).Select(value => value.Blueprint.AssetGuid).ToArray();
+        /// <summary>Read from the item's own collection: the list behind Enchantments is refreshed only once in a frame. A new plain item has none.</summary>
+        private static IEnumerable<ItemEnchantment> Layers(ItemEntity item) => item.EnchantmentsCollection == null ? Enumerable.Empty<ItemEnchantment>() : item.EnchantmentsCollection.RawFacts.Cast<ItemEnchantment>();
+
+        private static string[] Tokens(ItemEntityWeapon item) => Layers(item).Where(value => value.Blueprint.ComponentsArray.Any(part => part != null && part.GetType().Name == "FirearmStateTokenComponent")).Select(value => value.Blueprint.AssetGuid).ToArray();
 
         private static IList Projects(UnitEntityData caster, out object timer)
         {

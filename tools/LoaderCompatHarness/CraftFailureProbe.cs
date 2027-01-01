@@ -174,7 +174,7 @@ namespace KmgLoaderCompatHarness
                     Indexed = index.Keys.Cast<object>().SelectMany(key => new[] { key, index[key] }).ToArray(),
                     Bonds = Kingmaker.UI.Common.UIUtility.GetGroup(true).Select(unit => CraftCall("GetBondedItemComponentForCaster", unit.Descriptor, false)).SelectMany(bond => bond == null ? new object[2] : new[] { BondField(bond, "ownerItem").GetValue(bond), BondField(bond, "everyoneElseItem").GetValue(bond) }).ToArray(),
                     Items = player.Inventory.Concat(player.SharedStash).Select(item => item.Blueprint.AssetGuid + " x" + item.Count + " @" + item.InventorySlotIndex + " t" + item.Time.Ticks)
-                        .Concat(weapons.Select(item => Held(item) + " " + string.Join(",", item.EnchantmentsCollection.RawFacts.Cast<ItemEnchantment>().Select(value => value.Blueprint.AssetGuid + "/" + value.EndTime).OrderBy(value => value, StringComparer.Ordinal)))).ToArray()
+                        .Concat(weapons.Select(item => Held(item) + " " + string.Join(",", Layers(item).Select(value => value.Blueprint.AssetGuid + "/" + value.EndTime).OrderBy(value => value, StringComparer.Ordinal)))).ToArray()
                 };
             }
 
