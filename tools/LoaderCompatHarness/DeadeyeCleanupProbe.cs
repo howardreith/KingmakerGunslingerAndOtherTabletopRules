@@ -40,6 +40,22 @@ namespace KmgLoaderCompatHarness
 
         private IEnumerator<object> DeadeyeCleanup()
         {
+            // The probe turns this mode on. It has to be off before, or that change could not be seen on a machine that plays in turns.
+            var mode = SettingsRoot.Instance.EnableTurnBasedMode;
+            bool machineMode = mode.CurrentValue;
+            Record["turnBasedSettingOfThisMachine"] = machineMode;
+            mode.CurrentValue = false;
+            Game.Instance.TurnBasedCombatController.Activate();
+            try { foreach (object wait in DeadeyeCleanupFaults()) yield return wait; }
+            finally
+            {
+                mode.CurrentValue = machineMode;
+                Game.Instance.TurnBasedCombatController.Activate();
+            }
+        }
+
+        private IEnumerable<object> DeadeyeCleanupFaults()
+        {
             Game.Instance.IsPaused = true;
             for (int frame = 0; frame < 30; frame++) yield return null;
             // Guests of this area walk out by themselves while its scene plays. Watched first with no probe in the game, so that
@@ -59,8 +75,12 @@ namespace KmgLoaderCompatHarness
             Record["faults"] = rows;
             foreach (string fault in new[] { "setup", "mid-step", "timeout", "none" })
             {
+              // The game's turn display sometimes gets stuck before the actor's turn. Then the probe ends by itself without reaching
+              // the fault. That ending has to be clean as well, and the fault is tried again.
+              for (int attempt = 1; ; attempt++)
+              {
                 var row = new JObject();
-                rows[fault] = row;
+                rows[attempt == 1 ? fault : fault + " #" + attempt] = row;
                 var values = new Dictionary<string, string>(ids) { ["mode"] = "cleanup", ["fault"] = fault };
                 var inner = new DeedLifecycleProbe(evidenceDirectory, "deadeye-cleanup-" + fault, "deadeyeArmedRange", values);
                 var slot = new ProbeSlot();
@@ -95,13 +115,15 @@ namespace KmgLoaderCompatHarness
                 row["cases"] = inner.Record["cases"];
                 if (left.Length != 0) findings.Add(fault + ": left behind " + string.Join(", ", left));
                 if (outcome.Cleanup.Failures.Count != 0) findings.Add(fault + ": a release failed");
+                row["turnDisplayStuck"] = dirty == null && (outcome.TestFailure ?? string.Empty).IndexOf("never got a usable turn", StringComparison.Ordinal) >= 0;
+                if ((bool)row["turnDisplayStuck"] && attempt < 3) continue;
                 if (fault == "none")
                 {
                     JToken measured = inner.Record["cases"]?[CleanupCase];
                     if (!string.IsNullOrEmpty(outcome.TestFailure)) findings.Add("the case after the faults failed: " + FirstLine(outcome.TestFailure));
                     if (measured?["sightRestored"]?.Value<bool>() != true || measured["lineOfSightBlocked"]?.Value<bool>() != true)
                         findings.Add("the case after the faults did not measure its blocked line of sight");
-                    continue;
+                    break;
                 }
                 string expected = fault == "timeout" ? "injected step timeout" : "injected " + fault + " failure";
                 if ((outcome.TestFailure ?? string.Empty).IndexOf(expected, StringComparison.Ordinal) < 0)
@@ -109,6 +131,8 @@ namespace KmgLoaderCompatHarness
                 // A fault that changed nothing proves nothing about the cleanup.
                 foreach (string kind in fault == "setup" ? new[] { "units", "silenced" } : new[] { "units", "silenced", "subscriptions", "sightSegments", "turnBasedSetting" })
                     if (dirty == null || (kind == "units" ? !added.Except(Ids(before, "unitIds")).Any() : JToken.DeepEquals(before[kind], dirty[kind]))) findings.Add(fault + ": " + kind + " had not changed when the fault was injected");
+                break;
+              }
             }
         }
 
