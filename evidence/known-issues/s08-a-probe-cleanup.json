@@ -2,6 +2,3000 @@
  "case": "S08-A",
  "machine": "DATA (Windows 10) or old laptop (HOWARD-LAPTOP), disposable game copies",
  "runs": {
+  "round2": {
+   "what": "Round 2: every fault is a step of its own, ended by the runner; two launches with a release that is made to fail",
+   "run": "20270101T131805Z-umm-0.31.1-deadeye-probe-cleanup",
+   "session": "deadeye-probe-cleanup",
+   "machine": "DATA",
+   "summarySha256": "853e0a15fccef6aa7836d4bf0a3514155dcd8debb89f2d1b45295349ed5d63da",
+   "package": {
+    "mode": "build-local",
+    "version": "0.0.223",
+    "producerCommit": "2b7528ee5fc65dfc7e5236d84435a93b3222e2a3",
+    "packageSha256": "a621840ab437066658766e8871b6a779a025556f0101f3af5fe3a6d35c697d63",
+    "dllSha256": "87b5de4504aa074a0eb0ff3542b83f7fe28057e5eb633565cd1db8399f51d44f"
+   },
+   "loader": "umm-0.31.1",
+   "mods": {
+    "KingmakerGunslinger": {
+     "dllSha256": "87b5de4504aa074a0eb0ff3542b83f7fe28057e5eb633565cd1db8399f51d44f"
+    },
+    "KmgLoaderCompatHarness": {
+     "dllSha256": "e133631b8c050164a952b14c7b1f4d5e30662c6895abef868815fdcfcce8e04e"
+    }
+   },
+   "result": "pass",
+   "restoration": {
+    "transactionSucceeded": true,
+    "registryRestored": true,
+    "ownerIntegrity": "verified",
+    "ownerSaveFiles": 95,
+    "ownerSavesUnchanged": true,
+    "ownerInstallUnchanged": true,
+    "registry": {
+     "status": "verified",
+     "sha256Before": "cde8c4b87b10ceda36b824311605c817ea48f2e4e03ecb946ce48908f158f5cb",
+     "sha256After": "cde8c4b87b10ceda36b824311605c817ea48f2e4e03ecb946ce48908f158f5cb"
+    }
+   },
+   "launches": [
+    {
+     "label": "01-deadeye-probe-cleanup",
+     "seconds": 187,
+     "verdict": "PASS",
+     "problems": [],
+     "harness": "passed",
+     "log": {
+      "present": [
+       "[blueprints][initialize.complete] x1"
+      ],
+      "absent": [
+       "[initialize.root-cause] x0",
+       "[initialize.failed] x0"
+      ],
+      "once": []
+     },
+     "activeMods": [
+      "KingmakerGunslinger 0.0.223",
+      "KmgLoaderCompatHarness 0.1.0"
+     ],
+     "harnessResultSha256": "7ada706007262fe97d6657ffdf5121144c24f8f30dfaa56878af3de70d31dfa6",
+     "steps": [
+      {
+       "step": "kmgDeedLifecycle[before](deadeyeCleanupBefore)",
+       "label": null,
+       "status": "Done",
+       "failure": null
+      },
+      {
+       "step": "kmgDeedLifecycle[fault-setup](deadeyeArmedRange)",
+       "label": null,
+       "status": "Done",
+       "failure": null
+      },
+      {
+       "step": "kmgDeedLifecycle[after-setup](deadeyeCleanupAfter)",
+       "label": null,
+       "status": "Done",
+       "failure": null
+      },
+      {
+       "step": "kmgDeedLifecycle[fault-mid-step](deadeyeArmedRange)",
+       "label": null,
+       "status": "Done",
+       "failure": null
+      },
+      {
+       "step": "kmgDeedLifecycle[after-mid-step](deadeyeCleanupAfter)",
+       "label": null,
+       "status": "Done",
+       "failure": null
+      },
+      {
+       "step": "kmgDeedLifecycle[fault-timeout](deadeyeArmedRange)",
+       "label": null,
+       "status": "Done",
+       "failure": null
+      },
+      {
+       "step": "kmgDeedLifecycle[after-timeout](deadeyeCleanupAfter)",
+       "label": null,
+       "status": "Done",
+       "failure": null
+      },
+      {
+       "step": "kmgDeedLifecycle[fault-none](deadeyeArmedRange)",
+       "label": null,
+       "status": "Done",
+       "failure": null
+      },
+      {
+       "step": "kmgDeedLifecycle[after-none](deadeyeCleanupAfter)",
+       "label": null,
+       "status": "Done",
+       "failure": null
+      }
+     ],
+     "observations": {
+      "conditions": {},
+      "kmgDeedLifecycle_before": {
+       "screenshots": [],
+       "script": "deadeyeCleanupBefore",
+       "gameMode": "Default",
+       "turnBasedSetting": false,
+       "leftWithNoProbe": {
+        "seconds": 6.9,
+        "units": [
+         "3a6d13c9-5554-436c-9422-833bd44292bc StartAdventurer_3 alive"
+        ]
+       },
+       "waitingWitness": {
+        "id": "9f351fbf-6f9a-46a0-a833-014c98a4dd00",
+        "registeredIn": [
+         "the entity-creation queue"
+        ],
+        "inTheGamesUnitList": false,
+        "comparisonSays": [
+         "waiting to be created 9f351fbf-6f9a-46a0-a833-014c98a4dd00"
+        ],
+        "comparisonSaysAfterRemoval": [],
+        "registeredAfterRemoval": []
+       },
+       "stateBefore": {
+        "units": 24,
+        "unitIds": [
+         "0d0d88d9-d86f-4de7-8c9c-1b21bdfffce3",
+         "1d2b2f6c-9a68-42e4-9a5c-29af9c5467a0",
+         "2a7077a4-287f-4015-bee3-b9f31b5b5ca7",
+         "2b598792-7809-410c-89e8-744f469eb297",
+         "2cc13d5c-3100-4a38-a74c-318d77942470",
+         "3a6cfb6a-b62f-4587-a621-36bf19d3b7c0",
+         "3d117688-e4e1-41f8-a8e4-4efd4aa30153",
+         "530efe6a-c273-49a6-9c7a-cf5687e9b6aa",
+         "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+         "6179d8d7-4290-4718-a1d6-15051d173217",
+         "67c5e348-b830-4cda-9c28-785af8b842d4",
+         "720effbb-230d-44ed-9bc7-085a84adfe27",
+         "a50dc2a0-5fb7-42f7-ac76-7b7f209d660a",
+         "a84e4c0c-1ec6-400e-8f1a-9780d922a825",
+         "ab52a69e-fa55-4544-a970-0e3016308a66",
+         "ac535472-8ab5-49d4-a8bb-a2bd8fa0d61d",
+         "b35b0816-aac7-41d0-bc45-9deb98ac8c7a",
+         "b3639f7f-9dc0-49bc-89eb-36eb952e5922",
+         "b474163d-1ddf-4fd5-b840-846f2b42b74b",
+         "bb765a07-bccc-46ae-92a9-4dd78fad7812",
+         "c2fc6213-46d6-4d48-a986-d71cc741b604",
+         "d02f9fbb-cc1f-4d5e-abe3-9f55502c19d0",
+         "ef7b9104-8442-48f0-8b29-d67017010a2d",
+         "f869d445-bed1-41ef-b781-8955c117ec0f"
+        ],
+        "waiting": [],
+        "silenced": [],
+        "subscriptions": {
+         "Observer": 1
+        },
+        "sightSegments": 0,
+        "turnBasedSetting": false,
+        "turnBasedCombat": false,
+        "partyInCombat": false,
+        "ammunition": {
+         "blackPowder": 0,
+         "leadBalls": 0,
+         "paperCartridges": 0
+        },
+        "forcedRollWaiting": false,
+        "paused": true
+       },
+       "buffEvents": [],
+       "attackRollsOnWatchedUnits": [],
+       "damageOnWatchedUnits": [],
+       "pausesLifted": 0,
+       "gameModeAtEnd": "Pause",
+       "findings": [],
+       "endedBecause": "",
+       "turnBasedCombat": false,
+       "termination": {
+        "step": "0|kmgDeedLifecycle_before",
+        "testFailure": "",
+        "passed": true,
+        "isolationRestored": true,
+        "cleanupAttempted": [
+         "suspended script",
+         "what the script owns",
+         "magic circle scroll state",
+         "reporter repairs state",
+         "native projectile reader",
+         "projectile camera",
+         "event subscription",
+         "forced natural roll",
+         "pause",
+         "blueprint clone 1 of 1"
+        ],
+        "cleanupFailures": []
+       }
+      },
+      "kmgDeedLifecycle_fault-setup": {
+       "screenshots": [],
+       "script": "deadeyeArmedRange",
+       "gameMode": "Pause",
+       "turnBasedSetting": false,
+       "silencedUnits": 24,
+       "mode": "cleanup",
+       "laneMeters": 21.0,
+       "stateAtFault": {
+        "units": 24,
+        "unitIds": [
+         "0d0d88d9-d86f-4de7-8c9c-1b21bdfffce3",
+         "1d2b2f6c-9a68-42e4-9a5c-29af9c5467a0",
+         "2a7077a4-287f-4015-bee3-b9f31b5b5ca7",
+         "2b598792-7809-410c-89e8-744f469eb297",
+         "2cc13d5c-3100-4a38-a74c-318d77942470",
+         "3a6cfb6a-b62f-4587-a621-36bf19d3b7c0",
+         "3d117688-e4e1-41f8-a8e4-4efd4aa30153",
+         "530efe6a-c273-49a6-9c7a-cf5687e9b6aa",
+         "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+         "6179d8d7-4290-4718-a1d6-15051d173217",
+         "67c5e348-b830-4cda-9c28-785af8b842d4",
+         "720effbb-230d-44ed-9bc7-085a84adfe27",
+         "a50dc2a0-5fb7-42f7-ac76-7b7f209d660a",
+         "a84e4c0c-1ec6-400e-8f1a-9780d922a825",
+         "ab52a69e-fa55-4544-a970-0e3016308a66",
+         "ac535472-8ab5-49d4-a8bb-a2bd8fa0d61d",
+         "b35b0816-aac7-41d0-bc45-9deb98ac8c7a",
+         "b3639f7f-9dc0-49bc-89eb-36eb952e5922",
+         "b474163d-1ddf-4fd5-b840-846f2b42b74b",
+         "bb765a07-bccc-46ae-92a9-4dd78fad7812",
+         "c2fc6213-46d6-4d48-a986-d71cc741b604",
+         "d02f9fbb-cc1f-4d5e-abe3-9f55502c19d0",
+         "ef7b9104-8442-48f0-8b29-d67017010a2d",
+         "f869d445-bed1-41ef-b781-8955c117ec0f"
+        ],
+        "waiting": [
+         "18e361eb-4511-438b-bb86-1f0d74787713",
+         "a6a30bf8-a6b0-4691-a92a-708f7d8bdfd8"
+        ],
+        "silenced": [
+         "0d0d88d9-d86f-4de7-8c9c-1b21bdfffce3",
+         "1d2b2f6c-9a68-42e4-9a5c-29af9c5467a0",
+         "2a7077a4-287f-4015-bee3-b9f31b5b5ca7",
+         "2b598792-7809-410c-89e8-744f469eb297",
+         "2cc13d5c-3100-4a38-a74c-318d77942470",
+         "3a6cfb6a-b62f-4587-a621-36bf19d3b7c0",
+         "3d117688-e4e1-41f8-a8e4-4efd4aa30153",
+         "530efe6a-c273-49a6-9c7a-cf5687e9b6aa",
+         "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+         "6179d8d7-4290-4718-a1d6-15051d173217",
+         "67c5e348-b830-4cda-9c28-785af8b842d4",
+         "720effbb-230d-44ed-9bc7-085a84adfe27",
+         "a50dc2a0-5fb7-42f7-ac76-7b7f209d660a",
+         "a84e4c0c-1ec6-400e-8f1a-9780d922a825",
+         "ab52a69e-fa55-4544-a970-0e3016308a66",
+         "ac535472-8ab5-49d4-a8bb-a2bd8fa0d61d",
+         "b35b0816-aac7-41d0-bc45-9deb98ac8c7a",
+         "b3639f7f-9dc0-49bc-89eb-36eb952e5922",
+         "b474163d-1ddf-4fd5-b840-846f2b42b74b",
+         "bb765a07-bccc-46ae-92a9-4dd78fad7812",
+         "c2fc6213-46d6-4d48-a986-d71cc741b604",
+         "d02f9fbb-cc1f-4d5e-abe3-9f55502c19d0",
+         "ef7b9104-8442-48f0-8b29-d67017010a2d",
+         "f869d445-bed1-41ef-b781-8955c117ec0f"
+        ],
+        "subscriptions": {
+         "Observer": 1
+        },
+        "sightSegments": 0,
+        "turnBasedSetting": false,
+        "turnBasedCombat": false,
+        "partyInCombat": false,
+        "ammunition": {
+         "blackPowder": 0,
+         "leadBalls": 0,
+         "paperCartridges": 0
+        },
+        "forcedRollWaiting": false,
+        "paused": true
+       },
+       "spawnedAtFault": [
+        "18e361eb-4511-438b-bb86-1f0d74787713",
+        "a6a30bf8-a6b0-4691-a92a-708f7d8bdfd8"
+       ],
+       "spawnedRegisteredAtFault": {
+        "18e361eb-4511-438b-bb86-1f0d74787713": [
+         "the entity-creation queue"
+        ],
+        "a6a30bf8-a6b0-4691-a92a-708f7d8bdfd8": [
+         "the entity-creation queue"
+        ]
+       },
+       "turnBasedRestored": true,
+       "buffEvents": [],
+       "attackRollsOnWatchedUnits": [],
+       "damageOnWatchedUnits": [],
+       "pausesLifted": 0,
+       "gameModeAtEnd": "Pause",
+       "findings": [],
+       "endedBecause": "System.InvalidOperationException: injected setup failure\r\n  at KmgLoaderCompatHarness.DeedLifecycleProbe+<ArmedRangeCases>d__262.MoveNext () [0x001c1] in <07f7703f74e043a6a93b1a941771affc>:0 \r\n  at KmgLoaderCompatHarness.DeedLifecycleProbe+<DeadeyeArmedRange>d__260.MoveNext () [0x0013b] in <07f7703f74e043a6a93b1a941771affc>:0 \r\n  at KmgLoaderCompatHarness.DeedLifecycleProbe.Step () [0x02f8f] in <07f7703f74e043a6a93b1a941771affc>:0 ",
+       "turnBasedCombat": false,
+       "termination": {
+        "step": "1|kmgDeedLifecycle_fault-setup",
+        "testFailure": "System.InvalidOperationException: injected setup failure\r\n  at KmgLoaderCompatHarness.DeedLifecycleProbe+<ArmedRangeCases>d__262.MoveNext () [0x001c1] in <07f7703f74e043a6a93b1a941771affc>:0 \r\n  at KmgLoaderCompatHarness.DeedLifecycleProbe+<DeadeyeArmedRange>d__260.MoveNext () [0x0013b] in <07f7703f74e043a6a93b1a941771affc>:0 \r\n  at KmgLoaderCompatHarness.DeedLifecycleProbe.Step () [0x02f8f] in <07f7703f74e043a6a93b1a941771affc>:0 ",
+        "passed": false,
+        "isolationRestored": true,
+        "cleanupAttempted": [
+         "suspended script",
+         "what the script owns",
+         "magic circle scroll state",
+         "reporter repairs state",
+         "native projectile reader",
+         "projectile camera",
+         "event subscription",
+         "forced natural roll",
+         "pause",
+         "unit 1 of 2",
+         "unit 2 of 2",
+         "blueprint clone 1 of 2",
+         "blueprint clone 2 of 2"
+        ],
+        "cleanupFailures": []
+       }
+      },
+      "kmgDeedLifecycle_after-setup": {
+       "screenshots": [],
+       "script": "deadeyeCleanupAfter",
+       "gameMode": "Pause",
+       "turnBasedSetting": false,
+       "atOnce": {
+        "leftBehind": [],
+        "spawnedAtFault": [
+         "18e361eb-4511-438b-bb86-1f0d74787713",
+         "a6a30bf8-a6b0-4691-a92a-708f7d8bdfd8"
+        ],
+        "spawnedStillRegistered": {},
+        "areaUnitsGone": [],
+        "state": {
+         "units": 24,
+         "unitIds": [
+          "0d0d88d9-d86f-4de7-8c9c-1b21bdfffce3",
+          "1d2b2f6c-9a68-42e4-9a5c-29af9c5467a0",
+          "2a7077a4-287f-4015-bee3-b9f31b5b5ca7",
+          "2b598792-7809-410c-89e8-744f469eb297",
+          "2cc13d5c-3100-4a38-a74c-318d77942470",
+          "3a6cfb6a-b62f-4587-a621-36bf19d3b7c0",
+          "3d117688-e4e1-41f8-a8e4-4efd4aa30153",
+          "530efe6a-c273-49a6-9c7a-cf5687e9b6aa",
+          "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+          "6179d8d7-4290-4718-a1d6-15051d173217",
+          "67c5e348-b830-4cda-9c28-785af8b842d4",
+          "720effbb-230d-44ed-9bc7-085a84adfe27",
+          "a50dc2a0-5fb7-42f7-ac76-7b7f209d660a",
+          "a84e4c0c-1ec6-400e-8f1a-9780d922a825",
+          "ab52a69e-fa55-4544-a970-0e3016308a66",
+          "ac535472-8ab5-49d4-a8bb-a2bd8fa0d61d",
+          "b35b0816-aac7-41d0-bc45-9deb98ac8c7a",
+          "b3639f7f-9dc0-49bc-89eb-36eb952e5922",
+          "b474163d-1ddf-4fd5-b840-846f2b42b74b",
+          "bb765a07-bccc-46ae-92a9-4dd78fad7812",
+          "c2fc6213-46d6-4d48-a986-d71cc741b604",
+          "d02f9fbb-cc1f-4d5e-abe3-9f55502c19d0",
+          "ef7b9104-8442-48f0-8b29-d67017010a2d",
+          "f869d445-bed1-41ef-b781-8955c117ec0f"
+         ],
+         "waiting": [],
+         "silenced": [],
+         "subscriptions": {
+          "Observer": 1
+         },
+         "sightSegments": 0,
+         "turnBasedSetting": false,
+         "turnBasedCombat": false,
+         "partyInCombat": false,
+         "ammunition": {
+          "blackPowder": 0,
+          "leadBalls": 0,
+          "paperCartridges": 0
+         },
+         "forcedRollWaiting": false,
+         "paused": true
+        },
+        "changedAtFault": [
+         "waiting to be created 18e361eb-4511-438b-bb86-1f0d74787713",
+         "waiting to be created a6a30bf8-a6b0-4691-a92a-708f7d8bdfd8",
+         "silenced 0d0d88d9-d86f-4de7-8c9c-1b21bdfffce3",
+         "silenced 1d2b2f6c-9a68-42e4-9a5c-29af9c5467a0",
+         "silenced 2a7077a4-287f-4015-bee3-b9f31b5b5ca7",
+         "silenced 2b598792-7809-410c-89e8-744f469eb297",
+         "silenced 2cc13d5c-3100-4a38-a74c-318d77942470",
+         "silenced 3a6cfb6a-b62f-4587-a621-36bf19d3b7c0",
+         "silenced 3d117688-e4e1-41f8-a8e4-4efd4aa30153",
+         "silenced 530efe6a-c273-49a6-9c7a-cf5687e9b6aa",
+         "silenced 535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+         "silenced 6179d8d7-4290-4718-a1d6-15051d173217",
+         "silenced 67c5e348-b830-4cda-9c28-785af8b842d4",
+         "silenced 720effbb-230d-44ed-9bc7-085a84adfe27",
+         "silenced a50dc2a0-5fb7-42f7-ac76-7b7f209d660a",
+         "silenced a84e4c0c-1ec6-400e-8f1a-9780d922a825",
+         "silenced ab52a69e-fa55-4544-a970-0e3016308a66",
+         "silenced ac535472-8ab5-49d4-a8bb-a2bd8fa0d61d",
+         "silenced b35b0816-aac7-41d0-bc45-9deb98ac8c7a",
+         "silenced b3639f7f-9dc0-49bc-89eb-36eb952e5922",
+         "silenced b474163d-1ddf-4fd5-b840-846f2b42b74b",
+         "silenced bb765a07-bccc-46ae-92a9-4dd78fad7812",
+         "silenced c2fc6213-46d6-4d48-a986-d71cc741b604",
+         "silenced d02f9fbb-cc1f-4d5e-abe3-9f55502c19d0",
+         "silenced ef7b9104-8442-48f0-8b29-d67017010a2d",
+         "silenced f869d445-bed1-41ef-b781-8955c117ec0f"
+        ]
+       },
+       "afterOneSecond": {
+        "leftBehind": [],
+        "spawnedAtFault": [
+         "18e361eb-4511-438b-bb86-1f0d74787713",
+         "a6a30bf8-a6b0-4691-a92a-708f7d8bdfd8"
+        ],
+        "spawnedStillRegistered": {},
+        "areaUnitsGone": [],
+        "state": {
+         "units": 24,
+         "unitIds": [
+          "0d0d88d9-d86f-4de7-8c9c-1b21bdfffce3",
+          "1d2b2f6c-9a68-42e4-9a5c-29af9c5467a0",
+          "2a7077a4-287f-4015-bee3-b9f31b5b5ca7",
+          "2b598792-7809-410c-89e8-744f469eb297",
+          "2cc13d5c-3100-4a38-a74c-318d77942470",
+          "3a6cfb6a-b62f-4587-a621-36bf19d3b7c0",
+          "3d117688-e4e1-41f8-a8e4-4efd4aa30153",
+          "530efe6a-c273-49a6-9c7a-cf5687e9b6aa",
+          "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+          "6179d8d7-4290-4718-a1d6-15051d173217",
+          "67c5e348-b830-4cda-9c28-785af8b842d4",
+          "720effbb-230d-44ed-9bc7-085a84adfe27",
+          "a50dc2a0-5fb7-42f7-ac76-7b7f209d660a",
+          "a84e4c0c-1ec6-400e-8f1a-9780d922a825",
+          "ab52a69e-fa55-4544-a970-0e3016308a66",
+          "ac535472-8ab5-49d4-a8bb-a2bd8fa0d61d",
+          "b35b0816-aac7-41d0-bc45-9deb98ac8c7a",
+          "b3639f7f-9dc0-49bc-89eb-36eb952e5922",
+          "b474163d-1ddf-4fd5-b840-846f2b42b74b",
+          "bb765a07-bccc-46ae-92a9-4dd78fad7812",
+          "c2fc6213-46d6-4d48-a986-d71cc741b604",
+          "d02f9fbb-cc1f-4d5e-abe3-9f55502c19d0",
+          "ef7b9104-8442-48f0-8b29-d67017010a2d",
+          "f869d445-bed1-41ef-b781-8955c117ec0f"
+         ],
+         "waiting": [],
+         "silenced": [],
+         "subscriptions": {
+          "Observer": 1
+         },
+         "sightSegments": 0,
+         "turnBasedSetting": false,
+         "turnBasedCombat": false,
+         "partyInCombat": false,
+         "ammunition": {
+          "blackPowder": 0,
+          "leadBalls": 0,
+          "paperCartridges": 0
+         },
+         "forcedRollWaiting": false,
+         "paused": true
+        },
+        "changedAtFault": [
+         "waiting to be created 18e361eb-4511-438b-bb86-1f0d74787713",
+         "waiting to be created a6a30bf8-a6b0-4691-a92a-708f7d8bdfd8",
+         "silenced 0d0d88d9-d86f-4de7-8c9c-1b21bdfffce3",
+         "silenced 1d2b2f6c-9a68-42e4-9a5c-29af9c5467a0",
+         "silenced 2a7077a4-287f-4015-bee3-b9f31b5b5ca7",
+         "silenced 2b598792-7809-410c-89e8-744f469eb297",
+         "silenced 2cc13d5c-3100-4a38-a74c-318d77942470",
+         "silenced 3a6cfb6a-b62f-4587-a621-36bf19d3b7c0",
+         "silenced 3d117688-e4e1-41f8-a8e4-4efd4aa30153",
+         "silenced 530efe6a-c273-49a6-9c7a-cf5687e9b6aa",
+         "silenced 535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+         "silenced 6179d8d7-4290-4718-a1d6-15051d173217",
+         "silenced 67c5e348-b830-4cda-9c28-785af8b842d4",
+         "silenced 720effbb-230d-44ed-9bc7-085a84adfe27",
+         "silenced a50dc2a0-5fb7-42f7-ac76-7b7f209d660a",
+         "silenced a84e4c0c-1ec6-400e-8f1a-9780d922a825",
+         "silenced ab52a69e-fa55-4544-a970-0e3016308a66",
+         "silenced ac535472-8ab5-49d4-a8bb-a2bd8fa0d61d",
+         "silenced b35b0816-aac7-41d0-bc45-9deb98ac8c7a",
+         "silenced b3639f7f-9dc0-49bc-89eb-36eb952e5922",
+         "silenced b474163d-1ddf-4fd5-b840-846f2b42b74b",
+         "silenced bb765a07-bccc-46ae-92a9-4dd78fad7812",
+         "silenced c2fc6213-46d6-4d48-a986-d71cc741b604",
+         "silenced d02f9fbb-cc1f-4d5e-abe3-9f55502c19d0",
+         "silenced ef7b9104-8442-48f0-8b29-d67017010a2d",
+         "silenced f869d445-bed1-41ef-b781-8955c117ec0f"
+        ]
+       },
+       "buffEvents": [],
+       "attackRollsOnWatchedUnits": [],
+       "damageOnWatchedUnits": [],
+       "pausesLifted": 0,
+       "gameModeAtEnd": "Pause",
+       "findings": [],
+       "endedBecause": "",
+       "turnBasedCombat": false,
+       "termination": {
+        "step": "2|kmgDeedLifecycle_after-setup",
+        "testFailure": "",
+        "passed": true,
+        "isolationRestored": true,
+        "cleanupAttempted": [
+         "suspended script",
+         "what the script owns",
+         "magic circle scroll state",
+         "reporter repairs state",
+         "native projectile reader",
+         "projectile camera",
+         "event subscription",
+         "forced natural roll",
+         "pause"
+        ],
+        "cleanupFailures": []
+       }
+      },
+      "kmgDeedLifecycle_fault-mid-step": {
+       "screenshots": [],
+       "script": "deadeyeArmedRange",
+       "gameMode": "Pause",
+       "turnBasedSetting": false,
+       "silencedUnits": 24,
+       "mode": "cleanup",
+       "laneMeters": 21.0,
+       "fixture": {
+        "weapon": "a303d71d244640959827e9464df5a867",
+        "cartridge": "one prepared lead ball per loaded pistol; automatic reload off",
+        "targetOrdinaryAc": 18,
+        "targetTouchAc": 10,
+        "baseAttackBonus": 1,
+        "routes": "registered Deadeye ability, native hover prediction, native click"
+       },
+       "cases": {
+        "armed-blocked-sight": {
+         "offHandAfterEquip": null,
+         "offHandOnTurn": null,
+         "mainHandOnTurn": "KMG_EarlyPistol_Item"
+        }
+       },
+       "stateAtFault": {
+        "units": 26,
+        "unitIds": [
+         "0d0d88d9-d86f-4de7-8c9c-1b21bdfffce3",
+         "1d2b2f6c-9a68-42e4-9a5c-29af9c5467a0",
+         "2a7077a4-287f-4015-bee3-b9f31b5b5ca7",
+         "2b598792-7809-410c-89e8-744f469eb297",
+         "2cc13d5c-3100-4a38-a74c-318d77942470",
+         "3a6cfb6a-b62f-4587-a621-36bf19d3b7c0",
+         "3d117688-e4e1-41f8-a8e4-4efd4aa30153",
+         "530efe6a-c273-49a6-9c7a-cf5687e9b6aa",
+         "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+         "54385f4c-c947-4b63-bbcd-5719d87df807",
+         "6179d8d7-4290-4718-a1d6-15051d173217",
+         "67c5e348-b830-4cda-9c28-785af8b842d4",
+         "720effbb-230d-44ed-9bc7-085a84adfe27",
+         "a41ff3ab-a9ec-4f69-9552-0186bbf58910",
+         "a50dc2a0-5fb7-42f7-ac76-7b7f209d660a",
+         "a84e4c0c-1ec6-400e-8f1a-9780d922a825",
+         "ab52a69e-fa55-4544-a970-0e3016308a66",
+         "ac535472-8ab5-49d4-a8bb-a2bd8fa0d61d",
+         "b35b0816-aac7-41d0-bc45-9deb98ac8c7a",
+         "b3639f7f-9dc0-49bc-89eb-36eb952e5922",
+         "b474163d-1ddf-4fd5-b840-846f2b42b74b",
+         "bb765a07-bccc-46ae-92a9-4dd78fad7812",
+         "c2fc6213-46d6-4d48-a986-d71cc741b604",
+         "d02f9fbb-cc1f-4d5e-abe3-9f55502c19d0",
+         "ef7b9104-8442-48f0-8b29-d67017010a2d",
+         "f869d445-bed1-41ef-b781-8955c117ec0f"
+        ],
+        "waiting": [],
+        "silenced": [
+         "0d0d88d9-d86f-4de7-8c9c-1b21bdfffce3",
+         "1d2b2f6c-9a68-42e4-9a5c-29af9c5467a0",
+         "2a7077a4-287f-4015-bee3-b9f31b5b5ca7",
+         "2b598792-7809-410c-89e8-744f469eb297",
+         "2cc13d5c-3100-4a38-a74c-318d77942470",
+         "3a6cfb6a-b62f-4587-a621-36bf19d3b7c0",
+         "3d117688-e4e1-41f8-a8e4-4efd4aa30153",
+         "530efe6a-c273-49a6-9c7a-cf5687e9b6aa",
+         "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+         "54385f4c-c947-4b63-bbcd-5719d87df807",
+         "6179d8d7-4290-4718-a1d6-15051d173217",
+         "67c5e348-b830-4cda-9c28-785af8b842d4",
+         "720effbb-230d-44ed-9bc7-085a84adfe27",
+         "a41ff3ab-a9ec-4f69-9552-0186bbf58910",
+         "a50dc2a0-5fb7-42f7-ac76-7b7f209d660a",
+         "a84e4c0c-1ec6-400e-8f1a-9780d922a825",
+         "ab52a69e-fa55-4544-a970-0e3016308a66",
+         "ac535472-8ab5-49d4-a8bb-a2bd8fa0d61d",
+         "b35b0816-aac7-41d0-bc45-9deb98ac8c7a",
+         "b3639f7f-9dc0-49bc-89eb-36eb952e5922",
+         "b474163d-1ddf-4fd5-b840-846f2b42b74b",
+         "bb765a07-bccc-46ae-92a9-4dd78fad7812",
+         "c2fc6213-46d6-4d48-a986-d71cc741b604",
+         "d02f9fbb-cc1f-4d5e-abe3-9f55502c19d0",
+         "ef7b9104-8442-48f0-8b29-d67017010a2d",
+         "f869d445-bed1-41ef-b781-8955c117ec0f"
+        ],
+        "subscriptions": {
+         "Observer": 1,
+         "ReachCommandWatch": 1
+        },
+        "sightSegments": 1,
+        "turnBasedSetting": true,
+        "turnBasedCombat": true,
+        "partyInCombat": true,
+        "ammunition": {
+         "blackPowder": 0,
+         "leadBalls": 0,
+         "paperCartridges": 0
+        },
+        "forcedRollWaiting": false,
+        "paused": false
+       },
+       "spawnedAtFault": [
+        "a41ff3ab-a9ec-4f69-9552-0186bbf58910",
+        "54385f4c-c947-4b63-bbcd-5719d87df807"
+       ],
+       "spawnedRegisteredAtFault": {
+        "a41ff3ab-a9ec-4f69-9552-0186bbf58910": [
+         "the game's unit registry",
+         "the area's scene entities"
+        ],
+        "54385f4c-c947-4b63-bbcd-5719d87df807": [
+         "the game's unit registry",
+         "the area's scene entities"
+        ]
+       },
+       "turnBasedRestored": true,
+       "buffEvents": [],
+       "attackRollsOnWatchedUnits": [],
+       "damageOnWatchedUnits": [],
+       "pausesLifted": 1,
+       "gameModeAtEnd": "Default",
+       "findings": [],
+       "endedBecause": "System.InvalidOperationException: injected mid-step failure\r\n  at KmgLoaderCompatHarness.DeedLifecycleProbe+<ArmedRangeCases>d__262.MoveNext () [0x013e5] in <07f7703f74e043a6a93b1a941771affc>:0 \r\n  at KmgLoaderCompatHarness.DeedLifecycleProbe+<DeadeyeArmedRange>d__260.MoveNext () [0x0013b] in <07f7703f74e043a6a93b1a941771affc>:0 \r\n  at KmgLoaderCompatHarness.DeedLifecycleProbe.Step () [0x02f8f] in <07f7703f74e043a6a93b1a941771affc>:0 ",
+       "turnBasedCombat": false,
+       "termination": {
+        "step": "3|kmgDeedLifecycle_fault-mid-step",
+        "testFailure": "System.InvalidOperationException: injected mid-step failure\r\n  at KmgLoaderCompatHarness.DeedLifecycleProbe+<ArmedRangeCases>d__262.MoveNext () [0x013e5] in <07f7703f74e043a6a93b1a941771affc>:0 \r\n  at KmgLoaderCompatHarness.DeedLifecycleProbe+<DeadeyeArmedRange>d__260.MoveNext () [0x0013b] in <07f7703f74e043a6a93b1a941771affc>:0 \r\n  at KmgLoaderCompatHarness.DeedLifecycleProbe.Step () [0x02f8f] in <07f7703f74e043a6a93b1a941771affc>:0 ",
+        "passed": false,
+        "isolationRestored": true,
+        "cleanupAttempted": [
+         "suspended script",
+         "what the script owns",
+         "magic circle scroll state",
+         "reporter repairs state",
+         "native projectile reader",
+         "projectile camera",
+         "event subscription",
+         "forced natural roll",
+         "pause",
+         "unit 1 of 2",
+         "unit 2 of 2",
+         "blueprint clone 1 of 2",
+         "blueprint clone 2 of 2"
+        ],
+        "cleanupFailures": []
+       }
+      },
+      "kmgDeedLifecycle_after-mid-step": {
+       "screenshots": [],
+       "script": "deadeyeCleanupAfter",
+       "gameMode": "Pause",
+       "turnBasedSetting": false,
+       "atOnce": {
+        "leftBehind": [],
+        "spawnedAtFault": [
+         "a41ff3ab-a9ec-4f69-9552-0186bbf58910",
+         "54385f4c-c947-4b63-bbcd-5719d87df807"
+        ],
+        "spawnedStillRegistered": {},
+        "areaUnitsGone": [],
+        "state": {
+         "units": 24,
+         "unitIds": [
+          "0d0d88d9-d86f-4de7-8c9c-1b21bdfffce3",
+          "1d2b2f6c-9a68-42e4-9a5c-29af9c5467a0",
+          "2a7077a4-287f-4015-bee3-b9f31b5b5ca7",
+          "2b598792-7809-410c-89e8-744f469eb297",
+          "2cc13d5c-3100-4a38-a74c-318d77942470",
+          "3a6cfb6a-b62f-4587-a621-36bf19d3b7c0",
+          "3d117688-e4e1-41f8-a8e4-4efd4aa30153",
+          "530efe6a-c273-49a6-9c7a-cf5687e9b6aa",
+          "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+          "6179d8d7-4290-4718-a1d6-15051d173217",
+          "67c5e348-b830-4cda-9c28-785af8b842d4",
+          "720effbb-230d-44ed-9bc7-085a84adfe27",
+          "a50dc2a0-5fb7-42f7-ac76-7b7f209d660a",
+          "a84e4c0c-1ec6-400e-8f1a-9780d922a825",
+          "ab52a69e-fa55-4544-a970-0e3016308a66",
+          "ac535472-8ab5-49d4-a8bb-a2bd8fa0d61d",
+          "b35b0816-aac7-41d0-bc45-9deb98ac8c7a",
+          "b3639f7f-9dc0-49bc-89eb-36eb952e5922",
+          "b474163d-1ddf-4fd5-b840-846f2b42b74b",
+          "bb765a07-bccc-46ae-92a9-4dd78fad7812",
+          "c2fc6213-46d6-4d48-a986-d71cc741b604",
+          "d02f9fbb-cc1f-4d5e-abe3-9f55502c19d0",
+          "ef7b9104-8442-48f0-8b29-d67017010a2d",
+          "f869d445-bed1-41ef-b781-8955c117ec0f"
+         ],
+         "waiting": [],
+         "silenced": [],
+         "subscriptions": {
+          "Observer": 1
+         },
+         "sightSegments": 0,
+         "turnBasedSetting": false,
+         "turnBasedCombat": false,
+         "partyInCombat": false,
+         "ammunition": {
+          "blackPowder": 0,
+          "leadBalls": 0,
+          "paperCartridges": 0
+         },
+         "forcedRollWaiting": false,
+         "paused": true
+        },
+        "changedAtFault": [
+         "new unit 54385f4c-c947-4b63-bbcd-5719d87df807",
+         "new unit a41ff3ab-a9ec-4f69-9552-0186bbf58910",
+         "silenced 0d0d88d9-d86f-4de7-8c9c-1b21bdfffce3",
+         "silenced 1d2b2f6c-9a68-42e4-9a5c-29af9c5467a0",
+         "silenced 2a7077a4-287f-4015-bee3-b9f31b5b5ca7",
+         "silenced 2b598792-7809-410c-89e8-744f469eb297",
+         "silenced 2cc13d5c-3100-4a38-a74c-318d77942470",
+         "silenced 3a6cfb6a-b62f-4587-a621-36bf19d3b7c0",
+         "silenced 3d117688-e4e1-41f8-a8e4-4efd4aa30153",
+         "silenced 530efe6a-c273-49a6-9c7a-cf5687e9b6aa",
+         "silenced 535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+         "silenced 54385f4c-c947-4b63-bbcd-5719d87df807",
+         "silenced 6179d8d7-4290-4718-a1d6-15051d173217",
+         "silenced 67c5e348-b830-4cda-9c28-785af8b842d4",
+         "silenced 720effbb-230d-44ed-9bc7-085a84adfe27",
+         "silenced a41ff3ab-a9ec-4f69-9552-0186bbf58910",
+         "silenced a50dc2a0-5fb7-42f7-ac76-7b7f209d660a",
+         "silenced a84e4c0c-1ec6-400e-8f1a-9780d922a825",
+         "silenced ab52a69e-fa55-4544-a970-0e3016308a66",
+         "silenced ac535472-8ab5-49d4-a8bb-a2bd8fa0d61d",
+         "silenced b35b0816-aac7-41d0-bc45-9deb98ac8c7a",
+         "silenced b3639f7f-9dc0-49bc-89eb-36eb952e5922",
+         "silenced b474163d-1ddf-4fd5-b840-846f2b42b74b",
+         "silenced bb765a07-bccc-46ae-92a9-4dd78fad7812",
+         "silenced c2fc6213-46d6-4d48-a986-d71cc741b604",
+         "silenced d02f9fbb-cc1f-4d5e-abe3-9f55502c19d0",
+         "silenced ef7b9104-8442-48f0-8b29-d67017010a2d",
+         "silenced f869d445-bed1-41ef-b781-8955c117ec0f",
+         "subscriptions {\"Observer\":1} -> {\"Observer\":1,\"ReachCommandWatch\":1}",
+         "sightSegments 0 -> 1",
+         "turnBasedSetting false -> true",
+         "turnBasedCombat false -> true",
+         "partyInCombat false -> true",
+         "paused true -> false"
+        ]
+       },
+       "afterOneSecond": {
+        "leftBehind": [],
+        "spawnedAtFault": [
+         "a41ff3ab-a9ec-4f69-9552-0186bbf58910",
+         "54385f4c-c947-4b63-bbcd-5719d87df807"
+        ],
+        "spawnedStillRegistered": {},
+        "areaUnitsGone": [],
+        "state": {
+         "units": 24,
+         "unitIds": [
+          "0d0d88d9-d86f-4de7-8c9c-1b21bdfffce3",
+          "1d2b2f6c-9a68-42e4-9a5c-29af9c5467a0",
+          "2a7077a4-287f-4015-bee3-b9f31b5b5ca7",
+          "2b598792-7809-410c-89e8-744f469eb297",
+          "2cc13d5c-3100-4a38-a74c-318d77942470",
+          "3a6cfb6a-b62f-4587-a621-36bf19d3b7c0",
+          "3d117688-e4e1-41f8-a8e4-4efd4aa30153",
+          "530efe6a-c273-49a6-9c7a-cf5687e9b6aa",
+          "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+          "6179d8d7-4290-4718-a1d6-15051d173217",
+          "67c5e348-b830-4cda-9c28-785af8b842d4",
+          "720effbb-230d-44ed-9bc7-085a84adfe27",
+          "a50dc2a0-5fb7-42f7-ac76-7b7f209d660a",
+          "a84e4c0c-1ec6-400e-8f1a-9780d922a825",
+          "ab52a69e-fa55-4544-a970-0e3016308a66",
+          "ac535472-8ab5-49d4-a8bb-a2bd8fa0d61d",
+          "b35b0816-aac7-41d0-bc45-9deb98ac8c7a",
+          "b3639f7f-9dc0-49bc-89eb-36eb952e5922",
+          "b474163d-1ddf-4fd5-b840-846f2b42b74b",
+          "bb765a07-bccc-46ae-92a9-4dd78fad7812",
+          "c2fc6213-46d6-4d48-a986-d71cc741b604",
+          "d02f9fbb-cc1f-4d5e-abe3-9f55502c19d0",
+          "ef7b9104-8442-48f0-8b29-d67017010a2d",
+          "f869d445-bed1-41ef-b781-8955c117ec0f"
+         ],
+         "waiting": [],
+         "silenced": [],
+         "subscriptions": {
+          "Observer": 1
+         },
+         "sightSegments": 0,
+         "turnBasedSetting": false,
+         "turnBasedCombat": false,
+         "partyInCombat": false,
+         "ammunition": {
+          "blackPowder": 0,
+          "leadBalls": 0,
+          "paperCartridges": 0
+         },
+         "forcedRollWaiting": false,
+         "paused": true
+        },
+        "changedAtFault": [
+         "new unit 54385f4c-c947-4b63-bbcd-5719d87df807",
+         "new unit a41ff3ab-a9ec-4f69-9552-0186bbf58910",
+         "silenced 0d0d88d9-d86f-4de7-8c9c-1b21bdfffce3",
+         "silenced 1d2b2f6c-9a68-42e4-9a5c-29af9c5467a0",
+         "silenced 2a7077a4-287f-4015-bee3-b9f31b5b5ca7",
+         "silenced 2b598792-7809-410c-89e8-744f469eb297",
+         "silenced 2cc13d5c-3100-4a38-a74c-318d77942470",
+         "silenced 3a6cfb6a-b62f-4587-a621-36bf19d3b7c0",
+         "silenced 3d117688-e4e1-41f8-a8e4-4efd4aa30153",
+         "silenced 530efe6a-c273-49a6-9c7a-cf5687e9b6aa",
+         "silenced 535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+         "silenced 54385f4c-c947-4b63-bbcd-5719d87df807",
+         "silenced 6179d8d7-4290-4718-a1d6-15051d173217",
+         "silenced 67c5e348-b830-4cda-9c28-785af8b842d4",
+         "silenced 720effbb-230d-44ed-9bc7-085a84adfe27",
+         "silenced a41ff3ab-a9ec-4f69-9552-0186bbf58910",
+         "silenced a50dc2a0-5fb7-42f7-ac76-7b7f209d660a",
+         "silenced a84e4c0c-1ec6-400e-8f1a-9780d922a825",
+         "silenced ab52a69e-fa55-4544-a970-0e3016308a66",
+         "silenced ac535472-8ab5-49d4-a8bb-a2bd8fa0d61d",
+         "silenced b35b0816-aac7-41d0-bc45-9deb98ac8c7a",
+         "silenced b3639f7f-9dc0-49bc-89eb-36eb952e5922",
+         "silenced b474163d-1ddf-4fd5-b840-846f2b42b74b",
+         "silenced bb765a07-bccc-46ae-92a9-4dd78fad7812",
+         "silenced c2fc6213-46d6-4d48-a986-d71cc741b604",
+         "silenced d02f9fbb-cc1f-4d5e-abe3-9f55502c19d0",
+         "silenced ef7b9104-8442-48f0-8b29-d67017010a2d",
+         "silenced f869d445-bed1-41ef-b781-8955c117ec0f",
+         "subscriptions {\"Observer\":1} -> {\"Observer\":1,\"ReachCommandWatch\":1}",
+         "sightSegments 0 -> 1",
+         "turnBasedSetting false -> true",
+         "turnBasedCombat false -> true",
+         "partyInCombat false -> true",
+         "paused true -> false"
+        ]
+       },
+       "buffEvents": [],
+       "attackRollsOnWatchedUnits": [],
+       "damageOnWatchedUnits": [],
+       "pausesLifted": 0,
+       "gameModeAtEnd": "Pause",
+       "findings": [],
+       "endedBecause": "",
+       "turnBasedCombat": false,
+       "termination": {
+        "step": "4|kmgDeedLifecycle_after-mid-step",
+        "testFailure": "",
+        "passed": true,
+        "isolationRestored": true,
+        "cleanupAttempted": [
+         "suspended script",
+         "what the script owns",
+         "magic circle scroll state",
+         "reporter repairs state",
+         "native projectile reader",
+         "projectile camera",
+         "event subscription",
+         "forced natural roll",
+         "pause"
+        ],
+        "cleanupFailures": []
+       }
+      },
+      "kmgDeedLifecycle_fault-timeout": {
+       "screenshots": [],
+       "script": "deadeyeArmedRange",
+       "gameMode": "Pause",
+       "turnBasedSetting": false,
+       "silencedUnits": 24,
+       "mode": "cleanup",
+       "laneMeters": 21.0,
+       "fixture": {
+        "weapon": "a303d71d244640959827e9464df5a867",
+        "cartridge": "one prepared lead ball per loaded pistol; automatic reload off",
+        "targetOrdinaryAc": 18,
+        "targetTouchAc": 10,
+        "baseAttackBonus": 1,
+        "routes": "registered Deadeye ability, native hover prediction, native click"
+       },
+       "cases": {
+        "armed-blocked-sight": {
+         "offHandAfterEquip": null,
+         "offHandOnTurn": null,
+         "mainHandOnTurn": "KMG_EarlyPistol_Item"
+        }
+       },
+       "stateAtFault": {
+        "units": 24,
+        "unitIds": [
+         "0d0d88d9-d86f-4de7-8c9c-1b21bdfffce3",
+         "1d2b2f6c-9a68-42e4-9a5c-29af9c5467a0",
+         "2a7077a4-287f-4015-bee3-b9f31b5b5ca7",
+         "2b598792-7809-410c-89e8-744f469eb297",
+         "2cc13d5c-3100-4a38-a74c-318d77942470",
+         "3a6cfb6a-b62f-4587-a621-36bf19d3b7c0",
+         "3d117688-e4e1-41f8-a8e4-4efd4aa30153",
+         "530efe6a-c273-49a6-9c7a-cf5687e9b6aa",
+         "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+         "6179d8d7-4290-4718-a1d6-15051d173217",
+         "71cef80d-6470-4911-85e7-6005a6287abc",
+         "720effbb-230d-44ed-9bc7-085a84adfe27",
+         "a1d6b499-0256-4f53-8a16-d0ab2f69b045",
+         "a50dc2a0-5fb7-42f7-ac76-7b7f209d660a",
+         "a84e4c0c-1ec6-400e-8f1a-9780d922a825",
+         "ab52a69e-fa55-4544-a970-0e3016308a66",
+         "ac535472-8ab5-49d4-a8bb-a2bd8fa0d61d",
+         "b35b0816-aac7-41d0-bc45-9deb98ac8c7a",
+         "b3639f7f-9dc0-49bc-89eb-36eb952e5922",
+         "b474163d-1ddf-4fd5-b840-846f2b42b74b",
+         "c2fc6213-46d6-4d48-a986-d71cc741b604",
+         "d02f9fbb-cc1f-4d5e-abe3-9f55502c19d0",
+         "ef7b9104-8442-48f0-8b29-d67017010a2d",
+         "f869d445-bed1-41ef-b781-8955c117ec0f"
+        ],
+        "waiting": [],
+        "silenced": [
+         "0d0d88d9-d86f-4de7-8c9c-1b21bdfffce3",
+         "1d2b2f6c-9a68-42e4-9a5c-29af9c5467a0",
+         "2a7077a4-287f-4015-bee3-b9f31b5b5ca7",
+         "2b598792-7809-410c-89e8-744f469eb297",
+         "2cc13d5c-3100-4a38-a74c-318d77942470",
+         "3a6cfb6a-b62f-4587-a621-36bf19d3b7c0",
+         "3d117688-e4e1-41f8-a8e4-4efd4aa30153",
+         "530efe6a-c273-49a6-9c7a-cf5687e9b6aa",
+         "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+         "6179d8d7-4290-4718-a1d6-15051d173217",
+         "71cef80d-6470-4911-85e7-6005a6287abc",
+         "720effbb-230d-44ed-9bc7-085a84adfe27",
+         "a1d6b499-0256-4f53-8a16-d0ab2f69b045",
+         "a50dc2a0-5fb7-42f7-ac76-7b7f209d660a",
+         "a84e4c0c-1ec6-400e-8f1a-9780d922a825",
+         "ab52a69e-fa55-4544-a970-0e3016308a66",
+         "ac535472-8ab5-49d4-a8bb-a2bd8fa0d61d",
+         "b35b0816-aac7-41d0-bc45-9deb98ac8c7a",
+         "b3639f7f-9dc0-49bc-89eb-36eb952e5922",
+         "b474163d-1ddf-4fd5-b840-846f2b42b74b",
+         "c2fc6213-46d6-4d48-a986-d71cc741b604",
+         "d02f9fbb-cc1f-4d5e-abe3-9f55502c19d0",
+         "ef7b9104-8442-48f0-8b29-d67017010a2d",
+         "f869d445-bed1-41ef-b781-8955c117ec0f"
+        ],
+        "subscriptions": {
+         "Observer": 1,
+         "ReachCommandWatch": 1
+        },
+        "sightSegments": 1,
+        "turnBasedSetting": true,
+        "turnBasedCombat": true,
+        "partyInCombat": true,
+        "ammunition": {
+         "blackPowder": 0,
+         "leadBalls": 0,
+         "paperCartridges": 0
+        },
+        "forcedRollWaiting": false,
+        "paused": false
+       },
+       "spawnedAtFault": [
+        "a1d6b499-0256-4f53-8a16-d0ab2f69b045",
+        "71cef80d-6470-4911-85e7-6005a6287abc"
+       ],
+       "spawnedRegisteredAtFault": {
+        "a1d6b499-0256-4f53-8a16-d0ab2f69b045": [
+         "the game's unit registry",
+         "the area's scene entities"
+        ],
+        "71cef80d-6470-4911-85e7-6005a6287abc": [
+         "the game's unit registry",
+         "the area's scene entities"
+        ]
+       },
+       "buffEvents": [],
+       "attackRollsOnWatchedUnits": [],
+       "damageOnWatchedUnits": [],
+       "pausesLifted": 1,
+       "gameModeAtEnd": "Default",
+       "findings": [],
+       "endedBecause": "step timeout after 45s",
+       "turnBasedCombat": true,
+       "turnBasedRestored": true,
+       "termination": {
+        "step": "5|kmgDeedLifecycle_fault-timeout",
+        "testFailure": "step timeout after 45s",
+        "passed": false,
+        "isolationRestored": true,
+        "cleanupAttempted": [
+         "suspended script",
+         "what the script owns",
+         "magic circle scroll state",
+         "reporter repairs state",
+         "native projectile reader",
+         "projectile camera",
+         "event subscription",
+         "forced natural roll",
+         "pause",
+         "unit 1 of 2",
+         "unit 2 of 2",
+         "blueprint clone 1 of 2",
+         "blueprint clone 2 of 2"
+        ],
+        "cleanupFailures": []
+       }
+      },
+      "kmgDeedLifecycle_after-timeout": {
+       "screenshots": [],
+       "script": "deadeyeCleanupAfter",
+       "gameMode": "Pause",
+       "turnBasedSetting": false,
+       "atOnce": {
+        "leftBehind": [],
+        "spawnedAtFault": [
+         "a1d6b499-0256-4f53-8a16-d0ab2f69b045",
+         "71cef80d-6470-4911-85e7-6005a6287abc"
+        ],
+        "spawnedStillRegistered": {},
+        "areaUnitsGone": [
+         "67c5e348-b830-4cda-9c28-785af8b842d4 Linzi_Neutral alive",
+         "bb765a07-bccc-46ae-92a9-4dd78fad7812 StartAdventurer_8 alive"
+        ],
+        "state": {
+         "units": 22,
+         "unitIds": [
+          "0d0d88d9-d86f-4de7-8c9c-1b21bdfffce3",
+          "1d2b2f6c-9a68-42e4-9a5c-29af9c5467a0",
+          "2a7077a4-287f-4015-bee3-b9f31b5b5ca7",
+          "2b598792-7809-410c-89e8-744f469eb297",
+          "2cc13d5c-3100-4a38-a74c-318d77942470",
+          "3a6cfb6a-b62f-4587-a621-36bf19d3b7c0",
+          "3d117688-e4e1-41f8-a8e4-4efd4aa30153",
+          "530efe6a-c273-49a6-9c7a-cf5687e9b6aa",
+          "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+          "6179d8d7-4290-4718-a1d6-15051d173217",
+          "720effbb-230d-44ed-9bc7-085a84adfe27",
+          "a50dc2a0-5fb7-42f7-ac76-7b7f209d660a",
+          "a84e4c0c-1ec6-400e-8f1a-9780d922a825",
+          "ab52a69e-fa55-4544-a970-0e3016308a66",
+          "ac535472-8ab5-49d4-a8bb-a2bd8fa0d61d",
+          "b35b0816-aac7-41d0-bc45-9deb98ac8c7a",
+          "b3639f7f-9dc0-49bc-89eb-36eb952e5922",
+          "b474163d-1ddf-4fd5-b840-846f2b42b74b",
+          "c2fc6213-46d6-4d48-a986-d71cc741b604",
+          "d02f9fbb-cc1f-4d5e-abe3-9f55502c19d0",
+          "ef7b9104-8442-48f0-8b29-d67017010a2d",
+          "f869d445-bed1-41ef-b781-8955c117ec0f"
+         ],
+         "waiting": [],
+         "silenced": [],
+         "subscriptions": {
+          "Observer": 1
+         },
+         "sightSegments": 0,
+         "turnBasedSetting": false,
+         "turnBasedCombat": false,
+         "partyInCombat": false,
+         "ammunition": {
+          "blackPowder": 0,
+          "leadBalls": 0,
+          "paperCartridges": 0
+         },
+         "forcedRollWaiting": false,
+         "paused": true
+        },
+        "changedAtFault": [
+         "new unit 71cef80d-6470-4911-85e7-6005a6287abc",
+         "new unit a1d6b499-0256-4f53-8a16-d0ab2f69b045",
+         "silenced 0d0d88d9-d86f-4de7-8c9c-1b21bdfffce3",
+         "silenced 1d2b2f6c-9a68-42e4-9a5c-29af9c5467a0",
+         "silenced 2a7077a4-287f-4015-bee3-b9f31b5b5ca7",
+         "silenced 2b598792-7809-410c-89e8-744f469eb297",
+         "silenced 2cc13d5c-3100-4a38-a74c-318d77942470",
+         "silenced 3a6cfb6a-b62f-4587-a621-36bf19d3b7c0",
+         "silenced 3d117688-e4e1-41f8-a8e4-4efd4aa30153",
+         "silenced 530efe6a-c273-49a6-9c7a-cf5687e9b6aa",
+         "silenced 535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+         "silenced 6179d8d7-4290-4718-a1d6-15051d173217",
+         "silenced 71cef80d-6470-4911-85e7-6005a6287abc",
+         "silenced 720effbb-230d-44ed-9bc7-085a84adfe27",
+         "silenced a1d6b499-0256-4f53-8a16-d0ab2f69b045",
+         "silenced a50dc2a0-5fb7-42f7-ac76-7b7f209d660a",
+         "silenced a84e4c0c-1ec6-400e-8f1a-9780d922a825",
+         "silenced ab52a69e-fa55-4544-a970-0e3016308a66",
+         "silenced ac535472-8ab5-49d4-a8bb-a2bd8fa0d61d",
+         "silenced b35b0816-aac7-41d0-bc45-9deb98ac8c7a",
+         "silenced b3639f7f-9dc0-49bc-89eb-36eb952e5922",
+         "silenced b474163d-1ddf-4fd5-b840-846f2b42b74b",
+         "silenced c2fc6213-46d6-4d48-a986-d71cc741b604",
+         "silenced d02f9fbb-cc1f-4d5e-abe3-9f55502c19d0",
+         "silenced ef7b9104-8442-48f0-8b29-d67017010a2d",
+         "silenced f869d445-bed1-41ef-b781-8955c117ec0f",
+         "subscriptions {\"Observer\":1} -> {\"Observer\":1,\"ReachCommandWatch\":1}",
+         "sightSegments 0 -> 1",
+         "turnBasedSetting false -> true",
+         "turnBasedCombat false -> true",
+         "partyInCombat false -> true",
+         "paused true -> false"
+        ]
+       },
+       "afterOneSecond": {
+        "leftBehind": [],
+        "spawnedAtFault": [
+         "a1d6b499-0256-4f53-8a16-d0ab2f69b045",
+         "71cef80d-6470-4911-85e7-6005a6287abc"
+        ],
+        "spawnedStillRegistered": {},
+        "areaUnitsGone": [
+         "67c5e348-b830-4cda-9c28-785af8b842d4 Linzi_Neutral alive",
+         "bb765a07-bccc-46ae-92a9-4dd78fad7812 StartAdventurer_8 alive"
+        ],
+        "state": {
+         "units": 22,
+         "unitIds": [
+          "0d0d88d9-d86f-4de7-8c9c-1b21bdfffce3",
+          "1d2b2f6c-9a68-42e4-9a5c-29af9c5467a0",
+          "2a7077a4-287f-4015-bee3-b9f31b5b5ca7",
+          "2b598792-7809-410c-89e8-744f469eb297",
+          "2cc13d5c-3100-4a38-a74c-318d77942470",
+          "3a6cfb6a-b62f-4587-a621-36bf19d3b7c0",
+          "3d117688-e4e1-41f8-a8e4-4efd4aa30153",
+          "530efe6a-c273-49a6-9c7a-cf5687e9b6aa",
+          "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+          "6179d8d7-4290-4718-a1d6-15051d173217",
+          "720effbb-230d-44ed-9bc7-085a84adfe27",
+          "a50dc2a0-5fb7-42f7-ac76-7b7f209d660a",
+          "a84e4c0c-1ec6-400e-8f1a-9780d922a825",
+          "ab52a69e-fa55-4544-a970-0e3016308a66",
+          "ac535472-8ab5-49d4-a8bb-a2bd8fa0d61d",
+          "b35b0816-aac7-41d0-bc45-9deb98ac8c7a",
+          "b3639f7f-9dc0-49bc-89eb-36eb952e5922",
+          "b474163d-1ddf-4fd5-b840-846f2b42b74b",
+          "c2fc6213-46d6-4d48-a986-d71cc741b604",
+          "d02f9fbb-cc1f-4d5e-abe3-9f55502c19d0",
+          "ef7b9104-8442-48f0-8b29-d67017010a2d",
+          "f869d445-bed1-41ef-b781-8955c117ec0f"
+         ],
+         "waiting": [],
+         "silenced": [],
+         "subscriptions": {
+          "Observer": 1
+         },
+         "sightSegments": 0,
+         "turnBasedSetting": false,
+         "turnBasedCombat": false,
+         "partyInCombat": false,
+         "ammunition": {
+          "blackPowder": 0,
+          "leadBalls": 0,
+          "paperCartridges": 0
+         },
+         "forcedRollWaiting": false,
+         "paused": true
+        },
+        "changedAtFault": [
+         "new unit 71cef80d-6470-4911-85e7-6005a6287abc",
+         "new unit a1d6b499-0256-4f53-8a16-d0ab2f69b045",
+         "silenced 0d0d88d9-d86f-4de7-8c9c-1b21bdfffce3",
+         "silenced 1d2b2f6c-9a68-42e4-9a5c-29af9c5467a0",
+         "silenced 2a7077a4-287f-4015-bee3-b9f31b5b5ca7",
+         "silenced 2b598792-7809-410c-89e8-744f469eb297",
+         "silenced 2cc13d5c-3100-4a38-a74c-318d77942470",
+         "silenced 3a6cfb6a-b62f-4587-a621-36bf19d3b7c0",
+         "silenced 3d117688-e4e1-41f8-a8e4-4efd4aa30153",
+         "silenced 530efe6a-c273-49a6-9c7a-cf5687e9b6aa",
+         "silenced 535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+         "silenced 6179d8d7-4290-4718-a1d6-15051d173217",
+         "silenced 71cef80d-6470-4911-85e7-6005a6287abc",
+         "silenced 720effbb-230d-44ed-9bc7-085a84adfe27",
+         "silenced a1d6b499-0256-4f53-8a16-d0ab2f69b045",
+         "silenced a50dc2a0-5fb7-42f7-ac76-7b7f209d660a",
+         "silenced a84e4c0c-1ec6-400e-8f1a-9780d922a825",
+         "silenced ab52a69e-fa55-4544-a970-0e3016308a66",
+         "silenced ac535472-8ab5-49d4-a8bb-a2bd8fa0d61d",
+         "silenced b35b0816-aac7-41d0-bc45-9deb98ac8c7a",
+         "silenced b3639f7f-9dc0-49bc-89eb-36eb952e5922",
+         "silenced b474163d-1ddf-4fd5-b840-846f2b42b74b",
+         "silenced c2fc6213-46d6-4d48-a986-d71cc741b604",
+         "silenced d02f9fbb-cc1f-4d5e-abe3-9f55502c19d0",
+         "silenced ef7b9104-8442-48f0-8b29-d67017010a2d",
+         "silenced f869d445-bed1-41ef-b781-8955c117ec0f",
+         "subscriptions {\"Observer\":1} -> {\"Observer\":1,\"ReachCommandWatch\":1}",
+         "sightSegments 0 -> 1",
+         "turnBasedSetting false -> true",
+         "turnBasedCombat false -> true",
+         "partyInCombat false -> true",
+         "paused true -> false"
+        ]
+       },
+       "buffEvents": [],
+       "attackRollsOnWatchedUnits": [],
+       "damageOnWatchedUnits": [],
+       "pausesLifted": 0,
+       "gameModeAtEnd": "Pause",
+       "findings": [],
+       "endedBecause": "",
+       "turnBasedCombat": false,
+       "termination": {
+        "step": "6|kmgDeedLifecycle_after-timeout",
+        "testFailure": "",
+        "passed": true,
+        "isolationRestored": true,
+        "cleanupAttempted": [
+         "suspended script",
+         "what the script owns",
+         "magic circle scroll state",
+         "reporter repairs state",
+         "native projectile reader",
+         "projectile camera",
+         "event subscription",
+         "forced natural roll",
+         "pause"
+        ],
+        "cleanupFailures": []
+       }
+      },
+      "kmgDeedLifecycle_fault-none": {
+       "screenshots": [],
+       "script": "deadeyeArmedRange",
+       "gameMode": "Pause",
+       "turnBasedSetting": false,
+       "silencedUnits": 22,
+       "mode": "cleanup",
+       "laneMeters": 21.0,
+       "fixture": {
+        "weapon": "a303d71d244640959827e9464df5a867",
+        "cartridge": "one prepared lead ball per loaded pistol; automatic reload off",
+        "targetOrdinaryAc": 18,
+        "targetTouchAc": 10,
+        "baseAttackBonus": 1,
+        "routes": "registered Deadeye ability, native hover prediction, native click"
+       },
+       "cases": {
+        "armed-blocked-sight": {
+         "offHandAfterEquip": null,
+         "turnsBefore": [
+          "Valerie:Scrolling",
+          "Valerie:Acting:waitingForUi",
+          "Valerie:Ending:waitingForUi",
+          "Valerie:Ending",
+          "none",
+          "Hedwirg:Scrolling:waitingForUi",
+          "Hedwirg:Scrolling",
+          "Hedwirg:Preparing",
+          "Hedwirg:Ending",
+          "none",
+          "-unit name not set-:Scrolling",
+          "-unit name not set-:Acting:waitingForUi",
+          "-unit name not set-:Ending:waitingForUi",
+          "-unit name not set-:Ending",
+          "none",
+          "Harrim:Scrolling",
+          "Harrim:Acting:waitingForUi",
+          "Harrim:Ending:waitingForUi",
+          "Harrim:Ending",
+          "none",
+          "Amiri:Scrolling",
+          "Amiri:Acting:waitingForUi",
+          "Amiri:Ending:waitingForUi",
+          "Amiri:Ending",
+          "none",
+          "actor:Scrolling:waitingForUi",
+          "actor:Scrolling",
+          "actor:Preparing"
+         ],
+         "offHandOnTurn": null,
+         "mainHandOnTurn": "KMG_EarlyPistol_Item",
+         "range": {
+          "shooterPositionMeters": [
+           23.9359989,
+           1.3840394,
+           6.38296175
+          ],
+          "targetPositionMeters": [
+           29.008,
+           1.43473268,
+           -2.402
+          ],
+          "shooterSize": "Medium",
+          "targetSize": "Medium",
+          "shooterCorpulenceMeters": 0.5,
+          "targetCorpulenceMeters": 0.5,
+          "centerFeet": 33.2808,
+          "edgeFeet": 30.0
+         },
+         "centerMetersUnrounded": 10.144000053405762,
+         "lineOfSightBlocked": true,
+         "armedBeforeTurnOrders": 0,
+         "statesBefore": {
+          "status": "Preparing",
+          "standard": "None",
+          "move": "None",
+          "swift": "None",
+          "usedOneMove": false,
+          "hasMove": true,
+          "hasStandard": true
+         },
+         "arming": {
+          "gritBefore": 5,
+          "available": true,
+          "type": "Free",
+          "commandResult": "Success",
+          "commandFinished": true,
+          "deliveryEnded": true,
+          "gritAfter": 4,
+          "buff": [
+           {
+            "instance": 1,
+            "timeLeftSeconds": 6.0,
+            "nativeDeadlineTicks": 432568450000,
+            "deadlineGameSeconds": 43256.845
+           }
+          ],
+          "statesAfter": {
+           "status": "Acting",
+           "standard": "None",
+           "move": "None",
+           "swift": "None",
+           "usedOneMove": false,
+           "hasMove": true,
+           "hasStandard": true
+          }
+         },
+         "armedBeforeOrder": true,
+         "hover": {
+          "pointerFieldsFound": true,
+          "selectedClickHandler": "ClickUnitHandler",
+          "unitClickHandlerSelected": true,
+          "smartCursor": {
+           "highlightedIsTarget": true,
+           "index": "7",
+           "changedManually": "False",
+           "needNewPredictions": "False",
+           "pointerInGui": true,
+           "actorCommandsRunning": false,
+           "actorMoving": false,
+           "enabledFullAttack": false,
+           "variants": [
+            {
+             "attack": "FullAttack",
+             "movement": "FiveFootStep",
+             "enabled": "False"
+            },
+            {
+             "attack": "SingleAttack",
+             "movement": "FiveFootStep",
+             "enabled": "False"
+            },
+            {
+             "attack": "DeliverTouch",
+             "movement": "FiveFootStep",
+             "enabled": "False"
+            },
+            {
+             "attack": "FullAttack",
+             "movement": "FiveFootStep",
+             "enabled": "False"
+            },
+            {
+             "attack": "SingleAttack",
+             "movement": "FiveFootStep",
+             "enabled": "False"
+            },
+            {
+             "attack": "SingleAttack",
+             "movement": "TwoActions",
+             "enabled": "False"
+            },
+            {
+             "attack": "DeliverTouch",
+             "movement": "TwoActions",
+             "enabled": "False"
+            },
+            {
+             "attack": "SingleAttack",
+             "movement": "TwoActions",
+             "enabled": "True"
+            }
+           ]
+          },
+          "enabledFullAttack": false,
+          "states": {
+           "status": "Acting",
+           "standard": "SingleAttack",
+           "move": "Move",
+           "swift": "None",
+           "usedOneMove": false,
+           "hasMove": true,
+           "hasStandard": true,
+           "approachRadiusMeters": 13.192,
+           "outOfRange": false,
+           "overused": false,
+           "predictsMovement": true,
+           "predictsAttack": true,
+           "standardMovement": "WillBeLost",
+           "standardAttack": "WillBeUsed",
+           "moveMovement": "WillBeUsed",
+           "moveAttack": "WillBeLost"
+          },
+          "path": {
+           "present": true,
+           "points": 2,
+           "feet": 11.86
+          },
+          "cursorAttackCount": 1,
+          "gritAndBuffUnchanged": true
+         },
+         "roundsBefore": [
+          "loaded",
+          "unread"
+         ],
+         "nativeClickRefused": false,
+         "clickHandled": true,
+         "attackOrdered": true,
+         "orderApproachRadiusMeters": 13.192,
+         "orderReachEdgeFeet": 40.0,
+         "orderShouldApproach": true,
+         "commandFinishedByItself": true,
+         "commandResult": "Interrupt",
+         "radiusAtRoll": [
+          {
+           "approachRadiusMeters": 13.192,
+           "reachEdgeFeet": 40.0
+          }
+         ],
+         "radiusAfterAct": [
+          {
+           "approachRadiusMeters": 13.192,
+           "reachEdgeFeet": 40.0,
+           "attacksLeft": 0
+          }
+         ],
+         "isFullAttack": false,
+         "plannedAttacks": 1,
+         "plannedWeapons": [
+          "KMG_EarlyPistol_Item"
+         ],
+         "rolls": [
+          {
+           "initiator": "KmgLoaderCompat_ReachGunslinger_1",
+           "target": "KmgLoaderCompat_Hostile_2",
+           "weapon": "KMG_EarlyPistol_Item",
+           "weaponRangeFeet": 20,
+           "fromWeaponAttackRule": true,
+           "distanceMeters": 6.536,
+           "distanceFeet": 21.44,
+           "rangeGeometry": {
+            "shooterPositionMeters": [
+             25.9070015,
+             1.38153875,
+             3.351
+            ],
+            "targetPositionMeters": [
+             29.008,
+             1.43473268,
+             -2.402
+            ],
+            "shooterSize": "Medium",
+            "targetSize": "Medium",
+            "shooterCorpulenceMeters": 0.5,
+            "targetCorpulenceMeters": 0.5,
+            "centerFeet": 21.442,
+            "edgeFeet": 18.1612
+           },
+           "rangeBonusFeet": 0,
+           "natural": 10,
+           "attackBonus": 5,
+           "attackBonusPenalty": 0,
+           "shootingIntoMeleePenalty": 0,
+           "result": "Hit",
+           "hit": true,
+           "targetHitPointsLeft": 5000,
+           "centerDistanceMetersUnrounded": 6.535533428192139,
+           "selectedArmorClass": 10,
+           "targetFlatFooted": false,
+           "targetOrdinaryArmorClass": 18,
+           "targetTouchArmorClass": 10,
+           "selected": "touch",
+           "productArmorClassMessage": "Firearm: Touch AC (Deadeye).",
+           "completedWithoutMisfire": true,
+           "autoHit": false,
+           "criticalRoll": false,
+           "criticalConfirmed": false,
+           "precisionImmune": false,
+           "initiatorInCombat": true,
+           "targetInCombat": true,
+           "armedWhenRollStarted": true,
+           "armedWhenRollEnded": false,
+           "gameSeconds": 43250.84,
+           "secondaryArmedWhenRollStarted": false,
+           "secondaryArmedWhenRollEnded": false,
+           "sequence": 1,
+           "initiatorCharacterLevel": 1,
+           "targetCharacterLevel": 0,
+           "targetHelpless": false,
+           "exactWatchedInstanceAtRollStart": false,
+           "exactWatchedInstanceAtRollEnd": false,
+           "rollIsTheCommandsOwn": true,
+           "bonusSources": []
+          }
+         ],
+         "movedFeetBeforeFirstRoll": 11.865,
+         "movedFeetTotal": 11.865,
+         "armedAfterOrder": 0,
+         "gritDuringOrder": 0,
+         "roundsAfter": [
+          "empty",
+          "unread"
+         ],
+         "sightRestored": true
+        },
+        "charge-off-35-edge": {
+         "turnsBefore": [
+          "Kaessi:Scrolling",
+          "Kaessi:Acting:waitingForUi",
+          "Kaessi:Ending:waitingForUi",
+          "Kaessi:Ending",
+          "none",
+          "Kaessi:Scrolling",
+          "Kaessi:Acting:waitingForUi",
+          "Kaessi:Ending:waitingForUi",
+          "Kaessi:Ending",
+          "none",
+          "-unit name not set-:Scrolling",
+          "-unit name not set-:Acting:waitingForUi",
+          "-unit name not set-:Ending:waitingForUi",
+          "-unit name not set-:Ending",
+          "none",
+          "Valerie:Scrolling",
+          "Valerie:Acting:waitingForUi",
+          "Valerie:Ending:waitingForUi",
+          "Valerie:Ending",
+          "none",
+          "Hedwirg:Scrolling:waitingForUi",
+          "Hedwirg:Scrolling",
+          "Hedwirg:Preparing",
+          "Hedwirg:Ending",
+          "none",
+          "actor:Scrolling:waitingForUi",
+          "actor:Scrolling",
+          "actor:Preparing"
+         ],
+         "chargeFound": true,
+         "armedBeforeOrder": 0,
+         "canTarget": true,
+         "range": {
+          "shooterPositionMeters": [
+           23.174,
+           1.38316619,
+           7.702784
+          ],
+          "targetPositionMeters": [
+           29.008,
+           1.43473268,
+           -2.402
+          ],
+          "shooterSize": "Medium",
+          "targetSize": "Medium",
+          "shooterCorpulenceMeters": 0.5,
+          "targetCorpulenceMeters": 0.5,
+          "centerFeet": 38.2808,
+          "edgeFeet": 35.0
+         },
+         "commandResult": "Success",
+         "movedFeet": 15.337,
+         "rolls": [
+          {
+           "initiator": "KmgLoaderCompat_ReachGunslinger_1",
+           "target": "KmgLoaderCompat_Hostile_2",
+           "weapon": "KMG_EarlyPistol_Item",
+           "weaponRangeFeet": 20,
+           "fromWeaponAttackRule": true,
+           "distanceMeters": 6.993,
+           "distanceFeet": 22.94,
+           "rangeGeometry": {
+            "shooterPositionMeters": [
+             25.51136,
+             1.38174415,
+             3.654354
+            ],
+            "targetPositionMeters": [
+             29.008,
+             1.43473268,
+             -2.402
+            ],
+            "shooterSize": "Medium",
+            "targetSize": "Medium",
+            "shooterCorpulenceMeters": 0.5,
+            "targetCorpulenceMeters": 0.5,
+            "centerFeet": 22.9438,
+            "edgeFeet": 19.663
+           },
+           "rangeBonusFeet": 0,
+           "natural": 10,
+           "attackBonus": 7,
+           "attackBonusPenalty": 0,
+           "shootingIntoMeleePenalty": 0,
+           "result": "Miss",
+           "hit": false,
+           "targetHitPointsLeft": 4998,
+           "centerDistanceMetersUnrounded": 6.993276119232178,
+           "selectedArmorClass": 18,
+           "targetFlatFooted": false,
+           "targetOrdinaryArmorClass": 18,
+           "targetTouchArmorClass": 10,
+           "selected": "ordinary",
+           "productArmorClassMessage": "Firearm: Normal AC (22.9 ft.).",
+           "completedWithoutMisfire": true,
+           "autoHit": false,
+           "criticalRoll": false,
+           "criticalConfirmed": false,
+           "precisionImmune": false,
+           "initiatorInCombat": true,
+           "targetInCombat": true,
+           "armedWhenRollStarted": false,
+           "armedWhenRollEnded": false,
+           "gameSeconds": 43257.2,
+           "secondaryArmedWhenRollStarted": false,
+           "secondaryArmedWhenRollEnded": false,
+           "sequence": 3,
+           "initiatorCharacterLevel": 1,
+           "targetCharacterLevel": 0,
+           "targetHelpless": false,
+           "exactWatchedInstanceAtRollStart": false,
+           "exactWatchedInstanceAtRollEnd": false,
+           "bonusSources": []
+          }
+         ],
+         "armedAfterOrder": 0
+        },
+        "charge-armed-35-edge": {
+         "turnsBefore": [
+          "actor:Ending",
+          "none",
+          "Harrim:Scrolling",
+          "Harrim:Acting:waitingForUi",
+          "Harrim:Ending:waitingForUi",
+          "Harrim:Ending",
+          "none",
+          "Amiri:Scrolling",
+          "Amiri:Acting:waitingForUi",
+          "Amiri:Ending:waitingForUi",
+          "Amiri:Ending",
+          "none",
+          "Kaessi:Scrolling",
+          "Kaessi:Acting:waitingForUi",
+          "Kaessi:Ending:waitingForUi",
+          "Kaessi:Ending",
+          "none",
+          "-unit name not set-:Scrolling",
+          "-unit name not set-:Acting:waitingForUi",
+          "-unit name not set-:Ending:waitingForUi",
+          "-unit name not set-:Ending",
+          "none",
+          "Valerie:Scrolling",
+          "Valerie:Acting:waitingForUi",
+          "Valerie:Ending:waitingForUi",
+          "Valerie:Ending",
+          "none",
+          "Hedwirg:Scrolling:waitingForUi",
+          "Hedwirg:Scrolling",
+          "Hedwirg:Preparing",
+          "Hedwirg:Ending",
+          "none",
+          "actor:Scrolling:waitingForUi",
+          "actor:Scrolling",
+          "actor:Preparing"
+         ],
+         "chargeFound": true,
+         "armedBeforeOrder": 1,
+         "canTarget": true,
+         "range": {
+          "shooterPositionMeters": [
+           23.174,
+           1.38316619,
+           7.702784
+          ],
+          "targetPositionMeters": [
+           29.008,
+           1.43473268,
+           -2.402
+          ],
+          "shooterSize": "Medium",
+          "targetSize": "Medium",
+          "shooterCorpulenceMeters": 0.5,
+          "targetCorpulenceMeters": 0.5,
+          "centerFeet": 38.2808,
+          "edgeFeet": 35.0
+         },
+         "commandResult": "Success",
+         "movedFeet": 15.258,
+         "rolls": [
+          {
+           "initiator": "KmgLoaderCompat_ReachGunslinger_1",
+           "target": "KmgLoaderCompat_Hostile_2",
+           "weapon": "KMG_EarlyPistol_Item",
+           "weaponRangeFeet": 20,
+           "fromWeaponAttackRule": true,
+           "distanceMeters": 7.018,
+           "distanceFeet": 23.02,
+           "rangeGeometry": {
+            "shooterPositionMeters": [
+             25.4992428,
+             1.38177383,
+             3.675339
+            ],
+            "targetPositionMeters": [
+             29.008,
+             1.43473268,
+             -2.402
+            ],
+            "shooterSize": "Medium",
+            "targetSize": "Medium",
+            "shooterCorpulenceMeters": 0.5,
+            "targetCorpulenceMeters": 0.5,
+            "centerFeet": 23.0233,
+            "edgeFeet": 19.7425
+           },
+           "rangeBonusFeet": 0,
+           "natural": 10,
+           "attackBonus": 7,
+           "attackBonusPenalty": 0,
+           "shootingIntoMeleePenalty": 0,
+           "result": "Hit",
+           "hit": true,
+           "targetHitPointsLeft": 4998,
+           "centerDistanceMetersUnrounded": 7.017508506774902,
+           "selectedArmorClass": 10,
+           "targetFlatFooted": false,
+           "targetOrdinaryArmorClass": 18,
+           "targetTouchArmorClass": 10,
+           "selected": "touch",
+           "productArmorClassMessage": "Firearm: Touch AC (Deadeye).",
+           "completedWithoutMisfire": true,
+           "autoHit": false,
+           "criticalRoll": false,
+           "criticalConfirmed": false,
+           "precisionImmune": false,
+           "initiatorInCombat": true,
+           "targetInCombat": true,
+           "armedWhenRollStarted": true,
+           "armedWhenRollEnded": false,
+           "gameSeconds": 43263.2,
+           "secondaryArmedWhenRollStarted": false,
+           "secondaryArmedWhenRollEnded": false,
+           "sequence": 4,
+           "initiatorCharacterLevel": 1,
+           "targetCharacterLevel": 0,
+           "targetHelpless": false,
+           "exactWatchedInstanceAtRollStart": false,
+           "exactWatchedInstanceAtRollEnd": false,
+           "bonusSources": []
+          }
+         ],
+         "armedAfterOrder": 0
+        }
+       },
+       "turnBasedRestored": true,
+       "buffEvents": [
+        {
+         "event": "added",
+         "blueprint": "KMG_Deadeye_Armed_Buff",
+         "guid": "88ca4220e3944b65b2b9fb3afea35b08",
+         "unit": "KmgLoaderCompat_ReachGunslinger_1",
+         "gameSeconds": 43250.84,
+         "gameTicks": 432508450000
+        },
+        {
+         "event": "removed",
+         "blueprint": "KMG_Deadeye_Armed_Buff",
+         "guid": "88ca4220e3944b65b2b9fb3afea35b08",
+         "unit": "KmgLoaderCompat_ReachGunslinger_1",
+         "gameSeconds": 43250.84,
+         "gameTicks": 432508450000
+        },
+        {
+         "event": "added",
+         "blueprint": "KMG_Deadeye_Armed_Buff",
+         "guid": "88ca4220e3944b65b2b9fb3afea35b08",
+         "unit": "KmgLoaderCompat_ReachGunslinger_1",
+         "gameSeconds": 43263.2,
+         "gameTicks": 432632020000
+        },
+        {
+         "event": "removed",
+         "blueprint": "KMG_Deadeye_Armed_Buff",
+         "guid": "88ca4220e3944b65b2b9fb3afea35b08",
+         "unit": "KmgLoaderCompat_ReachGunslinger_1",
+         "gameSeconds": 43263.2,
+         "gameTicks": 432632020000
+        }
+       ],
+       "attackRollsOnWatchedUnits": [
+        {
+         "initiator": "KmgLoaderCompat_ReachGunslinger_1",
+         "target": "KmgLoaderCompat_Hostile_2",
+         "targetArmorClass": 10,
+         "targetFlatFooted": false,
+         "hit": true,
+         "gameSeconds": 43250.84
+        },
+        {
+         "initiator": "KmgLoaderCompat_ReachGunslinger_1",
+         "target": "KmgLoaderCompat_Hostile_2",
+         "targetArmorClass": 18,
+         "targetFlatFooted": false,
+         "hit": false,
+         "gameSeconds": 43257.2
+        },
+        {
+         "initiator": "KmgLoaderCompat_ReachGunslinger_1",
+         "target": "KmgLoaderCompat_Hostile_2",
+         "targetArmorClass": 10,
+         "targetFlatFooted": false,
+         "hit": true,
+         "gameSeconds": 43263.2
+        }
+       ],
+       "attackRollsByShooters": [
+        {
+         "initiator": "KmgLoaderCompat_ReachGunslinger_1",
+         "target": "KmgLoaderCompat_Hostile_2",
+         "weapon": "KMG_EarlyPistol_Item",
+         "weaponRangeFeet": 20,
+         "fromWeaponAttackRule": true,
+         "distanceMeters": 6.536,
+         "distanceFeet": 21.44,
+         "rangeGeometry": {
+          "shooterPositionMeters": [
+           25.9070015,
+           1.38153875,
+           3.351
+          ],
+          "targetPositionMeters": [
+           29.008,
+           1.43473268,
+           -2.402
+          ],
+          "shooterSize": "Medium",
+          "targetSize": "Medium",
+          "shooterCorpulenceMeters": 0.5,
+          "targetCorpulenceMeters": 0.5,
+          "centerFeet": 21.442,
+          "edgeFeet": 18.1612
+         },
+         "rangeBonusFeet": 0,
+         "natural": 10,
+         "attackBonus": 5,
+         "attackBonusPenalty": 0,
+         "shootingIntoMeleePenalty": 0,
+         "result": "Hit",
+         "hit": true,
+         "targetHitPointsLeft": 5000,
+         "centerDistanceMetersUnrounded": 6.535533428192139,
+         "selectedArmorClass": 10,
+         "targetFlatFooted": false,
+         "targetOrdinaryArmorClass": 18,
+         "targetTouchArmorClass": 10,
+         "selected": "touch",
+         "productArmorClassMessage": "Firearm: Touch AC (Deadeye).",
+         "completedWithoutMisfire": true,
+         "autoHit": false,
+         "criticalRoll": false,
+         "criticalConfirmed": false,
+         "precisionImmune": false,
+         "initiatorInCombat": true,
+         "targetInCombat": true,
+         "armedWhenRollStarted": true,
+         "armedWhenRollEnded": false,
+         "gameSeconds": 43250.84,
+         "secondaryArmedWhenRollStarted": false,
+         "secondaryArmedWhenRollEnded": false,
+         "sequence": 1,
+         "initiatorCharacterLevel": 1,
+         "targetCharacterLevel": 0,
+         "targetHelpless": false,
+         "exactWatchedInstanceAtRollStart": false,
+         "exactWatchedInstanceAtRollEnd": false
+        },
+        {
+         "initiator": "KmgLoaderCompat_ReachGunslinger_1",
+         "target": "KmgLoaderCompat_Hostile_2",
+         "weapon": "KMG_EarlyPistol_Item",
+         "weaponRangeFeet": 20,
+         "fromWeaponAttackRule": true,
+         "distanceMeters": 6.993,
+         "distanceFeet": 22.94,
+         "rangeGeometry": {
+          "shooterPositionMeters": [
+           25.51136,
+           1.38174415,
+           3.654354
+          ],
+          "targetPositionMeters": [
+           29.008,
+           1.43473268,
+           -2.402
+          ],
+          "shooterSize": "Medium",
+          "targetSize": "Medium",
+          "shooterCorpulenceMeters": 0.5,
+          "targetCorpulenceMeters": 0.5,
+          "centerFeet": 22.9438,
+          "edgeFeet": 19.663
+         },
+         "rangeBonusFeet": 0,
+         "natural": 10,
+         "attackBonus": 7,
+         "attackBonusPenalty": 0,
+         "shootingIntoMeleePenalty": 0,
+         "result": "Miss",
+         "hit": false,
+         "targetHitPointsLeft": 4998,
+         "centerDistanceMetersUnrounded": 6.993276119232178,
+         "selectedArmorClass": 18,
+         "targetFlatFooted": false,
+         "targetOrdinaryArmorClass": 18,
+         "targetTouchArmorClass": 10,
+         "selected": "ordinary",
+         "productArmorClassMessage": "Firearm: Normal AC (22.9 ft.).",
+         "completedWithoutMisfire": true,
+         "autoHit": false,
+         "criticalRoll": false,
+         "criticalConfirmed": false,
+         "precisionImmune": false,
+         "initiatorInCombat": true,
+         "targetInCombat": true,
+         "armedWhenRollStarted": false,
+         "armedWhenRollEnded": false,
+         "gameSeconds": 43257.2,
+         "secondaryArmedWhenRollStarted": false,
+         "secondaryArmedWhenRollEnded": false,
+         "sequence": 3,
+         "initiatorCharacterLevel": 1,
+         "targetCharacterLevel": 0,
+         "targetHelpless": false,
+         "exactWatchedInstanceAtRollStart": false,
+         "exactWatchedInstanceAtRollEnd": false
+        },
+        {
+         "initiator": "KmgLoaderCompat_ReachGunslinger_1",
+         "target": "KmgLoaderCompat_Hostile_2",
+         "weapon": "KMG_EarlyPistol_Item",
+         "weaponRangeFeet": 20,
+         "fromWeaponAttackRule": true,
+         "distanceMeters": 7.018,
+         "distanceFeet": 23.02,
+         "rangeGeometry": {
+          "shooterPositionMeters": [
+           25.4992428,
+           1.38177383,
+           3.675339
+          ],
+          "targetPositionMeters": [
+           29.008,
+           1.43473268,
+           -2.402
+          ],
+          "shooterSize": "Medium",
+          "targetSize": "Medium",
+          "shooterCorpulenceMeters": 0.5,
+          "targetCorpulenceMeters": 0.5,
+          "centerFeet": 23.0233,
+          "edgeFeet": 19.7425
+         },
+         "rangeBonusFeet": 0,
+         "natural": 10,
+         "attackBonus": 7,
+         "attackBonusPenalty": 0,
+         "shootingIntoMeleePenalty": 0,
+         "result": "Hit",
+         "hit": true,
+         "targetHitPointsLeft": 4998,
+         "centerDistanceMetersUnrounded": 7.017508506774902,
+         "selectedArmorClass": 10,
+         "targetFlatFooted": false,
+         "targetOrdinaryArmorClass": 18,
+         "targetTouchArmorClass": 10,
+         "selected": "touch",
+         "productArmorClassMessage": "Firearm: Touch AC (Deadeye).",
+         "completedWithoutMisfire": true,
+         "autoHit": false,
+         "criticalRoll": false,
+         "criticalConfirmed": false,
+         "precisionImmune": false,
+         "initiatorInCombat": true,
+         "targetInCombat": true,
+         "armedWhenRollStarted": true,
+         "armedWhenRollEnded": false,
+         "gameSeconds": 43263.2,
+         "secondaryArmedWhenRollStarted": false,
+         "secondaryArmedWhenRollEnded": false,
+         "sequence": 4,
+         "initiatorCharacterLevel": 1,
+         "targetCharacterLevel": 0,
+         "targetHelpless": false,
+         "exactWatchedInstanceAtRollStart": false,
+         "exactWatchedInstanceAtRollEnd": false
+        }
+       ],
+       "damageOnWatchedUnits": [
+        {
+         "targetId": "211b489b-acda-415e-a7cf-0c09535d23a1",
+         "sourceId": "d2e5451d-8fac-4fe0-9331-843f30f054a5",
+         "kind": "hitPoints",
+         "source": "KmgLoaderCompat_ReachGunslinger_1",
+         "target": "KmgLoaderCompat_Hostile_2",
+         "amount": 2,
+         "gameSeconds": 43250.84,
+         "fromShooter": true,
+         "hasAttackRoll": true,
+         "precisionDisabled": false,
+         "applied": 2,
+         "beforeDifficulty": 2,
+         "targetHitPointsLeft": 4998,
+         "sequence": 2,
+         "watchedInstanceOnUnitAtThisEvent": false,
+         "packets": 1,
+         "packetKind": "physical",
+         "diceRolls": 1,
+         "diceSides": 8,
+         "bonus": 0,
+         "criticalModifier": null,
+         "rolled": 2,
+         "final": 2,
+         "deedShape": false
+        },
+        {
+         "targetId": "211b489b-acda-415e-a7cf-0c09535d23a1",
+         "sourceId": "d2e5451d-8fac-4fe0-9331-843f30f054a5",
+         "kind": "hitPoints",
+         "source": "KmgLoaderCompat_ReachGunslinger_1",
+         "target": "KmgLoaderCompat_Hostile_2",
+         "amount": 8,
+         "gameSeconds": 43263.2,
+         "fromShooter": true,
+         "hasAttackRoll": true,
+         "precisionDisabled": false,
+         "applied": 8,
+         "beforeDifficulty": 8,
+         "targetHitPointsLeft": 4990,
+         "sequence": 5,
+         "watchedInstanceOnUnitAtThisEvent": false,
+         "packets": 1,
+         "packetKind": "physical",
+         "diceRolls": 1,
+         "diceSides": 8,
+         "bonus": 0,
+         "criticalModifier": null,
+         "rolled": 8,
+         "final": 8,
+         "deedShape": false
+        }
+       ],
+       "pausesLifted": 1,
+       "gameModeAtEnd": "Default",
+       "findings": [],
+       "endedBecause": "",
+       "turnBasedCombat": false,
+       "termination": {
+        "step": "7|kmgDeedLifecycle_fault-none",
+        "testFailure": "",
+        "passed": true,
+        "isolationRestored": true,
+        "cleanupAttempted": [
+         "suspended script",
+         "what the script owns",
+         "magic circle scroll state",
+         "reporter repairs state",
+         "native projectile reader",
+         "projectile camera",
+         "event subscription",
+         "forced natural roll",
+         "pause",
+         "unit 1 of 2",
+         "unit 2 of 2",
+         "blueprint clone 1 of 2",
+         "blueprint clone 2 of 2"
+        ],
+        "cleanupFailures": []
+       }
+      },
+      "kmgDeedLifecycle_after-none": {
+       "screenshots": [],
+       "script": "deadeyeCleanupAfter",
+       "gameMode": "Pause",
+       "turnBasedSetting": false,
+       "atOnce": {
+        "leftBehind": [],
+        "spawnedAtFault": [],
+        "spawnedStillRegistered": {},
+        "areaUnitsGone": [
+         "2a7077a4-287f-4015-bee3-b9f31b5b5ca7 RestovThroneGuard_Prologue alive",
+         "67c5e348-b830-4cda-9c28-785af8b842d4 Linzi_Neutral alive",
+         "bb765a07-bccc-46ae-92a9-4dd78fad7812 StartAdventurer_8 alive",
+         "d02f9fbb-cc1f-4d5e-abe3-9f55502c19d0 RestovThroneGuard_Prologue alive"
+        ],
+        "state": {
+         "units": 20,
+         "unitIds": [
+          "0d0d88d9-d86f-4de7-8c9c-1b21bdfffce3",
+          "1d2b2f6c-9a68-42e4-9a5c-29af9c5467a0",
+          "2b598792-7809-410c-89e8-744f469eb297",
+          "2cc13d5c-3100-4a38-a74c-318d77942470",
+          "3a6cfb6a-b62f-4587-a621-36bf19d3b7c0",
+          "3d117688-e4e1-41f8-a8e4-4efd4aa30153",
+          "530efe6a-c273-49a6-9c7a-cf5687e9b6aa",
+          "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+          "6179d8d7-4290-4718-a1d6-15051d173217",
+          "720effbb-230d-44ed-9bc7-085a84adfe27",
+          "a50dc2a0-5fb7-42f7-ac76-7b7f209d660a",
+          "a84e4c0c-1ec6-400e-8f1a-9780d922a825",
+          "ab52a69e-fa55-4544-a970-0e3016308a66",
+          "ac535472-8ab5-49d4-a8bb-a2bd8fa0d61d",
+          "b35b0816-aac7-41d0-bc45-9deb98ac8c7a",
+          "b3639f7f-9dc0-49bc-89eb-36eb952e5922",
+          "b474163d-1ddf-4fd5-b840-846f2b42b74b",
+          "c2fc6213-46d6-4d48-a986-d71cc741b604",
+          "ef7b9104-8442-48f0-8b29-d67017010a2d",
+          "f869d445-bed1-41ef-b781-8955c117ec0f"
+         ],
+         "waiting": [],
+         "silenced": [],
+         "subscriptions": {
+          "Observer": 1
+         },
+         "sightSegments": 0,
+         "turnBasedSetting": false,
+         "turnBasedCombat": false,
+         "partyInCombat": false,
+         "ammunition": {
+          "blackPowder": 0,
+          "leadBalls": 0,
+          "paperCartridges": 0
+         },
+         "forcedRollWaiting": false,
+         "paused": true
+        },
+        "changedAtFault": null
+       },
+       "afterOneSecond": {
+        "leftBehind": [],
+        "spawnedAtFault": [],
+        "spawnedStillRegistered": {},
+        "areaUnitsGone": [
+         "2a7077a4-287f-4015-bee3-b9f31b5b5ca7 RestovThroneGuard_Prologue alive",
+         "67c5e348-b830-4cda-9c28-785af8b842d4 Linzi_Neutral alive",
+         "bb765a07-bccc-46ae-92a9-4dd78fad7812 StartAdventurer_8 alive",
+         "d02f9fbb-cc1f-4d5e-abe3-9f55502c19d0 RestovThroneGuard_Prologue alive"
+        ],
+        "state": {
+         "units": 20,
+         "unitIds": [
+          "0d0d88d9-d86f-4de7-8c9c-1b21bdfffce3",
+          "1d2b2f6c-9a68-42e4-9a5c-29af9c5467a0",
+          "2b598792-7809-410c-89e8-744f469eb297",
+          "2cc13d5c-3100-4a38-a74c-318d77942470",
+          "3a6cfb6a-b62f-4587-a621-36bf19d3b7c0",
+          "3d117688-e4e1-41f8-a8e4-4efd4aa30153",
+          "530efe6a-c273-49a6-9c7a-cf5687e9b6aa",
+          "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+          "6179d8d7-4290-4718-a1d6-15051d173217",
+          "720effbb-230d-44ed-9bc7-085a84adfe27",
+          "a50dc2a0-5fb7-42f7-ac76-7b7f209d660a",
+          "a84e4c0c-1ec6-400e-8f1a-9780d922a825",
+          "ab52a69e-fa55-4544-a970-0e3016308a66",
+          "ac535472-8ab5-49d4-a8bb-a2bd8fa0d61d",
+          "b35b0816-aac7-41d0-bc45-9deb98ac8c7a",
+          "b3639f7f-9dc0-49bc-89eb-36eb952e5922",
+          "b474163d-1ddf-4fd5-b840-846f2b42b74b",
+          "c2fc6213-46d6-4d48-a986-d71cc741b604",
+          "ef7b9104-8442-48f0-8b29-d67017010a2d",
+          "f869d445-bed1-41ef-b781-8955c117ec0f"
+         ],
+         "waiting": [],
+         "silenced": [],
+         "subscriptions": {
+          "Observer": 1
+         },
+         "sightSegments": 0,
+         "turnBasedSetting": false,
+         "turnBasedCombat": false,
+         "partyInCombat": false,
+         "ammunition": {
+          "blackPowder": 0,
+          "leadBalls": 0,
+          "paperCartridges": 0
+         },
+         "forcedRollWaiting": false,
+         "paused": true
+        },
+        "changedAtFault": null
+       },
+       "buffEvents": [],
+       "attackRollsOnWatchedUnits": [],
+       "damageOnWatchedUnits": [],
+       "pausesLifted": 0,
+       "gameModeAtEnd": "Pause",
+       "findings": [],
+       "endedBecause": "",
+       "turnBasedCombat": false,
+       "termination": {
+        "step": "8|kmgDeedLifecycle_after-none",
+        "testFailure": "",
+        "passed": true,
+        "isolationRestored": true,
+        "cleanupAttempted": [
+         "suspended script",
+         "what the script owns",
+         "magic circle scroll state",
+         "reporter repairs state",
+         "native projectile reader",
+         "projectile camera",
+         "event subscription",
+         "forced natural roll",
+         "pause"
+        ],
+        "cleanupFailures": []
+       }
+      }
+     }
+    },
+    {
+     "label": "02-release-after-success",
+     "seconds": 93,
+     "verdict": "PASS",
+     "problems": [],
+     "harness": "failed",
+     "log": {
+      "present": [
+       "[blueprints][initialize.complete] x1"
+      ],
+      "absent": [
+       "[initialize.root-cause] x0",
+       "[initialize.failed] x0"
+      ],
+      "once": []
+     },
+     "activeMods": [
+      "KingmakerGunslinger 0.0.223",
+      "KmgLoaderCompatHarness 0.1.0"
+     ],
+     "harnessResultSha256": "3e6aa195f0e9c6ea1e7d1e4777da3c058ae86fdb4266709451d9fe6a89d0cb26",
+     "steps": [
+      {
+       "step": "kmgDeedLifecycle[before](deadeyeCleanupBefore)",
+       "label": null,
+       "status": "Done",
+       "failure": null
+      },
+      {
+       "step": "kmgDeedLifecycle[fault-release-after-success](deadeyeArmedRange)",
+       "label": null,
+       "status": "Failed",
+       "failure": "cleanup failed: what the script owns: InvalidOperationException: turn-based mode: InvalidOperationException: made to fail by the test; cleanup failed: control: everything else was given back"
+      }
+     ],
+     "observations": {
+      "conditions": {},
+      "kmgDeedLifecycle_before": {
+       "screenshots": [],
+       "script": "deadeyeCleanupBefore",
+       "gameMode": "Default",
+       "turnBasedSetting": false,
+       "leftWithNoProbe": {
+        "seconds": 6.9,
+        "units": [
+         "3a6d13c9-5554-436c-9422-833bd44292bc StartAdventurer_3 alive"
+        ]
+       },
+       "waitingWitness": {
+        "id": "8c576404-75d2-4e00-8fef-c595496627ea",
+        "registeredIn": [
+         "the entity-creation queue"
+        ],
+        "inTheGamesUnitList": false,
+        "comparisonSays": [
+         "waiting to be created 8c576404-75d2-4e00-8fef-c595496627ea"
+        ],
+        "comparisonSaysAfterRemoval": [],
+        "registeredAfterRemoval": []
+       },
+       "stateBefore": {
+        "units": 24,
+        "unitIds": [
+         "0d0d88d9-d86f-4de7-8c9c-1b21bdfffce3",
+         "1d2b2f6c-9a68-42e4-9a5c-29af9c5467a0",
+         "2a7077a4-287f-4015-bee3-b9f31b5b5ca7",
+         "2b598792-7809-410c-89e8-744f469eb297",
+         "2cc13d5c-3100-4a38-a74c-318d77942470",
+         "3a6cfb6a-b62f-4587-a621-36bf19d3b7c0",
+         "3d117688-e4e1-41f8-a8e4-4efd4aa30153",
+         "530efe6a-c273-49a6-9c7a-cf5687e9b6aa",
+         "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+         "6179d8d7-4290-4718-a1d6-15051d173217",
+         "67c5e348-b830-4cda-9c28-785af8b842d4",
+         "720effbb-230d-44ed-9bc7-085a84adfe27",
+         "a50dc2a0-5fb7-42f7-ac76-7b7f209d660a",
+         "a84e4c0c-1ec6-400e-8f1a-9780d922a825",
+         "ab52a69e-fa55-4544-a970-0e3016308a66",
+         "ac535472-8ab5-49d4-a8bb-a2bd8fa0d61d",
+         "b35b0816-aac7-41d0-bc45-9deb98ac8c7a",
+         "b3639f7f-9dc0-49bc-89eb-36eb952e5922",
+         "b474163d-1ddf-4fd5-b840-846f2b42b74b",
+         "bb765a07-bccc-46ae-92a9-4dd78fad7812",
+         "c2fc6213-46d6-4d48-a986-d71cc741b604",
+         "d02f9fbb-cc1f-4d5e-abe3-9f55502c19d0",
+         "ef7b9104-8442-48f0-8b29-d67017010a2d",
+         "f869d445-bed1-41ef-b781-8955c117ec0f"
+        ],
+        "waiting": [],
+        "silenced": [],
+        "subscriptions": {
+         "Observer": 1
+        },
+        "sightSegments": 0,
+        "turnBasedSetting": false,
+        "turnBasedCombat": false,
+        "partyInCombat": false,
+        "ammunition": {
+         "blackPowder": 0,
+         "leadBalls": 0,
+         "paperCartridges": 0
+        },
+        "forcedRollWaiting": false,
+        "paused": true
+       },
+       "buffEvents": [],
+       "attackRollsOnWatchedUnits": [],
+       "damageOnWatchedUnits": [],
+       "pausesLifted": 0,
+       "gameModeAtEnd": "Pause",
+       "findings": [],
+       "endedBecause": "",
+       "turnBasedCombat": false,
+       "termination": {
+        "step": "0|kmgDeedLifecycle_before",
+        "testFailure": "",
+        "passed": true,
+        "isolationRestored": true,
+        "cleanupAttempted": [
+         "suspended script",
+         "what the script owns",
+         "magic circle scroll state",
+         "reporter repairs state",
+         "native projectile reader",
+         "projectile camera",
+         "event subscription",
+         "forced natural roll",
+         "pause",
+         "blueprint clone 1 of 1"
+        ],
+        "cleanupFailures": []
+       }
+      },
+      "kmgDeedLifecycle_fault-release-after-success": {
+       "screenshots": [],
+       "script": "deadeyeArmedRange",
+       "gameMode": "Pause",
+       "turnBasedSetting": false,
+       "silencedUnits": 24,
+       "mode": "cleanup",
+       "laneMeters": 21.0,
+       "fixture": {
+        "weapon": "a303d71d244640959827e9464df5a867",
+        "cartridge": "one prepared lead ball per loaded pistol; automatic reload off",
+        "targetOrdinaryAc": 18,
+        "targetTouchAc": 10,
+        "baseAttackBonus": 1,
+        "routes": "registered Deadeye ability, native hover prediction, native click"
+       },
+       "cases": {
+        "armed-blocked-sight": {
+         "offHandAfterEquip": null,
+         "offHandOnTurn": null,
+         "mainHandOnTurn": "KMG_EarlyPistol_Item"
+        }
+       },
+       "stateAtFault": {
+        "units": 26,
+        "unitIds": [
+         "0d0d88d9-d86f-4de7-8c9c-1b21bdfffce3",
+         "15028f5c-3183-4466-81a5-3b8ecec6624f",
+         "1d2b2f6c-9a68-42e4-9a5c-29af9c5467a0",
+         "2a7077a4-287f-4015-bee3-b9f31b5b5ca7",
+         "2b598792-7809-410c-89e8-744f469eb297",
+         "2cc13d5c-3100-4a38-a74c-318d77942470",
+         "3a6cfb6a-b62f-4587-a621-36bf19d3b7c0",
+         "3d117688-e4e1-41f8-a8e4-4efd4aa30153",
+         "530efe6a-c273-49a6-9c7a-cf5687e9b6aa",
+         "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+         "6179d8d7-4290-4718-a1d6-15051d173217",
+         "67c5e348-b830-4cda-9c28-785af8b842d4",
+         "720effbb-230d-44ed-9bc7-085a84adfe27",
+         "a50dc2a0-5fb7-42f7-ac76-7b7f209d660a",
+         "a84e4c0c-1ec6-400e-8f1a-9780d922a825",
+         "ab52a69e-fa55-4544-a970-0e3016308a66",
+         "ac535472-8ab5-49d4-a8bb-a2bd8fa0d61d",
+         "b35b0816-aac7-41d0-bc45-9deb98ac8c7a",
+         "b3639f7f-9dc0-49bc-89eb-36eb952e5922",
+         "b474163d-1ddf-4fd5-b840-846f2b42b74b",
+         "bb765a07-bccc-46ae-92a9-4dd78fad7812",
+         "c2fc6213-46d6-4d48-a986-d71cc741b604",
+         "d02f9fbb-cc1f-4d5e-abe3-9f55502c19d0",
+         "ef7b9104-8442-48f0-8b29-d67017010a2d",
+         "f869d445-bed1-41ef-b781-8955c117ec0f",
+         "fae0b269-52b7-4571-a228-f4ee1863215e"
+        ],
+        "waiting": [],
+        "silenced": [
+         "0d0d88d9-d86f-4de7-8c9c-1b21bdfffce3",
+         "15028f5c-3183-4466-81a5-3b8ecec6624f",
+         "1d2b2f6c-9a68-42e4-9a5c-29af9c5467a0",
+         "2a7077a4-287f-4015-bee3-b9f31b5b5ca7",
+         "2b598792-7809-410c-89e8-744f469eb297",
+         "2cc13d5c-3100-4a38-a74c-318d77942470",
+         "3a6cfb6a-b62f-4587-a621-36bf19d3b7c0",
+         "3d117688-e4e1-41f8-a8e4-4efd4aa30153",
+         "530efe6a-c273-49a6-9c7a-cf5687e9b6aa",
+         "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+         "6179d8d7-4290-4718-a1d6-15051d173217",
+         "67c5e348-b830-4cda-9c28-785af8b842d4",
+         "720effbb-230d-44ed-9bc7-085a84adfe27",
+         "a50dc2a0-5fb7-42f7-ac76-7b7f209d660a",
+         "a84e4c0c-1ec6-400e-8f1a-9780d922a825",
+         "ab52a69e-fa55-4544-a970-0e3016308a66",
+         "ac535472-8ab5-49d4-a8bb-a2bd8fa0d61d",
+         "b35b0816-aac7-41d0-bc45-9deb98ac8c7a",
+         "b3639f7f-9dc0-49bc-89eb-36eb952e5922",
+         "b474163d-1ddf-4fd5-b840-846f2b42b74b",
+         "bb765a07-bccc-46ae-92a9-4dd78fad7812",
+         "c2fc6213-46d6-4d48-a986-d71cc741b604",
+         "d02f9fbb-cc1f-4d5e-abe3-9f55502c19d0",
+         "ef7b9104-8442-48f0-8b29-d67017010a2d",
+         "f869d445-bed1-41ef-b781-8955c117ec0f",
+         "fae0b269-52b7-4571-a228-f4ee1863215e"
+        ],
+        "subscriptions": {
+         "Observer": 1,
+         "ReachCommandWatch": 1
+        },
+        "sightSegments": 1,
+        "turnBasedSetting": true,
+        "turnBasedCombat": true,
+        "partyInCombat": true,
+        "ammunition": {
+         "blackPowder": 0,
+         "leadBalls": 0,
+         "paperCartridges": 0
+        },
+        "forcedRollWaiting": false,
+        "paused": false
+       },
+       "spawnedAtFault": [
+        "15028f5c-3183-4466-81a5-3b8ecec6624f",
+        "fae0b269-52b7-4571-a228-f4ee1863215e"
+       ],
+       "spawnedRegisteredAtFault": {
+        "15028f5c-3183-4466-81a5-3b8ecec6624f": [
+         "the game's unit registry",
+         "the area's scene entities"
+        ],
+        "fae0b269-52b7-4571-a228-f4ee1863215e": [
+         "the game's unit registry",
+         "the area's scene entities"
+        ]
+       },
+       "turnBasedRestored": true,
+       "buffEvents": [],
+       "attackRollsOnWatchedUnits": [],
+       "damageOnWatchedUnits": [],
+       "pausesLifted": 1,
+       "gameModeAtEnd": "Default",
+       "findings": [],
+       "endedBecause": "",
+       "turnBasedCombat": false,
+       "afterFailedRelease": {
+        "leftBehind": [],
+        "spawnedAtFault": [
+         "15028f5c-3183-4466-81a5-3b8ecec6624f",
+         "fae0b269-52b7-4571-a228-f4ee1863215e"
+        ],
+        "spawnedStillRegistered": {},
+        "areaUnitsGone": [],
+        "state": {
+         "units": 24,
+         "unitIds": [
+          "0d0d88d9-d86f-4de7-8c9c-1b21bdfffce3",
+          "1d2b2f6c-9a68-42e4-9a5c-29af9c5467a0",
+          "2a7077a4-287f-4015-bee3-b9f31b5b5ca7",
+          "2b598792-7809-410c-89e8-744f469eb297",
+          "2cc13d5c-3100-4a38-a74c-318d77942470",
+          "3a6cfb6a-b62f-4587-a621-36bf19d3b7c0",
+          "3d117688-e4e1-41f8-a8e4-4efd4aa30153",
+          "530efe6a-c273-49a6-9c7a-cf5687e9b6aa",
+          "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+          "6179d8d7-4290-4718-a1d6-15051d173217",
+          "67c5e348-b830-4cda-9c28-785af8b842d4",
+          "720effbb-230d-44ed-9bc7-085a84adfe27",
+          "a50dc2a0-5fb7-42f7-ac76-7b7f209d660a",
+          "a84e4c0c-1ec6-400e-8f1a-9780d922a825",
+          "ab52a69e-fa55-4544-a970-0e3016308a66",
+          "ac535472-8ab5-49d4-a8bb-a2bd8fa0d61d",
+          "b35b0816-aac7-41d0-bc45-9deb98ac8c7a",
+          "b3639f7f-9dc0-49bc-89eb-36eb952e5922",
+          "b474163d-1ddf-4fd5-b840-846f2b42b74b",
+          "bb765a07-bccc-46ae-92a9-4dd78fad7812",
+          "c2fc6213-46d6-4d48-a986-d71cc741b604",
+          "d02f9fbb-cc1f-4d5e-abe3-9f55502c19d0",
+          "ef7b9104-8442-48f0-8b29-d67017010a2d",
+          "f869d445-bed1-41ef-b781-8955c117ec0f"
+         ],
+         "waiting": [],
+         "silenced": [],
+         "subscriptions": {},
+         "sightSegments": 0,
+         "turnBasedSetting": false,
+         "turnBasedCombat": false,
+         "partyInCombat": false,
+         "ammunition": {
+          "blackPowder": 0,
+          "leadBalls": 0,
+          "paperCartridges": 0
+         },
+         "forcedRollWaiting": false,
+         "paused": true
+        },
+        "changedAtFault": [
+         "new unit 15028f5c-3183-4466-81a5-3b8ecec6624f",
+         "new unit fae0b269-52b7-4571-a228-f4ee1863215e",
+         "silenced 0d0d88d9-d86f-4de7-8c9c-1b21bdfffce3",
+         "silenced 15028f5c-3183-4466-81a5-3b8ecec6624f",
+         "silenced 1d2b2f6c-9a68-42e4-9a5c-29af9c5467a0",
+         "silenced 2a7077a4-287f-4015-bee3-b9f31b5b5ca7",
+         "silenced 2b598792-7809-410c-89e8-744f469eb297",
+         "silenced 2cc13d5c-3100-4a38-a74c-318d77942470",
+         "silenced 3a6cfb6a-b62f-4587-a621-36bf19d3b7c0",
+         "silenced 3d117688-e4e1-41f8-a8e4-4efd4aa30153",
+         "silenced 530efe6a-c273-49a6-9c7a-cf5687e9b6aa",
+         "silenced 535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+         "silenced 6179d8d7-4290-4718-a1d6-15051d173217",
+         "silenced 67c5e348-b830-4cda-9c28-785af8b842d4",
+         "silenced 720effbb-230d-44ed-9bc7-085a84adfe27",
+         "silenced a50dc2a0-5fb7-42f7-ac76-7b7f209d660a",
+         "silenced a84e4c0c-1ec6-400e-8f1a-9780d922a825",
+         "silenced ab52a69e-fa55-4544-a970-0e3016308a66",
+         "silenced ac535472-8ab5-49d4-a8bb-a2bd8fa0d61d",
+         "silenced b35b0816-aac7-41d0-bc45-9deb98ac8c7a",
+         "silenced b3639f7f-9dc0-49bc-89eb-36eb952e5922",
+         "silenced b474163d-1ddf-4fd5-b840-846f2b42b74b",
+         "silenced bb765a07-bccc-46ae-92a9-4dd78fad7812",
+         "silenced c2fc6213-46d6-4d48-a986-d71cc741b604",
+         "silenced d02f9fbb-cc1f-4d5e-abe3-9f55502c19d0",
+         "silenced ef7b9104-8442-48f0-8b29-d67017010a2d",
+         "silenced f869d445-bed1-41ef-b781-8955c117ec0f",
+         "silenced fae0b269-52b7-4571-a228-f4ee1863215e",
+         "subscriptions {\"Observer\":1} -> {\"Observer\":1,\"ReachCommandWatch\":1}",
+         "sightSegments 0 -> 1",
+         "turnBasedSetting false -> true",
+         "turnBasedCombat false -> true",
+         "partyInCombat false -> true",
+         "paused true -> false"
+        ]
+       },
+       "termination": {
+        "step": "1|kmgDeedLifecycle_fault-release-after-success",
+        "testFailure": "",
+        "passed": false,
+        "isolationRestored": false,
+        "cleanupAttempted": [
+         "suspended script",
+         "what the script owns",
+         "magic circle scroll state",
+         "reporter repairs state",
+         "native projectile reader",
+         "projectile camera",
+         "event subscription",
+         "forced natural roll",
+         "pause",
+         "unit 1 of 2",
+         "unit 2 of 2",
+         "blueprint clone 1 of 2",
+         "blueprint clone 2 of 2"
+        ],
+        "cleanupFailures": [
+         "what the script owns: InvalidOperationException: turn-based mode: InvalidOperationException: made to fail by the test",
+         "control: everything else was given back"
+        ]
+       }
+      }
+     }
+    },
+    {
+     "label": "03-release-after-error",
+     "seconds": 92,
+     "verdict": "PASS",
+     "problems": [],
+     "harness": "failed",
+     "log": {
+      "present": [
+       "[blueprints][initialize.complete] x1"
+      ],
+      "absent": [
+       "[initialize.root-cause] x0",
+       "[initialize.failed] x0"
+      ],
+      "once": []
+     },
+     "activeMods": [
+      "KingmakerGunslinger 0.0.223",
+      "KmgLoaderCompatHarness 0.1.0"
+     ],
+     "harnessResultSha256": "d62c86adcfde178dd95f25385d6bd8fff4ba05e2ffcf3e0142ac4af96624e382",
+     "steps": [
+      {
+       "step": "kmgDeedLifecycle[before](deadeyeCleanupBefore)",
+       "label": null,
+       "status": "Done",
+       "failure": null
+      },
+      {
+       "step": "kmgDeedLifecycle[fault-release-after-error](deadeyeArmedRange)",
+       "label": null,
+       "status": "Failed",
+       "failure": "System.InvalidOperationException: injected mid-step failure\r\n  at KmgLoaderCompatHarness.DeedLifecycleProbe+<ArmedRangeCases>d__262.MoveNext () [0x013e5] in <07f7703f74e043a6a93b1a941771affc>:0 \r\n  at KmgLoaderCompatHarness.DeedLifecycleProbe+<DeadeyeArmedRange>d__260.MoveNext () [0x0013b] in <07f7703f74e043a6a93b1a941771affc>:0 \r\n  at KmgLoaderCompatHarness.DeedLifecycleProbe.Step () [0x02f8f] in <07f7703f74e043a6a93b1a941771affc>:0 ; cleanup failed: what the script owns: InvalidOperationException: turn-based mode: InvalidOperationException: made to fail by the test; cleanup failed: control: everything else was given back"
+      }
+     ],
+     "observations": {
+      "conditions": {},
+      "kmgDeedLifecycle_before": {
+       "screenshots": [],
+       "script": "deadeyeCleanupBefore",
+       "gameMode": "Default",
+       "turnBasedSetting": false,
+       "leftWithNoProbe": {
+        "seconds": 6.9,
+        "units": [
+         "3a6d13c9-5554-436c-9422-833bd44292bc StartAdventurer_3 alive"
+        ]
+       },
+       "waitingWitness": {
+        "id": "a0649e64-65cb-4e0f-aa7b-1c4404a51a6c",
+        "registeredIn": [
+         "the entity-creation queue"
+        ],
+        "inTheGamesUnitList": false,
+        "comparisonSays": [
+         "waiting to be created a0649e64-65cb-4e0f-aa7b-1c4404a51a6c"
+        ],
+        "comparisonSaysAfterRemoval": [],
+        "registeredAfterRemoval": []
+       },
+       "stateBefore": {
+        "units": 24,
+        "unitIds": [
+         "0d0d88d9-d86f-4de7-8c9c-1b21bdfffce3",
+         "1d2b2f6c-9a68-42e4-9a5c-29af9c5467a0",
+         "2a7077a4-287f-4015-bee3-b9f31b5b5ca7",
+         "2b598792-7809-410c-89e8-744f469eb297",
+         "2cc13d5c-3100-4a38-a74c-318d77942470",
+         "3a6cfb6a-b62f-4587-a621-36bf19d3b7c0",
+         "3d117688-e4e1-41f8-a8e4-4efd4aa30153",
+         "530efe6a-c273-49a6-9c7a-cf5687e9b6aa",
+         "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+         "6179d8d7-4290-4718-a1d6-15051d173217",
+         "67c5e348-b830-4cda-9c28-785af8b842d4",
+         "720effbb-230d-44ed-9bc7-085a84adfe27",
+         "a50dc2a0-5fb7-42f7-ac76-7b7f209d660a",
+         "a84e4c0c-1ec6-400e-8f1a-9780d922a825",
+         "ab52a69e-fa55-4544-a970-0e3016308a66",
+         "ac535472-8ab5-49d4-a8bb-a2bd8fa0d61d",
+         "b35b0816-aac7-41d0-bc45-9deb98ac8c7a",
+         "b3639f7f-9dc0-49bc-89eb-36eb952e5922",
+         "b474163d-1ddf-4fd5-b840-846f2b42b74b",
+         "bb765a07-bccc-46ae-92a9-4dd78fad7812",
+         "c2fc6213-46d6-4d48-a986-d71cc741b604",
+         "d02f9fbb-cc1f-4d5e-abe3-9f55502c19d0",
+         "ef7b9104-8442-48f0-8b29-d67017010a2d",
+         "f869d445-bed1-41ef-b781-8955c117ec0f"
+        ],
+        "waiting": [],
+        "silenced": [],
+        "subscriptions": {
+         "Observer": 1
+        },
+        "sightSegments": 0,
+        "turnBasedSetting": false,
+        "turnBasedCombat": false,
+        "partyInCombat": false,
+        "ammunition": {
+         "blackPowder": 0,
+         "leadBalls": 0,
+         "paperCartridges": 0
+        },
+        "forcedRollWaiting": false,
+        "paused": true
+       },
+       "buffEvents": [],
+       "attackRollsOnWatchedUnits": [],
+       "damageOnWatchedUnits": [],
+       "pausesLifted": 0,
+       "gameModeAtEnd": "Pause",
+       "findings": [],
+       "endedBecause": "",
+       "turnBasedCombat": false,
+       "termination": {
+        "step": "0|kmgDeedLifecycle_before",
+        "testFailure": "",
+        "passed": true,
+        "isolationRestored": true,
+        "cleanupAttempted": [
+         "suspended script",
+         "what the script owns",
+         "magic circle scroll state",
+         "reporter repairs state",
+         "native projectile reader",
+         "projectile camera",
+         "event subscription",
+         "forced natural roll",
+         "pause",
+         "blueprint clone 1 of 1"
+        ],
+        "cleanupFailures": []
+       }
+      },
+      "kmgDeedLifecycle_fault-release-after-error": {
+       "screenshots": [],
+       "script": "deadeyeArmedRange",
+       "gameMode": "Pause",
+       "turnBasedSetting": false,
+       "silencedUnits": 24,
+       "mode": "cleanup",
+       "laneMeters": 21.0,
+       "fixture": {
+        "weapon": "a303d71d244640959827e9464df5a867",
+        "cartridge": "one prepared lead ball per loaded pistol; automatic reload off",
+        "targetOrdinaryAc": 18,
+        "targetTouchAc": 10,
+        "baseAttackBonus": 1,
+        "routes": "registered Deadeye ability, native hover prediction, native click"
+       },
+       "cases": {
+        "armed-blocked-sight": {
+         "offHandAfterEquip": null,
+         "offHandOnTurn": null,
+         "mainHandOnTurn": "KMG_EarlyPistol_Item"
+        }
+       },
+       "stateAtFault": {
+        "units": 26,
+        "unitIds": [
+         "0d0d88d9-d86f-4de7-8c9c-1b21bdfffce3",
+         "1d2b2f6c-9a68-42e4-9a5c-29af9c5467a0",
+         "2a7077a4-287f-4015-bee3-b9f31b5b5ca7",
+         "2b598792-7809-410c-89e8-744f469eb297",
+         "2cc13d5c-3100-4a38-a74c-318d77942470",
+         "3a6cfb6a-b62f-4587-a621-36bf19d3b7c0",
+         "3d117688-e4e1-41f8-a8e4-4efd4aa30153",
+         "47759b56-827b-43be-ab25-2a955d4a14c2",
+         "530efe6a-c273-49a6-9c7a-cf5687e9b6aa",
+         "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+         "6179d8d7-4290-4718-a1d6-15051d173217",
+         "67c5e348-b830-4cda-9c28-785af8b842d4",
+         "720effbb-230d-44ed-9bc7-085a84adfe27",
+         "a50dc2a0-5fb7-42f7-ac76-7b7f209d660a",
+         "a84e4c0c-1ec6-400e-8f1a-9780d922a825",
+         "ab52a69e-fa55-4544-a970-0e3016308a66",
+         "ac535472-8ab5-49d4-a8bb-a2bd8fa0d61d",
+         "b35b0816-aac7-41d0-bc45-9deb98ac8c7a",
+         "b3639f7f-9dc0-49bc-89eb-36eb952e5922",
+         "b474163d-1ddf-4fd5-b840-846f2b42b74b",
+         "bb765a07-bccc-46ae-92a9-4dd78fad7812",
+         "c2fc6213-46d6-4d48-a986-d71cc741b604",
+         "d02f9fbb-cc1f-4d5e-abe3-9f55502c19d0",
+         "ef7b9104-8442-48f0-8b29-d67017010a2d",
+         "f1ce56de-e55c-4c55-83e4-573dbdf0107f",
+         "f869d445-bed1-41ef-b781-8955c117ec0f"
+        ],
+        "waiting": [],
+        "silenced": [
+         "0d0d88d9-d86f-4de7-8c9c-1b21bdfffce3",
+         "1d2b2f6c-9a68-42e4-9a5c-29af9c5467a0",
+         "2a7077a4-287f-4015-bee3-b9f31b5b5ca7",
+         "2b598792-7809-410c-89e8-744f469eb297",
+         "2cc13d5c-3100-4a38-a74c-318d77942470",
+         "3a6cfb6a-b62f-4587-a621-36bf19d3b7c0",
+         "3d117688-e4e1-41f8-a8e4-4efd4aa30153",
+         "47759b56-827b-43be-ab25-2a955d4a14c2",
+         "530efe6a-c273-49a6-9c7a-cf5687e9b6aa",
+         "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+         "6179d8d7-4290-4718-a1d6-15051d173217",
+         "67c5e348-b830-4cda-9c28-785af8b842d4",
+         "720effbb-230d-44ed-9bc7-085a84adfe27",
+         "a50dc2a0-5fb7-42f7-ac76-7b7f209d660a",
+         "a84e4c0c-1ec6-400e-8f1a-9780d922a825",
+         "ab52a69e-fa55-4544-a970-0e3016308a66",
+         "ac535472-8ab5-49d4-a8bb-a2bd8fa0d61d",
+         "b35b0816-aac7-41d0-bc45-9deb98ac8c7a",
+         "b3639f7f-9dc0-49bc-89eb-36eb952e5922",
+         "b474163d-1ddf-4fd5-b840-846f2b42b74b",
+         "bb765a07-bccc-46ae-92a9-4dd78fad7812",
+         "c2fc6213-46d6-4d48-a986-d71cc741b604",
+         "d02f9fbb-cc1f-4d5e-abe3-9f55502c19d0",
+         "ef7b9104-8442-48f0-8b29-d67017010a2d",
+         "f1ce56de-e55c-4c55-83e4-573dbdf0107f",
+         "f869d445-bed1-41ef-b781-8955c117ec0f"
+        ],
+        "subscriptions": {
+         "Observer": 1,
+         "ReachCommandWatch": 1
+        },
+        "sightSegments": 1,
+        "turnBasedSetting": true,
+        "turnBasedCombat": true,
+        "partyInCombat": true,
+        "ammunition": {
+         "blackPowder": 0,
+         "leadBalls": 0,
+         "paperCartridges": 0
+        },
+        "forcedRollWaiting": false,
+        "paused": false
+       },
+       "spawnedAtFault": [
+        "f1ce56de-e55c-4c55-83e4-573dbdf0107f",
+        "47759b56-827b-43be-ab25-2a955d4a14c2"
+       ],
+       "spawnedRegisteredAtFault": {
+        "f1ce56de-e55c-4c55-83e4-573dbdf0107f": [
+         "the game's unit registry",
+         "the area's scene entities"
+        ],
+        "47759b56-827b-43be-ab25-2a955d4a14c2": [
+         "the game's unit registry",
+         "the area's scene entities"
+        ]
+       },
+       "turnBasedRestored": true,
+       "buffEvents": [],
+       "attackRollsOnWatchedUnits": [],
+       "damageOnWatchedUnits": [],
+       "pausesLifted": 1,
+       "gameModeAtEnd": "Default",
+       "findings": [],
+       "endedBecause": "System.InvalidOperationException: injected mid-step failure\r\n  at KmgLoaderCompatHarness.DeedLifecycleProbe+<ArmedRangeCases>d__262.MoveNext () [0x013e5] in <07f7703f74e043a6a93b1a941771affc>:0 \r\n  at KmgLoaderCompatHarness.DeedLifecycleProbe+<DeadeyeArmedRange>d__260.MoveNext () [0x0013b] in <07f7703f74e043a6a93b1a941771affc>:0 \r\n  at KmgLoaderCompatHarness.DeedLifecycleProbe.Step () [0x02f8f] in <07f7703f74e043a6a93b1a941771affc>:0 ",
+       "turnBasedCombat": false,
+       "afterFailedRelease": {
+        "leftBehind": [],
+        "spawnedAtFault": [
+         "f1ce56de-e55c-4c55-83e4-573dbdf0107f",
+         "47759b56-827b-43be-ab25-2a955d4a14c2"
+        ],
+        "spawnedStillRegistered": {},
+        "areaUnitsGone": [],
+        "state": {
+         "units": 24,
+         "unitIds": [
+          "0d0d88d9-d86f-4de7-8c9c-1b21bdfffce3",
+          "1d2b2f6c-9a68-42e4-9a5c-29af9c5467a0",
+          "2a7077a4-287f-4015-bee3-b9f31b5b5ca7",
+          "2b598792-7809-410c-89e8-744f469eb297",
+          "2cc13d5c-3100-4a38-a74c-318d77942470",
+          "3a6cfb6a-b62f-4587-a621-36bf19d3b7c0",
+          "3d117688-e4e1-41f8-a8e4-4efd4aa30153",
+          "530efe6a-c273-49a6-9c7a-cf5687e9b6aa",
+          "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+          "6179d8d7-4290-4718-a1d6-15051d173217",
+          "67c5e348-b830-4cda-9c28-785af8b842d4",
+          "720effbb-230d-44ed-9bc7-085a84adfe27",
+          "a50dc2a0-5fb7-42f7-ac76-7b7f209d660a",
+          "a84e4c0c-1ec6-400e-8f1a-9780d922a825",
+          "ab52a69e-fa55-4544-a970-0e3016308a66",
+          "ac535472-8ab5-49d4-a8bb-a2bd8fa0d61d",
+          "b35b0816-aac7-41d0-bc45-9deb98ac8c7a",
+          "b3639f7f-9dc0-49bc-89eb-36eb952e5922",
+          "b474163d-1ddf-4fd5-b840-846f2b42b74b",
+          "bb765a07-bccc-46ae-92a9-4dd78fad7812",
+          "c2fc6213-46d6-4d48-a986-d71cc741b604",
+          "d02f9fbb-cc1f-4d5e-abe3-9f55502c19d0",
+          "ef7b9104-8442-48f0-8b29-d67017010a2d",
+          "f869d445-bed1-41ef-b781-8955c117ec0f"
+         ],
+         "waiting": [],
+         "silenced": [],
+         "subscriptions": {},
+         "sightSegments": 0,
+         "turnBasedSetting": false,
+         "turnBasedCombat": false,
+         "partyInCombat": false,
+         "ammunition": {
+          "blackPowder": 0,
+          "leadBalls": 0,
+          "paperCartridges": 0
+         },
+         "forcedRollWaiting": false,
+         "paused": true
+        },
+        "changedAtFault": [
+         "new unit 47759b56-827b-43be-ab25-2a955d4a14c2",
+         "new unit f1ce56de-e55c-4c55-83e4-573dbdf0107f",
+         "silenced 0d0d88d9-d86f-4de7-8c9c-1b21bdfffce3",
+         "silenced 1d2b2f6c-9a68-42e4-9a5c-29af9c5467a0",
+         "silenced 2a7077a4-287f-4015-bee3-b9f31b5b5ca7",
+         "silenced 2b598792-7809-410c-89e8-744f469eb297",
+         "silenced 2cc13d5c-3100-4a38-a74c-318d77942470",
+         "silenced 3a6cfb6a-b62f-4587-a621-36bf19d3b7c0",
+         "silenced 3d117688-e4e1-41f8-a8e4-4efd4aa30153",
+         "silenced 47759b56-827b-43be-ab25-2a955d4a14c2",
+         "silenced 530efe6a-c273-49a6-9c7a-cf5687e9b6aa",
+         "silenced 535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+         "silenced 6179d8d7-4290-4718-a1d6-15051d173217",
+         "silenced 67c5e348-b830-4cda-9c28-785af8b842d4",
+         "silenced 720effbb-230d-44ed-9bc7-085a84adfe27",
+         "silenced a50dc2a0-5fb7-42f7-ac76-7b7f209d660a",
+         "silenced a84e4c0c-1ec6-400e-8f1a-9780d922a825",
+         "silenced ab52a69e-fa55-4544-a970-0e3016308a66",
+         "silenced ac535472-8ab5-49d4-a8bb-a2bd8fa0d61d",
+         "silenced b35b0816-aac7-41d0-bc45-9deb98ac8c7a",
+         "silenced b3639f7f-9dc0-49bc-89eb-36eb952e5922",
+         "silenced b474163d-1ddf-4fd5-b840-846f2b42b74b",
+         "silenced bb765a07-bccc-46ae-92a9-4dd78fad7812",
+         "silenced c2fc6213-46d6-4d48-a986-d71cc741b604",
+         "silenced d02f9fbb-cc1f-4d5e-abe3-9f55502c19d0",
+         "silenced ef7b9104-8442-48f0-8b29-d67017010a2d",
+         "silenced f1ce56de-e55c-4c55-83e4-573dbdf0107f",
+         "silenced f869d445-bed1-41ef-b781-8955c117ec0f",
+         "subscriptions {\"Observer\":1} -> {\"Observer\":1,\"ReachCommandWatch\":1}",
+         "sightSegments 0 -> 1",
+         "turnBasedSetting false -> true",
+         "turnBasedCombat false -> true",
+         "partyInCombat false -> true",
+         "paused true -> false"
+        ]
+       },
+       "termination": {
+        "step": "1|kmgDeedLifecycle_fault-release-after-error",
+        "testFailure": "System.InvalidOperationException: injected mid-step failure\r\n  at KmgLoaderCompatHarness.DeedLifecycleProbe+<ArmedRangeCases>d__262.MoveNext () [0x013e5] in <07f7703f74e043a6a93b1a941771affc>:0 \r\n  at KmgLoaderCompatHarness.DeedLifecycleProbe+<DeadeyeArmedRange>d__260.MoveNext () [0x0013b] in <07f7703f74e043a6a93b1a941771affc>:0 \r\n  at KmgLoaderCompatHarness.DeedLifecycleProbe.Step () [0x02f8f] in <07f7703f74e043a6a93b1a941771affc>:0 ",
+        "passed": false,
+        "isolationRestored": false,
+        "cleanupAttempted": [
+         "suspended script",
+         "what the script owns",
+         "magic circle scroll state",
+         "reporter repairs state",
+         "native projectile reader",
+         "projectile camera",
+         "event subscription",
+         "forced natural roll",
+         "pause",
+         "unit 1 of 2",
+         "unit 2 of 2",
+         "blueprint clone 1 of 2",
+         "blueprint clone 2 of 2"
+        ],
+        "cleanupFailures": [
+         "what the script owns: InvalidOperationException: turn-based mode: InvalidOperationException: made to fail by the test",
+         "control: everything else was given back"
+        ]
+       }
+      }
+     }
+    }
+   ],
+   "harnessSource": {
+    "sourceCommit": "1c4a0f3a39838852927397be77547f0c0c4e6c2d",
+    "sourceTree": "8ee06ab8fed8ed41a8158712ecf14165225068d5",
+    "dllSha256": "e133631b8c050164a952b14c7b1f4d5e30662c6895abef868815fdcfcce8e04e",
+    "rebuiltFromSourceSha256": "e133631b8c050164a952b14c7b1f4d5e30662c6895abef868815fdcfcce8e04e",
+    "identical": true
+   }
+  },
   "repaired": {
    "what": "DATA: this branch on released 0.0.223",
    "run": "20270101T023509Z-umm-0.31.1-deadeye-probe-cleanup",
