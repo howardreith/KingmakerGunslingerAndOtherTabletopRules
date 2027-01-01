@@ -110,6 +110,23 @@ namespace KmgLoaderCompatHarness
                 ["besideWalkable"] = Math.Round(new Vector2(point.x - near.clampedPosition.x, point.z - near.clampedPosition.z).magnitude, 3) };
         }
 
+        // Every condition of the rule that this spot fails, each asked on its own. None means that the rule has to accept it.
+        private static JArray Refusals(UnitEntityData caster, AbilityData ability, Vector3 point)
+        {
+            Type ground = Product(GroundRuntime);
+            object[] from = { caster.Position, null }, to = { point, null };
+            bool origin = (bool)ground.GetMethod("TryGround", Any).Invoke(null, from), target = (bool)ground.GetMethod("TryGround", Any).Invoke(null, to);
+            var reasons = new JArray();
+            if (!origin) reasons.Add("no walkable ground under the caster");
+            if (!target) reasons.Add("no walkable ground above or below the spot");
+            if (!(bool)Product("KingmakerGunslinger.Spells.BlackTentacles.BlackTentaclesGround").GetMethod("OnFloor", Any).Invoke(null, new object[] { point, 0.1f }))
+                reasons.Add("no floor at the spot");
+            if (Vector3.Distance(caster.Position, point) > ability.GetApproachDistance()) reasons.Add("out of reach");
+            if (Kingmaker.Visual.FogOfWar.LineOfSightGeometry.Instance.HasObstacle(caster.Position, point, 0)) reasons.Add("something stands between");
+            if (origin && target && !(bool)ground.GetMethod("ConnectedSurface", Any).Invoke(null, new[] { from[1], to[1] })) reasons.Add("no straight walkable way");
+            return reasons;
+        }
+
         /// <summary>
         /// Where Treacherous Earth can be aimed from here: the floor under 72 spots within reach, read with the colliders that the game's
         /// own pointer uses (PointerController, mask 2118913), and the ability's own answer for each.
@@ -126,12 +143,18 @@ namespace KmgLoaderCompatHarness
                 JObject row = GroundAt(hit.point);
                 row["floor"] = true;
                 row["canTarget"] = ability.CanTarget(new TargetWrapper(hit.point));
+                row["refusedFor"] = Refusals(caster, ability, hit.point);
+                row["touched"] = hit.collider.gameObject.name + ", layer " + hit.collider.gameObject.layer;
+                row["distance"] = Math.Round(Vector3.Distance(caster.Position, hit.point), 2);
                 spots.Add(row);
                 if ((bool)row["canTarget"] && accepted == null && (hit.point - caster.Position).magnitude > 0.8f) accepted = hit.point;
             }
             JObject[] floor = spots.OfType<JObject>().Where(row => (bool)row["floor"]).ToArray();
             return new JObject { ["caster"] = GroundAt(caster.Position), ["reach"] = Math.Round(ability.GetApproachDistance(), 2), ["spots"] = spots.Count, ["withFloor"] = floor.Length,
-                ["targetable"] = floor.Count(row => (bool)row["canTarget"]), ["takenForGround"] = floor.Count(row => (bool)row["taken"]), ["rows"] = spots };
+                ["targetable"] = floor.Count(row => (bool)row["canTarget"]),
+                ["refusals"] = new JObject(floor.Where(row => !(bool)row["canTarget"]).GroupBy(row => string.Join(" + ", row["refusedFor"].Select(value => (string)value).ToArray()))
+                    .OrderBy(group => group.Key, StringComparer.Ordinal).Select(group => new JProperty(group.Key.Length == 0 ? "none found" : group.Key, group.Count()))),
+                ["unexplained"] = floor.Count(row => (bool)row["canTarget"] != (((JArray)row["refusedFor"]).Count == 0)), ["takenForGround"] = floor.Count(row => (bool)row["taken"]), ["rows"] = spots };
         }
 
         private IEnumerator<object> OreadTreacherousSetup()
@@ -182,6 +205,7 @@ namespace KmgLoaderCompatHarness
                 JObject survey = GroundSurvey(main, aimed, out accepted);
                 survey["metersFromHome"] = Math.Round((main.Position - home).magnitude, 1);
                 surveys.Add(survey);
+                Expect((int)survey["unexplained"] == 0, survey["unexplained"] + " spots are refused without a reason or accepted against one");
                 if (accepted != null && castAt == null) { castFrom = main.Position; castAt = accepted; }
             }
             Expect(castAt != null, "no spot within reach can be targeted from any of the seven places");
