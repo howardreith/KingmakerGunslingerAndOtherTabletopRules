@@ -411,6 +411,11 @@ namespace KmgLoaderCompatHarness
             JudgePrerequisites("created Oread", (JObject)rows["createdPrerequisites"], made.Descriptor.Progression.Race.name);
 
             foreach (object wait in UseTreacherous(rows, "retrained", main, null)) yield return wait;
+            // That patch ends here, so that the second use is judged on its own ground.
+            foreach (var area in Game.Instance.State.AreaEffects.All.Where(value => value.Blueprint.AssetGuid == TreacherousArea).ToArray()) area.ForceEnd();
+            yield return GameSeconds(0.5);
+            rows["retrainedAfterUse"] = RacialState(main);
+            JudgeOread("retrained Oread after the use", (JObject)rows["retrainedAfterUse"], true, 0, 0);
             foreach (object wait in UseTreacherous(rows, "created", made, null)) yield return wait;
             rows["beforeSave"] = RacialState(made);
             JudgeOread("created Oread before saving", (JObject)rows["beforeSave"], true, 0, 1);
@@ -574,10 +579,9 @@ namespace KmgLoaderCompatHarness
             UnitEntityData made = TheCreatedOread();
             rows["loaded"] = RacialState(made);
             JudgeOread("created Oread after loading", (JObject)rows["loaded"], true, 0, 1);
-            // The retrained one is compared too; their own patch is the older one and may have run out by now.
             UnitEntityData main = Game.Instance.Player.MainCharacter.Value;
             rows["retrainedLoaded"] = RacialState(main);
-            JudgeOread("retrained Oread after loading", (JObject)rows["retrainedLoaded"], true, 0, (int)rows["retrainedLoaded"]["areas"]);
+            JudgeOread("retrained Oread after loading", (JObject)rows["retrainedLoaded"], true, 0, 0);
             foreach (bool back in new[] { false, true })
             {
                 string key = back ? "retrainedBack" : "retrainedOut";
@@ -586,12 +590,11 @@ namespace KmgLoaderCompatHarness
                 made = TheCreatedOread();
                 yield return GameSeconds(0.3);
                 rows[key + "State"] = RacialState(made);
-                JudgeOread(key, (JObject)rows[key + "State"], back, back ? 0 : 1, (int)rows[key + "State"]["areas"]);
-                Expect((int)rows[key + "State"]["areas"] <= 1, key + ": there are more patches than before");
+                JudgeOread(key, (JObject)rows[key + "State"], back, back ? 0 : 1, 0);
             }
             Kingmaker.Controllers.Rest.RestController.ApplyRest(made.Descriptor);
             rows["afterRest"] = RacialState(made);
-            JudgeOread("after a rest", (JObject)rows["afterRest"], true, 1, (int)rows["afterRest"]["areas"]);
+            JudgeOread("after a rest", (JObject)rows["afterRest"], true, 1, 0);
         }
     }
 }
