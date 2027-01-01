@@ -1,0 +1,884 @@
+{
+ "session": "20270101T113320Z-umm-0.32.4-alone",
+ "status": "FAIL",
+ "machine": "HOWARD-LAPTOP",
+ "sourceSha256": "97ec55efb728935d76fa956ff7cfc5f1cebe9b22d65e8df7a8048ab5711b2d7f",
+ "kmtest": {
+  "runId": "53129641477",
+  "status": "test-failed",
+  "reason": "9 of 11 launches passed",
+  "commit": "6250669e5b2a2f963078ad3b411556ff4f0e32e2",
+  "restoration": {
+   "verified": true,
+   "disposition": "verified",
+   "ummVerified": true,
+   "installedMatchesPreRun": true
+  }
+ },
+ "candidate": {
+  "mode": "development",
+  "version": "0.0.223",
+  "producerCommit": "6250669e5b2a2f963078ad3b411556ff4f0e32e2",
+  "packageSha256": "7ec81d44ee156eb92e0b3fd6864624c27470c7f2f092528fc58b5511da311972",
+  "dllSha256": "997244803e221d2056030f133ea08345f69071e26f62e8e212c24331a5ee1543",
+  "dllMvid": "459ee91c-2522-4cb6-ad0d-073e651393d6"
+ },
+ "stagedMods": {
+  "KingmakerGunslinger": {
+   "dllSha256": "997244803e221d2056030f133ea08345f69071e26f62e8e212c24331a5ee1543"
+  },
+  "KmgLoaderCompatHarness": {
+   "dllSha256": "1c43245b0a45553c450763ab808f6592802288635d1c265234ea8a54323ee9bc"
+  }
+ },
+ "loader": {
+  "unityModManager": "0.32.4",
+  "harmony": "2.3.6",
+  "files": {
+   "0Harmony-1.2.dll": "e6bf807993cace95c4c45d126fe2f85a10346bec4f3ee589cb7e63138072312d",
+   "0Harmony.dll": "df043f05c6e43602fa8e8f38f52a3a2cf962aab7a65a9d85573ea25f01a63e80",
+   "0Harmony12.dll": "aa1cd48317254985d8b700cc74953477d1b40c3022ce9aa4c95ed2b8327e1292",
+   "Config.xml": "12d1609e57ac027e1635df01b3af41318b9c8685e2f7a262cb504542288466a1",
+   "dnlib.dll": "54c7968cfbdda0e9fddfa0f844d2dbef3bb3a5a4d2d7462d5413eac3fd0614ca",
+   "UnityModManager.dll": "1387468bc3af41c50fe51859a3bb7af4922891aa8f13a6187e7a348ceaabfd88",
+   "UnityModManager.xml": "17f3935444d3fa6d95f3754c522062a8a510bbf5682a659c35e1e0c2248c7ba8",
+   "winhttp.dll": "7e90398dd7154b41f76e0524aedb795a7bcbe2ed9a14e4ceee214235aa04e442",
+   "doorstop_config.ini": "ba2b102a596ac7da571bbf5f22af49abdaac517b35d67a7da759371be309c9f4"
+  }
+ },
+ "restoration": {
+  "runtimeLease": "runtime-20270101T113339Z-0984e431a8f34e269ec297588a4c67fa",
+  "transactionId": "7c5fd12691544e6788ca3bd918f70d02",
+  "ownership": "completed",
+  "registryRestored": true,
+  "ownerIntegrity": "verified",
+  "ownerSavesUnchanged": true,
+  "ownerInstallUnchanged": true,
+  "transactionSucceeded": true,
+  "hostConflict": null
+ },
+ "launches": [
+  {
+   "launch": "01-startup-panel-disable",
+   "verdict": "PASS",
+   "seconds": 82,
+   "problems": [],
+   "loader": {
+    "unityModManager": "0.32.4.0",
+    "harmony12": "1.2.0.1",
+    "harmony2": [
+     "2.3.6.0"
+    ]
+   },
+   "modsInLoadOrder": [
+    {
+     "id": "KingmakerGunslinger",
+     "version": "0.0.223",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "KingmakerGunslinger.Main.Load",
+     "mvid": "459ee91c-2522-4cb6-ad0d-073e651393d6",
+     "sha256": "997244803e221d2056030f133ea08345f69071e26f62e8e212c24331a5ee1543"
+    },
+    {
+     "id": "KmgLoaderCompatHarness",
+     "version": "0.1.0",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "KmgLoaderCompatHarness.HarnessMain.Load",
+     "mvid": "d827c54d-3f83-4ad9-a7bb-82dd49b07528",
+     "sha256": "1c43245b0a45553c450763ab808f6592802288635d1c265234ea8a54323ee9bc"
+    }
+   ],
+   "steps": [
+    {
+     "step": "expectMods(KingmakerGunslinger,KmgLoaderCompatHarness)",
+     "status": "Done",
+     "failure": null
+    },
+    {
+     "step": "kmgBootstrap(abca4797366d4df0831a418eee39069a,a303d71d244640959827e9464df5a867,6c9cdfa2d47e4894847fa85d5319fbd2)",
+     "status": "Done",
+     "failure": null
+    },
+    {
+     "step": "kmgModules[initial]()",
+     "status": "Done",
+     "failure": null
+    },
+    {
+     "step": "ummPanel[click-urban-barbarian](KingmakerGunslinger)",
+     "status": "Done",
+     "failure": null
+    },
+    {
+     "step": "kmgModules[after-save]()",
+     "status": "Done",
+     "failure": null
+    }
+   ],
+   "observations": {
+    "kmgBootstrap": {
+     "mainState": "Loaded",
+     "blueprintBootstrapInitialized": true,
+     "harmony12MethodsPatchedByProduct": 294,
+     "harmony12MethodsPatchedTotal": 308,
+     "resolved": [
+      {
+       "guid": "abca4797366d4df0831a418eee39069a",
+       "name": "KMG_Gunslinger_Class",
+       "type": "BlueprintCharacterClass"
+      },
+      {
+       "guid": "a303d71d244640959827e9464df5a867",
+       "name": "KMG_EarlyPistol_Item",
+       "type": "BlueprintItemWeapon"
+      },
+      {
+       "guid": "6c9cdfa2d47e4894847fa85d5319fbd2",
+       "name": "KMG_EarlyMusket_Item",
+       "type": "BlueprintItemWeapon"
+      }
+     ],
+     "characterClasses": [
+      {
+       "guid": "abca4797366d4df0831a418eee39069a",
+       "publishedCount": 1
+      }
+     ],
+     "characterClassTotal": 25
+    },
+    "kmgModules_initial": {
+     "active": {
+      "Gunslinger": true,
+      "AcadamaeGraduate": true,
+      "ShieldOther": true,
+      "ExpandedSummoning": true,
+      "ElvenBranchedSpears": true,
+      "EasternWeapons": true,
+      "BrownFurTransmuter": true,
+      "UrbanBarbarian": true,
+      "BodyguardFeats": true,
+      "ProtectionFromAlignmentControlImmunity": true,
+      "ElementalRaces": true,
+      "MagicCircleSpells": true,
+      "TeleportationSpells": true
+     },
+     "pending": {
+      "Gunslinger": true,
+      "AcadamaeGraduate": true,
+      "ShieldOther": true,
+      "ExpandedSummoning": true,
+      "ElvenBranchedSpears": true,
+      "EasternWeapons": true,
+      "BrownFurTransmuter": true,
+      "UrbanBarbarian": true,
+      "BodyguardFeats": true,
+      "ProtectionFromAlignmentControlImmunity": true,
+      "ElementalRaces": true,
+      "MagicCircleSpells": true,
+      "TeleportationSpells": true
+     },
+     "restartRequired": false,
+     "file": null,
+     "fileSha256": null
+    },
+    "kmgModules_after-save": {
+     "active": {
+      "Gunslinger": true,
+      "AcadamaeGraduate": true,
+      "ShieldOther": true,
+      "ExpandedSummoning": true,
+      "ElvenBranchedSpears": true,
+      "EasternWeapons": true,
+      "BrownFurTransmuter": true,
+      "UrbanBarbarian": true,
+      "BodyguardFeats": true,
+      "ProtectionFromAlignmentControlImmunity": true,
+      "ElementalRaces": true,
+      "MagicCircleSpells": true,
+      "TeleportationSpells": true
+     },
+     "pending": {
+      "Gunslinger": true,
+      "AcadamaeGraduate": true,
+      "ShieldOther": true,
+      "ExpandedSummoning": true,
+      "ElvenBranchedSpears": true,
+      "EasternWeapons": true,
+      "BrownFurTransmuter": true,
+      "UrbanBarbarian": false,
+      "BodyguardFeats": true,
+      "ProtectionFromAlignmentControlImmunity": true,
+      "ElementalRaces": true,
+      "MagicCircleSpells": true,
+      "TeleportationSpells": true
+     },
+     "restartRequired": true,
+     "file": {
+      "schemaVersion": 12,
+      "gunslinger": true,
+      "acadamae-graduate": true,
+      "shield-other": true,
+      "expanded-summoning": true,
+      "elven-branched-spears": true,
+      "eastern-weapons": true,
+      "brown-fur-transmuter": true,
+      "urban-barbarian": false,
+      "bodyguard-feats": true,
+      "protection-from-alignment-control-immunity": true,
+      "elemental-races": true,
+      "teleportation-spells": true,
+      "magic-circle-spells": true,
+      "show-original-summon-elemental": false,
+      "turn-undead": true,
+      "black-tentacles": true
+     },
+     "fileSha256": "d532cf99099a66c89597cb3db6458e928e06dff69358019581f9f601235b1626"
+    }
+   },
+   "sources": {
+    "launch-summary.json": "bcc1cfdd47ca479b019e42b032ee8d06431c9f082e6f8c3dfd7e18059058b496",
+    "harness/loader-identity.json": "17a9bd69a9a0409d93eb9577dc719d3311c914dc47d3fc822d2125df8c9dd1fc",
+    "harness/harness-result.json": "347206f0f5df815f3da09bb481fb8f389cc952093ea5ac5fc4a7d38d00354d4c"
+   }
+  },
+  {
+   "launch": "02-restart-module-persisted",
+   "verdict": "PASS",
+   "seconds": 80,
+   "problems": [],
+   "loader": {
+    "unityModManager": "0.32.4.0",
+    "harmony12": "1.2.0.1",
+    "harmony2": [
+     "2.3.6.0"
+    ]
+   },
+   "modsInLoadOrder": [
+    {
+     "id": "KingmakerGunslinger",
+     "version": "0.0.223",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "KingmakerGunslinger.Main.Load",
+     "mvid": "459ee91c-2522-4cb6-ad0d-073e651393d6",
+     "sha256": "997244803e221d2056030f133ea08345f69071e26f62e8e212c24331a5ee1543"
+    },
+    {
+     "id": "KmgLoaderCompatHarness",
+     "version": "0.1.0",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "KmgLoaderCompatHarness.HarnessMain.Load",
+     "mvid": "d827c54d-3f83-4ad9-a7bb-82dd49b07528",
+     "sha256": "1c43245b0a45553c450763ab808f6592802288635d1c265234ea8a54323ee9bc"
+    }
+   ],
+   "steps": [
+    {
+     "step": "kmgModules[restarted](UrbanBarbarian=false)",
+     "status": "Done",
+     "failure": null
+    },
+    {
+     "step": "ummPanel[plain-panel-save](KingmakerGunslinger)",
+     "status": "Done",
+     "failure": null
+    },
+    {
+     "step": "kmgModules[after-plain-save](UrbanBarbarian=false)",
+     "status": "Done",
+     "failure": null
+    }
+   ],
+   "observations": {
+    "kmgModules_restarted": {
+     "active": {
+      "Gunslinger": true,
+      "AcadamaeGraduate": true,
+      "ShieldOther": true,
+      "ExpandedSummoning": true,
+      "ElvenBranchedSpears": true,
+      "EasternWeapons": true,
+      "BrownFurTransmuter": true,
+      "UrbanBarbarian": false,
+      "BodyguardFeats": true,
+      "ProtectionFromAlignmentControlImmunity": true,
+      "ElementalRaces": true,
+      "MagicCircleSpells": true,
+      "TeleportationSpells": true
+     },
+     "pending": {
+      "Gunslinger": true,
+      "AcadamaeGraduate": true,
+      "ShieldOther": true,
+      "ExpandedSummoning": true,
+      "ElvenBranchedSpears": true,
+      "EasternWeapons": true,
+      "BrownFurTransmuter": true,
+      "UrbanBarbarian": false,
+      "BodyguardFeats": true,
+      "ProtectionFromAlignmentControlImmunity": true,
+      "ElementalRaces": true,
+      "MagicCircleSpells": true,
+      "TeleportationSpells": true
+     },
+     "restartRequired": false,
+     "file": {
+      "schemaVersion": 12,
+      "gunslinger": true,
+      "acadamae-graduate": true,
+      "shield-other": true,
+      "expanded-summoning": true,
+      "elven-branched-spears": true,
+      "eastern-weapons": true,
+      "brown-fur-transmuter": true,
+      "urban-barbarian": false,
+      "bodyguard-feats": true,
+      "protection-from-alignment-control-immunity": true,
+      "elemental-races": true,
+      "teleportation-spells": true,
+      "magic-circle-spells": true,
+      "show-original-summon-elemental": false,
+      "turn-undead": true,
+      "black-tentacles": true
+     },
+     "fileSha256": "d532cf99099a66c89597cb3db6458e928e06dff69358019581f9f601235b1626"
+    },
+    "kmgModules_after-plain-save": {
+     "active": {
+      "Gunslinger": true,
+      "AcadamaeGraduate": true,
+      "ShieldOther": true,
+      "ExpandedSummoning": true,
+      "ElvenBranchedSpears": true,
+      "EasternWeapons": true,
+      "BrownFurTransmuter": true,
+      "UrbanBarbarian": false,
+      "BodyguardFeats": true,
+      "ProtectionFromAlignmentControlImmunity": true,
+      "ElementalRaces": true,
+      "MagicCircleSpells": true,
+      "TeleportationSpells": true
+     },
+     "pending": {
+      "Gunslinger": true,
+      "AcadamaeGraduate": true,
+      "ShieldOther": true,
+      "ExpandedSummoning": true,
+      "ElvenBranchedSpears": true,
+      "EasternWeapons": true,
+      "BrownFurTransmuter": true,
+      "UrbanBarbarian": false,
+      "BodyguardFeats": true,
+      "ProtectionFromAlignmentControlImmunity": true,
+      "ElementalRaces": true,
+      "MagicCircleSpells": true,
+      "TeleportationSpells": true
+     },
+     "restartRequired": false,
+     "file": {
+      "schemaVersion": 12,
+      "gunslinger": true,
+      "acadamae-graduate": true,
+      "shield-other": true,
+      "expanded-summoning": true,
+      "elven-branched-spears": true,
+      "eastern-weapons": true,
+      "brown-fur-transmuter": true,
+      "urban-barbarian": false,
+      "bodyguard-feats": true,
+      "protection-from-alignment-control-immunity": true,
+      "elemental-races": true,
+      "teleportation-spells": true,
+      "magic-circle-spells": true,
+      "show-original-summon-elemental": false,
+      "turn-undead": true,
+      "black-tentacles": true
+     },
+     "fileSha256": "d532cf99099a66c89597cb3db6458e928e06dff69358019581f9f601235b1626"
+    }
+   },
+   "sources": {
+    "launch-summary.json": "91587eef170b275bd8a880e1079752536369cdf01e4968604510324effea25ca",
+    "harness/loader-identity.json": "887187a04b9aae8b9e7f3a75354a1da0042400e77a1893d04bb2bd7378dcd7c3",
+    "harness/harness-result.json": "8d2ea7e29599efe9faa0c0e90fbd2a29556a6a0bcd71b2c79ab443c0596a174b"
+   }
+  },
+  {
+   "launch": "03-fixture-firearm-save",
+   "verdict": "PASS",
+   "seconds": 99,
+   "problems": [],
+   "loader": {
+    "unityModManager": "0.32.4.0",
+    "harmony12": "1.2.0.1",
+    "harmony2": [
+     "2.3.6.0"
+    ]
+   },
+   "modsInLoadOrder": [
+    {
+     "id": "KingmakerGunslinger",
+     "version": "0.0.223",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "KingmakerGunslinger.Main.Load",
+     "mvid": "459ee91c-2522-4cb6-ad0d-073e651393d6",
+     "sha256": "997244803e221d2056030f133ea08345f69071e26f62e8e212c24331a5ee1543"
+    },
+    {
+     "id": "KmgLoaderCompatHarness",
+     "version": "0.1.0",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "KmgLoaderCompatHarness.HarnessMain.Load",
+     "mvid": "d827c54d-3f83-4ad9-a7bb-82dd49b07528",
+     "sha256": "1c43245b0a45553c450763ab808f6592802288635d1c265234ea8a54323ee9bc"
+    }
+   ],
+   "steps": [
+    {
+     "step": "giveWeapon[pistol](a303d71d244640959827e9464df5a867)",
+     "status": "Done",
+     "failure": null
+    },
+    {
+     "step": "expectWeapon[given-default-state](a303d71d244640959827e9464df5a867)",
+     "status": "Done",
+     "failure": null
+    },
+    {
+     "step": "setStateToken[loaded](a303d71d244640959827e9464df5a867)",
+     "status": "Done",
+     "failure": null
+    },
+    {
+     "step": "expectWeapon[loaded-state](a303d71d244640959827e9464df5a867)",
+     "status": "Done",
+     "failure": null
+    },
+    {
+     "step": "saveGame[KMGLCALONE]",
+     "status": "Done",
+     "failure": null
+    },
+    {
+     "step": "loadLastSave",
+     "status": "Done",
+     "failure": null
+    },
+    {
+     "step": "expectWeapon[same-process-reload](a303d71d244640959827e9464df5a867)",
+     "status": "Done",
+     "failure": null
+    }
+   ],
+   "observations": {},
+   "sources": {
+    "launch-summary.json": "9952a44a729d07956d8d9f94061963acca6c931ea934bc74a17a9ac20ab74ce9",
+    "harness/loader-identity.json": "6b163b6369cc79c8bc5bc9c6c3989354b8506dae910c3616879497955a68df01",
+    "harness/harness-result.json": "16c7899c127c63a7f04dcc29e09ff3a03759519cffb28f556a1f9f794b76118c"
+   }
+  },
+  {
+   "launch": "04-fresh-process-reload",
+   "verdict": "PASS",
+   "seconds": 91,
+   "problems": [],
+   "loader": {
+    "unityModManager": "0.32.4.0",
+    "harmony12": "1.2.0.1",
+    "harmony2": [
+     "2.3.6.0"
+    ]
+   },
+   "modsInLoadOrder": [
+    {
+     "id": "KingmakerGunslinger",
+     "version": "0.0.223",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "KingmakerGunslinger.Main.Load",
+     "mvid": "459ee91c-2522-4cb6-ad0d-073e651393d6",
+     "sha256": "997244803e221d2056030f133ea08345f69071e26f62e8e212c24331a5ee1543"
+    },
+    {
+     "id": "KmgLoaderCompatHarness",
+     "version": "0.1.0",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "KmgLoaderCompatHarness.HarnessMain.Load",
+     "mvid": "d827c54d-3f83-4ad9-a7bb-82dd49b07528",
+     "sha256": "1c43245b0a45553c450763ab808f6592802288635d1c265234ea8a54323ee9bc"
+    }
+   ],
+   "steps": [
+    {
+     "step": "expectLoadedFrom(KMGLCALONE)",
+     "status": "Done",
+     "failure": null
+    },
+    {
+     "step": "expectWeapon[fresh-process](a303d71d244640959827e9464df5a867)",
+     "status": "Done",
+     "failure": null
+    },
+    {
+     "step": "kmgModules[in-game](UrbanBarbarian=false)",
+     "status": "Done",
+     "failure": null
+    }
+   ],
+   "observations": {
+    "kmgModules_in-game": {
+     "active": {
+      "Gunslinger": true,
+      "AcadamaeGraduate": true,
+      "ShieldOther": true,
+      "ExpandedSummoning": true,
+      "ElvenBranchedSpears": true,
+      "EasternWeapons": true,
+      "BrownFurTransmuter": true,
+      "UrbanBarbarian": false,
+      "BodyguardFeats": true,
+      "ProtectionFromAlignmentControlImmunity": true,
+      "ElementalRaces": true,
+      "MagicCircleSpells": true,
+      "TeleportationSpells": true
+     },
+     "pending": {
+      "Gunslinger": true,
+      "AcadamaeGraduate": true,
+      "ShieldOther": true,
+      "ExpandedSummoning": true,
+      "ElvenBranchedSpears": true,
+      "EasternWeapons": true,
+      "BrownFurTransmuter": true,
+      "UrbanBarbarian": false,
+      "BodyguardFeats": true,
+      "ProtectionFromAlignmentControlImmunity": true,
+      "ElementalRaces": true,
+      "MagicCircleSpells": true,
+      "TeleportationSpells": true
+     },
+     "restartRequired": false,
+     "file": {
+      "schemaVersion": 12,
+      "gunslinger": true,
+      "acadamae-graduate": true,
+      "shield-other": true,
+      "expanded-summoning": true,
+      "elven-branched-spears": true,
+      "eastern-weapons": true,
+      "brown-fur-transmuter": true,
+      "urban-barbarian": false,
+      "bodyguard-feats": true,
+      "protection-from-alignment-control-immunity": true,
+      "elemental-races": true,
+      "teleportation-spells": true,
+      "magic-circle-spells": true,
+      "show-original-summon-elemental": false,
+      "turn-undead": true,
+      "black-tentacles": true
+     },
+     "fileSha256": "d532cf99099a66c89597cb3db6458e928e06dff69358019581f9f601235b1626"
+    }
+   },
+   "sources": {
+    "launch-summary.json": "b1f50539a772b0b994f76296229952dd6356c4d28a95c6330c1e0b30fb2b60d0",
+    "harness/loader-identity.json": "f1085bc56469aeea13d1b589e500a5f645c44a2bb8505948a66dbbf949534a3c",
+    "harness/harness-result.json": "4b5bd2ce29aba1cb1f447a7b10dd1fdbc82eb4ab0d43d40fab37cd7fdbfcb4d2"
+   }
+  },
+  {
+   "launch": "05-mod-load-smoke",
+   "verdict": "PASS",
+   "seconds": 77,
+   "problems": [],
+   "loader": {
+    "unityModManager": "0.32.4.0",
+    "harmony12": "1.2.0.1",
+    "harmony2": [
+     "2.3.6.0"
+    ]
+   },
+   "modsInLoadOrder": [
+    {
+     "id": "KingmakerGunslinger",
+     "version": "0.0.223",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "KingmakerGunslinger.Main.Load",
+     "mvid": "459ee91c-2522-4cb6-ad0d-073e651393d6",
+     "sha256": "997244803e221d2056030f133ea08345f69071e26f62e8e212c24331a5ee1543"
+    },
+    {
+     "id": "KmgLoaderCompatHarness",
+     "version": "0.1.0",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "KmgLoaderCompatHarness.HarnessMain.Load",
+     "mvid": "d827c54d-3f83-4ad9-a7bb-82dd49b07528",
+     "sha256": "1c43245b0a45553c450763ab808f6592802288635d1c265234ea8a54323ee9bc"
+    }
+   ],
+   "sources": {
+    "launch-summary.json": "6a514a1abed18065819b1b03585bde42c7d2061db177a00f535b5f26f076ebc8",
+    "harness/loader-identity.json": "a2951fd05de22eb51486c8a2dea650f3765f61f9757c7f09d062730afe83ff6a"
+   }
+  },
+  {
+   "launch": "06-observe-feature-module-settings",
+   "verdict": "PASS",
+   "seconds": 78,
+   "problems": [],
+   "loader": {
+    "unityModManager": "0.32.4.0",
+    "harmony12": "1.2.0.1",
+    "harmony2": [
+     "2.3.6.0"
+    ]
+   },
+   "modsInLoadOrder": [
+    {
+     "id": "KingmakerGunslinger",
+     "version": "0.0.223",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "KingmakerGunslinger.Main.Load",
+     "mvid": "459ee91c-2522-4cb6-ad0d-073e651393d6",
+     "sha256": "997244803e221d2056030f133ea08345f69071e26f62e8e212c24331a5ee1543"
+    },
+    {
+     "id": "KmgLoaderCompatHarness",
+     "version": "0.1.0",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "KmgLoaderCompatHarness.HarnessMain.Load",
+     "mvid": "d827c54d-3f83-4ad9-a7bb-82dd49b07528",
+     "sha256": "1c43245b0a45553c450763ab808f6592802288635d1c265234ea8a54323ee9bc"
+    }
+   ],
+   "sources": {
+    "launch-summary.json": "ec62b4db9e4380c49cda8a8cda2430ccaad8a87d24eb8533eec618a3ae08efa6",
+    "harness/loader-identity.json": "42855bfe5c04ee4024cd709ef3eeecf1717fa717813283520d2b7c762df9f7c9"
+   }
+  },
+  {
+   "launch": "07-gunslinger-creation-commit",
+   "verdict": "FAIL",
+   "seconds": 80,
+   "problems": [
+    "product disposable-gunslinger-creation-commit: FAIL"
+   ],
+   "loader": {
+    "unityModManager": "0.32.4.0",
+    "harmony12": "1.2.0.1",
+    "harmony2": [
+     "2.3.6.0"
+    ]
+   },
+   "modsInLoadOrder": [
+    {
+     "id": "KingmakerGunslinger",
+     "version": "0.0.223",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "KingmakerGunslinger.Main.Load",
+     "mvid": "459ee91c-2522-4cb6-ad0d-073e651393d6",
+     "sha256": "997244803e221d2056030f133ea08345f69071e26f62e8e212c24331a5ee1543"
+    },
+    {
+     "id": "KmgLoaderCompatHarness",
+     "version": "0.1.0",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "KmgLoaderCompatHarness.HarnessMain.Load",
+     "mvid": "d827c54d-3f83-4ad9-a7bb-82dd49b07528",
+     "sha256": "1c43245b0a45553c450763ab808f6592802288635d1c265234ea8a54323ee9bc"
+    }
+   ],
+   "sources": {
+    "launch-summary.json": "31c890efd66690caaeece68a7277856022c552ab99f9d569594c0177d0f55964",
+    "harness/loader-identity.json": "0b910050e4c30209ae51c9c80b95184458a10823baaf8271ceb40c4d0d4cbbd9"
+   }
+  },
+  {
+   "launch": "08-gunslinger-levelup-commit",
+   "verdict": "PASS",
+   "seconds": 78,
+   "problems": [],
+   "loader": {
+    "unityModManager": "0.32.4.0",
+    "harmony12": "1.2.0.1",
+    "harmony2": [
+     "2.3.6.0"
+    ]
+   },
+   "modsInLoadOrder": [
+    {
+     "id": "KingmakerGunslinger",
+     "version": "0.0.223",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "KingmakerGunslinger.Main.Load",
+     "mvid": "459ee91c-2522-4cb6-ad0d-073e651393d6",
+     "sha256": "997244803e221d2056030f133ea08345f69071e26f62e8e212c24331a5ee1543"
+    },
+    {
+     "id": "KmgLoaderCompatHarness",
+     "version": "0.1.0",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "KmgLoaderCompatHarness.HarnessMain.Load",
+     "mvid": "d827c54d-3f83-4ad9-a7bb-82dd49b07528",
+     "sha256": "1c43245b0a45553c450763ab808f6592802288635d1c265234ea8a54323ee9bc"
+    }
+   ],
+   "sources": {
+    "launch-summary.json": "dc0dd809ccb090cafdefd1ec7800c753cdf83d1092995a349e75ae1a82dc25a0",
+    "harness/loader-identity.json": "e7adc5643348bda6531404909c15d701803baac9dac4f0cc951d3249c5ffd959"
+   }
+  },
+  {
+   "launch": "09-paper-cartridge-reload",
+   "verdict": "PASS",
+   "seconds": 77,
+   "problems": [],
+   "loader": {
+    "unityModManager": "0.32.4.0",
+    "harmony12": "1.2.0.1",
+    "harmony2": [
+     "2.3.6.0"
+    ]
+   },
+   "modsInLoadOrder": [
+    {
+     "id": "KingmakerGunslinger",
+     "version": "0.0.223",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "KingmakerGunslinger.Main.Load",
+     "mvid": "459ee91c-2522-4cb6-ad0d-073e651393d6",
+     "sha256": "997244803e221d2056030f133ea08345f69071e26f62e8e212c24331a5ee1543"
+    },
+    {
+     "id": "KmgLoaderCompatHarness",
+     "version": "0.1.0",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "KmgLoaderCompatHarness.HarnessMain.Load",
+     "mvid": "d827c54d-3f83-4ad9-a7bb-82dd49b07528",
+     "sha256": "1c43245b0a45553c450763ab808f6592802288635d1c265234ea8a54323ee9bc"
+    }
+   ],
+   "sources": {
+    "launch-summary.json": "213e766560d63e59f7e91a9cc80f212eabd4601c4bd573b4dfcb3bfc188f2fa3",
+    "harness/loader-identity.json": "d8cbe5e8588c3af9921d0d5888868f1dbbc256491a64cef96b75887754d14cf0"
+   }
+  },
+  {
+   "launch": "10-paper-cartridge-full-attack",
+   "verdict": "FAIL",
+   "seconds": 77,
+   "problems": [
+    "product disposable-paper-cartridge-full-attack: FAIL"
+   ],
+   "loader": {
+    "unityModManager": "0.32.4.0",
+    "harmony12": "1.2.0.1",
+    "harmony2": [
+     "2.3.6.0"
+    ]
+   },
+   "modsInLoadOrder": [
+    {
+     "id": "KingmakerGunslinger",
+     "version": "0.0.223",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "KingmakerGunslinger.Main.Load",
+     "mvid": "459ee91c-2522-4cb6-ad0d-073e651393d6",
+     "sha256": "997244803e221d2056030f133ea08345f69071e26f62e8e212c24331a5ee1543"
+    },
+    {
+     "id": "KmgLoaderCompatHarness",
+     "version": "0.1.0",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "KmgLoaderCompatHarness.HarnessMain.Load",
+     "mvid": "d827c54d-3f83-4ad9-a7bb-82dd49b07528",
+     "sha256": "1c43245b0a45553c450763ab808f6592802288635d1c265234ea8a54323ee9bc"
+    }
+   ],
+   "sources": {
+    "launch-summary.json": "66b03f0f3cff25fe86149e7fdbe3d098f0630104ac666b09c08db1652c7138a3",
+    "harness/loader-identity.json": "495130087ebd69c03892b7a3516c143d745d622346416e232740674c8b1edbc8"
+   }
+  },
+  {
+   "launch": "11-summon-public-routes",
+   "verdict": "PASS",
+   "seconds": 131,
+   "problems": [],
+   "loader": {
+    "unityModManager": "0.32.4.0",
+    "harmony12": "1.2.0.1",
+    "harmony2": [
+     "2.3.6.0"
+    ]
+   },
+   "modsInLoadOrder": [
+    {
+     "id": "KingmakerGunslinger",
+     "version": "0.0.223",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "KingmakerGunslinger.Main.Load",
+     "mvid": "459ee91c-2522-4cb6-ad0d-073e651393d6",
+     "sha256": "997244803e221d2056030f133ea08345f69071e26f62e8e212c24331a5ee1543"
+    },
+    {
+     "id": "KmgLoaderCompatHarness",
+     "version": "0.1.0",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "KmgLoaderCompatHarness.HarnessMain.Load",
+     "mvid": "d827c54d-3f83-4ad9-a7bb-82dd49b07528",
+     "sha256": "1c43245b0a45553c450763ab808f6592802288635d1c265234ea8a54323ee9bc"
+    }
+   ],
+   "steps": [],
+   "observations": {},
+   "sources": {
+    "launch-summary.json": "2a5df937cb503a4e8641514c84355a383a95dcfd1de22e05a4b7bc9a93279fd7",
+    "harness/loader-identity.json": "feaaff5e3989e3cae3f775ba00008391f4cdda08552836687778b2e02d7ec19c",
+    "harness/harness-result.json": "69a4330f6d4ebddcdd6d3a0767b590fbee1dd5f39f97f74b5674e5b1d34f50be"
+   }
+  }
+ ]
+}

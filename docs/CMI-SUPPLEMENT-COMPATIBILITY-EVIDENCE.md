@@ -4,8 +4,8 @@ Mission: [CMI-SUPPLEMENT-COMPATIBILITY-MISSION.md](missions/CMI-SUPPLEMENT-COMPA
 Base: `bfa1090a6518b9b006ddb6ea8ab914bfd60a026f` (v0.0.222). v0.0.223 (`2b7528ee5`) is merged in; it changes nothing in the crafting support.
 
 Status, 2027-01-01: **open**. The findings R1-F1 to R1-F17 of independent review round 1 (candidate `1ffe92869`) are repaired. All final
-sessions with the Supplement have passed; one with the original mod (O6) and the older session without a crafting mod (T2) are still to run, and until
-they have the "O / T" column below is provisional.
+sessions with the Supplement have passed; one with the original mod (O6) is still to run, and until
+it has the "O / T" column below is provisional.
 
 Profiles: **S** Supplement 2.0 with Call of the Wild. **O** original Craft Magic
 Items 2.1.0. **T** neither. **X** Supplement 1.2.1 Test Copy.
@@ -211,7 +211,7 @@ HOWARD-LAPTOP, its own build of the named commit, whose product code is the same
 | O3 | 53109534059 `crafted-weapons-neighbors` | `bb6c8b33d` | O with Call of the Wild | pass, 4 of 4 launches, 738 s |
 | O4 | 53118044536 `crafted-weapons` | `bb6c8b33d` | O alone | pass, 2 of 2 launches, 362 s |
 | O5 | 53122105035 `crafted-weapons-cotw` | `6250669e5` | O with Call of the Wild | pass, 2 of 2 launches, 484 s |
-| T2 | `alone` | `6250669e5` | T | waiting for the laptop |
+| T2 | 53129641477 `alone` | `6250669e5` | T | test-failed, 9 of 11 launches, 950 s |
 
 ### Released v0.0.222 with the Supplement
 
@@ -253,6 +253,7 @@ extracts have them in full, with the sources' own hashes. The order is the order
 | `20270101T082241Z-umm-0.32.4-crafted-weapons-neighbors` | PASS, 4 of 4 | UMM 0.32.4, Harmony 2.3.6 | CallOfTheWild > CraftMagicItems > KingmakerGunslinger > ZFavoredClass | `533c5412d64e` | `aa8b5ef7a1c2` | restored, verified, lease completed |
 | `20270101T094712Z-umm-0.32.4-crafted-weapons` | PASS, 2 of 2 | UMM 0.32.4, Harmony 2.3.6 | CraftMagicItems > KingmakerGunslinger | `533c5412d64e` | `aa8b5ef7a1c2` | restored, verified, lease completed |
 | `20270101T101848Z-umm-0.32.4-crafted-weapons-cotw` | PASS, 2 of 2 | UMM 0.32.4, Harmony 2.3.6 | CallOfTheWild > CraftMagicItems > KingmakerGunslinger > ZFavoredClass | `997244803e22` | `1c43245b0a45` | restored, verified, lease completed |
+| `20270101T113320Z-umm-0.32.4-alone` | FAIL, 9 of 11 | UMM 0.32.4, Harmony 2.3.6 | KingmakerGunslinger | `997244803e22` | `1c43245b0a45` | restored, verified, lease completed |
 
 ### Identities
 
@@ -275,7 +276,7 @@ extracts have them in full, with the sources' own hashes. The order is the order
 | --- | --- | --- | --- | --- | --- |
 | C01 | One active, error-free provider: folder, version, file hash, module version ID and the entry method that ran. The staged Supplement is the complete recorded distribution | N: all S and O sessions | PASS | PASS | |
 | C02 | Provider accepted; same catalog as with O; support returns after the mod is switched off and on, twice. v0.0.222 had none of it | N: S2, baseline | PASS | not applicable | |
-| C03 | O crafts, saves and reloads. T: named weapons work, no crafting support exists and nothing of it is logged | N: O1-O6, T1 | not applicable | OPEN | The remaining laptop sessions |
+| C03 | O crafts, saves and reloads. T: named weapons work, no crafting support exists and nothing of it is logged | N: O1-O6, T1, T2 | not applicable | OPEN | O6 is still to run |
 | C04 | One graph after repeated finalization. A foreign entry under one of this mod's weapon types stops the support, stays, and nothing of this mod is left behind; without it the next attempt is complete. A provider off at the start, reported as failed, or with a changed window | N: S2, S5, O2; D | PASS | PASS | |
 | C05 | +2 initiative for original, copy and second copy, each with its own wielder; after a restart, a new look and as a longsword | N: S1, S3, T1, O3-O5 | PASS | PASS | |
 | C06 | Nothing from a miss or an ordinary hit; +1 AC after a critical hit; over after its round; the same with a new look and as a longsword | N: S1, S3, T1, O3-O5 | PASS | PASS | |
@@ -303,9 +304,10 @@ extracts have them in full, with the sources' own hashes. The order is the order
 
 ### The two older failures of T
 
-Session `alone` (laptop 53002563031, at `f562201c1`): 9 of 11 launches passed. `gunslinger-creation-commit` (`actionFactsExact=False`) and
-`paper-cartridge-full-attack` (`attempted=2;succeeded=0`) failed. Released v0.0.222 fails both with the same recorded values
-(`20261231T071401Z-umm-0.31.1-alone-two-released`, DATA), so this change did not cause them. They are not repaired here.
+Session `alone` (T2, laptop, at `6250669e5`): 9 of 11 launches passed. `gunslinger-creation-commit` (`actionFactsExact=False`) and
+`paper-cartridge-full-attack` (`attempted=2;succeeded=0`) failed. Released v0.0.222 fails both
+(`20261231T071401Z-umm-0.31.1-alone-two-released`, DATA). The result records were compared field by field: only version, commit, paths and
+times differ. So this change did not cause them. They are not repaired here.
 
 ### Failed and replaced runs
 
