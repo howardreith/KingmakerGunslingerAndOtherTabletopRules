@@ -1,0 +1,165 @@
+{
+  "B": "2b7528ee5fc65dfc7e5236d84435a93b3222e2a3",
+  "H": "a017427e3e37472c383f3b5660f5f586c18f28fa",
+  "M": "2b7528ee5fc65dfc7e5236d84435a93b3222e2a3",
+  "amendment_revision": null,
+  "amendment_sha256": "none",
+  "checkpoint_id": "final",
+  "checkpoint_type": "final",
+  "fatal": false,
+  "guidance_revision": null,
+  "guidance_sha256": "none",
+  "invocation": {
+    "completed": true,
+    "duration_s": 225.9,
+    "errors": [],
+    "exit_code": 0,
+    "failed": false,
+    "observed": {
+      "approval_policy": "never",
+      "cli_version": "0.179.0",
+      "network": "restricted",
+      "observed_effort": "max",
+      "observed_model": "gpt-6.3-astra",
+      "plan_type": "pro",
+      "rollout_found": true,
+      "sandbox": "read-only",
+      "source": "Codex session rollout (CLI-recorded thread settings; not model-authored)",
+      "subagent_suspected": false,
+      "turn_efforts": [
+        "max"
+      ],
+      "turn_models": [
+        "gpt-6.3-astra"
+      ],
+      "usage": {
+        "cache_write_input_tokens": 0,
+        "cached_input_tokens": 1821046,
+        "input_tokens": 1944679,
+        "output_tokens": 7604,
+        "reasoning_output_tokens": 1954,
+        "total_tokens": 1952283
+      }
+    },
+    "requested": {
+      "effort": "max",
+      "model": "gpt-6.3-astra",
+      "sandbox": "read-only"
+    },
+    "thread_id": "01a2d27d-5987-7671-9e21-9be7d00d8308",
+    "timed_out": false
+  },
+  "mission": {
+    "id": "known-issue-s04-a-mission",
+    "sha256": "00a87c12b3380ad3d14d0f644fe5e47bf4ceb7a16a09dc7b842e07f35ed46612"
+  },
+  "ok": true,
+  "path": "C:\\Dev\\KingmakerGunslingerLab\\agent-review-state\\kmg-codex-ki-s04a-order-after-drawing-20261231220720-5dde\\rounds\\r03\\envelope-1.json",
+  "pr": 344,
+  "project_sha256": "0ffbd11cde7e42f57e7c1058d223f97a526734cb9f40c76aeef916f9cbdae5ba",
+  "protocol": "agent-review.v1",
+  "publication": "r03-review",
+  "published": [
+    {
+      "comment_id": 8287890818,
+      "of": 1,
+      "part": 1,
+      "url": "https://github.com/howardreith/KingmakerGunslingerAndOtherTabletopRules/pull/344#issuecomment-8287890818"
+    }
+  ],
+  "raw_result_if_rejected": null,
+  "reasons": [],
+  "repository": "howardreith/KingmakerGunslingerAndOtherTabletopRules",
+  "request_id": "kmg-codex-ki-s04a-order-after-drawing-20261231220720-5dde-r03-a1a8c6",
+  "response_sha256": "a957987ebaed0391c74bae6621a37bd937d10ceb869c72c68bcf6b67aab456c3",
+  "result": {
+    "candidate_commit": "a017427e3e37472c383f3b5660f5f586c18f28fa",
+    "checkpoint_id": "final",
+    "checkpoint_type": "final",
+    "decision": "ready_for_owner_review",
+    "decision_rationale": "Both pending findings are resolved. The matched DATA comparison reproduces the stale attack on the previous build and demonstrates cancellation on the repaired build, including an immediate click before the draw cooldown appears. All 19 candidate cases passed, restoration was verified, and the required focused gate passed on the exact candidate. One optional improvement would make the regression test more resistant to future timing changes.",
+    "evidence_assessment": {
+      "executed_verification": [
+        "Confirmed the controller's focused gate receipt and matching log SHA-256 for a017427e3e37472c383f3b5660f5f586c18f28fa. Production compilation passed against UMM 0.31.1.0 and Harmony12 1.2.0.1. The gate completed 3,627 tests with zero failures in 733.1 seconds. One unrelated symbolic-link test was inapplicable.",
+        "Inspected the DATA native comparison using the same harness DLL. Run 20270101T171304Z on fa1ddca94 reproduced the stale shot at 9.434 seconds. Run 20270101T172526Z on 10e9a1bff passed all 19 cases, including both weapon withdrawal timings.",
+        "Confirmed the DATA cleanup controls in run 20270101T173329Z. The timeout restored the observed fixture state. The injected release failure produced isolationRestored=false and prevented the following step. All three round-three sessions recorded unchanged owner installation and 95 saves, with matching registry hashes.",
+        "Verified identical production, tools and scripts Git trees between the native-tested commit 10e9a1bff and the final candidate. The intervening commit changed only the handoff and evidence. Git diff whitespace checks passed."
+      ],
+      "inspected": [
+        "Enrolled mission, developer report, prior-findings ledger, repository instructions, controller receipt and log, and round-two-to-round-three repair diff.",
+        "Native observations in evidence/known-issues/s04-a-order-after-drawing.json, including released baseline, earlier failures, round3Before, round3 and round3Cleanup.",
+        "Both firearm command production files, native input patch, order ledger, reload pricing and withdrawal guards, probe, session definitions, and ownership handoff.",
+        "The excluded #303 head 664ef57df374f956c5dddf8a745c8c8c9cb296b4 and the landed #329 early return."
+      ],
+      "limitations": [
+        "This was a read-only review. I inspected the supplied native records and controller gate evidence without rerunning builds or the game. The foreground developer transcript was withheld.",
+        "Native gameplay evidence covers an ordinary early pistol with controlled characters, dice and intervention timing on DATA. Other firearm types and a reload queued behind another action were not separately exercised.",
+        "The released baseline's no-actions-left turn-based case had a fixture timing fault. The corrected candidate exercised that refusal successfully. The earlier laptop run was inconclusive and was excluded from the verdict.",
+        "Full release qualification remains outside this development checkpoint."
+      ],
+      "required_gaps": [],
+      "source_inspection_only": [
+        "The equipment watcher examines both active and queued commands and limits withdrawal to unstarted player openings whose exact firearm is absent from both hands.",
+        "Reviewed automatic attack construction, manual reload handling, controller input, merged command ownership, turn-based exclusions, and execution-time revalidation for unintended changes."
+      ]
+    },
+    "findings": [
+      {
+        "acceptance_ids": [
+          "S04-A"
+        ],
+        "actual": "The new assertion compares whether auto-use was offered with the observed cooldown. It also succeeds when the cooldown is already positive and auto-use is unavailable, even for a case configured with Left = null.",
+        "basis": {
+          "consequence": "A future fixture timing change could make the same-frame regression case exercise the already-charged admission path again without detecting the loss of coverage.",
+          "evidence": "OrderAfterDrawingProbe.cs lines 441 and 456\u2013457 do not require zero cooldown for Left = null. The recorded charged and uncharged swap rows at evidence/known-issues/s04-a-order-after-drawing.json lines 13841 and 13983 both satisfy the new comparison.",
+          "kind": "follow_up",
+          "origin": "repair_regression",
+          "origin_rationale": "The round-three repair added this admission assertion and the same-frame regression case. The submitted native observations establish that the intended timing actually occurred.",
+          "reference": "file:tools/LoaderCompatHarness/OrderAfterDrawingProbe.cs",
+          "related_to": []
+        },
+        "blocking_rationale": "The current matched native traces explicitly show zero cooldown and auto-use offered at admission, followed by a positive cooldown and an unstarted reload before withdrawal. The required behavior is verified.",
+        "blocks_readiness": false,
+        "category": "optional_polish",
+        "expected": "The same-frame regression case explicitly requires admission before the draw cooldown appears.",
+        "id": "R3-F1",
+        "location": {
+          "file": "tools/LoaderCompatHarness/OrderAfterDrawingProbe.cs",
+          "line": 456
+        },
+        "priority": "P3",
+        "requested_correction": "Consider requiring zero cooldown and auto-use offered when Left is null, independently of the general consistency check.",
+        "requested_evidence": "A same-frame case supplied with the charged admission values should fail the timing assertion. The recorded uncharged case should continue to pass.",
+        "title": "Make the same-frame test require admission before the draw charge",
+        "trigger": "A future change causes the draw cooldown to appear before the same-frame probe samples admission."
+      }
+    ],
+    "prior_finding_assessments": [
+      {
+        "assessment": "fix_verified",
+        "finding_id": "R1-F1",
+        "rationale": "Both player-opening paths now mark the pending reload as a player order, independently of cooldown availability at construction. The watcher withdraws an unstarted order when its exact firearm leaves both hands. On DATA the prior build retained the reload through the swap and fired without another click. The repaired build retired it at withdrawal with 2.73 seconds of draw cooldown remaining, spent no ammunition, kept the chamber empty, and fired exactly once with one powder and one ball after a fresh click. The previously repaired charged-at-click case also passed."
+      },
+      {
+        "assessment": "fix_verified",
+        "finding_id": "R2-F1",
+        "rationale": "The handoff now identifies #303 as Eldritch Archer Ranged Spellstrike. This matches the enrolled exclusion and the planning document at the referenced 664ef57df head."
+      }
+    ],
+    "request_id": "kmg-codex-ki-s04a-order-after-drawing-20261231220720-5dde-r03-a1a8c6",
+    "round": 3,
+    "schema_version": "agent-review.review.v1",
+    "summary": {
+      "delivered_behavior": "Valid ordinary player clicks can wait through a real-time draw cooldown and reload once when legal. Putting the ordered firearm away during that wait cancels the order, including clicks made before the cooldown appears. The DATA controls support correct ammunition charges, target replacement, cancellation and legitimate refusals.",
+      "pending_later_phase_work": [],
+      "remaining_owner_review": [
+        "Howie's acceptance of the scoped gameplay repair and decision on any subsequent merge or release."
+      ],
+      "scope_reviewed": "S04-A final correction review covering immediate and delayed admission, weapon withdrawal and redraw, native command ownership and merging, manual and automatic reload boundaries, target and ammunition checks, turn-based controls, fixture cleanup, evidence provenance and excluded PR ownership. No reviewer-created worktrees remain.",
+      "unresolved_questions": []
+    }
+  },
+  "round": 3,
+  "validated_at": "2027-01-01T18:26:28Z",
+  "workflow_fingerprint": "85362faeb520f5135e8b6f164b88ed8ea42aa095f3262576fb94515527ea44b1"
+}

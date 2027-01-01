@@ -195,7 +195,7 @@ namespace KingmakerGunslinger.Firing
             var reload = command as UnitUseAbility;
             if (reload != null)
                 EmptyFirearmAttackCommandPatch.CaptureReload(reload, actor,
-                    view.EntityData, firearm.Weapon);
+                    view.EntityData, firearm.Weapon, true);
             return command;
         }
         private static Binding Track(UnitCommand command, UnitEntityData actor,
@@ -527,6 +527,13 @@ namespace KingmakerGunslinger.Firing
             DualFirearmAttackRuntime.Interrupted(command);
             Binding binding = Get(command);
             if (binding != null && !binding.Preview) Ledger.Interrupted(binding.Order, command);
+        }
+        /// <summary>Ends an accepted command and its player order for good.</summary>
+        internal static void Withdraw(UnitCommand command)
+        {
+            Binding binding = Get(command);
+            if (binding != null && !binding.Preview) Ledger.Cancel(binding.Order);
+            command.Interrupt(true);
         }
         internal static bool MayResume(Binding binding)
         {
