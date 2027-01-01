@@ -31,7 +31,7 @@ namespace KmgLoaderCompatHarness
         private static Dictionary<RuleAttackWithWeapon, KeyValuePair<UnitAttack, int>> paperAttacks;
         private ProductLogTap paperLog;
         private UnitEntityData[] paperUnits;
-        private bool paperBreakRelease;
+        private bool paperBreakRelease, paperBreakReader;
 
         // Runs inside the product's reload, so a fault of this recorder is written down and never thrown.
         private static void PaperCommit(UnitDescriptor __0, object __3, object __5, int __6, object __result)
@@ -140,7 +140,11 @@ namespace KmgLoaderCompatHarness
             var hook = Harmony12.HarmonyInstance.Create(PaperHook);
             var readers = PaperReaders().ToArray();
             using (owned.Hold("silenced brains", () => Restore(silenced)))
-            using (owned.Hold("commit reader", () => hook.Unpatch(readers[0].Key, Harmony12.HarmonyPatchType.All, PaperHook)))
+            using (owned.Hold("commit reader", () =>
+            {
+                hook.Unpatch(readers[0].Key, Harmony12.HarmonyPatchType.All, PaperHook);
+                if (paperBreakReader) throw new InvalidOperationException("not expected by the test");
+            }))
             using (owned.Hold("attack reader", () => hook.Unpatch(readers[1].Key, Harmony12.HarmonyPatchType.All, PaperHook)))
             using (owned.Hold("charge reader", () => hook.Unpatch(readers[2].Key, Harmony12.HarmonyPatchType.All, PaperHook)))
             {
@@ -360,23 +364,40 @@ namespace KmgLoaderCompatHarness
 
         /// <summary>
         /// The script above, abandoned after its first shot as the harness does on a timeout: once as it is, and once with a release that is
-        /// made to fail. Each time everything it held has to be given back, and the failing release has to be reported.
+        /// made to fail. Each time everything it held has to be given back, and the failing release has to be reported. The step can also ask
+        /// for a failure that this check does not expect: "timeout" abandons this check as well, while the script still waits, and "release"
+        /// adds it to the failure that is expected. Either way the harness itself has to report it and may start no further step.
         /// </summary>
         private IEnumerator<object> PaperCartridgeAbandoned()
         {
+            const string expectedFailure = "a release that is made to fail: InvalidOperationException: made to fail by the test";
+            string fault;
+            if (!ids.TryGetValue("fault", out fault)) fault = null;
+            if (fault != null && fault != "timeout" && fault != "release") throw new InvalidOperationException("unknown fault " + fault);
             var rows = new JObject();
             Record["paperAbandoned"] = rows;
-            foreach (bool breakRelease in new[] { false, true })
+            foreach (bool breakRelease in fault == null ? new[] { false, true } : new[] { fault == "release" })
             {
                 var row = new JObject();
-                rows[breakRelease ? "one release made to fail" : "abandoned"] = row;
+                rows[fault != null ? "unexpected failure, " + fault : breakRelease ? "one release made to fail" : "abandoned"] = row;
                 var owned = new OwnedResources();
                 AmmunitionScope stock = new AmmunitionScope();
                 JObject before = stock.Counts();
                 UnitEntityData[] awake = Game.Instance.State.Units.Where(unit => unit != null && unit.IsBrainActive).ToArray();
                 paperUnits = null;
+                row["awakeBefore"] = awake.Length;
+                row["ammunitionBefore"] = before;
+                Func<JObject> state = () => new JObject
+                {
+                    ["ammunition"] = stock.Counts(), ["readersAttached"] = PaperReadersAttached(), ["awake"] = awake.Count(unit => unit.IsBrainActive),
+                    ["held"] = owned.Count, ["shooterFollowed"] = paperShooter != null,
+                    ["unitsLeft"] = (paperUnits ?? new UnitEntityData[0]).Count(unit => spawned.Contains(unit) || Game.Instance.State.Units.Contains(unit)),
+                    ["forcedRollLeft"] = ProductStatic("KingmakerGunslinger.Misfires.FirearmMisfireRuntime", "PendingForcedNaturalRoll") != null
+                };
+                Func<JToken, bool> givenBack = now => JToken.DeepEquals(now["ammunition"], before) && !(bool)now["readersAttached"] && (int)now["awake"] == awake.Length &&
+                    (int)now["held"] == 0 && !(bool)now["shooterFollowed"] && (int)now["unitsLeft"] == 0 && !(bool)now["forcedRollLeft"];
                 IEnumerator<object> script = PaperCases(owned, new JObject(), new[] { new PaperCase { Name = "threeShots", Shots = 3, Reloads = 2 } });
-                CleanupReport report = null;
+                List<string> failures = null, unexpected = null;
                 try
                 {
                     bool more;
@@ -388,41 +409,49 @@ namespace KmgLoaderCompatHarness
                         yield return script.Current;
                         if (paperShooter != null && paperShots() > 0) break;
                     }
-                    row["whenAbandoned"] = new JObject { ["stillRunning"] = more, ["shots"] = paperShots(), ["ammunition"] = stock.Counts(),
-                        ["readersAttached"] = PaperReadersAttached(), ["awake"] = awake.Count(unit => unit.IsBrainActive), ["held"] = owned.Count };
+                    JObject held = state();
+                    held["stillRunning"] = more;
+                    held["shots"] = paperShots();
+                    row["whenAbandoned"] = held;
                     paperBreakRelease = breakRelease;
+                    paperBreakReader = fault != null;
+                    // The harness ends this check here, at the time limit of its step.
+                    if (fault == "timeout") yield return Until("the time limit of the step", () => false, 3600);
                 }
                 finally
                 {
-                    // Also the way out if this check itself is abandoned.
-                    report = ProbeCleanup.RunAll(new[]
+                    // Also the way out if this check itself is abandoned. What is not expected goes to the owner that the harness releases.
+                    unexpected = ProbeCleanup.EndNested(ref script, owned, tentacles, breakRelease ? expectedFailure : null, out failures);
+                    paperBreakRelease = paperBreakReader = false;
+                    row["report"] = new JObject { ["failures"] = new JArray(failures.Cast<object>().ToArray()), ["unexpected"] = new JArray(unexpected.Cast<object>().ToArray()) };
+                    if (fault != null)
                     {
-                        new KeyValuePair<string, Action>("suspended script", () => ProbeCleanup.EndScript(ref script)),
-                        new KeyValuePair<string, Action>("what the script owns", owned.ReleaseAll)
-                    });
-                    paperBreakRelease = false;
+                        string rest;
+                        try
+                        {
+                            row["afterRelease"] = state();
+                            rest = givenBack(row["afterRelease"]) ? "everything was given back all the same" : "something was not given back";
+                        }
+                        catch (Exception exception) { rest = "the state cannot be read: " + exception.Message; }
+                        tentacles.Report("control: " + rest);
+                    }
                 }
-                UnitEntityData[] units = paperUnits ?? new UnitEntityData[0];
+                // Nothing more is done with a game in which something may be left.
+                if (unexpected.Count != 0) throw new InvalidOperationException("the abandoned script could not give everything back: " + string.Join("; ", unexpected.ToArray()));
                 int lines = paperLog.Lines.Count;
                 Debug.Log("[KMG] [reload] line of the abandonment check; no reader may be left to note it");
                 yield return GameSeconds(0.5);
-                row["after"] = new JObject { ["ammunition"] = stock.Counts(), ["readersAttached"] = PaperReadersAttached(), ["logLinesNoted"] = paperLog.Lines.Count - lines,
-                    ["awake"] = awake.Count(unit => unit.IsBrainActive), ["held"] = owned.Count, ["shooterFollowed"] = paperShooter != null,
-                    ["unitsLeft"] = units.Count(unit => spawned.Contains(unit) || Game.Instance.State.Units.Contains(unit)),
-                    ["forcedRollLeft"] = ProductStatic("KingmakerGunslinger.Misfires.FirearmMisfireRuntime", "PendingForcedNaturalRoll") != null };
-                row["report"] = new JObject { ["restored"] = report.Restored, ["failures"] = new JArray(report.Failures.Cast<object>().ToArray()) };
-                row["awakeBefore"] = awake.Length;
-                row["ammunitionBefore"] = before;
-                JToken held = row["whenAbandoned"], after = row["after"];
+                JObject after = state();
+                after["logLinesNoted"] = paperLog.Lines.Count - lines;
+                row["after"] = after;
+                JToken then = row["whenAbandoned"];
                 string name = breakRelease ? "one release made to fail: " : "abandoned: ";
-                Expect((bool)held["stillRunning"] && (int)held["shots"] == 1 && (bool)held["readersAttached"] && (int)held["awake"] == 0 && awake.Length > 0 &&
-                    (int)held["ammunition"]["paperCartridges"] == 10 && !JToken.DeepEquals(held["ammunition"], before) && units.Length == 2,
+                Expect((bool)then["stillRunning"] && (int)then["shots"] == 1 && (bool)then["readersAttached"] && (int)then["awake"] == 0 && awake.Length > 0 &&
+                    (int)then["ammunition"]["paperCartridges"] == 10 && !JToken.DeepEquals(then["ammunition"], before) && (int)then["unitsLeft"] == 2,
                     name + "the script did not hold everything when it was abandoned");
-                Expect(JToken.DeepEquals(after["ammunition"], before) && !(bool)after["readersAttached"] && (int)after["logLinesNoted"] == 0 &&
-                    (int)after["awake"] == awake.Length && (int)after["held"] == 0 && !(bool)after["shooterFollowed"] && (int)after["unitsLeft"] == 0 &&
-                    !(bool)after["forcedRollLeft"], name + "something was not given back: " + after.ToString(Newtonsoft.Json.Formatting.None));
-                Expect(report.Restored == !breakRelease && report.Failures.Count == (breakRelease ? 1 : 0) &&
-                    (!breakRelease || report.Failures[0].Contains("made to fail by the test")), name + "the clean-up report says " + row["report"].ToString(Newtonsoft.Json.Formatting.None));
+                Expect(givenBack(after) && (int)after["logLinesNoted"] == 0, name + "something was not given back: " + after.ToString(Newtonsoft.Json.Formatting.None));
+                Expect(breakRelease ? failures.Count == 1 && failures[0] == expectedFailure : failures.Count == 0,
+                    name + "the clean-up reported " + row["report"].ToString(Newtonsoft.Json.Formatting.None));
             }
         }
     }

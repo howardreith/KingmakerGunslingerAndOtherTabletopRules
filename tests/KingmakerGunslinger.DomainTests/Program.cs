@@ -2183,6 +2183,7 @@ namespace KingmakerGunslinger.DomainTests
             Case("loader.production-dll-references-pinned-loader", LoaderReferenceContractTests.ProductionDllReferencesExactlyThePinnedLoader),
             Case("loader-compat-probe.timed-out-probe-cannot-supply-next-result", LoaderCompatProbeLifecycleTests.TimedOutProbeCannotSupplyTheNextProbesResult),
             Case("loader-compat-probe.script-gives-everything-back-on-every-way-out", LoaderCompatProbeLifecycleTests.AScriptGivesEverythingBackOnEveryWayOut),
+            Case("loader-compat-probe.script-inside-another-loses-no-failure", LoaderCompatProbeLifecycleTests.AScriptInsideAnotherLosesNoFailure),
             Case("loader-compat-probe.creatures-wake-when-quieting-fails-halfway", LoaderCompatProbeLifecycleTests.CreaturesWakeAgainWhenQuietingFailsHalfway),
             Case("loader-compat-probe.test-units-removed-on-every-way-out", LoaderCompatProbeLifecycleTests.TestUnitsAreRemovedOnEveryWayOut),
             Case("loader-compat-probe.action-debit-watch", LoaderCompatProbeLifecycleTests.ADebitIsSeenEvenWhenItIsGoneAtTheEnd),

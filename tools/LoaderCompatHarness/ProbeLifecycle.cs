@@ -67,6 +67,23 @@ namespace KmgLoaderCompatHarness
             script = null;
             if (ending != null) ending.Dispose();
         }
+
+        /// <summary>
+        /// Ends a script that another script runs with an owner of its own. Whatever it could not give back is handed to the enclosing owner,
+        /// so the enclosing probe reports it on every way out, also when the script around it is abandoned. One failure whose whole text is
+        /// <paramref name="expected"/> is left out; any other, and the same one a second time, is not. Returns what was handed over.
+        /// </summary>
+        public static List<string> EndNested(ref IEnumerator<object> script, OwnedResources nested, OwnedResources enclosing, string expected, out List<string> failures)
+        {
+            failures = new List<string>();
+            try { EndScript(ref script); }
+            catch (Exception exception) { failures.Add("suspended script: " + exception.GetType().Name + ": " + exception.Message); }
+            failures.AddRange(nested.ReleaseEach());
+            var unexpected = new List<string>(failures);
+            if (expected != null) unexpected.Remove(expected);
+            foreach (string failure in unexpected) enclosing.Report("a script inside this one: " + failure);
+            return unexpected;
+        }
     }
 
     /// <summary>
@@ -118,7 +135,17 @@ namespace KmgLoaderCompatHarness
 
         private static string Failure(string name, Exception exception) { return name + ": " + exception.GetType().Name + ": " + exception.Message; }
 
+        /// <summary>Takes over a failure from somewhere else. ReleaseAll reports it like one of its own.</summary>
+        public void Report(string failure) { lost.Add(failure); }
+
         public void ReleaseAll()
+        {
+            List<string> failures = ReleaseEach();
+            if (failures.Count > 0) throw new InvalidOperationException(string.Join("; ", failures.ToArray()));
+        }
+
+        /// <summary>The same, with each failure on its own.</summary>
+        public List<string> ReleaseEach()
         {
             var failures = new List<string>();
             for (int index = entries.Count - 1; index >= 0; index--)
@@ -132,7 +159,7 @@ namespace KmgLoaderCompatHarness
                 entries.RemoveAt(index);
             }
             failures.AddRange(lost);
-            if (failures.Count > 0) throw new InvalidOperationException(string.Join("; ", failures.ToArray()));
+            return failures;
         }
     }
 

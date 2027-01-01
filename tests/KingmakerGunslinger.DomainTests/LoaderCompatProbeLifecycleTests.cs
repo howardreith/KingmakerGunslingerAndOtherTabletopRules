@@ -165,6 +165,69 @@ namespace KingmakerGunslinger.DomainTests
                 }
         }
 
+        private const string Deliberate = "subscription: InvalidOperationException: still subscribed";
+
+        // A check that runs the script above with an owner of its own and ends it while it waits.
+        private static IEnumerator<object> Check(ScriptProbe probe, Shared shared, bool deliberate, List<string> failures)
+        {
+            var nested = new OwnedResources();
+            IEnumerator<object> inner = Script(nested, shared);
+            List<string> unexpected = null;
+            try
+            {
+                inner.MoveNext();
+                yield return null;
+            }
+            finally
+            {
+                List<string> all;
+                unexpected = ProbeCleanup.EndNested(ref inner, nested, probe.Owned, deliberate ? Deliberate : null, out all);
+                failures.AddRange(all);
+            }
+            if (unexpected.Count != 0) throw new InvalidOperationException("stopped");
+        }
+
+        internal static void AScriptInsideAnotherLosesNoFailure()
+        {
+            foreach (bool abandoned in new[] { false, true })
+                foreach (bool deliberate in new[] { false, true })
+                    foreach (bool real in new[] { false, true })
+                    {
+                        string at = (abandoned ? "abandoned" : "runs on") + (deliberate ? ", deliberate" : "") + (real ? ", real" : "");
+                        var shared = new Shared { Stuck = deliberate, SuppliesStuck = real };
+                        var probe = new ScriptProbe();
+                        var failures = new List<string>();
+                        probe.Script = Check(probe, shared, deliberate, failures);
+                        var slot = new ProbeSlot();
+                        slot.Begin("0|check", probe);
+                        Assertions.True(slot.Poll("0|check") == null && shared.Subscribed && !shared.Brain, at + ": the inner script holds its things");
+                        ProbeOutcome outcome = abandoned ? slot.Terminate("0|check", "timeout") : slot.Poll("0|check");
+                        Assertions.Equal("1,1,1", shared.Unsubscribed + "," + shared.Returned + "," + shared.Woken, at + ": every release was tried once");
+                        Assertions.True(shared.Brain, at + ": what could be given back was");
+                        Assertions.Equal((deliberate ? 1 : 0) + (real ? 1 : 0), failures.Count, at + ": each failure on its own");
+                        string reported = string.Join("; ", outcome.Cleanup.Failures);
+                        Assertions.Equal(real, reported.Contains("a script inside this one: supplies: InvalidOperationException: still lent"), at + ": the real failure reaches the probe");
+                        Assertions.False(reported.Contains("still subscribed"), at + ": the deliberate one does not");
+                        Assertions.Equal(!real, outcome.IsolationRestored && slot.IsolationRestored, at + ": whether everything was given back");
+                        Assertions.Equal(!real && !abandoned, outcome.Passed, at + ": the verdict");
+                        Assertions.Equal(real ? StepContinuation.StopLaunch : StepContinuation.Advance, ProbeSlot.Decide(!outcome.Passed, true, slot.IsolationRestored), at + ": whether another step may follow");
+                        if (real) Assertions.Throws<InvalidOperationException>(() => slot.Begin("1|next", new ScriptProbe()), at + ": no probe starts after it");
+                    }
+
+            // Only the whole text counts, and only once.
+            foreach (string second in new[] { Deliberate, Deliberate + " too" })
+            {
+                var nested = new OwnedResources();
+                var enclosing = new OwnedResources();
+                nested.Report(Deliberate);
+                nested.Report(second);
+                IEnumerator<object> none = null;
+                List<string> all;
+                Assertions.Equal(second, string.Join("|", ProbeCleanup.EndNested(ref none, nested, enclosing, Deliberate, out all)), "one is expected, the other is handed over");
+                Assertions.Throws<InvalidOperationException>(enclosing.ReleaseAll, "and reported");
+            }
+        }
+
         private static IEnumerator<object> QuietPlace(ScriptProbe probe, List<string> awake, string interruptFails, string wakeFails)
         {
             var quieted = new List<string>();
