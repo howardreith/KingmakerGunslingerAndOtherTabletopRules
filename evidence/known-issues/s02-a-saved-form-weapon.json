@@ -1,0 +1,5313 @@
+{
+ "case": "S02-A",
+ "machine": "DATA and the old laptop (HOWARD-LAPTOP)",
+ "runs": {
+  "gameOnly": {
+   "what": "DATA. Without this mod.",
+   "run": "20270101T134055Z-umm-0.31.1-saved-form-longsword-game-only",
+   "session": "saved-form-longsword-game-only",
+   "machine": "DATA and the old laptop (HOWARD-LAPTOP)",
+   "summarySha256": "1aabe5ac12ad458314441c9aa601cee7c3b4e4acf1fc91bb9a10be2ed0598eab",
+   "package": {
+    "mode": "development",
+    "version": "0.0.223",
+    "producerCommit": "a2078b5453748cb1481d783c70d487f74acfc431",
+    "packageSha256": "c00333cdcdf23f852808a347589f091b99a62e8ae83f985af1c19363fb8c6e93",
+    "dllSha256": "ec9fa9da08920b80bec12fb0f9f0a688884aa4cdfc8cceb8827b538972eb52d8"
+   },
+   "loader": "umm-0.31.1",
+   "mods": {
+    "KingmakerGunslinger": {
+     "dllSha256": "ec9fa9da08920b80bec12fb0f9f0a688884aa4cdfc8cceb8827b538972eb52d8"
+    },
+    "KmgLoaderCompatHarness": {
+     "dllSha256": "53d26d924420965d7fbff92a7c63776920c77333a943bc8bbd8747cbe7869369"
+    }
+   },
+   "result": "pass",
+   "restoration": {
+    "transactionSucceeded": true,
+    "registryRestored": true,
+    "ownerIntegrity": "verified",
+    "ownerSaveFiles": 95,
+    "ownerSavesUnchanged": true,
+    "ownerInstallUnchanged": true,
+    "registry": {
+     "status": "verified",
+     "sha256Before": "cde8c4b87b10ceda36b824311605c817ea48f2e4e03ecb946ce48908f158f5cb",
+     "sha256After": "cde8c4b87b10ceda36b824311605c817ea48f2e4e03ecb946ce48908f158f5cb"
+    }
+   },
+   "launches": [
+    {
+     "label": "01-saved-form-setup",
+     "seconds": 130,
+     "verdict": "PASS",
+     "problems": [],
+     "harness": "passed",
+     "log": null,
+     "activeMods": [
+      "KmgLoaderCompatHarness 0.1.0"
+     ],
+     "harnessResultSha256": "c2a141f3d5b5ffc1c8938cc05fa181344a5bc2cfd39ef9d048f36c51ff1b022f",
+     "steps": [
+      {
+       "step": "kmgSavedForm[setup](setup)",
+       "label": null,
+       "status": "Done",
+       "failure": null
+      },
+      {
+       "step": "saveGame[kmgform1]",
+       "label": null,
+       "status": "Done",
+       "failure": null
+      },
+      {
+       "step": "kmgSavedForm[continue](continue)",
+       "label": null,
+       "status": "Done",
+       "failure": null
+      }
+     ],
+     "observations": {
+      "conditions": {},
+      "kmgSavedForm_setup": {
+       "stage": "setup",
+       "productLoaded": false,
+       "0 armed": {
+        "expires": {
+         "unit": "5830d8a7-acbb-4948-86b4-1fb4bb69d055",
+         "inForm": false,
+         "set": 0,
+         "ownPrimary": {
+          "item": "StandardLongsword",
+          "active": true,
+          "disabled": false
+         },
+         "ownSecondary": {
+          "item": null,
+          "active": true,
+          "disabled": false
+         },
+         "handWeapon": "StandardLongsword",
+         "attackWeapon": "StandardLongsword",
+         "ownSwordInHand": true,
+         "swordInstance": "f5817000",
+         "swordsInParty": 4,
+         "attackBonus": 0,
+         "damageBonus": 0,
+         "facts": 19,
+         "buffs": 0,
+         "abilities": 4,
+         "toggles": 2
+        },
+        "dispelled": {
+         "unit": "8336367c-ff98-4ef1-9d93-d24b849e0e40",
+         "inForm": false,
+         "set": 0,
+         "ownPrimary": {
+          "item": "StandardLongsword",
+          "active": true,
+          "disabled": false
+         },
+         "ownSecondary": {
+          "item": null,
+          "active": true,
+          "disabled": false
+         },
+         "handWeapon": "StandardLongsword",
+         "attackWeapon": "StandardLongsword",
+         "ownSwordInHand": true,
+         "swordInstance": "4d307000",
+         "swordsInParty": 4,
+         "attackBonus": 0,
+         "damageBonus": 0,
+         "facts": 19,
+         "buffs": 0,
+         "abilities": 4,
+         "toggles": 2
+        },
+        "removed": {
+         "unit": "86f0d62a-56af-4eed-a906-b1cba3e15abe",
+         "inForm": false,
+         "set": 0,
+         "ownPrimary": {
+          "item": "StandardLongsword",
+          "active": true,
+          "disabled": false
+         },
+         "ownSecondary": {
+          "item": null,
+          "active": true,
+          "disabled": false
+         },
+         "handWeapon": "StandardLongsword",
+         "attackWeapon": "StandardLongsword",
+         "ownSwordInHand": true,
+         "swordInstance": "26de7000",
+         "swordsInParty": 4,
+         "attackBonus": 0,
+         "damageBonus": 0,
+         "facts": 19,
+         "buffs": 0,
+         "abilities": 4,
+         "toggles": 2
+        },
+        "noForm": {
+         "unit": "e7b4e25e-47e6-498e-aea7-fa3de1bfb242",
+         "inForm": false,
+         "set": 0,
+         "ownPrimary": {
+          "item": "StandardLongsword",
+          "active": true,
+          "disabled": false
+         },
+         "ownSecondary": {
+          "item": null,
+          "active": true,
+          "disabled": false
+         },
+         "handWeapon": "StandardLongsword",
+         "attackWeapon": "StandardLongsword",
+         "ownSwordInHand": true,
+         "swordInstance": "e06af000",
+         "swordsInParty": 4,
+         "attackBonus": 0,
+         "damageBonus": 0,
+         "facts": 19,
+         "buffs": 0,
+         "abilities": 4,
+         "toggles": 2
+        }
+       },
+       "1 in the form, not saved": {
+        "expires": {
+         "unit": "5830d8a7-acbb-4948-86b4-1fb4bb69d055",
+         "inForm": true,
+         "set": 0,
+         "ownPrimary": {
+          "item": "StandardLongsword",
+          "active": true,
+          "disabled": false
+         },
+         "ownSecondary": {
+          "item": null,
+          "active": true,
+          "disabled": false
+         },
+         "handWeapon": "MasterworkWarhammer",
+         "attackWeapon": "MasterworkWarhammer",
+         "ownSwordInHand": false,
+         "swordInstance": "f5817000",
+         "swordsInParty": 4,
+         "attackBonus": 0,
+         "damageBonus": 0,
+         "facts": 19,
+         "buffs": 1,
+         "abilities": 5,
+         "toggles": 2
+        },
+        "dispelled": {
+         "unit": "8336367c-ff98-4ef1-9d93-d24b849e0e40",
+         "inForm": true,
+         "set": 0,
+         "ownPrimary": {
+          "item": "StandardLongsword",
+          "active": true,
+          "disabled": false
+         },
+         "ownSecondary": {
+          "item": null,
+          "active": true,
+          "disabled": false
+         },
+         "handWeapon": "MasterworkWarhammer",
+         "attackWeapon": "MasterworkWarhammer",
+         "ownSwordInHand": false,
+         "swordInstance": "4d307000",
+         "swordsInParty": 4,
+         "attackBonus": 0,
+         "damageBonus": 0,
+         "facts": 19,
+         "buffs": 1,
+         "abilities": 5,
+         "toggles": 2
+        },
+        "removed": {
+         "unit": "86f0d62a-56af-4eed-a906-b1cba3e15abe",
+         "inForm": true,
+         "set": 0,
+         "ownPrimary": {
+          "item": "StandardLongsword",
+          "active": true,
+          "disabled": false
+         },
+         "ownSecondary": {
+          "item": null,
+          "active": true,
+          "disabled": false
+         },
+         "handWeapon": "MasterworkWarhammer",
+         "attackWeapon": "MasterworkWarhammer",
+         "ownSwordInHand": false,
+         "swordInstance": "26de7000",
+         "swordsInParty": 4,
+         "attackBonus": 0,
+         "damageBonus": 0,
+         "facts": 19,
+         "buffs": 1,
+         "abilities": 5,
+         "toggles": 2
+        },
+        "noForm": {
+         "unit": "e7b4e25e-47e6-498e-aea7-fa3de1bfb242",
+         "inForm": false,
+         "set": 0,
+         "ownPrimary": {
+          "item": "StandardLongsword",
+          "active": true,
+          "disabled": false
+         },
+         "ownSecondary": {
+          "item": null,
+          "active": true,
+          "disabled": false
+         },
+         "handWeapon": "StandardLongsword",
+         "attackWeapon": "StandardLongsword",
+         "ownSwordInHand": true,
+         "swordInstance": "e06af000",
+         "swordsInParty": 4,
+         "attackBonus": 0,
+         "damageBonus": 0,
+         "facts": 19,
+         "buffs": 0,
+         "abilities": 4,
+         "toggles": 2
+        }
+       },
+       "secondsUntilExpiry_4": 6.0,
+       "2 form ended, no save": {
+        "expires": {
+         "unit": "5830d8a7-acbb-4948-86b4-1fb4bb69d055",
+         "inForm": false,
+         "set": 0,
+         "ownPrimary": {
+          "item": "StandardLongsword",
+          "active": true,
+          "disabled": false
+         },
+         "ownSecondary": {
+          "item": null,
+          "active": true,
+          "disabled": false
+         },
+         "handWeapon": "StandardLongsword",
+         "attackWeapon": "StandardLongsword",
+         "ownSwordInHand": true,
+         "swordInstance": "f5817000",
+         "swordsInParty": 4,
+         "attackBonus": 0,
+         "damageBonus": 0,
+         "facts": 19,
+         "buffs": 0,
+         "abilities": 4,
+         "toggles": 2
+        },
+        "dispelled": {
+         "unit": "8336367c-ff98-4ef1-9d93-d24b849e0e40",
+         "inForm": false,
+         "set": 0,
+         "ownPrimary": {
+          "item": "StandardLongsword",
+          "active": true,
+          "disabled": false
+         },
+         "ownSecondary": {
+          "item": null,
+          "active": true,
+          "disabled": false
+         },
+         "handWeapon": "StandardLongsword",
+         "attackWeapon": "StandardLongsword",
+         "ownSwordInHand": true,
+         "swordInstance": "4d307000",
+         "swordsInParty": 4,
+         "attackBonus": 0,
+         "damageBonus": 0,
+         "facts": 19,
+         "buffs": 0,
+         "abilities": 4,
+         "toggles": 2
+        },
+        "removed": {
+         "unit": "86f0d62a-56af-4eed-a906-b1cba3e15abe",
+         "inForm": false,
+         "set": 0,
+         "ownPrimary": {
+          "item": "StandardLongsword",
+          "active": true,
+          "disabled": false
+         },
+         "ownSecondary": {
+          "item": null,
+          "active": true,
+          "disabled": false
+         },
+         "handWeapon": "StandardLongsword",
+         "attackWeapon": "StandardLongsword",
+         "ownSwordInHand": true,
+         "swordInstance": "26de7000",
+         "swordsInParty": 4,
+         "attackBonus": 0,
+         "damageBonus": 0,
+         "facts": 19,
+         "buffs": 0,
+         "abilities": 4,
+         "toggles": 2
+        },
+        "noForm": {
+         "unit": "e7b4e25e-47e6-498e-aea7-fa3de1bfb242",
+         "inForm": false,
+         "set": 0,
+         "ownPrimary": {
+          "item": "StandardLongsword",
+          "active": true,
+          "disabled": false
+         },
+         "ownSecondary": {
+          "item": null,
+          "active": true,
+          "disabled": false
+         },
+         "handWeapon": "StandardLongsword",
+         "attackWeapon": "StandardLongsword",
+         "ownSwordInHand": true,
+         "swordInstance": "e06af000",
+         "swordsInParty": 4,
+         "attackBonus": 0,
+         "damageBonus": 0,
+         "facts": 19,
+         "buffs": 0,
+         "abilities": 4,
+         "toggles": 2
+        }
+       },
+       "3 in the form, saving": {
+        "expires": {
+         "unit": "5830d8a7-acbb-4948-86b4-1fb4bb69d055",
+         "inForm": true,
+         "set": 0,
+         "ownPrimary": {
+          "item": "StandardLongsword",
+          "active": true,
+          "disabled": false
+         },
+         "ownSecondary": {
+          "item": null,
+          "active": true,
+          "disabled": false
+         },
+         "handWeapon": "MasterworkWarhammer",
+         "attackWeapon": "MasterworkWarhammer",
+         "ownSwordInHand": false,
+         "swordInstance": "f5817000",
+         "swordsInParty": 4,
+         "attackBonus": 0,
+         "damageBonus": 0,
+         "facts": 19,
+         "buffs": 1,
+         "abilities": 5,
+         "toggles": 2
+        },
+        "dispelled": {
+         "unit": "8336367c-ff98-4ef1-9d93-d24b849e0e40",
+         "inForm": true,
+         "set": 0,
+         "ownPrimary": {
+          "item": "StandardLongsword",
+          "active": true,
+          "disabled": false
+         },
+         "ownSecondary": {
+          "item": null,
+          "active": true,
+          "disabled": false
+         },
+         "handWeapon": "MasterworkWarhammer",
+         "attackWeapon": "MasterworkWarhammer",
+         "ownSwordInHand": false,
+         "swordInstance": "4d307000",
+         "swordsInParty": 4,
+         "attackBonus": 0,
+         "damageBonus": 0,
+         "facts": 19,
+         "buffs": 1,
+         "abilities": 5,
+         "toggles": 2
+        },
+        "removed": {
+         "unit": "86f0d62a-56af-4eed-a906-b1cba3e15abe",
+         "inForm": true,
+         "set": 0,
+         "ownPrimary": {
+          "item": "StandardLongsword",
+          "active": true,
+          "disabled": false
+         },
+         "ownSecondary": {
+          "item": null,
+          "active": true,
+          "disabled": false
+         },
+         "handWeapon": "MasterworkWarhammer",
+         "attackWeapon": "MasterworkWarhammer",
+         "ownSwordInHand": false,
+         "swordInstance": "26de7000",
+         "swordsInParty": 4,
+         "attackBonus": 0,
+         "damageBonus": 0,
+         "facts": 19,
+         "buffs": 1,
+         "abilities": 5,
+         "toggles": 2
+        },
+        "noForm": {
+         "unit": "e7b4e25e-47e6-498e-aea7-fa3de1bfb242",
+         "inForm": false,
+         "set": 0,
+         "ownPrimary": {
+          "item": "StandardLongsword",
+          "active": true,
+          "disabled": false
+         },
+         "ownSecondary": {
+          "item": null,
+          "active": true,
+          "disabled": false
+         },
+         "handWeapon": "StandardLongsword",
+         "attackWeapon": "StandardLongsword",
+         "ownSwordInHand": true,
+         "swordInstance": "e06af000",
+         "swordsInParty": 4,
+         "attackBonus": 0,
+         "damageBonus": 0,
+         "facts": 19,
+         "buffs": 0,
+         "abilities": 4,
+         "toggles": 2
+        }
+       },
+       "findings": [],
+       "endedBecause": "",
+       "termination": {
+        "step": "0|kmgSavedForm_setup",
+        "testFailure": "",
+        "passed": true,
+        "isolationRestored": true,
+        "cleanupAttempted": [
+         "event subscription",
+         "pause",
+         "turn-based setting",
+         "hostile",
+         "hostile blueprint"
+        ],
+        "cleanupFailures": []
+       }
+      },
+      "kmgSavedForm_continue": {
+       "stage": "continue",
+       "productLoaded": false,
+       "4 continue, in the form": {
+        "expires": {
+         "unit": "5830d8a7-acbb-4948-86b4-1fb4bb69d055",
+         "inForm": true,
+         "set": 0,
+         "ownPrimary": {
+          "item": "StandardLongsword",
+          "active": true,
+          "disabled": false
+         },
+         "ownSecondary": {
+          "item": null,
+          "active": true,
+          "disabled": false
+         },
+         "handWeapon": "MasterworkWarhammer",
+         "attackWeapon": "MasterworkWarhammer",
+         "ownSwordInHand": false,
+         "swordInstance": "f5817000",
+         "swordsInParty": 4,
+         "attackBonus": 0,
+         "damageBonus": 0,
+         "facts": 19,
+         "buffs": 1,
+         "abilities": 5,
+         "toggles": 2
+        },
+        "dispelled": {
+         "unit": "8336367c-ff98-4ef1-9d93-d24b849e0e40",
+         "inForm": true,
+         "set": 0,
+         "ownPrimary": {
+          "item": "StandardLongsword",
+          "active": true,
+          "disabled": false
+         },
+         "ownSecondary": {
+          "item": null,
+          "active": true,
+          "disabled": false
+         },
+         "handWeapon": "MasterworkWarhammer",
+         "attackWeapon": "MasterworkWarhammer",
+         "ownSwordInHand": false,
+         "swordInstance": "4d307000",
+         "swordsInParty": 4,
+         "attackBonus": 0,
+         "damageBonus": 0,
+         "facts": 19,
+         "buffs": 1,
+         "abilities": 5,
+         "toggles": 2
+        },
+        "removed": {
+         "unit": "86f0d62a-56af-4eed-a906-b1cba3e15abe",
+         "inForm": true,
+         "set": 0,
+         "ownPrimary": {
+          "item": "StandardLongsword",
+          "active": true,
+          "disabled": false
+         },
+         "ownSecondary": {
+          "item": null,
+          "active": true,
+          "disabled": false
+         },
+         "handWeapon": "MasterworkWarhammer",
+         "attackWeapon": "MasterworkWarhammer",
+         "ownSwordInHand": false,
+         "swordInstance": "26de7000",
+         "swordsInParty": 4,
+         "attackBonus": 0,
+         "damageBonus": 0,
+         "facts": 19,
+         "buffs": 1,
+         "abilities": 5,
+         "toggles": 2
+        },
+        "noForm": {
+         "unit": "e7b4e25e-47e6-498e-aea7-fa3de1bfb242",
+         "inForm": false,
+         "set": 0,
+         "ownPrimary": {
+          "item": "StandardLongsword",
+          "active": true,
+          "disabled": false
+         },
+         "ownSecondary": {
+          "item": null,
+          "active": true,
+          "disabled": false
+         },
+         "handWeapon": "StandardLongsword",
+         "attackWeapon": "StandardLongsword",
+         "ownSwordInHand": true,
+         "swordInstance": "e06af000",
+         "swordsInParty": 4,
+         "attackBonus": 0,
+         "damageBonus": 0,
+         "facts": 19,
+         "buffs": 0,
+         "abilities": 4,
+         "toggles": 2
+        }
+       },
+       "secondsUntilExpiry_3": 40.0,
+       "5 continue, form ended": {
+        "expires": {
+         "unit": "5830d8a7-acbb-4948-86b4-1fb4bb69d055",
+         "inForm": false,
+         "set": 0,
+         "ownPrimary": {
+          "item": "StandardLongsword",
+          "active": true,
+          "disabled": false
+         },
+         "ownSecondary": {
+          "item": null,
+          "active": true,
+          "disabled": false
+         },
+         "handWeapon": "StandardLongsword",
+         "attackWeapon": "StandardLongsword",
+         "ownSwordInHand": true,
+         "swordInstance": "f5817000",
+         "swordsInParty": 4,
+         "attackBonus": 0,
+         "damageBonus": 0,
+         "facts": 19,
+         "buffs": 0,
+         "abilities": 4,
+         "toggles": 2
+        },
+        "dispelled": {
+         "unit": "8336367c-ff98-4ef1-9d93-d24b849e0e40",
+         "inForm": false,
+         "set": 0,
+         "ownPrimary": {
+          "item": "StandardLongsword",
+          "active": true,
+          "disabled": false
+         },
+         "ownSecondary": {
+          "item": null,
+          "active": true,
+          "disabled": false
+         },
+         "handWeapon": "StandardLongsword",
+         "attackWeapon": "StandardLongsword",
+         "ownSwordInHand": true,
+         "swordInstance": "4d307000",
+         "swordsInParty": 4,
+         "attackBonus": 0,
+         "damageBonus": 0,
+         "facts": 19,
+         "buffs": 0,
+         "abilities": 4,
+         "toggles": 2
+        },
+        "removed": {
+         "unit": "86f0d62a-56af-4eed-a906-b1cba3e15abe",
+         "inForm": false,
+         "set": 0,
+         "ownPrimary": {
+          "item": "StandardLongsword",
+          "active": true,
+          "disabled": false
+         },
+         "ownSecondary": {
+          "item": null,
+          "active": true,
+          "disabled": false
+         },
+         "handWeapon": "StandardLongsword",
+         "attackWeapon": "StandardLongsword",
+         "ownSwordInHand": true,
+         "swordInstance": "26de7000",
+         "swordsInParty": 4,
+         "attackBonus": 0,
+         "damageBonus": 0,
+         "facts": 19,
+         "buffs": 0,
+         "abilities": 4,
+         "toggles": 2
+        },
+        "noForm": {
+         "unit": "e7b4e25e-47e6-498e-aea7-fa3de1bfb242",
+         "inForm": false,
+         "set": 0,
+         "ownPrimary": {
+          "item": "StandardLongsword",
+          "active": true,
+          "disabled": false
+         },
+         "ownSecondary": {
+          "item": null,
+          "active": true,
+          "disabled": false
+         },
+         "handWeapon": "StandardLongsword",
+         "attackWeapon": "StandardLongsword",
+         "ownSwordInHand": true,
+         "swordInstance": "e06af000",
+         "swordsInParty": 4,
+         "attackBonus": 0,
+         "damageBonus": 0,
+         "facts": 19,
+         "buffs": 0,
+         "abilities": 4,
+         "toggles": 2
+        }
+       },
+       "turnBasedModeBefore": false,
+       "nextAttack": {
+        "expires": {
+         "weapon": "StandardLongsword",
+         "ownSword": true,
+         "attackBonus": 3,
+         "damageDice": "1d8"
+        },
+        "dispelled": {
+         "weapon": "StandardLongsword",
+         "ownSword": true,
+         "attackBonus": 3,
+         "damageDice": "1d8"
+        },
+        "removed": {
+         "weapon": "StandardLongsword",
+         "ownSword": true,
+         "attackBonus": 3,
+         "damageDice": "1d8"
+        },
+        "noForm": {
+         "weapon": "StandardLongsword",
+         "ownSword": true,
+         "attackBonus": 3,
+         "damageDice": "1d8"
+        }
+       },
+       "6 continue, after the attack": {
+        "expires": {
+         "unit": "5830d8a7-acbb-4948-86b4-1fb4bb69d055",
+         "inForm": false,
+         "set": 0,
+         "ownPrimary": {
+          "item": "StandardLongsword",
+          "active": true,
+          "disabled": false
+         },
+         "ownSecondary": {
+          "item": null,
+          "active": true,
+          "disabled": false
+         },
+         "handWeapon": "StandardLongsword",
+         "attackWeapon": "StandardLongsword",
+         "ownSwordInHand": true,
+         "swordInstance": "f5817000",
+         "swordsInParty": 4,
+         "attackBonus": 0,
+         "damageBonus": 0,
+         "facts": 19,
+         "buffs": 0,
+         "abilities": 4,
+         "toggles": 2
+        },
+        "dispelled": {
+         "unit": "8336367c-ff98-4ef1-9d93-d24b849e0e40",
+         "inForm": false,
+         "set": 0,
+         "ownPrimary": {
+          "item": "StandardLongsword",
+          "active": true,
+          "disabled": false
+         },
+         "ownSecondary": {
+          "item": null,
+          "active": true,
+          "disabled": false
+         },
+         "handWeapon": "StandardLongsword",
+         "attackWeapon": "StandardLongsword",
+         "ownSwordInHand": true,
+         "swordInstance": "4d307000",
+         "swordsInParty": 4,
+         "attackBonus": 0,
+         "damageBonus": 0,
+         "facts": 19,
+         "buffs": 0,
+         "abilities": 4,
+         "toggles": 2
+        },
+        "removed": {
+         "unit": "86f0d62a-56af-4eed-a906-b1cba3e15abe",
+         "inForm": false,
+         "set": 0,
+         "ownPrimary": {
+          "item": "StandardLongsword",
+          "active": true,
+          "disabled": false
+         },
+         "ownSecondary": {
+          "item": null,
+          "active": true,
+          "disabled": false
+         },
+         "handWeapon": "StandardLongsword",
+         "attackWeapon": "StandardLongsword",
+         "ownSwordInHand": true,
+         "swordInstance": "26de7000",
+         "swordsInParty": 4,
+         "attackBonus": 0,
+         "damageBonus": 0,
+         "facts": 19,
+         "buffs": 0,
+         "abilities": 4,
+         "toggles": 2
+        },
+        "noForm": {
+         "unit": "e7b4e25e-47e6-498e-aea7-fa3de1bfb242",
+         "inForm": false,
+         "set": 0,
+         "ownPrimary": {
+          "item": "StandardLongsword",
+          "active": true,
+          "disabled": false
+         },
+         "ownSecondary": {
+          "item": null,
+          "active": true,
+          "disabled": false
+         },
+         "handWeapon": "StandardLongsword",
+         "attackWeapon": "StandardLongsword",
+         "ownSwordInHand": true,
+         "swordInstance": "e06af000",
+         "swordsInParty": 4,
+         "attackBonus": 0,
+         "damageBonus": 0,
+         "facts": 19,
+         "buffs": 0,
+         "abilities": 4,
+         "toggles": 2
+        }
+       },
+       "7 continue, weapon sets switched and back": {
+        "expires": {
+         "unit": "5830d8a7-acbb-4948-86b4-1fb4bb69d055",
+         "inForm": false,
+         "set": 0,
+         "ownPrimary": {
+          "item": "StandardLongsword",
+          "active": true,
+          "disabled": false
+         },
+         "ownSecondary": {
+          "item": null,
+          "active": true,
+          "disabled": false
+         },
+         "handWeapon": "StandardLongsword",
+         "attackWeapon": "StandardLongsword",
+         "ownSwordInHand": true,
+         "swordInstance": "f5817000",
+         "swordsInParty": 4,
+         "attackBonus": 0,
+         "damageBonus": 0,
+         "facts": 19,
+         "buffs": 0,
+         "abilities": 4,
+         "toggles": 2
+        },
+        "dispelled": {
+         "unit": "8336367c-ff98-4ef1-9d93-d24b849e0e40",
+         "inForm": false,
+         "set": 0,
+         "ownPrimary": {
+          "item": "StandardLongsword",
+          "active": true,
+          "disabled": false
+         },
+         "ownSecondary": {
+          "item": null,
+          "active": true,
+          "disabled": false
+         },
+         "handWeapon": "StandardLongsword",
+         "attackWeapon": "StandardLongsword",
+         "ownSwordInHand": true,
+         "swordInstance": "4d307000",
+         "swordsInParty": 4,
+         "attackBonus": 0,
+         "damageBonus": 0,
+         "facts": 19,
+         "buffs": 0,
+         "abilities": 4,
+         "toggles": 2
+        },
+        "removed": {
+         "unit": "86f0d62a-56af-4eed-a906-b1cba3e15abe",
+         "inForm": false,
+         "set": 0,
+         "ownPrimary": {
+          "item": "StandardLongsword",
+          "active": true,
+          "disabled": false
+         },
+         "ownSecondary": {
+          "item": null,
+          "active": true,
+          "disabled": false
+         },
+         "handWeapon": "StandardLongsword",
+         "attackWeapon": "StandardLongsword",
+         "ownSwordInHand": true,
+         "swordInstance": "26de7000",
+         "swordsInParty": 4,
+         "attackBonus": 0,
+         "damageBonus": 0,
+         "facts": 19,
+         "buffs": 0,
+         "abilities": 4,
+         "toggles": 2
+        },
+        "noForm": {
+         "unit": "e7b4e25e-47e6-498e-aea7-fa3de1bfb242",
+         "inForm": false,
+         "set": 0,
+         "ownPrimary": {
+          "item": "StandardLongsword",
+          "active": true,
+          "disabled": false
+         },
+         "ownSecondary": {
+          "item": null,
+          "active": true,
+          "disabled": false
+         },
+         "handWeapon": "StandardLongsword",
+         "attackWeapon": "StandardLongsword",
+         "ownSwordInHand": true,
+         "swordInstance": "e06af000",
+         "swordsInParty": 4,
+         "attackBonus": 0,
+         "damageBonus": 0,
+         "facts": 19,
+         "buffs": 0,
+         "abilities": 4,
+         "toggles": 2
+        }
+       },
+       "findings": [],
+       "endedBecause": "",
+       "termination": {
+        "step": "2|kmgSavedForm_continue",
+        "testFailure": "",
+        "passed": true,
+        "isolationRestored": true,
+        "cleanupAttempted": [
+         "event subscription",
+         "pause",
+         "turn-based setting",
+         "hostile",
+         "hostile blueprint"
+        ],
+        "cleanupFailures": []
+       }
+      }
+     }
+    },
+    {
+     "label": "02-saved-form-loaded",
+     "seconds": 115,
+     "verdict": "PASS",
+     "problems": [],
+     "harness": "passed",
+     "log": null,
+     "activeMods": [
+      "KmgLoaderCompatHarness 0.1.0"
+     ],
+     "harnessResultSha256": "4f092e51d63fe4b3ff2e5c50e290428f97183e08385877114f76fc855257e3bd",
+     "steps": [
+      {
+       "step": "expectLoadedFrom[loaded-from-kmgform1](kmgform1)",
+       "label": null,
+       "status": "Done",
+       "failure": null
+      },
+      {
+       "step": "kmgSavedForm[loaded](loaded)",
+       "label": null,
+       "status": "Done",
+       "failure": null
+      }
+     ],
+     "observations": {
+      "conditions": {},
+      "kmgSavedForm_loaded": {
+       "stage": "loaded",
+       "productLoaded": false,
+       "4 loaded, in the form": {
+        "expires": {
+         "unit": "5830d8a7-acbb-4948-86b4-1fb4bb69d055",
+         "inForm": true,
+         "set": 0,
+         "ownPrimary": {
+          "item": "StandardLongsword",
+          "active": false,
+          "disabled": false
+         },
+         "ownSecondary": {
+          "item": null,
+          "active": false,
+          "disabled": false
+         },
+         "handWeapon": "MasterworkWarhammer",
+         "attackWeapon": "MasterworkWarhammer",
+         "ownSwordInHand": false,
+         "swordInstance": "dccb0000",
+         "swordsInParty": 4,
+         "attackBonus": 0,
+         "damageBonus": 0,
+         "facts": 19,
+         "buffs": 1,
+         "abilities": 5,
+         "toggles": 2
+        },
+        "dispelled": {
+         "unit": "8336367c-ff98-4ef1-9d93-d24b849e0e40",
+         "inForm": true,
+         "set": 0,
+         "ownPrimary": {
+          "item": "StandardLongsword",
+          "active": false,
+          "disabled": false
+         },
+         "ownSecondary": {
+          "item": null,
+          "active": false,
+          "disabled": false
+         },
+         "handWeapon": "MasterworkWarhammer",
+         "attackWeapon": "MasterworkWarhammer",
+         "ownSwordInHand": false,
+         "swordInstance": "dd90bd00",
+         "swordsInParty": 4,
+         "attackBonus": 0,
+         "damageBonus": 0,
+         "facts": 19,
+         "buffs": 1,
+         "abilities": 5,
+         "toggles": 2
+        },
+        "removed": {
+         "unit": "86f0d62a-56af-4eed-a906-b1cba3e15abe",
+         "inForm": true,
+         "set": 0,
+         "ownPrimary": {
+          "item": "StandardLongsword",
+          "active": false,
+          "disabled": false
+         },
+         "ownSecondary": {
+          "item": null,
+          "active": false,
+          "disabled": false
+         },
+         "handWeapon": "MasterworkWarhammer",
+         "attackWeapon": "MasterworkWarhammer",
+         "ownSwordInHand": false,
+         "swordInstance": "c399b300",
+         "swordsInParty": 4,
+         "attackBonus": 0,
+         "damageBonus": 0,
+         "facts": 19,
+         "buffs": 1,
+         "abilities": 5,
+         "toggles": 2
+        },
+        "noForm": {
+         "unit": "e7b4e25e-47e6-498e-aea7-fa3de1bfb242",
+         "inForm": false,
+         "set": 0,
+         "ownPrimary": {
+          "item": "StandardLongsword",
+          "active": true,
+          "disabled": false
+         },
+         "ownSecondary": {
+          "item": null,
+          "active": true,
+          "disabled": false
+         },
+         "handWeapon": "StandardLongsword",
+         "attackWeapon": "StandardLongsword",
+         "ownSwordInHand": true,
+         "swordInstance": "dd15f000",
+         "swordsInParty": 4,
+         "attackBonus": 0,
+         "damageBonus": 0,
+         "facts": 19,
+         "buffs": 0,
+         "abilities": 4,
+         "toggles": 2
+        }
+       },
+       "secondsUntilExpiry_3": 38.1,
+       "5 loaded, form ended": {
+        "expires": {
+         "unit": "5830d8a7-acbb-4948-86b4-1fb4bb69d055",
+         "inForm": false,
+         "set": 0,
+         "ownPrimary": {
+          "item": "StandardLongsword",
+          "active": false,
+          "disabled": false
+         },
+         "ownSecondary": {
+          "item": null,
+          "active": false,
+          "disabled": false
+         },
+         "handWeapon": "WeaponEmptyHand",
+         "attackWeapon": "WeaponEmptyHand",
+         "ownSwordInHand": false,
+         "swordInstance": "dccb0000",
+         "swordsInParty": 4,
+         "attackBonus": 0,
+         "damageBonus": 0,
+         "facts": 19,
+         "buffs": 0,
+         "abilities": 4,
+         "toggles": 2
+        },
+        "dispelled": {
+         "unit": "8336367c-ff98-4ef1-9d93-d24b849e0e40",
+         "inForm": false,
+         "set": 0,
+         "ownPrimary": {
+          "item": "StandardLongsword",
+          "active": false,
+          "disabled": false
+         },
+         "ownSecondary": {
+          "item": null,
+          "active": false,
+          "disabled": false
+         },
+         "handWeapon": "WeaponEmptyHand",
+         "attackWeapon": "WeaponEmptyHand",
+         "ownSwordInHand": false,
+         "swordInstance": "dd90bd00",
+         "swordsInParty": 4,
+         "attackBonus": 0,
+         "damageBonus": 0,
+         "facts": 19,
+         "buffs": 0,
+         "abilities": 4,
+         "toggles": 2
+        },
+        "removed": {
+         "unit": "86f0d62a-56af-4eed-a906-b1cba3e15abe",
+         "inForm": false,
+         "set": 0,
+         "ownPrimary": {
+          "item": "StandardLongsword",
+          "active": false,
+          "disabled": false
+         },
+         "ownSecondary": {
+          "item": null,
+          "active": false,
+          "disabled": false
+         },
+         "handWeapon": "WeaponEmptyHand",
+         "attackWeapon": "WeaponEmptyHand",
+         "ownSwordInHand": false,
+         "swordInstance": "c399b300",
+         "swordsInParty": 4,
+         "attackBonus": 0,
+         "damageBonus": 0,
+         "facts": 19,
+         "buffs": 0,
+         "abilities": 4,
+         "toggles": 2
+        },
+        "noForm": {
+         "unit": "e7b4e25e-47e6-498e-aea7-fa3de1bfb242",
+         "inForm": false,
+         "set": 0,
+         "ownPrimary": {
+          "item": "StandardLongsword",
+          "active": true,
+          "disabled": false
+         },
+         "ownSecondary": {
+          "item": null,
+          "active": true,
+          "disabled": false
+         },
+         "handWeapon": "StandardLongsword",
+         "attackWeapon": "StandardLongsword",
+         "ownSwordInHand": true,
+         "swordInstance": "dd15f000",
+         "swordsInParty": 4,
+         "attackBonus": 0,
+         "damageBonus": 0,
+         "facts": 19,
+         "buffs": 0,
+         "abilities": 4,
+         "toggles": 2
+        }
+       },
+       "turnBasedModeBefore": false,
+       "nextAttack": {
+        "expires": {
+         "weapon": "WeaponEmptyHand",
+         "ownSword": false,
+         "attackBonus": 3,
+         "damageDice": "1d3"
+        },
+        "dispelled": {
+         "weapon": "WeaponEmptyHand",
+         "ownSword": false,
+         "attackBonus": 3,
+         "damageDice": "1d3"
+        },
+        "removed": {
+         "weapon": "WeaponEmptyHand",
+         "ownSword": false,
+         "attackBonus": 3,
+         "damageDice": "1d3"
+        },
+        "noForm": {
+         "weapon": "StandardLongsword",
+         "ownSword": true,
+         "attackBonus": 3,
+         "damageDice": "1d8"
+        }
+       },
+       "6 loaded, after the attack": {
+        "expires": {
+         "unit": "5830d8a7-acbb-4948-86b4-1fb4bb69d055",
+         "inForm": false,
+         "set": 0,
+         "ownPrimary": {
+          "item": "StandardLongsword",
+          "active": false,
+          "disabled": false
+         },
+         "ownSecondary": {
+          "item": null,
+          "active": false,
+          "disabled": false
+         },
+         "handWeapon": "WeaponEmptyHand",
+         "attackWeapon": "WeaponEmptyHand",
+         "ownSwordInHand": false,
+         "swordInstance": "dccb0000",
+         "swordsInParty": 4,
+         "attackBonus": 0,
+         "damageBonus": 0,
+         "facts": 19,
+         "buffs": 0,
+         "abilities": 4,
+         "toggles": 2
+        },
+        "dispelled": {
+         "unit": "8336367c-ff98-4ef1-9d93-d24b849e0e40",
+         "inForm": false,
+         "set": 0,
+         "ownPrimary": {
+          "item": "StandardLongsword",
+          "active": false,
+          "disabled": false
+         },
+         "ownSecondary": {
+          "item": null,
+          "active": false,
+          "disabled": false
+         },
+         "handWeapon": "WeaponEmptyHand",
+         "attackWeapon": "WeaponEmptyHand",
+         "ownSwordInHand": false,
+         "swordInstance": "dd90bd00",
+         "swordsInParty": 4,
+         "attackBonus": 0,
+         "damageBonus": 0,
+         "facts": 19,
+         "buffs": 0,
+         "abilities": 4,
+         "toggles": 2
+        },
+        "removed": {
+         "unit": "86f0d62a-56af-4eed-a906-b1cba3e15abe",
+         "inForm": false,
+         "set": 0,
+         "ownPrimary": {
+          "item": "StandardLongsword",
+          "active": false,
+          "disabled": false
+         },
+         "ownSecondary": {
+          "item": null,
+          "active": false,
+          "disabled": false
+         },
+         "handWeapon": "WeaponEmptyHand",
+         "attackWeapon": "WeaponEmptyHand",
+         "ownSwordInHand": false,
+         "swordInstance": "c399b300",
+         "swordsInParty": 4,
+         "attackBonus": 0,
+         "damageBonus": 0,
+         "facts": 19,
+         "buffs": 0,
+         "abilities": 4,
+         "toggles": 2
+        },
+        "noForm": {
+         "unit": "e7b4e25e-47e6-498e-aea7-fa3de1bfb242",
+         "inForm": false,
+         "set": 0,
+         "ownPrimary": {
+          "item": "StandardLongsword",
+          "active": true,
+          "disabled": false
+         },
+         "ownSecondary": {
+          "item": null,
+          "active": true,
+          "disabled": false
+         },
+         "handWeapon": "StandardLongsword",
+         "attackWeapon": "StandardLongsword",
+         "ownSwordInHand": true,
+         "swordInstance": "dd15f000",
+         "swordsInParty": 4,
+         "attackBonus": 0,
+         "damageBonus": 0,
+         "facts": 19,
+         "buffs": 0,
+         "abilities": 4,
+         "toggles": 2
+        }
+       },
+       "7 loaded, weapon sets switched and back": {
+        "expires": {
+         "unit": "5830d8a7-acbb-4948-86b4-1fb4bb69d055",
+         "inForm": false,
+         "set": 0,
+         "ownPrimary": {
+          "item": "StandardLongsword",
+          "active": true,
+          "disabled": false
+         },
+         "ownSecondary": {
+          "item": null,
+          "active": true,
+          "disabled": false
+         },
+         "handWeapon": "StandardLongsword",
+         "attackWeapon": "StandardLongsword",
+         "ownSwordInHand": true,
+         "swordInstance": "dccb0000",
+         "swordsInParty": 4,
+         "attackBonus": 0,
+         "damageBonus": 0,
+         "facts": 19,
+         "buffs": 0,
+         "abilities": 4,
+         "toggles": 2
+        },
+        "dispelled": {
+         "unit": "8336367c-ff98-4ef1-9d93-d24b849e0e40",
+         "inForm": false,
+         "set": 0,
+         "ownPrimary": {
+          "item": "StandardLongsword",
+          "active": true,
+          "disabled": false
+         },
+         "ownSecondary": {
+          "item": null,
+          "active": true,
+          "disabled": false
+         },
+         "handWeapon": "StandardLongsword",
+         "attackWeapon": "StandardLongsword",
+         "ownSwordInHand": true,
+         "swordInstance": "dd90bd00",
+         "swordsInParty": 4,
+         "attackBonus": 0,
+         "damageBonus": 0,
+         "facts": 19,
+         "buffs": 0,
+         "abilities": 4,
+         "toggles": 2
+        },
+        "removed": {
+         "unit": "86f0d62a-56af-4eed-a906-b1cba3e15abe",
+         "inForm": false,
+         "set": 0,
+         "ownPrimary": {
+          "item": "StandardLongsword",
+          "active": true,
+          "disabled": false
+         },
+         "ownSecondary": {
+          "item": null,
+          "active": true,
+          "disabled": false
+         },
+         "handWeapon": "StandardLongsword",
+         "attackWeapon": "StandardLongsword",
+         "ownSwordInHand": true,
+         "swordInstance": "c399b300",
+         "swordsInParty": 4,
+         "attackBonus": 0,
+         "damageBonus": 0,
+         "facts": 19,
+         "buffs": 0,
+         "abilities": 4,
+         "toggles": 2
+        },
+        "noForm": {
+         "unit": "e7b4e25e-47e6-498e-aea7-fa3de1bfb242",
+         "inForm": false,
+         "set": 0,
+         "ownPrimary": {
+          "item": "StandardLongsword",
+          "active": true,
+          "disabled": false
+         },
+         "ownSecondary": {
+          "item": null,
+          "active": true,
+          "disabled": false
+         },
+         "handWeapon": "StandardLongsword",
+         "attackWeapon": "StandardLongsword",
+         "ownSwordInHand": true,
+         "swordInstance": "dd15f000",
+         "swordsInParty": 4,
+         "attackBonus": 0,
+         "damageBonus": 0,
+         "facts": 19,
+         "buffs": 0,
+         "abilities": 4,
+         "toggles": 2
+        }
+       },
+       "findings": [],
+       "endedBecause": "",
+       "termination": {
+        "step": "1|kmgSavedForm_loaded",
+        "testFailure": "",
+        "passed": true,
+        "isolationRestored": true,
+        "cleanupAttempted": [
+         "event subscription",
+         "pause",
+         "turn-based setting",
+         "hostile",
+         "hostile blueprint"
+        ],
+        "cleanupFailures": []
+       }
+      }
+     }
+    }
+   ]
+  },
+  "withMod": {
+   "what": "Old laptop. With this mod 0.0.222 and the first version of the test.",
+   "run": "20270101T010205Z-umm-0.32.4-saved-form-longsword-alone",
+   "session": "saved-form-longsword-alone",
+   "machine": "DATA and the old laptop (HOWARD-LAPTOP)",
+   "summarySha256": "29531971770a6029ddc26644cd613cb57df60d774a0fa720bf80c4f9bdc69a5d",
+   "package": {
+    "mode": "development",
+    "version": "0.0.222",
+    "producerCommit": "e7d1a79530e3eb1dae0b5313fa50e964e28b1cc5",
+    "packageSha256": "a5091536e3b8a5b1d10ad5ffe40a16f1a3d0fbaeb8ddaebc612e163f01ab8346",
+    "dllSha256": "25ba6ae028dcfe393f53d9ffd0398eb189fedd2ba68b7713bce31e7a93be8576"
+   },
+   "loader": "umm-0.32.4",
+   "mods": {
+    "KingmakerGunslinger": {
+     "dllSha256": "25ba6ae028dcfe393f53d9ffd0398eb189fedd2ba68b7713bce31e7a93be8576"
+    },
+    "KmgLoaderCompatHarness": {
+     "dllSha256": "cae367696593521a77bd8dec4bcda6892cd5af640f3a6ceab75821342e8c9576"
+    }
+   },
+   "result": "pass",
+   "restoration": {
+    "transactionSucceeded": true,
+    "registryRestored": true,
+    "ownerIntegrity": "verified",
+    "ownerSaveFiles": 118,
+    "ownerSavesUnchanged": true,
+    "ownerInstallUnchanged": true,
+    "registry": {
+     "status": "verified",
+     "sha256Before": "717132d647a520d0369005a0316492205fc5edf58256cbaa055a0086c0b09b78",
+     "sha256After": "717132d647a520d0369005a0316492205fc5edf58256cbaa055a0086c0b09b78"
+    }
+   },
+   "launches": [
+    {
+     "label": "01-saved-form-setup",
+     "seconds": 161,
+     "verdict": "PASS",
+     "problems": [],
+     "harness": "passed",
+     "log": null,
+     "activeMods": [
+      "KingmakerGunslinger 0.0.222",
+      "KmgLoaderCompatHarness 0.1.0"
+     ],
+     "harnessResultSha256": "2d56975649a8628e6714dbacbf0d2bc7dd2b08015e9ac0dd1bd63f573381e757",
+     "steps": [
+      {
+       "step": "kmgSavedForm[setup](setup)",
+       "label": null,
+       "status": "Done",
+       "failure": null
+      },
+      {
+       "step": "saveGame[kmgform1]",
+       "label": null,
+       "status": "Done",
+       "failure": null
+      },
+      {
+       "step": "kmgSavedForm[continue](continue)",
+       "label": null,
+       "status": "Done",
+       "failure": null
+      }
+     ],
+     "observations": {
+      "conditions": {},
+      "kmgSavedForm_setup": {
+       "stage": "setup",
+       "productLoaded": true,
+       "0 armed": {
+        "expires": {
+         "unit": "3706324d-ccb5-4de0-b5d4-c1281fb34fa6",
+         "inForm": false,
+         "set": 0,
+         "ownPrimary": {
+          "item": "StandardLongsword",
+          "active": true,
+          "disabled": false
+         },
+         "ownSecondary": {
+          "item": null,
+          "active": true,
+          "disabled": false
+         },
+         "handWeapon": "StandardLongsword",
+         "attackWeapon": "StandardLongsword",
+         "ownSwordInHand": true,
+         "swordInstance": "4e4f2e00",
+         "swordsInParty": 4,
+         "attackBonus": 0,
+         "damageBonus": 0,
+         "facts": 19,
+         "buffs": 0,
+         "abilities": 4,
+         "toggles": 2
+        },
+        "dispelled": {
+         "unit": "c19f6e38-edaa-4c4d-b4db-5a03e9b89e79",
+         "inForm": false,
+         "set": 0,
+         "ownPrimary": {
+          "item": "StandardLongsword",
+          "active": true,
+          "disabled": false
+         },
+         "ownSecondary": {
+          "item": null,
+          "active": true,
+          "disabled": false
+         },
+         "handWeapon": "StandardLongsword",
+         "attackWeapon": "StandardLongsword",
+         "ownSwordInHand": true,
+         "swordInstance": "b7322e00",
+         "swordsInParty": 4,
+         "attackBonus": 0,
+         "damageBonus": 0,
+         "facts": 19,
+         "buffs": 0,
+         "abilities": 4,
+         "toggles": 2
+        },
+        "removed": {
+         "unit": "5c3dccfc-0509-4133-8c27-8dc798695e8d",
+         "inForm": false,
+         "set": 0,
+         "ownPrimary": {
+          "item": "StandardLongsword",
+          "active": true,
+          "disabled": false
+         },
+         "ownSecondary": {
+          "item": null,
+          "active": true,
+          "disabled": false
+         },
+         "handWeapon": "StandardLongsword",
+         "attackWeapon": "StandardLongsword",
+         "ownSwordInHand": true,
+         "swordInstance": "dd5bae00",
+         "swordsInParty": 4,
+         "attackBonus": 0,
+         "damageBonus": 0,
+         "facts": 19,
+         "buffs": 0,
+         "abilities": 4,
+         "toggles": 2
+        },
+        "noForm": {
+         "unit": "05bba1c0-9e16-4e07-9872-66e381807ad4",
+         "inForm": false,
+         "set": 0,
+         "ownPrimary": {
+          "item": "StandardLongsword",
+          "active": true,
+          "disabled": false
+         },
+         "ownSecondary": {
+          "item": null,
+          "active": true,
+          "disabled": false
+         },
+         "handWeapon": "StandardLongsword",
+         "attackWeapon": "StandardLongsword",
+         "ownSwordInHand": true,
+         "swordInstance": "fd632e00",
+         "swordsInParty": 4,
+         "attackBonus": 0,
+         "damageBonus": 0,
+         "facts": 19,
+         "buffs": 0,
+         "abilities": 4,
+         "toggles": 2
+        }
+       },
+       "1 in the form, not saved": {
+        "expires": {
+         "unit": "3706324d-ccb5-4de0-b5d4-c1281fb34fa6",
+         "inForm": true,
+         "set": 0,
+         "ownPrimary": {
+          "item": "StandardLongsword",
+          "active": true,
+          "disabled": false
+         },
+         "ownSecondary": {
+          "item": null,
+          "active": true,
+          "disabled": false
+         },
+         "handWeapon": "MasterworkWarhammer",
+         "attackWeapon": "MasterworkWarhammer",
+         "ownSwordInHand": false,
+         "swordInstance": "4e4f2e00",
+         "swordsInParty": 4,
+         "attackBonus": 0,
+         "damageBonus": 0,
+         "facts": 19,
+         "buffs": 1,
+         "abilities": 5,
+         "toggles": 2
+        },
+        "dispelled": {
+         "unit": "c19f6e38-edaa-4c4d-b4db-5a03e9b89e79",
+         "inForm": true,
+         "set": 0,
+         "ownPrimary": {
+          "item": "StandardLongsword",
+          "active": true,
+          "disabled": false
+         },
+         "ownSecondary": {
+          "item": null,
+          "active": true,
+          "disabled": false
+         },
+         "handWeapon": "MasterworkWarhammer",
+         "attackWeapon": "MasterworkWarhammer",
+         "ownSwordInHand": false,
+         "swordInstance": "b7322e00",
+         "swordsInParty": 4,
+         "attackBonus": 0,
+         "damageBonus": 0,
+         "facts": 19,
+         "buffs": 1,
+         "abilities": 5,
+         "toggles": 2
+        },
+        "removed": {
+         "unit": "5c3dccfc-0509-4133-8c27-8dc798695e8d",
+         "inForm": true,
+         "set": 0,
+         "ownPrimary": {
+          "item": "StandardLongsword",
+          "active": true,
+          "disabled": false
+         },
+         "ownSecondary": {
+          "item": null,
+          "active": true,
+          "disabled": false
+         },
+         "handWeapon": "MasterworkWarhammer",
+         "attackWeapon": "MasterworkWarhammer",
+         "ownSwordInHand": false,
+         "swordInstance": "dd5bae00",
+         "swordsInParty": 4,
+         "attackBonus": 0,
+         "damageBonus": 0,
+         "facts": 19,
+         "buffs": 1,
+         "abilities": 5,
+         "toggles": 2
+        },
+        "noForm": {
+         "unit": "05bba1c0-9e16-4e07-9872-66e381807ad4",
+         "inForm": false,
+         "set": 0,
+         "ownPrimary": {
+          "item": "StandardLongsword",
+          "active": true,
+          "disabled": false
+         },
+         "ownSecondary": {
+          "item": null,
+          "active": true,
+          "disabled": false
+         },
+         "handWeapon": "StandardLongsword",
+         "attackWeapon": "StandardLongsword",
+         "ownSwordInHand": true,
+         "swordInstance": "fd632e00",
+         "swordsInParty": 4,
+         "attackBonus": 0,
+         "damageBonus": 0,
+         "facts": 19,
+         "buffs": 0,
+         "abilities": 4,
+         "toggles": 2
+        }
+       },
+       "secondsUntilExpiry_4": 6.0,
+       "2 form ended, no save": {
+        "expires": {
+         "unit": "3706324d-ccb5-4de0-b5d4-c1281fb34fa6",
+         "inForm": false,
+         "set": 0,
+         "ownPrimary": {
+          "item": "StandardLongsword",
+          "active": true,
+          "disabled": false
+         },
+         "ownSecondary": {
+          "item": null,
+          "active": true,
+          "disabled": false
+         },
+         "handWeapon": "StandardLongsword",
+         "attackWeapon": "StandardLongsword",
+         "ownSwordInHand": true,
+         "swordInstance": "4e4f2e00",
+         "swordsInParty": 4,
+         "attackBonus": 0,
+         "damageBonus": 0,
+         "facts": 20,
+         "buffs": 0,
+         "abilities": 4,
+         "toggles": 3
+        },
+        "dispelled": {
+         "unit": "c19f6e38-edaa-4c4d-b4db-5a03e9b89e79",
+         "inForm": false,
+         "set": 0,
+         "ownPrimary": {
+          "item": "StandardLongsword",
+          "active": true,
+          "disabled": false
+         },
+         "ownSecondary": {
+          "item": null,
+          "active": true,
+          "disabled": false
+         },
+         "handWeapon": "StandardLongsword",
+         "attackWeapon": "StandardLongsword",
+         "ownSwordInHand": true,
+         "swordInstance": "b7322e00",
+         "swordsInParty": 4,
+         "attackBonus": 0,
+         "damageBonus": 0,
+         "facts": 20,
+         "buffs": 0,
+         "abilities": 4,
+         "toggles": 3
+        },
+        "removed": {
+         "unit": "5c3dccfc-0509-4133-8c27-8dc798695e8d",
+         "inForm": false,
+         "set": 0,
+         "ownPrimary": {
+          "item": "StandardLongsword",
+          "active": true,
+          "disabled": false
+         },
+         "ownSecondary": {
+          "item": null,
+          "active": true,
+          "disabled": false
+         },
+         "handWeapon": "StandardLongsword",
+         "attackWeapon": "StandardLongsword",
+         "ownSwordInHand": true,
+         "swordInstance": "dd5bae00",
+         "swordsInParty": 4,
+         "attackBonus": 0,
+         "damageBonus": 0,
+         "facts": 20,
+         "buffs": 0,
+         "abilities": 4,
+         "toggles": 3
+        },
+        "noForm": {
+         "unit": "05bba1c0-9e16-4e07-9872-66e381807ad4",
+         "inForm": false,
+         "set": 0,
+         "ownPrimary": {
+          "item": "StandardLongsword",
+          "active": true,
+          "disabled": false
+         },
+         "ownSecondary": {
+          "item": null,
+          "active": true,
+          "disabled": false
+         },
+         "handWeapon": "StandardLongsword",
+         "attackWeapon": "StandardLongsword",
+         "ownSwordInHand": true,
+         "swordInstance": "fd632e00",
+         "swordsInParty": 4,
+         "attackBonus": 0,
+         "damageBonus": 0,
+         "facts": 20,
+         "buffs": 0,
+         "abilities": 4,
+         "toggles": 3
+        }
+       },
+       "3 in the form, saving": {
+        "expires": {
+         "unit": "3706324d-ccb5-4de0-b5d4-c1281fb34fa6",
+         "inForm": true,
+         "set": 0,
+         "ownPrimary": {
+          "item": "StandardLongsword",
+          "active": true,
+          "disabled": false
+         },
+         "ownSecondary": {
+          "item": null,
+          "active": true,
+          "disabled": false
+         },
+         "handWeapon": "MasterworkWarhammer",
+         "attackWeapon": "MasterworkWarhammer",
+         "ownSwordInHand": false,
+         "swordInstance": "4e4f2e00",
+         "swordsInParty": 4,
+         "attackBonus": 0,
+         "damageBonus": 0,
+         "facts": 20,
+         "buffs": 1,
+         "abilities": 5,
+         "toggles": 3
+        },
+        "dispelled": {
+         "unit": "c19f6e38-edaa-4c4d-b4db-5a03e9b89e79",
+         "inForm": true,
+         "set": 0,
+         "ownPrimary": {
+          "item": "StandardLongsword",
+          "active": true,
+          "disabled": false
+         },
+         "ownSecondary": {
+          "item": null,
+          "active": true,
+          "disabled": false
+         },
+         "handWeapon": "MasterworkWarhammer",
+         "attackWeapon": "MasterworkWarhammer",
+         "ownSwordInHand": false,
+         "swordInstance": "b7322e00",
+         "swordsInParty": 4,
+         "attackBonus": 0,
+         "damageBonus": 0,
+         "facts": 20,
+         "buffs": 1,
+         "abilities": 5,
+         "toggles": 3
+        },
+        "removed": {
+         "unit": "5c3dccfc-0509-4133-8c27-8dc798695e8d",
+         "inForm": true,
+         "set": 0,
+         "ownPrimary": {
+          "item": "StandardLongsword",
+          "active": true,
+          "disabled": false
+         },
+         "ownSecondary": {
+          "item": null,
+          "active": true,
+          "disabled": false
+         },
+         "handWeapon": "MasterworkWarhammer",
+         "attackWeapon": "MasterworkWarhammer",
+         "ownSwordInHand": false,
+         "swordInstance": "dd5bae00",
+         "swordsInParty": 4,
+         "attackBonus": 0,
+         "damageBonus": 0,
+         "facts": 20,
+         "buffs": 1,
+         "abilities": 5,
+         "toggles": 3
+        },
+        "noForm": {
+         "unit": "05bba1c0-9e16-4e07-9872-66e381807ad4",
+         "inForm": false,
+         "set": 0,
+         "ownPrimary": {
+          "item": "StandardLongsword",
+          "active": true,
+          "disabled": false
+         },
+         "ownSecondary": {
+          "item": null,
+          "active": true,
+          "disabled": false
+         },
+         "handWeapon": "StandardLongsword",
+         "attackWeapon": "StandardLongsword",
+         "ownSwordInHand": true,
+         "swordInstance": "fd632e00",
+         "swordsInParty": 4,
+         "attackBonus": 0,
+         "damageBonus": 0,
+         "facts": 20,
+         "buffs": 0,
+         "abilities": 4,
+         "toggles": 3
+        }
+       },
+       "findings": [],
+       "endedBecause": "",
+       "termination": {
+        "step": "0|kmgSavedForm_setup",
+        "testFailure": "",
+        "passed": true,
+        "isolationRestored": true,
+        "cleanupAttempted": [
+         "event subscription",
+         "pause",
+         "turn-based setting",
+         "hostile",
+         "hostile blueprint"
+        ],
+        "cleanupFailures": []
+       }
+      },
+      "kmgSavedForm_continue": {
+       "stage": "continue",
+       "productLoaded": true,
+       "4 continue, in the form": {
+        "expires": {
+         "unit": "3706324d-ccb5-4de0-b5d4-c1281fb34fa6",
+         "inForm": true,
+         "set": 0,
+         "ownPrimary": {
+          "item": "StandardLongsword",
+          "active": true,
+          "disabled": false
+         },
+         "ownSecondary": {
+          "item": null,
+          "active": true,
+          "disabled": false
+         },
+         "handWeapon": "MasterworkWarhammer",
+         "attackWeapon": "MasterworkWarhammer",
+         "ownSwordInHand": false,
+         "swordInstance": "4e4f2e00",
+         "swordsInParty": 4,
+         "attackBonus": 0,
+         "damageBonus": 0,
+         "facts": 20,
+         "buffs": 1,
+         "abilities": 5,
+         "toggles": 3
+        },
+        "dispelled": {
+         "unit": "c19f6e38-edaa-4c4d-b4db-5a03e9b89e79",
+         "inForm": true,
+         "set": 0,
+         "ownPrimary": {
+          "item": "StandardLongsword",
+          "active": true,
+          "disabled": false
+         },
+         "ownSecondary": {
+          "item": null,
+          "active": true,
+          "disabled": false
+         },
+         "handWeapon": "MasterworkWarhammer",
+         "attackWeapon": "MasterworkWarhammer",
+         "ownSwordInHand": false,
+         "swordInstance": "b7322e00",
+         "swordsInParty": 4,
+         "attackBonus": 0,
+         "damageBonus": 0,
+         "facts": 20,
+         "buffs": 1,
+         "abilities": 5,
+         "toggles": 3
+        },
+        "removed": {
+         "unit": "5c3dccfc-0509-4133-8c27-8dc798695e8d",
+         "inForm": true,
+         "set": 0,
+         "ownPrimary": {
+          "item": "StandardLongsword",
+          "active": true,
+          "disabled": false
+         },
+         "ownSecondary": {
+          "item": null,
+          "active": true,
+          "disabled": false
+         },
+         "handWeapon": "MasterworkWarhammer",
+         "attackWeapon": "MasterworkWarhammer",
+         "ownSwordInHand": false,
+         "swordInstance": "dd5bae00",
+         "swordsInParty": 4,
+         "attackBonus": 0,
+         "damageBonus": 0,
+         "facts": 20,
+         "buffs": 1,
+         "abilities": 5,
+         "toggles": 3
+        },
+        "noForm": {
+         "unit": "05bba1c0-9e16-4e07-9872-66e381807ad4",
+         "inForm": false,
+         "set": 0,
+         "ownPrimary": {
+          "item": "StandardLongsword",
+          "active": true,
+          "disabled": false
+         },
+         "ownSecondary": {
+          "item": null,
+          "active": true,
+          "disabled": false
+         },
+         "handWeapon": "StandardLongsword",
+         "attackWeapon": "StandardLongsword",
+         "ownSwordInHand": true,
+         "swordInstance": "fd632e00",
+         "swordsInParty": 4,
+         "attackBonus": 0,
+         "damageBonus": 0,
+         "facts": 20,
+         "buffs": 0,
+         "abilities": 4,
+         "toggles": 3
+        }
+       },
+       "secondsUntilExpiry_3": 40.0,
+       "5 continue, form ended": {
+        "expires": {
+         "unit": "3706324d-ccb5-4de0-b5d4-c1281fb34fa6",
+         "inForm": false,
+         "set": 0,
+         "ownPrimary": {
+          "item": "StandardLongsword",
+          "active": true,
+          "disabled": false
+         },
+         "ownSecondary": {
+          "item": null,
+          "active": true,
+          "disabled": false
+         },
+         "handWeapon": "StandardLongsword",
+         "attackWeapon": "StandardLongsword",
+         "ownSwordInHand": true,
+         "swordInstance": "4e4f2e00",
+         "swordsInParty": 4,
+         "attackBonus": 0,
+         "damageBonus": 0,
+         "facts": 20,
+         "buffs": 0,
+         "abilities": 4,
+         "toggles": 3
+        },
+        "dispelled": {
+         "unit": "c19f6e38-edaa-4c4d-b4db-5a03e9b89e79",
+         "inForm": false,
+         "set": 0,
+         "ownPrimary": {
+          "item": "StandardLongsword",
+          "active": true,
+          "disabled": false
+         },
+         "ownSecondary": {
+          "item": null,
+          "active": true,
+          "disabled": false
+         },
+         "handWeapon": "StandardLongsword",
+         "attackWeapon": "StandardLongsword",
+         "ownSwordInHand": true,
+         "swordInstance": "b7322e00",
+         "swordsInParty": 4,
+         "attackBonus": 0,
+         "damageBonus": 0,
+         "facts": 20,
+         "buffs": 0,
+         "abilities": 4,
+         "toggles": 3
+        },
+        "removed": {
+         "unit": "5c3dccfc-0509-4133-8c27-8dc798695e8d",
+         "inForm": false,
+         "set": 0,
+         "ownPrimary": {
+          "item": "StandardLongsword",
+          "active": true,
+          "disabled": false
+         },
+         "ownSecondary": {
+          "item": null,
+          "active": true,
+          "disabled": false
+         },
+         "handWeapon": "StandardLongsword",
+         "attackWeapon": "StandardLongsword",
+         "ownSwordInHand": true,
+         "swordInstance": "dd5bae00",
+         "swordsInParty": 4,
+         "attackBonus": 0,
+         "damageBonus": 0,
+         "facts": 20,
+         "buffs": 0,
+         "abilities": 4,
+         "toggles": 3
+        },
+        "noForm": {
+         "unit": "05bba1c0-9e16-4e07-9872-66e381807ad4",
+         "inForm": false,
+         "set": 0,
+         "ownPrimary": {
+          "item": "StandardLongsword",
+          "active": true,
+          "disabled": false
+         },
+         "ownSecondary": {
+          "item": null,
+          "active": true,
+          "disabled": false
+         },
+         "handWeapon": "StandardLongsword",
+         "attackWeapon": "StandardLongsword",
+         "ownSwordInHand": true,
+         "swordInstance": "fd632e00",
+         "swordsInParty": 4,
+         "attackBonus": 0,
+         "damageBonus": 0,
+         "facts": 20,
+         "buffs": 0,
+         "abilities": 4,
+         "toggles": 3
+        }
+       },
+       "turnBasedModeBefore": true,
+       "nextAttack": {
+        "expires": {
+         "weapon": "StandardLongsword",
+         "ownSword": true,
+         "attackBonus": 3,
+         "damageDice": "1d8"
+        },
+        "dispelled": {
+         "weapon": "StandardLongsword",
+         "ownSword": true,
+         "attackBonus": 3,
+         "damageDice": "1d8"
+        },
+        "removed": {
+         "weapon": "StandardLongsword",
+         "ownSword": true,
+         "attackBonus": 3,
+         "damageDice": "1d8"
+        },
+        "noForm": {
+         "weapon": "StandardLongsword",
+         "ownSword": true,
+         "attackBonus": 3,
+         "damageDice": "1d8"
+        }
+       },
+       "6 continue, after the attack": {
+        "expires": {
+         "unit": "3706324d-ccb5-4de0-b5d4-c1281fb34fa6",
+         "inForm": false,
+         "set": 0,
+         "ownPrimary": {
+          "item": "StandardLongsword",
+          "active": true,
+          "disabled": false
+         },
+         "ownSecondary": {
+          "item": null,
+          "active": true,
+          "disabled": false
+         },
+         "handWeapon": "StandardLongsword",
+         "attackWeapon": "StandardLongsword",
+         "ownSwordInHand": true,
+         "swordInstance": "4e4f2e00",
+         "swordsInParty": 4,
+         "attackBonus": 0,
+         "damageBonus": 0,
+         "facts": 20,
+         "buffs": 0,
+         "abilities": 4,
+         "toggles": 3
+        },
+        "dispelled": {
+         "unit": "c19f6e38-edaa-4c4d-b4db-5a03e9b89e79",
+         "inForm": false,
+         "set": 0,
+         "ownPrimary": {
+          "item": "StandardLongsword",
+          "active": true,
+          "disabled": false
+         },
+         "ownSecondary": {
+          "item": null,
+          "active": true,
+          "disabled": false
+         },
+         "handWeapon": "StandardLongsword",
+         "attackWeapon": "StandardLongsword",
+         "ownSwordInHand": true,
+         "swordInstance": "b7322e00",
+         "swordsInParty": 4,
+         "attackBonus": 0,
+         "damageBonus": 0,
+         "facts": 20,
+         "buffs": 0,
+         "abilities": 4,
+         "toggles": 3
+        },
+        "removed": {
+         "unit": "5c3dccfc-0509-4133-8c27-8dc798695e8d",
+         "inForm": false,
+         "set": 0,
+         "ownPrimary": {
+          "item": "StandardLongsword",
+          "active": true,
+          "disabled": false
+         },
+         "ownSecondary": {
+          "item": null,
+          "active": true,
+          "disabled": false
+         },
+         "handWeapon": "StandardLongsword",
+         "attackWeapon": "StandardLongsword",
+         "ownSwordInHand": true,
+         "swordInstance": "dd5bae00",
+         "swordsInParty": 4,
+         "attackBonus": 0,
+         "damageBonus": 0,
+         "facts": 20,
+         "buffs": 0,
+         "abilities": 4,
+         "toggles": 3
+        },
+        "noForm": {
+         "unit": "05bba1c0-9e16-4e07-9872-66e381807ad4",
+         "inForm": false,
+         "set": 0,
+         "ownPrimary": {
+          "item": "StandardLongsword",
+          "active": true,
+          "disabled": false
+         },
+         "ownSecondary": {
+          "item": null,
+          "active": true,
+          "disabled": false
+         },
+         "handWeapon": "StandardLongsword",
+         "attackWeapon": "StandardLongsword",
+         "ownSwordInHand": true,
+         "swordInstance": "fd632e00",
+         "swordsInParty": 4,
+         "attackBonus": 0,
+         "damageBonus": 0,
+         "facts": 20,
+         "buffs": 0,
+         "abilities": 4,
+         "toggles": 3
+        }
+       },
+       "7 continue, weapon sets switched and back": {
+        "expires": {
+         "unit": "3706324d-ccb5-4de0-b5d4-c1281fb34fa6",
+         "inForm": false,
+         "set": 0,
+         "ownPrimary": {
+          "item": "StandardLongsword",
+          "active": true,
+          "disabled": false
+         },
+         "ownSecondary": {
+          "item": null,
+          "active": true,
+          "disabled": false
+         },
+         "handWeapon": "StandardLongsword",
+         "attackWeapon": "StandardLongsword",
+         "ownSwordInHand": true,
+         "swordInstance": "4e4f2e00",
+         "swordsInParty": 4,
+         "attackBonus": 0,
+         "damageBonus": 0,
+         "facts": 20,
+         "buffs": 0,
+         "abilities": 4,
+         "toggles": 3
+        },
+        "dispelled": {
+         "unit": "c19f6e38-edaa-4c4d-b4db-5a03e9b89e79",
+         "inForm": false,
+         "set": 0,
+         "ownPrimary": {
+          "item": "StandardLongsword",
+          "active": true,
+          "disabled": false
+         },
+         "ownSecondary": {
+          "item": null,
+          "active": true,
+          "disabled": false
+         },
+         "handWeapon": "StandardLongsword",
+         "attackWeapon": "StandardLongsword",
+         "ownSwordInHand": true,
+         "swordInstance": "b7322e00",
+         "swordsInParty": 4,
+         "attackBonus": 0,
+         "damageBonus": 0,
+         "facts": 20,
+         "buffs": 0,
+         "abilities": 4,
+         "toggles": 3
+        },
+        "removed": {
+         "unit": "5c3dccfc-0509-4133-8c27-8dc798695e8d",
+         "inForm": false,
+         "set": 0,
+         "ownPrimary": {
+          "item": "StandardLongsword",
+          "active": true,
+          "disabled": false
+         },
+         "ownSecondary": {
+          "item": null,
+          "active": true,
+          "disabled": false
+         },
+         "handWeapon": "StandardLongsword",
+         "attackWeapon": "StandardLongsword",
+         "ownSwordInHand": true,
+         "swordInstance": "dd5bae00",
+         "swordsInParty": 4,
+         "attackBonus": 0,
+         "damageBonus": 0,
+         "facts": 20,
+         "buffs": 0,
+         "abilities": 4,
+         "toggles": 3
+        },
+        "noForm": {
+         "unit": "05bba1c0-9e16-4e07-9872-66e381807ad4",
+         "inForm": false,
+         "set": 0,
+         "ownPrimary": {
+          "item": "StandardLongsword",
+          "active": true,
+          "disabled": false
+         },
+         "ownSecondary": {
+          "item": null,
+          "active": true,
+          "disabled": false
+         },
+         "handWeapon": "StandardLongsword",
+         "attackWeapon": "StandardLongsword",
+         "ownSwordInHand": true,
+         "swordInstance": "fd632e00",
+         "swordsInParty": 4,
+         "attackBonus": 0,
+         "damageBonus": 0,
+         "facts": 20,
+         "buffs": 0,
+         "abilities": 4,
+         "toggles": 3
+        }
+       },
+       "findings": [],
+       "endedBecause": "",
+       "termination": {
+        "step": "2|kmgSavedForm_continue",
+        "testFailure": "",
+        "passed": true,
+        "isolationRestored": true,
+        "cleanupAttempted": [
+         "event subscription",
+         "pause",
+         "turn-based setting",
+         "hostile",
+         "hostile blueprint"
+        ],
+        "cleanupFailures": []
+       }
+      }
+     }
+    },
+    {
+     "label": "02-saved-form-loaded",
+     "seconds": 143,
+     "verdict": "PASS",
+     "problems": [],
+     "harness": "passed",
+     "log": null,
+     "activeMods": [
+      "KingmakerGunslinger 0.0.222",
+      "KmgLoaderCompatHarness 0.1.0"
+     ],
+     "harnessResultSha256": "80840658208eaca60e1080391743964f25004cae1a25ffbe647e6ed080e9b9d7",
+     "steps": [
+      {
+       "step": "expectLoadedFrom[loaded-from-kmgform1](kmgform1)",
+       "label": null,
+       "status": "Done",
+       "failure": null
+      },
+      {
+       "step": "kmgSavedForm[loaded](loaded)",
+       "label": null,
+       "status": "Done",
+       "failure": null
+      }
+     ],
+     "observations": {
+      "conditions": {},
+      "kmgSavedForm_loaded": {
+       "stage": "loaded",
+       "productLoaded": true,
+       "4 loaded, in the form": {
+        "expires": {
+         "unit": "3706324d-ccb5-4de0-b5d4-c1281fb34fa6",
+         "inForm": true,
+         "set": 0,
+         "ownPrimary": {
+          "item": "StandardLongsword",
+          "active": false,
+          "disabled": false
+         },
+         "ownSecondary": {
+          "item": null,
+          "active": false,
+          "disabled": false
+         },
+         "handWeapon": "MasterworkWarhammer",
+         "attackWeapon": "MasterworkWarhammer",
+         "ownSwordInHand": false,
+         "swordInstance": "50b33300",
+         "swordsInParty": 4,
+         "attackBonus": 0,
+         "damageBonus": 0,
+         "facts": 20,
+         "buffs": 1,
+         "abilities": 5,
+         "toggles": 3
+        },
+        "dispelled": {
+         "unit": "c19f6e38-edaa-4c4d-b4db-5a03e9b89e79",
+         "inForm": true,
+         "set": 0,
+         "ownPrimary": {
+          "item": "StandardLongsword",
+          "active": false,
+          "disabled": false
+         },
+         "ownSecondary": {
+          "item": null,
+          "active": false,
+          "disabled": false
+         },
+         "handWeapon": "MasterworkWarhammer",
+         "attackWeapon": "MasterworkWarhammer",
+         "ownSwordInHand": false,
+         "swordInstance": "bb100000",
+         "swordsInParty": 4,
+         "attackBonus": 0,
+         "damageBonus": 0,
+         "facts": 20,
+         "buffs": 1,
+         "abilities": 5,
+         "toggles": 3
+        },
+        "removed": {
+         "unit": "5c3dccfc-0509-4133-8c27-8dc798695e8d",
+         "inForm": true,
+         "set": 0,
+         "ownPrimary": {
+          "item": "StandardLongsword",
+          "active": false,
+          "disabled": false
+         },
+         "ownSecondary": {
+          "item": null,
+          "active": false,
+          "disabled": false
+         },
+         "handWeapon": "MasterworkWarhammer",
+         "attackWeapon": "MasterworkWarhammer",
+         "ownSwordInHand": false,
+         "swordInstance": "e2d56b00",
+         "swordsInParty": 4,
+         "attackBonus": 0,
+         "damageBonus": 0,
+         "facts": 20,
+         "buffs": 1,
+         "abilities": 5,
+         "toggles": 3
+        },
+        "noForm": {
+         "unit": "05bba1c0-9e16-4e07-9872-66e381807ad4",
+         "inForm": false,
+         "set": 0,
+         "ownPrimary": {
+          "item": "StandardLongsword",
+          "active": true,
+          "disabled": false
+         },
+         "ownSecondary": {
+          "item": null,
+          "active": true,
+          "disabled": false
+         },
+         "handWeapon": "StandardLongsword",
+         "attackWeapon": "StandardLongsword",
+         "ownSwordInHand": true,
+         "swordInstance": "92283300",
+         "swordsInParty": 4,
+         "attackBonus": 0,
+         "damageBonus": 0,
+         "facts": 20,
+         "buffs": 0,
+         "abilities": 4,
+         "toggles": 3
+        }
+       },
+       "secondsUntilExpiry_3": 38.5,
+       "5 loaded, form ended": {
+        "expires": {
+         "unit": "3706324d-ccb5-4de0-b5d4-c1281fb34fa6",
+         "inForm": false,
+         "set": 0,
+         "ownPrimary": {
+          "item": "StandardLongsword",
+          "active": false,
+          "disabled": false
+         },
+         "ownSecondary": {
+          "item": null,
+          "active": false,
+          "disabled": false
+         },
+         "handWeapon": "WeaponEmptyHand",
+         "attackWeapon": "WeaponEmptyHand",
+         "ownSwordInHand": false,
+         "swordInstance": "50b33300",
+         "swordsInParty": 4,
+         "attackBonus": 0,
+         "damageBonus": 0,
+         "facts": 20,
+         "buffs": 0,
+         "abilities": 4,
+         "toggles": 3
+        },
+        "dispelled": {
+         "unit": "c19f6e38-edaa-4c4d-b4db-5a03e9b89e79",
+         "inForm": false,
+         "set": 0,
+         "ownPrimary": {
+          "item": "StandardLongsword",
+          "active": false,
+          "disabled": false
+         },
+         "ownSecondary": {
+          "item": null,
+          "active": false,
+          "disabled": false
+         },
+         "handWeapon": "WeaponEmptyHand",
+         "attackWeapon": "WeaponEmptyHand",
+         "ownSwordInHand": false,
+         "swordInstance": "bb100000",
+         "swordsInParty": 4,
+         "attackBonus": 0,
+         "damageBonus": 0,
+         "facts": 20,
+         "buffs": 0,
+         "abilities": 4,
+         "toggles": 3
+        },
+        "removed": {
+         "unit": "5c3dccfc-0509-4133-8c27-8dc798695e8d",
+         "inForm": false,
+         "set": 0,
+         "ownPrimary": {
+          "item": "StandardLongsword",
+          "active": false,
+          "disabled": false
+         },
+         "ownSecondary": {
+          "item": null,
+          "active": false,
+          "disabled": false
+         },
+         "handWeapon": "WeaponEmptyHand",
+         "attackWeapon": "WeaponEmptyHand",
+         "ownSwordInHand": false,
+         "swordInstance": "e2d56b00",
+         "swordsInParty": 4,
+         "attackBonus": 0,
+         "damageBonus": 0,
+         "facts": 20,
+         "buffs": 0,
+         "abilities": 4,
+         "toggles": 3
+        },
+        "noForm": {
+         "unit": "05bba1c0-9e16-4e07-9872-66e381807ad4",
+         "inForm": false,
+         "set": 0,
+         "ownPrimary": {
+          "item": "StandardLongsword",
+          "active": true,
+          "disabled": false
+         },
+         "ownSecondary": {
+          "item": null,
+          "active": true,
+          "disabled": false
+         },
+         "handWeapon": "StandardLongsword",
+         "attackWeapon": "StandardLongsword",
+         "ownSwordInHand": true,
+         "swordInstance": "92283300",
+         "swordsInParty": 4,
+         "attackBonus": 0,
+         "damageBonus": 0,
+         "facts": 20,
+         "buffs": 0,
+         "abilities": 4,
+         "toggles": 3
+        }
+       },
+       "turnBasedModeBefore": true,
+       "nextAttack": {
+        "expires": {
+         "weapon": "WeaponEmptyHand",
+         "ownSword": false,
+         "attackBonus": 3,
+         "damageDice": "1d3"
+        },
+        "dispelled": {
+         "weapon": "WeaponEmptyHand",
+         "ownSword": false,
+         "attackBonus": 3,
+         "damageDice": "1d3"
+        },
+        "removed": {
+         "weapon": "WeaponEmptyHand",
+         "ownSword": false,
+         "attackBonus": 3,
+         "damageDice": "1d3"
+        },
+        "noForm": {
+         "weapon": "StandardLongsword",
+         "ownSword": true,
+         "attackBonus": 3,
+         "damageDice": "1d8"
+        }
+       },
+       "6 loaded, after the attack": {
+        "expires": {
+         "unit": "3706324d-ccb5-4de0-b5d4-c1281fb34fa6",
+         "inForm": false,
+         "set": 0,
+         "ownPrimary": {
+          "item": "StandardLongsword",
+          "active": false,
+          "disabled": false
+         },
+         "ownSecondary": {
+          "item": null,
+          "active": false,
+          "disabled": false
+         },
+         "handWeapon": "WeaponEmptyHand",
+         "attackWeapon": "WeaponEmptyHand",
+         "ownSwordInHand": false,
+         "swordInstance": "50b33300",
+         "swordsInParty": 4,
+         "attackBonus": 0,
+         "damageBonus": 0,
+         "facts": 20,
+         "buffs": 0,
+         "abilities": 4,
+         "toggles": 3
+        },
+        "dispelled": {
+         "unit": "c19f6e38-edaa-4c4d-b4db-5a03e9b89e79",
+         "inForm": false,
+         "set": 0,
+         "ownPrimary": {
+          "item": "StandardLongsword",
+          "active": false,
+          "disabled": false
+         },
+         "ownSecondary": {
+          "item": null,
+          "active": false,
+          "disabled": false
+         },
+         "handWeapon": "WeaponEmptyHand",
+         "attackWeapon": "WeaponEmptyHand",
+         "ownSwordInHand": false,
+         "swordInstance": "bb100000",
+         "swordsInParty": 4,
+         "attackBonus": 0,
+         "damageBonus": 0,
+         "facts": 20,
+         "buffs": 0,
+         "abilities": 4,
+         "toggles": 3
+        },
+        "removed": {
+         "unit": "5c3dccfc-0509-4133-8c27-8dc798695e8d",
+         "inForm": false,
+         "set": 0,
+         "ownPrimary": {
+          "item": "StandardLongsword",
+          "active": false,
+          "disabled": false
+         },
+         "ownSecondary": {
+          "item": null,
+          "active": false,
+          "disabled": false
+         },
+         "handWeapon": "WeaponEmptyHand",
+         "attackWeapon": "WeaponEmptyHand",
+         "ownSwordInHand": false,
+         "swordInstance": "e2d56b00",
+         "swordsInParty": 4,
+         "attackBonus": 0,
+         "damageBonus": 0,
+         "facts": 20,
+         "buffs": 0,
+         "abilities": 4,
+         "toggles": 3
+        },
+        "noForm": {
+         "unit": "05bba1c0-9e16-4e07-9872-66e381807ad4",
+         "inForm": false,
+         "set": 0,
+         "ownPrimary": {
+          "item": "StandardLongsword",
+          "active": true,
+          "disabled": false
+         },
+         "ownSecondary": {
+          "item": null,
+          "active": true,
+          "disabled": false
+         },
+         "handWeapon": "StandardLongsword",
+         "attackWeapon": "StandardLongsword",
+         "ownSwordInHand": true,
+         "swordInstance": "92283300",
+         "swordsInParty": 4,
+         "attackBonus": 0,
+         "damageBonus": 0,
+         "facts": 20,
+         "buffs": 0,
+         "abilities": 4,
+         "toggles": 3
+        }
+       },
+       "7 loaded, weapon sets switched and back": {
+        "expires": {
+         "unit": "3706324d-ccb5-4de0-b5d4-c1281fb34fa6",
+         "inForm": false,
+         "set": 0,
+         "ownPrimary": {
+          "item": "StandardLongsword",
+          "active": true,
+          "disabled": false
+         },
+         "ownSecondary": {
+          "item": null,
+          "active": true,
+          "disabled": false
+         },
+         "handWeapon": "StandardLongsword",
+         "attackWeapon": "StandardLongsword",
+         "ownSwordInHand": true,
+         "swordInstance": "50b33300",
+         "swordsInParty": 4,
+         "attackBonus": 0,
+         "damageBonus": 0,
+         "facts": 20,
+         "buffs": 0,
+         "abilities": 4,
+         "toggles": 3
+        },
+        "dispelled": {
+         "unit": "c19f6e38-edaa-4c4d-b4db-5a03e9b89e79",
+         "inForm": false,
+         "set": 0,
+         "ownPrimary": {
+          "item": "StandardLongsword",
+          "active": true,
+          "disabled": false
+         },
+         "ownSecondary": {
+          "item": null,
+          "active": true,
+          "disabled": false
+         },
+         "handWeapon": "StandardLongsword",
+         "attackWeapon": "StandardLongsword",
+         "ownSwordInHand": true,
+         "swordInstance": "bb100000",
+         "swordsInParty": 4,
+         "attackBonus": 0,
+         "damageBonus": 0,
+         "facts": 20,
+         "buffs": 0,
+         "abilities": 4,
+         "toggles": 3
+        },
+        "removed": {
+         "unit": "5c3dccfc-0509-4133-8c27-8dc798695e8d",
+         "inForm": false,
+         "set": 0,
+         "ownPrimary": {
+          "item": "StandardLongsword",
+          "active": true,
+          "disabled": false
+         },
+         "ownSecondary": {
+          "item": null,
+          "active": true,
+          "disabled": false
+         },
+         "handWeapon": "StandardLongsword",
+         "attackWeapon": "StandardLongsword",
+         "ownSwordInHand": true,
+         "swordInstance": "e2d56b00",
+         "swordsInParty": 4,
+         "attackBonus": 0,
+         "damageBonus": 0,
+         "facts": 20,
+         "buffs": 0,
+         "abilities": 4,
+         "toggles": 3
+        },
+        "noForm": {
+         "unit": "05bba1c0-9e16-4e07-9872-66e381807ad4",
+         "inForm": false,
+         "set": 0,
+         "ownPrimary": {
+          "item": "StandardLongsword",
+          "active": true,
+          "disabled": false
+         },
+         "ownSecondary": {
+          "item": null,
+          "active": true,
+          "disabled": false
+         },
+         "handWeapon": "StandardLongsword",
+         "attackWeapon": "StandardLongsword",
+         "ownSwordInHand": true,
+         "swordInstance": "92283300",
+         "swordsInParty": 4,
+         "attackBonus": 0,
+         "damageBonus": 0,
+         "facts": 20,
+         "buffs": 0,
+         "abilities": 4,
+         "toggles": 3
+        }
+       },
+       "findings": [],
+       "endedBecause": "",
+       "termination": {
+        "step": "1|kmgSavedForm_loaded",
+        "testFailure": "",
+        "passed": true,
+        "isolationRestored": true,
+        "cleanupAttempted": [
+         "event subscription",
+         "pause",
+         "turn-based setting",
+         "hostile",
+         "hostile blueprint"
+        ],
+        "cleanupFailures": []
+       }
+      }
+     }
+    }
+   ]
+  },
+  "gameOnlyLaptop1": {
+   "what": "Old laptop. Without this mod. The comparison attacker of the first launch never reached the enemy; the second launch passed.",
+   "run": "20270101T005602Z-umm-0.32.4-saved-form-longsword-game-only",
+   "session": "saved-form-longsword-game-only",
+   "machine": "DATA and the old laptop (HOWARD-LAPTOP)",
+   "summarySha256": "7e8b8bc361e0212599ae3f861cea05d04cefb4c7225a5e8cbddf2b1830436ea5",
+   "package": {
+    "mode": "development",
+    "version": "0.0.222",
+    "producerCommit": "e7d1a79530e3eb1dae0b5313fa50e964e28b1cc5",
+    "packageSha256": "a5091536e3b8a5b1d10ad5ffe40a16f1a3d0fbaeb8ddaebc612e163f01ab8346",
+    "dllSha256": "25ba6ae028dcfe393f53d9ffd0398eb189fedd2ba68b7713bce31e7a93be8576"
+   },
+   "loader": "umm-0.32.4",
+   "mods": {
+    "KingmakerGunslinger": {
+     "dllSha256": "25ba6ae028dcfe393f53d9ffd0398eb189fedd2ba68b7713bce31e7a93be8576"
+    },
+    "KmgLoaderCompatHarness": {
+     "dllSha256": "cae367696593521a77bd8dec4bcda6892cd5af640f3a6ceab75821342e8c9576"
+    }
+   },
+   "result": "fail",
+   "restoration": {
+    "transactionSucceeded": true,
+    "registryRestored": true,
+    "ownerIntegrity": "verified",
+    "ownerSaveFiles": 118,
+    "ownerSavesUnchanged": true,
+    "ownerInstallUnchanged": true,
+    "registry": {
+     "status": "verified",
+     "sha256Before": "717132d647a520d0369005a0316492205fc5edf58256cbaa055a0086c0b09b78",
+     "sha256After": "717132d647a520d0369005a0316492205fc5edf58256cbaa055a0086c0b09b78"
+    }
+   },
+   "launches": [
+    {
+     "label": "01-saved-form-setup",
+     "seconds": 154,
+     "verdict": "FAIL",
+     "problems": [
+      "harness: kmgSavedForm[continue](continue): System.TimeoutException: timed out waiting for noForm's next attack\r\n  at KmgLoaderCompatHarness.SavedFormProbe.Poll () [0x00113] in <ff9e6d71d3fc4eddb77fc725716590b4>:0 "
+     ],
+     "harness": "failed",
+     "log": null,
+     "activeMods": [
+      "KmgLoaderCompatHarness 0.1.0"
+     ],
+     "harnessResultSha256": "eeadcee89a737efca1981aeadd210e0e4666eb1115d11fd1f21aad43403aafc1",
+     "steps": [
+      {
+       "step": "kmgSavedForm[setup](setup)",
+       "label": null,
+       "status": "Done",
+       "failure": null
+      },
+      {
+       "step": "saveGame[kmgform1]",
+       "label": null,
+       "status": "Done",
+       "failure": null
+      },
+      {
+       "step": "kmgSavedForm[continue](continue)",
+       "label": null,
+       "status": "Failed",
+       "failure": "System.TimeoutException: timed out waiting for noForm's next attack\r\n  at KmgLoaderCompatHarness.SavedFormProbe.Poll () [0x00113] in <ff9e6d71d3fc4eddb77fc725716590b4>:0 "
+      }
+     ],
+     "observations": {
+      "conditions": {},
+      "kmgSavedForm_setup": {
+       "stage": "setup",
+       "productLoaded": false,
+       "0 armed": {
+        "expires": {
+         "unit": "02f8cb09-f07e-429b-821b-4bdc473d1b2e",
+         "inForm": false,
+         "set": 0,
+         "ownPrimary": {
+          "item": "StandardLongsword",
+          "active": true,
+          "disabled": false
+         },
+         "ownSecondary": {
+          "item": null,
+          "active": true,
+          "disabled": false
+         },
+         "handWeapon": "StandardLongsword",
+         "attackWeapon": "StandardLongsword",
+         "ownSwordInHand": true,
+         "swordInstance": "198f1900",
+         "swordsInParty": 4,
+         "attackBonus": 0,
+         "damageBonus": 0,
+         "facts": 19,
+         "buffs": 0,
+         "abilities": 4,
+         "toggles": 2
+        },
+        "dispelled": {
+         "unit": "3cadcf81-57fe-4bc3-be8f-22912d0eb2b6",
+         "inForm": false,
+         "set": 0,
+         "ownPrimary": {
+          "item": "StandardLongsword",
+          "active": true,
+          "disabled": false
+         },
+         "ownSecondary": {
+          "item": null,
+          "active": true,
+          "disabled": false
+         },
+         "handWeapon": "StandardLongsword",
+         "attackWeapon": "StandardLongsword",
+         "ownSwordInHand": true,
+         "swordInstance": "7c371900",
+         "swordsInParty": 4,
+         "attackBonus": 0,
+         "damageBonus": 0,
+         "facts": 19,
+         "buffs": 0,
+         "abilities": 4,
+         "toggles": 2
+        },
+        "removed": {
+         "unit": "4117e086-2b67-4062-9003-fb608f1ce00f",
+         "inForm": false,
+         "set": 0,
+         "ownPrimary": {
+          "item": "StandardLongsword",
+          "active": true,
+          "disabled": false
+         },
+         "ownSecondary": {
+          "item": null,
+          "active": true,
+          "disabled": false
+         },
+         "handWeapon": "StandardLongsword",
+         "attackWeapon": "StandardLongsword",
+         "ownSwordInHand": true,
+         "swordInstance": "d8a51900",
+         "swordsInParty": 4,
+         "attackBonus": 0,
+         "damageBonus": 0,
+         "facts": 19,
+         "buffs": 0,
+         "abilities": 4,
+         "toggles": 2
+        },
+        "noForm": {
+         "unit": "4e87113b-00f5-4d38-a03f-18de53490282",
+         "inForm": false,
+         "set": 0,
+         "ownPrimary": {
+          "item": "StandardLongsword",
+          "active": true,
+          "disabled": false
+         },
+         "ownSecondary": {
+          "item": null,
+          "active": true,
+          "disabled": false
+         },
+         "handWeapon": "StandardLongsword",
+         "attackWeapon": "StandardLongsword",
+         "ownSwordInHand": true,
+         "swordInstance": "72189900",
+         "swordsInParty": 4,
+         "attackBonus": 0,
+         "damageBonus": 0,
+         "facts": 19,
+         "buffs": 0,
+         "abilities": 4,
+         "toggles": 2
+        }
+       },
+       "1 in the form, not saved": {
+        "expires": {
+         "unit": "02f8cb09-f07e-429b-821b-4bdc473d1b2e",
+         "inForm": true,
+         "set": 0,
+         "ownPrimary": {
+          "item": "StandardLongsword",
+          "active": true,
+          "disabled": false
+         },
+         "ownSecondary": {
+          "item": null,
+          "active": true,
+          "disabled": false
+         },
+         "handWeapon": "MasterworkWarhammer",
+         "attackWeapon": "MasterworkWarhammer",
+         "ownSwordInHand": false,
+         "swordInstance": "198f1900",
+         "swordsInParty": 4,
+         "attackBonus": 0,
+         "damageBonus": 0,
+         "facts": 19,
+         "buffs": 1,
+         "abilities": 5,
+         "toggles": 2
+        },
+        "dispelled": {
+         "unit": "3cadcf81-57fe-4bc3-be8f-22912d0eb2b6",
+         "inForm": true,
+         "set": 0,
+         "ownPrimary": {
+          "item": "StandardLongsword",
+          "active": true,
+          "disabled": false
+         },
+         "ownSecondary": {
+          "item": null,
+          "active": true,
+          "disabled": false
+         },
+         "handWeapon": "MasterworkWarhammer",
+         "attackWeapon": "MasterworkWarhammer",
+         "ownSwordInHand": false,
+         "swordInstance": "7c371900",
+         "swordsInParty": 4,
+         "attackBonus": 0,
+         "damageBonus": 0,
+         "facts": 19,
+         "buffs": 1,
+         "abilities": 5,
+         "toggles": 2
+        },
+        "removed": {
+         "unit": "4117e086-2b67-4062-9003-fb608f1ce00f",
+         "inForm": true,
+         "set": 0,
+         "ownPrimary": {
+          "item": "StandardLongsword",
+          "active": true,
+          "disabled": false
+         },
+         "ownSecondary": {
+          "item": null,
+          "active": true,
+          "disabled": false
+         },
+         "handWeapon": "MasterworkWarhammer",
+         "attackWeapon": "MasterworkWarhammer",
+         "ownSwordInHand": false,
+         "swordInstance": "d8a51900",
+         "swordsInParty": 4,
+         "attackBonus": 0,
+         "damageBonus": 0,
+         "facts": 19,
+         "buffs": 1,
+         "abilities": 5,
+         "toggles": 2
+        },
+        "noForm": {
+         "unit": "4e87113b-00f5-4d38-a03f-18de53490282",
+         "inForm": false,
+         "set": 0,
+         "ownPrimary": {
+          "item": "StandardLongsword",
+          "active": true,
+          "disabled": false
+         },
+         "ownSecondary": {
+          "item": null,
+          "active": true,
+          "disabled": false
+         },
+         "handWeapon": "StandardLongsword",
+         "attackWeapon": "StandardLongsword",
+         "ownSwordInHand": true,
+         "swordInstance": "72189900",
+         "swordsInParty": 4,
+         "attackBonus": 0,
+         "damageBonus": 0,
+         "facts": 19,
+         "buffs": 0,
+         "abilities": 4,
+         "toggles": 2
+        }
+       },
+       "secondsUntilExpiry_4": 6.0,
+       "2 form ended, no save": {
+        "expires": {
+         "unit": "02f8cb09-f07e-429b-821b-4bdc473d1b2e",
+         "inForm": false,
+         "set": 0,
+         "ownPrimary": {
+          "item": "StandardLongsword",
+          "active": true,
+          "disabled": false
+         },
+         "ownSecondary": {
+          "item": null,
+          "active": true,
+          "disabled": false
+         },
+         "handWeapon": "StandardLongsword",
+         "attackWeapon": "StandardLongsword",
+         "ownSwordInHand": true,
+         "swordInstance": "198f1900",
+         "swordsInParty": 4,
+         "attackBonus": 0,
+         "damageBonus": 0,
+         "facts": 19,
+         "buffs": 0,
+         "abilities": 4,
+         "toggles": 2
+        },
+        "dispelled": {
+         "unit": "3cadcf81-57fe-4bc3-be8f-22912d0eb2b6",
+         "inForm": false,
+         "set": 0,
+         "ownPrimary": {
+          "item": "StandardLongsword",
+          "active": true,
+          "disabled": false
+         },
+         "ownSecondary": {
+          "item": null,
+          "active": true,
+          "disabled": false
+         },
+         "handWeapon": "StandardLongsword",
+         "attackWeapon": "StandardLongsword",
+         "ownSwordInHand": true,
+         "swordInstance": "7c371900",
+         "swordsInParty": 4,
+         "attackBonus": 0,
+         "damageBonus": 0,
+         "facts": 19,
+         "buffs": 0,
+         "abilities": 4,
+         "toggles": 2
+        },
+        "removed": {
+         "unit": "4117e086-2b67-4062-9003-fb608f1ce00f",
+         "inForm": false,
+         "set": 0,
+         "ownPrimary": {
+          "item": "StandardLongsword",
+          "active": true,
+          "disabled": false
+         },
+         "ownSecondary": {
+          "item": null,
+          "active": true,
+          "disabled": false
+         },
+         "handWeapon": "StandardLongsword",
+         "attackWeapon": "StandardLongsword",
+         "ownSwordInHand": true,
+         "swordInstance": "d8a51900",
+         "swordsInParty": 4,
+         "attackBonus": 0,
+         "damageBonus": 0,
+         "facts": 19,
+         "buffs": 0,
+         "abilities": 4,
+         "toggles": 2
+        },
+        "noForm": {
+         "unit": "4e87113b-00f5-4d38-a03f-18de53490282",
+         "inForm": false,
+         "set": 0,
+         "ownPrimary": {
+          "item": "StandardLongsword",
+          "active": true,
+          "disabled": false
+         },
+         "ownSecondary": {
+          "item": null,
+          "active": true,
+          "disabled": false
+         },
+         "handWeapon": "StandardLongsword",
+         "attackWeapon": "StandardLongsword",
+         "ownSwordInHand": true,
+         "swordInstance": "72189900",
+         "swordsInParty": 4,
+         "attackBonus": 0,
+         "damageBonus": 0,
+         "facts": 19,
+         "buffs": 0,
+         "abilities": 4,
+         "toggles": 2
+        }
+       },
+       "3 in the form, saving": {
+        "expires": {
+         "unit": "02f8cb09-f07e-429b-821b-4bdc473d1b2e",
+         "inForm": true,
+         "set": 0,
+         "ownPrimary": {
+          "item": "StandardLongsword",
+          "active": true,
+          "disabled": false
+         },
+         "ownSecondary": {
+          "item": null,
+          "active": true,
+          "disabled": false
+         },
+         "handWeapon": "MasterworkWarhammer",
+         "attackWeapon": "MasterworkWarhammer",
+         "ownSwordInHand": false,
+         "swordInstance": "198f1900",
+         "swordsInParty": 4,
+         "attackBonus": 0,
+         "damageBonus": 0,
+         "facts": 19,
+         "buffs": 1,
+         "abilities": 5,
+         "toggles": 2
+        },
+        "dispelled": {
+         "unit": "3cadcf81-57fe-4bc3-be8f-22912d0eb2b6",
+         "inForm": true,
+         "set": 0,
+         "ownPrimary": {
+          "item": "StandardLongsword",
+          "active": true,
+          "disabled": false
+         },
+         "ownSecondary": {
+          "item": null,
+          "active": true,
+          "disabled": false
+         },
+         "handWeapon": "MasterworkWarhammer",
+         "attackWeapon": "MasterworkWarhammer",
+         "ownSwordInHand": false,
+         "swordInstance": "7c371900",
+         "swordsInParty": 4,
+         "attackBonus": 0,
+         "damageBonus": 0,
+         "facts": 19,
+         "buffs": 1,
+         "abilities": 5,
+         "toggles": 2
+        },
+        "removed": {
+         "unit": "4117e086-2b67-4062-9003-fb608f1ce00f",
+         "inForm": true,
+         "set": 0,
+         "ownPrimary": {
+          "item": "StandardLongsword",
+          "active": true,
+          "disabled": false
+         },
+         "ownSecondary": {
+          "item": null,
+          "active": true,
+          "disabled": false
+         },
+         "handWeapon": "MasterworkWarhammer",
+         "attackWeapon": "MasterworkWarhammer",
+         "ownSwordInHand": false,
+         "swordInstance": "d8a51900",
+         "swordsInParty": 4,
+         "attackBonus": 0,
+         "damageBonus": 0,
+         "facts": 19,
+         "buffs": 1,
+         "abilities": 5,
+         "toggles": 2
+        },
+        "noForm": {
+         "unit": "4e87113b-00f5-4d38-a03f-18de53490282",
+         "inForm": false,
+         "set": 0,
+         "ownPrimary": {
+          "item": "StandardLongsword",
+          "active": true,
+          "disabled": false
+         },
+         "ownSecondary": {
+          "item": null,
+          "active": true,
+          "disabled": false
+         },
+         "handWeapon": "StandardLongsword",
+         "attackWeapon": "StandardLongsword",
+         "ownSwordInHand": true,
+         "swordInstance": "72189900",
+         "swordsInParty": 4,
+         "attackBonus": 0,
+         "damageBonus": 0,
+         "facts": 19,
+         "buffs": 0,
+         "abilities": 4,
+         "toggles": 2
+        }
+       },
+       "findings": [],
+       "endedBecause": "",
+       "termination": {
+        "step": "0|kmgSavedForm_setup",
+        "testFailure": "",
+        "passed": true,
+        "isolationRestored": true,
+        "cleanupAttempted": [
+         "event subscription",
+         "pause",
+         "turn-based setting",
+         "hostile",
+         "hostile blueprint"
+        ],
+        "cleanupFailures": []
+       }
+      },
+      "kmgSavedForm_continue": {
+       "stage": "continue",
+       "productLoaded": false,
+       "4 continue, in the form": {
+        "expires": {
+         "unit": "02f8cb09-f07e-429b-821b-4bdc473d1b2e",
+         "inForm": true,
+         "set": 0,
+         "ownPrimary": {
+          "item": "StandardLongsword",
+          "active": true,
+          "disabled": false
+         },
+         "ownSecondary": {
+          "item": null,
+          "active": true,
+          "disabled": false
+         },
+         "handWeapon": "MasterworkWarhammer",
+         "attackWeapon": "MasterworkWarhammer",
+         "ownSwordInHand": false,
+         "swordInstance": "198f1900",
+         "swordsInParty": 4,
+         "attackBonus": 0,
+         "damageBonus": 0,
+         "facts": 19,
+         "buffs": 1,
+         "abilities": 5,
+         "toggles": 2
+        },
+        "dispelled": {
+         "unit": "3cadcf81-57fe-4bc3-be8f-22912d0eb2b6",
+         "inForm": true,
+         "set": 0,
+         "ownPrimary": {
+          "item": "StandardLongsword",
+          "active": true,
+          "disabled": false
+         },
+         "ownSecondary": {
+          "item": null,
+          "active": true,
+          "disabled": false
+         },
+         "handWeapon": "MasterworkWarhammer",
+         "attackWeapon": "MasterworkWarhammer",
+         "ownSwordInHand": false,
+         "swordInstance": "7c371900",
+         "swordsInParty": 4,
+         "attackBonus": 0,
+         "damageBonus": 0,
+         "facts": 19,
+         "buffs": 1,
+         "abilities": 5,
+         "toggles": 2
+        },
+        "removed": {
+         "unit": "4117e086-2b67-4062-9003-fb608f1ce00f",
+         "inForm": true,
+         "set": 0,
+         "ownPrimary": {
+          "item": "StandardLongsword",
+          "active": true,
+          "disabled": false
+         },
+         "ownSecondary": {
+          "item": null,
+          "active": true,
+          "disabled": false
+         },
+         "handWeapon": "MasterworkWarhammer",
+         "attackWeapon": "MasterworkWarhammer",
+         "ownSwordInHand": false,
+         "swordInstance": "d8a51900",
+         "swordsInParty": 4,
+         "attackBonus": 0,
+         "damageBonus": 0,
+         "facts": 19,
+         "buffs": 1,
+         "abilities": 5,
+         "toggles": 2
+        },
+        "noForm": {
+         "unit": "4e87113b-00f5-4d38-a03f-18de53490282",
+         "inForm": false,
+         "set": 0,
+         "ownPrimary": {
+          "item": "StandardLongsword",
+          "active": true,
+          "disabled": false
+         },
+         "ownSecondary": {
+          "item": null,
+          "active": true,
+          "disabled": false
+         },
+         "handWeapon": "StandardLongsword",
+         "attackWeapon": "StandardLongsword",
+         "ownSwordInHand": true,
+         "swordInstance": "72189900",
+         "swordsInParty": 4,
+         "attackBonus": 0,
+         "damageBonus": 0,
+         "facts": 19,
+         "buffs": 0,
+         "abilities": 4,
+         "toggles": 2
+        }
+       },
+       "secondsUntilExpiry_3": 40.0,
+       "5 continue, form ended": {
+        "expires": {
+         "unit": "02f8cb09-f07e-429b-821b-4bdc473d1b2e",
+         "inForm": false,
+         "set": 0,
+         "ownPrimary": {
+          "item": "StandardLongsword",
+          "active": true,
+          "disabled": false
+         },
+         "ownSecondary": {
+          "item": null,
+          "active": true,
+          "disabled": false
+         },
+         "handWeapon": "StandardLongsword",
+         "attackWeapon": "StandardLongsword",
+         "ownSwordInHand": true,
+         "swordInstance": "198f1900",
+         "swordsInParty": 4,
+         "attackBonus": 0,
+         "damageBonus": 0,
+         "facts": 19,
+         "buffs": 0,
+         "abilities": 4,
+         "toggles": 2
+        },
+        "dispelled": {
+         "unit": "3cadcf81-57fe-4bc3-be8f-22912d0eb2b6",
+         "inForm": false,
+         "set": 0,
+         "ownPrimary": {
+          "item": "StandardLongsword",
+          "active": true,
+          "disabled": false
+         },
+         "ownSecondary": {
+          "item": null,
+          "active": true,
+          "disabled": false
+         },
+         "handWeapon": "StandardLongsword",
+         "attackWeapon": "StandardLongsword",
+         "ownSwordInHand": true,
+         "swordInstance": "7c371900",
+         "swordsInParty": 4,
+         "attackBonus": 0,
+         "damageBonus": 0,
+         "facts": 19,
+         "buffs": 0,
+         "abilities": 4,
+         "toggles": 2
+        },
+        "removed": {
+         "unit": "4117e086-2b67-4062-9003-fb608f1ce00f",
+         "inForm": false,
+         "set": 0,
+         "ownPrimary": {
+          "item": "StandardLongsword",
+          "active": true,
+          "disabled": false
+         },
+         "ownSecondary": {
+          "item": null,
+          "active": true,
+          "disabled": false
+         },
+         "handWeapon": "StandardLongsword",
+         "attackWeapon": "StandardLongsword",
+         "ownSwordInHand": true,
+         "swordInstance": "d8a51900",
+         "swordsInParty": 4,
+         "attackBonus": 0,
+         "damageBonus": 0,
+         "facts": 19,
+         "buffs": 0,
+         "abilities": 4,
+         "toggles": 2
+        },
+        "noForm": {
+         "unit": "4e87113b-00f5-4d38-a03f-18de53490282",
+         "inForm": false,
+         "set": 0,
+         "ownPrimary": {
+          "item": "StandardLongsword",
+          "active": true,
+          "disabled": false
+         },
+         "ownSecondary": {
+          "item": null,
+          "active": true,
+          "disabled": false
+         },
+         "handWeapon": "StandardLongsword",
+         "attackWeapon": "StandardLongsword",
+         "ownSwordInHand": true,
+         "swordInstance": "72189900",
+         "swordsInParty": 4,
+         "attackBonus": 0,
+         "damageBonus": 0,
+         "facts": 19,
+         "buffs": 0,
+         "abilities": 4,
+         "toggles": 2
+        }
+       },
+       "turnBasedModeBefore": true,
+       "nextAttack": {
+        "expires": {
+         "weapon": "StandardLongsword",
+         "ownSword": true,
+         "attackBonus": 3,
+         "damageDice": "1d8"
+        },
+        "dispelled": {
+         "weapon": "StandardLongsword",
+         "ownSword": true,
+         "attackBonus": 3,
+         "damageDice": "1d8"
+        },
+        "removed": {
+         "weapon": "StandardLongsword",
+         "ownSword": true,
+         "attackBonus": 3,
+         "damageDice": "1d8"
+        }
+       },
+       "findings": [
+        "System.TimeoutException: timed out waiting for noForm's next attack\r\n  at KmgLoaderCompatHarness.SavedFormProbe.Poll () [0x00113] in <ff9e6d71d3fc4eddb77fc725716590b4>:0 "
+       ],
+       "endedBecause": "System.TimeoutException: timed out waiting for noForm's next attack\r\n  at KmgLoaderCompatHarness.SavedFormProbe.Poll () [0x00113] in <ff9e6d71d3fc4eddb77fc725716590b4>:0 ",
+       "termination": {
+        "step": "2|kmgSavedForm_continue",
+        "testFailure": "System.TimeoutException: timed out waiting for noForm's next attack\r\n  at KmgLoaderCompatHarness.SavedFormProbe.Poll () [0x00113] in <ff9e6d71d3fc4eddb77fc725716590b4>:0 ",
+        "passed": false,
+        "isolationRestored": true,
+        "cleanupAttempted": [
+         "event subscription",
+         "pause",
+         "turn-based setting",
+         "hostile",
+         "hostile blueprint"
+        ],
+        "cleanupFailures": []
+       }
+      }
+     }
+    },
+    {
+     "label": "02-saved-form-loaded",
+     "seconds": 117,
+     "verdict": "PASS",
+     "problems": [],
+     "harness": "passed",
+     "log": null,
+     "activeMods": [
+      "KmgLoaderCompatHarness 0.1.0"
+     ],
+     "harnessResultSha256": "41594408fa8599218cb9cae3577fa2c8c372de3215cc3e60b04b5cb5b6988817",
+     "steps": [
+      {
+       "step": "expectLoadedFrom[loaded-from-kmgform1](kmgform1)",
+       "label": null,
+       "status": "Done",
+       "failure": null
+      },
+      {
+       "step": "kmgSavedForm[loaded](loaded)",
+       "label": null,
+       "status": "Done",
+       "failure": null
+      }
+     ],
+     "observations": {
+      "conditions": {},
+      "kmgSavedForm_loaded": {
+       "stage": "loaded",
+       "productLoaded": false,
+       "4 loaded, in the form": {
+        "expires": {
+         "unit": "02f8cb09-f07e-429b-821b-4bdc473d1b2e",
+         "inForm": true,
+         "set": 0,
+         "ownPrimary": {
+          "item": "StandardLongsword",
+          "active": false,
+          "disabled": false
+         },
+         "ownSecondary": {
+          "item": null,
+          "active": false,
+          "disabled": false
+         },
+         "handWeapon": "MasterworkWarhammer",
+         "attackWeapon": "MasterworkWarhammer",
+         "ownSwordInHand": false,
+         "swordInstance": "7bb35700",
+         "swordsInParty": 4,
+         "attackBonus": 0,
+         "damageBonus": 0,
+         "facts": 19,
+         "buffs": 1,
+         "abilities": 5,
+         "toggles": 2
+        },
+        "dispelled": {
+         "unit": "3cadcf81-57fe-4bc3-be8f-22912d0eb2b6",
+         "inForm": true,
+         "set": 0,
+         "ownPrimary": {
+          "item": "StandardLongsword",
+          "active": false,
+          "disabled": false
+         },
+         "ownSecondary": {
+          "item": null,
+          "active": false,
+          "disabled": false
+         },
+         "handWeapon": "MasterworkWarhammer",
+         "attackWeapon": "MasterworkWarhammer",
+         "ownSwordInHand": false,
+         "swordInstance": "ffb98000",
+         "swordsInParty": 4,
+         "attackBonus": 0,
+         "damageBonus": 0,
+         "facts": 19,
+         "buffs": 1,
+         "abilities": 5,
+         "toggles": 2
+        },
+        "removed": {
+         "unit": "4117e086-2b67-4062-9003-fb608f1ce00f",
+         "inForm": true,
+         "set": 0,
+         "ownPrimary": {
+          "item": "StandardLongsword",
+          "active": false,
+          "disabled": false
+         },
+         "ownSecondary": {
+          "item": null,
+          "active": false,
+          "disabled": false
+         },
+         "handWeapon": "MasterworkWarhammer",
+         "attackWeapon": "MasterworkWarhammer",
+         "ownSwordInHand": false,
+         "swordInstance": "75813d00",
+         "swordsInParty": 4,
+         "attackBonus": 0,
+         "damageBonus": 0,
+         "facts": 19,
+         "buffs": 1,
+         "abilities": 5,
+         "toggles": 2
+        },
+        "noForm": {
+         "unit": "4e87113b-00f5-4d38-a03f-18de53490282",
+         "inForm": false,
+         "set": 0,
+         "ownPrimary": {
+          "item": "StandardLongsword",
+          "active": true,
+          "disabled": false
+         },
+         "ownSecondary": {
+          "item": null,
+          "active": true,
+          "disabled": false
+         },
+         "handWeapon": "StandardLongsword",
+         "attackWeapon": "StandardLongsword",
+         "ownSwordInHand": true,
+         "swordInstance": "5b8a3300",
+         "swordsInParty": 4,
+         "attackBonus": 0,
+         "damageBonus": 0,
+         "facts": 19,
+         "buffs": 0,
+         "abilities": 4,
+         "toggles": 2
+        }
+       },
+       "secondsUntilExpiry_3": 38.2,
+       "5 loaded, form ended": {
+        "expires": {
+         "unit": "02f8cb09-f07e-429b-821b-4bdc473d1b2e",
+         "inForm": false,
+         "set": 0,
+         "ownPrimary": {
+          "item": "StandardLongsword",
+          "active": false,
+          "disabled": false
+         },
+         "ownSecondary": {
+          "item": null,
+          "active": false,
+          "disabled": false
+         },
+         "handWeapon": "WeaponEmptyHand",
+         "attackWeapon": "WeaponEmptyHand",
+         "ownSwordInHand": false,
+         "swordInstance": "7bb35700",
+         "swordsInParty": 4,
+         "attackBonus": 0,
+         "damageBonus": 0,
+         "facts": 19,
+         "buffs": 0,
+         "abilities": 4,
+         "toggles": 2
+        },
+        "dispelled": {
+         "unit": "3cadcf81-57fe-4bc3-be8f-22912d0eb2b6",
+         "inForm": false,
+         "set": 0,
+         "ownPrimary": {
+          "item": "StandardLongsword",
+          "active": false,
+          "disabled": false
+         },
+         "ownSecondary": {
+          "item": null,
+          "active": false,
+          "disabled": false
+         },
+         "handWeapon": "WeaponEmptyHand",
+         "attackWeapon": "WeaponEmptyHand",
+         "ownSwordInHand": false,
+         "swordInstance": "ffb98000",
+         "swordsInParty": 4,
+         "attackBonus": 0,
+         "damageBonus": 0,
+         "facts": 19,
+         "buffs": 0,
+         "abilities": 4,
+         "toggles": 2
+        },
+        "removed": {
+         "unit": "4117e086-2b67-4062-9003-fb608f1ce00f",
+         "inForm": false,
+         "set": 0,
+         "ownPrimary": {
+          "item": "StandardLongsword",
+          "active": false,
+          "disabled": false
+         },
+         "ownSecondary": {
+          "item": null,
+          "active": false,
+          "disabled": false
+         },
+         "handWeapon": "WeaponEmptyHand",
+         "attackWeapon": "WeaponEmptyHand",
+         "ownSwordInHand": false,
+         "swordInstance": "75813d00",
+         "swordsInParty": 4,
+         "attackBonus": 0,
+         "damageBonus": 0,
+         "facts": 19,
+         "buffs": 0,
+         "abilities": 4,
+         "toggles": 2
+        },
+        "noForm": {
+         "unit": "4e87113b-00f5-4d38-a03f-18de53490282",
+         "inForm": false,
+         "set": 0,
+         "ownPrimary": {
+          "item": "StandardLongsword",
+          "active": true,
+          "disabled": false
+         },
+         "ownSecondary": {
+          "item": null,
+          "active": true,
+          "disabled": false
+         },
+         "handWeapon": "StandardLongsword",
+         "attackWeapon": "StandardLongsword",
+         "ownSwordInHand": true,
+         "swordInstance": "5b8a3300",
+         "swordsInParty": 4,
+         "attackBonus": 0,
+         "damageBonus": 0,
+         "facts": 19,
+         "buffs": 0,
+         "abilities": 4,
+         "toggles": 2
+        }
+       },
+       "turnBasedModeBefore": true,
+       "nextAttack": {
+        "expires": {
+         "weapon": "WeaponEmptyHand",
+         "ownSword": false,
+         "attackBonus": 3,
+         "damageDice": "1d3"
+        },
+        "dispelled": {
+         "weapon": "WeaponEmptyHand",
+         "ownSword": false,
+         "attackBonus": 3,
+         "damageDice": "1d3"
+        },
+        "removed": {
+         "weapon": "WeaponEmptyHand",
+         "ownSword": false,
+         "attackBonus": 3,
+         "damageDice": "1d3"
+        },
+        "noForm": {
+         "weapon": "StandardLongsword",
+         "ownSword": true,
+         "attackBonus": 3,
+         "damageDice": "1d8"
+        }
+       },
+       "6 loaded, after the attack": {
+        "expires": {
+         "unit": "02f8cb09-f07e-429b-821b-4bdc473d1b2e",
+         "inForm": false,
+         "set": 0,
+         "ownPrimary": {
+          "item": "StandardLongsword",
+          "active": false,
+          "disabled": false
+         },
+         "ownSecondary": {
+          "item": null,
+          "active": false,
+          "disabled": false
+         },
+         "handWeapon": "WeaponEmptyHand",
+         "attackWeapon": "WeaponEmptyHand",
+         "ownSwordInHand": false,
+         "swordInstance": "7bb35700",
+         "swordsInParty": 4,
+         "attackBonus": 0,
+         "damageBonus": 0,
+         "facts": 19,
+         "buffs": 0,
+         "abilities": 4,
+         "toggles": 2
+        },
+        "dispelled": {
+         "unit": "3cadcf81-57fe-4bc3-be8f-22912d0eb2b6",
+         "inForm": false,
+         "set": 0,
+         "ownPrimary": {
+          "item": "StandardLongsword",
+          "active": false,
+          "disabled": false
+         },
+         "ownSecondary": {
+          "item": null,
+          "active": false,
+          "disabled": false
+         },
+         "handWeapon": "WeaponEmptyHand",
+         "attackWeapon": "WeaponEmptyHand",
+         "ownSwordInHand": false,
+         "swordInstance": "ffb98000",
+         "swordsInParty": 4,
+         "attackBonus": 0,
+         "damageBonus": 0,
+         "facts": 19,
+         "buffs": 0,
+         "abilities": 4,
+         "toggles": 2
+        },
+        "removed": {
+         "unit": "4117e086-2b67-4062-9003-fb608f1ce00f",
+         "inForm": false,
+         "set": 0,
+         "ownPrimary": {
+          "item": "StandardLongsword",
+          "active": false,
+          "disabled": false
+         },
+         "ownSecondary": {
+          "item": null,
+          "active": false,
+          "disabled": false
+         },
+         "handWeapon": "WeaponEmptyHand",
+         "attackWeapon": "WeaponEmptyHand",
+         "ownSwordInHand": false,
+         "swordInstance": "75813d00",
+         "swordsInParty": 4,
+         "attackBonus": 0,
+         "damageBonus": 0,
+         "facts": 19,
+         "buffs": 0,
+         "abilities": 4,
+         "toggles": 2
+        },
+        "noForm": {
+         "unit": "4e87113b-00f5-4d38-a03f-18de53490282",
+         "inForm": false,
+         "set": 0,
+         "ownPrimary": {
+          "item": "StandardLongsword",
+          "active": true,
+          "disabled": false
+         },
+         "ownSecondary": {
+          "item": null,
+          "active": true,
+          "disabled": false
+         },
+         "handWeapon": "StandardLongsword",
+         "attackWeapon": "StandardLongsword",
+         "ownSwordInHand": true,
+         "swordInstance": "5b8a3300",
+         "swordsInParty": 4,
+         "attackBonus": 0,
+         "damageBonus": 0,
+         "facts": 19,
+         "buffs": 0,
+         "abilities": 4,
+         "toggles": 2
+        }
+       },
+       "7 loaded, weapon sets switched and back": {
+        "expires": {
+         "unit": "02f8cb09-f07e-429b-821b-4bdc473d1b2e",
+         "inForm": false,
+         "set": 0,
+         "ownPrimary": {
+          "item": "StandardLongsword",
+          "active": true,
+          "disabled": false
+         },
+         "ownSecondary": {
+          "item": null,
+          "active": true,
+          "disabled": false
+         },
+         "handWeapon": "StandardLongsword",
+         "attackWeapon": "StandardLongsword",
+         "ownSwordInHand": true,
+         "swordInstance": "7bb35700",
+         "swordsInParty": 4,
+         "attackBonus": 0,
+         "damageBonus": 0,
+         "facts": 19,
+         "buffs": 0,
+         "abilities": 4,
+         "toggles": 2
+        },
+        "dispelled": {
+         "unit": "3cadcf81-57fe-4bc3-be8f-22912d0eb2b6",
+         "inForm": false,
+         "set": 0,
+         "ownPrimary": {
+          "item": "StandardLongsword",
+          "active": true,
+          "disabled": false
+         },
+         "ownSecondary": {
+          "item": null,
+          "active": true,
+          "disabled": false
+         },
+         "handWeapon": "StandardLongsword",
+         "attackWeapon": "StandardLongsword",
+         "ownSwordInHand": true,
+         "swordInstance": "ffb98000",
+         "swordsInParty": 4,
+         "attackBonus": 0,
+         "damageBonus": 0,
+         "facts": 19,
+         "buffs": 0,
+         "abilities": 4,
+         "toggles": 2
+        },
+        "removed": {
+         "unit": "4117e086-2b67-4062-9003-fb608f1ce00f",
+         "inForm": false,
+         "set": 0,
+         "ownPrimary": {
+          "item": "StandardLongsword",
+          "active": true,
+          "disabled": false
+         },
+         "ownSecondary": {
+          "item": null,
+          "active": true,
+          "disabled": false
+         },
+         "handWeapon": "StandardLongsword",
+         "attackWeapon": "StandardLongsword",
+         "ownSwordInHand": true,
+         "swordInstance": "75813d00",
+         "swordsInParty": 4,
+         "attackBonus": 0,
+         "damageBonus": 0,
+         "facts": 19,
+         "buffs": 0,
+         "abilities": 4,
+         "toggles": 2
+        },
+        "noForm": {
+         "unit": "4e87113b-00f5-4d38-a03f-18de53490282",
+         "inForm": false,
+         "set": 0,
+         "ownPrimary": {
+          "item": "StandardLongsword",
+          "active": true,
+          "disabled": false
+         },
+         "ownSecondary": {
+          "item": null,
+          "active": true,
+          "disabled": false
+         },
+         "handWeapon": "StandardLongsword",
+         "attackWeapon": "StandardLongsword",
+         "ownSwordInHand": true,
+         "swordInstance": "5b8a3300",
+         "swordsInParty": 4,
+         "attackBonus": 0,
+         "damageBonus": 0,
+         "facts": 19,
+         "buffs": 0,
+         "abilities": 4,
+         "toggles": 2
+        }
+       },
+       "findings": [],
+       "endedBecause": "",
+       "termination": {
+        "step": "1|kmgSavedForm_loaded",
+        "testFailure": "",
+        "passed": true,
+        "isolationRestored": true,
+        "cleanupAttempted": [
+         "event subscription",
+         "pause",
+         "turn-based setting",
+         "hostile",
+         "hostile blueprint"
+        ],
+        "cleanupFailures": []
+       }
+      }
+     }
+    }
+   ]
+  },
+  "gameOnlyLaptop2": {
+   "what": "Old laptop. Without this mod. The second game froze at its start; no verdict for it.",
+   "run": "20270101T045245Z-umm-0.32.4-saved-form-longsword-game-only",
+   "session": "saved-form-longsword-game-only",
+   "machine": "DATA and the old laptop (HOWARD-LAPTOP)",
+   "summarySha256": "1eb06ae5936d2b44fe8fd798d4b661287d45a2c42e963c6f73d23cdf64f66d20",
+   "package": {
+    "mode": "development",
+    "version": "0.0.223",
+    "producerCommit": "a2078b5453748cb1481d783c70d487f74acfc431",
+    "packageSha256": "4db4ba83c04c30f8d69965d6def4b781a7089364dcc7877b144662e054bbf3ba",
+    "dllSha256": "dfe74d685aab498a3585441fbb95acee8b9f835b7b0e029e9445abc5d5962bd8"
+   },
+   "loader": "umm-0.32.4",
+   "mods": {
+    "KingmakerGunslinger": {
+     "dllSha256": "dfe74d685aab498a3585441fbb95acee8b9f835b7b0e029e9445abc5d5962bd8"
+    },
+    "KmgLoaderCompatHarness": {
+     "dllSha256": "a4f03d1d1d402a4abe907cb23779f1fc12647cb5d7fb1dec603d44d05179ca70"
+    }
+   },
+   "result": "fail",
+   "restoration": {
+    "transactionSucceeded": true,
+    "registryRestored": true,
+    "ownerIntegrity": "verified",
+    "ownerSaveFiles": 118,
+    "ownerSavesUnchanged": true,
+    "ownerInstallUnchanged": true,
+    "registry": {
+     "status": "verified",
+     "sha256Before": "717132d647a520d0369005a0316492205fc5edf58256cbaa055a0086c0b09b78",
+     "sha256After": "717132d647a520d0369005a0316492205fc5edf58256cbaa055a0086c0b09b78"
+    }
+   },
+   "launches": [
+    {
+     "label": "01-saved-form-setup",
+     "seconds": 129,
+     "verdict": "PASS",
+     "problems": [],
+     "harness": "passed",
+     "log": null,
+     "activeMods": [
+      "KmgLoaderCompatHarness 0.1.0"
+     ],
+     "harnessResultSha256": "19625c582b26c974a0b624c2a7d19eed1f081c8b36d397fadc92dbdcc5b5bd1f",
+     "steps": [
+      {
+       "step": "kmgSavedForm[setup](setup)",
+       "label": null,
+       "status": "Done",
+       "failure": null
+      },
+      {
+       "step": "saveGame[kmgform1]",
+       "label": null,
+       "status": "Done",
+       "failure": null
+      },
+      {
+       "step": "kmgSavedForm[continue](continue)",
+       "label": null,
+       "status": "Done",
+       "failure": null
+      }
+     ],
+     "observations": {
+      "conditions": {},
+      "kmgSavedForm_setup": {
+       "stage": "setup",
+       "productLoaded": false,
+       "0 armed": {
+        "expires": {
+         "unit": "f68a7701-6a51-478d-bd9f-2dcd2dffbe7b",
+         "inForm": false,
+         "set": 0,
+         "ownPrimary": {
+          "item": "StandardLongsword",
+          "active": true,
+          "disabled": false
+         },
+         "ownSecondary": {
+          "item": null,
+          "active": true,
+          "disabled": false
+         },
+         "handWeapon": "StandardLongsword",
+         "attackWeapon": "StandardLongsword",
+         "ownSwordInHand": true,
+         "swordInstance": "1ca97000",
+         "swordsInParty": 4,
+         "attackBonus": 0,
+         "damageBonus": 0,
+         "facts": 19,
+         "buffs": 0,
+         "abilities": 4,
+         "toggles": 2
+        },
+        "dispelled": {
+         "unit": "d16ab765-8fa9-4ba2-b91a-9981d239e20a",
+         "inForm": false,
+         "set": 0,
+         "ownPrimary": {
+          "item": "StandardLongsword",
+          "active": true,
+          "disabled": false
+         },
+         "ownSecondary": {
+          "item": null,
+          "active": true,
+          "disabled": false
+         },
+         "handWeapon": "StandardLongsword",
+         "attackWeapon": "StandardLongsword",
+         "ownSwordInHand": true,
+         "swordInstance": "0f5e7000",
+         "swordsInParty": 4,
+         "attackBonus": 0,
+         "damageBonus": 0,
+         "facts": 19,
+         "buffs": 0,
+         "abilities": 4,
+         "toggles": 2
+        },
+        "removed": {
+         "unit": "d8b6a868-61b4-43d2-8808-32f6f3648cfe",
+         "inForm": false,
+         "set": 0,
+         "ownPrimary": {
+          "item": "StandardLongsword",
+          "active": true,
+          "disabled": false
+         },
+         "ownSecondary": {
+          "item": null,
+          "active": true,
+          "disabled": false
+         },
+         "handWeapon": "StandardLongsword",
+         "attackWeapon": "StandardLongsword",
+         "ownSwordInHand": true,
+         "swordInstance": "06747000",
+         "swordsInParty": 4,
+         "attackBonus": 0,
+         "damageBonus": 0,
+         "facts": 19,
+         "buffs": 0,
+         "abilities": 4,
+         "toggles": 2
+        },
+        "noForm": {
+         "unit": "acd96e4b-523e-4d16-99aa-07dcb606668d",
+         "inForm": false,
+         "set": 0,
+         "ownPrimary": {
+          "item": "StandardLongsword",
+          "active": true,
+          "disabled": false
+         },
+         "ownSecondary": {
+          "item": null,
+          "active": true,
+          "disabled": false
+         },
+         "handWeapon": "StandardLongsword",
+         "attackWeapon": "StandardLongsword",
+         "ownSwordInHand": true,
+         "swordInstance": "fa127000",
+         "swordsInParty": 4,
+         "attackBonus": 0,
+         "damageBonus": 0,
+         "facts": 19,
+         "buffs": 0,
+         "abilities": 4,
+         "toggles": 2
+        }
+       },
+       "1 in the form, not saved": {
+        "expires": {
+         "unit": "f68a7701-6a51-478d-bd9f-2dcd2dffbe7b",
+         "inForm": true,
+         "set": 0,
+         "ownPrimary": {
+          "item": "StandardLongsword",
+          "active": true,
+          "disabled": false
+         },
+         "ownSecondary": {
+          "item": null,
+          "active": true,
+          "disabled": false
+         },
+         "handWeapon": "MasterworkWarhammer",
+         "attackWeapon": "MasterworkWarhammer",
+         "ownSwordInHand": false,
+         "swordInstance": "1ca97000",
+         "swordsInParty": 4,
+         "attackBonus": 0,
+         "damageBonus": 0,
+         "facts": 19,
+         "buffs": 1,
+         "abilities": 5,
+         "toggles": 2
+        },
+        "dispelled": {
+         "unit": "d16ab765-8fa9-4ba2-b91a-9981d239e20a",
+         "inForm": true,
+         "set": 0,
+         "ownPrimary": {
+          "item": "StandardLongsword",
+          "active": true,
+          "disabled": false
+         },
+         "ownSecondary": {
+          "item": null,
+          "active": true,
+          "disabled": false
+         },
+         "handWeapon": "MasterworkWarhammer",
+         "attackWeapon": "MasterworkWarhammer",
+         "ownSwordInHand": false,
+         "swordInstance": "0f5e7000",
+         "swordsInParty": 4,
+         "attackBonus": 0,
+         "damageBonus": 0,
+         "facts": 19,
+         "buffs": 1,
+         "abilities": 5,
+         "toggles": 2
+        },
+        "removed": {
+         "unit": "d8b6a868-61b4-43d2-8808-32f6f3648cfe",
+         "inForm": true,
+         "set": 0,
+         "ownPrimary": {
+          "item": "StandardLongsword",
+          "active": true,
+          "disabled": false
+         },
+         "ownSecondary": {
+          "item": null,
+          "active": true,
+          "disabled": false
+         },
+         "handWeapon": "MasterworkWarhammer",
+         "attackWeapon": "MasterworkWarhammer",
+         "ownSwordInHand": false,
+         "swordInstance": "06747000",
+         "swordsInParty": 4,
+         "attackBonus": 0,
+         "damageBonus": 0,
+         "facts": 19,
+         "buffs": 1,
+         "abilities": 5,
+         "toggles": 2
+        },
+        "noForm": {
+         "unit": "acd96e4b-523e-4d16-99aa-07dcb606668d",
+         "inForm": false,
+         "set": 0,
+         "ownPrimary": {
+          "item": "StandardLongsword",
+          "active": true,
+          "disabled": false
+         },
+         "ownSecondary": {
+          "item": null,
+          "active": true,
+          "disabled": false
+         },
+         "handWeapon": "StandardLongsword",
+         "attackWeapon": "StandardLongsword",
+         "ownSwordInHand": true,
+         "swordInstance": "fa127000",
+         "swordsInParty": 4,
+         "attackBonus": 0,
+         "damageBonus": 0,
+         "facts": 19,
+         "buffs": 0,
+         "abilities": 4,
+         "toggles": 2
+        }
+       },
+       "secondsUntilExpiry_4": 6.0,
+       "2 form ended, no save": {
+        "expires": {
+         "unit": "f68a7701-6a51-478d-bd9f-2dcd2dffbe7b",
+         "inForm": false,
+         "set": 0,
+         "ownPrimary": {
+          "item": "StandardLongsword",
+          "active": true,
+          "disabled": false
+         },
+         "ownSecondary": {
+          "item": null,
+          "active": true,
+          "disabled": false
+         },
+         "handWeapon": "StandardLongsword",
+         "attackWeapon": "StandardLongsword",
+         "ownSwordInHand": true,
+         "swordInstance": "1ca97000",
+         "swordsInParty": 4,
+         "attackBonus": 0,
+         "damageBonus": 0,
+         "facts": 19,
+         "buffs": 0,
+         "abilities": 4,
+         "toggles": 2
+        },
+        "dispelled": {
+         "unit": "d16ab765-8fa9-4ba2-b91a-9981d239e20a",
+         "inForm": false,
+         "set": 0,
+         "ownPrimary": {
+          "item": "StandardLongsword",
+          "active": true,
+          "disabled": false
+         },
+         "ownSecondary": {
+          "item": null,
+          "active": true,
+          "disabled": false
+         },
+         "handWeapon": "StandardLongsword",
+         "attackWeapon": "StandardLongsword",
+         "ownSwordInHand": true,
+         "swordInstance": "0f5e7000",
+         "swordsInParty": 4,
+         "attackBonus": 0,
+         "damageBonus": 0,
+         "facts": 19,
+         "buffs": 0,
+         "abilities": 4,
+         "toggles": 2
+        },
+        "removed": {
+         "unit": "d8b6a868-61b4-43d2-8808-32f6f3648cfe",
+         "inForm": false,
+         "set": 0,
+         "ownPrimary": {
+          "item": "StandardLongsword",
+          "active": true,
+          "disabled": false
+         },
+         "ownSecondary": {
+          "item": null,
+          "active": true,
+          "disabled": false
+         },
+         "handWeapon": "StandardLongsword",
+         "attackWeapon": "StandardLongsword",
+         "ownSwordInHand": true,
+         "swordInstance": "06747000",
+         "swordsInParty": 4,
+         "attackBonus": 0,
+         "damageBonus": 0,
+         "facts": 19,
+         "buffs": 0,
+         "abilities": 4,
+         "toggles": 2
+        },
+        "noForm": {
+         "unit": "acd96e4b-523e-4d16-99aa-07dcb606668d",
+         "inForm": false,
+         "set": 0,
+         "ownPrimary": {
+          "item": "StandardLongsword",
+          "active": true,
+          "disabled": false
+         },
+         "ownSecondary": {
+          "item": null,
+          "active": true,
+          "disabled": false
+         },
+         "handWeapon": "StandardLongsword",
+         "attackWeapon": "StandardLongsword",
+         "ownSwordInHand": true,
+         "swordInstance": "fa127000",
+         "swordsInParty": 4,
+         "attackBonus": 0,
+         "damageBonus": 0,
+         "facts": 19,
+         "buffs": 0,
+         "abilities": 4,
+         "toggles": 2
+        }
+       },
+       "3 in the form, saving": {
+        "expires": {
+         "unit": "f68a7701-6a51-478d-bd9f-2dcd2dffbe7b",
+         "inForm": true,
+         "set": 0,
+         "ownPrimary": {
+          "item": "StandardLongsword",
+          "active": true,
+          "disabled": false
+         },
+         "ownSecondary": {
+          "item": null,
+          "active": true,
+          "disabled": false
+         },
+         "handWeapon": "MasterworkWarhammer",
+         "attackWeapon": "MasterworkWarhammer",
+         "ownSwordInHand": false,
+         "swordInstance": "1ca97000",
+         "swordsInParty": 4,
+         "attackBonus": 0,
+         "damageBonus": 0,
+         "facts": 19,
+         "buffs": 1,
+         "abilities": 5,
+         "toggles": 2
+        },
+        "dispelled": {
+         "unit": "d16ab765-8fa9-4ba2-b91a-9981d239e20a",
+         "inForm": true,
+         "set": 0,
+         "ownPrimary": {
+          "item": "StandardLongsword",
+          "active": true,
+          "disabled": false
+         },
+         "ownSecondary": {
+          "item": null,
+          "active": true,
+          "disabled": false
+         },
+         "handWeapon": "MasterworkWarhammer",
+         "attackWeapon": "MasterworkWarhammer",
+         "ownSwordInHand": false,
+         "swordInstance": "0f5e7000",
+         "swordsInParty": 4,
+         "attackBonus": 0,
+         "damageBonus": 0,
+         "facts": 19,
+         "buffs": 1,
+         "abilities": 5,
+         "toggles": 2
+        },
+        "removed": {
+         "unit": "d8b6a868-61b4-43d2-8808-32f6f3648cfe",
+         "inForm": true,
+         "set": 0,
+         "ownPrimary": {
+          "item": "StandardLongsword",
+          "active": true,
+          "disabled": false
+         },
+         "ownSecondary": {
+          "item": null,
+          "active": true,
+          "disabled": false
+         },
+         "handWeapon": "MasterworkWarhammer",
+         "attackWeapon": "MasterworkWarhammer",
+         "ownSwordInHand": false,
+         "swordInstance": "06747000",
+         "swordsInParty": 4,
+         "attackBonus": 0,
+         "damageBonus": 0,
+         "facts": 19,
+         "buffs": 1,
+         "abilities": 5,
+         "toggles": 2
+        },
+        "noForm": {
+         "unit": "acd96e4b-523e-4d16-99aa-07dcb606668d",
+         "inForm": false,
+         "set": 0,
+         "ownPrimary": {
+          "item": "StandardLongsword",
+          "active": true,
+          "disabled": false
+         },
+         "ownSecondary": {
+          "item": null,
+          "active": true,
+          "disabled": false
+         },
+         "handWeapon": "StandardLongsword",
+         "attackWeapon": "StandardLongsword",
+         "ownSwordInHand": true,
+         "swordInstance": "fa127000",
+         "swordsInParty": 4,
+         "attackBonus": 0,
+         "damageBonus": 0,
+         "facts": 19,
+         "buffs": 0,
+         "abilities": 4,
+         "toggles": 2
+        }
+       },
+       "findings": [],
+       "endedBecause": "",
+       "termination": {
+        "step": "0|kmgSavedForm_setup",
+        "testFailure": "",
+        "passed": true,
+        "isolationRestored": true,
+        "cleanupAttempted": [
+         "event subscription",
+         "pause",
+         "turn-based setting",
+         "hostile",
+         "hostile blueprint"
+        ],
+        "cleanupFailures": []
+       }
+      },
+      "kmgSavedForm_continue": {
+       "stage": "continue",
+       "productLoaded": false,
+       "4 continue, in the form": {
+        "expires": {
+         "unit": "f68a7701-6a51-478d-bd9f-2dcd2dffbe7b",
+         "inForm": true,
+         "set": 0,
+         "ownPrimary": {
+          "item": "StandardLongsword",
+          "active": true,
+          "disabled": false
+         },
+         "ownSecondary": {
+          "item": null,
+          "active": true,
+          "disabled": false
+         },
+         "handWeapon": "MasterworkWarhammer",
+         "attackWeapon": "MasterworkWarhammer",
+         "ownSwordInHand": false,
+         "swordInstance": "1ca97000",
+         "swordsInParty": 4,
+         "attackBonus": 0,
+         "damageBonus": 0,
+         "facts": 19,
+         "buffs": 1,
+         "abilities": 5,
+         "toggles": 2
+        },
+        "dispelled": {
+         "unit": "d16ab765-8fa9-4ba2-b91a-9981d239e20a",
+         "inForm": true,
+         "set": 0,
+         "ownPrimary": {
+          "item": "StandardLongsword",
+          "active": true,
+          "disabled": false
+         },
+         "ownSecondary": {
+          "item": null,
+          "active": true,
+          "disabled": false
+         },
+         "handWeapon": "MasterworkWarhammer",
+         "attackWeapon": "MasterworkWarhammer",
+         "ownSwordInHand": false,
+         "swordInstance": "0f5e7000",
+         "swordsInParty": 4,
+         "attackBonus": 0,
+         "damageBonus": 0,
+         "facts": 19,
+         "buffs": 1,
+         "abilities": 5,
+         "toggles": 2
+        },
+        "removed": {
+         "unit": "d8b6a868-61b4-43d2-8808-32f6f3648cfe",
+         "inForm": true,
+         "set": 0,
+         "ownPrimary": {
+          "item": "StandardLongsword",
+          "active": true,
+          "disabled": false
+         },
+         "ownSecondary": {
+          "item": null,
+          "active": true,
+          "disabled": false
+         },
+         "handWeapon": "MasterworkWarhammer",
+         "attackWeapon": "MasterworkWarhammer",
+         "ownSwordInHand": false,
+         "swordInstance": "06747000",
+         "swordsInParty": 4,
+         "attackBonus": 0,
+         "damageBonus": 0,
+         "facts": 19,
+         "buffs": 1,
+         "abilities": 5,
+         "toggles": 2
+        },
+        "noForm": {
+         "unit": "acd96e4b-523e-4d16-99aa-07dcb606668d",
+         "inForm": false,
+         "set": 0,
+         "ownPrimary": {
+          "item": "StandardLongsword",
+          "active": true,
+          "disabled": false
+         },
+         "ownSecondary": {
+          "item": null,
+          "active": true,
+          "disabled": false
+         },
+         "handWeapon": "StandardLongsword",
+         "attackWeapon": "StandardLongsword",
+         "ownSwordInHand": true,
+         "swordInstance": "fa127000",
+         "swordsInParty": 4,
+         "attackBonus": 0,
+         "damageBonus": 0,
+         "facts": 19,
+         "buffs": 0,
+         "abilities": 4,
+         "toggles": 2
+        }
+       },
+       "secondsUntilExpiry_3": 40.0,
+       "5 continue, form ended": {
+        "expires": {
+         "unit": "f68a7701-6a51-478d-bd9f-2dcd2dffbe7b",
+         "inForm": false,
+         "set": 0,
+         "ownPrimary": {
+          "item": "StandardLongsword",
+          "active": true,
+          "disabled": false
+         },
+         "ownSecondary": {
+          "item": null,
+          "active": true,
+          "disabled": false
+         },
+         "handWeapon": "StandardLongsword",
+         "attackWeapon": "StandardLongsword",
+         "ownSwordInHand": true,
+         "swordInstance": "1ca97000",
+         "swordsInParty": 4,
+         "attackBonus": 0,
+         "damageBonus": 0,
+         "facts": 19,
+         "buffs": 0,
+         "abilities": 4,
+         "toggles": 2
+        },
+        "dispelled": {
+         "unit": "d16ab765-8fa9-4ba2-b91a-9981d239e20a",
+         "inForm": false,
+         "set": 0,
+         "ownPrimary": {
+          "item": "StandardLongsword",
+          "active": true,
+          "disabled": false
+         },
+         "ownSecondary": {
+          "item": null,
+          "active": true,
+          "disabled": false
+         },
+         "handWeapon": "StandardLongsword",
+         "attackWeapon": "StandardLongsword",
+         "ownSwordInHand": true,
+         "swordInstance": "0f5e7000",
+         "swordsInParty": 4,
+         "attackBonus": 0,
+         "damageBonus": 0,
+         "facts": 19,
+         "buffs": 0,
+         "abilities": 4,
+         "toggles": 2
+        },
+        "removed": {
+         "unit": "d8b6a868-61b4-43d2-8808-32f6f3648cfe",
+         "inForm": false,
+         "set": 0,
+         "ownPrimary": {
+          "item": "StandardLongsword",
+          "active": true,
+          "disabled": false
+         },
+         "ownSecondary": {
+          "item": null,
+          "active": true,
+          "disabled": false
+         },
+         "handWeapon": "StandardLongsword",
+         "attackWeapon": "StandardLongsword",
+         "ownSwordInHand": true,
+         "swordInstance": "06747000",
+         "swordsInParty": 4,
+         "attackBonus": 0,
+         "damageBonus": 0,
+         "facts": 19,
+         "buffs": 0,
+         "abilities": 4,
+         "toggles": 2
+        },
+        "noForm": {
+         "unit": "acd96e4b-523e-4d16-99aa-07dcb606668d",
+         "inForm": false,
+         "set": 0,
+         "ownPrimary": {
+          "item": "StandardLongsword",
+          "active": true,
+          "disabled": false
+         },
+         "ownSecondary": {
+          "item": null,
+          "active": true,
+          "disabled": false
+         },
+         "handWeapon": "StandardLongsword",
+         "attackWeapon": "StandardLongsword",
+         "ownSwordInHand": true,
+         "swordInstance": "fa127000",
+         "swordsInParty": 4,
+         "attackBonus": 0,
+         "damageBonus": 0,
+         "facts": 19,
+         "buffs": 0,
+         "abilities": 4,
+         "toggles": 2
+        }
+       },
+       "turnBasedModeBefore": true,
+       "nextAttack": {
+        "expires": {
+         "weapon": "StandardLongsword",
+         "ownSword": true,
+         "attackBonus": 3,
+         "damageDice": "1d8"
+        },
+        "dispelled": {
+         "weapon": "StandardLongsword",
+         "ownSword": true,
+         "attackBonus": 3,
+         "damageDice": "1d8"
+        },
+        "removed": {
+         "weapon": "StandardLongsword",
+         "ownSword": true,
+         "attackBonus": 3,
+         "damageDice": "1d8"
+        },
+        "noForm": {
+         "weapon": "StandardLongsword",
+         "ownSword": true,
+         "attackBonus": 3,
+         "damageDice": "1d8"
+        }
+       },
+       "6 continue, after the attack": {
+        "expires": {
+         "unit": "f68a7701-6a51-478d-bd9f-2dcd2dffbe7b",
+         "inForm": false,
+         "set": 0,
+         "ownPrimary": {
+          "item": "StandardLongsword",
+          "active": true,
+          "disabled": false
+         },
+         "ownSecondary": {
+          "item": null,
+          "active": true,
+          "disabled": false
+         },
+         "handWeapon": "StandardLongsword",
+         "attackWeapon": "StandardLongsword",
+         "ownSwordInHand": true,
+         "swordInstance": "1ca97000",
+         "swordsInParty": 4,
+         "attackBonus": 0,
+         "damageBonus": 0,
+         "facts": 19,
+         "buffs": 0,
+         "abilities": 4,
+         "toggles": 2
+        },
+        "dispelled": {
+         "unit": "d16ab765-8fa9-4ba2-b91a-9981d239e20a",
+         "inForm": false,
+         "set": 0,
+         "ownPrimary": {
+          "item": "StandardLongsword",
+          "active": true,
+          "disabled": false
+         },
+         "ownSecondary": {
+          "item": null,
+          "active": true,
+          "disabled": false
+         },
+         "handWeapon": "StandardLongsword",
+         "attackWeapon": "StandardLongsword",
+         "ownSwordInHand": true,
+         "swordInstance": "0f5e7000",
+         "swordsInParty": 4,
+         "attackBonus": 0,
+         "damageBonus": 0,
+         "facts": 19,
+         "buffs": 0,
+         "abilities": 4,
+         "toggles": 2
+        },
+        "removed": {
+         "unit": "d8b6a868-61b4-43d2-8808-32f6f3648cfe",
+         "inForm": false,
+         "set": 0,
+         "ownPrimary": {
+          "item": "StandardLongsword",
+          "active": true,
+          "disabled": false
+         },
+         "ownSecondary": {
+          "item": null,
+          "active": true,
+          "disabled": false
+         },
+         "handWeapon": "StandardLongsword",
+         "attackWeapon": "StandardLongsword",
+         "ownSwordInHand": true,
+         "swordInstance": "06747000",
+         "swordsInParty": 4,
+         "attackBonus": 0,
+         "damageBonus": 0,
+         "facts": 19,
+         "buffs": 0,
+         "abilities": 4,
+         "toggles": 2
+        },
+        "noForm": {
+         "unit": "acd96e4b-523e-4d16-99aa-07dcb606668d",
+         "inForm": false,
+         "set": 0,
+         "ownPrimary": {
+          "item": "StandardLongsword",
+          "active": true,
+          "disabled": false
+         },
+         "ownSecondary": {
+          "item": null,
+          "active": true,
+          "disabled": false
+         },
+         "handWeapon": "StandardLongsword",
+         "attackWeapon": "StandardLongsword",
+         "ownSwordInHand": true,
+         "swordInstance": "fa127000",
+         "swordsInParty": 4,
+         "attackBonus": 0,
+         "damageBonus": 0,
+         "facts": 19,
+         "buffs": 0,
+         "abilities": 4,
+         "toggles": 2
+        }
+       },
+       "7 continue, weapon sets switched and back": {
+        "expires": {
+         "unit": "f68a7701-6a51-478d-bd9f-2dcd2dffbe7b",
+         "inForm": false,
+         "set": 0,
+         "ownPrimary": {
+          "item": "StandardLongsword",
+          "active": true,
+          "disabled": false
+         },
+         "ownSecondary": {
+          "item": null,
+          "active": true,
+          "disabled": false
+         },
+         "handWeapon": "StandardLongsword",
+         "attackWeapon": "StandardLongsword",
+         "ownSwordInHand": true,
+         "swordInstance": "1ca97000",
+         "swordsInParty": 4,
+         "attackBonus": 0,
+         "damageBonus": 0,
+         "facts": 19,
+         "buffs": 0,
+         "abilities": 4,
+         "toggles": 2
+        },
+        "dispelled": {
+         "unit": "d16ab765-8fa9-4ba2-b91a-9981d239e20a",
+         "inForm": false,
+         "set": 0,
+         "ownPrimary": {
+          "item": "StandardLongsword",
+          "active": true,
+          "disabled": false
+         },
+         "ownSecondary": {
+          "item": null,
+          "active": true,
+          "disabled": false
+         },
+         "handWeapon": "StandardLongsword",
+         "attackWeapon": "StandardLongsword",
+         "ownSwordInHand": true,
+         "swordInstance": "0f5e7000",
+         "swordsInParty": 4,
+         "attackBonus": 0,
+         "damageBonus": 0,
+         "facts": 19,
+         "buffs": 0,
+         "abilities": 4,
+         "toggles": 2
+        },
+        "removed": {
+         "unit": "d8b6a868-61b4-43d2-8808-32f6f3648cfe",
+         "inForm": false,
+         "set": 0,
+         "ownPrimary": {
+          "item": "StandardLongsword",
+          "active": true,
+          "disabled": false
+         },
+         "ownSecondary": {
+          "item": null,
+          "active": true,
+          "disabled": false
+         },
+         "handWeapon": "StandardLongsword",
+         "attackWeapon": "StandardLongsword",
+         "ownSwordInHand": true,
+         "swordInstance": "06747000",
+         "swordsInParty": 4,
+         "attackBonus": 0,
+         "damageBonus": 0,
+         "facts": 19,
+         "buffs": 0,
+         "abilities": 4,
+         "toggles": 2
+        },
+        "noForm": {
+         "unit": "acd96e4b-523e-4d16-99aa-07dcb606668d",
+         "inForm": false,
+         "set": 0,
+         "ownPrimary": {
+          "item": "StandardLongsword",
+          "active": true,
+          "disabled": false
+         },
+         "ownSecondary": {
+          "item": null,
+          "active": true,
+          "disabled": false
+         },
+         "handWeapon": "StandardLongsword",
+         "attackWeapon": "StandardLongsword",
+         "ownSwordInHand": true,
+         "swordInstance": "fa127000",
+         "swordsInParty": 4,
+         "attackBonus": 0,
+         "damageBonus": 0,
+         "facts": 19,
+         "buffs": 0,
+         "abilities": 4,
+         "toggles": 2
+        }
+       },
+       "findings": [],
+       "endedBecause": "",
+       "termination": {
+        "step": "2|kmgSavedForm_continue",
+        "testFailure": "",
+        "passed": true,
+        "isolationRestored": true,
+        "cleanupAttempted": [
+         "event subscription",
+         "pause",
+         "turn-based setting",
+         "hostile",
+         "hostile blueprint"
+        ],
+        "cleanupFailures": []
+       }
+      }
+     }
+    },
+    {
+     "label": "02-saved-form-loaded",
+     "seconds": 901,
+     "verdict": "FAIL",
+     "problems": [
+      "launch timeout",
+      "no in-process loader identity was recorded",
+      "no harness result"
+     ],
+     "harness": null,
+     "log": null,
+     "activeMods": null
+    }
+   ]
+  }
+ },
+ "harnessSources": {
+  "gameOnly": {
+   "sourceCommit": "a2078b5453748cb1481d783c70d487f74acfc431",
+   "sourceTree": "5f3b1698b38efa2a6bbadf0c3f2bb6aced12b3f9",
+   "dllSha256": "53d26d924420965d7fbff92a7c63776920c77333a943bc8bbd8747cbe7869369",
+   "rebuiltFromSourceSha256": "53d26d924420965d7fbff92a7c63776920c77333a943bc8bbd8747cbe7869369",
+   "identical": true
+  },
+  "withMod, gameOnlyLaptop1": {
+   "sourceCommit": "e7d1a79530e3eb1dae0b5313fa50e964e28b1cc5",
+   "sourceTree": "fc18de0e693aa5d72a5718ef8ad97c9e22130b48",
+   "kmtestRun": "53066174826",
+   "dllSha256": "cae367696593521a77bd8dec4bcda6892cd5af640f3a6ceab75821342e8c9576",
+   "sameSourceBuiltOnDataSha256": "b97d37fb3908df4b19f160db3921b03e9eb0cfa7cd97247dbfe94b8eb208dbb6",
+   "identicalBytes": false,
+   "decompiledLines": 150279,
+   "differingLines": [
+    "here: from = default(Vector3);",
+    "here: to = default(Vector3);",
+    "here: start22 = default(Vector3);"
+   ],
+   "note": "The laptop has a newer C# compiler than DATA. Decompiled, both builds have the same program text except for the lines listed, which the compilers add themselves."
+  },
+  "gameOnlyLaptop2": {
+   "sourceCommit": "a2078b5453748cb1481d783c70d487f74acfc431",
+   "sourceTree": "5f3b1698b38efa2a6bbadf0c3f2bb6aced12b3f9",
+   "kmtestRun": "53086969362",
+   "dllSha256": "a4f03d1d1d402a4abe907cb23779f1fc12647cb5d7fb1dec603d44d05179ca70",
+   "sameSourceBuiltOnDataSha256": "53d26d924420965d7fbff92a7c63776920c77333a943bc8bbd8747cbe7869369",
+   "identicalBytes": false,
+   "decompiledLines": 152805,
+   "differingLines": [
+    "here: from = default(Vector3);",
+    "here: to = default(Vector3);",
+    "here: start22 = default(Vector3);"
+   ],
+   "note": "The laptop has a newer C# compiler than DATA. Decompiled, both builds have the same program text except for the lines listed, which the compilers add themselves."
+  }
+ }
+}
