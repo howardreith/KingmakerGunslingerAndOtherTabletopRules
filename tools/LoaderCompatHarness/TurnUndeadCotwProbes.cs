@@ -790,7 +790,8 @@ namespace KmgLoaderCompatHarness
         private const string LateUnreadablePack = "lateUnreadablePack";
         private string registrationCollisionKey, registrationStopCase, registrationLateBaselineFault;
         private const string LateMissingDuration = "lateMissingDuration";
-        private bool registrationRemoveLateDuration;
+        private const string LateUnreadableReread = "lateUnreadableReread";
+        private bool registrationRemoveLateDuration, registrationUnreadableReread;
         private string[] registrationExpectedForwardedFailures;
         internal static string UnreadablePackObservation(string pack, string stage = "entry") =>
             stage + ": localization pack " + pack + " is present but its string dictionary cannot be read, so registration would be refused after allocating objects";
@@ -1800,18 +1801,29 @@ namespace KmgLoaderCompatHarness
                 // Re-read before every factory call, including the iterations after a frame yield. Check the
                 // original baseline before a deliberate collision substitutes its private packs.
                 string stage = "before " + kind;
-                var currentInputs = LiveTurnTextInputs();
-                ObserveRegistrationText(stage, currentInputs, textBefore, entryPacks, requiredKeys);
+                IEnumerable<KeyValuePair<string, IDictionary<string, string>>> currentInputs = LiveTurnTextInputs();
                 IDictionary<string, string> privateCurrent = null;
                 if (!stoppedOnCleanupFailure && registrationRemoveLateDuration && kind == "duplicateFx")
                 {
-                    var current = currentInputs.Single(pack => pack.Key == "CurrentPack");
-                    privateCurrent = new Dictionary<string, string>(current.Value, StringComparer.Ordinal);
-                    row["privateDurationRemoved"] = privateCurrent.Remove(MissingKeyControl);
-                    var privateInputs = currentInputs.Select(pack => pack.Key == current.Key
-                        ? new KeyValuePair<string, IDictionary<string, string>>(pack.Key, privateCurrent) : pack);
-                    ObserveRegistrationText(stage, privateInputs, textBefore, entryPacks, requiredKeys);
+                    if (registrationUnreadableReread)
+                    {
+                        currentInputs = UnreadableInput(currentInputs, "CurrentPack").ToArray();
+                        row["privateUnreadableReread"] = true;
+                    }
+                    // The control only removes the key, from a private copy. The one ordinary check below must find it: a
+                    // second check here would keep the control green after the ordinary one was lost. A pack that is gone
+                    // or cannot be read by now is a real failure: it is left as read, for that same check to report.
+                    var read = currentInputs.ToArray();
+                    IDictionary<string, string> current = read.Where(pack => pack.Key == "CurrentPack").Select(pack => pack.Value).FirstOrDefault();
+                    if (current != null)
+                    {
+                        privateCurrent = new Dictionary<string, string>(current, StringComparer.Ordinal);
+                        row["privateDurationRemoved"] = privateCurrent.Remove(MissingKeyControl);
+                        currentInputs = read.Select(pack => pack.Key == "CurrentPack"
+                            ? new KeyValuePair<string, IDictionary<string, string>>(pack.Key, privateCurrent) : pack).ToArray();
+                    }
                 }
+                ObserveRegistrationText(stage, currentInputs, textBefore, entryPacks, requiredKeys);
                 try
                 {
                     if (!stoppedOnCleanupFailure)
@@ -2369,7 +2381,7 @@ namespace KmgLoaderCompatHarness
                 var negativeCases = new JObject();
                 cases["negativeControls"] = negativeCases;
                 string[] casesToCheck = { "baselineUnreadablePack", "lostForeignExtra", "coreTextCollision", "paladinExtraTextCollision",
-                    RejectedPaladinBaseline, LateUnreadablePack, LateMissingDuration };
+                    RejectedPaladinBaseline, LateUnreadablePack, LateMissingDuration, LateUnreadableReread };
                 foreach (object wait in CotwRegistrationNegativeControls(negativeCases, casesToCheck, false)) yield return wait;
             }
         }
@@ -2392,7 +2404,7 @@ namespace KmgLoaderCompatHarness
             foreach (string kind in casesToCheck)
             {
                 bool baselineCase = LateCollisionBaselineCase(kind);
-                bool missingDuration = kind == LateMissingDuration;
+                bool unreadableReread = kind == LateUnreadableReread, missingDuration = kind == LateMissingDuration || unreadableReread;
                 string key = kind == "coreTextCollision" ? CoreFeatNameKey
                     : kind == "paladinExtraTextCollision" || baselineCase ? PaladinExtraNameKey : null;
                 bool wrapped = (key == null && !missingDuration) || (baselineCase && !forwardBaselineFailure);
@@ -2401,7 +2413,8 @@ namespace KmgLoaderCompatHarness
                     registrationStopCase = wrapped ? kind : null,
                     registrationCollisionKey = wrapped ? null : key,
                     registrationLateBaselineFault = baselineCase && forwardBaselineFailure ? kind : null,
-                    registrationRemoveLateDuration = missingDuration
+                    registrationRemoveLateDuration = missingDuration,
+                    registrationUnreadableReread = unreadableReread
                 };
                 var slot = new ProbeSlot();
                 childSlots.Add(slot);
@@ -2441,7 +2454,9 @@ namespace KmgLoaderCompatHarness
                 }
                 else if (missingDuration)
                 {
-                    string observation = MissingTextKeyObservation(MissingKeyControl, "CurrentPack", "before duplicateFx");
+                    // The pack itself being unreadable is reported as such, never as the key that the control wanted to remove.
+                    string observation = unreadableReread ? UnreadablePackObservation("CurrentPack", "before duplicateFx")
+                        : MissingTextKeyObservation(MissingKeyControl, "CurrentPack", "before duplicateFx");
                     expected = new[] { ObservedPrefix + observation };
                     var boundary = childResult["registrationBoundary"];
                     var rows = boundary?["fullRegistration"];
@@ -2451,7 +2466,9 @@ namespace KmgLoaderCompatHarness
                     evidence["stoppedAfter"] = boundary?["stoppedAfter"];
                     verified = (int?)boundary?["registrationsStarted"] == 1 && (string)boundary?["stoppedAfter"] == "localization baseline" &&
                         (string)rows?["healthy"]?["extraRouteStatus"] == "present" &&
-                        (bool?)row?["privateDurationRemoved"] == true && (bool?)row?["privateDurationStillMissing"] == true;
+                        (unreadableReread ? (bool?)row?["privateUnreadableReread"] == true && row["privateDurationRemoved"] == null &&
+                            row["privateDurationStillMissing"] == null
+                        : (bool?)row?["privateDurationRemoved"] == true && (bool?)row?["privateDurationStillMissing"] == true);
                     independent = TurnUndeadObserverRules.IndependentRegistrationTestFailures(child.problems, new[] { observation });
                 }
                 else if (key == null)

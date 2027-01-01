@@ -837,6 +837,10 @@ missing. The current control also calls the validator directly, so it could
 stay green if an edit removed the ordinary guard. Route the control through
 the shared invocation point when that fixture is next edited.
 
+**Repaired later (known issue S12-C).** The control now only removes the key from a private copy. The one ordinary
+check before each registration has to find it, so losing that check would start a second registration and fail the
+control. Session: `turn-undead-registration-control`.
+
 The first-turn and registration evidence retains the original producers shown
 in the intermediate record and history map. Final game-copy observations are
 recorded separately with each admitted package, fixture, observer and restore
