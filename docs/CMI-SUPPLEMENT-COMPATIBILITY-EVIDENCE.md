@@ -226,6 +226,12 @@ Changed after `20270101T212430Z` (DATA, `supplement-saved`, FAIL 2 of 3), before
 - The check now lets all units start the first round at the same moment, as in a fight that begins in turns. It records the start of every turn and the end
   of the bonus, and gives each wielder an effect of the game itself for the same 6 seconds as a control.
 
+Changed after `20270101T231219Z` (DATA, `supplement-neighbors`, FAIL 5 of 6), before the next one:
+
+- C25, C27: the two new shots with a Flare Cartridge compared two Fighters on one target. The first shot blinds the target, so the second Fighter got +2 to
+  hit that the first did not have. Now everything that a shot left on the target is taken off and written down before the next one. The failed launch has a
+  session of its own, `supplement-fighter`. The other five launches passed and did not change.
+
 ## Results
 
 Product code: `7af94fca6`. Later commits change tests, sessions and records only. Earlier sessions on `f562201c1` and `2f49abfd6` tested
