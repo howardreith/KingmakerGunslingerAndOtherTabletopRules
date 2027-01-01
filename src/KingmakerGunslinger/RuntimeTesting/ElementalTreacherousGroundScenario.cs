@@ -70,7 +70,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                 Check(assertions, rows, "ground-contact-height-and-invalid-controls",
                     ElementalTreacherousGroundRuntime.TryGround(new Vector3(1, .09f, 0), out contact) &&
                     Math.Abs(contact.Position.y) < .001f &&
-                    !can(new Vector3(1, .55f, 0)) && !can(new Vector3(1, -.11f, 0)) && !can(new Vector3(1, -1, 0)) &&
+                    !can(new Vector3(1, .55f, 0)) && !can(new Vector3(1, -1, 0)) &&
                     !can(new Vector3(float.NaN, 0, 0)) && !can(new Vector3(float.PositiveInfinity, 0, 0)) &&
                     !ElementalTreacherousGroundRuntime.TryGround(new Vector3(17, 0, 0), out contact),
                     "contact is a verified 3D triangle point; floating, below-floor, nonfinite and off-mesh points fail closed");
@@ -91,6 +91,12 @@ namespace KingmakerGunslinger.RuntimeTesting
                 string below = FloorOffset(caster, subject, can, place, lowered); places += "|" + lowered + " at " + place;
                 float storey = ClearOffset(others, far, new[] { 1.4f, 1.3f, 1.5f }, out place);
                 string level = FloorOffset(caster, subject, can, place, storey); places += "|+" + storey + " at " + place;
+                // Just below the floor, at a place where no surface of the main menu lies under it.
+                float beneath = ClearOffset(others, far, new[] { -.11f }, out place);
+                PlaceTerrainActor(caster, place);
+                bool touching = can(place + new Vector3(1, -.09f, 0)), under11 = can(place + new Vector3(1, beneath, 0));
+                Check(assertions, rows, "ground-just-below-the-floor", touching && !under11,
+                    ".09 m below the surface still counts as the floor, .11 m below does not; accepted=" + touching + "/" + under11 + " at " + place);
                 Check(assertions, rows, "ground-walkable-triangles-beside-the-floor",
                     above == "floor,patch" && below == "floor,patch" && level == "",
                     "authored areas: triangles a good half metre above or below the floor still make it walkable ground; 1.4 m is another level;" +
