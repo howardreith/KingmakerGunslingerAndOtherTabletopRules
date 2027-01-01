@@ -127,13 +127,14 @@ namespace KmgLoaderCompatHarness
                     Expect((string)limits["upgradesOff"] == missing && (string)limits["projectsOff"] == (creates ? null : missing) && (whole ? JToken.DeepEquals(limits, complete) : ((string)limits["shown"]).StartsWith("active, but off with this version: " + (bonds ? "upgrades of" : "crafting of") + " this mod's items", StringComparison.Ordinal)),
                         key + ": the support is not what the missing member asks for: " + limits);
 
-                    // Two ordinary rests, so a project that only waited one day is seen as well.
+                    // The crafting mod finishes one project in a day. After four rests all that can be finished is; what must wait is
+                    // looked at after each of them.
                     CraftPress.Said.Clear();
-                    for (int rest = 1; rest <= 2; rest++)
+                    for (int rest = 1; rest <= 4; rest++)
                     {
                         Exception seen = null;
                         try { RestDays(caster, 1); } catch (Exception exception) { seen = exception; }
-                        bool nearDone = !InBag(near), freshDone = !projects.Contains(fresh);
+                        bool nearDone = !InBag(near), freshDone = !projects.Contains(fresh), last = rest == 4;
                         var step = new JObject
                         {
                             ["error"] = seen?.Message, ["lost"] = new JObject { ["kept"] = projects.Contains(lost), ["sameOriginal"] = ReferenceEquals(Member(lost, "UpgradeItem"), away), ["indexed"] = ReferenceEquals(index[away], lost), ["note"] = note(lost), ["resultInBag"] = InBag(results[0]) },
@@ -145,9 +146,9 @@ namespace KmgLoaderCompatHarness
                         row["rest " + rest] = step;
                         Expect(seen == null && projects.Contains(lost) && (bool)step["lost"]["sameOriginal"] && (bool)step["lost"]["indexed"] && !InBag(results[0]) && JToken.DeepEquals(awayBefore, Held(away)) && InBag(sibling) && Tokens(sibling).Length == 0,
                             key + ": the order for the missing pistol did not wait for it: " + step);
-                        Expect(nearDone == whole && projects.Contains(upgrade) == !whole && InBag(results[1]) == whole && JToken.DeepEquals(nearBefore, Held(whole ? results[1] : near)) && (whole || (bool)step["upgrade"]["indexed"]), key + ": the reachable musket: " + step);
-                        Expect(freshDone == creates && bag.Count(copy) == (creates ? 1 : 0) && (creates || creations.Contains(fresh)), key + ": the new pistol: " + step);
-                        Expect(!projects.Contains(ordinary) && !InBag(plain) && InBag(results[3]), key + ": the ordinary longsword was not finished: " + step);
+                        Expect((last ? nearDone == whole : whole || !nearDone) && projects.Contains(upgrade) == !nearDone && InBag(results[1]) == nearDone && JToken.DeepEquals(nearBefore, Held(nearDone ? results[1] : near)) && (nearDone || (bool)step["upgrade"]["indexed"]), key + ": the reachable musket: " + step);
+                        Expect((last ? freshDone == creates : creates || !freshDone) && bag.Count(copy) == (freshDone ? 1 : 0) && (freshDone || creations.Contains(fresh)), key + ": the new pistol: " + step);
+                        Expect(projects.Contains(ordinary) ? !last && InBag(plain) && !InBag(results[3]) : !InBag(plain) && InBag(results[3]), key + ": the ordinary longsword was not finished: " + step);
                     }
                     row["said"] = new JArray(CraftPress.Said);
                     Func<BlueprintItemWeapon, int> announced = item => CraftPress.Said.Count(value => value.Contains("has completed crafting <b>" + item.Name + "</b>"));
