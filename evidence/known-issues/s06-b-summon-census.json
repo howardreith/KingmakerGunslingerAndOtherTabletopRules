@@ -244,5 +244,814 @@
    ]
   },
   "howOwnersWereFound": "the list IDs occur in the files of these mods as installed on DATA"
+ },
+ "profiles": {
+  "callOfTheWildOnly": {
+   "what": "The smallest profile for this test: it reads Call of the Wild sources",
+   "run": "20261231T220216Z-umm-0.32.4-inherited-template-census",
+   "session": "inherited-template-census",
+   "machine": "OLD LAPTOP (HOWARD-LAPTOP), disposable game copy; job result recovered from the laptop, the runner itself says unknown",
+   "summarySha256": "71cda01755cbb57227120791358609b1961cf6970c5244cdba9f77c60963d58b",
+   "package": {
+    "mode": "development",
+    "version": "0.0.222",
+    "producerCommit": "d0e4610db7c9244a714e653d1bd754d21bb58f25",
+    "packageSha256": "8c1886aaac57ff759a8f13d3019f7fcc619f3ff4eaf12a013b653e52bbf6a9a3",
+    "dllSha256": "e5835f85ed2f90c0fd1ac393690fe80f4fa42406a7c224f2392d1507491124c4"
+   },
+   "loader": "umm-0.32.4",
+   "mods": {
+    "CallOfTheWild": {
+     "version": "1.14.4c-2.1",
+     "dllSha256": "4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915"
+    },
+    "KingmakerGunslinger": {
+     "dllSha256": "e5835f85ed2f90c0fd1ac393690fe80f4fa42406a7c224f2392d1507491124c4"
+    },
+    "KmgLoaderCompatHarness": {
+     "dllSha256": "71e27e3a3bc3f8ed2651034b5012eb50974ff1203fb55daaec9107edbd4dc9cf"
+    }
+   },
+   "result": "pass",
+   "restoration": {
+    "transactionSucceeded": true,
+    "registryRestored": true,
+    "ownerIntegrity": "verified",
+    "ownerSaveFiles": 118,
+    "ownerSavesUnchanged": true,
+    "ownerInstallUnchanged": true,
+    "registry": {
+     "status": "verified",
+     "sha256Before": "717132d647a520d0369005a0316492205fc5edf58256cbaa055a0086c0b09b78",
+     "sha256After": "717132d647a520d0369005a0316492205fc5edf58256cbaa055a0086c0b09b78"
+    }
+   },
+   "launches": [
+    {
+     "label": "01-inherited-template-census",
+     "seconds": 167,
+     "verdict": "PASS",
+     "problems": [],
+     "harness": null,
+     "log": null,
+     "activeMods": [
+      "CallOfTheWild 1.14.4c-2.1",
+      "KingmakerGunslinger 0.0.222",
+      "KmgLoaderCompatHarness 0.1.0"
+     ],
+     "product": {
+      "resultSha256": "a1fb9fdf10fb91612f05ce97e76aa711c63f0a6f6575e1668b8708dad5348ede",
+      "scenario": "disposable-alternate-summoning-contracts",
+      "status": "PASS",
+      "assertions": [
+       {
+        "name": "contracts-tactician-resolves",
+        "expected": "native Monster Tactician sources satisfy their contract",
+        "observed": "entries=24",
+        "status": "PASS"
+       },
+       {
+        "name": "contracts-baseline-resolves",
+        "expected": "the unmodified installed Master Summoner graph is supported",
+        "observed": "roots=9",
+        "status": "PASS"
+       },
+       {
+        "name": "contracts-rejects-unsupported-lineage",
+        "expected": "the resolver blocks the family at the changed template",
+        "observed": "MasterSummoner.tier3.template-OneD3-contract:MasterSummonerSummonIIId3:expected[  T spawn unit=76597216769b0d540aafafa07edf0cec;count=D3xSimple(1)+Rank(ProjectilesCount);level=Simple(0);link=True;control=False;pool=e71b38e5b7004ac7b046d5bbfec42d95;duration=Minutes:ZeroxSimple(0)+Rank(Default);extendable=True;after=[Kingmaker.UnitLogic.Mechanics.Actions.ContextActionApplyBuff]] actual[  T spawn unit=4109b40f6bbb49640840644cc84ada67;count=D3xSimple(1)+Rank(ProjectilesCount);level=Simple(0);link=True;control=False;pool=e71b38e5b7004ac7b046d5bbfec42d95;duration=Minutes:ZeroxSimple(0)+Rank(Default);extendable=True;after=[Kingmaker.UnitLogic.Mechanics.Actions.ContextActionApplyBuff]]",
+        "status": "PASS"
+       },
+       {
+        "name": "contracts-rejects-additional-spawn",
+        "expected": "the resolver blocks the family at the changed template",
+        "observed": "MasterSummoner.tier3.template-OneD3-contract:MasterSummonerSummonIIId3:expected[] actual[spawn unit=76597216769b0d540aafafa07edf0cec;count=D3xSimple(1)+Rank(ProjectilesCount);level=Simple(0);link=True;control=False;pool=e71b38e5b7004ac7b046d5bbfec42d95;duration=Minutes:ZeroxSimple(0)+Rank(Default);extendable=True;after=[Kingmaker.UnitLogic.Mechanics.Actions.ContextActionApplyBuff]]",
+        "status": "PASS"
+       },
+       {
+        "name": "contracts-rejects-altered-quantity",
+        "expected": "the resolver blocks the family at the changed template",
+        "observed": "MasterSummoner.tier3.template-OneD3-contract:MasterSummonerSummonIIId3:expected[  T spawn unit=76597216769b0d540aafafa07edf0cec;count=D3xSimple(1)+Rank(ProjectilesCount);level=Simple(0);link=True;control=False;pool=e71b38e5b7004ac7b046d5bbfec42d95;duration=Minutes:ZeroxSimple(0)+Rank(Default);extendable=True;after=[Kingmaker.UnitLogic.Mechanics.Actions.ContextActionApplyBuff]] actual[  T spawn unit=76597216769b0d540aafafa07edf0cec;count=D6xSimple(1)+Rank(ProjectilesCount);level=Simple(0);link=True;control=False;pool=e71b38e5b7004ac7b046d5bbfec42d95;duration=Minutes:ZeroxSimple(0)+Rank(Default);extendable=True;after=[Kingmaker.UnitLogic.Mechanics.Actions.ContextActionApplyBuff]]",
+        "status": "PASS"
+       },
+       {
+        "name": "contracts-rejects-changed-caller-condition",
+        "expected": "the resolver blocks the family at the changed template",
+        "observed": "MasterSummoner.tier3.template-OneD3-contract:MasterSummonerSummonIIId3:expected[checker CallOfTheWild.CompanionMechanics.AbilityCasterCompanionDeadOrSummonPoolEmpty{SummonPool=ae450ab8479a4c44a9ce8d6e330eed16;not=False}] actual[checker CallOfTheWild.CompanionMechanics.AbilityCasterCompanionDeadOrSummonPoolEmpty{SummonPool=e71b38e5b7004ac7b046d5bbfec42d95;not=False}]",
+        "status": "PASS"
+       },
+       {
+        "name": "contracts-unknown-option-preserved",
+        "expected": "an extra non-template option resolves as unknown and stays in the menu",
+        "observed": "inHost=True;lineage=False;kept=True",
+        "status": "PASS"
+       },
+       {
+        "name": "contracts-builder-isolation",
+        "expected": "building and then changing a child leaves its host template's execution data unchanged and shares no action object",
+        "observed": "built=13;afterBuild=True;afterMutation=True;sharedAction=False",
+        "status": "PASS"
+       },
+       {
+        "name": "contracts-own-availability-gate",
+        "expected": "the executed child's provider cache holds its own gate and none of the template's components",
+        "observed": "ownGate=True;sharedWithTemplate=False;exposed=False",
+        "status": "PASS"
+       },
+       {
+        "name": "composition-positive-control",
+        "expected": "unmodified built children and an unmodified clone keep the composed-action contract",
+        "observed": "templated=ok;ally=ok;clone=ok;branches=2",
+        "status": "PASS"
+       },
+       {
+        "name": "composition-rejects-alignment-mode",
+        "expected": "the composed-action verifier reports the changed clone precisely, a change the summon signature alone does not see, and the built child itself is unchanged",
+        "observed": "branch0:alignment-mode:expected=Caster;actual=Celestial;signature=same;subjectUnchanged=True",
+        "status": "PASS"
+       },
+       {
+        "name": "composition-rejects-replaced-native-template-buff",
+        "expected": "the composed-action verifier reports the changed clone precisely, and the built child itself is unchanged",
+        "observed": "branch0:replaced-native-template-buffs:missing=[83a8a909e7ad19b4fa57e306884cc8bd];extra=[];signature=same;subjectUnchanged=True",
+        "status": "PASS"
+       },
+       {
+        "name": "composition-rejects-template-reference",
+        "expected": "the composed-action verifier reports the changed clone precisely, and the built child itself is unchanged",
+        "observed": "branch0:template-buffs:celestial-template:expected=e03163ef9e2e4a2b9183a7a4bdaee6f3;actual=6bf442520add412fa2a3cbc1c1ea5fab;signature=same;subjectUnchanged=True",
+        "status": "PASS"
+       },
+       {
+        "name": "composition-rejects-placement",
+        "expected": "the composed-action verifier reports the changed clone precisely, and the built child itself is unchanged",
+        "observed": "placement:branch1:expected-one-final-template;actual=[Kingmaker.UnitLogic.Mechanics.Actions.ContextActionApplyBuff];signature=differs;subjectUnchanged=True",
+        "status": "PASS"
+       },
+       {
+        "name": "composition-affected-subject-positive-control",
+        "expected": "an untemplated template-inheriting child carries at least one removal action bound to the four native identities, and matches its canonical child",
+        "observed": "creature=small-air-elemental;tier=2;removalActions=2;identities=4;verify=ok",
+        "status": "PASS"
+       },
+       {
+        "name": "composition-rejects-template-removal-duplicate-identity",
+        "expected": "the composed-action verifier reports the changed clone precisely, and the built child itself is unchanged",
+        "observed": "branch0:template-removal-native-buffs:expected=[4b808ccd7e0b7bd43b10b2d47733b1a4,83a8a909e7ad19b4fa57e306884cc8bd,c707fdbe58d0c614a89a872b76777f4b,ec906031bb8766f42a37a52cf1d89836];actual=[4b808ccd7e0b7bd43b10b2d47733b1a4,83a8a909e7ad19b4fa57e306884cc8bd,83a8a909e7ad19b4fa57e306884cc8bd,c707fdbe58d0c614a89a872b76777f4b,ec906031bb8766f42a37a52cf1d89836];signature=same;subjectUnchanged=True",
+        "status": "PASS"
+       },
+       {
+        "name": "composition-rejects-template-removal-missing-identity",
+        "expected": "the composed-action verifier reports the changed clone precisely, and the built child itself is unchanged",
+        "observed": "branch0:template-removal-native-buffs:expected=[4b808ccd7e0b7bd43b10b2d47733b1a4,83a8a909e7ad19b4fa57e306884cc8bd,c707fdbe58d0c614a89a872b76777f4b,ec906031bb8766f42a37a52cf1d89836];actual=[4b808ccd7e0b7bd43b10b2d47733b1a4,c707fdbe58d0c614a89a872b76777f4b,ec906031bb8766f42a37a52cf1d89836];signature=same;subjectUnchanged=True",
+        "status": "PASS"
+       },
+       {
+        "name": "composition-rejects-template-removal-owner",
+        "expected": "the composed-action verifier reports the changed clone precisely, and the built child itself is unchanged",
+        "observed": "branch0:template-removal-owner:expected=5184af966fa84c6ebf42f6f941d5d533;actual=;signature=same;subjectUnchanged=True",
+        "status": "PASS"
+       },
+       {
+        "name": "composition-rejects-template-removal-absent",
+        "expected": "the composed-action verifier reports the changed clone precisely, and the built child itself is unchanged",
+        "observed": "placement:branch0:expected-one-final-templateremoval;actual=[Kingmaker.UnitLogic.Mechanics.Actions.ContextActionApplyBuff];signature=differs;subjectUnchanged=True",
+        "status": "PASS"
+       },
+       {
+        "name": "inherited-template-census-per-placement",
+        "expected": "every published Summon Monster and Nature's Ally ability, canonical and every child of all seven alternate families (the builder's actual creature children equal the projection's, both ways, with no missing, extra, duplicate, null or wrong-family placement), has the inherited-template disposition its placement requires: each recorded donor matches the independent donor contract and its pre-clone receipt; every canonical spawn branch is paired once with its donor branch by shape; an untemplated Summon Monster branch whose donor applies removes exactly the native identities after the donor's applications, bound to its own unit; no other placement removes or keeps an unremoved native application; deliberately templated abilities keep their project template; nothing expected is skipped; every removal with nothing to remove is listed with its reason",
+        "observed": "observations=5769/5769;bySpellFamily={\"alternate.Monster\":2400,\"alternate.NaturesAlly\":1543,\"canonical.Monster\":1238,\"canonical.NaturesAlly\":588};families=MonsterTactician:built:600/600,Summoner:built:600/600,MasterSummoner:built:600/600,Occultist:built:600/600,Naturalist:built:588/588,FeralHunter:built:588/588,Preservationist:built:367/367;branches=2262+5723;multiBranch=1744;dispositions={\"RemoveInherited\":405,\"PreserveDeliberateTemplate\":2233,\"NoInheritedTemplate\":1000,\"OutsideSummonMonster\":2131};quantityRemovals=58;deliberateTemplateAbilities=2233;justifiedRedundant=405;notRetainedShapes=3;childSetFindings=[];donors=48:unchanged=46,approvedTierOne=2,mutated=0,withheld=2;foreignSpellLists=[];donorFindings=[];findings=[];unresolved=[]",
+        "status": "PASS"
+       },
+       {
+        "name": "contracts-repeat-reconcile-idempotent",
+        "expected": "a repeated reconciliation settles without new registration, exposure or status",
+        "observed": "settled=True;sameStatuses=True;exposed=4019->4019;roots=75->75;library=112434->112434",
+        "status": "PASS"
+       },
+       {
+        "name": "contracts-library-unchanged",
+        "expected": "the fixture registers and removes nothing in the blueprint library",
+        "observed": "112434;foreign=False",
+        "status": "PASS"
+       },
+       {
+        "name": "loaded-mod-version",
+        "expected": "0.0.222",
+        "observed": "0.0.222",
+        "status": "PASS"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "withZFavoredClassAndTweakOrTreat": {
+   "what": "The same with ZFavoredClass and Tweak or Treat; Tweak or Treat needs Races Unleashed",
+   "run": "20270101T022135Z-umm-0.31.1-summon-class-lists",
+   "session": "summon-class-lists",
+   "machine": "DATA (Windows 10), disposable game copy",
+   "summarySha256": "e81ee8fd5451284c2b1d96915f42ff46908cd8b924c62040317ece7264513230",
+   "package": {
+    "mode": "development",
+    "version": "0.0.223",
+    "producerCommit": "209d64d7779efc5af889c66e36d2a3cda948f38c",
+    "packageSha256": "f6a008ccaeaef272ce114ea1afb1f02f1dd4375378e0d1dd673e61153053c248",
+    "dllSha256": "435d6b31006c7ab5ec350ff973d26846be7b2a3c9a066359f6fb010d5fd8c24b"
+   },
+   "loader": "umm-0.31.1",
+   "mods": {
+    "CallOfTheWild": {
+     "version": "1.14.4c-2.1",
+     "dllSha256": "4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915"
+    },
+    "ZFavoredClass": {
+     "version": "1.3.1",
+     "dllSha256": "dcd3adf98d1a04c30d772381e7c56ce4beff35a98bcea165aff206a2f0aac26c"
+    },
+    "RacesUnleashed": {
+     "version": "1.0.11",
+     "dllSha256": "6d18168cb90ffe60931addc8ee11e42b3ef647ef0e6d4b7ce8980d44659f4cb0"
+    },
+    "TweakOrTreat": {
+     "version": "1.1.0",
+     "dllSha256": "a518324e15632aba46d6c467b156a31e9afd282e9827dee3e79ad14673852b92"
+    },
+    "KingmakerGunslinger": {
+     "dllSha256": "435d6b31006c7ab5ec350ff973d26846be7b2a3c9a066359f6fb010d5fd8c24b"
+    },
+    "KmgLoaderCompatHarness": {
+     "dllSha256": "1e6ea9458c4eb2eb10606d4a15c9c6011ca480aeeaa8beb8fa39ac82cf97bbd8"
+    }
+   },
+   "result": "pass",
+   "restoration": {
+    "transactionSucceeded": true,
+    "registryRestored": true,
+    "ownerIntegrity": "verified",
+    "ownerSaveFiles": 95,
+    "ownerSavesUnchanged": true,
+    "ownerInstallUnchanged": true,
+    "registry": {
+     "status": "verified",
+     "sha256Before": "cde8c4b87b10ceda36b824311605c817ea48f2e4e03ecb946ce48908f158f5cb",
+     "sha256After": "cde8c4b87b10ceda36b824311605c817ea48f2e4e03ecb946ce48908f158f5cb"
+    }
+   },
+   "launches": [
+    {
+     "label": "01-class-lists",
+     "seconds": 111,
+     "verdict": "PASS",
+     "problems": [],
+     "harness": null,
+     "log": null,
+     "activeMods": [
+      "CallOfTheWild 1.14.4c-2.1",
+      "KingmakerGunslinger 0.0.223",
+      "KmgLoaderCompatHarness 0.1.0",
+      "RacesUnleashed 1.0.11",
+      "TweakOrTreat 1.1.0",
+      "ZFavoredClass 1.3.1"
+     ],
+     "product": {
+      "resultSha256": "f29b8cffece78e0df86b20617b45df8091eb1a4583421117bd47414ad49af957",
+      "scenario": "disposable-alternate-summoning-contracts",
+      "status": "PASS",
+      "assertions": [
+       {
+        "name": "contracts-tactician-resolves",
+        "expected": "native Monster Tactician sources satisfy their contract",
+        "observed": "entries=24",
+        "status": "PASS"
+       },
+       {
+        "name": "contracts-baseline-resolves",
+        "expected": "the unmodified installed Master Summoner graph is supported",
+        "observed": "roots=9",
+        "status": "PASS"
+       },
+       {
+        "name": "contracts-rejects-unsupported-lineage",
+        "expected": "the resolver blocks the family at the changed template",
+        "observed": "MasterSummoner.tier3.template-OneD3-contract:MasterSummonerSummonIIId3:expected[  T spawn unit=76597216769b0d540aafafa07edf0cec;count=D3xSimple(1)+Rank(ProjectilesCount);level=Simple(0);link=True;control=False;pool=e71b38e5b7004ac7b046d5bbfec42d95;duration=Minutes:ZeroxSimple(0)+Rank(Default);extendable=True;after=[Kingmaker.UnitLogic.Mechanics.Actions.ContextActionApplyBuff]] actual[  T spawn unit=4109b40f6bbb49640840644cc84ada67;count=D3xSimple(1)+Rank(ProjectilesCount);level=Simple(0);link=True;control=False;pool=e71b38e5b7004ac7b046d5bbfec42d95;duration=Minutes:ZeroxSimple(0)+Rank(Default);extendable=True;after=[Kingmaker.UnitLogic.Mechanics.Actions.ContextActionApplyBuff]]",
+        "status": "PASS"
+       },
+       {
+        "name": "contracts-rejects-additional-spawn",
+        "expected": "the resolver blocks the family at the changed template",
+        "observed": "MasterSummoner.tier3.template-OneD3-contract:MasterSummonerSummonIIId3:expected[] actual[spawn unit=76597216769b0d540aafafa07edf0cec;count=D3xSimple(1)+Rank(ProjectilesCount);level=Simple(0);link=True;control=False;pool=e71b38e5b7004ac7b046d5bbfec42d95;duration=Minutes:ZeroxSimple(0)+Rank(Default);extendable=True;after=[Kingmaker.UnitLogic.Mechanics.Actions.ContextActionApplyBuff]]",
+        "status": "PASS"
+       },
+       {
+        "name": "contracts-rejects-altered-quantity",
+        "expected": "the resolver blocks the family at the changed template",
+        "observed": "MasterSummoner.tier3.template-OneD3-contract:MasterSummonerSummonIIId3:expected[  T spawn unit=76597216769b0d540aafafa07edf0cec;count=D3xSimple(1)+Rank(ProjectilesCount);level=Simple(0);link=True;control=False;pool=e71b38e5b7004ac7b046d5bbfec42d95;duration=Minutes:ZeroxSimple(0)+Rank(Default);extendable=True;after=[Kingmaker.UnitLogic.Mechanics.Actions.ContextActionApplyBuff]] actual[  T spawn unit=76597216769b0d540aafafa07edf0cec;count=D6xSimple(1)+Rank(ProjectilesCount);level=Simple(0);link=True;control=False;pool=e71b38e5b7004ac7b046d5bbfec42d95;duration=Minutes:ZeroxSimple(0)+Rank(Default);extendable=True;after=[Kingmaker.UnitLogic.Mechanics.Actions.ContextActionApplyBuff]]",
+        "status": "PASS"
+       },
+       {
+        "name": "contracts-rejects-changed-caller-condition",
+        "expected": "the resolver blocks the family at the changed template",
+        "observed": "MasterSummoner.tier3.template-OneD3-contract:MasterSummonerSummonIIId3:expected[checker CallOfTheWild.CompanionMechanics.AbilityCasterCompanionDeadOrSummonPoolEmpty{SummonPool=ae450ab8479a4c44a9ce8d6e330eed16;not=False}] actual[checker CallOfTheWild.CompanionMechanics.AbilityCasterCompanionDeadOrSummonPoolEmpty{SummonPool=e71b38e5b7004ac7b046d5bbfec42d95;not=False}]",
+        "status": "PASS"
+       },
+       {
+        "name": "contracts-unknown-option-preserved",
+        "expected": "an extra non-template option resolves as unknown and stays in the menu",
+        "observed": "inHost=True;lineage=False;kept=True",
+        "status": "PASS"
+       },
+       {
+        "name": "contracts-builder-isolation",
+        "expected": "building and then changing a child leaves its host template's execution data unchanged and shares no action object",
+        "observed": "built=13;afterBuild=True;afterMutation=True;sharedAction=False",
+        "status": "PASS"
+       },
+       {
+        "name": "contracts-own-availability-gate",
+        "expected": "the executed child's provider cache holds its own gate and none of the template's components",
+        "observed": "ownGate=True;sharedWithTemplate=False;exposed=False",
+        "status": "PASS"
+       },
+       {
+        "name": "composition-positive-control",
+        "expected": "unmodified built children and an unmodified clone keep the composed-action contract",
+        "observed": "templated=ok;ally=ok;clone=ok;branches=2",
+        "status": "PASS"
+       },
+       {
+        "name": "composition-rejects-alignment-mode",
+        "expected": "the composed-action verifier reports the changed clone precisely, a change the summon signature alone does not see, and the built child itself is unchanged",
+        "observed": "branch0:alignment-mode:expected=Caster;actual=Celestial;signature=same;subjectUnchanged=True",
+        "status": "PASS"
+       },
+       {
+        "name": "composition-rejects-replaced-native-template-buff",
+        "expected": "the composed-action verifier reports the changed clone precisely, and the built child itself is unchanged",
+        "observed": "branch0:replaced-native-template-buffs:missing=[83a8a909e7ad19b4fa57e306884cc8bd];extra=[];signature=same;subjectUnchanged=True",
+        "status": "PASS"
+       },
+       {
+        "name": "composition-rejects-template-reference",
+        "expected": "the composed-action verifier reports the changed clone precisely, and the built child itself is unchanged",
+        "observed": "branch0:template-buffs:celestial-template:expected=e03163ef9e2e4a2b9183a7a4bdaee6f3;actual=6bf442520add412fa2a3cbc1c1ea5fab;signature=same;subjectUnchanged=True",
+        "status": "PASS"
+       },
+       {
+        "name": "composition-rejects-placement",
+        "expected": "the composed-action verifier reports the changed clone precisely, and the built child itself is unchanged",
+        "observed": "placement:branch1:expected-one-final-template;actual=[Kingmaker.UnitLogic.Mechanics.Actions.ContextActionApplyBuff];signature=differs;subjectUnchanged=True",
+        "status": "PASS"
+       },
+       {
+        "name": "composition-affected-subject-positive-control",
+        "expected": "an untemplated template-inheriting child carries at least one removal action bound to the four native identities, and matches its canonical child",
+        "observed": "creature=small-air-elemental;tier=2;removalActions=2;identities=4;verify=ok",
+        "status": "PASS"
+       },
+       {
+        "name": "composition-rejects-template-removal-duplicate-identity",
+        "expected": "the composed-action verifier reports the changed clone precisely, and the built child itself is unchanged",
+        "observed": "branch0:template-removal-native-buffs:expected=[4b808ccd7e0b7bd43b10b2d47733b1a4,83a8a909e7ad19b4fa57e306884cc8bd,c707fdbe58d0c614a89a872b76777f4b,ec906031bb8766f42a37a52cf1d89836];actual=[4b808ccd7e0b7bd43b10b2d47733b1a4,83a8a909e7ad19b4fa57e306884cc8bd,83a8a909e7ad19b4fa57e306884cc8bd,c707fdbe58d0c614a89a872b76777f4b,ec906031bb8766f42a37a52cf1d89836];signature=same;subjectUnchanged=True",
+        "status": "PASS"
+       },
+       {
+        "name": "composition-rejects-template-removal-missing-identity",
+        "expected": "the composed-action verifier reports the changed clone precisely, and the built child itself is unchanged",
+        "observed": "branch0:template-removal-native-buffs:expected=[4b808ccd7e0b7bd43b10b2d47733b1a4,83a8a909e7ad19b4fa57e306884cc8bd,c707fdbe58d0c614a89a872b76777f4b,ec906031bb8766f42a37a52cf1d89836];actual=[4b808ccd7e0b7bd43b10b2d47733b1a4,c707fdbe58d0c614a89a872b76777f4b,ec906031bb8766f42a37a52cf1d89836];signature=same;subjectUnchanged=True",
+        "status": "PASS"
+       },
+       {
+        "name": "composition-rejects-template-removal-owner",
+        "expected": "the composed-action verifier reports the changed clone precisely, and the built child itself is unchanged",
+        "observed": "branch0:template-removal-owner:expected=5184af966fa84c6ebf42f6f941d5d533;actual=;signature=same;subjectUnchanged=True",
+        "status": "PASS"
+       },
+       {
+        "name": "composition-rejects-template-removal-absent",
+        "expected": "the composed-action verifier reports the changed clone precisely, and the built child itself is unchanged",
+        "observed": "placement:branch0:expected-one-final-templateremoval;actual=[Kingmaker.UnitLogic.Mechanics.Actions.ContextActionApplyBuff];signature=differs;subjectUnchanged=True",
+        "status": "PASS"
+       },
+       {
+        "name": "inherited-template-census-per-placement",
+        "expected": "every published Summon Monster and Nature's Ally ability, canonical and every child of all seven alternate families (the builder's actual creature children equal the projection's, both ways, with no missing, extra, duplicate, null or wrong-family placement), has the inherited-template disposition its placement requires: each recorded donor matches the independent donor contract and its pre-clone receipt; every canonical spawn branch is paired once with its donor branch by shape; an untemplated Summon Monster branch whose donor applies removes exactly the native identities after the donor's applications, bound to its own unit; no other placement removes or keeps an unremoved native application; deliberately templated abilities keep their project template; nothing expected is skipped; every removal with nothing to remove is listed with its reason",
+        "observed": "observations=5769/5769;bySpellFamily={\"alternate.Monster\":2400,\"alternate.NaturesAlly\":1543,\"canonical.Monster\":1238,\"canonical.NaturesAlly\":588};families=MonsterTactician:built:600/600,Summoner:built:600/600,MasterSummoner:built:600/600,Occultist:built:600/600,Naturalist:built:588/588,FeralHunter:built:588/588,Preservationist:built:367/367;branches=2262+5723;multiBranch=1744;dispositions={\"RemoveInherited\":405,\"PreserveDeliberateTemplate\":2233,\"NoInheritedTemplate\":1000,\"OutsideSummonMonster\":2131};quantityRemovals=58;deliberateTemplateAbilities=2233;justifiedRedundant=405;notRetainedShapes=3;childSetFindings=[];donors=48:unchanged=46,approvedTierOne=2,mutated=0,withheld=2;foreignSpellLists=[SummonMonsterISingle:SpellListComponent:$SpellListComponent$21:8a68f3a502b14d9dad81090d8db64560@1,SummonMonsterISingle:SpellListComponent:$SpellListComponent$22:ab0d1e6d68a84799a3496e3c2e0ca222@1,SummonMonsterISingle:SpellListComponent:$SpellListComponent$23:9b517352b2aa4100bd2c05bdf38a1799@1,SummonNaturesAllyI:SpellListComponent:$SpellListComponent$6:e800e221581f46418dd27c5587c55e51@1];donorFindings=[];findings=[];unresolved=[]",
+        "status": "PASS"
+       },
+       {
+        "name": "contracts-repeat-reconcile-idempotent",
+        "expected": "a repeated reconciliation settles without new registration, exposure or status",
+        "observed": "settled=True;sameStatuses=True;exposed=4019->4019;roots=75->75;library=114556->114556",
+        "status": "PASS"
+       },
+       {
+        "name": "contracts-library-unchanged",
+        "expected": "the fixture registers and removes nothing in the blueprint library",
+        "observed": "114556;foreign=False",
+        "status": "PASS"
+       },
+       {
+        "name": "loaded-mod-version",
+        "expected": "0.0.223",
+        "observed": "0.0.223",
+        "status": "PASS"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "failedAttempt": {
+   "what": "Races Unleashed was missing, so the loader left Tweak or Treat out and the test reported an error. No census result",
+   "run": "20261231T223055Z-umm-0.32.4-inherited-template-census-class-lists",
+   "session": "inherited-template-census-class-lists",
+   "machine": "OLD LAPTOP (HOWARD-LAPTOP), disposable game copy",
+   "summarySha256": "7a2744260e177327fe7de5397cbab02b331562dba9fe8992f113e73dbeafc4f2",
+   "package": {
+    "mode": "development",
+    "version": "0.0.222",
+    "producerCommit": "d0e4610db7c9244a714e653d1bd754d21bb58f25",
+    "packageSha256": "8c1886aaac57ff759a8f13d3019f7fcc619f3ff4eaf12a013b653e52bbf6a9a3",
+    "dllSha256": "e5835f85ed2f90c0fd1ac393690fe80f4fa42406a7c224f2392d1507491124c4"
+   },
+   "loader": "umm-0.32.4",
+   "mods": {
+    "CallOfTheWild": {
+     "version": "1.14.4c-2.1",
+     "dllSha256": "4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915"
+    },
+    "ZFavoredClass": {
+     "version": "1.3.1",
+     "dllSha256": "dcd3adf98d1a04c30d772381e7c56ce4beff35a98bcea165aff206a2f0aac26c"
+    },
+    "TweakOrTreat": {
+     "version": "1.1.0",
+     "dllSha256": "a518324e15632aba46d6c467b156a31e9afd282e9827dee3e79ad14673852b92"
+    },
+    "KingmakerGunslinger": {
+     "dllSha256": "e5835f85ed2f90c0fd1ac393690fe80f4fa42406a7c224f2392d1507491124c4"
+    },
+    "KmgLoaderCompatHarness": {
+     "dllSha256": "71e27e3a3bc3f8ed2651034b5012eb50974ff1203fb55daaec9107edbd4dc9cf"
+    }
+   },
+   "result": "fail",
+   "restoration": {
+    "transactionSucceeded": true,
+    "registryRestored": true,
+    "ownerIntegrity": "verified",
+    "ownerSaveFiles": 118,
+    "ownerSavesUnchanged": true,
+    "ownerInstallUnchanged": true,
+    "registry": {
+     "status": "verified",
+     "sha256Before": "717132d647a520d0369005a0316492205fc5edf58256cbaa055a0086c0b09b78",
+     "sha256After": "717132d647a520d0369005a0316492205fc5edf58256cbaa055a0086c0b09b78"
+    }
+   },
+   "launches": [
+    {
+     "label": "01-inherited-template-census-class-lists",
+     "seconds": 140,
+     "verdict": "FAIL",
+     "problems": [
+      "product disposable-alternate-summoning-contracts: ERROR"
+     ],
+     "harness": null,
+     "log": null,
+     "activeMods": [
+      "CallOfTheWild 1.14.4c-2.1",
+      "KingmakerGunslinger 0.0.222",
+      "KmgLoaderCompatHarness 0.1.0",
+      "ZFavoredClass 1.3.1"
+     ],
+     "product": {
+      "resultSha256": "b45d3fd28fdc196b7e1375b8e6cd2b317c59d58f5935ae5f7aad382f19042a6d",
+      "scenario": "disposable-alternate-summoning-contracts",
+      "status": "ERROR",
+      "assertions": []
+     }
+    }
+   ]
+  }
+ },
+ "comparison": {
+  "what": "All recorded placements of the two profiles, and the two parents that change when the menus are published",
+  "placements": {
+   "records": [
+    5769,
+    5769
+   ],
+   "sameKeys": true,
+   "different": []
+  },
+  "callOfTheWildOnly": {
+   "reportSha256": "be4376ed0496a5596bf2df2c722ff32c14a83e0cd7c6a6b410dd57f918dc4ae1",
+   "tierOneParents": [
+    {
+     "parent": "8fd74eddd9b6c224693d9ab241f25e84:SummonMonsterISingle",
+     "componentsBeforePublication": 29,
+     "componentsNow": 30,
+     "menuAtPosition": 29,
+     "afterTheMenu": [],
+     "originalComponentsKeptInOrder": true,
+     "publicationRecord": "consistent",
+     "differencesExcludingMenu": [],
+     "templateBuffsOfThePreservedSpell": [
+      "6fcdf014694b2b542a867763b4369cb3",
+      "c707fdbe58d0c614a89a872b76777f4b",
+      "83a8a909e7ad19b4fa57e306884cc8bd"
+     ],
+     "menuChildren": 7,
+     "expectedOwnedChildren": 7,
+     "placements": [
+      {
+       "caller": "canonical",
+       "placements": 21,
+       "templated": true,
+       "donorApplied": [
+        "83a8a909e7ad19b4fa57e306884cc8bd",
+        "c707fdbe58d0c614a89a872b76777f4b"
+       ],
+       "donorBranchApplies": [
+        true
+       ],
+       "expected": "PreserveDeliberateTemplate"
+      },
+      {
+       "caller": "alternate:MonsterTactician",
+       "placements": 7,
+       "templated": true,
+       "donorApplied": [
+        "83a8a909e7ad19b4fa57e306884cc8bd",
+        "c707fdbe58d0c614a89a872b76777f4b"
+       ],
+       "donorBranchApplies": [
+        true
+       ],
+       "expected": "PreserveDeliberateTemplate"
+      },
+      {
+       "caller": "alternate:Summoner",
+       "placements": 7,
+       "templated": true,
+       "donorApplied": [
+        "83a8a909e7ad19b4fa57e306884cc8bd",
+        "c707fdbe58d0c614a89a872b76777f4b"
+       ],
+       "donorBranchApplies": [
+        true
+       ],
+       "expected": "PreserveDeliberateTemplate"
+      },
+      {
+       "caller": "alternate:MasterSummoner",
+       "placements": 7,
+       "templated": true,
+       "donorApplied": [
+        "83a8a909e7ad19b4fa57e306884cc8bd",
+        "c707fdbe58d0c614a89a872b76777f4b"
+       ],
+       "donorBranchApplies": [
+        true
+       ],
+       "expected": "PreserveDeliberateTemplate"
+      },
+      {
+       "caller": "alternate:Occultist",
+       "placements": 7,
+       "templated": true,
+       "donorApplied": [
+        "83a8a909e7ad19b4fa57e306884cc8bd",
+        "c707fdbe58d0c614a89a872b76777f4b"
+       ],
+       "donorBranchApplies": [
+        true
+       ],
+       "expected": "PreserveDeliberateTemplate"
+      }
+     ]
+    },
+    {
+     "parent": "c6147854641924442a3bb736080cfeb6:SummonNaturesAllyI",
+     "componentsBeforePublication": 16,
+     "componentsNow": 17,
+     "menuAtPosition": 16,
+     "afterTheMenu": [],
+     "originalComponentsKeptInOrder": true,
+     "publicationRecord": "consistent",
+     "differencesExcludingMenu": [],
+     "templateBuffsOfThePreservedSpell": [
+      "2c3b98e56c1b4e9479f692d7ef95b2d2"
+     ],
+     "menuChildren": 9,
+     "expectedOwnedChildren": 9,
+     "placements": [
+      {
+       "caller": "canonical",
+       "placements": 9,
+       "templated": false,
+       "donorApplied": [],
+       "donorBranchApplies": [
+        false
+       ],
+       "expected": "OutsideSummonMonster"
+      },
+      {
+       "caller": "alternate:Naturalist",
+       "placements": 9,
+       "templated": false,
+       "donorApplied": [],
+       "donorBranchApplies": [
+        false
+       ],
+       "expected": "OutsideSummonMonster"
+      },
+      {
+       "caller": "alternate:FeralHunter",
+       "placements": 9,
+       "templated": false,
+       "donorApplied": [],
+       "donorBranchApplies": [
+        false
+       ],
+       "expected": "OutsideSummonMonster"
+      },
+      {
+       "caller": "alternate:Preservationist",
+       "placements": 9,
+       "templated": false,
+       "donorApplied": [],
+       "donorBranchApplies": [
+        false
+       ],
+       "expected": "OutsideSummonMonster"
+      }
+     ]
+    }
+   ]
+  },
+  "withZFavoredClassAndTweakOrTreat": {
+   "reportSha256": "2f9abe5664b6b7ade2d8708b3bba9322082e05c82693831dc1b61a2ae6be788d",
+   "tierOneParents": [
+    {
+     "parent": "8fd74eddd9b6c224693d9ab241f25e84:SummonMonsterISingle",
+     "componentsBeforePublication": 29,
+     "componentsNow": 33,
+     "menuAtPosition": 29,
+     "afterTheMenu": [
+      "Kingmaker.Blueprints.Classes.Spells.SpellListComponent:$SpellListComponent$21",
+      "Kingmaker.Blueprints.Classes.Spells.SpellListComponent:$SpellListComponent$22",
+      "Kingmaker.Blueprints.Classes.Spells.SpellListComponent:$SpellListComponent$23"
+     ],
+     "originalComponentsKeptInOrder": true,
+     "publicationRecord": "consistent",
+     "differencesExcludingMenu": [],
+     "templateBuffsOfThePreservedSpell": [
+      "6fcdf014694b2b542a867763b4369cb3",
+      "c707fdbe58d0c614a89a872b76777f4b",
+      "83a8a909e7ad19b4fa57e306884cc8bd"
+     ],
+     "menuChildren": 8,
+     "expectedOwnedChildren": 7,
+     "placements": [
+      {
+       "caller": "canonical",
+       "placements": 21,
+       "templated": true,
+       "donorApplied": [
+        "83a8a909e7ad19b4fa57e306884cc8bd",
+        "c707fdbe58d0c614a89a872b76777f4b"
+       ],
+       "donorBranchApplies": [
+        true
+       ],
+       "expected": "PreserveDeliberateTemplate"
+      },
+      {
+       "caller": "alternate:MonsterTactician",
+       "placements": 7,
+       "templated": true,
+       "donorApplied": [
+        "83a8a909e7ad19b4fa57e306884cc8bd",
+        "c707fdbe58d0c614a89a872b76777f4b"
+       ],
+       "donorBranchApplies": [
+        true
+       ],
+       "expected": "PreserveDeliberateTemplate"
+      },
+      {
+       "caller": "alternate:Summoner",
+       "placements": 7,
+       "templated": true,
+       "donorApplied": [
+        "83a8a909e7ad19b4fa57e306884cc8bd",
+        "c707fdbe58d0c614a89a872b76777f4b"
+       ],
+       "donorBranchApplies": [
+        true
+       ],
+       "expected": "PreserveDeliberateTemplate"
+      },
+      {
+       "caller": "alternate:MasterSummoner",
+       "placements": 7,
+       "templated": true,
+       "donorApplied": [
+        "83a8a909e7ad19b4fa57e306884cc8bd",
+        "c707fdbe58d0c614a89a872b76777f4b"
+       ],
+       "donorBranchApplies": [
+        true
+       ],
+       "expected": "PreserveDeliberateTemplate"
+      },
+      {
+       "caller": "alternate:Occultist",
+       "placements": 7,
+       "templated": true,
+       "donorApplied": [
+        "83a8a909e7ad19b4fa57e306884cc8bd",
+        "c707fdbe58d0c614a89a872b76777f4b"
+       ],
+       "donorBranchApplies": [
+        true
+       ],
+       "expected": "PreserveDeliberateTemplate"
+      }
+     ]
+    },
+    {
+     "parent": "c6147854641924442a3bb736080cfeb6:SummonNaturesAllyI",
+     "componentsBeforePublication": 16,
+     "componentsNow": 18,
+     "menuAtPosition": 16,
+     "afterTheMenu": [
+      "Kingmaker.Blueprints.Classes.Spells.SpellListComponent:$SpellListComponent$6"
+     ],
+     "originalComponentsKeptInOrder": true,
+     "publicationRecord": "consistent",
+     "differencesExcludingMenu": [],
+     "templateBuffsOfThePreservedSpell": [
+      "2c3b98e56c1b4e9479f692d7ef95b2d2"
+     ],
+     "menuChildren": 10,
+     "expectedOwnedChildren": 9,
+     "placements": [
+      {
+       "caller": "canonical",
+       "placements": 9,
+       "templated": false,
+       "donorApplied": [],
+       "donorBranchApplies": [
+        false
+       ],
+       "expected": "OutsideSummonMonster"
+      },
+      {
+       "caller": "alternate:Naturalist",
+       "placements": 9,
+       "templated": false,
+       "donorApplied": [],
+       "donorBranchApplies": [
+        false
+       ],
+       "expected": "OutsideSummonMonster"
+      },
+      {
+       "caller": "alternate:FeralHunter",
+       "placements": 9,
+       "templated": false,
+       "donorApplied": [],
+       "donorBranchApplies": [
+        false
+       ],
+       "expected": "OutsideSummonMonster"
+      },
+      {
+       "caller": "alternate:Preservationist",
+       "placements": 9,
+       "templated": false,
+       "donorApplied": [],
+       "donorBranchApplies": [
+        false
+       ],
+       "expected": "OutsideSummonMonster"
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "harnessSource": {
+  "sourceCommit": "209d64d7779efc5af889c66e36d2a3cda948f38c",
+  "sourceTree": "a2490c363c27c702b18e654a580e814665d77c65",
+  "dllSha256": "1e6ea9458c4eb2eb10606d4a15c9c6011ca480aeeaa8beb8fa39ac82cf97bbd8",
+  "rebuiltFromSourceSha256": "1e6ea9458c4eb2eb10606d4a15c9c6011ca480aeeaa8beb8fa39ac82cf97bbd8",
+  "identical": true,
+  "note": "the harness of the DATA run, rebuilt from its source; the laptop built its own copy, whose hash is in that run"
  }
 }

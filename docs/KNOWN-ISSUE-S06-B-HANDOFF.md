@@ -6,9 +6,12 @@ Players are not affected. Only a check of this mod's own summon menus changes.
 
 ## Scope
 
-- Base: `master` at `bfa1090a6518b9b006ddb6ea8ab914bfd60a026f` (v0.0.222), still current at the check before handoff.
-- Other open PRs, checked at intake and again before handoff (31 December 2026, 12:52): #303 (`664ef57df`), #329 (`dd2989d62`), #331 (`f562201c1`), #332 (`b59b8352e`) and #333 (`3080939da`), all drafts. Shared with them are only registration lines: `Program.cs` (#329, #331, #332).
-- Changed: `Summoning/InheritedTemplateCastContracts.cs`, the census scenario and a domain test.
+- Base: `master` at `2b7528ee5fc65dfc7e5236d84435a93b3222e2a3` (v0.0.223), merged into this branch and still current at the check before handoff.
+  The work started on `bfa1090a6` (v0.0.222).
+- Other open PRs, checked at intake and again before handoff (31 December 2026, 21:24), all drafts: #303 (`664ef57df`), #331 (`7af94fca6`),
+  #332 (`fba749676`), #333 (`3080939da`), #335 (`d1e2ee1c5`), #336 (`929f4af60`), #337 (`3a674eddf`), #338 (`621a67207`), #339
+  (`2690b8bf7`) and #341 (`d9d8d7d99`). Shared are only registration lines in `Program.cs` (#331, #332, #339, #341).
+- Changed: `Summoning/InheritedTemplateCastContracts.cs`, the census scenario, two domain tests and a session file.
 
 ## Cause and change
 
@@ -17,28 +20,60 @@ three more class lists, and Tweak or Treat the second on one, after this mod had
 the menu. The census took each of these four entries for damage to the menu.
 
 The census now names what was added. It sets aside exactly one kind of addition: a listing on another class's spell list, after the
-published parts, at this spell's own level, for a list that is not named yet. Every other addition, replacement or changed template still
-fails.
+published parts, at this spell's own level, for a list that is not named yet. Without such a listing the spell must still hold the very
+array that was published; an equal copy fails. With one, every published part must be the same object in the same order. Every other
+addition, replacement or changed template still fails.
 
 ## Proof
 
-Native scenario `disposable-alternate-summoning-contracts`, both times on the old laptop. [Sanitized record](../evidence/known-issues/s06-b-summon-census.json).
+Native scenario `disposable-alternate-summoning-contracts`. [Sanitized record](../evidence/known-issues/s06-b-summon-census.json).
 
-| | Baseline, v0.0.217 (`b7b3d5948`), 24 December | This branch (`a0f1a0dbe`), 31 December |
+**With and without the two mods, on the corrected census:**
+
+| | Call of the Wild only | Plus ZFavoredClass, Races Unleashed, Tweak or Treat |
+|---|---|---|
+| Machine, run | Old laptop, `20261231T220216Z` | DATA, `20270101T022135Z` |
+| Build | v0.0.222 with this change (`d0e4610db`), DLL `e5835f85…` | v0.0.223 with this change (`209d64d77`), DLL `435d6b31…` |
+| Assertions | 23 of 23 | 23 of 23 |
+| Entries on further class lists | None | Four: three for Summon Monster I, one for Summon Nature's Ally I |
+| The two published menus | Both correct, 7 and 9 creatures | The same |
+| Placement records | 5769 | 5769, every record identical |
+
+- Versions: Call of the Wild 1.14.4c-2.1, ZFavoredClass 1.3.1, Races Unleashed 1.0.11 and Tweak or Treat 1.1.0. Tweak or Treat does not load
+  without Races Unleashed; a first attempt without it gave no census result and is kept in the record.
+- Templates: all 49 placements that come from Summon Monster I apply the same two native template buffs as their source, and keep the template
+  they are meant to have. The 36 from Summon Nature's Ally I apply none. This is the same in both profiles.
+- **Observed:** the four entries appear only when these mods are active. **Concluded, not observed in the game:** which of them adds which entry.
+  The IDs of three lists occur only in ZFavoredClass's own files, the fourth only in Tweak or Treat's.
+
+**The original failure and the first corrected run, both on the old laptop with its eleven mods:**
+
+| | Baseline, v0.0.217 (`b7b3d5948`), 24 December | First version of this change (`a0f1a0dbe`), 31 December |
 |---|---|---|
 | Runner job | 51635751543 | 53006689278 |
 | Assertions | 22 of 23; the census failed | 23 of 23 |
 | Summon Monster I | Four additions instead of one, not named | The menu, and three class lists of ZFavoredClass |
 | Summon Nature's Ally I | Two additions instead of one, not named | The menu, and one class list of Tweak or Treat |
-| The other 46 of 48 recorded spells | Unchanged | Unchanged |
 
-- The two census files are the same in v0.0.217 and v0.0.222, so the older baseline also stands for the current release. It was not repeated.
-- **The runner itself reports `unknown` for job 53006689278.** The test finished, but GitHub refused the upload because the account's artifact
-  storage was full. `kmtest` recovered the verdict `pass` from the laptop. The job was not repeated.
-- The laptop's mod folder and loader settings were restored exactly.
-- That broken input still fails is shown by the domain test, not in the game: the same list twice, another spell level, an entry without a
-  list, an entry before the menu, a list the spell already names, an entry in place of the menu, and a changed template beside an entry.
-- Wide gate (`-Filter .`): 3555 of 3559 registered tests, 0 failures.
+- The two census files are the same in v0.0.217 and on `master` today, so the older baseline still stands. It was not repeated.
+- **The runner itself reports `unknown` for job 53006689278 and for the laptop run with Call of the Wild only.** Both tests finished, but GitHub
+  refused the upload because the account's artifact storage was full. `kmtest` recovered the verdict `pass` from the laptop. Neither was repeated.
+- That broken input still fails is shown by two domain tests, not in the game: the same list twice, another spell level, an entry without a
+  list, an entry before the menu, a list the spell already names, an entry in place of the menu, a changed template beside an entry; an equal copy
+  of the array, and with an entry present a replaced original part, a replaced menu, a missing part and any other extra part.
+- Wide gate (`-Filter .`): 0 failures; the count is in the controller's record.
+
+## Restoration
+
+| | The two runs of the table with and without the mods | Job 53006689278 |
+|---|---|---|
+| Game and mods | Disposable copy; the installation and its mods are unchanged | The mod folder has the same hash as before |
+| Saves | Unchanged | Not recorded |
+| Registry, which holds the game's settings and the resolution | Same hash before and after | Not recorded |
+| Loader settings (`Params.xml`) | Part of the disposable copy | Restored |
+| Transaction | Completed | Reported as verified |
+
+What was not recorded for the older job stays unknown. No conclusion here rests on it.
 
 ## Limits
 
