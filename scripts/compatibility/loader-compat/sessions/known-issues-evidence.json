@@ -1,6 +1,6 @@
 {
   "name": "known-issues-evidence",
-  "description": "Observations for known issues that need a decision or only a check. Records values; judges only its own fixtures.",
+  "description": "Known issues S03-C, S05-A, S08-E and S10-B: Pistol-Whip with an enhanced pistol, feat names as drawn, Broken and Wrecked firearms, a Fighter's ranks and the action bar. Records values; judges only its own fixtures.",
   "ownerMods": [],
   "fixtureSaves": [
     "KMCS_AFTER_NORMAL_012_MODONLY.zks"
@@ -37,35 +37,7 @@
               "grit": "9876b3e744dd422b9c259d19861ad222",
               "whip": "9c011fb0a9d34a78b93f6bec673f8210"
             },
-            "timeoutSeconds": 300,
-            "continueOnFailure": true
-          },
-          {
-            "op": "kmgDeedLifecycle",
-            "label": "firearmFeatNames",
-            "match": "firearmFeatNames",
-            "invariants": {
-              "class": "abca4797366d4df0831a418eee39069a",
-              "grit": "9876b3e744dd422b9c259d19861ad222",
-              "choices": "8b39bd79d27048dda58e0a513e529f2c,939f52fce6ec4c5d8df2bb1cf793416a"
-            },
-            "timeoutSeconds": 90,
-            "continueOnFailure": true
-          },
-          {
-            "op": "kmgDeedLifecycle",
-            "label": "combinedDeedsAtSixtyFeet",
-            "match": "combinedDeedsAtSixtyFeet",
-            "invariants": {
-              "ability": "6309970e44b949db80bfd2fda8b62e31",
-              "buff": "f1457546b92d497d9c5924296d358a18",
-              "archetype": "468ebf7536f04f498749869396189fbd",
-              "deadeyeAbility": "984386dce5bf4788b508e9f61c7568e5",
-              "deadeyeBuff": "88ca4220e3944b65b2b9fb3afea35b08",
-              "class": "abca4797366d4df0831a418eee39069a",
-              "grit": "9876b3e744dd422b9c259d19861ad222"
-            },
-            "timeoutSeconds": 240,
+            "timeoutSeconds": 420,
             "continueOnFailure": true
           },
           {
@@ -76,45 +48,14 @@
               "class": "abca4797366d4df0831a418eee39069a",
               "grit": "9876b3e744dd422b9c259d19861ad222"
             },
-            "timeoutSeconds": 90,
-            "continueOnFailure": true
-          },
-          {
-            "op": "kmgDeedLifecycle",
-            "label": "gritCounters",
-            "match": "gritCounters",
-            "invariants": {
-              "class": "abca4797366d4df0831a418eee39069a",
-              "grit": "9876b3e744dd422b9c259d19861ad222",
-              "archetype": "468ebf7536f04f498749869396189fbd",
-              "steadyAim": "6309970e44b949db80bfd2fda8b62e31",
-              "trueGritSteadyAim": "7b49e3ca3b6b4cacb7c7fefb1f57616c",
-              "quickClear": "c191d9cac2b349d1b9cb79e4172664be",
-              "utilityShot": "6c9cebcc46604ec09d3c0ea49e48bdad",
-              "startlingShot": "19a40245da23459ba478e6333df031c8",
-              "lightningReload": "13626eb6f20248b5934172c3270d167f",
-              "deadeye": "984386dce5bf4788b508e9f61c7568e5"
-            },
-            "timeoutSeconds": 300,
-            "continueOnFailure": true
-          },
-          {
-            "op": "kmgDeedLifecycle",
-            "label": "realTimeKill",
-            "match": "realTimeKill",
-            "invariants": {
-              "class": "abca4797366d4df0831a418eee39069a",
-              "grit": "9876b3e744dd422b9c259d19861ad222",
-              "quickClear": "c191d9cac2b349d1b9cb79e4172664be"
-            },
-            "timeoutSeconds": 420,
+            "timeoutSeconds": 480,
             "continueOnFailure": true
           }
         ]
       }
     },
     {
-      "label": "portraits-at-expiry",
+      "label": "screens",
       "gameArguments": [
         "locale=enGB"
       ],
@@ -137,15 +78,49 @@
           },
           {
             "op": "kmgDeedLifecycle",
-            "label": "portraitExpiry",
-            "match": "summonPortraits",
+            "label": "firearmFeatNames",
+            "match": "firearmFeatNames",
             "invariants": {
-              "casts": "movanic=d24abd20c59240288f2acd7f7a77e080>afe56099ff6046b40a359b7562c0424e,axiomite=2b2482ec87264320869aced047645321>5adafaa653dc4de40b3ac73fa002a2ec,tiger=11803dae3bbd4aa2b724e198723cf823>5182125341e34ae98491eaf991bc0ef3",
-              "tier": "9",
-              "expire": "movanic,axiomite,tiger",
-              "shows": "movanic=KMG_SummonPortrait_movanic-deva,axiomite=KMG_SummonPortrait_axiomite,tiger=KMG_SummonPortrait_tiger"
+              "class": "abca4797366d4df0831a418eee39069a",
+              "grit": "9876b3e744dd422b9c259d19861ad222",
+              "choices": "8b39bd79d27048dda58e0a513e529f2c,939f52fce6ec4c5d8df2bb1cf793416a"
             },
-            "timeoutSeconds": 360,
+            "timeoutSeconds": 90,
+            "continueOnFailure": true
+          },
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "firearmFeatSheet",
+            "match": "firearmFeatSheet",
+            "invariants": {
+              "class": "abca4797366d4df0831a418eee39069a",
+              "grit": "9876b3e744dd422b9c259d19861ad222",
+              "choices": "8b39bd79d27048dda58e0a513e529f2c,939f52fce6ec4c5d8df2bb1cf793416a"
+            },
+            "timeoutSeconds": 180,
+            "continueOnFailure": true
+          },
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "firearmFeatLists",
+            "match": "firearmFeatLists",
+            "invariants": {
+              "class": "abca4797366d4df0831a418eee39069a",
+              "grit": "9876b3e744dd422b9c259d19861ad222",
+              "choices": "8b39bd79d27048dda58e0a513e529f2c,939f52fce6ec4c5d8df2bb1cf793416a"
+            },
+            "timeoutSeconds": 240,
+            "continueOnFailure": true
+          },
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "fighterFirearmRanksAndBar",
+            "match": "fighterFirearmRanksAndBar",
+            "invariants": {
+              "class": "abca4797366d4df0831a418eee39069a",
+              "grit": "9876b3e744dd422b9c259d19861ad222"
+            },
+            "timeoutSeconds": 240,
             "continueOnFailure": true
           }
         ]

@@ -79,25 +79,31 @@ namespace KmgLoaderCompatHarness
                 [3] = ResourcesLibrary.TryGetBlueprint<BlueprintItemEnchantment>("80bb8a737579e35498177e1e3c75899b") };
             Record["enchantments"] = string.Join(",", enchantments.Values.Where(value => value != null).Select(value => value.name));
             FindProjectileLane(out Vector3 from, out Vector3 to);
-            var silenced = SilenceOthers();
-            UnitEntityData actor = Gunslinger("PistolWhip", from, 3, 14);
-            UnitEntityData target = Dummy(actor, from + (to - from).normalized * 1.6f);
-            var reader = new WhipReader { Actor = actor };
-            actor.IsBrainActive = false;
-            actor.Stats.Strength.BaseValue = 10;
-            observer.Shooters.Add(actor);
-            IDisposable watching = EventBus.Subscribe(reader);
-            try
+            UnitEntityData actor = null, target = null;
+            var reader = new WhipReader { Row = new JObject() };
+            using (QuietArea())
+            using (HoldNewUnits("the Gunslinger and the target"))
+            using (HoldFight(() => new[] { actor, target }))
+            using (tentacles.Hold("chosen rolls", CancelNatural))
+            using (tentacles.Hold("attack reader", () => EventBus.Unsubscribe(reader)))
             {
+                actor = reader.Actor = Gunslinger("PistolWhip", from, 3, 14);
+                target = Dummy(actor, from + (to - from).normalized * 1.6f);
+                actor.IsBrainActive = false;
+                actor.Stats.Strength.BaseValue = 10;
+                observer.Shooters.Add(actor);
+                EventBus.Subscribe(reader);
                 Fight(actor, target);
                 yield return GameSeconds(0.4);
                 foreach (var form in new[] { new { Name = "pistol", Kind = "Pistol", Off = false }, new { Name = "pistol in the off hand", Kind = "Pistol", Off = true },
                     new { Name = "musket", Kind = "Musket", Off = false } })
                 foreach (KeyValuePair<int, BlueprintItemEnchantment> bonus in enchantments)
-                foreach (int natural in bonus.Key == 1 ? new[] { 12, 1 } : new[] { 12 })
+                // 0 stands for the game's own dice: the deed is repeated until it hits without a critical.
+                foreach (int natural in bonus.Key == 1 ? new[] { 0, 12, 1 } : new[] { 0, 12 })
+                for (int attempt = 1; attempt <= (natural == 0 ? 15 : 1); attempt++)
                 {
-                    string name = form.Name + " +" + bonus.Key + (natural == 1 ? ", natural 1" : "");
-                    var row = new JObject();
+                    string name = form.Name + " +" + bonus.Key + (natural == 0 ? ", own dice " + attempt : ", chosen roll " + natural);
+                    var row = new JObject { ["rollChosenByTheTest"] = natural != 0 };
                     rows[name] = row;
                     ItemEntityWeapon weapon = Equip(actor, Firearm(form.Kind));
                     if (form.Off)
@@ -114,7 +120,9 @@ namespace KmgLoaderCompatHarness
                     yield return GameSeconds(0.3);
                     reader.Row = row;
                     int before = Grit(actor);
-                    QueueNatural(natural);
+                    if (natural != 0) QueueNatural(natural);
+                    row["held"] = new JObject { ["weapon"] = weapon.Blueprint.name, ["hand"] = ReferenceEquals(actor.Body.PrimaryHand.MaybeWeapon, weapon) ? "main" :
+                        ReferenceEquals(actor.Body.SecondaryHand.MaybeWeapon, weapon) ? "off" : "none" };
                     var command = Use(actor, deed, target, row);
                     yield return Finished(command);
                     yield return GameSeconds(0.5);
@@ -125,19 +133,16 @@ namespace KmgLoaderCompatHarness
                     reader.Row = new JObject();
                     actor.Commands.InterruptAll(true);
                     Expect((int)row["itemEnhancement"] == bonus.Key, name + ": the weapon does not have the wanted enhancement");
-                    Expect(row["attacks"] is JArray attacks && attacks.Count == 1 && !(bool)attacks[0]["autoHit"] && (int)attacks[0]["natural"] == natural,
-                        name + ": the deed did not make one ordinary roll of " + natural);
+                    Expect(row["attacks"] is JArray attacks && attacks.Count == 1 && !(bool)attacks[0]["autoHit"] && (natural == 0 || (int)attacks[0]["natural"] == natural),
+                        name + ": the deed did not make one ordinary roll");
+                    Expect((string)row["held"]["hand"] == (form.Off ? "off" : "main"), name + ": the gun is in the wrong hand");
                     if (form.Off) actor.Body.SecondaryHand.RemoveItem(false); else actor.Body.PrimaryHand.RemoveItem(false);
                     weapon.Dispose();
+                    if (natural != 0) continue;
+                    JToken own = (row["attacks"] as JArray)?.FirstOrDefault();
+                    if (own != null && (bool)own["hit"] && !(bool)own["critical"]) break;
+                    Expect(attempt < 15, name + ": no ordinary hit in 15 tries");
                 }
-            }
-            finally
-            {
-                reader.Row = new JObject();
-                watching.Dispose();
-                CancelNatural();
-                Restore(silenced);
-                ReleaseWitness(actor, target);
             }
         }
     }

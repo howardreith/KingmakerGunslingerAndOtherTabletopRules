@@ -61,7 +61,8 @@ namespace KmgLoaderCompatHarness
             {
                 new { Name = "alchemist", Archetype = (BlueprintArchetype)null, Level = 8 }, new { Name = "intoPair", Archetype = pair, Level = 8 },
                 new { Name = "outToAlchemist", Archetype = (BlueprintArchetype)null, Level = 7 }, new { Name = "gunChemist", Archetype = plain, Level = 7 },
-                new { Name = "backIntoPair", Archetype = pair, Level = 10 }
+                new { Name = "backIntoPair", Archetype = pair, Level = 10 }, new { Name = "outOfPairAtTen", Archetype = (BlueprintArchetype)null, Level = 10 },
+                new { Name = "pairForTheSave", Archetype = pair, Level = 10 }
             })
             {
                 UnitEntityData main = Game.Instance.Player.MainCharacter.Value;
@@ -106,6 +107,9 @@ namespace KmgLoaderCompatHarness
                 else
                 {
                     row["state"] = DescribeStack(main);
+                    row["toxinPoolOwned"] = main.Descriptor.Resources.ContainsResource(Asset<BlueprintAbilityResource>(PoisonResource));
+                    row["ordnancePoolOwned"] = main.Descriptor.Resources.ContainsResource(pool);
+                    Expect(!(bool)row["toxinPoolOwned"] && (bool)row["ordnancePoolOwned"] == (step.Archetype == plain), step.Name + ": a pool of the pair stayed");
                     Expect(((JArray)row["state"]["archetypes"]).Values<string>().SequenceEqual(step.Archetype == null ? new string[0] : new[] { step.Archetype.AssetGuid }),
                         step.Name + ": archetypes " + row["state"]["archetypes"]);
                     Expect((bool)row["state"]["ordnance"] == (step.Archetype == plain) && !(bool)row["state"]["secretion"] && (bool)row["state"]["mutagen"] == HasGuid(main, MutagenGuid) &&

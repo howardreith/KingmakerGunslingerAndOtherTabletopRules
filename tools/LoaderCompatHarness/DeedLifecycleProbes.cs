@@ -349,7 +349,8 @@ namespace KmgLoaderCompatHarness
                 bool realTime = script.StartsWith("gunChemist", StringComparison.Ordinal) || new[]
                 {
                     "realTimeKill", "fighterFirearmScreen", "combinedDeedsAtSixtyFeet", "impatienceAfterSave",
-                    "mephitBreathSaves", "firearmFeatNames", "gritCounters", "brokenFirearmFamilies", "pistolWhipEnhancement"
+                    "mephitBreathSaves", "firearmFeatNames", "gritCounters", "brokenFirearmFamilies", "pistolWhipEnhancement", "firearmFeatSheet", "firearmFeatLists",
+                    "fighterFirearmRanksAndBar", "dwarfMutagenReward", "bombDcEffects", "knownIssueLeft"
                 }.Contains(script);
                 if (realTime && turnBased.CurrentValue) turnBased.CurrentValue = false;
                 finishCallOfTheWildCreation = script.StartsWith("gunChemist", StringComparison.Ordinal) &&
@@ -571,6 +572,12 @@ namespace KmgLoaderCompatHarness
                     case "combinedDeedsAtSixtyFeet": routine = CombinedDeedsAtSixtyFeet(); break;
                     case "impatienceAfterSave": routine = ImpatienceAfterSave(); break;
                     case "mephitBreathSaves": routine = MephitBreathSaves(); break;
+                    case "firearmFeatSheet": routine = FirearmFeatSheet(); break;
+                    case "firearmFeatLists": routine = FirearmFeatLists(); break;
+                    case "fighterFirearmRanksAndBar": routine = FighterFirearmRanksAndBar(); break;
+                    case "dwarfMutagenReward": routine = DwarfMutagenReward(); break;
+                    case "bombDcEffects": routine = BombDcEffects(); break;
+                    case "knownIssueLeft": routine = KnownIssueLeft(); break;
                     case "firearmFeatNames": routine = FirearmFeatNames(); break;
                     case "gritCounters": routine = GritCounters(); break;
                     case "brokenFirearmFamilies": routine = BrokenFirearmFamilies(); break;

@@ -33,6 +33,18 @@
           },
           {
             "op": "kmgDeedLifecycle",
+            "label": "dwarfMutagenReward",
+            "match": "dwarfMutagenReward",
+            "invariants": {
+              "class": "abca4797366d4df0831a418eee39069a",
+              "grit": "9876b3e744dd422b9c259d19861ad222",
+              "chemist": "31dd614828d00b851922618cbfb7c02d"
+            },
+            "timeoutSeconds": 120,
+            "continueOnFailure": true
+          },
+          {
+            "op": "kmgDeedLifecycle",
             "label": "gunChemistHighRetrain",
             "match": "gunChemistHighRetrain",
             "invariants": {
