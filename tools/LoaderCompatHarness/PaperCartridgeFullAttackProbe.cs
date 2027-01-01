@@ -379,8 +379,15 @@ namespace KmgLoaderCompatHarness
                 CleanupReport report = null;
                 try
                 {
-                    bool more = true;
-                    while ((more = script.MoveNext()) && !(paperShooter != null && paperShots() > 0)) yield return script.Current;
+                    bool more;
+                    while (more = script.MoveNext())
+                    {
+                        // The script waits for its whole order at once, so its wait also has to end at the first shot.
+                        Func<bool> waits = pending;
+                        if (waits != null) pending = () => paperShooter != null && paperShots() > 0 || waits();
+                        yield return script.Current;
+                        if (paperShooter != null && paperShots() > 0) break;
+                    }
                     row["whenAbandoned"] = new JObject { ["stillRunning"] = more, ["shots"] = paperShots(), ["ammunition"] = stock.Counts(),
                         ["readersAttached"] = PaperReadersAttached(), ["awake"] = awake.Count(unit => unit.IsBrainActive), ["held"] = owned.Count };
                     paperBreakRelease = breakRelease;
