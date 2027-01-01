@@ -161,7 +161,7 @@ namespace KmgLoaderCompatHarness
             public void OnEventDidTrigger(RuleSavingThrow evt)
             {
                 JObject row;
-                if (Rows.TryGetValue(evt.Initiator, out row)) { Add(row, "saves:" + evt.Type, 1); row["dc"] = evt.DifficultyClass; }
+                if (Rows.TryGetValue(evt.Initiator, out row)) { Add(row, "saves:" + evt.Type, 1); row["dc"] = evt.DifficultyClass; row["savePassed"] = evt.IsPassed; }
             }
 
             public void OnEventDidTrigger(RuleDealDamage evt)
@@ -203,10 +203,13 @@ namespace KmgLoaderCompatHarness
             try
             {
                 yield return GameSeconds(0.4);
+                // A breath of 1d4 that is halved by a save can leave nothing. Each is repeated until the enemy took some damage.
+                const int most = 8;
                 foreach (BlueprintAbility breath in Blueprints<BlueprintAbility>("breaths"))
+                for (int attempt = 1; attempt <= most; attempt++)
                 {
                     var row = new JObject();
-                    rows[breath.name] = row;
+                    rows[breath.name + " " + attempt] = row;
                     if (!breather.Descriptor.HasFact(breath)) breather.Descriptor.AddFact(breath);
                     foreach (UnitEntityData unit in units.Values)
                     {
@@ -240,7 +243,11 @@ namespace KmgLoaderCompatHarness
                     }
                     Expect((int?)row["enemy"]["saves:Reflex"] == 1, breath.name + ": the enemy in the cone did not roll one Reflex save");
                     Expect(row["allyOutside"]["saves:Reflex"] == null, breath.name + ": the ally outside the cone rolled a save");
+                    foreach (string friend in new[] { "allyInCone", "allyOutside", "breather" })
+                        Expect(row[friend]["damageEvents"] == null && !row[friend]["newBuffs"].Any(), breath.name + ": " + friend + " was harmed");
                     breather.Descriptor.RemoveFact(breath);
+                    if ((int?)row["enemy"]["damage"] > 0) break;
+                    Expect(attempt < most, breath.name + ": the enemy took no damage in " + most + " breaths");
                 }
             }
             finally

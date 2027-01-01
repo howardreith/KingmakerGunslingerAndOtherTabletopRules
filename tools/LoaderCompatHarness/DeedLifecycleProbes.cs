@@ -348,7 +348,7 @@ namespace KmgLoaderCompatHarness
                 // again itself, and the session puts the player's settings back.
                 bool realTime = script.StartsWith("gunChemist", StringComparison.Ordinal) || new[]
                 {
-                    "realTimeKill", "oreadTreacherousSetup", "oreadTreacherousLoaded", "fighterFirearmScreen", "combinedDeedsAtSixtyFeet", "impatienceAfterSave",
+                    "realTimeKill", "fighterFirearmScreen", "combinedDeedsAtSixtyFeet", "impatienceAfterSave",
                     "mephitBreathSaves", "firearmFeatNames", "gritCounters", "brokenFirearmFamilies", "pistolWhipEnhancement"
                 }.Contains(script);
                 if (realTime && turnBased.CurrentValue) turnBased.CurrentValue = false;
@@ -565,8 +565,6 @@ namespace KmgLoaderCompatHarness
                     case "reporterSaveSetup": routine = ReporterSaveSetup(); break;
                     case "reporterSaveCheck": routine = ReporterSaveCheck(); break;
                     case "realTimeKill": routine = RealTimeKill(); break;
-                    case "oreadTreacherousSetup": routine = OreadTreacherousSetup(); break;
-                    case "oreadTreacherousLoaded": routine = OreadTreacherousLoaded(); break;
                     case "gunChemistHighRetrain": routine = GunChemistHighRetrain(); break;
                     case "gunChemistHighRetrainLoaded": routine = GunChemistHighRetrainLoaded(); break;
                     case "fighterFirearmScreen": routine = FighterFirearmScreen(); break;

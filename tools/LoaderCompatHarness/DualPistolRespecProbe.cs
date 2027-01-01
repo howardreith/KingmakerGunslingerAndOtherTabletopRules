@@ -188,11 +188,11 @@ namespace KmgLoaderCompatHarness
         /// <summary>
         /// The native respec of the main character (Player.RespecCompanion), driven by the product's existing respec
         /// handler exactly as TurnUndeadFinalPersistence.FinalRespec drives it: the fixture presenter is detached while
-        /// the handler drives the native controller (race kept unless one is given, the given class at level 1, the named picks, every other
+        /// the handler drives the native controller (race kept, the given class at level 1, the named picks, every other
         /// open choice filled deterministically), then commits through the native success callback.
         /// </summary>
         private IEnumerable<object> RespecInto(JObject rows, string key, Pick[] picks, BlueprintArchetype archetype,
-            BlueprintCharacterClass characterClass = null, Func<LevelUpController, JObject, bool> extra = null, BlueprintRace newRace = null)
+            BlueprintCharacterClass characterClass = null, Func<LevelUpController, JObject, bool> extra = null)
         {
             var row = new JObject();
             rows[key] = row;
@@ -214,7 +214,7 @@ namespace KmgLoaderCompatHarness
             bool pausedBefore = game.IsPaused;
             game.IsPaused = true;
             characterClass = characterClass ?? ResourcesLibrary.TryGetBlueprint<BlueprintCharacterClass>(FighterClass);
-            BlueprintRace race = newRace ?? main.Descriptor.Progression.Race;
+            BlueprintRace race = main.Descriptor.Progression.Race;
             string name = main.CharacterName;
             int previousLevel = main.Descriptor.Progression.CharacterLevel;
             int previousExperience = main.Descriptor.Progression.Experience;
