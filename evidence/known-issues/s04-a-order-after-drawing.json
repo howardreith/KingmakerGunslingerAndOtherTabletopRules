@@ -6196,6 +6196,5916 @@
      }
     }
    ]
+  },
+  "firstVersionNewTest": {
+   "run": "20270101T132716Z-umm-0.31.1-order-after-drawing",
+   "session": "order-after-drawing",
+   "machine": "DATA",
+   "summarySha256": "abe2eb6a67f01b94b0c8b44b14af9e4556c31298796dcbaad9f0ed474ef20e6e",
+   "package": {
+    "mode": "development",
+    "version": "0.0.223",
+    "producerCommit": "6a8dd675b824702cf467724373fb24a73cc4d90b",
+    "packageSha256": "fe8e7239bef55a524b69a34e34f3a5d0db14e472eab7247dc26d4cdd16ba4957",
+    "dllSha256": "fa795a66cc281914b2af3dde418cadec17a2e6100767717fc40bd7f5486ca0bc"
+   },
+   "loader": "umm-0.31.1",
+   "mods": {
+    "KingmakerGunslinger": {
+     "dllSha256": "fa795a66cc281914b2af3dde418cadec17a2e6100767717fc40bd7f5486ca0bc"
+    },
+    "KmgLoaderCompatHarness": {
+     "dllSha256": "d8cbfbae25a066441939c7d20bdfc3fc1669670329dc64b7fa4b6399cd651fb3"
+    }
+   },
+   "result": "fail",
+   "restoration": {
+    "transactionSucceeded": true,
+    "registryRestored": true,
+    "ownerIntegrity": "verified",
+    "ownerSaveFiles": 95,
+    "ownerSavesUnchanged": true,
+    "ownerInstallUnchanged": true,
+    "registry": {
+     "status": "verified",
+     "sha256Before": "cde8c4b87b10ceda36b824311605c817ea48f2e4e03ecb946ce48908f158f5cb",
+     "sha256After": "cde8c4b87b10ceda36b824311605c817ea48f2e4e03ecb946ce48908f158f5cb"
+    }
+   },
+   "launches": [
+    {
+     "label": "01-order-after-drawing",
+     "seconds": 390,
+     "verdict": "FAIL",
+     "problems": [
+      "harness: kmgDeedLifecycle[orderAfterDrawing](orderAfterDrawing): weaponPutAwayAndDrawnAgain: expected 0 shots, saw 1; weaponPutAwayAndDrawnAgain: spent {\"blackPowder\":1,\"leadBalls\":1}, expected 0 of each; weaponPutAwayAndDrawnAgain: a reload started; weaponPutAwayAndDrawnAgain: the waiting reload was not withdrawn when the pistol was put away"
+     ],
+     "harness": "failed",
+     "log": {
+      "present": [
+       "[blueprints][initialize.complete] x1"
+      ],
+      "absent": [
+       "[initialize.root-cause] x0",
+       "[initialize.failed] x0",
+       "TypeInitializationException x0"
+      ],
+      "once": []
+     },
+     "activeMods": [
+      "KingmakerGunslinger 0.0.223",
+      "KmgLoaderCompatHarness 0.1.0"
+     ],
+     "harnessResultSha256": "be7db5bea2fa7ea06abf9deaadc0e892c2cae35b86445bebcb48dfb72a35b36d",
+     "steps": [
+      {
+       "step": "expectMods(KingmakerGunslinger,KmgLoaderCompatHarness)",
+       "label": null,
+       "status": "Done",
+       "failure": null
+      },
+      {
+       "step": "kmgDeedLifecycle[orderAfterDrawing](orderAfterDrawing)",
+       "label": null,
+       "status": "Failed",
+       "failure": "weaponPutAwayAndDrawnAgain: expected 0 shots, saw 1; weaponPutAwayAndDrawnAgain: spent {\"blackPowder\":1,\"leadBalls\":1}, expected 0 of each; weaponPutAwayAndDrawnAgain: a reload started; weaponPutAwayAndDrawnAgain: the waiting reload was not withdrawn when the pistol was put away"
+      }
+     ],
+     "observations": {
+      "conditions": {},
+      "modsWithLoadErrors": [],
+      "kmgDeedLifecycle_orderAfterDrawing": {
+       "screenshots": [],
+       "script": "orderAfterDrawing",
+       "gameMode": "Default",
+       "turnBasedSetting": false,
+       "orderAfterDrawing": {
+        "sameFrame": {
+         "drawCost": 0.0,
+         "secondsLeftAtClick": 0.0,
+         "holdsPistol": true,
+         "reloadAction": "Move",
+         "autoUseOfferedByGame": true,
+         "clicksHandled": [
+          true
+         ],
+         "commandsAfterClick": {
+          "raw": [
+           {
+            "type": "UnitUseAbility",
+            "spell": "KMG_ReloadTestMusket_Ability",
+            "started": false,
+            "finished": false
+           }
+          ],
+          "queue": []
+         },
+         "course": [
+          {
+           "seconds": 0.03,
+           "moveLeft": 0.0,
+           "shots": 0,
+           "commands": {
+            "raw": [
+             {
+              "type": "UnitUseAbility",
+              "spell": "KMG_ReloadTestMusket_Ability",
+              "started": false,
+              "finished": false
+             }
+            ],
+            "queue": []
+           }
+          },
+          {
+           "seconds": 3.08,
+           "moveLeft": 0.0,
+           "shots": 0,
+           "commands": {
+            "raw": [
+             {
+              "type": "UnitUseAbility",
+              "spell": "KMG_ReloadTestMusket_Ability",
+              "started": true,
+              "finished": false
+             }
+            ],
+            "queue": []
+           }
+          },
+          {
+           "seconds": 5.13,
+           "moveLeft": 0.92,
+           "shots": 0,
+           "commands": {
+            "raw": [],
+            "queue": []
+           }
+          },
+          {
+           "seconds": 5.16,
+           "moveLeft": 0.89,
+           "shots": 0,
+           "commands": {
+            "raw": [
+             {
+              "type": "UnitAttack",
+              "spell": null,
+              "started": false,
+              "finished": false
+             }
+            ],
+            "queue": []
+           }
+          },
+          {
+           "seconds": 5.86,
+           "moveLeft": 0.19,
+           "shots": 0,
+           "commands": {
+            "raw": [
+             {
+              "type": "UnitAttack",
+              "spell": null,
+              "started": true,
+              "finished": false
+             }
+            ],
+            "queue": []
+           }
+          },
+          {
+           "seconds": 7.25,
+           "moveLeft": 0.0,
+           "shots": 1,
+           "commands": {
+            "raw": [],
+            "queue": []
+           }
+          }
+         ],
+         "reloadStartedSeconds": 3.0829999999987194,
+         "reloadSeconds": 4.718000000000757,
+         "shotSeconds": 6.425999999999476,
+         "shots": [
+          {
+           "samePistol": true,
+           "target": "clicked"
+          }
+         ],
+         "spent": {
+          "blackPowder": 1,
+          "leadBalls": 1
+         },
+         "productLog": []
+        },
+        "justDrawn": {
+         "drawCost": 3.0,
+         "secondsLeftAtClick": 2.47150135,
+         "holdsPistol": true,
+         "reloadAction": "Move",
+         "autoUseOfferedByGame": false,
+         "clicksHandled": [
+          true
+         ],
+         "commandsAfterClick": {
+          "raw": [
+           {
+            "type": "UnitUseAbility",
+            "spell": "KMG_ReloadTestMusket_Ability",
+            "started": false,
+            "finished": false
+           }
+          ],
+          "queue": []
+         },
+         "course": [
+          {
+           "seconds": 0.03,
+           "moveLeft": 2.44,
+           "shots": 0,
+           "commands": {
+            "raw": [
+             {
+              "type": "UnitUseAbility",
+              "spell": "KMG_ReloadTestMusket_Ability",
+              "started": false,
+              "finished": false
+             }
+            ],
+            "queue": []
+           }
+          },
+          {
+           "seconds": 2.48,
+           "moveLeft": 0.0,
+           "shots": 0,
+           "commands": {
+            "raw": [
+             {
+              "type": "UnitUseAbility",
+              "spell": "KMG_ReloadTestMusket_Ability",
+              "started": true,
+              "finished": false
+             }
+            ],
+            "queue": []
+           }
+          },
+          {
+           "seconds": 4.51,
+           "moveLeft": 0.93,
+           "shots": 0,
+           "commands": {
+            "raw": [],
+            "queue": []
+           }
+          },
+          {
+           "seconds": 4.54,
+           "moveLeft": 0.9,
+           "shots": 0,
+           "commands": {
+            "raw": [
+             {
+              "type": "UnitAttack",
+              "spell": null,
+              "started": false,
+              "finished": false
+             }
+            ],
+            "queue": []
+           }
+          },
+          {
+           "seconds": 5.28,
+           "moveLeft": 0.17,
+           "shots": 0,
+           "commands": {
+            "raw": [
+             {
+              "type": "UnitAttack",
+              "spell": null,
+              "started": true,
+              "finished": false
+             }
+            ],
+            "queue": []
+           }
+          },
+          {
+           "seconds": 6.65,
+           "moveLeft": 0.0,
+           "shots": 1,
+           "commands": {
+            "raw": [],
+            "queue": []
+           }
+          }
+         ],
+         "reloadStartedSeconds": 2.4789999999993597,
+         "reloadSeconds": 4.10899999999674,
+         "shotSeconds": 5.8439999999973224,
+         "shots": [
+          {
+           "samePistol": true,
+           "target": "clicked"
+          }
+         ],
+         "spent": {
+          "blackPowder": 1,
+          "leadBalls": 1
+         },
+         "productLog": []
+        },
+        "partway": {
+         "drawCost": 3.0,
+         "secondsLeftAtClick": 1.1681931,
+         "holdsPistol": true,
+         "reloadAction": "Move",
+         "autoUseOfferedByGame": false,
+         "clicksHandled": [
+          true
+         ],
+         "commandsAfterClick": {
+          "raw": [
+           {
+            "type": "UnitUseAbility",
+            "spell": "KMG_ReloadTestMusket_Ability",
+            "started": false,
+            "finished": false
+           }
+          ],
+          "queue": []
+         },
+         "course": [
+          {
+           "seconds": 0.03,
+           "moveLeft": 1.14,
+           "shots": 0,
+           "commands": {
+            "raw": [
+             {
+              "type": "UnitUseAbility",
+              "spell": "KMG_ReloadTestMusket_Ability",
+              "started": false,
+              "finished": false
+             }
+            ],
+            "queue": []
+           }
+          },
+          {
+           "seconds": 1.2,
+           "moveLeft": 0.0,
+           "shots": 0,
+           "commands": {
+            "raw": [
+             {
+              "type": "UnitUseAbility",
+              "spell": "KMG_ReloadTestMusket_Ability",
+              "started": true,
+              "finished": false
+             }
+            ],
+            "queue": []
+           }
+          },
+          {
+           "seconds": 3.23,
+           "moveLeft": 0.93,
+           "shots": 0,
+           "commands": {
+            "raw": [],
+            "queue": []
+           }
+          },
+          {
+           "seconds": 3.27,
+           "moveLeft": 0.9,
+           "shots": 0,
+           "commands": {
+            "raw": [
+             {
+              "type": "UnitAttack",
+              "spell": null,
+              "started": false,
+              "finished": false
+             }
+            ],
+            "queue": []
+           }
+          },
+          {
+           "seconds": 4.0,
+           "moveLeft": 0.17,
+           "shots": 0,
+           "commands": {
+            "raw": [
+             {
+              "type": "UnitAttack",
+              "spell": null,
+              "started": true,
+              "finished": false
+             }
+            ],
+            "queue": []
+           }
+          },
+          {
+           "seconds": 5.36,
+           "moveLeft": 0.0,
+           "shots": 1,
+           "commands": {
+            "raw": [],
+            "queue": []
+           }
+          }
+         ],
+         "reloadStartedSeconds": 1.2009999999936554,
+         "reloadSeconds": 2.8319999999948777,
+         "shotSeconds": 4.563999999998487,
+         "shots": [
+          {
+           "samePistol": true,
+           "target": "clicked"
+          }
+         ],
+         "spent": {
+          "blackPowder": 1,
+          "leadBalls": 1
+         },
+         "productLog": []
+        },
+        "afterwards": {
+         "drawCost": 3.0,
+         "secondsLeftAtClick": 0.0,
+         "holdsPistol": true,
+         "reloadAction": "Move",
+         "autoUseOfferedByGame": true,
+         "clicksHandled": [
+          true
+         ],
+         "commandsAfterClick": {
+          "raw": [
+           {
+            "type": "UnitUseAbility",
+            "spell": "KMG_ReloadTestMusket_Ability",
+            "started": false,
+            "finished": false
+           }
+          ],
+          "queue": []
+         },
+         "course": [
+          {
+           "seconds": 0.03,
+           "moveLeft": 0.0,
+           "shots": 0,
+           "commands": {
+            "raw": [
+             {
+              "type": "UnitUseAbility",
+              "spell": "KMG_ReloadTestMusket_Ability",
+              "started": false,
+              "finished": false
+             }
+            ],
+            "queue": []
+           }
+          },
+          {
+           "seconds": 0.07,
+           "moveLeft": 0.0,
+           "shots": 0,
+           "commands": {
+            "raw": [
+             {
+              "type": "UnitUseAbility",
+              "spell": "KMG_ReloadTestMusket_Ability",
+              "started": true,
+              "finished": false
+             }
+            ],
+            "queue": []
+           }
+          },
+          {
+           "seconds": 2.1,
+           "moveLeft": 0.93,
+           "shots": 0,
+           "commands": {
+            "raw": [],
+            "queue": []
+           }
+          },
+          {
+           "seconds": 2.13,
+           "moveLeft": 0.9,
+           "shots": 0,
+           "commands": {
+            "raw": [
+             {
+              "type": "UnitAttack",
+              "spell": null,
+              "started": false,
+              "finished": false
+             }
+            ],
+            "queue": []
+           }
+          },
+          {
+           "seconds": 2.87,
+           "moveLeft": 0.17,
+           "shots": 0,
+           "commands": {
+            "raw": [
+             {
+              "type": "UnitAttack",
+              "spell": null,
+              "started": true,
+              "finished": false
+             }
+            ],
+            "queue": []
+           }
+          },
+          {
+           "seconds": 4.23,
+           "moveLeft": 0.0,
+           "shots": 1,
+           "commands": {
+            "raw": [],
+            "queue": []
+           }
+          }
+         ],
+         "reloadStartedSeconds": 0.06599999999889405,
+         "reloadSeconds": 1.6990000000005239,
+         "shotSeconds": 3.4349999999976717,
+         "shots": [
+          {
+           "samePistol": true,
+           "target": "clicked"
+          }
+         ],
+         "spent": {
+          "blackPowder": 1,
+          "leadBalls": 1
+         },
+         "productLog": []
+        },
+        "loaded": {
+         "drawCost": 3.0,
+         "secondsLeftAtClick": 2.46792221,
+         "holdsPistol": true,
+         "reloadAction": "Free",
+         "autoUseOfferedByGame": false,
+         "clicksHandled": [
+          true
+         ],
+         "commandsAfterClick": {
+          "raw": [
+           {
+            "type": "UnitAttack",
+            "spell": null,
+            "started": false,
+            "finished": false
+           }
+          ],
+          "queue": []
+         },
+         "course": [
+          {
+           "seconds": 0.03,
+           "moveLeft": 2.43,
+           "shots": 0,
+           "commands": {
+            "raw": [
+             {
+              "type": "UnitAttack",
+              "spell": null,
+              "started": false,
+              "finished": false
+             }
+            ],
+            "queue": []
+           }
+          },
+          {
+           "seconds": 0.07,
+           "moveLeft": 2.4,
+           "shots": 0,
+           "commands": {
+            "raw": [
+             {
+              "type": "UnitAttack",
+              "spell": null,
+              "started": true,
+              "finished": false
+             }
+            ],
+            "queue": []
+           }
+          },
+          {
+           "seconds": 1.4,
+           "moveLeft": 1.07,
+           "shots": 1,
+           "commands": {
+            "raw": [],
+            "queue": []
+           }
+          }
+         ],
+         "reloadStartedSeconds": null,
+         "reloadSeconds": null,
+         "shotSeconds": 0.6349999999947613,
+         "shots": [
+          {
+           "samePistol": true,
+           "target": "clicked"
+          }
+         ],
+         "spent": {
+          "blackPowder": 0,
+          "leadBalls": 0
+         },
+         "productLog": []
+        },
+        "quickDraw": {
+         "drawCost": 0.0,
+         "secondsLeftAtClick": 0.0,
+         "holdsPistol": true,
+         "reloadAction": "Move",
+         "autoUseOfferedByGame": true,
+         "clicksHandled": [
+          true
+         ],
+         "commandsAfterClick": {
+          "raw": [
+           {
+            "type": "UnitUseAbility",
+            "spell": "KMG_ReloadTestMusket_Ability",
+            "started": false,
+            "finished": false
+           }
+          ],
+          "queue": []
+         },
+         "course": [
+          {
+           "seconds": 0.03,
+           "moveLeft": 0.0,
+           "shots": 0,
+           "commands": {
+            "raw": [
+             {
+              "type": "UnitUseAbility",
+              "spell": "KMG_ReloadTestMusket_Ability",
+              "started": false,
+              "finished": false
+             }
+            ],
+            "queue": []
+           }
+          },
+          {
+           "seconds": 0.07,
+           "moveLeft": 0.0,
+           "shots": 0,
+           "commands": {
+            "raw": [
+             {
+              "type": "UnitUseAbility",
+              "spell": "KMG_ReloadTestMusket_Ability",
+              "started": true,
+              "finished": false
+             }
+            ],
+            "queue": []
+           }
+          },
+          {
+           "seconds": 2.1,
+           "moveLeft": 0.93,
+           "shots": 0,
+           "commands": {
+            "raw": [],
+            "queue": []
+           }
+          },
+          {
+           "seconds": 2.13,
+           "moveLeft": 0.9,
+           "shots": 0,
+           "commands": {
+            "raw": [
+             {
+              "type": "UnitAttack",
+              "spell": null,
+              "started": false,
+              "finished": false
+             }
+            ],
+            "queue": []
+           }
+          },
+          {
+           "seconds": 2.87,
+           "moveLeft": 0.16,
+           "shots": 0,
+           "commands": {
+            "raw": [
+             {
+              "type": "UnitAttack",
+              "spell": null,
+              "started": true,
+              "finished": false
+             }
+            ],
+            "queue": []
+           }
+          },
+          {
+           "seconds": 4.24,
+           "moveLeft": 0.0,
+           "shots": 1,
+           "commands": {
+            "raw": [],
+            "queue": []
+           }
+          }
+         ],
+         "reloadStartedSeconds": 0.06799999999930151,
+         "reloadSeconds": 1.6990000000005239,
+         "shotSeconds": 3.4349999999976717,
+         "shots": [
+          {
+           "samePistol": true,
+           "target": "clicked"
+          }
+         ],
+         "spent": {
+          "blackPowder": 1,
+          "leadBalls": 1
+         },
+         "productLog": []
+        },
+        "twoClicks": {
+         "drawCost": 3.0,
+         "secondsLeftAtClick": 2.46880484,
+         "holdsPistol": true,
+         "reloadAction": "Move",
+         "autoUseOfferedByGame": false,
+         "clicksHandled": [
+          true,
+          true
+         ],
+         "commandsAfterClick": {
+          "raw": [
+           {
+            "type": "UnitUseAbility",
+            "spell": "KMG_ReloadTestMusket_Ability",
+            "started": false,
+            "finished": false
+           }
+          ],
+          "queue": []
+         },
+         "course": [
+          {
+           "seconds": 0.03,
+           "moveLeft": 2.44,
+           "shots": 0,
+           "commands": {
+            "raw": [
+             {
+              "type": "UnitUseAbility",
+              "spell": "KMG_ReloadTestMusket_Ability",
+              "started": false,
+              "finished": false
+             }
+            ],
+            "queue": []
+           }
+          },
+          {
+           "seconds": 2.49,
+           "moveLeft": 0.0,
+           "shots": 0,
+           "commands": {
+            "raw": [
+             {
+              "type": "UnitUseAbility",
+              "spell": "KMG_ReloadTestMusket_Ability",
+              "started": true,
+              "finished": false
+             }
+            ],
+            "queue": []
+           }
+          },
+          {
+           "seconds": 4.52,
+           "moveLeft": 0.93,
+           "shots": 0,
+           "commands": {
+            "raw": [],
+            "queue": []
+           }
+          },
+          {
+           "seconds": 4.56,
+           "moveLeft": 0.9,
+           "shots": 0,
+           "commands": {
+            "raw": [
+             {
+              "type": "UnitAttack",
+              "spell": null,
+              "started": false,
+              "finished": false
+             }
+            ],
+            "queue": []
+           }
+          },
+          {
+           "seconds": 5.25,
+           "moveLeft": 0.2,
+           "shots": 0,
+           "commands": {
+            "raw": [
+             {
+              "type": "UnitAttack",
+              "spell": null,
+              "started": true,
+              "finished": false
+             }
+            ],
+            "queue": []
+           }
+          },
+          {
+           "seconds": 6.62,
+           "moveLeft": 0.0,
+           "shots": 1,
+           "commands": {
+            "raw": [],
+            "queue": []
+           }
+          }
+         ],
+         "reloadStartedSeconds": 2.4910000000018044,
+         "reloadSeconds": 4.122000000003027,
+         "shotSeconds": 5.819000000003143,
+         "shots": [
+          {
+           "samePistol": true,
+           "target": "clicked"
+          }
+         ],
+         "spent": {
+          "blackPowder": 1,
+          "leadBalls": 1
+         },
+         "productLog": []
+        },
+        "noAmmunition": {
+         "drawCost": 3.0,
+         "secondsLeftAtClick": 2.469307,
+         "holdsPistol": true,
+         "reloadAction": "Free",
+         "autoUseOfferedByGame": false,
+         "clicksHandled": [
+          true
+         ],
+         "commandsAfterClick": {
+          "raw": [],
+          "queue": []
+         },
+         "course": [
+          {
+           "seconds": 0.03,
+           "moveLeft": 2.44,
+           "shots": 0,
+           "commands": {
+            "raw": [],
+            "queue": []
+           }
+          }
+         ],
+         "reloadStartedSeconds": null,
+         "reloadSeconds": null,
+         "shotSeconds": null,
+         "shots": [],
+         "spent": {
+          "blackPowder": 0,
+          "leadBalls": 0
+         },
+         "productLog": []
+        },
+        "autoUseOff": {
+         "drawCost": 3.0,
+         "secondsLeftAtClick": 2.47248721,
+         "holdsPistol": true,
+         "reloadAction": null,
+         "autoUseOfferedByGame": false,
+         "clicksHandled": [
+          true
+         ],
+         "commandsAfterClick": {
+          "raw": [],
+          "queue": []
+         },
+         "course": [
+          {
+           "seconds": 0.03,
+           "moveLeft": 2.44,
+           "shots": 0,
+           "commands": {
+            "raw": [],
+            "queue": []
+           }
+          }
+         ],
+         "reloadStartedSeconds": null,
+         "reloadSeconds": null,
+         "shotSeconds": null,
+         "shots": [],
+         "spent": {
+          "blackPowder": 0,
+          "leadBalls": 0
+         },
+         "productLog": []
+        },
+        "stopped": {
+         "drawCost": 3.0,
+         "secondsLeftAtClick": 2.47118735,
+         "holdsPistol": true,
+         "reloadAction": "Move",
+         "autoUseOfferedByGame": false,
+         "clicksHandled": [
+          true
+         ],
+         "commandsAfterClick": {
+          "raw": [
+           {
+            "type": "UnitUseAbility",
+            "spell": "KMG_ReloadTestMusket_Ability",
+            "started": false,
+            "finished": false
+           }
+          ],
+          "queue": []
+         },
+         "reloadsBeforeChange": 0,
+         "commandsAfterChange": {
+          "raw": [],
+          "queue": []
+         },
+         "course": [
+          {
+           "seconds": 0.37,
+           "moveLeft": 2.1,
+           "shots": 0,
+           "commands": {
+            "raw": [],
+            "queue": []
+           }
+          }
+         ],
+         "reloadStartedSeconds": null,
+         "reloadSeconds": null,
+         "shotSeconds": null,
+         "shots": [],
+         "spent": {
+          "blackPowder": 0,
+          "leadBalls": 0
+         },
+         "productLog": []
+        },
+        "targetDied": {
+         "drawCost": 3.0,
+         "secondsLeftAtClick": 2.46871758,
+         "holdsPistol": true,
+         "reloadAction": "Move",
+         "autoUseOfferedByGame": false,
+         "clicksHandled": [
+          true
+         ],
+         "commandsAfterClick": {
+          "raw": [
+           {
+            "type": "UnitUseAbility",
+            "spell": "KMG_ReloadTestMusket_Ability",
+            "started": false,
+            "finished": false
+           }
+          ],
+          "queue": []
+         },
+         "reloadsBeforeChange": 0,
+         "commandsAfterChange": {
+          "raw": [
+           {
+            "type": "UnitUseAbility",
+            "spell": "KMG_ReloadTestMusket_Ability",
+            "started": false,
+            "finished": false
+           }
+          ],
+          "queue": []
+         },
+         "course": [
+          {
+           "seconds": 0.33,
+           "moveLeft": 2.13,
+           "shots": 0,
+           "commands": {
+            "raw": [
+             {
+              "type": "UnitUseAbility",
+              "spell": "KMG_ReloadTestMusket_Ability",
+              "started": false,
+              "finished": false
+             }
+            ],
+            "queue": []
+           }
+          },
+          {
+           "seconds": 2.49,
+           "moveLeft": 0.0,
+           "shots": 0,
+           "commands": {
+            "raw": [],
+            "queue": []
+           }
+          }
+         ],
+         "reloadStartedSeconds": null,
+         "reloadSeconds": null,
+         "shotSeconds": null,
+         "shots": [],
+         "spent": {
+          "blackPowder": 0,
+          "leadBalls": 0
+         },
+         "productLog": []
+        },
+        "ammunitionLost": {
+         "drawCost": 3.0,
+         "secondsLeftAtClick": 2.49995446,
+         "holdsPistol": true,
+         "reloadAction": "Move",
+         "autoUseOfferedByGame": false,
+         "clicksHandled": [
+          true
+         ],
+         "commandsAfterClick": {
+          "raw": [
+           {
+            "type": "UnitUseAbility",
+            "spell": "KMG_ReloadTestMusket_Ability",
+            "started": false,
+            "finished": false
+           }
+          ],
+          "queue": []
+         },
+         "reloadsBeforeChange": 0,
+         "commandsAfterChange": {
+          "raw": [
+           {
+            "type": "UnitUseAbility",
+            "spell": "KMG_ReloadTestMusket_Ability",
+            "started": false,
+            "finished": false
+           }
+          ],
+          "queue": []
+         },
+         "course": [
+          {
+           "seconds": 0.33,
+           "moveLeft": 2.17,
+           "shots": 0,
+           "commands": {
+            "raw": [
+             {
+              "type": "UnitUseAbility",
+              "spell": "KMG_ReloadTestMusket_Ability",
+              "started": false,
+              "finished": false
+             }
+            ],
+            "queue": []
+           }
+          },
+          {
+           "seconds": 2.53,
+           "moveLeft": 0.0,
+           "shots": 0,
+           "commands": {
+            "raw": [],
+            "queue": []
+           }
+          }
+         ],
+         "reloadStartedSeconds": null,
+         "reloadSeconds": null,
+         "shotSeconds": null,
+         "shots": [],
+         "spent": {
+          "blackPowder": 0,
+          "leadBalls": 0
+         },
+         "productLog": []
+        },
+        "weaponChanged": {
+         "drawCost": 3.0,
+         "secondsLeftAtClick": 2.47078371,
+         "holdsPistol": true,
+         "reloadAction": "Move",
+         "autoUseOfferedByGame": false,
+         "clicksHandled": [
+          true
+         ],
+         "commandsAfterClick": {
+          "raw": [
+           {
+            "type": "UnitUseAbility",
+            "spell": "KMG_ReloadTestMusket_Ability",
+            "started": false,
+            "finished": false
+           }
+          ],
+          "queue": []
+         },
+         "reloadsBeforeChange": 0,
+         "commandsAfterChange": {
+          "raw": [
+           {
+            "type": "UnitUseAbility",
+            "spell": "KMG_ReloadTestMusket_Ability",
+            "started": false,
+            "finished": false
+           }
+          ],
+          "queue": []
+         },
+         "course": [
+          {
+           "seconds": 0.37,
+           "moveLeft": 2.1,
+           "shots": 0,
+           "commands": {
+            "raw": [
+             {
+              "type": "UnitUseAbility",
+              "spell": "KMG_ReloadTestMusket_Ability",
+              "started": false,
+              "finished": false
+             }
+            ],
+            "queue": []
+           }
+          },
+          {
+           "seconds": 2.5,
+           "moveLeft": 0.0,
+           "shots": 0,
+           "commands": {
+            "raw": [],
+            "queue": []
+           }
+          }
+         ],
+         "reloadStartedSeconds": null,
+         "reloadSeconds": null,
+         "shotSeconds": null,
+         "shots": [],
+         "spent": {
+          "blackPowder": 0,
+          "leadBalls": 0
+         },
+         "productLog": []
+        },
+        "weaponPutAwayAndDrawnAgain": {
+         "drawCost": 3.0,
+         "secondsLeftAtClick": 2.46893644,
+         "holdsPistol": true,
+         "reloadAction": "Move",
+         "autoUseOfferedByGame": false,
+         "clicksHandled": [
+          true
+         ],
+         "commandsAfterClick": {
+          "raw": [
+           {
+            "type": "UnitUseAbility",
+            "spell": "KMG_ReloadTestMusket_Ability",
+            "started": false,
+            "finished": false
+           }
+          ],
+          "queue": []
+         },
+         "reloadsBeforeChange": 0,
+         "switches": [
+          {
+           "when": "before",
+           "seconds": 0.33,
+           "holdsPistol": true,
+           "inHand": "KMG_EarlyPistol_Item",
+           "moveLeft": 2.14,
+           "pistol": {
+            "blueprint": "KMG_EarlyPistol_Item",
+            "loadedRounds": 0,
+            "loadedAmmunition": null,
+            "condition": "Normal"
+           },
+           "commands": {
+            "raw": [
+             {
+              "type": "UnitUseAbility",
+              "spell": "KMG_ReloadTestMusket_Ability",
+              "started": false,
+              "finished": false
+             }
+            ],
+            "queue": []
+           }
+          },
+          {
+           "when": "put away",
+           "seconds": 0.33,
+           "holdsPistol": false,
+           "inHand": "LargeStandardDagger",
+           "moveLeft": 2.14,
+           "pistol": {
+            "blueprint": "KMG_EarlyPistol_Item",
+            "loadedRounds": 0,
+            "loadedAmmunition": null,
+            "condition": "Normal"
+           },
+           "commands": {
+            "raw": [
+             {
+              "type": "UnitUseAbility",
+              "spell": "KMG_ReloadTestMusket_Ability",
+              "started": false,
+              "finished": false
+             }
+            ],
+            "queue": []
+           }
+          },
+          {
+           "when": "before drawing it again",
+           "seconds": 0.67,
+           "holdsPistol": false,
+           "inHand": "LargeStandardDagger",
+           "moveLeft": 1.8,
+           "pistol": {
+            "blueprint": "KMG_EarlyPistol_Item",
+            "loadedRounds": 0,
+            "loadedAmmunition": null,
+            "condition": "Normal"
+           },
+           "commands": {
+            "raw": [
+             {
+              "type": "UnitUseAbility",
+              "spell": "KMG_ReloadTestMusket_Ability",
+              "started": false,
+              "finished": false
+             }
+            ],
+            "queue": []
+           }
+          },
+          {
+           "when": "drawn again",
+           "seconds": 0.67,
+           "holdsPistol": true,
+           "inHand": "KMG_EarlyPistol_Item",
+           "moveLeft": 1.8,
+           "pistol": {
+            "blueprint": "KMG_EarlyPistol_Item",
+            "loadedRounds": 0,
+            "loadedAmmunition": null,
+            "condition": "Normal"
+           },
+           "commands": {
+            "raw": [
+             {
+              "type": "UnitUseAbility",
+              "spell": "KMG_ReloadTestMusket_Ability",
+              "started": false,
+              "finished": false
+             }
+            ],
+            "queue": []
+           }
+          }
+         ],
+         "commandsAfterChange": {
+          "raw": [
+           {
+            "type": "UnitUseAbility",
+            "spell": "KMG_ReloadTestMusket_Ability",
+            "started": false,
+            "finished": false
+           }
+          ],
+          "queue": []
+         },
+         "course": [
+          {
+           "seconds": 0.7,
+           "moveLeft": 1.77,
+           "shots": 0,
+           "commands": {
+            "raw": [
+             {
+              "type": "UnitUseAbility",
+              "spell": "KMG_ReloadTestMusket_Ability",
+              "started": false,
+              "finished": false
+             }
+            ],
+            "queue": []
+           }
+          },
+          {
+           "seconds": 5.5,
+           "moveLeft": 0.0,
+           "shots": 0,
+           "commands": {
+            "raw": [
+             {
+              "type": "UnitUseAbility",
+              "spell": "KMG_ReloadTestMusket_Ability",
+              "started": true,
+              "finished": false
+             }
+            ],
+            "queue": []
+           }
+          },
+          {
+           "seconds": 7.53,
+           "moveLeft": 0.93,
+           "shots": 0,
+           "commands": {
+            "raw": [],
+            "queue": []
+           }
+          },
+          {
+           "seconds": 7.57,
+           "moveLeft": 0.9,
+           "shots": 0,
+           "commands": {
+            "raw": [
+             {
+              "type": "UnitAttack",
+              "spell": null,
+              "started": false,
+              "finished": false
+             }
+            ],
+            "queue": []
+           }
+          },
+          {
+           "seconds": 8.3,
+           "moveLeft": 0.17,
+           "shots": 0,
+           "commands": {
+            "raw": [
+             {
+              "type": "UnitAttack",
+              "spell": null,
+              "started": true,
+              "finished": false
+             }
+            ],
+            "queue": []
+           }
+          },
+          {
+           "seconds": 9.66,
+           "moveLeft": 0.0,
+           "shots": 1,
+           "commands": {
+            "raw": [],
+            "queue": []
+           }
+          }
+         ],
+         "reloadStartedSeconds": 5.5,
+         "reloadSeconds": 7.134999999994761,
+         "shotSeconds": 8.864000000001397,
+         "shots": [
+          {
+           "samePistol": true,
+           "target": "clicked"
+          }
+         ],
+         "spent": {
+          "blackPowder": 1,
+          "leadBalls": 1
+         },
+         "productLog": [],
+         "pistolAfterWait": {
+          "blueprint": "KMG_EarlyPistol_Item",
+          "loadedRounds": 0,
+          "loadedAmmunition": null,
+          "condition": "Normal"
+         },
+         "newClick": {
+          "shots": 1,
+          "samePistolAndTarget": true,
+          "blackPowder": 1,
+          "leadBalls": 1
+         }
+        },
+        "autoUseTurnedOff": {
+         "drawCost": 3.0,
+         "secondsLeftAtClick": 2.47058725,
+         "holdsPistol": true,
+         "reloadAction": "Move",
+         "autoUseOfferedByGame": false,
+         "clicksHandled": [
+          true
+         ],
+         "commandsAfterClick": {
+          "raw": [
+           {
+            "type": "UnitUseAbility",
+            "spell": "KMG_ReloadTestMusket_Ability",
+            "started": false,
+            "finished": false
+           }
+          ],
+          "queue": []
+         },
+         "reloadsBeforeChange": 0,
+         "commandsAfterChange": {
+          "raw": [
+           {
+            "type": "UnitUseAbility",
+            "spell": "KMG_ReloadTestMusket_Ability",
+            "started": false,
+            "finished": false
+           }
+          ],
+          "queue": []
+         },
+         "course": [
+          {
+           "seconds": 0.36,
+           "moveLeft": 2.1,
+           "shots": 0,
+           "commands": {
+            "raw": [
+             {
+              "type": "UnitUseAbility",
+              "spell": "KMG_ReloadTestMusket_Ability",
+              "started": false,
+              "finished": false
+             }
+            ],
+            "queue": []
+           }
+          },
+          {
+           "seconds": 2.49,
+           "moveLeft": 0.0,
+           "shots": 0,
+           "commands": {
+            "raw": [],
+            "queue": []
+           }
+          }
+         ],
+         "reloadStartedSeconds": null,
+         "reloadSeconds": null,
+         "shotSeconds": null,
+         "shots": [],
+         "spent": {
+          "blackPowder": 0,
+          "leadBalls": 0
+         },
+         "productLog": []
+        },
+        "otherTarget": {
+         "drawCost": 3.0,
+         "secondsLeftAtClick": 2.47258139,
+         "holdsPistol": true,
+         "reloadAction": "Move",
+         "autoUseOfferedByGame": false,
+         "clicksHandled": [
+          true,
+          true
+         ],
+         "commandsAfterClick": {
+          "raw": [
+           {
+            "type": "UnitUseAbility",
+            "spell": "KMG_ReloadTestMusket_Ability",
+            "started": false,
+            "finished": false
+           }
+          ],
+          "queue": []
+         },
+         "reloadsBeforeChange": 0,
+         "commandsAfterChange": {
+          "raw": [
+           {
+            "type": "UnitUseAbility",
+            "spell": "KMG_ReloadTestMusket_Ability",
+            "started": false,
+            "finished": false
+           }
+          ],
+          "queue": []
+         },
+         "course": [
+          {
+           "seconds": 0.35,
+           "moveLeft": 2.13,
+           "shots": 0,
+           "commands": {
+            "raw": [
+             {
+              "type": "UnitUseAbility",
+              "spell": "KMG_ReloadTestMusket_Ability",
+              "started": false,
+              "finished": false
+             }
+            ],
+            "queue": []
+           }
+          },
+          {
+           "seconds": 2.47,
+           "moveLeft": 0.0,
+           "shots": 0,
+           "commands": {
+            "raw": [
+             {
+              "type": "UnitUseAbility",
+              "spell": "KMG_ReloadTestMusket_Ability",
+              "started": true,
+              "finished": false
+             }
+            ],
+            "queue": []
+           }
+          },
+          {
+           "seconds": 4.52,
+           "moveLeft": 0.92,
+           "shots": 0,
+           "commands": {
+            "raw": [],
+            "queue": []
+           }
+          },
+          {
+           "seconds": 4.56,
+           "moveLeft": 0.88,
+           "shots": 0,
+           "commands": {
+            "raw": [
+             {
+              "type": "UnitAttack",
+              "spell": null,
+              "started": false,
+              "finished": false
+             }
+            ],
+            "queue": []
+           }
+          },
+          {
+           "seconds": 5.29,
+           "moveLeft": 0.15,
+           "shots": 0,
+           "commands": {
+            "raw": [
+             {
+              "type": "UnitAttack",
+              "spell": null,
+              "started": true,
+              "finished": false
+             }
+            ],
+            "queue": []
+           }
+          },
+          {
+           "seconds": 6.65,
+           "moveLeft": 0.0,
+           "shots": 1,
+           "commands": {
+            "raw": [],
+            "queue": []
+           }
+          }
+         ],
+         "reloadStartedSeconds": 2.474000000001979,
+         "reloadSeconds": 4.092000000004191,
+         "shotSeconds": 5.855999999999767,
+         "shots": [
+          {
+           "samePistol": true,
+           "target": "other"
+          }
+         ],
+         "spent": {
+          "blackPowder": 1,
+          "leadBalls": 1
+         },
+         "productLog": []
+        },
+        "turnMoveSpent": {
+         "turnModeRestarts": 0,
+         "turns": [
+          "Hedwirg:Preparing",
+          "Hedwirg:Ending",
+          "none",
+          "Kaessi:Scrolling",
+          "Kaessi:Acting:waitingForUi",
+          "Kaessi:Ending:waitingForUi",
+          "Kaessi:Ending",
+          "none",
+          "-unit name not set-:Scrolling",
+          "-unit name not set-:Acting:waitingForUi",
+          "-unit name not set-:Ending:waitingForUi",
+          "-unit name not set-:Ending",
+          "none",
+          "actor:Scrolling:waitingForUi",
+          "actor:Scrolling",
+          "actor:Preparing"
+         ],
+         "moveActionLeft": true,
+         "standardActionLeft": true,
+         "drawCost": 0.0,
+         "secondsLeftAtClick": 3.0,
+         "holdsPistol": true,
+         "reloadAction": "Move",
+         "autoUseOfferedByGame": true,
+         "clicksHandled": [
+          true
+         ],
+         "commandsAfterClick": {
+          "raw": [
+           {
+            "type": "UnitUseAbility",
+            "spell": "KMG_ReloadTestMusket_Ability",
+            "started": false,
+            "finished": false
+           }
+          ],
+          "queue": []
+         },
+         "course": [
+          {
+           "seconds": 0.03,
+           "moveLeft": 3.0,
+           "shots": 0,
+           "commands": {
+            "raw": [
+             {
+              "type": "UnitUseAbility",
+              "spell": "KMG_ReloadTestMusket_Ability",
+              "started": false,
+              "finished": false
+             }
+            ],
+            "queue": []
+           }
+          },
+          {
+           "seconds": 0.07,
+           "moveLeft": 3.0,
+           "shots": 0,
+           "commands": {
+            "raw": [
+             {
+              "type": "UnitUseAbility",
+              "spell": "KMG_ReloadTestMusket_Ability",
+              "started": true,
+              "finished": false
+             }
+            ],
+            "queue": []
+           }
+          },
+          {
+           "seconds": 2.1,
+           "moveLeft": 6.0,
+           "shots": 0,
+           "commands": {
+            "raw": [],
+            "queue": []
+           }
+          }
+         ],
+         "reloadStartedSeconds": 0.067047119140625,
+         "reloadSeconds": 1.698822021484375,
+         "shotSeconds": null,
+         "shots": [],
+         "spent": {
+          "blackPowder": 1,
+          "leadBalls": 1
+         },
+         "productLog": []
+        },
+        "turnNothingLeft": {
+         "turnModeRestarts": 1,
+         "turns": [
+          "Hedwirg:Preparing",
+          "Hedwirg:Ending",
+          "none",
+          "-unit name not set-:Scrolling",
+          "-unit name not set-:Acting:waitingForUi",
+          "-unit name not set-:Ending:waitingForUi",
+          "-unit name not set-:Ending",
+          "none",
+          "Kaessi:Scrolling",
+          "Kaessi:Acting:waitingForUi",
+          "Kaessi:Ending:waitingForUi",
+          "Kaessi:Ending",
+          "none",
+          "actor:Scrolling:waitingForUi",
+          "actor:Scrolling",
+          "actor:Preparing"
+         ],
+         "moveActionLeft": false,
+         "standardActionLeft": false,
+         "drawCost": 0.0,
+         "secondsLeftAtClick": 3.0,
+         "holdsPistol": true,
+         "reloadAction": "Move",
+         "autoUseOfferedByGame": false,
+         "clicksHandled": [
+          true
+         ],
+         "commandsAfterClick": {
+          "raw": [],
+          "queue": []
+         },
+         "course": [
+          {
+           "seconds": 0.03,
+           "moveLeft": 3.0,
+           "shots": 0,
+           "commands": {
+            "raw": [],
+            "queue": []
+           }
+          }
+         ],
+         "reloadStartedSeconds": null,
+         "reloadSeconds": null,
+         "shotSeconds": null,
+         "shots": [],
+         "spent": {
+          "blackPowder": 0,
+          "leadBalls": 0
+         },
+         "productLog": []
+        }
+       },
+       "silencedUnits": 25,
+       "buffEvents": [],
+       "attackRollsOnWatchedUnits": [
+        {
+         "initiator": "KmgLoaderCompat_OrderAfterDrawing_1",
+         "target": "KmgLoaderCompat_Hostile_2",
+         "targetArmorClass": 10,
+         "targetFlatFooted": false,
+         "hit": true,
+         "gameSeconds": 43241.62
+        },
+        {
+         "initiator": "KmgLoaderCompat_OrderAfterDrawing_3",
+         "target": "KmgLoaderCompat_Hostile_4",
+         "targetArmorClass": 10,
+         "targetFlatFooted": false,
+         "hit": true,
+         "gameSeconds": 43254.54
+        },
+        {
+         "initiator": "KmgLoaderCompat_OrderAfterDrawing_5",
+         "target": "KmgLoaderCompat_Hostile_6",
+         "targetArmorClass": 10,
+         "targetFlatFooted": false,
+         "hit": true,
+         "gameSeconds": 43271.57
+        },
+        {
+         "initiator": "KmgLoaderCompat_OrderAfterDrawing_7",
+         "target": "KmgLoaderCompat_Hostile_8",
+         "targetArmorClass": 10,
+         "targetFlatFooted": false,
+         "hit": true,
+         "gameSeconds": 43287.47
+        },
+        {
+         "initiator": "KmgLoaderCompat_OrderAfterDrawing_9",
+         "target": "KmgLoaderCompat_Hostile_10",
+         "targetArmorClass": 10,
+         "targetFlatFooted": false,
+         "hit": true,
+         "gameSeconds": 43299.22
+        },
+        {
+         "initiator": "KmgLoaderCompat_OrderAfterDrawing_11",
+         "target": "KmgLoaderCompat_Hostile_12",
+         "targetArmorClass": 10,
+         "targetFlatFooted": true,
+         "hit": true,
+         "gameSeconds": 43314.65
+        },
+        {
+         "initiator": "KmgLoaderCompat_OrderAfterDrawing_13",
+         "target": "KmgLoaderCompat_Hostile_14",
+         "targetArmorClass": 10,
+         "targetFlatFooted": false,
+         "hit": true,
+         "gameSeconds": 43331.57
+        },
+        {
+         "initiator": "KmgLoaderCompat_OrderAfterDrawing_27",
+         "target": "KmgLoaderCompat_Hostile_28",
+         "targetArmorClass": 10,
+         "targetFlatFooted": false,
+         "hit": true,
+         "gameSeconds": 43436.52
+        },
+        {
+         "initiator": "KmgLoaderCompat_OrderAfterDrawing_27",
+         "target": "KmgLoaderCompat_Hostile_28",
+         "targetArmorClass": 10,
+         "targetFlatFooted": false,
+         "hit": true,
+         "gameSeconds": 43442.52
+        },
+        {
+         "initiator": "KmgLoaderCompat_OrderAfterDrawing_31",
+         "target": "KmgLoaderCompat_Hostile_33",
+         "targetArmorClass": 10,
+         "targetFlatFooted": false,
+         "hit": true,
+         "gameSeconds": 43474.1
+        }
+       ],
+       "attackRollsByShooters": [
+        {
+         "initiator": "KmgLoaderCompat_OrderAfterDrawing_1",
+         "target": "KmgLoaderCompat_Hostile_2",
+         "weapon": "KMG_EarlyPistol_Item",
+         "weaponRangeFeet": 20,
+         "fromWeaponAttackRule": true,
+         "distanceMeters": 5.18,
+         "distanceFeet": 16.99,
+         "rangeGeometry": {
+          "shooterPositionMeters": [
+           37.008,
+           2.06563473,
+           -2.402
+          ],
+          "targetPositionMeters": [
+           37.008,
+           2.06563544,
+           -7.582
+          ],
+          "shooterSize": "Medium",
+          "targetSize": "Medium",
+          "shooterCorpulenceMeters": 0.5,
+          "targetCorpulenceMeters": 0.5,
+          "centerFeet": 16.9948,
+          "edgeFeet": 13.7139
+         },
+         "rangeBonusFeet": 0,
+         "natural": 19,
+         "attackBonus": 105,
+         "attackBonusPenalty": 0,
+         "shootingIntoMeleePenalty": 0,
+         "result": "Hit",
+         "hit": true,
+         "targetHitPointsLeft": 5000,
+         "centerDistanceMetersUnrounded": 5.179999828338623,
+         "selectedArmorClass": 10,
+         "targetFlatFooted": false,
+         "targetOrdinaryArmorClass": 10,
+         "targetTouchArmorClass": 10,
+         "selected": "undetermined",
+         "productArmorClassMessage": "Firearm: Touch AC (17 ft.).",
+         "completedWithoutMisfire": true,
+         "autoHit": false,
+         "criticalRoll": false,
+         "criticalConfirmed": false,
+         "precisionImmune": false,
+         "initiatorInCombat": true,
+         "targetInCombat": true,
+         "armedWhenRollStarted": false,
+         "armedWhenRollEnded": false,
+         "gameSeconds": 43241.62,
+         "secondaryArmedWhenRollStarted": false,
+         "secondaryArmedWhenRollEnded": false,
+         "sequence": 1,
+         "initiatorCharacterLevel": 1,
+         "targetCharacterLevel": 0,
+         "targetHelpless": false,
+         "exactWatchedInstanceAtRollStart": false,
+         "exactWatchedInstanceAtRollEnd": false
+        },
+        {
+         "initiator": "KmgLoaderCompat_OrderAfterDrawing_3",
+         "target": "KmgLoaderCompat_Hostile_4",
+         "weapon": "KMG_EarlyPistol_Item",
+         "weaponRangeFeet": 20,
+         "fromWeaponAttackRule": true,
+         "distanceMeters": 5.18,
+         "distanceFeet": 16.99,
+         "rangeGeometry": {
+          "shooterPositionMeters": [
+           37.008,
+           2.06563473,
+           -2.402
+          ],
+          "targetPositionMeters": [
+           37.008,
+           2.06563544,
+           -7.582
+          ],
+          "shooterSize": "Medium",
+          "targetSize": "Medium",
+          "shooterCorpulenceMeters": 0.5,
+          "targetCorpulenceMeters": 0.5,
+          "centerFeet": 16.9948,
+          "edgeFeet": 13.7139
+         },
+         "rangeBonusFeet": 0,
+         "natural": 19,
+         "attackBonus": 105,
+         "attackBonusPenalty": 0,
+         "shootingIntoMeleePenalty": 0,
+         "result": "Hit",
+         "hit": true,
+         "targetHitPointsLeft": 5000,
+         "centerDistanceMetersUnrounded": 5.179999828338623,
+         "selectedArmorClass": 10,
+         "targetFlatFooted": false,
+         "targetOrdinaryArmorClass": 10,
+         "targetTouchArmorClass": 10,
+         "selected": "undetermined",
+         "productArmorClassMessage": "Firearm: Touch AC (17 ft.).",
+         "completedWithoutMisfire": true,
+         "autoHit": false,
+         "criticalRoll": false,
+         "criticalConfirmed": false,
+         "precisionImmune": false,
+         "initiatorInCombat": true,
+         "targetInCombat": true,
+         "armedWhenRollStarted": false,
+         "armedWhenRollEnded": false,
+         "gameSeconds": 43254.54,
+         "secondaryArmedWhenRollStarted": false,
+         "secondaryArmedWhenRollEnded": false,
+         "sequence": 3,
+         "initiatorCharacterLevel": 1,
+         "targetCharacterLevel": 0,
+         "targetHelpless": false,
+         "exactWatchedInstanceAtRollStart": false,
+         "exactWatchedInstanceAtRollEnd": false
+        },
+        {
+         "initiator": "KmgLoaderCompat_OrderAfterDrawing_5",
+         "target": "KmgLoaderCompat_Hostile_6",
+         "weapon": "KMG_EarlyPistol_Item",
+         "weaponRangeFeet": 20,
+         "fromWeaponAttackRule": true,
+         "distanceMeters": 5.18,
+         "distanceFeet": 16.99,
+         "rangeGeometry": {
+          "shooterPositionMeters": [
+           37.008,
+           2.06563473,
+           -2.402
+          ],
+          "targetPositionMeters": [
+           37.008,
+           2.06563544,
+           -7.582
+          ],
+          "shooterSize": "Medium",
+          "targetSize": "Medium",
+          "shooterCorpulenceMeters": 0.5,
+          "targetCorpulenceMeters": 0.5,
+          "centerFeet": 16.9948,
+          "edgeFeet": 13.7139
+         },
+         "rangeBonusFeet": 0,
+         "natural": 19,
+         "attackBonus": 105,
+         "attackBonusPenalty": 0,
+         "shootingIntoMeleePenalty": 0,
+         "result": "Hit",
+         "hit": true,
+         "targetHitPointsLeft": 5000,
+         "centerDistanceMetersUnrounded": 5.179999828338623,
+         "selectedArmorClass": 10,
+         "targetFlatFooted": false,
+         "targetOrdinaryArmorClass": 10,
+         "targetTouchArmorClass": 10,
+         "selected": "undetermined",
+         "productArmorClassMessage": "Firearm: Touch AC (17 ft.).",
+         "completedWithoutMisfire": true,
+         "autoHit": false,
+         "criticalRoll": false,
+         "criticalConfirmed": false,
+         "precisionImmune": false,
+         "initiatorInCombat": true,
+         "targetInCombat": true,
+         "armedWhenRollStarted": false,
+         "armedWhenRollEnded": false,
+         "gameSeconds": 43271.57,
+         "secondaryArmedWhenRollStarted": false,
+         "secondaryArmedWhenRollEnded": false,
+         "sequence": 5,
+         "initiatorCharacterLevel": 1,
+         "targetCharacterLevel": 0,
+         "targetHelpless": false,
+         "exactWatchedInstanceAtRollStart": false,
+         "exactWatchedInstanceAtRollEnd": false
+        },
+        {
+         "initiator": "KmgLoaderCompat_OrderAfterDrawing_7",
+         "target": "KmgLoaderCompat_Hostile_8",
+         "weapon": "KMG_EarlyPistol_Item",
+         "weaponRangeFeet": 20,
+         "fromWeaponAttackRule": true,
+         "distanceMeters": 5.18,
+         "distanceFeet": 16.99,
+         "rangeGeometry": {
+          "shooterPositionMeters": [
+           37.008,
+           2.06563473,
+           -2.402
+          ],
+          "targetPositionMeters": [
+           37.008,
+           2.06563544,
+           -7.582
+          ],
+          "shooterSize": "Medium",
+          "targetSize": "Medium",
+          "shooterCorpulenceMeters": 0.5,
+          "targetCorpulenceMeters": 0.5,
+          "centerFeet": 16.9948,
+          "edgeFeet": 13.7139
+         },
+         "rangeBonusFeet": 0,
+         "natural": 19,
+         "attackBonus": 105,
+         "attackBonusPenalty": 0,
+         "shootingIntoMeleePenalty": 0,
+         "result": "Hit",
+         "hit": true,
+         "targetHitPointsLeft": 5000,
+         "centerDistanceMetersUnrounded": 5.179999828338623,
+         "selectedArmorClass": 10,
+         "targetFlatFooted": false,
+         "targetOrdinaryArmorClass": 10,
+         "targetTouchArmorClass": 10,
+         "selected": "undetermined",
+         "productArmorClassMessage": "Firearm: Touch AC (17 ft.).",
+         "completedWithoutMisfire": true,
+         "autoHit": false,
+         "criticalRoll": false,
+         "criticalConfirmed": false,
+         "precisionImmune": false,
+         "initiatorInCombat": true,
+         "targetInCombat": true,
+         "armedWhenRollStarted": false,
+         "armedWhenRollEnded": false,
+         "gameSeconds": 43287.47,
+         "secondaryArmedWhenRollStarted": false,
+         "secondaryArmedWhenRollEnded": false,
+         "sequence": 7,
+         "initiatorCharacterLevel": 1,
+         "targetCharacterLevel": 0,
+         "targetHelpless": false,
+         "exactWatchedInstanceAtRollStart": false,
+         "exactWatchedInstanceAtRollEnd": false
+        },
+        {
+         "initiator": "KmgLoaderCompat_OrderAfterDrawing_9",
+         "target": "KmgLoaderCompat_Hostile_10",
+         "weapon": "KMG_EarlyPistol_Item",
+         "weaponRangeFeet": 20,
+         "fromWeaponAttackRule": true,
+         "distanceMeters": 5.18,
+         "distanceFeet": 16.99,
+         "rangeGeometry": {
+          "shooterPositionMeters": [
+           37.008,
+           2.06563473,
+           -2.402
+          ],
+          "targetPositionMeters": [
+           37.008,
+           2.06563544,
+           -7.582
+          ],
+          "shooterSize": "Medium",
+          "targetSize": "Medium",
+          "shooterCorpulenceMeters": 0.5,
+          "targetCorpulenceMeters": 0.5,
+          "centerFeet": 16.9948,
+          "edgeFeet": 13.7139
+         },
+         "rangeBonusFeet": 0,
+         "natural": 19,
+         "attackBonus": 105,
+         "attackBonusPenalty": 0,
+         "shootingIntoMeleePenalty": 0,
+         "result": "Hit",
+         "hit": true,
+         "targetHitPointsLeft": 5000,
+         "centerDistanceMetersUnrounded": 5.179999828338623,
+         "selectedArmorClass": 10,
+         "targetFlatFooted": false,
+         "targetOrdinaryArmorClass": 10,
+         "targetTouchArmorClass": 10,
+         "selected": "undetermined",
+         "productArmorClassMessage": "Firearm: Touch AC (17 ft.).",
+         "completedWithoutMisfire": true,
+         "autoHit": false,
+         "criticalRoll": false,
+         "criticalConfirmed": false,
+         "precisionImmune": false,
+         "initiatorInCombat": true,
+         "targetInCombat": true,
+         "armedWhenRollStarted": false,
+         "armedWhenRollEnded": false,
+         "gameSeconds": 43299.22,
+         "secondaryArmedWhenRollStarted": false,
+         "secondaryArmedWhenRollEnded": false,
+         "sequence": 9,
+         "initiatorCharacterLevel": 1,
+         "targetCharacterLevel": 0,
+         "targetHelpless": false,
+         "exactWatchedInstanceAtRollStart": false,
+         "exactWatchedInstanceAtRollEnd": false
+        },
+        {
+         "initiator": "KmgLoaderCompat_OrderAfterDrawing_11",
+         "target": "KmgLoaderCompat_Hostile_12",
+         "weapon": "KMG_EarlyPistol_Item",
+         "weaponRangeFeet": 20,
+         "fromWeaponAttackRule": true,
+         "distanceMeters": 5.18,
+         "distanceFeet": 16.99,
+         "rangeGeometry": {
+          "shooterPositionMeters": [
+           37.008,
+           2.06563473,
+           -2.402
+          ],
+          "targetPositionMeters": [
+           37.008,
+           2.06563544,
+           -7.582
+          ],
+          "shooterSize": "Medium",
+          "targetSize": "Medium",
+          "shooterCorpulenceMeters": 0.5,
+          "targetCorpulenceMeters": 0.5,
+          "centerFeet": 16.9948,
+          "edgeFeet": 13.7139
+         },
+         "rangeBonusFeet": 0,
+         "natural": 19,
+         "attackBonus": 105,
+         "attackBonusPenalty": 0,
+         "shootingIntoMeleePenalty": 0,
+         "result": "Hit",
+         "hit": true,
+         "targetHitPointsLeft": 5000,
+         "centerDistanceMetersUnrounded": 5.179999828338623,
+         "selectedArmorClass": 10,
+         "targetFlatFooted": true,
+         "targetOrdinaryArmorClass": 10,
+         "targetTouchArmorClass": 10,
+         "selected": "undetermined",
+         "productArmorClassMessage": "Firearm: Touch AC (17 ft.).",
+         "completedWithoutMisfire": true,
+         "autoHit": false,
+         "criticalRoll": false,
+         "criticalConfirmed": false,
+         "precisionImmune": false,
+         "initiatorInCombat": true,
+         "targetInCombat": true,
+         "armedWhenRollStarted": false,
+         "armedWhenRollEnded": false,
+         "gameSeconds": 43314.65,
+         "secondaryArmedWhenRollStarted": false,
+         "secondaryArmedWhenRollEnded": false,
+         "sequence": 11,
+         "initiatorCharacterLevel": 1,
+         "targetCharacterLevel": 0,
+         "targetHelpless": false,
+         "exactWatchedInstanceAtRollStart": false,
+         "exactWatchedInstanceAtRollEnd": false
+        },
+        {
+         "initiator": "KmgLoaderCompat_OrderAfterDrawing_13",
+         "target": "KmgLoaderCompat_Hostile_14",
+         "weapon": "KMG_EarlyPistol_Item",
+         "weaponRangeFeet": 20,
+         "fromWeaponAttackRule": true,
+         "distanceMeters": 5.18,
+         "distanceFeet": 16.99,
+         "rangeGeometry": {
+          "shooterPositionMeters": [
+           37.008,
+           2.06563473,
+           -2.402
+          ],
+          "targetPositionMeters": [
+           37.008,
+           2.06563544,
+           -7.582
+          ],
+          "shooterSize": "Medium",
+          "targetSize": "Medium",
+          "shooterCorpulenceMeters": 0.5,
+          "targetCorpulenceMeters": 0.5,
+          "centerFeet": 16.9948,
+          "edgeFeet": 13.7139
+         },
+         "rangeBonusFeet": 0,
+         "natural": 19,
+         "attackBonus": 105,
+         "attackBonusPenalty": 0,
+         "shootingIntoMeleePenalty": 0,
+         "result": "Hit",
+         "hit": true,
+         "targetHitPointsLeft": 5000,
+         "centerDistanceMetersUnrounded": 5.179999828338623,
+         "selectedArmorClass": 10,
+         "targetFlatFooted": false,
+         "targetOrdinaryArmorClass": 10,
+         "targetTouchArmorClass": 10,
+         "selected": "undetermined",
+         "productArmorClassMessage": "Firearm: Touch AC (17 ft.).",
+         "completedWithoutMisfire": true,
+         "autoHit": false,
+         "criticalRoll": false,
+         "criticalConfirmed": false,
+         "precisionImmune": false,
+         "initiatorInCombat": true,
+         "targetInCombat": true,
+         "armedWhenRollStarted": false,
+         "armedWhenRollEnded": false,
+         "gameSeconds": 43331.57,
+         "secondaryArmedWhenRollStarted": false,
+         "secondaryArmedWhenRollEnded": false,
+         "sequence": 13,
+         "initiatorCharacterLevel": 1,
+         "targetCharacterLevel": 0,
+         "targetHelpless": false,
+         "exactWatchedInstanceAtRollStart": false,
+         "exactWatchedInstanceAtRollEnd": false
+        },
+        {
+         "initiator": "KmgLoaderCompat_OrderAfterDrawing_27",
+         "target": "KmgLoaderCompat_Hostile_28",
+         "weapon": "KMG_EarlyPistol_Item",
+         "weaponRangeFeet": 20,
+         "fromWeaponAttackRule": true,
+         "distanceMeters": 5.18,
+         "distanceFeet": 16.99,
+         "rangeGeometry": {
+          "shooterPositionMeters": [
+           37.008,
+           2.06563473,
+           -2.402
+          ],
+          "targetPositionMeters": [
+           37.008,
+           2.06563544,
+           -7.582
+          ],
+          "shooterSize": "Medium",
+          "targetSize": "Medium",
+          "shooterCorpulenceMeters": 0.5,
+          "targetCorpulenceMeters": 0.5,
+          "centerFeet": 16.9948,
+          "edgeFeet": 13.7139
+         },
+         "rangeBonusFeet": 0,
+         "natural": 19,
+         "attackBonus": 105,
+         "attackBonusPenalty": 0,
+         "shootingIntoMeleePenalty": 0,
+         "result": "Hit",
+         "hit": true,
+         "targetHitPointsLeft": 5000,
+         "centerDistanceMetersUnrounded": 5.179999828338623,
+         "selectedArmorClass": 10,
+         "targetFlatFooted": false,
+         "targetOrdinaryArmorClass": 10,
+         "targetTouchArmorClass": 10,
+         "selected": "undetermined",
+         "productArmorClassMessage": "Firearm: Touch AC (17 ft.).",
+         "completedWithoutMisfire": true,
+         "autoHit": false,
+         "criticalRoll": false,
+         "criticalConfirmed": false,
+         "precisionImmune": false,
+         "initiatorInCombat": true,
+         "targetInCombat": true,
+         "armedWhenRollStarted": false,
+         "armedWhenRollEnded": false,
+         "gameSeconds": 43436.52,
+         "secondaryArmedWhenRollStarted": false,
+         "secondaryArmedWhenRollEnded": false,
+         "sequence": 15,
+         "initiatorCharacterLevel": 1,
+         "targetCharacterLevel": 0,
+         "targetHelpless": false,
+         "exactWatchedInstanceAtRollStart": false,
+         "exactWatchedInstanceAtRollEnd": false
+        },
+        {
+         "initiator": "KmgLoaderCompat_OrderAfterDrawing_27",
+         "target": "KmgLoaderCompat_Hostile_28",
+         "weapon": "KMG_EarlyPistol_Item",
+         "weaponRangeFeet": 20,
+         "fromWeaponAttackRule": true,
+         "distanceMeters": 5.18,
+         "distanceFeet": 16.99,
+         "rangeGeometry": {
+          "shooterPositionMeters": [
+           37.008,
+           2.06563473,
+           -2.402
+          ],
+          "targetPositionMeters": [
+           37.008,
+           2.06563544,
+           -7.582
+          ],
+          "shooterSize": "Medium",
+          "targetSize": "Medium",
+          "shooterCorpulenceMeters": 0.5,
+          "targetCorpulenceMeters": 0.5,
+          "centerFeet": 16.9948,
+          "edgeFeet": 13.7139
+         },
+         "rangeBonusFeet": 0,
+         "natural": 19,
+         "attackBonus": 105,
+         "attackBonusPenalty": 0,
+         "shootingIntoMeleePenalty": 0,
+         "result": "Hit",
+         "hit": true,
+         "targetHitPointsLeft": 4992,
+         "centerDistanceMetersUnrounded": 5.179999828338623,
+         "selectedArmorClass": 10,
+         "targetFlatFooted": false,
+         "targetOrdinaryArmorClass": 10,
+         "targetTouchArmorClass": 10,
+         "selected": "undetermined",
+         "productArmorClassMessage": "Firearm: Touch AC (17 ft.).",
+         "completedWithoutMisfire": true,
+         "autoHit": false,
+         "criticalRoll": false,
+         "criticalConfirmed": false,
+         "precisionImmune": false,
+         "initiatorInCombat": true,
+         "targetInCombat": true,
+         "armedWhenRollStarted": false,
+         "armedWhenRollEnded": false,
+         "gameSeconds": 43442.52,
+         "secondaryArmedWhenRollStarted": false,
+         "secondaryArmedWhenRollEnded": false,
+         "sequence": 17,
+         "initiatorCharacterLevel": 1,
+         "targetCharacterLevel": 0,
+         "targetHelpless": false,
+         "exactWatchedInstanceAtRollStart": false,
+         "exactWatchedInstanceAtRollEnd": false
+        },
+        {
+         "initiator": "KmgLoaderCompat_OrderAfterDrawing_31",
+         "target": "KmgLoaderCompat_Hostile_33",
+         "weapon": "KMG_EarlyPistol_Item",
+         "weaponRangeFeet": 20,
+         "fromWeaponAttackRule": true,
+         "distanceMeters": 3.989,
+         "distanceFeet": 13.09,
+         "rangeGeometry": {
+          "shooterPositionMeters": [
+           37.008,
+           2.06563473,
+           -2.402
+          ],
+          "targetPositionMeters": [
+           39.508,
+           1.86,
+           -5.50999975
+          ],
+          "shooterSize": "Medium",
+          "targetSize": "Medium",
+          "shooterCorpulenceMeters": 0.5,
+          "targetCorpulenceMeters": 0.5,
+          "centerFeet": 13.0863,
+          "edgeFeet": 9.8054
+         },
+         "rangeBonusFeet": 0,
+         "natural": 19,
+         "attackBonus": 105,
+         "attackBonusPenalty": 0,
+         "shootingIntoMeleePenalty": 0,
+         "result": "Hit",
+         "hit": true,
+         "targetHitPointsLeft": 5000,
+         "centerDistanceMetersUnrounded": 3.988691806793213,
+         "selectedArmorClass": 10,
+         "targetFlatFooted": false,
+         "targetOrdinaryArmorClass": 10,
+         "targetTouchArmorClass": 10,
+         "selected": "undetermined",
+         "productArmorClassMessage": "Firearm: Touch AC (13.1 ft.).",
+         "completedWithoutMisfire": true,
+         "autoHit": false,
+         "criticalRoll": false,
+         "criticalConfirmed": false,
+         "precisionImmune": false,
+         "initiatorInCombat": true,
+         "targetInCombat": true,
+         "armedWhenRollStarted": false,
+         "armedWhenRollEnded": false,
+         "gameSeconds": 43474.1,
+         "secondaryArmedWhenRollStarted": false,
+         "secondaryArmedWhenRollEnded": false,
+         "sequence": 19,
+         "initiatorCharacterLevel": 1,
+         "targetCharacterLevel": 0,
+         "targetHelpless": false,
+         "exactWatchedInstanceAtRollStart": false,
+         "exactWatchedInstanceAtRollEnd": false
+        }
+       ],
+       "damageOnWatchedUnits": [
+        {
+         "targetId": "ba2ef55b-1fbe-4e8e-ac20-78e420dce15a",
+         "sourceId": "791b5c94-1410-482e-a592-69f3a1e9d94b",
+         "kind": "hitPoints",
+         "source": "KmgLoaderCompat_OrderAfterDrawing_1",
+         "target": "KmgLoaderCompat_Hostile_2",
+         "amount": 7,
+         "gameSeconds": 43241.86,
+         "fromShooter": true,
+         "hasAttackRoll": true,
+         "precisionDisabled": false,
+         "applied": 7,
+         "beforeDifficulty": 7,
+         "targetHitPointsLeft": 4993,
+         "sequence": 2,
+         "watchedInstanceOnUnitAtThisEvent": false,
+         "packets": 1,
+         "packetKind": "physical",
+         "diceRolls": 1,
+         "diceSides": 8,
+         "bonus": 0,
+         "criticalModifier": null,
+         "rolled": 7,
+         "final": 7,
+         "deedShape": false
+        },
+        {
+         "targetId": "6491ef34-ea22-4d76-bcd2-93e8790fe7e7",
+         "sourceId": "70a38096-169b-402f-81a8-122d725b70a5",
+         "kind": "hitPoints",
+         "source": "KmgLoaderCompat_OrderAfterDrawing_3",
+         "target": "KmgLoaderCompat_Hostile_4",
+         "amount": 7,
+         "gameSeconds": 43254.77,
+         "fromShooter": true,
+         "hasAttackRoll": true,
+         "precisionDisabled": false,
+         "applied": 7,
+         "beforeDifficulty": 7,
+         "targetHitPointsLeft": 4993,
+         "sequence": 4,
+         "watchedInstanceOnUnitAtThisEvent": false,
+         "packets": 1,
+         "packetKind": "physical",
+         "diceRolls": 1,
+         "diceSides": 8,
+         "bonus": 0,
+         "criticalModifier": null,
+         "rolled": 7,
+         "final": 7,
+         "deedShape": false
+        },
+        {
+         "targetId": "a78c85bc-52a1-4bea-a5c8-555c68ab89ee",
+         "sourceId": "78265116-f918-4cef-8463-490a11892661",
+         "kind": "hitPoints",
+         "source": "KmgLoaderCompat_OrderAfterDrawing_5",
+         "target": "KmgLoaderCompat_Hostile_6",
+         "amount": 8,
+         "gameSeconds": 43271.8,
+         "fromShooter": true,
+         "hasAttackRoll": true,
+         "precisionDisabled": false,
+         "applied": 8,
+         "beforeDifficulty": 8,
+         "targetHitPointsLeft": 4992,
+         "sequence": 6,
+         "watchedInstanceOnUnitAtThisEvent": false,
+         "packets": 1,
+         "packetKind": "physical",
+         "diceRolls": 1,
+         "diceSides": 8,
+         "bonus": 0,
+         "criticalModifier": null,
+         "rolled": 8,
+         "final": 8,
+         "deedShape": false
+        },
+        {
+         "targetId": "b313c134-154a-4811-8f0e-245fb31d4e6f",
+         "sourceId": "1fdb0fcb-d867-40fd-8e77-c4c2d4929a51",
+         "kind": "hitPoints",
+         "source": "KmgLoaderCompat_OrderAfterDrawing_7",
+         "target": "KmgLoaderCompat_Hostile_8",
+         "amount": 2,
+         "gameSeconds": 43287.7,
+         "fromShooter": true,
+         "hasAttackRoll": true,
+         "precisionDisabled": false,
+         "applied": 2,
+         "beforeDifficulty": 2,
+         "targetHitPointsLeft": 4998,
+         "sequence": 8,
+         "watchedInstanceOnUnitAtThisEvent": false,
+         "packets": 1,
+         "packetKind": "physical",
+         "diceRolls": 1,
+         "diceSides": 8,
+         "bonus": 0,
+         "criticalModifier": null,
+         "rolled": 2,
+         "final": 2,
+         "deedShape": false
+        },
+        {
+         "targetId": "4baa86ee-5b0a-4d6b-b5e8-7d85fe0d4545",
+         "sourceId": "3caa2659-8a62-4420-88d2-318c5f16c921",
+         "kind": "hitPoints",
+         "source": "KmgLoaderCompat_OrderAfterDrawing_9",
+         "target": "KmgLoaderCompat_Hostile_10",
+         "amount": 6,
+         "gameSeconds": 43299.46,
+         "fromShooter": true,
+         "hasAttackRoll": true,
+         "precisionDisabled": false,
+         "applied": 6,
+         "beforeDifficulty": 6,
+         "targetHitPointsLeft": 4994,
+         "sequence": 10,
+         "watchedInstanceOnUnitAtThisEvent": false,
+         "packets": 1,
+         "packetKind": "physical",
+         "diceRolls": 1,
+         "diceSides": 8,
+         "bonus": 0,
+         "criticalModifier": null,
+         "rolled": 6,
+         "final": 6,
+         "deedShape": false
+        },
+        {
+         "targetId": "dada9c3c-46ed-4944-acaf-fe458c41019e",
+         "sourceId": "08167bed-163b-437a-bd1e-85f5ff03f758",
+         "kind": "hitPoints",
+         "source": "KmgLoaderCompat_OrderAfterDrawing_11",
+         "target": "KmgLoaderCompat_Hostile_12",
+         "amount": 2,
+         "gameSeconds": 43314.89,
+         "fromShooter": true,
+         "hasAttackRoll": true,
+         "precisionDisabled": false,
+         "applied": 2,
+         "beforeDifficulty": 2,
+         "targetHitPointsLeft": 4998,
+         "sequence": 12,
+         "watchedInstanceOnUnitAtThisEvent": false,
+         "packets": 1,
+         "packetKind": "physical",
+         "diceRolls": 1,
+         "diceSides": 8,
+         "bonus": 0,
+         "criticalModifier": null,
+         "rolled": 2,
+         "final": 2,
+         "deedShape": false
+        },
+        {
+         "targetId": "d619870d-1c62-4352-84e5-dc23bbdbbc3b",
+         "sourceId": "d6ad6118-04a8-4896-93e8-870898c107a6",
+         "kind": "hitPoints",
+         "source": "KmgLoaderCompat_OrderAfterDrawing_13",
+         "target": "KmgLoaderCompat_Hostile_14",
+         "amount": 8,
+         "gameSeconds": 43331.81,
+         "fromShooter": true,
+         "hasAttackRoll": true,
+         "precisionDisabled": false,
+         "applied": 8,
+         "beforeDifficulty": 8,
+         "targetHitPointsLeft": 4992,
+         "sequence": 14,
+         "watchedInstanceOnUnitAtThisEvent": false,
+         "packets": 1,
+         "packetKind": "physical",
+         "diceRolls": 1,
+         "diceSides": 8,
+         "bonus": 0,
+         "criticalModifier": null,
+         "rolled": 8,
+         "final": 8,
+         "deedShape": false
+        },
+        {
+         "targetId": "ecf684e4-44e3-41fa-ac28-b56b18d6540b",
+         "sourceId": "5035b31c-091a-4ab6-93c9-07e3da69ccae",
+         "kind": "hitPoints",
+         "source": "KmgLoaderCompat_OrderAfterDrawing_27",
+         "target": "KmgLoaderCompat_Hostile_28",
+         "amount": 8,
+         "gameSeconds": 43436.76,
+         "fromShooter": true,
+         "hasAttackRoll": true,
+         "precisionDisabled": false,
+         "applied": 8,
+         "beforeDifficulty": 8,
+         "targetHitPointsLeft": 4992,
+         "sequence": 16,
+         "watchedInstanceOnUnitAtThisEvent": false,
+         "packets": 1,
+         "packetKind": "physical",
+         "diceRolls": 1,
+         "diceSides": 8,
+         "bonus": 0,
+         "criticalModifier": null,
+         "rolled": 8,
+         "final": 8,
+         "deedShape": false
+        },
+        {
+         "targetId": "ecf684e4-44e3-41fa-ac28-b56b18d6540b",
+         "sourceId": "5035b31c-091a-4ab6-93c9-07e3da69ccae",
+         "kind": "hitPoints",
+         "source": "KmgLoaderCompat_OrderAfterDrawing_27",
+         "target": "KmgLoaderCompat_Hostile_28",
+         "amount": 8,
+         "gameSeconds": 43442.76,
+         "fromShooter": true,
+         "hasAttackRoll": true,
+         "precisionDisabled": false,
+         "applied": 8,
+         "beforeDifficulty": 8,
+         "targetHitPointsLeft": 4984,
+         "sequence": 18,
+         "watchedInstanceOnUnitAtThisEvent": false,
+         "packets": 1,
+         "packetKind": "physical",
+         "diceRolls": 1,
+         "diceSides": 8,
+         "bonus": 0,
+         "criticalModifier": null,
+         "rolled": 8,
+         "final": 8,
+         "deedShape": false
+        },
+        {
+         "targetId": "1c155c43-6dab-440b-aa38-a7e42ec6620b",
+         "sourceId": "ec91abbd-857a-47ef-b2c4-893c788e69b1",
+         "kind": "hitPoints",
+         "source": "KmgLoaderCompat_OrderAfterDrawing_31",
+         "target": "KmgLoaderCompat_Hostile_33",
+         "amount": 6,
+         "gameSeconds": 43474.3,
+         "fromShooter": true,
+         "hasAttackRoll": true,
+         "precisionDisabled": false,
+         "applied": 6,
+         "beforeDifficulty": 6,
+         "targetHitPointsLeft": 4994,
+         "sequence": 20,
+         "watchedInstanceOnUnitAtThisEvent": false,
+         "packets": 1,
+         "packetKind": "physical",
+         "diceRolls": 1,
+         "diceSides": 8,
+         "bonus": 0,
+         "criticalModifier": null,
+         "rolled": 6,
+         "final": 6,
+         "deedShape": false
+        }
+       ],
+       "pausesLifted": 35,
+       "gameModeAtEnd": "Default",
+       "findings": [
+        "weaponPutAwayAndDrawnAgain: expected 0 shots, saw 1",
+        "weaponPutAwayAndDrawnAgain: spent {\"blackPowder\":1,\"leadBalls\":1}, expected 0 of each",
+        "weaponPutAwayAndDrawnAgain: a reload started",
+        "weaponPutAwayAndDrawnAgain: the waiting reload was not withdrawn when the pistol was put away"
+       ],
+       "endedBecause": "weaponPutAwayAndDrawnAgain: expected 0 shots, saw 1; weaponPutAwayAndDrawnAgain: spent {\"blackPowder\":1,\"leadBalls\":1}, expected 0 of each; weaponPutAwayAndDrawnAgain: a reload started; weaponPutAwayAndDrawnAgain: the waiting reload was not withdrawn when the pistol was put away",
+       "turnBasedCombat": false,
+       "termination": {
+        "step": "1|kmgDeedLifecycle_orderAfterDrawing",
+        "testFailure": "weaponPutAwayAndDrawnAgain: expected 0 shots, saw 1; weaponPutAwayAndDrawnAgain: spent {\"blackPowder\":1,\"leadBalls\":1}, expected 0 of each; weaponPutAwayAndDrawnAgain: a reload started; weaponPutAwayAndDrawnAgain: the waiting reload was not withdrawn when the pistol was put away",
+        "passed": false,
+        "isolationRestored": true,
+        "cleanupAttempted": [
+         "suspended script",
+         "what the script owns",
+         "magic circle scroll state",
+         "reporter repairs state",
+         "native projectile reader",
+         "projectile camera",
+         "event subscription",
+         "forced natural roll",
+         "pause",
+         "blueprint clone 1 of 37",
+         "blueprint clone 2 of 37",
+         "blueprint clone 3 of 37",
+         "blueprint clone 4 of 37",
+         "blueprint clone 5 of 37",
+         "blueprint clone 6 of 37",
+         "blueprint clone 7 of 37",
+         "blueprint clone 8 of 37",
+         "blueprint clone 9 of 37",
+         "blueprint clone 10 of 37",
+         "blueprint clone 11 of 37",
+         "blueprint clone 12 of 37",
+         "blueprint clone 13 of 37",
+         "blueprint clone 14 of 37",
+         "blueprint clone 15 of 37",
+         "blueprint clone 16 of 37",
+         "blueprint clone 17 of 37",
+         "blueprint clone 18 of 37",
+         "blueprint clone 19 of 37",
+         "blueprint clone 20 of 37",
+         "blueprint clone 21 of 37",
+         "blueprint clone 22 of 37",
+         "blueprint clone 23 of 37",
+         "blueprint clone 24 of 37",
+         "blueprint clone 25 of 37",
+         "blueprint clone 26 of 37",
+         "blueprint clone 27 of 37",
+         "blueprint clone 28 of 37",
+         "blueprint clone 29 of 37",
+         "blueprint clone 30 of 37",
+         "blueprint clone 31 of 37",
+         "blueprint clone 32 of 37",
+         "blueprint clone 33 of 37",
+         "blueprint clone 34 of 37",
+         "blueprint clone 35 of 37",
+         "blueprint clone 36 of 37",
+         "blueprint clone 37 of 37"
+        ],
+        "cleanupFailures": []
+       }
+      }
+     }
+    }
+   ]
+  },
+  "round2": {
+   "run": "20270101T133417Z-umm-0.31.1-order-after-drawing",
+   "session": "order-after-drawing",
+   "machine": "DATA",
+   "summarySha256": "ef11f83fa303c3cf8ef7f9465dc44740abc6f35c5bafda5f590743bc5fdad90f",
+   "package": {
+    "mode": "development",
+    "version": "0.0.223",
+    "producerCommit": "fa1ddca9435c360d6e9ee2c171c2cec90b87069d",
+    "packageSha256": "132536c619ad292bb9c388460fc3148700170a29bb640d3c21d75dd320a086c8",
+    "dllSha256": "9bd6b3f01851f05ea4bd4a8f24d1d02838107b07c6c5d59bdc1ca774a2e7ebc7"
+   },
+   "loader": "umm-0.31.1",
+   "mods": {
+    "KingmakerGunslinger": {
+     "dllSha256": "9bd6b3f01851f05ea4bd4a8f24d1d02838107b07c6c5d59bdc1ca774a2e7ebc7"
+    },
+    "KmgLoaderCompatHarness": {
+     "dllSha256": "d8cbfbae25a066441939c7d20bdfc3fc1669670329dc64b7fa4b6399cd651fb3"
+    }
+   },
+   "result": "pass",
+   "restoration": {
+    "transactionSucceeded": true,
+    "registryRestored": true,
+    "ownerIntegrity": "verified",
+    "ownerSaveFiles": 95,
+    "ownerSavesUnchanged": true,
+    "ownerInstallUnchanged": true,
+    "registry": {
+     "status": "verified",
+     "sha256Before": "cde8c4b87b10ceda36b824311605c817ea48f2e4e03ecb946ce48908f158f5cb",
+     "sha256After": "cde8c4b87b10ceda36b824311605c817ea48f2e4e03ecb946ce48908f158f5cb"
+    }
+   },
+   "launches": [
+    {
+     "label": "01-order-after-drawing",
+     "seconds": 372,
+     "verdict": "PASS",
+     "problems": [],
+     "harness": "passed",
+     "log": {
+      "present": [
+       "[blueprints][initialize.complete] x1"
+      ],
+      "absent": [
+       "[initialize.root-cause] x0",
+       "[initialize.failed] x0",
+       "TypeInitializationException x0"
+      ],
+      "once": []
+     },
+     "activeMods": [
+      "KingmakerGunslinger 0.0.223",
+      "KmgLoaderCompatHarness 0.1.0"
+     ],
+     "harnessResultSha256": "73318b6f3efe691ac0bfd4b6c4fa47fcc4050760708f63353377564874b2465a",
+     "steps": [
+      {
+       "step": "expectMods(KingmakerGunslinger,KmgLoaderCompatHarness)",
+       "label": null,
+       "status": "Done",
+       "failure": null
+      },
+      {
+       "step": "kmgDeedLifecycle[orderAfterDrawing](orderAfterDrawing)",
+       "label": null,
+       "status": "Done",
+       "failure": null
+      }
+     ],
+     "observations": {
+      "conditions": {},
+      "modsWithLoadErrors": [],
+      "kmgDeedLifecycle_orderAfterDrawing": {
+       "screenshots": [],
+       "script": "orderAfterDrawing",
+       "gameMode": "Default",
+       "turnBasedSetting": false,
+       "orderAfterDrawing": {
+        "sameFrame": {
+         "drawCost": 0.0,
+         "secondsLeftAtClick": 0.0,
+         "holdsPistol": true,
+         "reloadAction": "Move",
+         "autoUseOfferedByGame": true,
+         "clicksHandled": [
+          true
+         ],
+         "commandsAfterClick": {
+          "raw": [
+           {
+            "type": "UnitUseAbility",
+            "spell": "KMG_ReloadTestMusket_Ability",
+            "started": false,
+            "finished": false
+           }
+          ],
+          "queue": []
+         },
+         "course": [
+          {
+           "seconds": 0.03,
+           "moveLeft": 0.0,
+           "shots": 0,
+           "commands": {
+            "raw": [
+             {
+              "type": "UnitUseAbility",
+              "spell": "KMG_ReloadTestMusket_Ability",
+              "started": false,
+              "finished": false
+             }
+            ],
+            "queue": []
+           }
+          },
+          {
+           "seconds": 3.09,
+           "moveLeft": 0.0,
+           "shots": 0,
+           "commands": {
+            "raw": [
+             {
+              "type": "UnitUseAbility",
+              "spell": "KMG_ReloadTestMusket_Ability",
+              "started": true,
+              "finished": false
+             }
+            ],
+            "queue": []
+           }
+          },
+          {
+           "seconds": 5.13,
+           "moveLeft": 0.93,
+           "shots": 0,
+           "commands": {
+            "raw": [],
+            "queue": []
+           }
+          },
+          {
+           "seconds": 5.16,
+           "moveLeft": 0.89,
+           "shots": 0,
+           "commands": {
+            "raw": [
+             {
+              "type": "UnitAttack",
+              "spell": null,
+              "started": false,
+              "finished": false
+             }
+            ],
+            "queue": []
+           }
+          },
+          {
+           "seconds": 5.89,
+           "moveLeft": 0.16,
+           "shots": 0,
+           "commands": {
+            "raw": [
+             {
+              "type": "UnitAttack",
+              "spell": null,
+              "started": true,
+              "finished": false
+             }
+            ],
+            "queue": []
+           }
+          },
+          {
+           "seconds": 7.27,
+           "moveLeft": 0.0,
+           "shots": 1,
+           "commands": {
+            "raw": [],
+            "queue": []
+           }
+          }
+         ],
+         "reloadStartedSeconds": 3.088000000003376,
+         "reloadSeconds": 4.720000000001164,
+         "shotSeconds": 6.425999999999476,
+         "shots": [
+          {
+           "samePistol": true,
+           "target": "clicked"
+          }
+         ],
+         "spent": {
+          "blackPowder": 1,
+          "leadBalls": 1
+         },
+         "productLog": []
+        },
+        "justDrawn": {
+         "drawCost": 3.0,
+         "secondsLeftAtClick": 2.46923876,
+         "holdsPistol": true,
+         "reloadAction": "Move",
+         "autoUseOfferedByGame": false,
+         "clicksHandled": [
+          true
+         ],
+         "commandsAfterClick": {
+          "raw": [
+           {
+            "type": "UnitUseAbility",
+            "spell": "KMG_ReloadTestMusket_Ability",
+            "started": false,
+            "finished": false
+           }
+          ],
+          "queue": []
+         },
+         "course": [
+          {
+           "seconds": 0.03,
+           "moveLeft": 2.44,
+           "shots": 0,
+           "commands": {
+            "raw": [
+             {
+              "type": "UnitUseAbility",
+              "spell": "KMG_ReloadTestMusket_Ability",
+              "started": false,
+              "finished": false
+             }
+            ],
+            "queue": []
+           }
+          },
+          {
+           "seconds": 2.5,
+           "moveLeft": 0.0,
+           "shots": 0,
+           "commands": {
+            "raw": [
+             {
+              "type": "UnitUseAbility",
+              "spell": "KMG_ReloadTestMusket_Ability",
+              "started": true,
+              "finished": false
+             }
+            ],
+            "queue": []
+           }
+          },
+          {
+           "seconds": 4.54,
+           "moveLeft": 0.93,
+           "shots": 0,
+           "commands": {
+            "raw": [],
+            "queue": []
+           }
+          },
+          {
+           "seconds": 4.57,
+           "moveLeft": 0.9,
+           "shots": 0,
+           "commands": {
+            "raw": [
+             {
+              "type": "UnitAttack",
+              "spell": null,
+              "started": false,
+              "finished": false
+             }
+            ],
+            "queue": []
+           }
+          },
+          {
+           "seconds": 5.3,
+           "moveLeft": 0.17,
+           "shots": 0,
+           "commands": {
+            "raw": [
+             {
+              "type": "UnitAttack",
+              "spell": null,
+              "started": true,
+              "finished": false
+             }
+            ],
+            "queue": []
+           }
+          },
+          {
+           "seconds": 6.67,
+           "moveLeft": 0.0,
+           "shots": 1,
+           "commands": {
+            "raw": [],
+            "queue": []
+           }
+          }
+         ],
+         "reloadStartedSeconds": 2.5,
+         "reloadSeconds": 4.135000000002037,
+         "shotSeconds": 5.868999999998778,
+         "shots": [
+          {
+           "samePistol": true,
+           "target": "clicked"
+          }
+         ],
+         "spent": {
+          "blackPowder": 1,
+          "leadBalls": 1
+         },
+         "productLog": []
+        },
+        "partway": {
+         "drawCost": 3.0,
+         "secondsLeftAtClick": 1.16882825,
+         "holdsPistol": true,
+         "reloadAction": "Move",
+         "autoUseOfferedByGame": false,
+         "clicksHandled": [
+          true
+         ],
+         "commandsAfterClick": {
+          "raw": [
+           {
+            "type": "UnitUseAbility",
+            "spell": "KMG_ReloadTestMusket_Ability",
+            "started": false,
+            "finished": false
+           }
+          ],
+          "queue": []
+         },
+         "course": [
+          {
+           "seconds": 0.03,
+           "moveLeft": 1.14,
+           "shots": 0,
+           "commands": {
+            "raw": [
+             {
+              "type": "UnitUseAbility",
+              "spell": "KMG_ReloadTestMusket_Ability",
+              "started": false,
+              "finished": false
+             }
+            ],
+            "queue": []
+           }
+          },
+          {
+           "seconds": 1.2,
+           "moveLeft": 0.0,
+           "shots": 0,
+           "commands": {
+            "raw": [
+             {
+              "type": "UnitUseAbility",
+              "spell": "KMG_ReloadTestMusket_Ability",
+              "started": true,
+              "finished": false
+             }
+            ],
+            "queue": []
+           }
+          },
+          {
+           "seconds": 3.23,
+           "moveLeft": 0.93,
+           "shots": 0,
+           "commands": {
+            "raw": [],
+            "queue": []
+           }
+          },
+          {
+           "seconds": 3.26,
+           "moveLeft": 0.9,
+           "shots": 0,
+           "commands": {
+            "raw": [
+             {
+              "type": "UnitAttack",
+              "spell": null,
+              "started": false,
+              "finished": false
+             }
+            ],
+            "queue": []
+           }
+          },
+          {
+           "seconds": 3.96,
+           "moveLeft": 0.2,
+           "shots": 0,
+           "commands": {
+            "raw": [
+             {
+              "type": "UnitAttack",
+              "spell": null,
+              "started": true,
+              "finished": false
+             }
+            ],
+            "queue": []
+           }
+          },
+          {
+           "seconds": 5.33,
+           "moveLeft": 0.0,
+           "shots": 1,
+           "commands": {
+            "raw": [],
+            "queue": []
+           }
+          }
+         ],
+         "reloadStartedSeconds": 1.1980000000039581,
+         "reloadSeconds": 2.830999999998312,
+         "shotSeconds": 4.525999999998021,
+         "shots": [
+          {
+           "samePistol": true,
+           "target": "clicked"
+          }
+         ],
+         "spent": {
+          "blackPowder": 1,
+          "leadBalls": 1
+         },
+         "productLog": []
+        },
+        "afterwards": {
+         "drawCost": 3.0,
+         "secondsLeftAtClick": 0.0,
+         "holdsPistol": true,
+         "reloadAction": "Move",
+         "autoUseOfferedByGame": true,
+         "clicksHandled": [
+          true
+         ],
+         "commandsAfterClick": {
+          "raw": [
+           {
+            "type": "UnitUseAbility",
+            "spell": "KMG_ReloadTestMusket_Ability",
+            "started": false,
+            "finished": false
+           }
+          ],
+          "queue": []
+         },
+         "course": [
+          {
+           "seconds": 0.03,
+           "moveLeft": 0.0,
+           "shots": 0,
+           "commands": {
+            "raw": [
+             {
+              "type": "UnitUseAbility",
+              "spell": "KMG_ReloadTestMusket_Ability",
+              "started": false,
+              "finished": false
+             }
+            ],
+            "queue": []
+           }
+          },
+          {
+           "seconds": 0.06,
+           "moveLeft": 0.0,
+           "shots": 0,
+           "commands": {
+            "raw": [
+             {
+              "type": "UnitUseAbility",
+              "spell": "KMG_ReloadTestMusket_Ability",
+              "started": true,
+              "finished": false
+             }
+            ],
+            "queue": []
+           }
+          },
+          {
+           "seconds": 2.1,
+           "moveLeft": 0.93,
+           "shots": 0,
+           "commands": {
+            "raw": [],
+            "queue": []
+           }
+          },
+          {
+           "seconds": 2.13,
+           "moveLeft": 0.9,
+           "shots": 0,
+           "commands": {
+            "raw": [
+             {
+              "type": "UnitAttack",
+              "spell": null,
+              "started": false,
+              "finished": false
+             }
+            ],
+            "queue": []
+           }
+          },
+          {
+           "seconds": 2.87,
+           "moveLeft": 0.17,
+           "shots": 0,
+           "commands": {
+            "raw": [
+             {
+              "type": "UnitAttack",
+              "spell": null,
+              "started": true,
+              "finished": false
+             }
+            ],
+            "queue": []
+           }
+          },
+          {
+           "seconds": 4.23,
+           "moveLeft": 0.0,
+           "shots": 1,
+           "commands": {
+            "raw": [],
+            "queue": []
+           }
+          }
+         ],
+         "reloadStartedSeconds": 0.06499999999505235,
+         "reloadSeconds": 1.6979999999966822,
+         "shotSeconds": 3.4329999999972642,
+         "shots": [
+          {
+           "samePistol": true,
+           "target": "clicked"
+          }
+         ],
+         "spent": {
+          "blackPowder": 1,
+          "leadBalls": 1
+         },
+         "productLog": []
+        },
+        "loaded": {
+         "drawCost": 3.0,
+         "secondsLeftAtClick": 2.47167158,
+         "holdsPistol": true,
+         "reloadAction": "Free",
+         "autoUseOfferedByGame": false,
+         "clicksHandled": [
+          true
+         ],
+         "commandsAfterClick": {
+          "raw": [
+           {
+            "type": "UnitAttack",
+            "spell": null,
+            "started": false,
+            "finished": false
+           }
+          ],
+          "queue": []
+         },
+         "course": [
+          {
+           "seconds": 0.03,
+           "moveLeft": 2.44,
+           "shots": 0,
+           "commands": {
+            "raw": [
+             {
+              "type": "UnitAttack",
+              "spell": null,
+              "started": false,
+              "finished": false
+             }
+            ],
+            "queue": []
+           }
+          },
+          {
+           "seconds": 0.07,
+           "moveLeft": 2.4,
+           "shots": 0,
+           "commands": {
+            "raw": [
+             {
+              "type": "UnitAttack",
+              "spell": null,
+              "started": true,
+              "finished": false
+             }
+            ],
+            "queue": []
+           }
+          },
+          {
+           "seconds": 1.4,
+           "moveLeft": 1.07,
+           "shots": 1,
+           "commands": {
+            "raw": [],
+            "queue": []
+           }
+          }
+         ],
+         "reloadStartedSeconds": null,
+         "reloadSeconds": null,
+         "shotSeconds": 0.6330000000016298,
+         "shots": [
+          {
+           "samePistol": true,
+           "target": "clicked"
+          }
+         ],
+         "spent": {
+          "blackPowder": 0,
+          "leadBalls": 0
+         },
+         "productLog": []
+        },
+        "quickDraw": {
+         "drawCost": 0.0,
+         "secondsLeftAtClick": 0.0,
+         "holdsPistol": true,
+         "reloadAction": "Move",
+         "autoUseOfferedByGame": true,
+         "clicksHandled": [
+          true
+         ],
+         "commandsAfterClick": {
+          "raw": [
+           {
+            "type": "UnitUseAbility",
+            "spell": "KMG_ReloadTestMusket_Ability",
+            "started": false,
+            "finished": false
+           }
+          ],
+          "queue": []
+         },
+         "course": [
+          {
+           "seconds": 0.03,
+           "moveLeft": 0.0,
+           "shots": 0,
+           "commands": {
+            "raw": [
+             {
+              "type": "UnitUseAbility",
+              "spell": "KMG_ReloadTestMusket_Ability",
+              "started": false,
+              "finished": false
+             }
+            ],
+            "queue": []
+           }
+          },
+          {
+           "seconds": 0.07,
+           "moveLeft": 0.0,
+           "shots": 0,
+           "commands": {
+            "raw": [
+             {
+              "type": "UnitUseAbility",
+              "spell": "KMG_ReloadTestMusket_Ability",
+              "started": true,
+              "finished": false
+             }
+            ],
+            "queue": []
+           }
+          },
+          {
+           "seconds": 2.1,
+           "moveLeft": 0.93,
+           "shots": 0,
+           "commands": {
+            "raw": [],
+            "queue": []
+           }
+          },
+          {
+           "seconds": 2.13,
+           "moveLeft": 0.9,
+           "shots": 0,
+           "commands": {
+            "raw": [
+             {
+              "type": "UnitAttack",
+              "spell": null,
+              "started": false,
+              "finished": false
+             }
+            ],
+            "queue": []
+           }
+          },
+          {
+           "seconds": 2.86,
+           "moveLeft": 0.17,
+           "shots": 0,
+           "commands": {
+            "raw": [
+             {
+              "type": "UnitAttack",
+              "spell": null,
+              "started": true,
+              "finished": false
+             }
+            ],
+            "queue": []
+           }
+          },
+          {
+           "seconds": 4.23,
+           "moveLeft": 0.0,
+           "shots": 1,
+           "commands": {
+            "raw": [],
+            "queue": []
+           }
+          }
+         ],
+         "reloadStartedSeconds": 0.06700000000273576,
+         "reloadSeconds": 1.6960000000035507,
+         "shotSeconds": 3.4290000000037253,
+         "shots": [
+          {
+           "samePistol": true,
+           "target": "clicked"
+          }
+         ],
+         "spent": {
+          "blackPowder": 1,
+          "leadBalls": 1
+         },
+         "productLog": []
+        },
+        "twoClicks": {
+         "drawCost": 3.0,
+         "secondsLeftAtClick": 2.47349763,
+         "holdsPistol": true,
+         "reloadAction": "Move",
+         "autoUseOfferedByGame": false,
+         "clicksHandled": [
+          true,
+          true
+         ],
+         "commandsAfterClick": {
+          "raw": [
+           {
+            "type": "UnitUseAbility",
+            "spell": "KMG_ReloadTestMusket_Ability",
+            "started": false,
+            "finished": false
+           }
+          ],
+          "queue": []
+         },
+         "course": [
+          {
+           "seconds": 0.03,
+           "moveLeft": 2.44,
+           "shots": 0,
+           "commands": {
+            "raw": [
+             {
+              "type": "UnitUseAbility",
+              "spell": "KMG_ReloadTestMusket_Ability",
+              "started": false,
+              "finished": false
+             }
+            ],
+            "queue": []
+           }
+          },
+          {
+           "seconds": 2.5,
+           "moveLeft": 0.0,
+           "shots": 0,
+           "commands": {
+            "raw": [
+             {
+              "type": "UnitUseAbility",
+              "spell": "KMG_ReloadTestMusket_Ability",
+              "started": true,
+              "finished": false
+             }
+            ],
+            "queue": []
+           }
+          },
+          {
+           "seconds": 4.53,
+           "moveLeft": 0.93,
+           "shots": 0,
+           "commands": {
+            "raw": [],
+            "queue": []
+           }
+          },
+          {
+           "seconds": 4.57,
+           "moveLeft": 0.9,
+           "shots": 0,
+           "commands": {
+            "raw": [
+             {
+              "type": "UnitAttack",
+              "spell": null,
+              "started": false,
+              "finished": false
+             }
+            ],
+            "queue": []
+           }
+          },
+          {
+           "seconds": 5.3,
+           "moveLeft": 0.17,
+           "shots": 0,
+           "commands": {
+            "raw": [
+             {
+              "type": "UnitAttack",
+              "spell": null,
+              "started": true,
+              "finished": false
+             }
+            ],
+            "queue": []
+           }
+          },
+          {
+           "seconds": 6.66,
+           "moveLeft": 0.0,
+           "shots": 1,
+           "commands": {
+            "raw": [],
+            "queue": []
+           }
+          }
+         ],
+         "reloadStartedSeconds": 2.4990000000034343,
+         "reloadSeconds": 4.130000000004657,
+         "shotSeconds": 5.863000000004831,
+         "shots": [
+          {
+           "samePistol": true,
+           "target": "clicked"
+          }
+         ],
+         "spent": {
+          "blackPowder": 1,
+          "leadBalls": 1
+         },
+         "productLog": []
+        },
+        "noAmmunition": {
+         "drawCost": 3.0,
+         "secondsLeftAtClick": 2.46983027,
+         "holdsPistol": true,
+         "reloadAction": "Free",
+         "autoUseOfferedByGame": false,
+         "clicksHandled": [
+          true
+         ],
+         "commandsAfterClick": {
+          "raw": [],
+          "queue": []
+         },
+         "course": [
+          {
+           "seconds": 0.03,
+           "moveLeft": 2.44,
+           "shots": 0,
+           "commands": {
+            "raw": [],
+            "queue": []
+           }
+          }
+         ],
+         "reloadStartedSeconds": null,
+         "reloadSeconds": null,
+         "shotSeconds": null,
+         "shots": [],
+         "spent": {
+          "blackPowder": 0,
+          "leadBalls": 0
+         },
+         "productLog": []
+        },
+        "autoUseOff": {
+         "drawCost": 3.0,
+         "secondsLeftAtClick": 2.46938586,
+         "holdsPistol": true,
+         "reloadAction": null,
+         "autoUseOfferedByGame": false,
+         "clicksHandled": [
+          true
+         ],
+         "commandsAfterClick": {
+          "raw": [],
+          "queue": []
+         },
+         "course": [
+          {
+           "seconds": 0.03,
+           "moveLeft": 2.44,
+           "shots": 0,
+           "commands": {
+            "raw": [],
+            "queue": []
+           }
+          }
+         ],
+         "reloadStartedSeconds": null,
+         "reloadSeconds": null,
+         "shotSeconds": null,
+         "shots": [],
+         "spent": {
+          "blackPowder": 0,
+          "leadBalls": 0
+         },
+         "productLog": []
+        },
+        "stopped": {
+         "drawCost": 3.0,
+         "secondsLeftAtClick": 2.47106624,
+         "holdsPistol": true,
+         "reloadAction": "Move",
+         "autoUseOfferedByGame": false,
+         "clicksHandled": [
+          true
+         ],
+         "commandsAfterClick": {
+          "raw": [
+           {
+            "type": "UnitUseAbility",
+            "spell": "KMG_ReloadTestMusket_Ability",
+            "started": false,
+            "finished": false
+           }
+          ],
+          "queue": []
+         },
+         "reloadsBeforeChange": 0,
+         "commandsAfterChange": {
+          "raw": [],
+          "queue": []
+         },
+         "course": [
+          {
+           "seconds": 0.37,
+           "moveLeft": 2.1,
+           "shots": 0,
+           "commands": {
+            "raw": [],
+            "queue": []
+           }
+          }
+         ],
+         "reloadStartedSeconds": null,
+         "reloadSeconds": null,
+         "shotSeconds": null,
+         "shots": [],
+         "spent": {
+          "blackPowder": 0,
+          "leadBalls": 0
+         },
+         "productLog": []
+        },
+        "targetDied": {
+         "drawCost": 3.0,
+         "secondsLeftAtClick": 2.47171187,
+         "holdsPistol": true,
+         "reloadAction": "Move",
+         "autoUseOfferedByGame": false,
+         "clicksHandled": [
+          true
+         ],
+         "commandsAfterClick": {
+          "raw": [
+           {
+            "type": "UnitUseAbility",
+            "spell": "KMG_ReloadTestMusket_Ability",
+            "started": false,
+            "finished": false
+           }
+          ],
+          "queue": []
+         },
+         "reloadsBeforeChange": 0,
+         "commandsAfterChange": {
+          "raw": [
+           {
+            "type": "UnitUseAbility",
+            "spell": "KMG_ReloadTestMusket_Ability",
+            "started": false,
+            "finished": false
+           }
+          ],
+          "queue": []
+         },
+         "course": [
+          {
+           "seconds": 0.37,
+           "moveLeft": 2.11,
+           "shots": 0,
+           "commands": {
+            "raw": [
+             {
+              "type": "UnitUseAbility",
+              "spell": "KMG_ReloadTestMusket_Ability",
+              "started": false,
+              "finished": false
+             }
+            ],
+            "queue": []
+           }
+          },
+          {
+           "seconds": 2.49,
+           "moveLeft": 0.0,
+           "shots": 0,
+           "commands": {
+            "raw": [],
+            "queue": []
+           }
+          }
+         ],
+         "reloadStartedSeconds": null,
+         "reloadSeconds": null,
+         "shotSeconds": null,
+         "shots": [],
+         "spent": {
+          "blackPowder": 0,
+          "leadBalls": 0
+         },
+         "productLog": []
+        },
+        "ammunitionLost": {
+         "drawCost": 3.0,
+         "secondsLeftAtClick": 2.47188425,
+         "holdsPistol": true,
+         "reloadAction": "Move",
+         "autoUseOfferedByGame": false,
+         "clicksHandled": [
+          true
+         ],
+         "commandsAfterClick": {
+          "raw": [
+           {
+            "type": "UnitUseAbility",
+            "spell": "KMG_ReloadTestMusket_Ability",
+            "started": false,
+            "finished": false
+           }
+          ],
+          "queue": []
+         },
+         "reloadsBeforeChange": 0,
+         "commandsAfterChange": {
+          "raw": [
+           {
+            "type": "UnitUseAbility",
+            "spell": "KMG_ReloadTestMusket_Ability",
+            "started": false,
+            "finished": false
+           }
+          ],
+          "queue": []
+         },
+         "course": [
+          {
+           "seconds": 0.36,
+           "moveLeft": 2.11,
+           "shots": 0,
+           "commands": {
+            "raw": [
+             {
+              "type": "UnitUseAbility",
+              "spell": "KMG_ReloadTestMusket_Ability",
+              "started": false,
+              "finished": false
+             }
+            ],
+            "queue": []
+           }
+          },
+          {
+           "seconds": 2.48,
+           "moveLeft": 0.0,
+           "shots": 0,
+           "commands": {
+            "raw": [],
+            "queue": []
+           }
+          }
+         ],
+         "reloadStartedSeconds": null,
+         "reloadSeconds": null,
+         "shotSeconds": null,
+         "shots": [],
+         "spent": {
+          "blackPowder": 0,
+          "leadBalls": 0
+         },
+         "productLog": []
+        },
+        "weaponChanged": {
+         "drawCost": 3.0,
+         "secondsLeftAtClick": 2.46984839,
+         "holdsPistol": true,
+         "reloadAction": "Move",
+         "autoUseOfferedByGame": false,
+         "clicksHandled": [
+          true
+         ],
+         "commandsAfterClick": {
+          "raw": [
+           {
+            "type": "UnitUseAbility",
+            "spell": "KMG_ReloadTestMusket_Ability",
+            "started": false,
+            "finished": false
+           }
+          ],
+          "queue": []
+         },
+         "reloadsBeforeChange": 0,
+         "commandsAfterChange": {
+          "raw": [
+           {
+            "type": "UnitUseAbility",
+            "spell": "KMG_ReloadTestMusket_Ability",
+            "started": false,
+            "finished": true
+           }
+          ],
+          "queue": []
+         },
+         "course": [
+          {
+           "seconds": 0.37,
+           "moveLeft": 2.1,
+           "shots": 0,
+           "commands": {
+            "raw": [],
+            "queue": []
+           }
+          }
+         ],
+         "reloadStartedSeconds": null,
+         "reloadSeconds": null,
+         "shotSeconds": null,
+         "shots": [],
+         "spent": {
+          "blackPowder": 0,
+          "leadBalls": 0
+         },
+         "productLog": []
+        },
+        "weaponPutAwayAndDrawnAgain": {
+         "drawCost": 3.0,
+         "secondsLeftAtClick": 2.46923447,
+         "holdsPistol": true,
+         "reloadAction": "Move",
+         "autoUseOfferedByGame": false,
+         "clicksHandled": [
+          true
+         ],
+         "commandsAfterClick": {
+          "raw": [
+           {
+            "type": "UnitUseAbility",
+            "spell": "KMG_ReloadTestMusket_Ability",
+            "started": false,
+            "finished": false
+           }
+          ],
+          "queue": []
+         },
+         "reloadsBeforeChange": 0,
+         "switches": [
+          {
+           "when": "before",
+           "seconds": 0.33,
+           "holdsPistol": true,
+           "inHand": "KMG_EarlyPistol_Item",
+           "moveLeft": 2.14,
+           "pistol": {
+            "blueprint": "KMG_EarlyPistol_Item",
+            "loadedRounds": 0,
+            "loadedAmmunition": null,
+            "condition": "Normal"
+           },
+           "commands": {
+            "raw": [
+             {
+              "type": "UnitUseAbility",
+              "spell": "KMG_ReloadTestMusket_Ability",
+              "started": false,
+              "finished": false
+             }
+            ],
+            "queue": []
+           }
+          },
+          {
+           "when": "put away",
+           "seconds": 0.33,
+           "holdsPistol": false,
+           "inHand": "LargeStandardDagger",
+           "moveLeft": 2.14,
+           "pistol": {
+            "blueprint": "KMG_EarlyPistol_Item",
+            "loadedRounds": 0,
+            "loadedAmmunition": null,
+            "condition": "Normal"
+           },
+           "commands": {
+            "raw": [
+             {
+              "type": "UnitUseAbility",
+              "spell": "KMG_ReloadTestMusket_Ability",
+              "started": false,
+              "finished": true
+             }
+            ],
+            "queue": []
+           }
+          },
+          {
+           "when": "before drawing it again",
+           "seconds": 0.67,
+           "holdsPistol": false,
+           "inHand": "LargeStandardDagger",
+           "moveLeft": 1.8,
+           "pistol": {
+            "blueprint": "KMG_EarlyPistol_Item",
+            "loadedRounds": 0,
+            "loadedAmmunition": null,
+            "condition": "Normal"
+           },
+           "commands": {
+            "raw": [],
+            "queue": []
+           }
+          },
+          {
+           "when": "drawn again",
+           "seconds": 0.67,
+           "holdsPistol": true,
+           "inHand": "KMG_EarlyPistol_Item",
+           "moveLeft": 1.8,
+           "pistol": {
+            "blueprint": "KMG_EarlyPistol_Item",
+            "loadedRounds": 0,
+            "loadedAmmunition": null,
+            "condition": "Normal"
+           },
+           "commands": {
+            "raw": [],
+            "queue": []
+           }
+          }
+         ],
+         "commandsAfterChange": {
+          "raw": [],
+          "queue": []
+         },
+         "course": [
+          {
+           "seconds": 0.7,
+           "moveLeft": 1.77,
+           "shots": 0,
+           "commands": {
+            "raw": [],
+            "queue": []
+           }
+          }
+         ],
+         "reloadStartedSeconds": null,
+         "reloadSeconds": null,
+         "shotSeconds": null,
+         "shots": [],
+         "spent": {
+          "blackPowder": 0,
+          "leadBalls": 0
+         },
+         "productLog": [],
+         "pistolAfterWait": {
+          "blueprint": "KMG_EarlyPistol_Item",
+          "loadedRounds": 0,
+          "loadedAmmunition": null,
+          "condition": "Normal"
+         },
+         "newClick": {
+          "shots": 1,
+          "samePistolAndTarget": true,
+          "blackPowder": 1,
+          "leadBalls": 1
+         }
+        },
+        "autoUseTurnedOff": {
+         "drawCost": 3.0,
+         "secondsLeftAtClick": 2.46906233,
+         "holdsPistol": true,
+         "reloadAction": "Move",
+         "autoUseOfferedByGame": false,
+         "clicksHandled": [
+          true
+         ],
+         "commandsAfterClick": {
+          "raw": [
+           {
+            "type": "UnitUseAbility",
+            "spell": "KMG_ReloadTestMusket_Ability",
+            "started": false,
+            "finished": false
+           }
+          ],
+          "queue": []
+         },
+         "reloadsBeforeChange": 0,
+         "commandsAfterChange": {
+          "raw": [
+           {
+            "type": "UnitUseAbility",
+            "spell": "KMG_ReloadTestMusket_Ability",
+            "started": false,
+            "finished": false
+           }
+          ],
+          "queue": []
+         },
+         "course": [
+          {
+           "seconds": 0.37,
+           "moveLeft": 2.1,
+           "shots": 0,
+           "commands": {
+            "raw": [
+             {
+              "type": "UnitUseAbility",
+              "spell": "KMG_ReloadTestMusket_Ability",
+              "started": false,
+              "finished": false
+             }
+            ],
+            "queue": []
+           }
+          },
+          {
+           "seconds": 2.5,
+           "moveLeft": 0.0,
+           "shots": 0,
+           "commands": {
+            "raw": [],
+            "queue": []
+           }
+          }
+         ],
+         "reloadStartedSeconds": null,
+         "reloadSeconds": null,
+         "shotSeconds": null,
+         "shots": [],
+         "spent": {
+          "blackPowder": 0,
+          "leadBalls": 0
+         },
+         "productLog": []
+        },
+        "otherTarget": {
+         "drawCost": 3.0,
+         "secondsLeftAtClick": 2.47107053,
+         "holdsPistol": true,
+         "reloadAction": "Move",
+         "autoUseOfferedByGame": false,
+         "clicksHandled": [
+          true,
+          true
+         ],
+         "commandsAfterClick": {
+          "raw": [
+           {
+            "type": "UnitUseAbility",
+            "spell": "KMG_ReloadTestMusket_Ability",
+            "started": false,
+            "finished": false
+           }
+          ],
+          "queue": []
+         },
+         "reloadsBeforeChange": 0,
+         "commandsAfterChange": {
+          "raw": [
+           {
+            "type": "UnitUseAbility",
+            "spell": "KMG_ReloadTestMusket_Ability",
+            "started": false,
+            "finished": false
+           }
+          ],
+          "queue": []
+         },
+         "course": [
+          {
+           "seconds": 0.33,
+           "moveLeft": 2.14,
+           "shots": 0,
+           "commands": {
+            "raw": [
+             {
+              "type": "UnitUseAbility",
+              "spell": "KMG_ReloadTestMusket_Ability",
+              "started": false,
+              "finished": false
+             }
+            ],
+            "queue": []
+           }
+          },
+          {
+           "seconds": 2.5,
+           "moveLeft": 0.0,
+           "shots": 0,
+           "commands": {
+            "raw": [
+             {
+              "type": "UnitUseAbility",
+              "spell": "KMG_ReloadTestMusket_Ability",
+              "started": true,
+              "finished": false
+             }
+            ],
+            "queue": []
+           }
+          },
+          {
+           "seconds": 4.54,
+           "moveLeft": 0.93,
+           "shots": 0,
+           "commands": {
+            "raw": [],
+            "queue": []
+           }
+          },
+          {
+           "seconds": 4.57,
+           "moveLeft": 0.9,
+           "shots": 0,
+           "commands": {
+            "raw": [
+             {
+              "type": "UnitAttack",
+              "spell": null,
+              "started": false,
+              "finished": false
+             }
+            ],
+            "queue": []
+           }
+          },
+          {
+           "seconds": 5.3,
+           "moveLeft": 0.17,
+           "shots": 0,
+           "commands": {
+            "raw": [
+             {
+              "type": "UnitAttack",
+              "spell": null,
+              "started": true,
+              "finished": false
+             }
+            ],
+            "queue": []
+           }
+          },
+          {
+           "seconds": 6.66,
+           "moveLeft": 0.0,
+           "shots": 1,
+           "commands": {
+            "raw": [],
+            "queue": []
+           }
+          }
+         ],
+         "reloadStartedSeconds": 2.504000000000815,
+         "reloadSeconds": 4.137000000002445,
+         "shotSeconds": 5.86699999999837,
+         "shots": [
+          {
+           "samePistol": true,
+           "target": "other"
+          }
+         ],
+         "spent": {
+          "blackPowder": 1,
+          "leadBalls": 1
+         },
+         "productLog": []
+        },
+        "turnMoveSpent": {
+         "turnModeRestarts": 0,
+         "turns": [
+          "Hedwirg:Preparing",
+          "Hedwirg:Ending",
+          "none",
+          "Kaessi:Scrolling",
+          "Kaessi:Acting:waitingForUi",
+          "Kaessi:Ending:waitingForUi",
+          "Kaessi:Ending",
+          "none",
+          "actor:Scrolling:waitingForUi",
+          "actor:Scrolling",
+          "actor:Preparing"
+         ],
+         "moveActionLeft": true,
+         "standardActionLeft": true,
+         "drawCost": 0.0,
+         "secondsLeftAtClick": 3.0,
+         "holdsPistol": true,
+         "reloadAction": "Move",
+         "autoUseOfferedByGame": true,
+         "clicksHandled": [
+          true
+         ],
+         "commandsAfterClick": {
+          "raw": [
+           {
+            "type": "UnitUseAbility",
+            "spell": "KMG_ReloadTestMusket_Ability",
+            "started": false,
+            "finished": false
+           }
+          ],
+          "queue": []
+         },
+         "course": [
+          {
+           "seconds": 0.03,
+           "moveLeft": 3.0,
+           "shots": 0,
+           "commands": {
+            "raw": [
+             {
+              "type": "UnitUseAbility",
+              "spell": "KMG_ReloadTestMusket_Ability",
+              "started": false,
+              "finished": false
+             }
+            ],
+            "queue": []
+           }
+          },
+          {
+           "seconds": 0.07,
+           "moveLeft": 3.0,
+           "shots": 0,
+           "commands": {
+            "raw": [
+             {
+              "type": "UnitUseAbility",
+              "spell": "KMG_ReloadTestMusket_Ability",
+              "started": true,
+              "finished": false
+             }
+            ],
+            "queue": []
+           }
+          },
+          {
+           "seconds": 2.1,
+           "moveLeft": 6.0,
+           "shots": 0,
+           "commands": {
+            "raw": [],
+            "queue": []
+           }
+          }
+         ],
+         "reloadStartedSeconds": 0.066314697265625,
+         "reloadSeconds": 1.70001220703125,
+         "shotSeconds": null,
+         "shots": [],
+         "spent": {
+          "blackPowder": 1,
+          "leadBalls": 1
+         },
+         "productLog": []
+        },
+        "turnNothingLeft": {
+         "turnModeRestarts": 1,
+         "turns": [
+          "Hedwirg:Preparing",
+          "Hedwirg:Ending",
+          "none",
+          "Kaessi:Scrolling",
+          "Kaessi:Acting:waitingForUi",
+          "Kaessi:Ending:waitingForUi",
+          "Kaessi:Ending",
+          "none",
+          "actor:Scrolling:waitingForUi",
+          "actor:Scrolling",
+          "actor:Preparing"
+         ],
+         "moveActionLeft": false,
+         "standardActionLeft": false,
+         "drawCost": 0.0,
+         "secondsLeftAtClick": 3.0,
+         "holdsPistol": true,
+         "reloadAction": "Move",
+         "autoUseOfferedByGame": false,
+         "clicksHandled": [
+          true
+         ],
+         "commandsAfterClick": {
+          "raw": [],
+          "queue": []
+         },
+         "course": [
+          {
+           "seconds": 0.01,
+           "moveLeft": 3.0,
+           "shots": 0,
+           "commands": {
+            "raw": [],
+            "queue": []
+           }
+          }
+         ],
+         "reloadStartedSeconds": null,
+         "reloadSeconds": null,
+         "shotSeconds": null,
+         "shots": [],
+         "spent": {
+          "blackPowder": 0,
+          "leadBalls": 0
+         },
+         "productLog": []
+        }
+       },
+       "silencedUnits": 25,
+       "buffEvents": [],
+       "attackRollsOnWatchedUnits": [
+        {
+         "initiator": "KmgLoaderCompat_OrderAfterDrawing_1",
+         "target": "KmgLoaderCompat_Hostile_2",
+         "targetArmorClass": 10,
+         "targetFlatFooted": false,
+         "hit": true,
+         "gameSeconds": 43239.92
+        },
+        {
+         "initiator": "KmgLoaderCompat_OrderAfterDrawing_3",
+         "target": "KmgLoaderCompat_Hostile_4",
+         "targetArmorClass": 10,
+         "targetFlatFooted": false,
+         "hit": true,
+         "gameSeconds": 43252.87
+        },
+        {
+         "initiator": "KmgLoaderCompat_OrderAfterDrawing_5",
+         "target": "KmgLoaderCompat_Hostile_6",
+         "targetArmorClass": 10,
+         "targetFlatFooted": false,
+         "hit": true,
+         "gameSeconds": 43266.3
+        },
+        {
+         "initiator": "KmgLoaderCompat_OrderAfterDrawing_7",
+         "target": "KmgLoaderCompat_Hostile_8",
+         "targetArmorClass": 10,
+         "targetFlatFooted": false,
+         "hit": true,
+         "gameSeconds": 43281.18
+        },
+        {
+         "initiator": "KmgLoaderCompat_OrderAfterDrawing_9",
+         "target": "KmgLoaderCompat_Hostile_10",
+         "targetArmorClass": 10,
+         "targetFlatFooted": true,
+         "hit": true,
+         "gameSeconds": 43292.91
+        },
+        {
+         "initiator": "KmgLoaderCompat_OrderAfterDrawing_11",
+         "target": "KmgLoaderCompat_Hostile_12",
+         "targetArmorClass": 10,
+         "targetFlatFooted": true,
+         "hit": true,
+         "gameSeconds": 43308.33
+        },
+        {
+         "initiator": "KmgLoaderCompat_OrderAfterDrawing_13",
+         "target": "KmgLoaderCompat_Hostile_14",
+         "targetArmorClass": 10,
+         "targetFlatFooted": false,
+         "hit": true,
+         "gameSeconds": 43325.33
+        },
+        {
+         "initiator": "KmgLoaderCompat_OrderAfterDrawing_27",
+         "target": "KmgLoaderCompat_Hostile_28",
+         "targetArmorClass": 10,
+         "targetFlatFooted": false,
+         "hit": true,
+         "gameSeconds": 43431.14
+        },
+        {
+         "initiator": "KmgLoaderCompat_OrderAfterDrawing_31",
+         "target": "KmgLoaderCompat_Hostile_33",
+         "targetArmorClass": 10,
+         "targetFlatFooted": false,
+         "hit": true,
+         "gameSeconds": 43460.02
+        }
+       ],
+       "attackRollsByShooters": [
+        {
+         "initiator": "KmgLoaderCompat_OrderAfterDrawing_1",
+         "target": "KmgLoaderCompat_Hostile_2",
+         "weapon": "KMG_EarlyPistol_Item",
+         "weaponRangeFeet": 20,
+         "fromWeaponAttackRule": true,
+         "distanceMeters": 5.18,
+         "distanceFeet": 16.99,
+         "rangeGeometry": {
+          "shooterPositionMeters": [
+           37.008,
+           2.06563473,
+           -2.402
+          ],
+          "targetPositionMeters": [
+           37.008,
+           2.06563544,
+           -7.582
+          ],
+          "shooterSize": "Medium",
+          "targetSize": "Medium",
+          "shooterCorpulenceMeters": 0.5,
+          "targetCorpulenceMeters": 0.5,
+          "centerFeet": 16.9948,
+          "edgeFeet": 13.7139
+         },
+         "rangeBonusFeet": 0,
+         "natural": 19,
+         "attackBonus": 105,
+         "attackBonusPenalty": 0,
+         "shootingIntoMeleePenalty": 0,
+         "result": "Hit",
+         "hit": true,
+         "targetHitPointsLeft": 5000,
+         "centerDistanceMetersUnrounded": 5.179999828338623,
+         "selectedArmorClass": 10,
+         "targetFlatFooted": false,
+         "targetOrdinaryArmorClass": 10,
+         "targetTouchArmorClass": 10,
+         "selected": "undetermined",
+         "productArmorClassMessage": "Firearm: Touch AC (17 ft.).",
+         "completedWithoutMisfire": true,
+         "autoHit": false,
+         "criticalRoll": false,
+         "criticalConfirmed": false,
+         "precisionImmune": false,
+         "initiatorInCombat": true,
+         "targetInCombat": true,
+         "armedWhenRollStarted": false,
+         "armedWhenRollEnded": false,
+         "gameSeconds": 43239.92,
+         "secondaryArmedWhenRollStarted": false,
+         "secondaryArmedWhenRollEnded": false,
+         "sequence": 1,
+         "initiatorCharacterLevel": 1,
+         "targetCharacterLevel": 0,
+         "targetHelpless": false,
+         "exactWatchedInstanceAtRollStart": false,
+         "exactWatchedInstanceAtRollEnd": false
+        },
+        {
+         "initiator": "KmgLoaderCompat_OrderAfterDrawing_3",
+         "target": "KmgLoaderCompat_Hostile_4",
+         "weapon": "KMG_EarlyPistol_Item",
+         "weaponRangeFeet": 20,
+         "fromWeaponAttackRule": true,
+         "distanceMeters": 5.18,
+         "distanceFeet": 16.99,
+         "rangeGeometry": {
+          "shooterPositionMeters": [
+           37.008,
+           2.06563473,
+           -2.402
+          ],
+          "targetPositionMeters": [
+           37.008,
+           2.06563544,
+           -7.582
+          ],
+          "shooterSize": "Medium",
+          "targetSize": "Medium",
+          "shooterCorpulenceMeters": 0.5,
+          "targetCorpulenceMeters": 0.5,
+          "centerFeet": 16.9948,
+          "edgeFeet": 13.7139
+         },
+         "rangeBonusFeet": 0,
+         "natural": 19,
+         "attackBonus": 105,
+         "attackBonusPenalty": 0,
+         "shootingIntoMeleePenalty": 0,
+         "result": "Hit",
+         "hit": true,
+         "targetHitPointsLeft": 5000,
+         "centerDistanceMetersUnrounded": 5.179999828338623,
+         "selectedArmorClass": 10,
+         "targetFlatFooted": false,
+         "targetOrdinaryArmorClass": 10,
+         "targetTouchArmorClass": 10,
+         "selected": "undetermined",
+         "productArmorClassMessage": "Firearm: Touch AC (17 ft.).",
+         "completedWithoutMisfire": true,
+         "autoHit": false,
+         "criticalRoll": false,
+         "criticalConfirmed": false,
+         "precisionImmune": false,
+         "initiatorInCombat": true,
+         "targetInCombat": true,
+         "armedWhenRollStarted": false,
+         "armedWhenRollEnded": false,
+         "gameSeconds": 43252.87,
+         "secondaryArmedWhenRollStarted": false,
+         "secondaryArmedWhenRollEnded": false,
+         "sequence": 3,
+         "initiatorCharacterLevel": 1,
+         "targetCharacterLevel": 0,
+         "targetHelpless": false,
+         "exactWatchedInstanceAtRollStart": false,
+         "exactWatchedInstanceAtRollEnd": false
+        },
+        {
+         "initiator": "KmgLoaderCompat_OrderAfterDrawing_5",
+         "target": "KmgLoaderCompat_Hostile_6",
+         "weapon": "KMG_EarlyPistol_Item",
+         "weaponRangeFeet": 20,
+         "fromWeaponAttackRule": true,
+         "distanceMeters": 5.18,
+         "distanceFeet": 16.99,
+         "rangeGeometry": {
+          "shooterPositionMeters": [
+           37.008,
+           2.06563473,
+           -2.402
+          ],
+          "targetPositionMeters": [
+           37.008,
+           2.06563544,
+           -7.582
+          ],
+          "shooterSize": "Medium",
+          "targetSize": "Medium",
+          "shooterCorpulenceMeters": 0.5,
+          "targetCorpulenceMeters": 0.5,
+          "centerFeet": 16.9948,
+          "edgeFeet": 13.7139
+         },
+         "rangeBonusFeet": 0,
+         "natural": 19,
+         "attackBonus": 105,
+         "attackBonusPenalty": 0,
+         "shootingIntoMeleePenalty": 0,
+         "result": "Hit",
+         "hit": true,
+         "targetHitPointsLeft": 5000,
+         "centerDistanceMetersUnrounded": 5.179999828338623,
+         "selectedArmorClass": 10,
+         "targetFlatFooted": false,
+         "targetOrdinaryArmorClass": 10,
+         "targetTouchArmorClass": 10,
+         "selected": "undetermined",
+         "productArmorClassMessage": "Firearm: Touch AC (17 ft.).",
+         "completedWithoutMisfire": true,
+         "autoHit": false,
+         "criticalRoll": false,
+         "criticalConfirmed": false,
+         "precisionImmune": false,
+         "initiatorInCombat": true,
+         "targetInCombat": true,
+         "armedWhenRollStarted": false,
+         "armedWhenRollEnded": false,
+         "gameSeconds": 43266.3,
+         "secondaryArmedWhenRollStarted": false,
+         "secondaryArmedWhenRollEnded": false,
+         "sequence": 5,
+         "initiatorCharacterLevel": 1,
+         "targetCharacterLevel": 0,
+         "targetHelpless": false,
+         "exactWatchedInstanceAtRollStart": false,
+         "exactWatchedInstanceAtRollEnd": false
+        },
+        {
+         "initiator": "KmgLoaderCompat_OrderAfterDrawing_7",
+         "target": "KmgLoaderCompat_Hostile_8",
+         "weapon": "KMG_EarlyPistol_Item",
+         "weaponRangeFeet": 20,
+         "fromWeaponAttackRule": true,
+         "distanceMeters": 5.18,
+         "distanceFeet": 16.99,
+         "rangeGeometry": {
+          "shooterPositionMeters": [
+           37.008,
+           2.06563473,
+           -2.402
+          ],
+          "targetPositionMeters": [
+           37.008,
+           2.06563544,
+           -7.582
+          ],
+          "shooterSize": "Medium",
+          "targetSize": "Medium",
+          "shooterCorpulenceMeters": 0.5,
+          "targetCorpulenceMeters": 0.5,
+          "centerFeet": 16.9948,
+          "edgeFeet": 13.7139
+         },
+         "rangeBonusFeet": 0,
+         "natural": 19,
+         "attackBonus": 105,
+         "attackBonusPenalty": 0,
+         "shootingIntoMeleePenalty": 0,
+         "result": "Hit",
+         "hit": true,
+         "targetHitPointsLeft": 5000,
+         "centerDistanceMetersUnrounded": 5.179999828338623,
+         "selectedArmorClass": 10,
+         "targetFlatFooted": false,
+         "targetOrdinaryArmorClass": 10,
+         "targetTouchArmorClass": 10,
+         "selected": "undetermined",
+         "productArmorClassMessage": "Firearm: Touch AC (17 ft.).",
+         "completedWithoutMisfire": true,
+         "autoHit": false,
+         "criticalRoll": false,
+         "criticalConfirmed": false,
+         "precisionImmune": false,
+         "initiatorInCombat": true,
+         "targetInCombat": true,
+         "armedWhenRollStarted": false,
+         "armedWhenRollEnded": false,
+         "gameSeconds": 43281.18,
+         "secondaryArmedWhenRollStarted": false,
+         "secondaryArmedWhenRollEnded": false,
+         "sequence": 7,
+         "initiatorCharacterLevel": 1,
+         "targetCharacterLevel": 0,
+         "targetHelpless": false,
+         "exactWatchedInstanceAtRollStart": false,
+         "exactWatchedInstanceAtRollEnd": false
+        },
+        {
+         "initiator": "KmgLoaderCompat_OrderAfterDrawing_9",
+         "target": "KmgLoaderCompat_Hostile_10",
+         "weapon": "KMG_EarlyPistol_Item",
+         "weaponRangeFeet": 20,
+         "fromWeaponAttackRule": true,
+         "distanceMeters": 5.18,
+         "distanceFeet": 16.99,
+         "rangeGeometry": {
+          "shooterPositionMeters": [
+           37.008,
+           2.06563473,
+           -2.402
+          ],
+          "targetPositionMeters": [
+           37.008,
+           2.06563544,
+           -7.582
+          ],
+          "shooterSize": "Medium",
+          "targetSize": "Medium",
+          "shooterCorpulenceMeters": 0.5,
+          "targetCorpulenceMeters": 0.5,
+          "centerFeet": 16.9948,
+          "edgeFeet": 13.7139
+         },
+         "rangeBonusFeet": 0,
+         "natural": 19,
+         "attackBonus": 105,
+         "attackBonusPenalty": 0,
+         "shootingIntoMeleePenalty": 0,
+         "result": "Hit",
+         "hit": true,
+         "targetHitPointsLeft": 5000,
+         "centerDistanceMetersUnrounded": 5.179999828338623,
+         "selectedArmorClass": 10,
+         "targetFlatFooted": true,
+         "targetOrdinaryArmorClass": 10,
+         "targetTouchArmorClass": 10,
+         "selected": "undetermined",
+         "productArmorClassMessage": "Firearm: Touch AC (17 ft.).",
+         "completedWithoutMisfire": true,
+         "autoHit": false,
+         "criticalRoll": false,
+         "criticalConfirmed": false,
+         "precisionImmune": false,
+         "initiatorInCombat": true,
+         "targetInCombat": true,
+         "armedWhenRollStarted": false,
+         "armedWhenRollEnded": false,
+         "gameSeconds": 43292.91,
+         "secondaryArmedWhenRollStarted": false,
+         "secondaryArmedWhenRollEnded": false,
+         "sequence": 9,
+         "initiatorCharacterLevel": 1,
+         "targetCharacterLevel": 0,
+         "targetHelpless": false,
+         "exactWatchedInstanceAtRollStart": false,
+         "exactWatchedInstanceAtRollEnd": false
+        },
+        {
+         "initiator": "KmgLoaderCompat_OrderAfterDrawing_11",
+         "target": "KmgLoaderCompat_Hostile_12",
+         "weapon": "KMG_EarlyPistol_Item",
+         "weaponRangeFeet": 20,
+         "fromWeaponAttackRule": true,
+         "distanceMeters": 5.18,
+         "distanceFeet": 16.99,
+         "rangeGeometry": {
+          "shooterPositionMeters": [
+           37.008,
+           2.06563473,
+           -2.402
+          ],
+          "targetPositionMeters": [
+           37.008,
+           2.06563544,
+           -7.582
+          ],
+          "shooterSize": "Medium",
+          "targetSize": "Medium",
+          "shooterCorpulenceMeters": 0.5,
+          "targetCorpulenceMeters": 0.5,
+          "centerFeet": 16.9948,
+          "edgeFeet": 13.7139
+         },
+         "rangeBonusFeet": 0,
+         "natural": 19,
+         "attackBonus": 105,
+         "attackBonusPenalty": 0,
+         "shootingIntoMeleePenalty": 0,
+         "result": "Hit",
+         "hit": true,
+         "targetHitPointsLeft": 5000,
+         "centerDistanceMetersUnrounded": 5.179999828338623,
+         "selectedArmorClass": 10,
+         "targetFlatFooted": true,
+         "targetOrdinaryArmorClass": 10,
+         "targetTouchArmorClass": 10,
+         "selected": "undetermined",
+         "productArmorClassMessage": "Firearm: Touch AC (17 ft.).",
+         "completedWithoutMisfire": true,
+         "autoHit": false,
+         "criticalRoll": false,
+         "criticalConfirmed": false,
+         "precisionImmune": false,
+         "initiatorInCombat": true,
+         "targetInCombat": true,
+         "armedWhenRollStarted": false,
+         "armedWhenRollEnded": false,
+         "gameSeconds": 43308.33,
+         "secondaryArmedWhenRollStarted": false,
+         "secondaryArmedWhenRollEnded": false,
+         "sequence": 11,
+         "initiatorCharacterLevel": 1,
+         "targetCharacterLevel": 0,
+         "targetHelpless": false,
+         "exactWatchedInstanceAtRollStart": false,
+         "exactWatchedInstanceAtRollEnd": false
+        },
+        {
+         "initiator": "KmgLoaderCompat_OrderAfterDrawing_13",
+         "target": "KmgLoaderCompat_Hostile_14",
+         "weapon": "KMG_EarlyPistol_Item",
+         "weaponRangeFeet": 20,
+         "fromWeaponAttackRule": true,
+         "distanceMeters": 5.18,
+         "distanceFeet": 16.99,
+         "rangeGeometry": {
+          "shooterPositionMeters": [
+           37.008,
+           2.06563473,
+           -2.402
+          ],
+          "targetPositionMeters": [
+           37.008,
+           2.06563544,
+           -7.582
+          ],
+          "shooterSize": "Medium",
+          "targetSize": "Medium",
+          "shooterCorpulenceMeters": 0.5,
+          "targetCorpulenceMeters": 0.5,
+          "centerFeet": 16.9948,
+          "edgeFeet": 13.7139
+         },
+         "rangeBonusFeet": 0,
+         "natural": 19,
+         "attackBonus": 105,
+         "attackBonusPenalty": 0,
+         "shootingIntoMeleePenalty": 0,
+         "result": "Hit",
+         "hit": true,
+         "targetHitPointsLeft": 5000,
+         "centerDistanceMetersUnrounded": 5.179999828338623,
+         "selectedArmorClass": 10,
+         "targetFlatFooted": false,
+         "targetOrdinaryArmorClass": 10,
+         "targetTouchArmorClass": 10,
+         "selected": "undetermined",
+         "productArmorClassMessage": "Firearm: Touch AC (17 ft.).",
+         "completedWithoutMisfire": true,
+         "autoHit": false,
+         "criticalRoll": false,
+         "criticalConfirmed": false,
+         "precisionImmune": false,
+         "initiatorInCombat": true,
+         "targetInCombat": true,
+         "armedWhenRollStarted": false,
+         "armedWhenRollEnded": false,
+         "gameSeconds": 43325.33,
+         "secondaryArmedWhenRollStarted": false,
+         "secondaryArmedWhenRollEnded": false,
+         "sequence": 13,
+         "initiatorCharacterLevel": 1,
+         "targetCharacterLevel": 0,
+         "targetHelpless": false,
+         "exactWatchedInstanceAtRollStart": false,
+         "exactWatchedInstanceAtRollEnd": false
+        },
+        {
+         "initiator": "KmgLoaderCompat_OrderAfterDrawing_27",
+         "target": "KmgLoaderCompat_Hostile_28",
+         "weapon": "KMG_EarlyPistol_Item",
+         "weaponRangeFeet": 20,
+         "fromWeaponAttackRule": true,
+         "distanceMeters": 5.18,
+         "distanceFeet": 16.99,
+         "rangeGeometry": {
+          "shooterPositionMeters": [
+           37.008,
+           2.06563473,
+           -2.402
+          ],
+          "targetPositionMeters": [
+           37.008,
+           2.06563544,
+           -7.582
+          ],
+          "shooterSize": "Medium",
+          "targetSize": "Medium",
+          "shooterCorpulenceMeters": 0.5,
+          "targetCorpulenceMeters": 0.5,
+          "centerFeet": 16.9948,
+          "edgeFeet": 13.7139
+         },
+         "rangeBonusFeet": 0,
+         "natural": 19,
+         "attackBonus": 105,
+         "attackBonusPenalty": 0,
+         "shootingIntoMeleePenalty": 0,
+         "result": "Hit",
+         "hit": true,
+         "targetHitPointsLeft": 5000,
+         "centerDistanceMetersUnrounded": 5.179999828338623,
+         "selectedArmorClass": 10,
+         "targetFlatFooted": false,
+         "targetOrdinaryArmorClass": 10,
+         "targetTouchArmorClass": 10,
+         "selected": "undetermined",
+         "productArmorClassMessage": "Firearm: Touch AC (17 ft.).",
+         "completedWithoutMisfire": true,
+         "autoHit": false,
+         "criticalRoll": false,
+         "criticalConfirmed": false,
+         "precisionImmune": false,
+         "initiatorInCombat": true,
+         "targetInCombat": true,
+         "armedWhenRollStarted": false,
+         "armedWhenRollEnded": false,
+         "gameSeconds": 43431.14,
+         "secondaryArmedWhenRollStarted": false,
+         "secondaryArmedWhenRollEnded": false,
+         "sequence": 15,
+         "initiatorCharacterLevel": 1,
+         "targetCharacterLevel": 0,
+         "targetHelpless": false,
+         "exactWatchedInstanceAtRollStart": false,
+         "exactWatchedInstanceAtRollEnd": false
+        },
+        {
+         "initiator": "KmgLoaderCompat_OrderAfterDrawing_31",
+         "target": "KmgLoaderCompat_Hostile_33",
+         "weapon": "KMG_EarlyPistol_Item",
+         "weaponRangeFeet": 20,
+         "fromWeaponAttackRule": true,
+         "distanceMeters": 3.989,
+         "distanceFeet": 13.09,
+         "rangeGeometry": {
+          "shooterPositionMeters": [
+           37.008,
+           2.06563473,
+           -2.402
+          ],
+          "targetPositionMeters": [
+           39.508,
+           1.86,
+           -5.50999975
+          ],
+          "shooterSize": "Medium",
+          "targetSize": "Medium",
+          "shooterCorpulenceMeters": 0.5,
+          "targetCorpulenceMeters": 0.5,
+          "centerFeet": 13.0863,
+          "edgeFeet": 9.8054
+         },
+         "rangeBonusFeet": 0,
+         "natural": 19,
+         "attackBonus": 105,
+         "attackBonusPenalty": 0,
+         "shootingIntoMeleePenalty": 0,
+         "result": "Hit",
+         "hit": true,
+         "targetHitPointsLeft": 5000,
+         "centerDistanceMetersUnrounded": 3.988691806793213,
+         "selectedArmorClass": 10,
+         "targetFlatFooted": false,
+         "targetOrdinaryArmorClass": 10,
+         "targetTouchArmorClass": 10,
+         "selected": "undetermined",
+         "productArmorClassMessage": "Firearm: Touch AC (13.1 ft.).",
+         "completedWithoutMisfire": true,
+         "autoHit": false,
+         "criticalRoll": false,
+         "criticalConfirmed": false,
+         "precisionImmune": false,
+         "initiatorInCombat": true,
+         "targetInCombat": true,
+         "armedWhenRollStarted": false,
+         "armedWhenRollEnded": false,
+         "gameSeconds": 43460.02,
+         "secondaryArmedWhenRollStarted": false,
+         "secondaryArmedWhenRollEnded": false,
+         "sequence": 17,
+         "initiatorCharacterLevel": 1,
+         "targetCharacterLevel": 0,
+         "targetHelpless": false,
+         "exactWatchedInstanceAtRollStart": false,
+         "exactWatchedInstanceAtRollEnd": false
+        }
+       ],
+       "damageOnWatchedUnits": [
+        {
+         "targetId": "8d927e3e-076c-423a-93ea-a1590154c92b",
+         "sourceId": "592204f3-79ea-46ac-a8dc-c934f4467d99",
+         "kind": "hitPoints",
+         "source": "KmgLoaderCompat_OrderAfterDrawing_1",
+         "target": "KmgLoaderCompat_Hostile_2",
+         "amount": 4,
+         "gameSeconds": 43240.15,
+         "fromShooter": true,
+         "hasAttackRoll": true,
+         "precisionDisabled": false,
+         "applied": 4,
+         "beforeDifficulty": 4,
+         "targetHitPointsLeft": 4996,
+         "sequence": 2,
+         "watchedInstanceOnUnitAtThisEvent": false,
+         "packets": 1,
+         "packetKind": "physical",
+         "diceRolls": 1,
+         "diceSides": 8,
+         "bonus": 0,
+         "criticalModifier": null,
+         "rolled": 4,
+         "final": 4,
+         "deedShape": false
+        },
+        {
+         "targetId": "861956d9-bd40-4fe5-9559-ebb4a8fd5a77",
+         "sourceId": "411452d4-a6ba-4c2c-b918-13934606ac07",
+         "kind": "hitPoints",
+         "source": "KmgLoaderCompat_OrderAfterDrawing_3",
+         "target": "KmgLoaderCompat_Hostile_4",
+         "amount": 1,
+         "gameSeconds": 43253.1,
+         "fromShooter": true,
+         "hasAttackRoll": true,
+         "precisionDisabled": false,
+         "applied": 1,
+         "beforeDifficulty": 1,
+         "targetHitPointsLeft": 4999,
+         "sequence": 4,
+         "watchedInstanceOnUnitAtThisEvent": false,
+         "packets": 1,
+         "packetKind": "physical",
+         "diceRolls": 1,
+         "diceSides": 8,
+         "bonus": 0,
+         "criticalModifier": null,
+         "rolled": 1,
+         "final": 1,
+         "deedShape": false
+        },
+        {
+         "targetId": "77c604dc-391e-471a-af55-0798683499e6",
+         "sourceId": "37a2d59b-2d7d-4048-8f66-c243770096c6",
+         "kind": "hitPoints",
+         "source": "KmgLoaderCompat_OrderAfterDrawing_5",
+         "target": "KmgLoaderCompat_Hostile_6",
+         "amount": 1,
+         "gameSeconds": 43266.53,
+         "fromShooter": true,
+         "hasAttackRoll": true,
+         "precisionDisabled": false,
+         "applied": 1,
+         "beforeDifficulty": 1,
+         "targetHitPointsLeft": 4999,
+         "sequence": 6,
+         "watchedInstanceOnUnitAtThisEvent": false,
+         "packets": 1,
+         "packetKind": "physical",
+         "diceRolls": 1,
+         "diceSides": 8,
+         "bonus": 0,
+         "criticalModifier": null,
+         "rolled": 1,
+         "final": 1,
+         "deedShape": false
+        },
+        {
+         "targetId": "bef4c62b-8b75-44a4-8471-560bd2c263fb",
+         "sourceId": "1b024f55-624b-432c-9706-0aba59bde1da",
+         "kind": "hitPoints",
+         "source": "KmgLoaderCompat_OrderAfterDrawing_7",
+         "target": "KmgLoaderCompat_Hostile_8",
+         "amount": 5,
+         "gameSeconds": 43281.42,
+         "fromShooter": true,
+         "hasAttackRoll": true,
+         "precisionDisabled": false,
+         "applied": 5,
+         "beforeDifficulty": 5,
+         "targetHitPointsLeft": 4995,
+         "sequence": 8,
+         "watchedInstanceOnUnitAtThisEvent": false,
+         "packets": 1,
+         "packetKind": "physical",
+         "diceRolls": 1,
+         "diceSides": 8,
+         "bonus": 0,
+         "criticalModifier": null,
+         "rolled": 5,
+         "final": 5,
+         "deedShape": false
+        },
+        {
+         "targetId": "d93c59d0-5ffd-46ef-91b8-111ae4eaa32d",
+         "sourceId": "f5366274-edd9-4baa-af21-d31ff2dc031d",
+         "kind": "hitPoints",
+         "source": "KmgLoaderCompat_OrderAfterDrawing_9",
+         "target": "KmgLoaderCompat_Hostile_10",
+         "amount": 3,
+         "gameSeconds": 43293.14,
+         "fromShooter": true,
+         "hasAttackRoll": true,
+         "precisionDisabled": false,
+         "applied": 3,
+         "beforeDifficulty": 3,
+         "targetHitPointsLeft": 4997,
+         "sequence": 10,
+         "watchedInstanceOnUnitAtThisEvent": false,
+         "packets": 1,
+         "packetKind": "physical",
+         "diceRolls": 1,
+         "diceSides": 8,
+         "bonus": 0,
+         "criticalModifier": null,
+         "rolled": 3,
+         "final": 3,
+         "deedShape": false
+        },
+        {
+         "targetId": "305c83c2-ee99-46f8-b413-8546b0a5ef72",
+         "sourceId": "4691a095-a5e9-48dd-bf27-45d28d091fdf",
+         "kind": "hitPoints",
+         "source": "KmgLoaderCompat_OrderAfterDrawing_11",
+         "target": "KmgLoaderCompat_Hostile_12",
+         "amount": 6,
+         "gameSeconds": 43308.57,
+         "fromShooter": true,
+         "hasAttackRoll": true,
+         "precisionDisabled": false,
+         "applied": 6,
+         "beforeDifficulty": 6,
+         "targetHitPointsLeft": 4994,
+         "sequence": 12,
+         "watchedInstanceOnUnitAtThisEvent": false,
+         "packets": 1,
+         "packetKind": "physical",
+         "diceRolls": 1,
+         "diceSides": 8,
+         "bonus": 0,
+         "criticalModifier": null,
+         "rolled": 6,
+         "final": 6,
+         "deedShape": false
+        },
+        {
+         "targetId": "9ae085c9-0b7b-4a9b-9102-4e3f6ad2197f",
+         "sourceId": "854ca04c-c973-4639-a3b0-728cd1d6b454",
+         "kind": "hitPoints",
+         "source": "KmgLoaderCompat_OrderAfterDrawing_13",
+         "target": "KmgLoaderCompat_Hostile_14",
+         "amount": 8,
+         "gameSeconds": 43325.56,
+         "fromShooter": true,
+         "hasAttackRoll": true,
+         "precisionDisabled": false,
+         "applied": 8,
+         "beforeDifficulty": 8,
+         "targetHitPointsLeft": 4992,
+         "sequence": 14,
+         "watchedInstanceOnUnitAtThisEvent": false,
+         "packets": 1,
+         "packetKind": "physical",
+         "diceRolls": 1,
+         "diceSides": 8,
+         "bonus": 0,
+         "criticalModifier": null,
+         "rolled": 8,
+         "final": 8,
+         "deedShape": false
+        },
+        {
+         "targetId": "2b752cdd-808c-4deb-961b-2e56de34c183",
+         "sourceId": "8abae255-bfb2-4cc5-905c-e867a1f97576",
+         "kind": "hitPoints",
+         "source": "KmgLoaderCompat_OrderAfterDrawing_27",
+         "target": "KmgLoaderCompat_Hostile_28",
+         "amount": 2,
+         "gameSeconds": 43431.38,
+         "fromShooter": true,
+         "hasAttackRoll": true,
+         "precisionDisabled": false,
+         "applied": 2,
+         "beforeDifficulty": 2,
+         "targetHitPointsLeft": 4998,
+         "sequence": 16,
+         "watchedInstanceOnUnitAtThisEvent": false,
+         "packets": 1,
+         "packetKind": "physical",
+         "diceRolls": 1,
+         "diceSides": 8,
+         "bonus": 0,
+         "criticalModifier": null,
+         "rolled": 2,
+         "final": 2,
+         "deedShape": false
+        },
+        {
+         "targetId": "59794614-7baa-4ee3-8cb0-c21e18abe846",
+         "sourceId": "45620b4d-71a5-49d2-a554-4cc4d0dca6a1",
+         "kind": "hitPoints",
+         "source": "KmgLoaderCompat_OrderAfterDrawing_31",
+         "target": "KmgLoaderCompat_Hostile_33",
+         "amount": 6,
+         "gameSeconds": 43460.22,
+         "fromShooter": true,
+         "hasAttackRoll": true,
+         "precisionDisabled": false,
+         "applied": 6,
+         "beforeDifficulty": 6,
+         "targetHitPointsLeft": 4994,
+         "sequence": 18,
+         "watchedInstanceOnUnitAtThisEvent": false,
+         "packets": 1,
+         "packetKind": "physical",
+         "diceRolls": 1,
+         "diceSides": 8,
+         "bonus": 0,
+         "criticalModifier": null,
+         "rolled": 6,
+         "final": 6,
+         "deedShape": false
+        }
+       ],
+       "pausesLifted": 35,
+       "gameModeAtEnd": "Default",
+       "findings": [],
+       "endedBecause": "",
+       "turnBasedCombat": false,
+       "termination": {
+        "step": "1|kmgDeedLifecycle_orderAfterDrawing",
+        "testFailure": "",
+        "passed": true,
+        "isolationRestored": true,
+        "cleanupAttempted": [
+         "suspended script",
+         "what the script owns",
+         "magic circle scroll state",
+         "reporter repairs state",
+         "native projectile reader",
+         "projectile camera",
+         "event subscription",
+         "forced natural roll",
+         "pause",
+         "blueprint clone 1 of 37",
+         "blueprint clone 2 of 37",
+         "blueprint clone 3 of 37",
+         "blueprint clone 4 of 37",
+         "blueprint clone 5 of 37",
+         "blueprint clone 6 of 37",
+         "blueprint clone 7 of 37",
+         "blueprint clone 8 of 37",
+         "blueprint clone 9 of 37",
+         "blueprint clone 10 of 37",
+         "blueprint clone 11 of 37",
+         "blueprint clone 12 of 37",
+         "blueprint clone 13 of 37",
+         "blueprint clone 14 of 37",
+         "blueprint clone 15 of 37",
+         "blueprint clone 16 of 37",
+         "blueprint clone 17 of 37",
+         "blueprint clone 18 of 37",
+         "blueprint clone 19 of 37",
+         "blueprint clone 20 of 37",
+         "blueprint clone 21 of 37",
+         "blueprint clone 22 of 37",
+         "blueprint clone 23 of 37",
+         "blueprint clone 24 of 37",
+         "blueprint clone 25 of 37",
+         "blueprint clone 26 of 37",
+         "blueprint clone 27 of 37",
+         "blueprint clone 28 of 37",
+         "blueprint clone 29 of 37",
+         "blueprint clone 30 of 37",
+         "blueprint clone 31 of 37",
+         "blueprint clone 32 of 37",
+         "blueprint clone 33 of 37",
+         "blueprint clone 34 of 37",
+         "blueprint clone 35 of 37",
+         "blueprint clone 36 of 37",
+         "blueprint clone 37 of 37"
+        ],
+        "cleanupFailures": []
+       }
+      }
+     }
+    }
+   ]
+  },
+  "round2Cleanup": {
+   "run": "20270101T134553Z-umm-0.31.1-order-after-drawing-cleanup",
+   "session": "order-after-drawing-cleanup",
+   "machine": "DATA",
+   "summarySha256": "ebcc6833ff0eb348535bf3a20dcd709ac990dbdc11a8eb36ecb4aa2fed9f27d3",
+   "package": {
+    "mode": "development",
+    "version": "0.0.223",
+    "producerCommit": "fa1ddca9435c360d6e9ee2c171c2cec90b87069d",
+    "packageSha256": "132536c619ad292bb9c388460fc3148700170a29bb640d3c21d75dd320a086c8",
+    "dllSha256": "9bd6b3f01851f05ea4bd4a8f24d1d02838107b07c6c5d59bdc1ca774a2e7ebc7"
+   },
+   "loader": "umm-0.31.1",
+   "mods": {
+    "KingmakerGunslinger": {
+     "dllSha256": "9bd6b3f01851f05ea4bd4a8f24d1d02838107b07c6c5d59bdc1ca774a2e7ebc7"
+    },
+    "KmgLoaderCompatHarness": {
+     "dllSha256": "d8cbfbae25a066441939c7d20bdfc3fc1669670329dc64b7fa4b6399cd651fb3"
+    }
+   },
+   "result": "pass",
+   "restoration": {
+    "transactionSucceeded": true,
+    "registryRestored": true,
+    "ownerIntegrity": "verified",
+    "ownerSaveFiles": 95,
+    "ownerSavesUnchanged": true,
+    "ownerInstallUnchanged": true,
+    "registry": {
+     "status": "verified",
+     "sha256Before": "cde8c4b87b10ceda36b824311605c817ea48f2e4e03ecb946ce48908f158f5cb",
+     "sha256After": "cde8c4b87b10ceda36b824311605c817ea48f2e4e03ecb946ce48908f158f5cb"
+    }
+   },
+   "launches": [
+    {
+     "label": "01-abandoned",
+     "seconds": 183,
+     "verdict": "PASS",
+     "problems": [],
+     "harness": "passed",
+     "log": {
+      "present": [
+       "[blueprints][initialize.complete] x1"
+      ],
+      "absent": [
+       "[initialize.root-cause] x0",
+       "[initialize.failed] x0",
+       "TypeInitializationException x0"
+      ],
+      "once": []
+     },
+     "activeMods": [
+      "KingmakerGunslinger 0.0.223",
+      "KmgLoaderCompatHarness 0.1.0"
+     ],
+     "harnessResultSha256": "0b47694229e19466af59d5f82405144fadb127f37ebf5d1d71b32d62e51fb64d",
+     "steps": [
+      {
+       "step": "kmgDeedLifecycle[fault-timeout](orderAfterDrawing)",
+       "label": null,
+       "status": "Done",
+       "failure": null
+      },
+      {
+       "step": "kmgDeedLifecycle[after-timeout](orderAfterDrawingLeft)",
+       "label": null,
+       "status": "Done",
+       "failure": null
+      }
+     ],
+     "observations": {
+      "conditions": {},
+      "kmgDeedLifecycle_fault-timeout": {
+       "screenshots": [],
+       "script": "orderAfterDrawing",
+       "gameMode": "Default",
+       "turnBasedSetting": false,
+       "orderAfterDrawing": {
+        "fault": {
+         "turnModeRestarts": 0
+        }
+       },
+       "silencedUnits": 25,
+       "buffEvents": [],
+       "attackRollsOnWatchedUnits": [],
+       "damageOnWatchedUnits": [],
+       "pausesLifted": 1,
+       "gameModeAtEnd": "Default",
+       "findings": [],
+       "endedBecause": "step timeout after 90s",
+       "turnBasedCombat": true,
+       "termination": {
+        "step": "0|kmgDeedLifecycle_fault-timeout",
+        "testFailure": "step timeout after 90s",
+        "passed": false,
+        "isolationRestored": true,
+        "cleanupAttempted": [
+         "suspended script",
+         "what the script owns",
+         "magic circle scroll state",
+         "reporter repairs state",
+         "native projectile reader",
+         "projectile camera",
+         "event subscription",
+         "forced natural roll",
+         "pause",
+         "unit 1 of 2",
+         "unit 2 of 2",
+         "blueprint clone 1 of 2",
+         "blueprint clone 2 of 2"
+        ],
+        "cleanupFailures": []
+       }
+      },
+      "kmgDeedLifecycle_after-timeout": {
+       "screenshots": [],
+       "script": "orderAfterDrawingLeft",
+       "gameMode": "Pause",
+       "turnBasedSetting": false,
+       "before": {
+        "turnBasedSetting": false,
+        "turnBasedCombat": false,
+        "partyInCombat": false,
+        "ammunition": {
+         "blackPowder": 0,
+         "leadBalls": 0,
+         "paperCartridges": 0
+        },
+        "logReaders": 0,
+        "units": [
+         "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+         "67c5e348-b830-4cda-9c28-785af8b842d4",
+         "2b598792-7809-410c-89e8-744f469eb297",
+         "a50dc2a0-5fb7-42f7-ac76-7b7f209d660a",
+         "ab52a69e-fa55-4544-a970-0e3016308a66",
+         "a84e4c0c-1ec6-400e-8f1a-9780d922a825",
+         "ac535472-8ab5-49d4-a8bb-a2bd8fa0d61d",
+         "b35b0816-aac7-41d0-bc45-9deb98ac8c7a",
+         "3d117688-e4e1-41f8-a8e4-4efd4aa30153",
+         "2cc13d5c-3100-4a38-a74c-318d77942470",
+         "ef7b9104-8442-48f0-8b29-d67017010a2d",
+         "2a7077a4-287f-4015-bee3-b9f31b5b5ca7",
+         "d02f9fbb-cc1f-4d5e-abe3-9f55502c19d0",
+         "f869d445-bed1-41ef-b781-8955c117ec0f",
+         "b3639f7f-9dc0-49bc-89eb-36eb952e5922",
+         "3a6d13c9-5554-436c-9422-833bd44292bc",
+         "b474163d-1ddf-4fd5-b840-846f2b42b74b",
+         "0d0d88d9-d86f-4de7-8c9c-1b21bdfffce3",
+         "1d2b2f6c-9a68-42e4-9a5c-29af9c5467a0",
+         "720effbb-230d-44ed-9bc7-085a84adfe27",
+         "bb765a07-bccc-46ae-92a9-4dd78fad7812",
+         "3a6cfb6a-b62f-4587-a621-36bf19d3b7c0",
+         "6179d8d7-4290-4718-a1d6-15051d173217",
+         "c2fc6213-46d6-4d48-a986-d71cc741b604",
+         "530efe6a-c273-49a6-9c7a-cf5687e9b6aa"
+        ],
+        "silenced": []
+       },
+       "atFault": {
+        "turnBasedSetting": true,
+        "turnBasedCombat": true,
+        "partyInCombat": true,
+        "ammunition": {
+         "blackPowder": 3,
+         "leadBalls": 3,
+         "paperCartridges": 0
+        },
+        "logReaders": 1,
+        "units": [
+         "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+         "67c5e348-b830-4cda-9c28-785af8b842d4",
+         "2b598792-7809-410c-89e8-744f469eb297",
+         "a50dc2a0-5fb7-42f7-ac76-7b7f209d660a",
+         "ab52a69e-fa55-4544-a970-0e3016308a66",
+         "a84e4c0c-1ec6-400e-8f1a-9780d922a825",
+         "ac535472-8ab5-49d4-a8bb-a2bd8fa0d61d",
+         "b35b0816-aac7-41d0-bc45-9deb98ac8c7a",
+         "3d117688-e4e1-41f8-a8e4-4efd4aa30153",
+         "2cc13d5c-3100-4a38-a74c-318d77942470",
+         "ef7b9104-8442-48f0-8b29-d67017010a2d",
+         "2a7077a4-287f-4015-bee3-b9f31b5b5ca7",
+         "d02f9fbb-cc1f-4d5e-abe3-9f55502c19d0",
+         "f869d445-bed1-41ef-b781-8955c117ec0f",
+         "b3639f7f-9dc0-49bc-89eb-36eb952e5922",
+         "3a6d13c9-5554-436c-9422-833bd44292bc",
+         "b474163d-1ddf-4fd5-b840-846f2b42b74b",
+         "0d0d88d9-d86f-4de7-8c9c-1b21bdfffce3",
+         "1d2b2f6c-9a68-42e4-9a5c-29af9c5467a0",
+         "720effbb-230d-44ed-9bc7-085a84adfe27",
+         "bb765a07-bccc-46ae-92a9-4dd78fad7812",
+         "3a6cfb6a-b62f-4587-a621-36bf19d3b7c0",
+         "6179d8d7-4290-4718-a1d6-15051d173217",
+         "c2fc6213-46d6-4d48-a986-d71cc741b604",
+         "530efe6a-c273-49a6-9c7a-cf5687e9b6aa",
+         "80aa00c3-9479-4c11-88ea-71b02f8c457e",
+         "24c64ed6-6eef-4e38-b924-a3ace8c9d608"
+        ],
+        "silenced": [
+         "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+         "67c5e348-b830-4cda-9c28-785af8b842d4",
+         "2b598792-7809-410c-89e8-744f469eb297",
+         "a50dc2a0-5fb7-42f7-ac76-7b7f209d660a",
+         "ab52a69e-fa55-4544-a970-0e3016308a66",
+         "a84e4c0c-1ec6-400e-8f1a-9780d922a825",
+         "ac535472-8ab5-49d4-a8bb-a2bd8fa0d61d",
+         "b35b0816-aac7-41d0-bc45-9deb98ac8c7a",
+         "3d117688-e4e1-41f8-a8e4-4efd4aa30153",
+         "2cc13d5c-3100-4a38-a74c-318d77942470",
+         "ef7b9104-8442-48f0-8b29-d67017010a2d",
+         "2a7077a4-287f-4015-bee3-b9f31b5b5ca7",
+         "d02f9fbb-cc1f-4d5e-abe3-9f55502c19d0",
+         "f869d445-bed1-41ef-b781-8955c117ec0f",
+         "b3639f7f-9dc0-49bc-89eb-36eb952e5922",
+         "3a6d13c9-5554-436c-9422-833bd44292bc",
+         "b474163d-1ddf-4fd5-b840-846f2b42b74b",
+         "0d0d88d9-d86f-4de7-8c9c-1b21bdfffce3",
+         "1d2b2f6c-9a68-42e4-9a5c-29af9c5467a0",
+         "720effbb-230d-44ed-9bc7-085a84adfe27",
+         "bb765a07-bccc-46ae-92a9-4dd78fad7812",
+         "3a6cfb6a-b62f-4587-a621-36bf19d3b7c0",
+         "6179d8d7-4290-4718-a1d6-15051d173217",
+         "c2fc6213-46d6-4d48-a986-d71cc741b604",
+         "530efe6a-c273-49a6-9c7a-cf5687e9b6aa",
+         "80aa00c3-9479-4c11-88ea-71b02f8c457e",
+         "24c64ed6-6eef-4e38-b924-a3ace8c9d608"
+        ]
+       },
+       "now": {
+        "turnBasedSetting": false,
+        "turnBasedCombat": false,
+        "partyInCombat": false,
+        "ammunition": {
+         "blackPowder": 0,
+         "leadBalls": 0,
+         "paperCartridges": 0
+        },
+        "logReaders": 0,
+        "units": [
+         "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+         "67c5e348-b830-4cda-9c28-785af8b842d4",
+         "2b598792-7809-410c-89e8-744f469eb297",
+         "a50dc2a0-5fb7-42f7-ac76-7b7f209d660a",
+         "ab52a69e-fa55-4544-a970-0e3016308a66",
+         "a84e4c0c-1ec6-400e-8f1a-9780d922a825",
+         "ac535472-8ab5-49d4-a8bb-a2bd8fa0d61d",
+         "b35b0816-aac7-41d0-bc45-9deb98ac8c7a",
+         "3d117688-e4e1-41f8-a8e4-4efd4aa30153",
+         "2cc13d5c-3100-4a38-a74c-318d77942470",
+         "ef7b9104-8442-48f0-8b29-d67017010a2d",
+         "2a7077a4-287f-4015-bee3-b9f31b5b5ca7",
+         "d02f9fbb-cc1f-4d5e-abe3-9f55502c19d0",
+         "f869d445-bed1-41ef-b781-8955c117ec0f",
+         "b3639f7f-9dc0-49bc-89eb-36eb952e5922",
+         "3a6d13c9-5554-436c-9422-833bd44292bc",
+         "b474163d-1ddf-4fd5-b840-846f2b42b74b",
+         "0d0d88d9-d86f-4de7-8c9c-1b21bdfffce3",
+         "1d2b2f6c-9a68-42e4-9a5c-29af9c5467a0",
+         "720effbb-230d-44ed-9bc7-085a84adfe27",
+         "bb765a07-bccc-46ae-92a9-4dd78fad7812",
+         "3a6cfb6a-b62f-4587-a621-36bf19d3b7c0",
+         "6179d8d7-4290-4718-a1d6-15051d173217",
+         "c2fc6213-46d6-4d48-a986-d71cc741b604",
+         "530efe6a-c273-49a6-9c7a-cf5687e9b6aa"
+        ],
+        "silenced": []
+       },
+       "buffEvents": [],
+       "attackRollsOnWatchedUnits": [],
+       "damageOnWatchedUnits": [],
+       "pausesLifted": 0,
+       "gameModeAtEnd": "Pause",
+       "findings": [],
+       "endedBecause": "",
+       "turnBasedCombat": false,
+       "termination": {
+        "step": "1|kmgDeedLifecycle_after-timeout",
+        "testFailure": "",
+        "passed": true,
+        "isolationRestored": true,
+        "cleanupAttempted": [
+         "suspended script",
+         "what the script owns",
+         "magic circle scroll state",
+         "reporter repairs state",
+         "native projectile reader",
+         "projectile camera",
+         "event subscription",
+         "forced natural roll",
+         "pause"
+        ],
+        "cleanupFailures": []
+       }
+      }
+     }
+    },
+    {
+     "label": "02-failed-release",
+     "seconds": 100,
+     "verdict": "PASS",
+     "problems": [],
+     "harness": "failed",
+     "log": {
+      "present": [
+       "[blueprints][initialize.complete] x1"
+      ],
+      "absent": [
+       "[initialize.root-cause] x0",
+       "[initialize.failed] x0",
+       "TypeInitializationException x0"
+      ],
+      "once": []
+     },
+     "activeMods": [
+      "KingmakerGunslinger 0.0.223",
+      "KmgLoaderCompatHarness 0.1.0"
+     ],
+     "harnessResultSha256": "0a78c0aff842ce83e18586dc41b83fa910e85d649f4ee9878daa9f31f20a8f20",
+     "steps": [
+      {
+       "step": "kmgDeedLifecycle[fault-release](orderAfterDrawing)",
+       "label": null,
+       "status": "Failed",
+       "failure": "System.InvalidOperationException: control: everything else was given back\r\n  at KmgLoaderCompatHarness.DeedLifecycleProbe+<OrderAfterDrawing>d__1604.MoveNext () [0x00357] in <20c028529498491a85d2bb8d3b9b8a38>:0 \r\n  at KmgLoaderCompatHarness.DeedLifecycleProbe.Step () [0x02f7e] in <20c028529498491a85d2bb8d3b9b8a38>:0 ; cleanup failed: what the script owns: InvalidOperationException: turn-based mode: InvalidOperationException: made to fail by the test"
+      }
+     ],
+     "observations": {
+      "conditions": {},
+      "kmgDeedLifecycle_fault-release": {
+       "screenshots": [],
+       "script": "orderAfterDrawing",
+       "gameMode": "Default",
+       "turnBasedSetting": false,
+       "orderAfterDrawing": {
+        "fault": {
+         "turnModeRestarts": 0
+        }
+       },
+       "silencedUnits": 25,
+       "before": {
+        "turnBasedSetting": false,
+        "turnBasedCombat": false,
+        "partyInCombat": false,
+        "ammunition": {
+         "blackPowder": 0,
+         "leadBalls": 0,
+         "paperCartridges": 0
+        },
+        "logReaders": 0,
+        "units": [
+         "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+         "67c5e348-b830-4cda-9c28-785af8b842d4",
+         "2b598792-7809-410c-89e8-744f469eb297",
+         "a50dc2a0-5fb7-42f7-ac76-7b7f209d660a",
+         "ab52a69e-fa55-4544-a970-0e3016308a66",
+         "a84e4c0c-1ec6-400e-8f1a-9780d922a825",
+         "ac535472-8ab5-49d4-a8bb-a2bd8fa0d61d",
+         "b35b0816-aac7-41d0-bc45-9deb98ac8c7a",
+         "3d117688-e4e1-41f8-a8e4-4efd4aa30153",
+         "2cc13d5c-3100-4a38-a74c-318d77942470",
+         "ef7b9104-8442-48f0-8b29-d67017010a2d",
+         "2a7077a4-287f-4015-bee3-b9f31b5b5ca7",
+         "d02f9fbb-cc1f-4d5e-abe3-9f55502c19d0",
+         "f869d445-bed1-41ef-b781-8955c117ec0f",
+         "b3639f7f-9dc0-49bc-89eb-36eb952e5922",
+         "3a6d13c9-5554-436c-9422-833bd44292bc",
+         "b474163d-1ddf-4fd5-b840-846f2b42b74b",
+         "0d0d88d9-d86f-4de7-8c9c-1b21bdfffce3",
+         "1d2b2f6c-9a68-42e4-9a5c-29af9c5467a0",
+         "720effbb-230d-44ed-9bc7-085a84adfe27",
+         "bb765a07-bccc-46ae-92a9-4dd78fad7812",
+         "3a6cfb6a-b62f-4587-a621-36bf19d3b7c0",
+         "6179d8d7-4290-4718-a1d6-15051d173217",
+         "c2fc6213-46d6-4d48-a986-d71cc741b604",
+         "530efe6a-c273-49a6-9c7a-cf5687e9b6aa"
+        ],
+        "silenced": []
+       },
+       "atFault": {
+        "turnBasedSetting": true,
+        "turnBasedCombat": true,
+        "partyInCombat": true,
+        "ammunition": {
+         "blackPowder": 3,
+         "leadBalls": 3,
+         "paperCartridges": 0
+        },
+        "logReaders": 1,
+        "units": [
+         "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+         "67c5e348-b830-4cda-9c28-785af8b842d4",
+         "2b598792-7809-410c-89e8-744f469eb297",
+         "a50dc2a0-5fb7-42f7-ac76-7b7f209d660a",
+         "ab52a69e-fa55-4544-a970-0e3016308a66",
+         "a84e4c0c-1ec6-400e-8f1a-9780d922a825",
+         "ac535472-8ab5-49d4-a8bb-a2bd8fa0d61d",
+         "b35b0816-aac7-41d0-bc45-9deb98ac8c7a",
+         "3d117688-e4e1-41f8-a8e4-4efd4aa30153",
+         "2cc13d5c-3100-4a38-a74c-318d77942470",
+         "ef7b9104-8442-48f0-8b29-d67017010a2d",
+         "2a7077a4-287f-4015-bee3-b9f31b5b5ca7",
+         "d02f9fbb-cc1f-4d5e-abe3-9f55502c19d0",
+         "f869d445-bed1-41ef-b781-8955c117ec0f",
+         "b3639f7f-9dc0-49bc-89eb-36eb952e5922",
+         "3a6d13c9-5554-436c-9422-833bd44292bc",
+         "b474163d-1ddf-4fd5-b840-846f2b42b74b",
+         "0d0d88d9-d86f-4de7-8c9c-1b21bdfffce3",
+         "1d2b2f6c-9a68-42e4-9a5c-29af9c5467a0",
+         "720effbb-230d-44ed-9bc7-085a84adfe27",
+         "bb765a07-bccc-46ae-92a9-4dd78fad7812",
+         "3a6cfb6a-b62f-4587-a621-36bf19d3b7c0",
+         "6179d8d7-4290-4718-a1d6-15051d173217",
+         "c2fc6213-46d6-4d48-a986-d71cc741b604",
+         "530efe6a-c273-49a6-9c7a-cf5687e9b6aa",
+         "2d604ce2-47c7-4e95-aa09-3732f7f400eb",
+         "1829be1a-f74c-4c54-9885-5a9d00e7ef30"
+        ],
+        "silenced": [
+         "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+         "67c5e348-b830-4cda-9c28-785af8b842d4",
+         "2b598792-7809-410c-89e8-744f469eb297",
+         "a50dc2a0-5fb7-42f7-ac76-7b7f209d660a",
+         "ab52a69e-fa55-4544-a970-0e3016308a66",
+         "a84e4c0c-1ec6-400e-8f1a-9780d922a825",
+         "ac535472-8ab5-49d4-a8bb-a2bd8fa0d61d",
+         "b35b0816-aac7-41d0-bc45-9deb98ac8c7a",
+         "3d117688-e4e1-41f8-a8e4-4efd4aa30153",
+         "2cc13d5c-3100-4a38-a74c-318d77942470",
+         "ef7b9104-8442-48f0-8b29-d67017010a2d",
+         "2a7077a4-287f-4015-bee3-b9f31b5b5ca7",
+         "d02f9fbb-cc1f-4d5e-abe3-9f55502c19d0",
+         "f869d445-bed1-41ef-b781-8955c117ec0f",
+         "b3639f7f-9dc0-49bc-89eb-36eb952e5922",
+         "3a6d13c9-5554-436c-9422-833bd44292bc",
+         "b474163d-1ddf-4fd5-b840-846f2b42b74b",
+         "0d0d88d9-d86f-4de7-8c9c-1b21bdfffce3",
+         "1d2b2f6c-9a68-42e4-9a5c-29af9c5467a0",
+         "720effbb-230d-44ed-9bc7-085a84adfe27",
+         "bb765a07-bccc-46ae-92a9-4dd78fad7812",
+         "3a6cfb6a-b62f-4587-a621-36bf19d3b7c0",
+         "6179d8d7-4290-4718-a1d6-15051d173217",
+         "c2fc6213-46d6-4d48-a986-d71cc741b604",
+         "530efe6a-c273-49a6-9c7a-cf5687e9b6aa",
+         "2d604ce2-47c7-4e95-aa09-3732f7f400eb",
+         "1829be1a-f74c-4c54-9885-5a9d00e7ef30"
+        ]
+       },
+       "now": {
+        "turnBasedSetting": false,
+        "turnBasedCombat": false,
+        "partyInCombat": false,
+        "ammunition": {
+         "blackPowder": 0,
+         "leadBalls": 0,
+         "paperCartridges": 0
+        },
+        "logReaders": 0,
+        "units": [
+         "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+         "67c5e348-b830-4cda-9c28-785af8b842d4",
+         "2b598792-7809-410c-89e8-744f469eb297",
+         "a50dc2a0-5fb7-42f7-ac76-7b7f209d660a",
+         "ab52a69e-fa55-4544-a970-0e3016308a66",
+         "a84e4c0c-1ec6-400e-8f1a-9780d922a825",
+         "ac535472-8ab5-49d4-a8bb-a2bd8fa0d61d",
+         "b35b0816-aac7-41d0-bc45-9deb98ac8c7a",
+         "3d117688-e4e1-41f8-a8e4-4efd4aa30153",
+         "2cc13d5c-3100-4a38-a74c-318d77942470",
+         "ef7b9104-8442-48f0-8b29-d67017010a2d",
+         "2a7077a4-287f-4015-bee3-b9f31b5b5ca7",
+         "d02f9fbb-cc1f-4d5e-abe3-9f55502c19d0",
+         "f869d445-bed1-41ef-b781-8955c117ec0f",
+         "b3639f7f-9dc0-49bc-89eb-36eb952e5922",
+         "3a6d13c9-5554-436c-9422-833bd44292bc",
+         "b474163d-1ddf-4fd5-b840-846f2b42b74b",
+         "0d0d88d9-d86f-4de7-8c9c-1b21bdfffce3",
+         "1d2b2f6c-9a68-42e4-9a5c-29af9c5467a0",
+         "720effbb-230d-44ed-9bc7-085a84adfe27",
+         "bb765a07-bccc-46ae-92a9-4dd78fad7812",
+         "3a6cfb6a-b62f-4587-a621-36bf19d3b7c0",
+         "6179d8d7-4290-4718-a1d6-15051d173217",
+         "c2fc6213-46d6-4d48-a986-d71cc741b604",
+         "530efe6a-c273-49a6-9c7a-cf5687e9b6aa"
+        ],
+        "silenced": []
+       },
+       "buffEvents": [],
+       "attackRollsOnWatchedUnits": [],
+       "damageOnWatchedUnits": [],
+       "pausesLifted": 1,
+       "gameModeAtEnd": "Default",
+       "findings": [],
+       "endedBecause": "System.InvalidOperationException: control: everything else was given back\r\n  at KmgLoaderCompatHarness.DeedLifecycleProbe+<OrderAfterDrawing>d__1604.MoveNext () [0x00357] in <20c028529498491a85d2bb8d3b9b8a38>:0 \r\n  at KmgLoaderCompatHarness.DeedLifecycleProbe.Step () [0x02f7e] in <20c028529498491a85d2bb8d3b9b8a38>:0 ",
+       "turnBasedCombat": false,
+       "termination": {
+        "step": "0|kmgDeedLifecycle_fault-release",
+        "testFailure": "System.InvalidOperationException: control: everything else was given back\r\n  at KmgLoaderCompatHarness.DeedLifecycleProbe+<OrderAfterDrawing>d__1604.MoveNext () [0x00357] in <20c028529498491a85d2bb8d3b9b8a38>:0 \r\n  at KmgLoaderCompatHarness.DeedLifecycleProbe.Step () [0x02f7e] in <20c028529498491a85d2bb8d3b9b8a38>:0 ",
+        "passed": false,
+        "isolationRestored": false,
+        "cleanupAttempted": [
+         "suspended script",
+         "what the script owns",
+         "magic circle scroll state",
+         "reporter repairs state",
+         "native projectile reader",
+         "projectile camera",
+         "event subscription",
+         "forced natural roll",
+         "pause",
+         "blueprint clone 1 of 2",
+         "blueprint clone 2 of 2"
+        ],
+        "cleanupFailures": [
+         "what the script owns: InvalidOperationException: turn-based mode: InvalidOperationException: made to fail by the test"
+        ]
+       }
+      }
+     }
+    }
+   ]
   }
  },
  "harnessSources": {
@@ -6211,6 +12121,13 @@
    "sourceTree": "f61356af916537a2ed41a88fed625ae13efa7197",
    "dllSha256": "764edb779e2a9b53e60b008deb766f0aad60a5611c4e40b20866a438fdf236dc",
    "rebuiltFromSourceSha256": "764edb779e2a9b53e60b008deb766f0aad60a5611c4e40b20866a438fdf236dc",
+   "identical": true
+  },
+  "round2": {
+   "sourceCommit": "fa1ddca9435c360d6e9ee2c171c2cec90b87069d",
+   "sourceTree": "dc55f23dcea892203a937e9994ef008093b35266",
+   "dllSha256": "d8cbfbae25a066441939c7d20bdfc3fc1669670329dc64b7fa4b6399cd651fb3",
+   "rebuiltFromSourceSha256": "d8cbfbae25a066441939c7d20bdfc3fc1669670329dc64b7fa4b6399cd651fb3",
    "identical": true
   }
  }
