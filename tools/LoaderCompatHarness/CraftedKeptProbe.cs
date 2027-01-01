@@ -319,13 +319,20 @@ namespace KmgLoaderCompatHarness
                 // Ordinary rests finish the order with the same item that was waiting in it.
                 arcana.BaseValue += 60 - arcana.ModifiedValue;
                 Setting("CraftingTakesNoTime", false);
-                string siblingBefore = CraftOps.Describe(sibling).ToString();
+                Func<string> untouched = () =>
+                {
+                    JObject described = CraftOps.Describe(sibling);
+                    // How many there are of this kind, and the finished source was one of them.
+                    described.Remove("inventoryCount");
+                    return described.ToString();
+                };
+                string siblingBefore = untouched();
                 long purse = Game.Instance.Player.Money;
                 int rests = 0;
                 for (; rests < 40 && projects.Count > 0; rests++) RestDays(main, 2);
                 row["restsOfTwoDays"] = rests;
                 row["finished"] = new JObject { ["left"] = projects.Count, ["resultInBag"] = InBag(target), ["copies"] = bag.Count(target.Blueprint), ["sourceInBag"] = InBag(source), ["siblingInBag"] = InBag(sibling), ["stillIndexed"] = index.Contains(source), ["paidAgain"] = purse - Game.Instance.Player.Money, ["description"] = target.Blueprint.Description };
-                Expect(projects.Count == 0 && InBag(target) && bag.Count(target.Blueprint) == 1 && !InBag(source) && InBag(sibling) && CraftOps.Describe(sibling).ToString() == siblingBefore && !index.Contains(source) && (long)row["finished"]["paidAgain"] == 0 &&
+                Expect(projects.Count == 0 && InBag(target) && bag.Count(target.Blueprint) == 1 && !InBag(source) && InBag(sibling) && untouched() == siblingBefore && !index.Contains(source) && (long)row["finished"]["paidAgain"] == 0 &&
                     (!HasConversions() || target.Blueprint.Description.StartsWith("Reforged from " + SavedNamed().Name, StringComparison.Ordinal)), "the saved order did not finish once, for the ordered katana alone: " + row);
                 for (int rest = 0; rest < 2; rest++) RestDays(main, 2);
                 Expect(bag.Count(target.Blueprint) == 1 && Game.Instance.Player.Money == purse, "the finished order went on");
