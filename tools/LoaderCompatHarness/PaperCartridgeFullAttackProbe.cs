@@ -31,7 +31,7 @@ namespace KmgLoaderCompatHarness
         private static Dictionary<RuleAttackWithWeapon, KeyValuePair<UnitAttack, int>> paperAttacks;
         private ProductLogTap paperLog;
         private UnitEntityData[] paperUnits;
-        private bool paperBreakRelease, paperBreakReader;
+        private bool paperBreakRelease, paperBreakReader, paperForgetOne;
 
         // Runs inside the product's reload, so a fault of this recorder is written down and never thrown.
         private static void PaperCommit(UnitDescriptor __0, object __3, object __5, int __6, object __result)
@@ -139,7 +139,12 @@ namespace KmgLoaderCompatHarness
             var silenced = new List<UnitEntityData>();
             var hook = Harmony12.HarmonyInstance.Create(PaperHook);
             var readers = PaperReaders().ToArray();
-            using (owned.Hold("silenced brains", () => Restore(silenced)))
+            using (owned.Hold("silenced brains", () =>
+            {
+                // The control: one creature is forgotten and nothing is said. Only the comparison afterwards can see it.
+                if (paperForgetOne) silenced.RemoveAt(0);
+                Restore(silenced);
+            }))
             using (owned.Hold("commit reader", () =>
             {
                 hook.Unpatch(readers[0].Key, Harmony12.HarmonyPatchType.All, PaperHook);
@@ -373,7 +378,7 @@ namespace KmgLoaderCompatHarness
             const string expectedFailure = "a release that is made to fail: InvalidOperationException: made to fail by the test";
             string fault;
             if (!ids.TryGetValue("fault", out fault)) fault = null;
-            if (fault != null && fault != "timeout" && fault != "release") throw new InvalidOperationException("unknown fault " + fault);
+            if (fault != null && fault != "timeout" && fault != "release" && fault != "kept") throw new InvalidOperationException("unknown fault " + fault);
             var rows = new JObject();
             Record["paperAbandoned"] = rows;
             foreach (bool breakRelease in fault == null ? new[] { false, true } : new[] { fault == "release" })
@@ -414,7 +419,8 @@ namespace KmgLoaderCompatHarness
                     held["shots"] = paperShots();
                     row["whenAbandoned"] = held;
                     paperBreakRelease = breakRelease;
-                    paperBreakReader = fault != null;
+                    paperBreakReader = fault == "timeout" || fault == "release";
+                    paperForgetOne = fault == "kept";
                     // The harness ends this check here, at the time limit of its step.
                     if (fault == "timeout") yield return Until("the time limit of the step", () => false, 3600);
                 }
@@ -422,9 +428,9 @@ namespace KmgLoaderCompatHarness
                 {
                     // Also the way out if this check itself is abandoned. What is not expected goes to the owner that the harness releases.
                     unexpected = ProbeCleanup.EndNested(ref script, owned, tentacles, breakRelease ? expectedFailure : null, out failures);
-                    paperBreakRelease = paperBreakReader = false;
+                    paperBreakRelease = paperBreakReader = paperForgetOne = false;
                     row["report"] = new JObject { ["failures"] = new JArray(failures.Cast<object>().ToArray()), ["unexpected"] = new JArray(unexpected.Cast<object>().ToArray()) };
-                    if (fault != null)
+                    if (fault == "timeout" || fault == "release")
                     {
                         string rest;
                         try
@@ -441,15 +447,26 @@ namespace KmgLoaderCompatHarness
                 int lines = paperLog.Lines.Count;
                 Debug.Log("[KMG] [reload] line of the abandonment check; no reader may be left to note it");
                 yield return GameSeconds(0.5);
-                JObject after = state();
-                after["logLinesNoted"] = paperLog.Lines.Count - lines;
-                row["after"] = after;
+                string left;
+                try
+                {
+                    JObject after = state();
+                    after["logLinesNoted"] = paperLog.Lines.Count - lines;
+                    row["after"] = after;
+                    left = givenBack(after) && (int)after["logLinesNoted"] == 0 ? null : "something was not given back: " + after.ToString(Newtonsoft.Json.Formatting.None);
+                }
+                catch (Exception exception) { left = "the state cannot be read: " + exception.Message; }
+                // No release said so, but something is left or nobody knows. That is a failed release as well: the harness stops here.
+                if (left != null)
+                {
+                    tentacles.Report("control: " + left);
+                    throw new InvalidOperationException(rows.Properties().Last().Name + ": " + left);
+                }
                 JToken then = row["whenAbandoned"];
                 string name = breakRelease ? "one release made to fail: " : "abandoned: ";
                 Expect((bool)then["stillRunning"] && (int)then["shots"] == 1 && (bool)then["readersAttached"] && (int)then["awake"] == 0 && awake.Length > 0 &&
                     (int)then["ammunition"]["paperCartridges"] == 10 && !JToken.DeepEquals(then["ammunition"], before) && (int)then["unitsLeft"] == 2,
                     name + "the script did not hold everything when it was abandoned");
-                Expect(givenBack(after) && (int)after["logLinesNoted"] == 0, name + "something was not given back: " + after.ToString(Newtonsoft.Json.Formatting.None));
                 Expect(breakRelease ? failures.Count == 1 && failures[0] == expectedFailure : failures.Count == 0,
                     name + "the clean-up reported " + row["report"].ToString(Newtonsoft.Json.Formatting.None));
             }
