@@ -497,6 +497,15 @@ namespace KmgLoaderCompatHarness
                         row[held.Key] = step;
                         Expect((int)step["shown"] == 1 && (int)step["otherLook"] == 0, one.Key + " " + held.Key + " shows " + step);
                         foreach (object w in CaptureGc(photos, "supplement-" + one.Key + "-" + held.Key)) yield return w;
+                        // The new look from the other sides.
+                        foreach (float turn in held.Key == "newLook" ? new[] { 0f, 90f, 180f, 270f } : new float[0])
+                        {
+                            unit.Orientation = turn;
+                            yield return GameSeconds(1.0);
+                            step["turned" + turn] = Shown(unit, want);
+                            Expect((int)step["turned" + turn] == 1, one.Key + " turned by " + turn + " shows " + step["turned" + turn]);
+                            foreach (object w in CaptureGc(photos, "supplement-" + one.Key + "-turned-" + turn)) yield return w;
+                        }
                         // An ordinary attack order, looked at while it runs and after it.
                         if (one.Key == "pistol") LoadRound(held.Value);
                         Fight(unit, mark);

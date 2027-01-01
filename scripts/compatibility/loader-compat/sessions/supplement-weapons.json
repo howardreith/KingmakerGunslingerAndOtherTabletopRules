@@ -191,7 +191,7 @@
             "op": "kmgDeedLifecycle",
             "label": "craftedNewLooks",
             "match": "craftedNewLooks",
-            "timeoutSeconds": 240,
+            "timeoutSeconds": 360,
             "continueOnFailure": true,
             "invariants": {}
           }
