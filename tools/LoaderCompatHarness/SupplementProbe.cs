@@ -720,7 +720,7 @@ namespace KmgLoaderCompatHarness
                 row["inTheHand"] = new JArray(Shown(unit, want), Shown(unit, other));
                 RuleCalculateWeaponStats now = Rulebook.Trigger(new RuleCalculateWeaponStats(unit, one.Value, null)), usual = Rulebook.Trigger(new RuleCalculateWeaponStats(unit, new ItemEntityWeapon(plain), null));
                 // The katana was upgraded with Frost before it got its look, so it has that quality besides its own.
-                string[] qualities = Fixed(plain).Concat(gun ? new string[0] : new[] { ResourcesLibrary.GetBlueprints<BlueprintWeaponEnchantment>().Single(value => value.name == "Frost").AssetGuid }).OrderBy(value => value, StringComparer.Ordinal).ToArray();
+                string[] qualities = Fixed(plain).Concat(gun ? new string[0] : new[] { CraftOps.Enchantment("Frost").AssetGuid }).OrderBy(value => value, StringComparer.Ordinal).ToArray();
                 Func<RuleCalculateWeaponStats, string> dice = value => value.DamageDescription.First().Dice + " " + value.CriticalEdge + " " + value.CriticalMultiplier;
                 row["mechanics"] = new JArray(dice(now), dice(usual));
                 row["qualities"] = new JArray(Fixed(one.Value.Blueprint));
