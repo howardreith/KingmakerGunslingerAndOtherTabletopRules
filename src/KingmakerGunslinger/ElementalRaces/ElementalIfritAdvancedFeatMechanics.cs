@@ -22,6 +22,7 @@ using Kingmaker.UnitLogic.FactLogic;
 using Kingmaker.UnitLogic.Mechanics;
 using Kingmaker.Utility;
 using KingmakerGunslinger.Bootstrap;
+using KingmakerGunslinger.Development;
 using TurnBased.Controllers;
 
 namespace KingmakerGunslinger.ElementalRaces
@@ -59,9 +60,8 @@ namespace KingmakerGunslinger.ElementalRaces
             UnitEntityData caster = ability == null || ability.Caster == null
                 ? null : ability.Caster.Unit;
             return IsExactIfrit(caster) && ScorchingWeaponsMarker != null &&
-                Aura != null && caster.Descriptor.Buffs.GetBuff(
-                    ScorchingWeaponsMarker) != null &&
-                caster.Descriptor.Buffs.GetBuff(Aura) == null &&
+                Aura != null && LiveFacts.Has(caster.Descriptor.Buffs, ScorchingWeaponsMarker) &&
+                !LiveFacts.Has(caster.Descriptor.Buffs, Aura) &&
                 IsOwnersTurn(caster);
         }
 
@@ -129,22 +129,31 @@ namespace KingmakerGunslinger.ElementalRaces
         internal static RuleDealDamage[] HandleCreatureTurnStarted(
             UnitEntityData creature, object turnIdentity)
         {
-            var applied = new List<RuleDealDamage>();
             if (turnIdentity == null || !TryClaim(turnIdentity) ||
                 !IsLiveCreature(creature) || Game.Instance == null ||
                 Game.Instance.State == null ||
-                Game.Instance.State.Units == null) return applied.ToArray();
+                Game.Instance.State.Units == null) return Array.Empty<RuleDealDamage>();
             ElementalFeatBlueprintSet blueprints =
                 BlueprintBootstrap.ElementalFeats;
-            if (blueprints == null) return applied.ToArray();
+            if (blueprints == null) return Array.Empty<RuleDealDamage>();
             BlueprintBuff aura = blueprints.RequireSymbol<BlueprintBuff>(
                 ElementalRaceIdentityCatalog.BlazingAuraBuff);
 
-            foreach (UnitEntityData owner in Game.Instance.State.Units.All
-                .Where(IsLiveCreature).ToArray())
+            // Damage can add or remove units, so the owners are listed before any of it. Most turns find none.
+            List<UnitEntityData> owners = null;
+            foreach (UnitEntityData unit in Game.Instance.State.Units.All)
             {
-                if (ReferenceEquals(owner, creature) ||
-                    owner.Descriptor.Buffs.GetBuff(aura) == null ||
+                if (ReferenceEquals(unit, creature) || !IsLiveCreature(unit) ||
+                    !LiveFacts.Has(unit.Descriptor.Buffs, aura)) continue;
+                if (owners == null) owners = new List<UnitEntityData>();
+                owners.Add(unit);
+            }
+            if (owners == null) return Array.Empty<RuleDealDamage>();
+            var applied = new List<RuleDealDamage>();
+            foreach (UnitEntityData owner in owners)
+            {
+                // Asked again here: an earlier owner's damage may have ended this aura or moved someone.
+                if (!LiveFacts.Has(owner.Descriptor.Buffs, aura) ||
                     !ElementalFeatPolicy.BlazingAuraIsAdjacent(
                         owner.DistanceTo(creature), owner.Corpulence,
                         creature.Corpulence)) continue;
@@ -197,16 +206,82 @@ namespace KingmakerGunslinger.ElementalRaces
         }
     }
 
-    internal static class ElementalFiresightRuntime
+    /// <summary>Reads what conceals one target, for Firesight and Cloud Gazer. Nothing is kept between checks.</summary>
+    internal static class ElementalConcealmentSources
     {
-        private const string NativeInvisibilityComponent =
-            "Kingmaker.Designers.Mechanics.Buffs.BuffInvisibility";
+        private static readonly Type NativeInvisibilityComponent =
+            typeof(Kingmaker.Designers.Mechanics.Buffs.BuffInvisibility);
         private const string NativeDarknessStatusBuff =
             "64737e33d1d185b4194798e9abee76ca";
+
+        internal static bool CanSee(UnitEntityData attacker)
+        {
+            if (attacker.Descriptor == null || attacker.Descriptor.State == null ||
+                attacker.Descriptor.State.HasCondition(UnitCondition.Blindness)) return false;
+            if (attacker.Descriptor.Buffs == null) return true;
+            var facts = attacker.Descriptor.Buffs.RawFacts;
+            for (int index = 0; index < facts.Count; index++)
+            {
+                var buff = facts[index] as Buff;
+                if (buff != null && buff.Active && buff.Blueprint != null &&
+                    string.Equals(buff.Blueprint.AssetGuid, NativeDarknessStatusBuff,
+                        StringComparison.Ordinal)) return false;
+            }
+            return true;
+        }
+
+        /// <summary>One pass over the target's active buffs, which ends at the first one that settles the answer.</summary>
+        internal static ElementalConcealmentTally Read(UnitEntityData target, Concealment concealment,
+            Func<string, bool> isNativeSource, Func<ElementalFiresightConcealmentKind, bool> isProjectSource)
+        {
+            var tally = new ElementalConcealmentTally();
+            if (target.Descriptor == null || target.Descriptor.Buffs == null) return tally;
+            var facts = target.Descriptor.Buffs.RawFacts;
+            for (int index = 0; index < facts.Count; index++)
+            {
+                var buff = facts[index] as Buff;
+                if (buff == null || !buff.Active || buff.Blueprint == null ||
+                    buff.Blueprint.ComponentsArray == null) continue;
+                bool invisible = false, conceals = false, matches = false;
+                int markers = 0;
+                var kind = ElementalFiresightConcealmentKind.None;
+                foreach (BlueprintComponent component in buff.Blueprint.ComponentsArray)
+                {
+                    if (component == null) continue;
+                    if (component.GetType() == NativeInvisibilityComponent) invisible = true;
+                    var source = component as AddConcealment;
+                    if (source != null)
+                    {
+                        conceals = true;
+                        matches = matches || source.Concealment == concealment;
+                    }
+                    var marker = component as ElementalFiresightConcealmentSource;
+                    if (marker == null) continue;
+                    markers++;
+                    kind = marker.Kind;
+                }
+                // Two markers on one buff are ambiguous, so they prove nothing.
+                bool qualifies = conceals && matches && markers < 2 &&
+                    (isNativeSource(buff.Blueprint.AssetGuid) || markers == 1 && isProjectSource(kind));
+                if (tally.Add(invisible, conceals, qualifies)) break;
+            }
+            return tally;
+        }
+    }
+
+    internal static class ElementalFiresightRuntime
+    {
+        private static readonly Func<string, bool> IsNativeSource =
+            ElementalFeatPolicy.IsExactNativeFiresightConcealmentGuid;
+        private static readonly Func<ElementalFiresightConcealmentKind, bool> IsProjectSource = kind =>
+            kind == ElementalFiresightConcealmentKind.Fire ||
+            kind == ElementalFiresightConcealmentKind.Smoke;
 
         internal static bool ShouldBypass(RuleConcealmentCheck check,
             bool nativeResult)
         {
+            // A check that already passed can gain nothing. Every creature but a feat owner leaves before any buff is read.
+            if (nativeResult) return false;
             RulebookEventContext context = Rulebook.CurrentContext;
             RuleAttackRoll attack = context == null ? null :
                 context.LastEvent<RuleAttackRoll>();
@@ -220,73 +295,13 @@ namespace KingmakerGunslinger.ElementalRaces
             BlueprintFeature firesight = blueprints == null ? null :
                 blueprints.RequireFeature(ElementalFeatId.Firesight);
             UnitEntityData attacker = attack.Initiator;
-            UnitEntityData target = attack.Target;
-            bool owns = firesight != null && attacker.Descriptor != null &&
-                attacker.Descriptor.HasFact(firesight);
-            bool canSee = attacker.Descriptor != null &&
-                attacker.Descriptor.State != null &&
-                !attacker.Descriptor.State.HasCondition(
-                    UnitCondition.Blindness) &&
-                !HasActiveBuff(attacker, NativeDarknessStatusBuff);
-            bool invisible = HasComponent(target,
-                NativeInvisibilityComponent);
-
-            int qualifying = 0;
-            int unrelated = 0;
-            foreach (Buff buff in ActiveBuffs(target))
-            {
-                AddConcealment[] sources = Components(buff)
-                    .OfType<AddConcealment>().ToArray();
-                if (sources.Length == 0) continue;
-                bool exactNative = ElementalFeatPolicy
-                    .IsExactNativeFiresightConcealmentGuid(
-                        buff.Blueprint.AssetGuid);
-                ElementalFiresightConcealmentSource marker = Components(buff)
-                    .OfType<ElementalFiresightConcealmentSource>()
-                    .SingleOrDefault();
-                bool projectFireOrSmoke = marker != null &&
-                    (marker.Kind == ElementalFiresightConcealmentKind.Fire ||
-                     marker.Kind == ElementalFiresightConcealmentKind.Smoke);
-                bool classificationMatches = sources.Any(value =>
-                    value.Concealment == check.Concealment);
-                if ((exactNative || projectFireOrSmoke) &&
-                    classificationMatches) qualifying++;
-                else unrelated++;
-            }
-
-            return ElementalFeatPolicy.FiresightCanBypass(!nativeResult,
-                exact, owns, canSee, invisible, qualifying, unrelated);
-        }
-
-        private static bool HasActiveBuff(UnitEntityData unit, string guid)
-        {
-            return ActiveBuffs(unit).Any(value => value.Blueprint != null &&
-                string.Equals(value.Blueprint.AssetGuid, guid,
-                    StringComparison.Ordinal));
-        }
-
-        private static bool HasComponent(UnitEntityData unit,
-            string componentType)
-        {
-            return ActiveBuffs(unit).SelectMany(Components).Any(value =>
-                value != null && string.Equals(value.GetType().FullName,
-                    componentType, StringComparison.Ordinal));
-        }
-
-        private static Buff[] ActiveBuffs(UnitEntityData unit)
-        {
-            return unit == null || unit.Descriptor == null ||
-                unit.Descriptor.Buffs == null ? new Buff[0] :
-                unit.Descriptor.Buffs.RawFacts.OfType<Buff>().Where(value =>
-                    value != null && value.Active &&
-                    value.Blueprint != null).ToArray();
-        }
-
-        private static BlueprintComponent[] Components(Buff buff)
-        {
-            return buff == null || buff.Blueprint == null ?
-                new BlueprintComponent[0] : buff.Blueprint.ComponentsArray ??
-                new BlueprintComponent[0];
+            if (firesight == null || attacker.Descriptor == null ||
+                !attacker.Descriptor.HasFact(firesight) ||
+                !ElementalConcealmentSources.CanSee(attacker)) return false;
+            ElementalConcealmentTally sources = ElementalConcealmentSources.Read(attack.Target,
+                check.Concealment, IsNativeSource, IsProjectSource);
+            return ElementalFeatPolicy.FiresightCanBypass(true, exact, true, true,
+                sources.Invisible, sources.Qualifying, sources.Unrelated);
         }
     }
 

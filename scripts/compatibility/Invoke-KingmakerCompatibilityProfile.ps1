@@ -77,7 +77,11 @@ param(
         'observe-elemental-alternate-trait-framework',
         'disposable-elemental-heritage-mechanics',
         'disposable-elemental-heritage-slas',
+        'disposable-bodyguard-feats',
         'disposable-bodyguard-feats-disabled',
+        'disposable-brown-fur-player-intent',
+        'disposable-brown-fur-share-targeting',
+        'disposable-elemental-nereid',
         'working-save-smoke',
         'working-save-expanded-summoning-creature-review',
         'disposable-brown-fur-native-cast',
@@ -155,11 +159,18 @@ param(
 )
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
+# The parameter list above accepts any letter case; the rules below and the game do not.
+$admittedScenarios = @($MyInvocation.MyCommand.Parameters['Scenario'].Attributes |
+    Where-Object { $_ -is [Management.Automation.ValidateSetAttribute] } | ForEach-Object { $_.ValidValues })
+foreach ($name in @($Scenario)) {
+    if ($admittedScenarios -cnotcontains $name) { throw "Scenario names are exact, also in letter case: $name. No profile was entered." }
+}
 $root = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '..\..')).Path
 . (Join-Path $PSScriptRoot 'CompatibilityProfile.Common.ps1')
 Assert-KmgSuggestionProfileSelection -ProfileId $ProfileId -Scenario $Scenario -PackagePath $PackagePath `
     -ReferenceRoot $ReferenceRoot -RepositoryRoot $root
 . (Join-Path (Split-Path $PSScriptRoot) 'RuntimeCoordination.Common.ps1')
+. (Join-Path $PSScriptRoot 'OwnerConfiguration.Common.ps1')
 . (Join-Path (Split-Path $PSScriptRoot) 'RuntimeHarness.Common.ps1')
 . (Join-Path (Split-Path $PSScriptRoot) 'RuntimeAutomation.Common.ps1')
 . (Join-Path (Split-Path $PSScriptRoot) 'ExpandedSummoningOrchestration.Common.ps1')
@@ -192,6 +203,10 @@ $expectedInstall = 'C:\Program Files (x86)\Steam\steamapps\common\Pathfinder Kin
 if (-not [IO.Path]::GetFullPath($KingmakerInstallDir).TrimEnd('\').Equals(
     [IO.Path]::GetFullPath($expectedInstall).TrimEnd('\'), [StringComparison]::OrdinalIgnoreCase)) {
     throw 'The runtime/deployment guards support only the exact current Kingmaker installation; no profile was entered.'
+}
+$expectedStateRoot = [IO.Path]::GetFullPath('C:\Dev\KingmakerGunslingerLab\compatibility-state').TrimEnd('\')
+if (-not [IO.Path]::GetFullPath($StateRoot).TrimEnd('\').Equals($expectedStateRoot, [StringComparison]::OrdinalIgnoreCase)) {
+    throw "Public transaction state root must be exact: $expectedStateRoot; no profile was entered."
 }
 $expectedVersion = [string](Read-KmgCompatibilityJson (Join-Path $root 'Info.json')).Version
 $runId = 'compat-' + [DateTime]::UtcNow.ToString('yyyyMMddTHHmmssZ') + '-' +
@@ -274,6 +289,17 @@ $sprint22ReviewScenario = @($Scenario | Where-Object { $_ -cin @(
     'disposable-expanded-summoning-cleanup2-native-review') }).Count -gt 0
 if ($assetAttributionScenario -and $Scenario.Count -ne 1) {
     throw 'Asset attribution must run as one fresh-process profile scenario.'
+}
+# The disabled control needs a process that started with the feat module off.
+$bodyguardDisabled = @($Scenario | Where-Object { $_ -ceq 'disposable-bodyguard-feats-disabled' }).Count -gt 0
+if ($bodyguardDisabled -and $Scenario.Count -ne 1) {
+    throw 'The disabled Bodyguard control must run as one fresh-process profile scenario; no profile entered.'
+}
+# Those reviews keep a settings copy of their own, taken before staging, which
+# would be written over what the protection has put back.
+if ((Test-KmgOwnerConfigurationProtected $Scenario) -and
+    ($workingDispelUi -or @($Scenario | Where-Object { Test-KmgExactSummoningRuntimeBoundary $_ }).Count -gt 0)) {
+    throw 'A run with protected owner configuration cannot be combined with a summoning review that restores the game settings itself; no profile entered.'
 }
 if ($moduleScenario) {
     # turnUndead is an optional independent Boolean (the Turn Undead feat offer).
@@ -390,10 +416,18 @@ if($sprint22Boundary) {
     try { $sprint22SettingsSnapshot=@(Get-KmgFlatGameSettingsValues -Key $nativeKey) }
     finally { $nativeKey.Dispose() }
 }
+$ownerProtection = $null
+$ownerOutcome = $null
+$ownerProtected = Test-KmgOwnerConfigurationProtected $Scenario
+$ownerPlaces = @{ BackupRoot = 'C:\Dev\KingmakerGunslingerLab\runtime-backups\umm-params'
+    SettingsKeyPath = 'Software\Owlcat Games\Pathfinder Kingmaker' }
+# Decided under the profile's own lock, before the Mods tree is moved: a check
+# made here could be overtaken by the backup of another wrapper.
+$ownerAdmission = if ($ownerProtected) { @{ OwnerConfiguration = $ownerPlaces } } else { @{} }
 try {
     & (Join-Path $PSScriptRoot 'Enter-KingmakerCompatibilityProfile.ps1') `
         -ProfileId $ProfileId -RunId $runId -KingmakerInstallDir $KingmakerInstallDir `
-        -StateRoot $StateRoot -ReferenceRoot $ReferenceRoot -PackagePath $PackagePath -Confirm:$false | Out-Host
+        -StateRoot $StateRoot -ReferenceRoot $ReferenceRoot -PackagePath $PackagePath @ownerAdmission -Confirm:$false | Out-Host
     $entered = $true
     if($sprint22Boundary) {
         Write-KmgCompatibilityJsonAtomic (Join-Path $StateRoot "$runId\game-settings-intake.json") $sprint22SettingsSnapshot
@@ -509,6 +543,15 @@ try {
             (New-Object Text.UTF8Encoding($false)))
         Move-Item -LiteralPath $temporary -Destination $settingsPath -Force
     }
+    if ($bodyguardDisabled) {
+        . (Join-Path $root 'scripts\FeatureModuleCatalog.ps1')
+        $moduleValues = @{}
+        foreach ($module in Get-KmgFeatureModuleCatalog) { $moduleValues[$module.RuntimeParameter] = $true }
+        $moduleValues.bodyguardFeats = $false
+        [IO.File]::WriteAllText((Join-Path $KingmakerInstallDir 'Mods\KingmakerGunslinger\FeatureModules.json'),
+            (New-KmgFeatureModuleSettingsDocument -RuntimeValues $moduleValues | ConvertTo-Json -Depth 4),
+            (New-Object Text.UTF8Encoding($false)))
+    }
     # Enter staged this candidate in a fresh profile. Create its own validated
     # deployment receipt under the transaction lease, after profile settings.
     # The outer finally still restores the exact original profile intake.
@@ -518,6 +561,12 @@ try {
     & (Join-Path $root 'scripts\Deploy-Local.ps1') @deployArguments -WhatIf -Confirm:$false
     $profileDeploymentPath = & (Join-Path $root 'scripts\Deploy-Local.ps1') `
         @deployArguments -PassThru -Confirm:$false
+    # From here on the run owns both, until they are back: nothing before this
+    # line can write over a change of the owner's.
+    if ($ownerProtected) {
+        $ownerProtection = Enter-KmgOwnerConfigurationProtection -LiveModDirectory $liveModDirectory `
+            -ProfileLease $compatRuntimeLease @ownerPlaces -Owner "$ProfileId $runId"
+    }
     foreach ($name in $Scenario) {
         $before = [DateTime]::UtcNow
         $arguments = @{
@@ -694,7 +743,21 @@ finally {
                 -ExitFailure $exitFailure
         }
     }
+    # The owner's settings come back before the Mods tree, under this profile's
+    # lease, so that a failed Mods restoration cannot keep them from returning.
+    # The second attempt is made under the same lease: later, someone else may
+    # own the installation or have changed the values.
+    if ($null -ne $ownerProtection) {
+        foreach ($attempt in 1, 2) {
+            $deadline = [DateTime]::UtcNow.AddSeconds(60)
+            while (@(Get-Process -Name Kingmaker -ErrorAction SilentlyContinue).Count -gt 0 -and
+                [DateTime]::UtcNow -lt $deadline) { Start-Sleep -Milliseconds 500 }
+            $ownerOutcome = Complete-KmgOwnerConfigurationProtection -Protection $ownerProtection -ProfileLease $compatRuntimeLease -Earlier $ownerOutcome
+            if ($ownerOutcome.verified) { break }
+        }
+    }
     if ($null -ne $compatRuntimeLease) { $compatRuntimeLease.Stream.Dispose() }
+    $restorationErrors = @()
     if ($entered) {
         $deadline = [DateTime]::UtcNow.AddSeconds(60)
         while (@(Get-Process -Name Kingmaker -ErrorAction SilentlyContinue).Count -gt 0 -and
@@ -720,11 +783,18 @@ finally {
             }
         }
         catch {
-            if ($null -ne $primaryError) {
-                throw "Profile failed: $($primaryError.Exception.Message) Restoration also failed: $($_.Exception.Message)"
-            }
-            throw
+            if ($null -eq $ownerProtection -and $null -eq $primaryError) { throw }
+            $restorationErrors += $_.Exception.Message
         }
+    }
+    if ($null -ne $ownerProtection) {
+        $restorationErrors += @(Get-KmgOwnerConfigurationFailure $ownerOutcome | Where-Object { $_ })
+    }
+    if ($restorationErrors.Count -gt 0) {
+        if ($null -ne $primaryError) {
+            throw "Profile failed: $($primaryError.Exception.Message) Restoration also failed: $($restorationErrors -join ' ')"
+        }
+        throw ($restorationErrors -join ' ')
     }
 }
 if ($null -ne $primaryError) { throw $primaryError }
@@ -825,6 +895,7 @@ $profileReceipt = [ordered]@{
     featureSettingsRestoredSha256 = $featureSettingsRestoredSha
     featureSettingsExactBytesRestored = $featureSettingsBytesRestored
     featureSettingsEvidencePath = $featureSettingsEvidencePath
+    ownerConfiguration = $ownerOutcome
     runtimeResults = @($results)
 }
 if ($developmentCandidate) {

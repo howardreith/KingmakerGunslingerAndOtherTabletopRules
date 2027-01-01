@@ -29,6 +29,8 @@ namespace KingmakerGunslinger.Spells.Teleportation
             internal int SpellLevel;
             internal BlueprintItemEquipmentUsable Representative;
             internal readonly List<ItemEntity> Items = new List<ItemEntity>();
+            // Summed when the group is collected; a group never outlives the call that collected it.
+            internal int Stock;
         }
 
         internal static IReadOnlyList<TeleportCastSourceSnapshot> Enumerate(Player player)
@@ -49,7 +51,7 @@ namespace KingmakerGunslinger.Spells.Teleportation
                     result.Add(new TeleportCastSourceSnapshot(reader.UniqueId, order,
                         reader.CharacterName,
                         group.Representative.AssetGuid, "Scroll", group.Spell, TeleportCastSourceKind.Scroll,
-                        group.SpellLevel, group.CasterLevel, group.Items.Sum(value => value.Count),
+                        group.SpellLevel, group.CasterLevel, group.Stock,
                         TeleportCastSourceFacts.ActiveParty | TeleportCastSourceFacts.LivingAvailableCaster |
                         TeleportCastSourceFacts.ScrollStock | TeleportCastSourceFacts.ExactSpell |
                         TeleportCastSourceFacts.RealResource,
@@ -165,6 +167,7 @@ namespace KingmakerGunslinger.Spells.Teleportation
                 group.Representative = blueprints.FirstOrDefault(value => IsStandardScroll(value, group.Spell)) ??
                     blueprints.OrderBy(value => value.AssetGuid, StringComparer.Ordinal).First();
                 group.SpellLevel = group.Representative.SpellLevel;
+                group.Stock = group.Items.Sum(value => value.Count);
             }
             return groups;
         }
@@ -182,7 +185,7 @@ namespace KingmakerGunslinger.Spells.Teleportation
             if (player == null || snapshot == null) return 0;
             var group = CollectGroups(player).SingleOrDefault(value => snapshot.ScrollGroupId != null ? value.Id == snapshot.ScrollGroupId :
                 value.Spell == snapshot.Spell && value.Representative.AssetGuid == snapshot.BookId);
-            return group == null ? 0 : group.Items.Sum(value => value.Count);
+            return group == null ? 0 : group.Stock;
         }
 
         internal static TeleportationScrollCastSource Resolve(TeleportCastSourceSnapshot snapshot)

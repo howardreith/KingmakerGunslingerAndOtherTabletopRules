@@ -25,13 +25,16 @@ namespace KmgLoaderCompatHarness
         private static HarmonyInstance harmony;
         private static readonly Dictionary<string, long> Ticks = new Dictionary<string, long>();
         private static readonly Stopwatch Clock = Stopwatch.StartNew();
+        // Handing the finished vertices to the engine. It runs inside LateUpdate, so it is a part of that figure and not added to the total.
+        private const string MeshHandover = "Apply";
 
         internal static void Install(Type runtime)
         {
             harmony = HarmonyInstance.Create(Id);
             Type view = runtime.Assembly.GetType("KingmakerGunslinger.Spells.BlackTentacles.BlackTentaclesView", true);
             foreach (MethodInfo method in new[] { runtime.GetMethod("Tick", BindingFlags.Static | BindingFlags.NonPublic), runtime.GetMethod("BeforeTimeAdvances", BindingFlags.Static | BindingFlags.NonPublic),
-                view.GetMethod("LateUpdate", BindingFlags.Instance | BindingFlags.NonPublic) })
+                view.GetMethod("LateUpdate", BindingFlags.Instance | BindingFlags.NonPublic),
+                runtime.Assembly.GetType("KingmakerGunslinger.Spells.BlackTentacles.TentacleMeshBuilder", true).GetMethod(MeshHandover, BindingFlags.Instance | BindingFlags.NonPublic) })
                 harmony.Patch(method, new HarmonyMethod(typeof(TentacleCost).GetMethod("Before", BindingFlags.Static | BindingFlags.NonPublic)), new HarmonyMethod(typeof(TentacleCost).GetMethod("After", BindingFlags.Static | BindingFlags.NonPublic)));
         }
 
@@ -41,7 +44,7 @@ namespace KmgLoaderCompatHarness
         {
             var row = new JObject { ["frames"] = frames };
             foreach (KeyValuePair<string, long> pair in Ticks) row[pair.Key] = Math.Round(pair.Value * 1000.0 / Stopwatch.Frequency / frames, 4);
-            row["totalMsPerFrame"] = Math.Round(Ticks.Values.Sum() * 1000.0 / Stopwatch.Frequency / frames, 4);
+            row["totalMsPerFrame"] = Math.Round(Ticks.Where(pair => !pair.Key.EndsWith("." + MeshHandover, StringComparison.Ordinal)).Sum(pair => pair.Value) * 1000.0 / Stopwatch.Frequency / frames, 4);
             return row;
         }
         private static void Before(out long __state) { __state = Clock.ElapsedTicks; }

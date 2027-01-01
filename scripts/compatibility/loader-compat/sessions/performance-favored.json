@@ -1,0 +1,94 @@
+{
+  "name": "performance-favored",
+  "description": "Tabletop performance T22: the Favored Class settings window opened and saved twice, menus, host state and respec.",
+  "ownerMods": [
+    "CallOfTheWild",
+    "ZFavoredClass"
+  ],
+  "fixtureSaves": [],
+  "launches": [
+    {
+      "label": "settings-window",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "harness": {
+        "steps": [
+          {
+            "op": "ummPanel",
+            "label": "favored-window",
+            "match": "ZFavoredClass",
+            "seconds": 5,
+            "save": true
+          },
+          {
+            "op": "ummPanel",
+            "label": "favored-window-again",
+            "match": "ZFavoredClass",
+            "seconds": 5
+          }
+        ]
+      }
+    },
+    {
+      "label": "menus",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]"
+        ]
+      },
+      "product": {
+        "scenario": "disposable-favored-class-gunslinger-menus",
+        "parameters": {},
+        "timeoutSeconds": 900
+      }
+    },
+    {
+      "label": "host-state",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]"
+        ]
+      },
+      "product": {
+        "scenario": "observe-favored-class-host-state",
+        "parameters": {},
+        "timeoutSeconds": 900
+      }
+    },
+    {
+      "label": "respec",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]"
+        ]
+      },
+      "product": {
+        "scenario": "disposable-favored-class-respec",
+        "parameters": {},
+        "timeoutSeconds": 900
+      }
+    }
+  ]
+}

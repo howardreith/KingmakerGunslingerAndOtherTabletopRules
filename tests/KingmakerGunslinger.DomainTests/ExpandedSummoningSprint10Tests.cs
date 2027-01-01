@@ -504,7 +504,7 @@ namespace KingmakerGunslinger.DomainTests
             string automation = File.ReadAllText(Path.Combine(root, "scripts",
                 "RuntimeAutomation.Common.ps1"));
             Assertions.True(scenario.Contains("SummonMonsterFourGuid") &&
-                scenario.Contains("_flightCreature == \"giant-wasp\" ? 2 : 1") &&
+                new KingmakerGunslinger.RuntimeTesting.FlightAttackLog<object>("giant-wasp").Required == 2 &&
                 scenario.Contains("new[] { \"Tail\" }") &&
                 scenario.Contains("sprint10-flight-") &&
                 scenario.Contains("_waspImpactCaptures < 2") &&

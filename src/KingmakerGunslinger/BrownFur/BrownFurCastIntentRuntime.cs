@@ -377,8 +377,10 @@ namespace KingmakerGunslinger.BrownFur
                 }
                 inventory = _inventory;
             }
-            for (AbilityData current = ability; current != null;
-                current = current.ConvertedFrom)
+            // Bounded, so that a conversion chain that leads back to itself ends as an unknown spell.
+            int links = 0;
+            for (AbilityData current = ability; current != null && links < 32;
+                current = current.ConvertedFrom, links++)
             {
                 BrownFurSpellInventoryRecord record;
                 if (current.Blueprint != null && inventory.TryGetValue(

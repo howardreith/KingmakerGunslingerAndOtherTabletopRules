@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Runtime.CompilerServices;
 using System.Threading;
+using Kingmaker.RuleSystem.Rules;
 using KingmakerGunslinger.Bootstrap;
 using KingmakerGunslinger.Diagnostics;
 using KingmakerGunslinger.Deeds;
@@ -66,7 +67,7 @@ namespace KingmakerGunslinger.Rules
             try
             {
                 Stack<AttackFrame> frames = GetFrames();
-                FirearmMarkerSnapshot marker = FirearmMarkerLookup.ReadFromRuleEvent(ruleAttackRoll);
+                FirearmMarkerSnapshot marker = ReadMarker(ruleAttackRoll);
                 frames.Push(new AttackFrame(
                     RuntimeHelpers.GetHashCode(ruleAttackRoll),
                     marker,
@@ -87,7 +88,7 @@ namespace KingmakerGunslinger.Rules
 
         internal static void AfterAttackRoll(object ruleAttackRoll)
         {
-            if (ruleAttackRoll == null || _attackFrames == null)
+            if (ruleAttackRoll == null || _attackFrames == null || _attackFrames.Count == 0)
             {
                 return;
             }
@@ -95,8 +96,7 @@ namespace KingmakerGunslinger.Rules
             try
             {
                 int identity = RuntimeHelpers.GetHashCode(ruleAttackRoll);
-                if (_attackFrames.Count == 0 ||
-                    _attackFrames.Peek().EventIdentity != identity)
+                if (_attackFrames.Peek().EventIdentity != identity)
                 {
                     int cleared = _attackFrames.Count;
                     _attackFrames.Clear();
@@ -109,11 +109,8 @@ namespace KingmakerGunslinger.Rules
                     return;
                 }
 
+                // The empty stack stays for the next attack; it holds no unit and no rule.
                 _attackFrames.Pop();
-                if (_attackFrames.Count == 0)
-                {
-                    _attackFrames = null;
-                }
             }
             catch (Exception exception)
             {
@@ -155,7 +152,12 @@ namespace KingmakerGunslinger.Rules
                 int currentTargetArmorClass;
                 string targetAcMember;
 
-                if (!KingmakerArmorClassAccess.TryReadParticipants(
+                if (!TryReadShot(
+                        ruleCalculateArmorClass,
+                        out distanceMeters,
+                        out ordinaryArmorClass,
+                        out touchArmorClass) &&
+                    (!KingmakerArmorClassAccess.TryReadParticipants(
                         ruleCalculateArmorClass,
                         out initiator,
                         out target) ||
@@ -166,7 +168,7 @@ namespace KingmakerGunslinger.Rules
                     !KingmakerArmorClassAccess.TryReadTargetArmorClasses(
                         target,
                         out ordinaryArmorClass,
-                        out touchArmorClass) ||
+                        out touchArmorClass)) ||
                     !KingmakerArmorClassAccess.TryReadTargetArmorClass(
                         ruleCalculateArmorClass,
                         out currentTargetArmorClass,
@@ -262,10 +264,31 @@ namespace KingmakerGunslinger.Rules
             return _attackFrames;
         }
 
+        /// <summary>
+        /// The values that KingmakerArmorClassAccess finds by member name, read directly from the engine's own event. False
+        /// means that something is missing or out of range, and that the search has to decide.
+        /// </summary>
+        private static bool TryReadShot(object ruleCalculateArmorClass, out double distanceMeters,
+            out int ordinaryArmorClass, out int touchArmorClass)
+        {
+            distanceMeters = 0d;
+            ordinaryArmorClass = 0;
+            touchArmorClass = 0;
+            if (ruleCalculateArmorClass.GetType() != typeof(RuleCalculateAC)) return false;
+            var rule = (RuleCalculateAC)ruleCalculateArmorClass;
+            if (rule.Initiator == null || rule.Target == null || rule.Target.Descriptor == null ||
+                rule.Target.Stats == null || rule.Target.Stats.AC == null) return false;
+            distanceMeters = rule.Initiator.DistanceTo(rule.Target);
+            if (double.IsNaN(distanceMeters) || double.IsInfinity(distanceMeters) || distanceMeters < 0d) return false;
+            ordinaryArmorClass = rule.Target.Stats.AC.ModifiedValue;
+            touchArmorClass = rule.Target.Stats.AC.Touch;
+            return true;
+        }
+
         private static FirearmMarkerSnapshot ResolveMarker(object ruleCalculateArmorClass)
         {
             FirearmMarkerSnapshot direct =
-                FirearmMarkerLookup.ReadFromRuleEvent(ruleCalculateArmorClass);
+                ReadMarker(ruleCalculateArmorClass);
             if (direct.HasWeapon)
             {
                 return direct;
@@ -277,6 +300,14 @@ namespace KingmakerGunslinger.Rules
             }
 
             return _attackFrames.Peek().Marker;
+        }
+
+        // Only the trace prints the names of the weapon and its type.
+        private static FirearmMarkerSnapshot ReadMarker(object ruleEvent)
+        {
+            return CombatTraceSettings.Enabled
+                ? FirearmMarkerLookup.DescribeRuleEvent(ruleEvent)
+                : FirearmMarkerLookup.ReadFromRuleEvent(ruleEvent);
         }
 
         private static bool ResolveDeadeyeAuthorization()
@@ -406,7 +437,7 @@ namespace KingmakerGunslinger.Rules
             }
         }
 
-        private sealed class AttackFrame
+        private struct AttackFrame
         {
             internal AttackFrame(int eventIdentity, FirearmMarkerSnapshot marker,
                 bool deadeyeAuthorized, int rangeIncrementBonusFeet)
@@ -417,12 +448,13 @@ namespace KingmakerGunslinger.Rules
                 RangeIncrementBonusFeet = rangeIncrementBonusFeet;
             }
 
-            internal int EventIdentity { get; private set; }
+            internal readonly int EventIdentity;
 
-            internal FirearmMarkerSnapshot Marker { get; private set; }
+            internal readonly FirearmMarkerSnapshot Marker;
 
-            internal bool DeadeyeAuthorized { get; private set; }
-            internal int RangeIncrementBonusFeet { get; private set; }
+            internal readonly bool DeadeyeAuthorized;
+
+            internal readonly int RangeIncrementBonusFeet;
         }
 
         private sealed class MutationStamp

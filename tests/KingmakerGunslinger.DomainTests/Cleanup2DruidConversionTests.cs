@@ -124,6 +124,27 @@ namespace KingmakerGunslinger.DomainTests
             Assertions.Throws<ArgumentOutOfRangeException>(() => DruidSummonConversionPolicy.ProjectedRank(4, -1, 1), "A child missing from its parent has no rank.");
         }
 
+        internal static void MenuChecksEachRecordOnceAndKeepsRowOrder()
+        {
+            var first = new Row { Id = "a" }; var second = new Row { Id = "a" }; var stale = new Row { Id = "b" };
+            var records = new Dictionary<string, Row> { { "2", second }, { "s", stale }, { "1", first } };
+            var checks = new List<Row>();
+            Func<string[], Row[]> run = rows =>
+            {
+                checks.Clear();
+                return DruidSummonConversionPolicy.CurrentRecords(rows, row => { Row found; return row != null && records.TryGetValue(row, out found) ? found : null; },
+                    record => { checks.Add(record); return !ReferenceEquals(record, stale); });
+            };
+            Assertions.Equal(1, run(Enumerable.Repeat("1", 30).ToArray()).Length, "Thirty children of one record.");
+            Assertions.Equal(1, checks.Count, "One check for thirty children.");
+            var many = run(new[] { "2", "native", "2", null, "s", "1", "s", "2" });
+            Assertions.True(many.Length == 2 && ReferenceEquals(many[0], second) && ReferenceEquals(many[1], first),
+                "Records stay in row order, equal-looking ones apart; rows without a record and stale records are left out.");
+            Assertions.Equal(3, checks.Count, "Each distinct record is checked once.");
+            Assertions.Equal(0, run(new[] { "native", null }).Length, "An ordinary menu has no record.");
+            Assertions.Equal(0, checks.Count, "And nothing to check.");
+        }
+
         // Ordinary and additional rows of the same quantity spell project
         // independently; each keeps its own object, and an unprojected
         // additional row stays exactly where it was.

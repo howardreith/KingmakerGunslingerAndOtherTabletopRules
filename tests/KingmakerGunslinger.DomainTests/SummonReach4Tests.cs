@@ -153,6 +153,33 @@ namespace KingmakerGunslinger.DomainTests
             }
         }
 
+        internal static void EveryOwnerAndItemPairMatchesARowOrNothing()
+        {
+            var owners = SummonReachRepresentation4.Rows.Select(row => row.Owner).Concat(new[] { GlaiveOwner, "", "other" }).Distinct();
+            var items = SummonReachRepresentation4.Rows.Select(row => row.Item).Concat(new[] { Glaive, "", "other" }).Distinct().ToArray();
+            foreach (string owner in owners)
+                foreach (string item in items)
+                {
+                    var expected = SummonReachRepresentation4.Rows.SingleOrDefault(row => row.Owner == owner && row.Item == item);
+                    Assertions.True(ReferenceEquals(expected, SummonReachRepresentation4.Find(owner, item)),
+                        owner + " with " + item + ": the lookup returns the matching row, or nothing.");
+                }
+            var first = SummonReachRepresentation4.Rows[0];
+            Assertions.True(SummonReachRepresentation4.Find(first.Owner.ToUpperInvariant(), first.Item) == null &&
+                SummonReachRepresentation4.Find(first.Item, first.Owner) == null &&
+                SummonReachRepresentation4.Find(first.Owner, null) == null, "Case, order and a missing part all matter.");
+        }
+
+        internal static void AbsoluteRangeOwnersAreTheTwoHugeGiants()
+        {
+            var absolute = SummonReachRepresentation4.Rows.Where(row => row.ExistingAbsoluteFeet.HasValue).ToArray();
+            Assertions.Equal(4, absolute.Length, "The cloud and storm giants have two corrected melee items each.");
+            Assertions.True(absolute.Select(row => row.Owner).Distinct().OrderBy(owner => owner, StringComparer.Ordinal).SequenceEqual(
+                    new[] { SummonReachRepresentation4.CloudGiantOwner, SummonReachRepresentation4.StormGiantOwner }
+                        .OrderBy(owner => owner, StringComparer.Ordinal)),
+                "The absolute correction is asked for these two owners only.");
+        }
+
         internal static void BarbedDefenseFollowsTheSameReachWeaponBoundary()
         {
             float ordinary = SummonReachRepresentation4.NativeMinWeaponRangeFeet;

@@ -98,7 +98,7 @@ namespace KingmakerGunslinger.Actions
         private static string Initialize(ModContext context, LibraryScriptableObject library)
         {
             string modDirectory = Path.GetDirectoryName(context.Assembly.Location);
-            var registry = new BlueprintRegistry(library, BlueprintManifest.Load(modDirectory), context.Logger);
+            var registry = new BlueprintRegistry(library, BlueprintManifestGeneration.Shared.For(library, modDirectory), context.Logger);
             BlueprintScriptableObject donor;
             Sprite icon = library.BlueprintsByAssetId.TryGetValue(IconDonorGuid, out donor) && donor is BlueprintUnitFact
                 ? ((BlueprintUnitFact)donor).Icon : null;
