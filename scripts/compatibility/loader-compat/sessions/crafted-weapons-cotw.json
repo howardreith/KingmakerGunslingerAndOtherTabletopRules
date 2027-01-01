@@ -23,7 +23,7 @@
         "absent": [
           "[initialize.root-cause]",
           "[initialize.failed]",
-          "[timed-projects.unguarded]"
+          "[projects.unguarded]"
         ]
       },
       "harness": {
@@ -98,7 +98,7 @@
         "absent": [
           "[initialize.root-cause]",
           "[initialize.failed]",
-          "[timed-projects.unguarded]"
+          "[projects.unguarded]"
         ]
       },
       "harness": {

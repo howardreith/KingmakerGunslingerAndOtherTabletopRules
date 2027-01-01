@@ -450,7 +450,7 @@ namespace KmgLoaderCompatHarness
                     Game.Instance.IsPaused = false;
                     yield return GameSeconds(0.5);
                     Pin(target, true);
-                    foreach (string name in new[] { "infused", "infused flaming", "ordinary at zero ordnance" })
+                    foreach (string name in new[] { "infused", "infused flaming", "infused flare cartridge", "flare cartridge", "ordinary at zero ordnance" })
                     {
                         var row = new JObject();
                         Record[name] = row;
@@ -461,10 +461,11 @@ namespace KmgLoaderCompatHarness
                             var pistol = new ItemEntityWeapon(Firearm("Pistol"));
                             Arm(unit, pistol);
                             if (name == "infused flaming") Enchant(pistol, flaming);
-                            bool empty = name == "ordinary at zero ordnance";
-                            PrepareLoad(unit, pistol, resource, Toggle(unit), !empty);
+                            bool empty = name == "ordinary at zero ordnance", flare = name.EndsWith("flare cartridge", StringComparison.Ordinal);
+                            PrepareLoad(unit, pistol, resource, Toggle(unit), name.StartsWith("infused", StringComparison.Ordinal));
+                            if (flare) LoadDragonsBreath(pistol, "FlareCartridge");
                             if (empty) unit.Descriptor.Resources.Spend(resource, unit.Descriptor.Resources.GetResourceAmount(resource));
-                            var one = new JObject { ["ordnanceBefore"] = unit.Descriptor.Resources.GetResourceAmount(resource), ["maximum"] = resource.GetMaxAmount(unit.Descriptor), ["mayFire"] = MayFireNow(unit) };
+                            var one = new JObject { ["ordnanceBefore"] = unit.Descriptor.Resources.GetResourceAmount(resource), ["maximum"] = resource.GetMaxAmount(unit.Descriptor), ["mayFire"] = MayFireNow(unit), ["cartridge"] = LoadedWith(pistol) };
                             row[ReferenceEquals(unit, trained) ? "trained" : "control"] = one;
                             foreach (object step in OrderShot(watch, unit, target, 15, one)) yield return step;
                             one["ordnanceAfter"] = unit.Descriptor.Resources.GetResourceAmount(resource);
@@ -477,7 +478,7 @@ namespace KmgLoaderCompatHarness
                         row["verdict"] = problem ?? "ok";
                         Expect(problem == null, name + " shot: " + problem);
                         int separate = row["trained"]["damage"].Count(value => (string)value["kind"] == "other"), packets = row["trained"]["damage"].Where(value => (string)value["kind"] == "weapon").Sum(value => value["packets"].Count());
-                        Expect(separate == (name == "ordinary at zero ordnance" ? 0 : 1) && packets == (name == "infused flaming" ? 2 : 1), name + " shot: " + separate + " separate damage events, " + packets + " weapon packets");
+                        Expect(separate == (name.StartsWith("infused", StringComparison.Ordinal) ? 1 : 0) && new[] { "trained", "control" }.All(who => ((string)row[who]["cartridge"] == "FlareCartridge") == name.EndsWith("flare cartridge", StringComparison.Ordinal)) && packets == (name == "infused flaming" ? 2 : 1), name + " shot: " + separate + " separate damage events, " + packets + " weapon packets");
                         if (name == "ordinary at zero ordnance")
                             foreach (string who in new[] { "trained", "control" })
                                 Expect((int)row[who]["ordnanceBefore"] == 0 && (int)row[who]["ordnanceAfter"] == 0 && (bool)row[who]["mayFire"] && (int)row[who]["roundsAfter"] == 0, who + ": the ordinary shot without ordnance");

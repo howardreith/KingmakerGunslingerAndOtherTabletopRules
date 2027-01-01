@@ -26,7 +26,7 @@
         "absent": [
           "[initialize.root-cause]",
           "[initialize.failed]",
-          "[timed-projects.unguarded]",
+          "[projects.unguarded]",
           "[conversion.unguarded]",
           "[contract.incompatible]"
         ]
@@ -106,7 +106,7 @@
         "absent": [
           "[initialize.root-cause]",
           "[initialize.failed]",
-          "[timed-projects.unguarded]",
+          "[projects.unguarded]",
           "[conversion.unguarded]",
           "[contract.incompatible]"
         ]
@@ -144,7 +144,7 @@
         "absent": [
           "[initialize.root-cause]",
           "[initialize.failed]",
-          "[timed-projects.unguarded]",
+          "[projects.unguarded]",
           "[conversion.unguarded]",
           "[contract.incompatible]"
         ]
@@ -177,12 +177,12 @@
         "present": [
           "[blueprints][initialize.complete]",
           "[craft-magic-items][harmony.installed]",
-          "provider=CraftMagicItemsSupplement/1.2.0"
+          "provider=CraftMagicItemsSupplement/1.2.0",
+          "[projects.unguarded]"
         ],
         "absent": [
           "[initialize.root-cause]",
-          "[initialize.failed]",
-          "[timed-projects.unguarded]"
+          "[initialize.failed]"
         ]
       },
       "harness": {
@@ -249,7 +249,7 @@
         "absent": [
           "[initialize.root-cause]",
           "[initialize.failed]",
-          "[timed-projects.unguarded]",
+          "[projects.unguarded]",
           "[conversion.unguarded]",
           "[contract.incompatible]"
         ]

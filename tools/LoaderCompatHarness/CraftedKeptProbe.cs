@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Reflection;
+using System.Text.RegularExpressions;
 using Kingmaker;
 using Kingmaker.Blueprints;
 using Kingmaker.Blueprints.Classes;
@@ -70,48 +71,58 @@ namespace KmgLoaderCompatHarness
             arcana.BaseValue += 60 - arcana.ModifiedValue;
             EmptyHands(main);
 
-            // The paid infusion: the main character becomes a Gun Chemist, pays with the ring on, puts the ring away, and a friend
-            // holds the pistol for a moment. Then the pistol is upgraded once more.
+            // Two paid infusions: the main character becomes a Gun Chemist, pays with the ring on and puts the ring away. A friend holds
+            // each gun for a moment, then it is upgraded once more. One is for the chemist, the other for somebody else.
             {
-                var row = new JObject();
-                Record["infusion"] = row;
                 object set = ProductStatic(GunChemistRuntimeType, "Blueprints");
-                main.Descriptor.Stats.Intelligence.BaseValue = 20;
+                main.Descriptor.Stats.Intelligence.BaseValue = 30;
                 main.Descriptor.Stats.Dexterity.BaseValue = 18;
                 Level(main, ResourcesLibrary.TryGetBlueprint<BlueprintCharacterClass>(AlchemistClassGuid), ChemistArchetype(), 12);
                 CraftFixture supplies = Crafting();
                 bag.Add(supplies.Flare, 5);
                 bag.Add(Ammo("BlackPowder"), 20);
                 bag.Add(Ammo("LeadBall"), 20);
-                if (main.Body.Ring1.HasItem) main.Body.Ring1.RemoveItem();
-                main.Body.Ring1.InsertItem(ResourcesLibrary.TryGetBlueprint<BlueprintItemEquipmentRing>(BombRing).CreateEntity());
-                ItemEntityWeapon gun = PaidGun(main, "Pistol", "Flare", false, (BlueprintAbilityResource)Member(set, "Resource"), new Hashtable(), row, CraftedCopy(Firearm("Pistol"), "Enhancement1"));
-                main.Body.Ring1.RemoveItem();
-                // This round's one infused shot is spent, as after a shot with another pistol.
-                Product(GunChemistRuntimeType).GetMethod("UseAllowance", Any).Invoke(null, new object[] { main });
-                JObject paid = WrittenLayer(gun), allowance = Allowance(main);
                 UnitEntityData friend = SpawnFriendly("KeptFriend", Near(2f, 0f));
                 friend.IsBrainActive = false;
                 yield return Until("the friend", () => friend.IsInState, 10);
-                friend.Body.PrimaryHand.InsertItem(gun);
-                foreach (object w in Frames(2)) yield return w;
-                row["inAnotherHand"] = WrittenLayer(gun);
-                friend.Body.PrimaryHand.RemoveItem();
+                if (main.Body.Ring1.HasItem) main.Body.Ring1.RemoveItem();
+                main.Body.Ring1.InsertItem(ResourcesLibrary.TryGetBlueprint<BlueprintItemEquipmentRing>(BombRing).CreateEntity());
+                var guns = new Dictionary<string, ItemEntityWeapon>();
+                foreach (string kind in new[] { "Pistol", "Musket" })
+                {
+                    var row = new JObject();
+                    Record["infused " + kind] = row;
+                    guns[kind] = PaidGun(main, kind, kind == "Pistol" ? "Flare" : "Lead", false, (BlueprintAbilityResource)Member(set, "Resource"), new Hashtable(), row, CraftedCopy(Firearm(kind), "Enhancement1"));
+                }
+                main.Body.Ring1.RemoveItem();
+                // This round's one infused shot is spent, as after a shot with another gun.
+                Product(GunChemistRuntimeType).GetMethod("UseAllowance", Any).Invoke(null, new object[] { main });
+                state["infused"] = new JObject();
+                foreach (KeyValuePair<string, ItemEntityWeapon> one in guns)
+                {
+                    JObject row = (JObject)Record["infused " + one.Key], paid = WrittenLayer(one.Value), allowance = Allowance(main);
+                    object record = Infusion(one.Value);
+                    string delivers = "creator=" + main.UniqueId + "|dice=" + Member(record, "Dice") + ";bonus=" + Member(record, "DamageBonus");
+                    friend.Body.PrimaryHand.InsertItem(one.Value);
+                    foreach (object w in Frames(2)) yield return w;
+                    row["inAnotherHand"] = WrittenLayer(one.Value);
+                    friend.Body.PrimaryHand.RemoveItem();
+                    if (!InBag(one.Value)) bag.Add(one.Value);
+                    one.Value.Identify();
+                    BlueprintItemWeapon copy = CraftedCopy(one.Value.Blueprint, "Flaming");
+                    Setting("CraftingTakesNoTime", true);
+                    foreach (object w in PressCraft(row, main, CraftData("KMGMagicFirearms"), null, copy, one.Value)) yield return w;
+                    Setting("CraftingTakesNoTime", false);
+                    ItemEntityWeapon made = bag.OfType<ItemEntityWeapon>().Single(value => ReferenceEquals(value.Blueprint, copy));
+                    row["paid"] = paid;
+                    row["afterTheUpgrade"] = WrittenLayer(made);
+                    row["allowance"] = allowance;
+                    row["allowanceAfterTheUpgrade"] = Allowance(main);
+                    Expect((string)paid["schema"] == "3" && (string)paid["load"] == (one.Key == "Pistol" ? "FlareCartridge" : "LooseBasic") && (bool)allowance["used"] && !InBag(one.Value) && JToken.DeepEquals(paid, row["inAnotherHand"]) && JToken.DeepEquals(paid, row["afterTheUpgrade"]) && JToken.DeepEquals(allowance, row["allowanceAfterTheUpgrade"]),
+                        "the paid infusion, its uses or this round's allowance changed with the wielder, the gear or the upgrade: " + row);
+                    state["infused"][one.Key] = new JObject { ["guid"] = copy.AssetGuid, ["layer"] = paid, ["delivers"] = delivers };
+                }
                 TakeAway(friend);
-                if (!InBag(gun)) bag.Add(gun);
-                gun.Identify();
-                BlueprintItemWeapon copy = CraftedCopy(gun.Blueprint, "Flaming");
-                Setting("CraftingTakesNoTime", true);
-                foreach (object w in PressCraft(row, main, CraftData("KMGMagicFirearms"), null, copy, gun)) yield return w;
-                Setting("CraftingTakesNoTime", false);
-                ItemEntityWeapon made = bag.OfType<ItemEntityWeapon>().Single(value => ReferenceEquals(value.Blueprint, copy));
-                row["paid"] = paid;
-                row["afterTheUpgrade"] = WrittenLayer(made);
-                row["allowance"] = allowance;
-                row["allowanceAfterTheUpgrade"] = Allowance(main);
-                Expect((string)paid["schema"] == "3" && (string)paid["load"] == "FlareCartridge" && (bool)allowance["used"] && !InBag(gun) && JToken.DeepEquals(paid, row["inAnotherHand"]) && JToken.DeepEquals(paid, row["afterTheUpgrade"]) && JToken.DeepEquals(allowance, row["allowanceAfterTheUpgrade"]),
-                    "the paid infusion, its uses or this round's allowance changed with the wielder, the gear or the upgrade: " + row);
-                state["infused"] = new JObject { ["guid"] = copy.AssetGuid, ["layer"] = paid, ["allowance"] = allowance };
             }
 
             // The order: one of two identical weapons, paid at the crafting mod's own button.
@@ -148,7 +159,7 @@ namespace KmgLoaderCompatHarness
             }
             arcana.BaseValue = skill;
             Game.Instance.IsPaused = true;
-            state["infused"]["allowance"] = Allowance(main);
+            state["allowance"] = Allowance(main);
             state["money"] = Game.Instance.Player.Money;
             state["clock"] = Game.Instance.TimeController.GameTime.Ticks;
             File.WriteAllText(StateFile(KeptState), state.ToString(Formatting.None));
@@ -204,12 +215,11 @@ namespace KmgLoaderCompatHarness
             JObject state = JObject.Parse(File.ReadAllText(StateFile(KeptState)));
             Func<string, ItemEntityWeapon> saved = guid => bag.OfType<ItemEntityWeapon>().Single(value => value.Blueprint.AssetGuid == guid);
 
-            // Everything as it was written, before anything is used. This round's allowance ends with its round, also by itself.
-            ItemEntityWeapon infused = saved((string)state["infused"]["guid"]);
-            JObject allowance = Allowance(main), wanted = (JObject)state["infused"]["allowance"];
-            bool roundOver = Game.Instance.TimeController.GameTime.Ticks >= (long)wanted["until"];
-            Record["infusion"] = new JObject { ["saved"] = state["infused"], ["loaded"] = WrittenLayer(infused), ["allowance"] = allowance, ["roundIsOver"] = roundOver, ["ticksSinceTheSave"] = Game.Instance.TimeController.GameTime.Ticks - (long)state["clock"] };
-            Expect(JToken.DeepEquals(state["infused"]["layer"], WrittenLayer(infused)) && (int)allowance["uses"] == (int)wanted["uses"] && (roundOver || JToken.DeepEquals(wanted, allowance)), "the paid infusion, its uses or the allowance changed in the save: " + Record["infusion"]);
+            // Everything as it was written, before anything is used, and before this round's allowance ends by itself.
+            var infused = ((JObject)state["infused"]).Properties().ToDictionary(value => value.Name, value => saved((string)value.Value["guid"]));
+            JObject allowance = JObject.Parse(Allowance(main).ToString()), wanted = (JObject)state["allowance"];
+            Record["infusion"] = new JObject { ["saved"] = state["infused"], ["loaded"] = new JObject(infused.Select(value => new JProperty(value.Key, WrittenLayer(value.Value)))), ["allowanceSaved"] = wanted, ["allowance"] = allowance, ["ticksSinceTheSave"] = Game.Instance.TimeController.GameTime.Ticks - (long)state["clock"] };
+            Expect(infused.Count == 2 && infused.All(value => JToken.DeepEquals(state["infused"][value.Key]["layer"], WrittenLayer(value.Value))) && (bool)wanted["used"] && JToken.DeepEquals(wanted, allowance), "a paid infusion, its uses or the allowance changed in the save: " + Record["infusion"]);
             long money = Game.Instance.Player.Money;
             Expect(money == (long)state["money"], "the purse holds " + money + " instead of " + state["money"]);
 
@@ -240,40 +250,58 @@ namespace KmgLoaderCompatHarness
             Vector3 stood = main.Position;
             try
             {
-                // The Gun Chemist fires the saved pistol, without reloading or resting. Twice: the second time it is empty.
+                // Without reloading or resting, a Gunslinger who never paid for anything fires the saved musket in the round in which the
+                // chemist has no infused shot left. In the next round the chemist fires the saved pistol, and then the empty pistol.
                 {
                     var shots = new JObject();
                     Record["shots"] = shots;
-                    main.Position = from;
                     EmptyHands(main);
-                    if (InBag(infused)) bag.Remove(infused);
-                    main.Body.PrimaryHand.InsertItem(infused);
-                    UnitEntityData mark = SpawnHostile(main, Vector3.Lerp(from, to, 0.35f));
+                    UnitEntityData other = SpawnFriendly("KeptGunslinger", from);
+                    other.Descriptor.Stats.Dexterity.BaseValue = 18;
+                    Level(other, ClassOf("abca4797366d4df0831a418eee39069a"), null, 5);
+                    other.IsBrainActive = false;
+                    UnitEntityData mark = SpawnHostile(other, Vector3.Lerp(from, to, 0.35f));
                     mark.IsBrainActive = false;
-                    observer.Shooters.Add(main);
-                    yield return Until("the target", () => mark.IsInState, 10);
+                    yield return Until("the shooter and the target", () => mark.IsInState && other.IsInState, 10);
                     mark.Stats.HitPoints.BaseValue = 100000;
-                    main.Stats.AdditionalAttackBonus.BaseValue += 60;
-                    Fight(main, mark);
-                    Game.Instance.IsPaused = false;
-                    yield return GameSeconds(6.5);
-                    JObject ready = WrittenLayer(infused);
                     int uses = Uses(main);
-                    foreach (object w in FireHeld(main, mark, shots, "saved round", 12)) yield return w;
-                    JObject after = WrittenLayer(infused);
-                    long live = Counter(GunChemistRuntimeType, "LiveDischarges");
-                    foreach (object w in FireHeld(main, mark, shots, "empty", 12)) yield return w;
-                    Game.Instance.IsPaused = true;
+                    foreach (KeyValuePair<string, UnitEntityData> one in new Dictionary<string, UnitEntityData> { { "Musket", other }, { "Pistol", main } })
+                    {
+                        ItemEntityWeapon gun = infused[one.Key];
+                        UnitEntityData shooter = one.Value;
+                        if (shooter == main) { other.CombatState.LeaveCombat(); other.Position = stood; }
+                        shooter.Position = from;
+                        if (InBag(gun)) bag.Remove(gun);
+                        EmptyHands(shooter);
+                        shooter.Body.PrimaryHand.InsertItem(gun);
+                        observer.Shooters.Add(shooter);
+                        shooter.Stats.AdditionalAttackBonus.BaseValue += 60;
+                        Fight(shooter, mark);
+                        Game.Instance.IsPaused = false;
+                        // The chemist's allowance comes back with the round.
+                        if (shooter == main) yield return Until("the next round", () => AllowanceMarker(main) == null, 60);
+                        JObject ready = WrittenLayer(gun);
+                        foreach (object w in FireHeld(shooter, mark, shots, one.Key, 12)) yield return w;
+                        JObject shot = (JObject)shots[one.Key], after = WrittenLayer(gun);
+                        shot["ready"] = ready;
+                        string[] delivers = ((string)state["infused"][one.Key]["delivers"]).Split('|');
+                        string delivered = (string)shot["lastDelivery"] ?? "";
+                        Match gear = Regex.Match(delivered, ";gear=([0-9]+)");
+                        shot["gearBonus"] = gear.Success ? int.Parse(gear.Groups[1].Value) : -1;
+                        Expect(JToken.DeepEquals(ready, state["infused"][one.Key]["layer"]) && (long)shot["liveDischargesDelta"] == 1 && (long)shot["deliveriesDelta"] == 1 && (int)shot["targetDamage"] > 0 && delivers.All(value => delivered.Contains(value)) && delivered.Contains("target=" + mark.UniqueId) &&
+                            (int)shot["gearBonus"] > 0 && (string)after["status"] == "Absent" && (int)after["rounds"] == 0 && Uses(main) == uses, "the saved " + one.Key + " did not deliver what was paid for exactly once: " + shot);
+                        long live = Counter(GunChemistRuntimeType, "LiveDischarges"), given = Counter(GunChemistRuntimeType, "Deliveries");
+                        if (shooter == main) foreach (object w in FireHeld(shooter, mark, shots, "empty", 12)) yield return w;
+                        Game.Instance.IsPaused = true;
+                        Expect(Counter(GunChemistRuntimeType, "LiveDischarges") == live && Counter(GunChemistRuntimeType, "Deliveries") == given, "an empty " + one.Key + " delivered again: " + shots);
+                        shooter.Stats.AdditionalAttackBonus.BaseValue -= 60;
+                        shooter.Commands.InterruptAll(true);
+                        observer.Shooters.Remove(shooter);
+                        EmptyHands(shooter);
+                    }
                     shots["usesBeforeAndAfter"] = new JArray(uses, Uses(main));
-                    shots["layerAfter"] = after;
-                    shots["dischargesOfTheEmptyPistol"] = Counter(GunChemistRuntimeType, "LiveDischarges") - live;
-                    Expect(JToken.DeepEquals(ready, state["infused"]["layer"]) && (long)shots["saved round"]["liveDischargesDelta"] == 1 && (long)shots["saved round"]["deliveriesDelta"] == 1 && (int)shots["saved round"]["targetDamage"] > 0 && (string)after["status"] == "Absent" && (int)after["rounds"] == 0 &&
-                        uses == (int)wanted["uses"] && Uses(main) == uses && (long)shots["dischargesOfTheEmptyPistol"] == 0, "the saved infusion was not delivered exactly once: " + shots);
-                    main.Stats.AdditionalAttackBonus.BaseValue -= 60;
-                    foreach (UnitEntityData one in new[] { main, mark }) { one.Commands.InterruptAll(true); one.CombatState.LeaveCombat(); }
-                    observer.Shooters.Remove(main);
-                    EmptyHands(main);
-                    TakeAway(mark);
+                    foreach (UnitEntityData one in new[] { main, other, mark }) { one.Commands.InterruptAll(true); one.CombatState.LeaveCombat(); }
+                    TakeAway(other, mark);
                     Game.Instance.Player.UpdateIsInCombat();
                     main.Position = stood;
                 }

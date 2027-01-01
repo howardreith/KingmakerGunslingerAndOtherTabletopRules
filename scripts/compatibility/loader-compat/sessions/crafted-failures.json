@@ -23,7 +23,7 @@
         "absent": [
           "[initialize.root-cause]",
           "[initialize.failed]",
-          "[timed-projects.unguarded]"
+          "[projects.unguarded]"
         ]
       },
       "harness": {
@@ -92,7 +92,7 @@
         "absent": [
           "[initialize.root-cause]",
           "[initialize.failed]",
-          "[timed-projects.unguarded]"
+          "[projects.unguarded]"
         ]
       },
       "harness": {
@@ -127,7 +127,7 @@
         "absent": [
           "[initialize.root-cause]",
           "[initialize.failed]",
-          "[timed-projects.unguarded]"
+          "[projects.unguarded]"
         ]
       },
       "harness": {
@@ -157,12 +157,12 @@
       "expectLog": {
         "present": [
           "[blueprints][initialize.complete]",
-          "[craft-magic-items][harmony.installed]"
+          "[craft-magic-items][harmony.installed]",
+          "[projects.unguarded]"
         ],
         "absent": [
           "[initialize.root-cause]",
-          "[initialize.failed]",
-          "[timed-projects.unguarded]"
+          "[initialize.failed]"
         ]
       },
       "harness": {
@@ -220,7 +220,7 @@
         "absent": [
           "[initialize.root-cause]",
           "[initialize.failed]",
-          "[timed-projects.unguarded]"
+          "[projects.unguarded]"
         ]
       },
       "harness": {

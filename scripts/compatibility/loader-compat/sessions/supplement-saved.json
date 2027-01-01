@@ -26,7 +26,7 @@
         "absent": [
           "[initialize.root-cause]",
           "[initialize.failed]",
-          "[timed-projects.unguarded]",
+          "[projects.unguarded]",
           "[conversion.unguarded]",
           "[contract.incompatible]"
         ]
@@ -86,7 +86,7 @@
         "absent": [
           "[initialize.root-cause]",
           "[initialize.failed]",
-          "[timed-projects.unguarded]",
+          "[projects.unguarded]",
           "[conversion.unguarded]",
           "[contract.incompatible]"
         ]
@@ -131,7 +131,7 @@
         "absent": [
           "[initialize.root-cause]",
           "[initialize.failed]",
-          "[timed-projects.unguarded]",
+          "[projects.unguarded]",
           "[conversion.unguarded]",
           "[contract.incompatible]"
         ]

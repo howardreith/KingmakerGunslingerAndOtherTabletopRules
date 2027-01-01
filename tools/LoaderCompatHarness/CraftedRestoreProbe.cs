@@ -65,6 +65,8 @@ namespace KmgLoaderCompatHarness
             IList projects = Projects(caster, out object timer);
             IDictionary index = (IDictionary)CraftMain().GetField("ItemUpgradeProjects", CraftAny).GetValue(null);
             BlueprintItemWeapon plain = Firearm("Pistol"), copy = CraftedCopy(plain, "Enhancement1");
+            // A weapon that was bonded and upgraded before is a copy itself by now.
+            BlueprintItemWeapon further = CraftedCopy(copy, "Flaming"), first = copy;
             const string Moved = "It is unchanged, but it is in the inventory now and no longer equipped.";
             Action clean = () =>
             {
@@ -89,7 +91,9 @@ namespace KmgLoaderCompatHarness
                             string key = how + "/" + bond + "/" + test.Place + "/" + test.Fault;
                             var row = new JObject();
                             Record[key] = row;
-                            ItemEntityWeapon pistol = Give(plain), twin = Give(plain);
+                            BlueprintItemWeapon original = bond == "earlier" ? first : plain;
+                            copy = bond == "earlier" ? further : first;
+                            ItemEntityWeapon pistol = Give(original), twin = Give(original);
                             LoadRound(pistol);
                             Infuse(pistol, caster, 8, 0);
                             if (equipped) hand.InsertItem(pistol);
@@ -161,6 +165,20 @@ namespace KmgLoaderCompatHarness
                                     row["refund"] = Game.Instance.Player.Money - purse;
                                     Expect((long)row["refund"] == 110 && projects.Count == 0 && !index.Contains(pistol) && InBag(pistol) && JToken.DeepEquals(records, Held(pistol)) && (bond == "none" || ReferenceEquals(Bonded(caster, "ownerItem"), pistol)), key + ": the order was not refunded: " + row);
                                 }
+                            }
+                            // At the button the player simply presses again.
+                            if (!timed && !done)
+                            {
+                                long purse = Game.Instance.Player.Money;
+                                var again = new JObject();
+                                row["again"] = again;
+                                foreach (object w in PressCraft(again, caster, CraftData("KMGMagicFirearms"), null, copy, pistol)) yield return w;
+                                made = bag.OfType<ItemEntityWeapon>().SingleOrDefault(value => value.Blueprint == copy);
+                                again["paid"] = purse - Game.Instance.Player.Money;
+                                again["original"] = InBag(pistol);
+                                again["inHand"] = made != null && ReferenceEquals(hand.MaybeItem, made);
+                                again["bondNamesIt"] = bond == "none" ? (bool?)null : made != null && ReferenceEquals(Bonded(caster, "ownerItem"), made);
+                                Expect(made != null && !InBag(pistol) && (bool)again["inHand"] == (equipped && !moved) && JToken.DeepEquals(records, Held(made)) && (long)again["paid"] > 0 && (bond == "none" || (bool)again["bondNamesIt"]), key + ": pressing again did not upgrade it once: " + row);
                             }
                             Expect(InBag(twin) && Tokens(twin).Length == 0, key + ": the identical second pistol was touched: " + row);
                             clean();

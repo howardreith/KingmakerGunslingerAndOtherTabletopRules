@@ -24,8 +24,8 @@
         "absent": [
           "[initialize.root-cause]",
           "[initialize.failed]",
-          "[timed-projects.unguarded]",
-          "[conversions.unguarded]",
+          "[projects.unguarded]",
+          "[conversion.unguarded]",
           "[contract.incompatible]"
         ]
       },

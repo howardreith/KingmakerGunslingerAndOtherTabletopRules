@@ -24,6 +24,9 @@ namespace KmgLoaderCompatHarness
     /// </summary>
     internal sealed partial class DeedLifecycleProbe
     {
+        /// <summary>From the crafting mod's ArmsArmorRecipes.json.</summary>
+        private const string Impact = "d8e1ebc1062d8cc42abff78783856b0d#CraftMagicItems(Component[0]=CraftMagicItems.WeaponSizeChange#CraftMagicItems,Component[0].SizeCategoryChange=1,nameId=craftMagicItems-enchantment-impact-name,descriptionId=craftMagicItems-enchantment-impact-description)";
+
         private static int OwnedCopies(BlueprintItemWeapon named) => ((ICollection)Member(RecoveryView(named), "OwnedCopies")).Count;
 
         private static AddFactToEquipmentWielder GrantOf(BlueprintItemWeapon named) => named.ComponentsArray.OfType<AddFactToEquipmentWielder>().SingleOrDefault();
@@ -44,7 +47,7 @@ namespace KmgLoaderCompatHarness
             {
                 HeldBonus bonus = NamedWeaponBonuses().First(value => !value.OneHanded && GrantOf(value.Weapon) != null);
                 BlueprintItemWeapon named = bonus.Weapon;
-                foreach (string into in new[] { "Pistol", "Musket" })
+                foreach (string into in new[] { "Pistol", "Musket", "Blunderbuss" })
                 {
                     string key = named.Name + " into " + into;
                     var row = new JObject();
@@ -182,7 +185,9 @@ namespace KmgLoaderCompatHarness
                     Expect(real.Contains(key) && nested.Contains(key), "the reforged weapon's identity does not name " + named.Name + ": " + real);
                     string first = named.Enchantments.First(value => real.Contains(value.AssetGuid)).AssetGuid;
                     string ring = ResourcesLibrary.GetBlueprints<Kingmaker.Blueprints.Items.Equipment.BlueprintItemEquipmentRing>().Where(value => value.AssetGuid.Length == 32).OrderBy(value => value.AssetGuid, StringComparer.Ordinal).First().AssetGuid;
-                    var good = new Dictionary<string, string> { { "upgraded", source.Blueprint.AssetGuid }, { "reforged", real }, { "reforged and upgraded", nested } };
+                    var good = new Dictionary<string, string> { { "upgraded", source.Blueprint.AssetGuid }, { "reforged", real }, { "reforged and upgraded", nested },
+                        // Impact as the crafting mod ships it: one of its fields has no name.
+                        { "upgraded with Impact", CraftOps.CustomGuid(source.Blueprint.AssetGuid, Impact) }, { "reforged, with Impact", CraftOps.CustomGuid(made.Blueprint.AssetGuid, Impact) } };
                     var bad = new Dictionary<string, string>
                     {
                         { "number too large", real.Replace(key, ",CL=99999999999999" + key) }, { "number that is none", real.Replace(key, ",CL=1x" + key) }, { "too large in a nested one", nested.Replace(key, ",SL=99999999999999" + key) },
@@ -228,7 +233,7 @@ namespace KmgLoaderCompatHarness
                         row["grantsOnTheWeapon"] = granted;
                         row["abilityOnTheWielder"] = fact;
                         row["countedAsOwned"] = counted;
-                        if (valid) Expect(weapon != null && ancestor == named.Name && (string)row["reforgedFrom"] == (one.Key == "upgraded" ? null : named.Name) && granted == 1 && fact && counted == 1, named.Name + ", " + one.Key + ": " + row);
+                        if (valid) Expect(weapon != null && ancestor == named.Name && (string)row["reforgedFrom"] == (one.Key.StartsWith("upgraded", StringComparison.Ordinal) ? null : named.Name) && granted == 1 && fact && counted == 1, named.Name + ", " + one.Key + ": " + row);
                         // A ring is never a weapon, so its identity may be read; it gets nothing from that.
                         else Expect(ancestor == null && granted == 0 && !fact && counted == 0 && ((string)row["reforgedFrom"] == null || one.Key == "a ring as root" && weapon == null), named.Name + ", " + one.Key + " was taken for the named weapon: " + row);
                     }

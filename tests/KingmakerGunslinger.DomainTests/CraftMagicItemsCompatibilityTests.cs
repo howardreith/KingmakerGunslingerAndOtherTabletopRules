@@ -590,6 +590,10 @@ namespace KingmakerGunslinger.DomainTests
                         out key) && found == guid.Substring(0, 32),
                     "A real identity was refused: " + guid);
             foreach (string text in new[] { "()", "(" + a + ";" + b + ")",
+                // The mod's own Impact, undersized and oversized weapons.
+                "(" + a + ";d8e1ebc1062d8cc42abff78783856b0d#CraftMagicItems(Component[0]=CraftMagicItems.WeaponSizeChange#CraftMagicItems,Component[0].SizeCategoryChange=1,nameId=craftMagicItems-enchantment-impact-name,descriptionId=craftMagicItems-enchantment-impact-description))",
+                "(" + a + ";d8e1ebc1062d8cc42abff78783856b0d#CraftMagicItems(Component[1]=CraftMagicItems.WeaponBaseSizeChange#CraftMagicItems,Component[1].SizeCategoryChange=-1,nameId=craftMagicItems-mundane-undersized-name,descriptionId=craftMagicItems-mundane-undersized-description))",
+                "(" + a + ";d8e1ebc1062d8cc42abff78783856b0d#CraftMagicItems(Component[1]=CraftMagicItems.WeaponBaseSizeChange#CraftMagicItems,Component[1].SizeCategoryChange=1))",
                 "(" + a + "#CraftMagicItems(CL=5,SL=2,spellId=(" + b + "));" +
                     b + "),name=Oath (a), b\u2714,ability=null",
                 "(" + a + "#CraftMagicItems(Component[0]bonus=3,nameId=x))",

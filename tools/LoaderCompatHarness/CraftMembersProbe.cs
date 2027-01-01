@@ -156,6 +156,25 @@ namespace KmgLoaderCompatHarness
                     string waits = whole ? "Waiting for the original" : "You can cancel the project for a refund.";
                     Expect(note(lost).Contains(waits) && (whole || note(upgrade).Contains(waits)), key + ": a waiting order does not say so: " + row);
 
+                    // The other event that gives time: those who wait in the capital when the party arrives. The crafter is put on
+                    // that list for the moment; the game's own part does nothing while the flag of its capital is not set.
+                    {
+                        ItemEntityWeapon blunt = Give(sword), sharp = new ItemEntityWeapon(better);
+                        object arrivalWork = Commission(caster, blunt, sharp, 90, 1, Arms);
+                        var arrival = UnityEngine.ScriptableObject.CreateInstance<Kingmaker.Designers.TempMapCode.Capital.CapitalCompanionLogic>();
+                        arrival.EnableFlag = UnityEngine.ScriptableObject.CreateInstance<BlueprintUnlockableFlag>();
+                        Game.Instance.AdvanceGameTime(TimeSpan.FromDays(1));
+                        Game.Instance.Player.RemoteCompanions.Add(caster);
+                        Exception seen = null;
+                        try { arrival.OnFactActivate(); } catch (Exception exception) { seen = exception; }
+                        finally { Game.Instance.Player.RemoteCompanions.RemoveAll(value => value.Value == caster); }
+                        row["capital"] = new JObject { ["error"] = seen?.Message, ["ordinaryDone"] = !projects.Contains(arrivalWork) && InBag(sharp) && !InBag(blunt), ["lostKept"] = projects.Contains(lost) && ReferenceEquals(Member(lost, "UpgradeItem"), away) && !InBag(results[0]),
+                            ["upgradeKept"] = projects.Contains(upgrade), ["creationKept"] = projects.Contains(fresh), ["sibling"] = InBag(sibling) && Tokens(sibling).Length == 0 };
+                        Expect(seen == null && (bool)row["capital"]["ordinaryDone"] && (bool)row["capital"]["lostKept"] && (bool)row["capital"]["upgradeKept"] == !whole && (bool)row["capital"]["creationKept"] == !creates && (bool)row["capital"]["sibling"] && InBag(near) == !whole,
+                            key + ": the arrival in the capital: " + row["capital"]);
+                        if (InBag(sharp)) bag.Remove(sharp);
+                    }
+
                     // New orders at the crafting mod's own button.
                     Setting("CraftingTakesNoTime", true);
                     var orders = new JObject();

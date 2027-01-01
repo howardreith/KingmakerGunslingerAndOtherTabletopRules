@@ -148,7 +148,7 @@ namespace KingmakerGunslinger.WeaponIdentity
                 int close = field.IndexOf(']');
                 bool valid = field == "CL" || field == "SL" ? IsNumber(content) :
                     field == "spellId" ? content[0] == '(' && IsIdentity(content.Substring(1, content.Length - 2)) :
-                    (field == "nameId" || field == "descriptionId" || close > 10 && close + 1 < field.Length &&
+                    (field == "nameId" || field == "descriptionId" || close > 10 &&
                         field.StartsWith("Component[", StringComparison.Ordinal) && IsNumber(field.Substring(10, close - 10))) &&
                     (inner < 0 || IsIdentity(content));
                 if (!valid) return false;

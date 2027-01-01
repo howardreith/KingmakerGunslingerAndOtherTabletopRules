@@ -462,16 +462,13 @@ namespace KingmakerGunslinger.CraftMagicItemsCompatibility
                 }
                 if (scope.Home != null && !scope.Home.Contains(source))
                     Try(() => scope.Home.Add(source, true));
-                // Something else refuses the ordinary way. The item must not
-                // be lost over that.
-                if (scope.Home != null && !scope.Home.Contains(source))
-                {
-                    scope.Home.Items.Add(source);
-                    source.Collection = scope.Home;
-                }
+                Hold(scope);
                 if (scope.Slot != null && !ReferenceEquals(
                         scope.Slot.MaybeItem, source))
+                {
                     Try(() => scope.Slot.InsertItem(source));
+                    Hold(scope);
+                }
             }
             finally { ItemSlot.IgnoreLock.Release(); }
             if (scope.Home != null && scope.Home.Items.Remove(source))
@@ -495,6 +492,16 @@ namespace KingmakerGunslinger.CraftMagicItemsCompatibility
             RemoveTransferred(scope);
             return Bind(scope, source) ? rollback :
                 CraftMagicItemsRollback.Unsettled;
+        }
+
+        // Something else refuses the ordinary way, or took the item out again
+        // when it reached its slot. It must not be lost over that.
+        private static void Hold(ReplacementScope scope)
+        {
+            if (scope.Home == null || scope.Home.Contains(scope.Source))
+                return;
+            scope.Home.Items.Add(scope.Source);
+            scope.Source.Collection = scope.Home;
         }
 
         // A kept project tries again later. By then the original may have been
