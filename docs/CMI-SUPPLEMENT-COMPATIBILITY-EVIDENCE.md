@@ -1,7 +1,7 @@
 # Craft Magic Items compatibility: evidence
 
 Mission: [CMI-SUPPLEMENT-COMPATIBILITY-MISSION.md](missions/CMI-SUPPLEMENT-COMPATIBILITY-MISSION.md).
-Base: `bfa1090a6518b9b006ddb6ea8ab914bfd60a026f` (v0.0.222).
+Base: `bfa1090a6518b9b006ddb6ea8ab914bfd60a026f` (v0.0.222). v0.0.223 (`2b7528ee5`) is merged in; it changes nothing in the crafting support.
 
 Status, 2026-12-31: **open**. Independent review round 1 (candidate `1ffe92869`) requires changes in the product, the tests, this record
 and the player guidance: findings R1-F1 to R1-F17. The results below belong to `f562201c1` and are not a qualification.
@@ -13,6 +13,23 @@ The Supplement 2.0 archive (Nexus mod 374, file 2984, 167830 bytes, SHA-256
 `3d1343ffa8d3cea653fdb8f8f2a4992141514e3f348621400910826f171abdb9`) is the one the
 mission names. It holds 20 files. Its mod ID is `CraftMagicItemsSupplement` and its own
 version number is 1.2.0. X was not available.
+
+## The six operations in both crafting mods
+
+Read from decompiled private copies of both mods (source analysis, not gameplay). `CraftItem`, which hands over
+every result, is the same in O and S. Work over time follows the same steps in both.
+
+| Operation | Selected item | Result | Kept from the source | Generated ID | Payment | Project | Replacement | Saved as |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Create (O, S) | None | New entity | Nothing | New type and qualities, or the plain base item | Gold and spell materials, before the result is built | None at once; otherwise one creation project | Added to the inventory | The generated ID on the item |
+| Upgrade (O, S) | The chosen entity. An item already under upgrade is listed as its pending result. | New entity of a copied blueprint | Nothing by itself; this mod carries the round, condition, origin and live infusion | Same root, new quality list, earlier fields kept | As above, before `CraftItem` or the project | Held by entity in the crafter's timer component and in the mod's own index | Source removed from inventory or stash; result put in the same slot, or in the same place in the bag | ID on the item; timer component on the crafter with source, result, progress and paid gold |
+| Transmute Appearance (S) | The chosen entity | New entity of a copied blueprint | Charges and count; the rest as for an upgrade | Source ID with a `visual` field for the donor | None | None, always at once | `CraftItem`, as for an upgrade | ID on the item |
+| Reforge (S) | The chosen entity | New entity of the target type | Name, description, abilities and the qualities passed on; no charges or count | Target root with the qualities passed on | After the blueprint is built, before the entity is created | None, always at once | `CraftItem`, as for an upgrade | ID on the item |
+| Timed completion (O, S) | The project's source. If it is in neither bag nor stash, the first item of the same blueprint, stash first. | The result built when the project was paid | As for an upgrade | Set when the project was paid | Nothing more | Removed after `CraftItem` returns, whether or not it delivered | `CraftItem` | Project gone, ID on the item |
+| Cancellation (O, S) | The project | None | The source was never taken | None | Paid gold and materials returned | Removed from the component and the index; a project that upgrades its result is cancelled too | None | Project gone |
+
+What follows from it: payment comes before delivery, a project is dropped after a call that returns nothing, and a
+missing source is replaced by blueprint. These are the three points this mod guards, in both crafting mods.
 
 ## Expected results, written before the native runs
 
