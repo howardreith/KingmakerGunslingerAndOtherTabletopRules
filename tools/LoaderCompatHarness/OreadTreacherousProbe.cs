@@ -110,6 +110,9 @@ namespace KmgLoaderCompatHarness
                 ["besideWalkable"] = Math.Round(new Vector2(point.x - near.clampedPosition.x, point.z - near.clampedPosition.z).magnitude, 3) };
         }
 
+        private static bool OnFloor(Vector3 point, float tolerance) =>
+            (bool)Product("KingmakerGunslinger.Spells.BlackTentacles.BlackTentaclesGround").GetMethod("OnFloor", Any).Invoke(null, new object[] { point, tolerance });
+
         // Every condition of the rule that this spot fails, each asked on its own. None means that the rule has to accept it.
         private static JArray Refusals(UnitEntityData caster, AbilityData ability, Vector3 point)
         {
@@ -119,8 +122,7 @@ namespace KmgLoaderCompatHarness
             var reasons = new JArray();
             if (!origin) reasons.Add("no walkable ground under the caster");
             if (!target) reasons.Add("no walkable ground above or below the spot");
-            if (!(bool)Product("KingmakerGunslinger.Spells.BlackTentacles.BlackTentaclesGround").GetMethod("OnFloor", Any).Invoke(null, new object[] { point, 0.1f }))
-                reasons.Add("no floor at the spot");
+            if (!OnFloor(point, 0.1f)) reasons.Add("no floor at the spot");
             if (Vector3.Distance(caster.Position, point) > ability.GetApproachDistance()) reasons.Add("out of reach");
             if (Kingmaker.Visual.FogOfWar.LineOfSightGeometry.Instance.HasObstacle(caster.Position, point, 0)) reasons.Add("something stands between");
             if (origin && target && !(bool)ground.GetMethod("ConnectedSurface", Any).Invoke(null, new[] { from[1], to[1] })) reasons.Add("no straight walkable way");
@@ -128,8 +130,9 @@ namespace KmgLoaderCompatHarness
         }
 
         /// <summary>
-        /// Where Treacherous Earth can be aimed from here: the floor under 72 spots within reach, read with the colliders that the game's
-        /// own pointer uses (PointerController, mask 2118913), and the ability's own answer for each.
+        /// Where Treacherous Earth can be aimed from here: 72 spots within reach, read with the colliders that the game's own pointer
+        /// uses (PointerController, mask 2118913), and the ability's own answer for each. A spot on a creature's body aims at the place
+        /// where that creature stands, as a click on it does (ClickWithSelectedAbilityHandler.GetTarget).
         /// </summary>
         private static JObject GroundSurvey(UnitEntityData caster, AbilityData ability, out Vector3? accepted)
         {
@@ -140,18 +143,22 @@ namespace KmgLoaderCompatHarness
                 Vector3 flat = caster.Position + Quaternion.Euler(0f, step % 24 * 15f, 0f) * Vector3.forward * (0.5f + 0.45f * (step / 24));
                 RaycastHit hit;
                 if (!Physics.Raycast(flat + Vector3.up * 1.5f, Vector3.down, out hit, 4f, 2118913)) { spots.Add(new JObject { ["floor"] = false }); continue; }
-                JObject row = GroundAt(hit.point);
+                var body = hit.collider.GetComponentInParent<Kingmaker.View.UnitEntityView>();
+                Vector3 aim = body == null ? hit.point : body.EntityData.Position;
+                JObject row = GroundAt(aim);
                 row["floor"] = true;
-                row["canTarget"] = ability.CanTarget(new TargetWrapper(hit.point));
-                row["refusedFor"] = Refusals(caster, ability, hit.point);
-                row["touched"] = hit.collider.gameObject.name + ", layer " + hit.collider.gameObject.layer;
-                row["distance"] = Math.Round(Vector3.Distance(caster.Position, hit.point), 2);
+                row["canTarget"] = ability.CanTarget(new TargetWrapper(aim));
+                row["refusedFor"] = Refusals(caster, ability, aim);
+                row["touched"] = body == null ? hit.collider.gameObject.name + ", layer " + hit.collider.gameObject.layer : body.EntityData == caster ? "the caster" : "another creature";
+                row["distance"] = Math.Round(Vector3.Distance(caster.Position, aim), 2);
                 spots.Add(row);
-                if ((bool)row["canTarget"] && accepted == null && (hit.point - caster.Position).magnitude > 0.8f) accepted = hit.point;
+                if ((bool)row["canTarget"] && accepted == null && body == null && (aim - caster.Position).magnitude > 0.8f) accepted = aim;
             }
             JObject[] floor = spots.OfType<JObject>().Where(row => (bool)row["floor"]).ToArray();
             return new JObject { ["caster"] = GroundAt(caster.Position), ["reach"] = Math.Round(ability.GetApproachDistance(), 2), ["spots"] = spots.Count, ["withFloor"] = floor.Length,
                 ["targetable"] = floor.Count(row => (bool)row["canTarget"]),
+                ["touched"] = new JObject(floor.GroupBy(row => (string)row["touched"]).OrderBy(group => group.Key, StringComparer.Ordinal).Select(group =>
+                    new JProperty(group.Key, group.Count(row => (bool)row["canTarget"]) + " of " + group.Count()))),
                 ["refusals"] = new JObject(floor.Where(row => !(bool)row["canTarget"]).GroupBy(row => string.Join(" + ", row["refusedFor"].Select(value => (string)value).ToArray()))
                     .OrderBy(group => group.Key, StringComparer.Ordinal).Select(group => new JProperty(group.Key.Length == 0 ? "none found" : group.Key, group.Count()))),
                 ["unexplained"] = floor.Count(row => (bool)row["canTarget"] != (((JArray)row["refusedFor"]).Count == 0)), ["takenForGround"] = floor.Count(row => (bool)row["taken"]), ["rows"] = spots };
@@ -190,8 +197,11 @@ namespace KmgLoaderCompatHarness
             {
                 JObject row = GroundAt(unit.Position);
                 row["unit"] = unit.Blueprint.name;
+                row["onFloor"] = OnFloor(unit.Position, 0.1f);
                 return row;
             }));
+            Expect(rows["standing"].All(row => (bool)row["taken"] && (bool)row["onFloor"]), "the place of a standing creature is no ground to the rule: " +
+                rows["standing"].Where(row => !(bool)row["taken"] || !(bool)row["onFloor"]).Select(row => row.ToString(Newtonsoft.Json.Formatting.None)).FirstOrDefault());
             var surveys = new JArray();
             rows["surveys"] = surveys;
             Vector3 home = main.Position;
@@ -200,10 +210,18 @@ namespace KmgLoaderCompatHarness
             for (int place = 0; place < 7; place++)
             {
                 Vector3 wanted = place == 0 ? home : home + Quaternion.Euler(0f, place * 60f, 0f) * Vector3.forward * 4f;
-                main.Position = place == 0 ? home : (Vector3)AstarPath.active.GetNearest(wanted).clampedPosition;
+                if (place != 0)
+                {
+                    wanted = AstarPath.active.GetNearest(wanted).clampedPosition;
+                    RaycastHit under;
+                    // The walkable map only follows the floor; a creature stands on the floor itself (the pointer's mask without the creatures' layer).
+                    if (Physics.Raycast(wanted + Vector3.up * 1.5f, Vector3.down, out under, 3f, 2118913 & ~(1 << 10))) wanted = under.point;
+                }
+                main.Position = wanted;
                 yield return GameSeconds(0.3);
                 JObject survey = GroundSurvey(main, aimed, out accepted);
                 survey["metersFromHome"] = Math.Round((main.Position - home).magnitude, 1);
+                survey["casterOnFloor"] = OnFloor(main.Position, 0.1f);
                 surveys.Add(survey);
                 Expect((int)survey["unexplained"] == 0, survey["unexplained"] + " spots are refused without a reason or accepted against one");
                 if (accepted != null && castAt == null) { castFrom = main.Position; castAt = accepted; }
