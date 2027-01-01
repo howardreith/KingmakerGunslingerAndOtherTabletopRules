@@ -1,0 +1,24 @@
+{
+  "name": "slf-confirm-lillend",
+  "description": "Only the Lillend's own Lullaby and Daze, Stolen Lands Fixes loading first.",
+  "ownerMods": [],
+  "stolenLands": {
+    "distribution": "nexus-512-1.0.0",
+    "folder": "AStolenLandsFixes"
+  },
+  "fixtureSaves": [
+    "KMCS_AFTER_NORMAL_012_MODONLY.zks"
+  ],
+  "launches": [
+    {
+      "label": "lillend-cantrips",
+      "product": {
+        "scenario": "disposable-expanded-summoning-sprint32-native-review",
+        "parameters": {
+          "reviewPhase": "lillend-cantrips"
+        },
+        "timeoutSeconds": 1200
+      }
+    }
+  ]
+}

@@ -8204,5 +8204,2502 @@
    ],
    "findings": []
   }
+ },
+ {
+  "session": "20270101T180854Z slf-daze-off",
+  "launch": "01-construction",
+  "step": "kmgInitialization_completed",
+  "record": {
+   "loaderEntryActive": true,
+   "mainState": "Loaded",
+   "blueprintsInitialized": true,
+   "blueprintsFailed": false,
+   "contextFailed": false,
+   "failureChain": [],
+   "environment": {
+    "currentLocale": "enGB",
+    "currentPackLocale": "enGB",
+    "currentPackStrings": 41804,
+    "unassignedStringResolvesTo": "<null>",
+    "emptyKeyResolvesTo": "",
+    "unknownKeyResolvesTo": "[unknown key: KmgLoaderCompatHarness.UnknownKeyProbe]",
+    "conditions": {
+     "blankResolutions": 0,
+     "nullResolutions": 0,
+     "gritUiPass": {
+      "installed": false,
+      "firstPassStillOpen": false,
+      "firstPassStoppedOnDescriptionOf": null,
+      "passesOpened": 0,
+      "passesCompleted": 0,
+      "projectAbilityDescriptionReads": 0,
+      "projectAbilitiesRead": 0,
+      "thrown": [],
+      "substituted": []
+     },
+     "libraryPrepared": false,
+     "nativeDescriptions": []
+    }
+   }
+  }
+ },
+ {
+  "session": "20270101T180854Z slf-daze-off",
+  "launch": "01-construction",
+  "step": "kmgStolenLandsGraph_graph",
+  "record": {
+   "provider": {
+    "present": true,
+    "enabled": true,
+    "active": true,
+    "loaded": true,
+    "hasAssembly": true,
+    "version": "1.0.0",
+    "initialized": true,
+    "settings": {
+     "FixBloodthirst": true,
+     "FixStalwartDefenderInternalFortitude": true,
+     "FixCreateUndeadSummoningDescriptor": true,
+     "FixAnimateDeadSummoningDescriptor": true,
+     "FixTacticalLeaderTacticianDuration": true,
+     "FixArcaneProtectionCompulsions": true,
+     "FixArtificeDomainAuraDR": true,
+     "FixArtificeDomainEcclesitheurgeSpells": true,
+     "FixSunDomainNimbusDC": true,
+     "FixArmoredHulkSwiftness": true,
+     "FixDarknessDomainMoonfireLycanthropes": true,
+     "FixAsmodeusFavoredWeapon": true,
+     "FixBlackSaltAbilityDamage": true,
+     "FixDivineInterventionReach": true,
+     "FixDazeImmunity": false,
+     "FixStagHelmetInsightBonus": true,
+     "FixAmethystRingName": false,
+     "FixBracersOfArcheryDescriptions": true,
+     "FixDuranceEnchantmentName": true,
+     "FixStalwartDefenderIncreasedDR": true,
+     "FixWeaponGroupAttackBonus": true,
+     "FixMagusSpellCombatActionType": true,
+     "FixMagusSpellstrikeOnFailedCast": true,
+     "FixChargeTooltipRange": true,
+     "SortClassListAlphabetically": true,
+     "SortRaceListAlphabetically": true,
+     "EnableDebugLogging": false
+    }
+   },
+   "facts": {
+    "provider.active": true,
+    "provider.fixDaze": false,
+    "build.count": 1,
+    "build.returned": true,
+    "build.nativeAlreadyFixed": false,
+    "build.leftNativeUnchanged": true,
+    "marker.registered": false,
+    "native.marker.targeting": false,
+    "native.marker.guard": false,
+    "native.marker.grants": 0,
+    "native.own.targeting": false,
+    "native.own.guard": false,
+    "own.present": true,
+    "own.executables": 1,
+    "own.marker.targeting": false,
+    "own.marker.guard": false,
+    "own.marker.grants": 0,
+    "own.own.targeting": true,
+    "own.sharesObjectsWithNative": 0,
+    "stagHelmet.replaced": true,
+    "product.disposition": "absent",
+    "library.identitiesOnce": 5
+   },
+   "libraryPatches": [
+    {
+     "owner": "StolenLandsFixes",
+     "index": 0,
+     "priority": 400
+    },
+    {
+     "owner": "KingmakerGunslinger",
+     "index": 1,
+     "priority": 400
+    }
+   ],
+   "nativeSha256": "8cb2e8bb372f6e2660a325b0b4fae745f2b252870a240657d882f0673791c829",
+   "ownSha256": "660937962274de43072205d50ecaf0222bc30eb3b02f471a700ce0a6a8eebcca",
+   "ownBuffSha256": "9676c142a34aeeb6b568b9edab92552fe8f12ddffcf27c9be0ae491c70174812",
+   "ownImmunitySha256": "46229930a879d3ebdb0198774af4eac1150f8d210aaded9cb369df595408ac8d"
+  }
+ },
+ {
+  "session": "20270101T180854Z slf-daze-off",
+  "launch": "01-construction",
+  "step": "kmgStolenLandsConstruction_copies",
+  "record": {
+   "builder": {
+    "vanilla": {
+     "error": null,
+     "ownSha256": "660937962274de43072205d50ecaf0222bc30eb3b02f471a700ce0a6a8eebcca",
+     "nativeUnchanged": true,
+     "sharedWithDonor": []
+    },
+    "with warm target caches": {
+     "error": null,
+     "ownSha256": "660937962274de43072205d50ecaf0222bc30eb3b02f471a700ce0a6a8eebcca",
+     "nativeUnchanged": true,
+     "sharedWithDonor": []
+    },
+    "changed by Stolen Lands Fixes": {
+     "error": null,
+     "ownSha256": "660937962274de43072205d50ecaf0222bc30eb3b02f471a700ce0a6a8eebcca",
+     "nativeUnchanged": true,
+     "sharedWithDonor": []
+    },
+    "wrapped the same way": {
+     "error": null,
+     "ownSha256": "660937962274de43072205d50ecaf0222bc30eb3b02f471a700ce0a6a8eebcca",
+     "nativeUnchanged": true,
+     "sharedWithDonor": []
+    },
+    "with a second failed-save action": {
+     "error": null,
+     "ownSha256": "660937962274de43072205d50ecaf0222bc30eb3b02f471a700ce0a6a8eebcca",
+     "nativeUnchanged": true,
+     "sharedWithDonor": []
+    },
+    "behind an unrelated guard": {
+     "error": null,
+     "ownSha256": "660937962274de43072205d50ecaf0222bc30eb3b02f471a700ce0a6a8eebcca",
+     "nativeUnchanged": true,
+     "sharedWithDonor": []
+    },
+    "without spell resistance": {
+     "error": null,
+     "ownSha256": "660937962274de43072205d50ecaf0222bc30eb3b02f471a700ce0a6a8eebcca",
+     "nativeUnchanged": true,
+     "sharedWithDonor": []
+    },
+    "without its cantrip mark": {
+     "error": null,
+     "ownSha256": "660937962274de43072205d50ecaf0222bc30eb3b02f471a700ce0a6a8eebcca",
+     "nativeUnchanged": true,
+     "sharedWithDonor": []
+    },
+    "with a second cantrip mark": {
+     "error": null,
+     "ownSha256": "660937962274de43072205d50ecaf0222bc30eb3b02f471a700ce0a6a8eebcca",
+     "nativeUnchanged": true,
+     "sharedWithDonor": []
+    },
+    "without any action": {
+     "error": null,
+     "ownSha256": "660937962274de43072205d50ecaf0222bc30eb3b02f471a700ce0a6a8eebcca",
+     "nativeUnchanged": true,
+     "sharedWithDonor": []
+    }
+   },
+   "sameAsThisProcess": true,
+   "anotherTargetCheck": {
+    "error": null,
+    "kept": true
+   },
+   "binding": {
+    "changed by Stolen Lands Fixes": {
+     "disposition": "shared",
+     "detail": null,
+     "nativeChanged": true,
+     "ownChanged": true,
+     "repeated": "shared",
+     "repeatChanges": false,
+     "donorEffectUnchanged": true,
+     "nativeChecks": [
+      6,
+      7
+     ],
+     "ownChecks": [
+      6,
+      6
+     ]
+    },
+    "not changed": {
+     "disposition": "absent",
+     "detail": null,
+     "nativeChanged": false,
+     "ownChanged": false,
+     "repeated": "absent",
+     "repeatChanges": false,
+     "donorEffectUnchanged": true,
+     "nativeChecks": [
+      5,
+      5
+     ],
+     "ownChecks": [
+      6,
+      6
+     ]
+    },
+    "changed by it, inside a guard without conditions": {
+     "disposition": "shared",
+     "detail": null,
+     "nativeChanged": true,
+     "ownChanged": true,
+     "repeated": "shared",
+     "repeatChanges": false,
+     "donorEffectUnchanged": true,
+     "nativeChecks": [
+      6,
+      7
+     ],
+     "ownChecks": [
+      6,
+      6
+     ]
+    },
+    "another marker": {
+     "disposition": "unrecognized",
+     "detail": "the spell gives a buff that is not the known immunity",
+     "nativeChanged": false,
+     "ownChanged": false,
+     "repeated": "unrecognized",
+     "repeatChanges": false,
+     "donorEffectUnchanged": true,
+     "nativeChecks": [
+      6,
+      6
+     ],
+     "ownChecks": [
+      6,
+      6
+     ]
+    },
+    "the marker is no buff": {
+     "disposition": "unrecognized",
+     "detail": "its immunity is not a registered buff",
+     "nativeChanged": false,
+     "ownChanged": false,
+     "repeated": "unrecognized",
+     "repeatChanges": false,
+     "donorEffectUnchanged": true,
+     "nativeChecks": [
+      6,
+      6
+     ],
+     "ownChecks": [
+      6,
+      6
+     ]
+    },
+    "the marker is not registered": {
+     "disposition": "unrecognized",
+     "detail": "its immunity is not a registered buff",
+     "nativeChanged": false,
+     "ownChanged": false,
+     "repeated": "unrecognized",
+     "repeatChanges": false,
+     "donorEffectUnchanged": true,
+     "nativeChecks": [
+      6,
+      6
+     ],
+     "ownChecks": [
+      6,
+      6
+     ]
+    },
+    "registered only": {
+     "disposition": "unrecognized",
+     "detail": "its immunity is not given once, behind its own check",
+     "nativeChanged": false,
+     "ownChanged": false,
+     "repeated": "unrecognized",
+     "repeatChanges": false,
+     "donorEffectUnchanged": true,
+     "nativeChecks": [
+      5,
+      5
+     ],
+     "ownChecks": [
+      6,
+      6
+     ]
+    },
+    "no check when targeting": {
+     "disposition": "unrecognized",
+     "detail": "its immunity is not checked when targeting",
+     "nativeChanged": false,
+     "ownChanged": false,
+     "repeated": "unrecognized",
+     "repeatChanges": false,
+     "donorEffectUnchanged": true,
+     "nativeChecks": [
+      5,
+      5
+     ],
+     "ownChecks": [
+      6,
+      6
+     ]
+    },
+    "no check in the effect": {
+     "disposition": "unrecognized",
+     "detail": "its immunity is not given once, behind its own check",
+     "nativeChanged": false,
+     "ownChanged": false,
+     "repeated": "unrecognized",
+     "repeatChanges": false,
+     "donorEffectUnchanged": true,
+     "nativeChecks": [
+      6,
+      6
+     ],
+     "ownChecks": [
+      6,
+      6
+     ]
+    },
+    "no grant": {
+     "disposition": "unrecognized",
+     "detail": "its immunity is not given once, behind its own check",
+     "nativeChanged": false,
+     "ownChanged": false,
+     "repeated": "unrecognized",
+     "repeatChanges": false,
+     "donorEffectUnchanged": true,
+     "nativeChecks": [
+      6,
+      6
+     ],
+     "ownChecks": [
+      6,
+      6
+     ]
+    }
+   },
+   "notPublished": {
+    "disposition": "lillend-only",
+    "nativeChanged": false,
+    "ownChanged": true
+   },
+   "faultAfter0": {
+    "thrown": "kmg-harness-fault",
+    "nativeRestored": true,
+    "ownRestored": true
+   },
+   "faultAfter1": {
+    "thrown": "kmg-harness-fault",
+    "nativeRestored": true,
+    "ownRestored": true
+   },
+   "realNativeUntouched": true
+  }
+ },
+ {
+  "session": "20270101T180854Z slf-daze-off",
+  "launch": "01-construction",
+  "step": "kmgStolenLandsDaze_windows",
+  "record": {
+   "script": "windows",
+   "expectedWindows": "own",
+   "cases": [
+    {
+     "pair": "wizard 1 then wizard 2",
+     "target": "unit 1",
+     "first": {
+      "result": "Success",
+      "started": true,
+      "acted": true,
+      "resolved": true,
+      "at": 43238.803,
+      "caster": "wizard 1"
+     },
+     "during": {
+      "at": 43238.803,
+      "canTarget": true,
+      "otherTarget": true,
+      "aiScore": null,
+      "aiScoreOther": null,
+      "markers": []
+     },
+     "duringOrder": {
+      "result": "Success",
+      "started": true,
+      "acted": true,
+      "resolved": true,
+      "at": 43240.856999999996,
+      "caster": "wizard 2"
+     }
+    },
+    {
+     "pair": "wizard 1 then lillend 1",
+     "target": "unit 2",
+     "first": {
+      "result": "Success",
+      "started": true,
+      "acted": true,
+      "resolved": true,
+      "at": 43242.915,
+      "caster": "wizard 1"
+     },
+     "during": {
+      "at": 43242.915,
+      "canTarget": true,
+      "otherTarget": true,
+      "aiScore": 0.0,
+      "aiScoreOther": 1.0,
+      "markers": []
+     },
+     "duringOrder": {
+      "result": "Success",
+      "started": true,
+      "acted": true,
+      "resolved": true,
+      "at": 43244.013,
+      "caster": "lillend 1"
+     }
+    },
+    {
+     "pair": "lillend 1 then wizard 1",
+     "target": "unit 3",
+     "first": {
+      "result": "Success",
+      "started": true,
+      "acted": true,
+      "resolved": true,
+      "at": 43245.114,
+      "caster": "lillend 1"
+     },
+     "during": {
+      "at": 43245.114,
+      "canTarget": true,
+      "otherTarget": true,
+      "aiScore": null,
+      "aiScoreOther": null,
+      "markers": [
+       {
+        "buff": "KMG_Summoning_FeyCelestial_LillendAzata_DazeImmunity",
+        "caster": "unit 4",
+        "end": 43304.615,
+        "remaining": 59.5
+       }
+      ]
+     },
+     "duringOrder": {
+      "result": "Success",
+      "started": true,
+      "acted": true,
+      "resolved": true,
+      "at": 43247.189,
+      "caster": "wizard 1"
+     },
+     "after": {
+      "at": 43279.625,
+      "canTarget": true,
+      "otherTarget": true,
+      "aiScore": null,
+      "aiScoreOther": null,
+      "markers": [
+       {
+        "buff": "KMG_Summoning_FeyCelestial_LillendAzata_DazeImmunity",
+        "caster": "unit 4",
+        "end": 43304.615,
+        "remaining": 24.99
+       }
+      ]
+     },
+     "afterOrder": {
+      "result": "Success",
+      "started": true,
+      "acted": true,
+      "resolved": true,
+      "at": 43281.691999999995,
+      "caster": "wizard 1"
+     },
+     "window": {
+      "applied": 43244.615,
+      "end": 43304.615,
+      "lastPresent": 43304.598,
+      "firstAbsent": 43304.631
+     },
+     "eligibleAgain": true,
+     "recast": {
+      "result": "Success",
+      "started": true,
+      "acted": true,
+      "resolved": true,
+      "at": 43309.888999999996,
+      "caster": "wizard 1"
+     }
+    },
+    {
+     "pair": "lillend 1 then lillend 2",
+     "target": "unit 5",
+     "first": {
+      "result": "Success",
+      "started": true,
+      "acted": true,
+      "resolved": true,
+      "at": 43248.284999999996,
+      "caster": "lillend 1"
+     },
+     "during": {
+      "at": 43248.284999999996,
+      "canTarget": false,
+      "otherTarget": true,
+      "aiScore": 0.0,
+      "aiScoreOther": 1.0,
+      "markers": [
+       {
+        "buff": "KMG_Summoning_FeyCelestial_LillendAzata_DazeImmunity",
+        "caster": "unit 4",
+        "end": 43307.787,
+        "remaining": 59.5
+       }
+      ]
+     },
+     "duringOrder": {
+      "result": "Interrupt",
+      "started": true,
+      "acted": false,
+      "resolved": false,
+      "at": 43248.318999999996,
+      "caster": "lillend 2"
+     },
+     "after": {
+      "at": 43282.801999999996,
+      "canTarget": false,
+      "otherTarget": true,
+      "aiScore": 0.0,
+      "aiScoreOther": 1.0,
+      "markers": [
+       {
+        "buff": "KMG_Summoning_FeyCelestial_LillendAzata_DazeImmunity",
+        "caster": "unit 4",
+        "end": 43307.787,
+        "remaining": 24.98
+       }
+      ]
+     },
+     "afterOrder": {
+      "result": "Interrupt",
+      "started": true,
+      "acted": false,
+      "resolved": false,
+      "at": 43282.835999999996,
+      "caster": "lillend 2"
+     },
+     "window": {
+      "applied": 43247.787,
+      "end": 43307.787,
+      "lastPresent": 43307.784,
+      "firstAbsent": 43307.820999999996
+     },
+     "eligibleAgain": true,
+     "recast": {
+      "result": "Success",
+      "started": true,
+      "acted": true,
+      "resolved": true,
+      "at": 43310.989,
+      "caster": "lillend 2"
+     }
+    }
+   ],
+   "findings": []
+  }
+ },
+ {
+  "session": "20270101T181643Z slf-confirm-first",
+  "launch": "01-windows",
+  "step": "kmgInitialization_completed",
+  "record": {
+   "loaderEntryActive": true,
+   "mainState": "Loaded",
+   "blueprintsInitialized": true,
+   "blueprintsFailed": false,
+   "contextFailed": false,
+   "failureChain": [],
+   "environment": {
+    "currentLocale": "enGB",
+    "currentPackLocale": "enGB",
+    "currentPackStrings": 41806,
+    "unassignedStringResolvesTo": "<null>",
+    "emptyKeyResolvesTo": "",
+    "unknownKeyResolvesTo": "[unknown key: KmgLoaderCompatHarness.UnknownKeyProbe]",
+    "conditions": {
+     "blankResolutions": 0,
+     "nullResolutions": 0,
+     "gritUiPass": {
+      "installed": false,
+      "firstPassStillOpen": false,
+      "firstPassStoppedOnDescriptionOf": null,
+      "passesOpened": 0,
+      "passesCompleted": 0,
+      "projectAbilityDescriptionReads": 0,
+      "projectAbilitiesRead": 0,
+      "thrown": [],
+      "substituted": []
+     },
+     "libraryPrepared": false,
+     "nativeDescriptions": []
+    }
+   }
+  }
+ },
+ {
+  "session": "20270101T181643Z slf-confirm-first",
+  "launch": "01-windows",
+  "step": "kmgStolenLandsGraph_graph",
+  "record": {
+   "provider": {
+    "present": true,
+    "enabled": true,
+    "active": true,
+    "loaded": true,
+    "hasAssembly": true,
+    "version": "1.0.0",
+    "initialized": true,
+    "settings": {
+     "FixBloodthirst": true,
+     "FixStalwartDefenderInternalFortitude": true,
+     "FixCreateUndeadSummoningDescriptor": true,
+     "FixAnimateDeadSummoningDescriptor": true,
+     "FixTacticalLeaderTacticianDuration": true,
+     "FixArcaneProtectionCompulsions": true,
+     "FixArtificeDomainAuraDR": true,
+     "FixArtificeDomainEcclesitheurgeSpells": true,
+     "FixSunDomainNimbusDC": true,
+     "FixArmoredHulkSwiftness": true,
+     "FixDarknessDomainMoonfireLycanthropes": true,
+     "FixAsmodeusFavoredWeapon": true,
+     "FixBlackSaltAbilityDamage": true,
+     "FixDivineInterventionReach": true,
+     "FixDazeImmunity": true,
+     "FixStagHelmetInsightBonus": true,
+     "FixAmethystRingName": false,
+     "FixBracersOfArcheryDescriptions": true,
+     "FixDuranceEnchantmentName": true,
+     "FixStalwartDefenderIncreasedDR": true,
+     "FixWeaponGroupAttackBonus": true,
+     "FixMagusSpellCombatActionType": true,
+     "FixMagusSpellstrikeOnFailedCast": true,
+     "FixChargeTooltipRange": true,
+     "SortClassListAlphabetically": true,
+     "SortRaceListAlphabetically": true,
+     "EnableDebugLogging": false
+    }
+   },
+   "facts": {
+    "provider.active": true,
+    "provider.fixDaze": true,
+    "build.count": 1,
+    "build.returned": true,
+    "build.nativeAlreadyFixed": true,
+    "build.leftNativeUnchanged": true,
+    "marker.registered": true,
+    "native.marker.targeting": true,
+    "native.marker.guard": true,
+    "native.marker.grants": 1,
+    "native.own.targeting": true,
+    "native.own.guard": true,
+    "own.present": true,
+    "own.executables": 1,
+    "own.marker.targeting": true,
+    "own.marker.guard": true,
+    "own.marker.grants": 0,
+    "own.own.targeting": true,
+    "own.sharesObjectsWithNative": 0,
+    "stagHelmet.replaced": true,
+    "product.disposition": "shared",
+    "library.identitiesOnce": 5
+   },
+   "libraryPatches": [
+    {
+     "owner": "StolenLandsFixes",
+     "index": 0,
+     "priority": 400
+    },
+    {
+     "owner": "KingmakerGunslinger",
+     "index": 1,
+     "priority": 400
+    }
+   ],
+   "nativeSha256": "f9f57c8e486fc983b0a94ef1a57c655c1e3b30ce1ee2aed996295363ae73d4af",
+   "ownSha256": "6cb2f7bc501642c1ca4efabd860d35382b45ca211870728f6ecb01cddc8f8560",
+   "ownBuffSha256": "9676c142a34aeeb6b568b9edab92552fe8f12ddffcf27c9be0ae491c70174812",
+   "ownImmunitySha256": "46229930a879d3ebdb0198774af4eac1150f8d210aaded9cb369df595408ac8d"
+  }
+ },
+ {
+  "session": "20270101T181643Z slf-confirm-first",
+  "launch": "01-windows",
+  "step": "kmgStolenLandsDaze_windows",
+  "record": {
+   "script": "windows",
+   "expectedWindows": "shared",
+   "cases": [
+    {
+     "pair": "wizard 1 then wizard 2",
+     "target": "unit 1",
+     "first": {
+      "result": "Success",
+      "started": true,
+      "acted": true,
+      "resolved": true,
+      "at": 43238.85,
+      "caster": "wizard 1"
+     },
+     "during": {
+      "at": 43238.85,
+      "canTarget": false,
+      "otherTarget": true,
+      "aiScore": null,
+      "aiScoreOther": null,
+      "markers": [
+       {
+        "buff": "StolenLandsFixes_DazeImmunityBuff",
+        "caster": "unit 2",
+        "end": 43298.477,
+        "remaining": 59.63
+       }
+      ]
+     },
+     "duringOrder": {
+      "result": "Interrupt",
+      "started": true,
+      "acted": false,
+      "resolved": false,
+      "at": 43238.883,
+      "caster": "wizard 2"
+     },
+     "after": {
+      "at": 43273.479999999996,
+      "canTarget": false,
+      "otherTarget": true,
+      "aiScore": null,
+      "aiScoreOther": null,
+      "markers": [
+       {
+        "buff": "StolenLandsFixes_DazeImmunityBuff",
+        "caster": "unit 2",
+        "end": 43298.477,
+        "remaining": 25.0
+       }
+      ]
+     },
+     "afterOrder": {
+      "result": "Interrupt",
+      "started": true,
+      "acted": false,
+      "resolved": false,
+      "at": 43273.513999999996,
+      "caster": "wizard 2"
+     },
+     "window": {
+      "applied": 43238.477,
+      "end": 43298.477,
+      "lastPresent": 43298.466,
+      "firstAbsent": 43298.498999999996
+     },
+     "eligibleAgain": true,
+     "recast": {
+      "result": "Success",
+      "started": true,
+      "acted": true,
+      "resolved": true,
+      "at": 43304.829999999994,
+      "caster": "wizard 2"
+     }
+    },
+    {
+     "pair": "wizard 1 then lillend 1",
+     "target": "unit 3",
+     "first": {
+      "result": "Success",
+      "started": true,
+      "acted": true,
+      "resolved": true,
+      "at": 43240.941999999995,
+      "caster": "wizard 1"
+     },
+     "during": {
+      "at": 43240.941999999995,
+      "canTarget": false,
+      "otherTarget": true,
+      "aiScore": 0.0,
+      "aiScoreOther": 1.0,
+      "markers": [
+       {
+        "buff": "StolenLandsFixes_DazeImmunityBuff",
+        "caster": "unit 2",
+        "end": 43300.576,
+        "remaining": 59.63
+       }
+      ]
+     },
+     "duringOrder": {
+      "result": "Interrupt",
+      "started": true,
+      "acted": false,
+      "resolved": false,
+      "at": 43240.975,
+      "caster": "lillend 1"
+     },
+     "after": {
+      "at": 43275.581,
+      "canTarget": false,
+      "otherTarget": true,
+      "aiScore": 0.0,
+      "aiScoreOther": 1.0,
+      "markers": [
+       {
+        "buff": "StolenLandsFixes_DazeImmunityBuff",
+        "caster": "unit 2",
+        "end": 43300.576,
+        "remaining": 24.99
+       }
+      ]
+     },
+     "afterOrder": {
+      "result": "Interrupt",
+      "started": true,
+      "acted": false,
+      "resolved": false,
+      "at": 43275.614,
+      "caster": "lillend 1"
+     },
+     "window": {
+      "applied": 43240.576,
+      "end": 43300.576,
+      "lastPresent": 43300.566,
+      "firstAbsent": 43300.6
+     },
+     "eligibleAgain": true,
+     "recast": {
+      "result": "Success",
+      "started": true,
+      "acted": true,
+      "resolved": true,
+      "at": 43305.932,
+      "caster": "lillend 1"
+     }
+    },
+    {
+     "pair": "lillend 1 then wizard 1",
+     "target": "unit 4",
+     "first": {
+      "result": "Success",
+      "started": true,
+      "acted": true,
+      "resolved": true,
+      "at": 43242.106999999996,
+      "caster": "lillend 1"
+     },
+     "during": {
+      "at": 43242.106999999996,
+      "canTarget": false,
+      "otherTarget": true,
+      "aiScore": null,
+      "aiScoreOther": null,
+      "markers": [
+       {
+        "buff": "KMG_Summoning_FeyCelestial_LillendAzata_DazeImmunity",
+        "caster": "unit 5",
+        "end": 43301.574,
+        "remaining": 59.47
+       }
+      ]
+     },
+     "duringOrder": {
+      "result": "Interrupt",
+      "started": true,
+      "acted": false,
+      "resolved": false,
+      "at": 43242.140999999996,
+      "caster": "wizard 1"
+     },
+     "after": {
+      "at": 43276.581,
+      "canTarget": false,
+      "otherTarget": true,
+      "aiScore": null,
+      "aiScoreOther": null,
+      "markers": [
+       {
+        "buff": "KMG_Summoning_FeyCelestial_LillendAzata_DazeImmunity",
+        "caster": "unit 5",
+        "end": 43301.574,
+        "remaining": 24.99
+       }
+      ]
+     },
+     "afterOrder": {
+      "result": "Interrupt",
+      "started": true,
+      "acted": false,
+      "resolved": false,
+      "at": 43276.614,
+      "caster": "wizard 1"
+     },
+     "window": {
+      "applied": 43241.574,
+      "end": 43301.574,
+      "lastPresent": 43301.566999999995,
+      "firstAbsent": 43301.6
+     },
+     "eligibleAgain": true,
+     "recast": {
+      "result": "Success",
+      "started": true,
+      "acted": true,
+      "resolved": true,
+      "at": 43307.994999999995,
+      "caster": "wizard 1"
+     }
+    },
+    {
+     "pair": "lillend 1 then lillend 2",
+     "target": "unit 6",
+     "first": {
+      "result": "Success",
+      "started": true,
+      "acted": true,
+      "resolved": true,
+      "at": 43243.24,
+      "caster": "lillend 1"
+     },
+     "during": {
+      "at": 43243.24,
+      "canTarget": false,
+      "otherTarget": true,
+      "aiScore": 0.0,
+      "aiScoreOther": 1.0,
+      "markers": [
+       {
+        "buff": "KMG_Summoning_FeyCelestial_LillendAzata_DazeImmunity",
+        "caster": "unit 5",
+        "end": 43302.739,
+        "remaining": 59.5
+       }
+      ]
+     },
+     "duringOrder": {
+      "result": "Interrupt",
+      "started": true,
+      "acted": false,
+      "resolved": false,
+      "at": 43243.273,
+      "caster": "lillend 2"
+     },
+     "after": {
+      "at": 43277.746999999996,
+      "canTarget": false,
+      "otherTarget": true,
+      "aiScore": 0.0,
+      "aiScoreOther": 1.0,
+      "markers": [
+       {
+        "buff": "KMG_Summoning_FeyCelestial_LillendAzata_DazeImmunity",
+        "caster": "unit 5",
+        "end": 43302.739,
+        "remaining": 24.99
+       }
+      ]
+     },
+     "afterOrder": {
+      "result": "Interrupt",
+      "started": true,
+      "acted": false,
+      "resolved": false,
+      "at": 43277.776999999995,
+      "caster": "lillend 2"
+     },
+     "window": {
+      "applied": 43242.739,
+      "end": 43302.739,
+      "lastPresent": 43302.733,
+      "firstAbsent": 43302.765999999996
+     },
+     "eligibleAgain": true,
+     "recast": {
+      "result": "Success",
+      "started": true,
+      "acted": true,
+      "resolved": true,
+      "at": 43309.093,
+      "caster": "lillend 2"
+     }
+    }
+   ],
+   "findings": []
+  }
+ },
+ {
+  "session": "20270101T181643Z slf-confirm-first",
+  "launch": "02-queues-outcomes",
+  "step": "kmgStolenLandsDaze_queues",
+  "record": {
+   "script": "queues",
+   "expectedWindows": "shared",
+   "cases": [
+    {
+     "pair": "wizard 1 then wizard 2",
+     "as": "two commands",
+     "delay": 0.3,
+     "target": "unit 7",
+     "firstLegalWhenGiven": true,
+     "secondLegalWhenGiven": true,
+     "secondStartedBeforeEitherEffect": true,
+     "first": {
+      "result": "Success",
+      "started": true,
+      "acted": true,
+      "resolved": true,
+      "at": 43238.774
+     },
+     "second": {
+      "result": "Interrupt",
+      "started": true,
+      "acted": false,
+      "resolved": false,
+      "at": 43238.774
+     },
+     "landedFirst": "wizard 1",
+     "markers": [
+      {
+       "buff": "StolenLandsFixes_DazeImmunityBuff",
+       "caster": "unit 8",
+       "end": 43298.394,
+       "remaining": 59.62
+      }
+     ]
+    },
+    {
+     "pair": "wizard 1 then wizard 2",
+     "as": "two commands, summary",
+     "overlapped": true,
+     "seenInOrder": true
+    },
+    {
+     "pair": "wizard 1 then wizard 2",
+     "as": "two casts in one frame",
+     "target": "unit 9",
+     "markers": [
+      {
+       "buff": "StolenLandsFixes_DazeImmunityBuff",
+       "caster": "unit 8",
+       "end": 43298.808,
+       "remaining": 60.0
+      }
+     ],
+     "savingThrows": 2
+    },
+    {
+     "pair": "wizard 1 then wizard 2",
+     "as": "the first is saved against",
+     "target": "unit 10",
+     "markers": [
+      {
+       "buff": "StolenLandsFixes_DazeImmunityBuff",
+       "caster": "unit 11",
+       "end": 43298.848,
+       "remaining": 60.0
+      }
+     ]
+    },
+    {
+     "pair": "wizard 1 then lillend 1",
+     "as": "two commands",
+     "delay": 0.3,
+     "target": "unit 12",
+     "firstLegalWhenGiven": true,
+     "secondLegalWhenGiven": true,
+     "secondStartedBeforeEitherEffect": true,
+     "first": {
+      "result": "Interrupt",
+      "started": true,
+      "acted": false,
+      "resolved": false,
+      "at": 43240.316
+     },
+     "second": {
+      "result": "Success",
+      "started": true,
+      "acted": true,
+      "resolved": true,
+      "at": 43240.316
+     },
+     "landedFirst": "lillend 1",
+     "markers": [
+      {
+       "buff": "KMG_Summoning_FeyCelestial_LillendAzata_DazeImmunity",
+       "caster": "unit 13",
+       "end": 43299.814999999995,
+       "remaining": 59.5
+      }
+     ]
+    },
+    {
+     "pair": "wizard 1 then lillend 1",
+     "as": "two commands",
+     "delay": 0.6,
+     "target": "unit 14",
+     "firstLegalWhenGiven": true,
+     "secondLegalWhenGiven": true,
+     "secondStartedBeforeEitherEffect": true,
+     "first": {
+      "result": "Interrupt",
+      "started": true,
+      "acted": false,
+      "resolved": false,
+      "at": 43242.043999999994
+     },
+     "second": {
+      "result": "Success",
+      "started": true,
+      "acted": true,
+      "resolved": true,
+      "at": 43242.043999999994
+     },
+     "landedFirst": "lillend 1",
+     "markers": [
+      {
+       "buff": "KMG_Summoning_FeyCelestial_LillendAzata_DazeImmunity",
+       "caster": "unit 13",
+       "end": 43301.545999999995,
+       "remaining": 59.5
+      }
+     ]
+    },
+    {
+     "pair": "wizard 1 then lillend 1",
+     "as": "two commands",
+     "delay": 0.9,
+     "target": "unit 15",
+     "firstLegalWhenGiven": true,
+     "secondLegalWhenGiven": true,
+     "secondStartedBeforeEitherEffect": true,
+     "first": {
+      "result": "Interrupt",
+      "started": true,
+      "acted": false,
+      "resolved": false,
+      "at": 43244.11
+     },
+     "second": {
+      "result": "Success",
+      "started": true,
+      "acted": true,
+      "resolved": true,
+      "at": 43244.11
+     },
+     "landedFirst": "lillend 1",
+     "markers": [
+      {
+       "buff": "KMG_Summoning_FeyCelestial_LillendAzata_DazeImmunity",
+       "caster": "unit 13",
+       "end": 43303.609,
+       "remaining": 59.5
+      }
+     ]
+    },
+    {
+     "pair": "wizard 1 then lillend 1",
+     "as": "two commands, summary",
+     "overlapped": true,
+     "seenInOrder": false
+    },
+    {
+     "pair": "wizard 1 then lillend 1",
+     "as": "two casts in one frame",
+     "target": "unit 16",
+     "markers": [
+      {
+       "buff": "StolenLandsFixes_DazeImmunityBuff",
+       "caster": "unit 8",
+       "end": 43304.143,
+       "remaining": 60.0
+      }
+     ],
+     "savingThrows": 2
+    },
+    {
+     "pair": "wizard 1 then lillend 1",
+     "as": "the first is saved against",
+     "target": "unit 17",
+     "markers": [
+      {
+       "buff": "KMG_Summoning_FeyCelestial_LillendAzata_DazeImmunity",
+       "caster": "unit 13",
+       "end": 43304.182,
+       "remaining": 60.0
+      }
+     ]
+    },
+    {
+     "pair": "lillend 1 then wizard 1",
+     "as": "two commands",
+     "delay": 0.3,
+     "target": "unit 18",
+     "firstLegalWhenGiven": true,
+     "secondLegalWhenGiven": true,
+     "secondStartedBeforeEitherEffect": true,
+     "first": {
+      "result": "Success",
+      "started": true,
+      "acted": true,
+      "resolved": true,
+      "at": 43245.301
+     },
+     "second": {
+      "result": "Interrupt",
+      "started": true,
+      "acted": false,
+      "resolved": false,
+      "at": 43245.301
+     },
+     "landedFirst": "lillend 1",
+     "markers": [
+      {
+       "buff": "KMG_Summoning_FeyCelestial_LillendAzata_DazeImmunity",
+       "caster": "unit 13",
+       "end": 43304.805,
+       "remaining": 59.5
+      }
+     ]
+    },
+    {
+     "pair": "lillend 1 then wizard 1",
+     "as": "two commands, summary",
+     "overlapped": true,
+     "seenInOrder": true
+    },
+    {
+     "pair": "lillend 1 then wizard 1",
+     "as": "two casts in one frame",
+     "target": "unit 19",
+     "markers": [
+      {
+       "buff": "KMG_Summoning_FeyCelestial_LillendAzata_DazeImmunity",
+       "caster": "unit 13",
+       "end": 43305.335,
+       "remaining": 60.0
+      }
+     ],
+     "savingThrows": 2
+    },
+    {
+     "pair": "lillend 1 then wizard 1",
+     "as": "the first is saved against",
+     "target": "unit 20",
+     "markers": [
+      {
+       "buff": "StolenLandsFixes_DazeImmunityBuff",
+       "caster": "unit 8",
+       "end": 43305.375,
+       "remaining": 60.0
+      }
+     ]
+    },
+    {
+     "pair": "lillend 1 then lillend 2",
+     "as": "two commands",
+     "delay": 0.3,
+     "target": "unit 21",
+     "firstLegalWhenGiven": true,
+     "secondLegalWhenGiven": true,
+     "secondStartedBeforeEitherEffect": true,
+     "first": {
+      "result": "Success",
+      "started": true,
+      "acted": true,
+      "resolved": true,
+      "at": 43246.487
+     },
+     "second": {
+      "result": "Interrupt",
+      "started": true,
+      "acted": false,
+      "resolved": false,
+      "at": 43246.487
+     },
+     "landedFirst": "lillend 1",
+     "markers": [
+      {
+       "buff": "KMG_Summoning_FeyCelestial_LillendAzata_DazeImmunity",
+       "caster": "unit 13",
+       "end": 43305.99,
+       "remaining": 59.5
+      }
+     ]
+    },
+    {
+     "pair": "lillend 1 then lillend 2",
+     "as": "two commands, summary",
+     "overlapped": true,
+     "seenInOrder": true
+    },
+    {
+     "pair": "lillend 1 then lillend 2",
+     "as": "two casts in one frame",
+     "target": "unit 22",
+     "markers": [
+      {
+       "buff": "KMG_Summoning_FeyCelestial_LillendAzata_DazeImmunity",
+       "caster": "unit 13",
+       "end": 43306.522,
+       "remaining": 60.0
+      }
+     ],
+     "savingThrows": 2
+    },
+    {
+     "pair": "lillend 1 then lillend 2",
+     "as": "the first is saved against",
+     "target": "unit 23",
+     "markers": [
+      {
+       "buff": "KMG_Summoning_FeyCelestial_LillendAzata_DazeImmunity",
+       "caster": "unit 24",
+       "end": 43306.562,
+       "remaining": 60.0
+      }
+     ]
+    }
+   ],
+   "findings": []
+  }
+ },
+ {
+  "session": "20270101T181643Z slf-confirm-first",
+  "launch": "02-queues-outcomes",
+  "step": "kmgStolenLandsDaze_outcomes",
+  "record": {
+   "script": "outcomes",
+   "expectedWindows": "shared",
+   "cases": [
+    {
+     "caster": "wizard 1",
+     "as": "legality",
+     "fourHitDiceOrLess": true,
+     "moreThanFourHitDice": false,
+     "notHumanoid": false,
+     "strong": "BanditLeader 10",
+     "beast": "Wolf Wolf",
+     "casterLevel": 1,
+     "dc": 13
+    },
+    {
+     "caster": "wizard 1",
+     "as": "the target fails",
+     "target": "unit 25",
+     "cast": {
+      "result": "Success",
+      "started": true,
+      "acted": true,
+      "resolved": true,
+      "at": 43256.727,
+      "caster": "wizard 1"
+     },
+     "markers": [
+      {
+       "buff": "StolenLandsFixes_DazeImmunityBuff",
+       "caster": "unit 26",
+       "end": 43316.361,
+       "remaining": 59.63
+      }
+     ]
+    },
+    {
+     "caster": "wizard 1",
+     "as": "the target saves",
+     "target": "unit 27",
+     "cast": {
+      "result": "Success",
+      "started": true,
+      "acted": true,
+      "resolved": true,
+      "at": 43258.795,
+      "caster": "wizard 1"
+     },
+     "markers": []
+    },
+    {
+     "caster": "wizard 1",
+     "as": "the target resists",
+     "target": "unit 28",
+     "cast": {
+      "result": "Success",
+      "started": true,
+      "acted": true,
+      "resolved": true,
+      "at": 43260.858,
+      "caster": "wizard 1"
+     },
+     "markers": []
+    },
+    {
+     "caster": "wizard 1",
+     "as": "the target is immune to the effect",
+     "target": "unit 29",
+     "cast": {
+      "result": "Success",
+      "started": true,
+      "acted": true,
+      "resolved": true,
+      "at": 43262.92,
+      "caster": "wizard 1"
+     },
+     "markers": [
+      {
+       "buff": "StolenLandsFixes_DazeImmunityBuff",
+       "caster": "unit 26",
+       "end": 43322.555,
+       "remaining": 59.64
+      }
+     ]
+    },
+    {
+     "caster": "lillend 1",
+     "as": "legality",
+     "fourHitDiceOrLess": true,
+     "moreThanFourHitDice": false,
+     "notHumanoid": false,
+     "strong": "BanditLeader 10",
+     "beast": "Wolf Wolf",
+     "casterLevel": 7,
+     "dc": 14
+    },
+    {
+     "caster": "lillend 1",
+     "as": "the target fails",
+     "target": "unit 30",
+     "cast": {
+      "result": "Success",
+      "started": true,
+      "acted": true,
+      "resolved": true,
+      "at": 43267.068999999996,
+      "caster": "lillend 1"
+     },
+     "markers": [
+      {
+       "buff": "KMG_Summoning_FeyCelestial_LillendAzata_DazeImmunity",
+       "caster": "unit 31",
+       "end": 43326.568999999996,
+       "remaining": 59.5
+      }
+     ]
+    },
+    {
+     "caster": "lillend 1",
+     "as": "the target saves",
+     "target": "unit 32",
+     "cast": {
+      "result": "Success",
+      "started": true,
+      "acted": true,
+      "resolved": true,
+      "at": 43268.170999999995,
+      "caster": "lillend 1"
+     },
+     "markers": []
+    },
+    {
+     "caster": "lillend 1",
+     "as": "the target resists",
+     "target": "unit 33",
+     "cast": {
+      "result": "Success",
+      "started": true,
+      "acted": true,
+      "resolved": true,
+      "at": 43269.27,
+      "caster": "lillend 1"
+     },
+     "markers": []
+    },
+    {
+     "caster": "lillend 1",
+     "as": "the target is immune to the effect",
+     "target": "unit 34",
+     "cast": {
+      "result": "Success",
+      "started": true,
+      "acted": true,
+      "resolved": true,
+      "at": 43270.369999999995,
+      "caster": "lillend 1"
+     },
+     "markers": []
+    }
+   ],
+   "findings": []
+  }
+ },
+ {
+  "session": "20270101T182538Z slf-confirm-second",
+  "launch": "01-windows",
+  "step": "kmgInitialization_completed",
+  "record": {
+   "loaderEntryActive": true,
+   "mainState": "Loaded",
+   "blueprintsInitialized": true,
+   "blueprintsFailed": false,
+   "contextFailed": false,
+   "failureChain": [],
+   "environment": {
+    "currentLocale": "enGB",
+    "currentPackLocale": "enGB",
+    "currentPackStrings": 41806,
+    "unassignedStringResolvesTo": "<null>",
+    "emptyKeyResolvesTo": "",
+    "unknownKeyResolvesTo": "[unknown key: KmgLoaderCompatHarness.UnknownKeyProbe]",
+    "conditions": {
+     "blankResolutions": 0,
+     "nullResolutions": 0,
+     "gritUiPass": {
+      "installed": false,
+      "firstPassStillOpen": false,
+      "firstPassStoppedOnDescriptionOf": null,
+      "passesOpened": 0,
+      "passesCompleted": 0,
+      "projectAbilityDescriptionReads": 0,
+      "projectAbilitiesRead": 0,
+      "thrown": [],
+      "substituted": []
+     },
+     "libraryPrepared": false,
+     "nativeDescriptions": []
+    }
+   }
+  }
+ },
+ {
+  "session": "20270101T182538Z slf-confirm-second",
+  "launch": "01-windows",
+  "step": "kmgStolenLandsGraph_graph",
+  "record": {
+   "provider": {
+    "present": true,
+    "enabled": true,
+    "active": true,
+    "loaded": true,
+    "hasAssembly": true,
+    "version": "1.0.0",
+    "initialized": true,
+    "settings": {
+     "FixBloodthirst": true,
+     "FixStalwartDefenderInternalFortitude": true,
+     "FixCreateUndeadSummoningDescriptor": true,
+     "FixAnimateDeadSummoningDescriptor": true,
+     "FixTacticalLeaderTacticianDuration": true,
+     "FixArcaneProtectionCompulsions": true,
+     "FixArtificeDomainAuraDR": true,
+     "FixArtificeDomainEcclesitheurgeSpells": true,
+     "FixSunDomainNimbusDC": true,
+     "FixArmoredHulkSwiftness": true,
+     "FixDarknessDomainMoonfireLycanthropes": true,
+     "FixAsmodeusFavoredWeapon": true,
+     "FixBlackSaltAbilityDamage": true,
+     "FixDivineInterventionReach": true,
+     "FixDazeImmunity": true,
+     "FixStagHelmetInsightBonus": true,
+     "FixAmethystRingName": false,
+     "FixBracersOfArcheryDescriptions": true,
+     "FixDuranceEnchantmentName": true,
+     "FixStalwartDefenderIncreasedDR": true,
+     "FixWeaponGroupAttackBonus": true,
+     "FixMagusSpellCombatActionType": true,
+     "FixMagusSpellstrikeOnFailedCast": true,
+     "FixChargeTooltipRange": true,
+     "SortClassListAlphabetically": true,
+     "SortRaceListAlphabetically": true,
+     "EnableDebugLogging": false
+    }
+   },
+   "facts": {
+    "provider.active": true,
+    "provider.fixDaze": true,
+    "build.count": 1,
+    "build.returned": true,
+    "build.nativeAlreadyFixed": false,
+    "build.leftNativeUnchanged": true,
+    "marker.registered": true,
+    "native.marker.targeting": true,
+    "native.marker.guard": true,
+    "native.marker.grants": 1,
+    "native.own.targeting": true,
+    "native.own.guard": true,
+    "own.present": true,
+    "own.executables": 1,
+    "own.marker.targeting": true,
+    "own.marker.guard": true,
+    "own.marker.grants": 0,
+    "own.own.targeting": true,
+    "own.sharesObjectsWithNative": 0,
+    "stagHelmet.replaced": true,
+    "product.disposition": "shared",
+    "library.identitiesOnce": 5
+   },
+   "libraryPatches": [
+    {
+     "owner": "KingmakerGunslinger",
+     "index": 0,
+     "priority": 400
+    },
+    {
+     "owner": "StolenLandsFixes",
+     "index": 1,
+     "priority": 400
+    }
+   ],
+   "nativeSha256": "f9f57c8e486fc983b0a94ef1a57c655c1e3b30ce1ee2aed996295363ae73d4af",
+   "ownSha256": "6cb2f7bc501642c1ca4efabd860d35382b45ca211870728f6ecb01cddc8f8560",
+   "ownBuffSha256": "9676c142a34aeeb6b568b9edab92552fe8f12ddffcf27c9be0ae491c70174812",
+   "ownImmunitySha256": "46229930a879d3ebdb0198774af4eac1150f8d210aaded9cb369df595408ac8d"
+  }
+ },
+ {
+  "session": "20270101T182538Z slf-confirm-second",
+  "launch": "01-windows",
+  "step": "kmgStolenLandsDaze_windows",
+  "record": {
+   "script": "windows",
+   "expectedWindows": "shared",
+   "cases": [
+    {
+     "pair": "wizard 1 then wizard 2",
+     "target": "unit 1",
+     "first": {
+      "result": "Success",
+      "started": true,
+      "acted": true,
+      "resolved": true,
+      "at": 43238.862,
+      "caster": "wizard 1"
+     },
+     "during": {
+      "at": 43238.862,
+      "canTarget": false,
+      "otherTarget": true,
+      "aiScore": null,
+      "aiScoreOther": null,
+      "markers": [
+       {
+        "buff": "StolenLandsFixes_DazeImmunityBuff",
+        "caster": "unit 2",
+        "end": 43298.484,
+        "remaining": 59.62
+       }
+      ]
+     },
+     "duringOrder": {
+      "result": "Interrupt",
+      "started": true,
+      "acted": false,
+      "resolved": false,
+      "at": 43238.896,
+      "caster": "wizard 2"
+     },
+     "after": {
+      "at": 43273.507,
+      "canTarget": false,
+      "otherTarget": true,
+      "aiScore": null,
+      "aiScoreOther": null,
+      "markers": [
+       {
+        "buff": "StolenLandsFixes_DazeImmunityBuff",
+        "caster": "unit 2",
+        "end": 43298.484,
+        "remaining": 24.98
+       }
+      ]
+     },
+     "afterOrder": {
+      "result": "Interrupt",
+      "started": true,
+      "acted": false,
+      "resolved": false,
+      "at": 43273.54,
+      "caster": "wizard 2"
+     },
+     "window": {
+      "applied": 43238.484,
+      "end": 43298.484,
+      "lastPresent": 43298.456999999995,
+      "firstAbsent": 43298.490999999995
+     },
+     "eligibleAgain": true,
+     "recast": {
+      "result": "Success",
+      "started": true,
+      "acted": true,
+      "resolved": true,
+      "at": 43304.852,
+      "caster": "wizard 2"
+     }
+    },
+    {
+     "pair": "wizard 1 then lillend 1",
+     "target": "unit 3",
+     "first": {
+      "result": "Success",
+      "started": true,
+      "acted": true,
+      "resolved": true,
+      "at": 43240.952,
+      "caster": "wizard 1"
+     },
+     "during": {
+      "at": 43240.952,
+      "canTarget": false,
+      "otherTarget": true,
+      "aiScore": 0.0,
+      "aiScoreOther": 1.0,
+      "markers": [
+       {
+        "buff": "StolenLandsFixes_DazeImmunityBuff",
+        "caster": "unit 2",
+        "end": 43300.585999999996,
+        "remaining": 59.63
+       }
+      ]
+     },
+     "duringOrder": {
+      "result": "Interrupt",
+      "started": true,
+      "acted": false,
+      "resolved": false,
+      "at": 43240.986,
+      "caster": "lillend 1"
+     },
+     "after": {
+      "at": 43275.604,
+      "canTarget": false,
+      "otherTarget": true,
+      "aiScore": 0.0,
+      "aiScoreOther": 1.0,
+      "markers": [
+       {
+        "buff": "StolenLandsFixes_DazeImmunityBuff",
+        "caster": "unit 2",
+        "end": 43300.585999999996,
+        "remaining": 24.98
+       }
+      ]
+     },
+     "afterOrder": {
+      "result": "Interrupt",
+      "started": true,
+      "acted": false,
+      "resolved": false,
+      "at": 43275.636999999995,
+      "caster": "lillend 1"
+     },
+     "window": {
+      "applied": 43240.585999999996,
+      "end": 43300.585999999996,
+      "lastPresent": 43300.56,
+      "firstAbsent": 43300.593
+     },
+     "eligibleAgain": true,
+     "recast": {
+      "result": "Success",
+      "started": true,
+      "acted": true,
+      "resolved": true,
+      "at": 43305.951,
+      "caster": "lillend 1"
+     }
+    },
+    {
+     "pair": "lillend 1 then wizard 1",
+     "target": "unit 4",
+     "first": {
+      "result": "Success",
+      "started": true,
+      "acted": true,
+      "resolved": true,
+      "at": 43242.138,
+      "caster": "lillend 1"
+     },
+     "during": {
+      "at": 43242.138,
+      "canTarget": false,
+      "otherTarget": true,
+      "aiScore": null,
+      "aiScoreOther": null,
+      "markers": [
+       {
+        "buff": "KMG_Summoning_FeyCelestial_LillendAzata_DazeImmunity",
+        "caster": "unit 5",
+        "end": 43301.587999999996,
+        "remaining": 59.45
+       }
+      ]
+     },
+     "duringOrder": {
+      "result": "Interrupt",
+      "started": true,
+      "acted": false,
+      "resolved": false,
+      "at": 43242.172,
+      "caster": "wizard 1"
+     },
+     "after": {
+      "at": 43276.602999999996,
+      "canTarget": false,
+      "otherTarget": true,
+      "aiScore": null,
+      "aiScoreOther": null,
+      "markers": [
+       {
+        "buff": "KMG_Summoning_FeyCelestial_LillendAzata_DazeImmunity",
+        "caster": "unit 5",
+        "end": 43301.587999999996,
+        "remaining": 24.98
+       }
+      ]
+     },
+     "afterOrder": {
+      "result": "Interrupt",
+      "started": true,
+      "acted": false,
+      "resolved": false,
+      "at": 43276.636,
+      "caster": "wizard 1"
+     },
+     "window": {
+      "applied": 43241.587999999996,
+      "end": 43301.587999999996,
+      "lastPresent": 43301.562,
+      "firstAbsent": 43301.594
+     },
+     "eligibleAgain": true,
+     "recast": {
+      "result": "Success",
+      "started": true,
+      "acted": true,
+      "resolved": true,
+      "at": 43308.019,
+      "caster": "wizard 1"
+     }
+    },
+    {
+     "pair": "lillend 1 then lillend 2",
+     "target": "unit 6",
+     "first": {
+      "result": "Success",
+      "started": true,
+      "acted": true,
+      "resolved": true,
+      "at": 43243.268,
+      "caster": "lillend 1"
+     },
+     "during": {
+      "at": 43243.268,
+      "canTarget": false,
+      "otherTarget": true,
+      "aiScore": 0.0,
+      "aiScoreOther": 1.0,
+      "markers": [
+       {
+        "buff": "KMG_Summoning_FeyCelestial_LillendAzata_DazeImmunity",
+        "caster": "unit 5",
+        "end": 43302.77,
+        "remaining": 59.5
+       }
+      ]
+     },
+     "duringOrder": {
+      "result": "Interrupt",
+      "started": true,
+      "acted": false,
+      "resolved": false,
+      "at": 43243.301,
+      "caster": "lillend 2"
+     },
+     "after": {
+      "at": 43277.799,
+      "canTarget": false,
+      "otherTarget": true,
+      "aiScore": 0.0,
+      "aiScoreOther": 1.0,
+      "markers": [
+       {
+        "buff": "KMG_Summoning_FeyCelestial_LillendAzata_DazeImmunity",
+        "caster": "unit 5",
+        "end": 43302.77,
+        "remaining": 24.97
+       }
+      ]
+     },
+     "afterOrder": {
+      "result": "Interrupt",
+      "started": true,
+      "acted": false,
+      "resolved": false,
+      "at": 43277.829999999994,
+      "caster": "lillend 2"
+     },
+     "window": {
+      "applied": 43242.77,
+      "end": 43302.77,
+      "lastPresent": 43302.759,
+      "firstAbsent": 43302.792
+     },
+     "eligibleAgain": true,
+     "recast": {
+      "result": "Success",
+      "started": true,
+      "acted": true,
+      "resolved": true,
+      "at": 43309.119,
+      "caster": "lillend 2"
+     }
+    }
+   ],
+   "findings": []
+  }
+ },
+ {
+  "session": "20270101T182538Z slf-confirm-second",
+  "launch": "02-queues-outcomes",
+  "step": "kmgStolenLandsDaze_queues",
+  "record": {
+   "script": "queues",
+   "expectedWindows": "shared",
+   "cases": [
+    {
+     "pair": "wizard 1 then wizard 2",
+     "as": "two commands",
+     "delay": 0.3,
+     "target": "unit 7",
+     "firstLegalWhenGiven": true,
+     "secondLegalWhenGiven": true,
+     "secondStartedBeforeEitherEffect": true,
+     "first": {
+      "result": "Success",
+      "started": true,
+      "acted": true,
+      "resolved": true,
+      "at": 43238.841
+     },
+     "second": {
+      "result": "Interrupt",
+      "started": true,
+      "acted": false,
+      "resolved": false,
+      "at": 43238.841
+     },
+     "landedFirst": "wizard 1",
+     "markers": [
+      {
+       "buff": "StolenLandsFixes_DazeImmunityBuff",
+       "caster": "unit 8",
+       "end": 43298.46,
+       "remaining": 59.62
+      }
+     ]
+    },
+    {
+     "pair": "wizard 1 then wizard 2",
+     "as": "two commands, summary",
+     "overlapped": true,
+     "seenInOrder": true
+    },
+    {
+     "pair": "wizard 1 then wizard 2",
+     "as": "two casts in one frame",
+     "target": "unit 9",
+     "markers": [
+      {
+       "buff": "StolenLandsFixes_DazeImmunityBuff",
+       "caster": "unit 8",
+       "end": 43298.875,
+       "remaining": 60.0
+      }
+     ],
+     "savingThrows": 2
+    },
+    {
+     "pair": "wizard 1 then wizard 2",
+     "as": "the first is saved against",
+     "target": "unit 10",
+     "markers": [
+      {
+       "buff": "StolenLandsFixes_DazeImmunityBuff",
+       "caster": "unit 11",
+       "end": 43298.915,
+       "remaining": 60.0
+      }
+     ]
+    },
+    {
+     "pair": "wizard 1 then lillend 1",
+     "as": "two commands",
+     "delay": 0.3,
+     "target": "unit 12",
+     "firstLegalWhenGiven": true,
+     "secondLegalWhenGiven": true,
+     "secondStartedBeforeEitherEffect": true,
+     "first": {
+      "result": "Interrupt",
+      "started": true,
+      "acted": false,
+      "resolved": false,
+      "at": 43240.369
+     },
+     "second": {
+      "result": "Success",
+      "started": true,
+      "acted": true,
+      "resolved": true,
+      "at": 43240.369
+     },
+     "landedFirst": "lillend 1",
+     "markers": [
+      {
+       "buff": "KMG_Summoning_FeyCelestial_LillendAzata_DazeImmunity",
+       "caster": "unit 13",
+       "end": 43299.873,
+       "remaining": 59.5
+      }
+     ]
+    },
+    {
+     "pair": "wizard 1 then lillend 1",
+     "as": "two commands",
+     "delay": 0.6,
+     "target": "unit 14",
+     "firstLegalWhenGiven": true,
+     "secondLegalWhenGiven": true,
+     "secondStartedBeforeEitherEffect": true,
+     "first": {
+      "result": "Interrupt",
+      "started": true,
+      "acted": false,
+      "resolved": false,
+      "at": 43242.136
+     },
+     "second": {
+      "result": "Success",
+      "started": true,
+      "acted": true,
+      "resolved": true,
+      "at": 43242.136
+     },
+     "landedFirst": "lillend 1",
+     "markers": [
+      {
+       "buff": "KMG_Summoning_FeyCelestial_LillendAzata_DazeImmunity",
+       "caster": "unit 13",
+       "end": 43301.634999999995,
+       "remaining": 59.5
+      }
+     ]
+    },
+    {
+     "pair": "wizard 1 then lillend 1",
+     "as": "two commands",
+     "delay": 0.9,
+     "target": "unit 15",
+     "firstLegalWhenGiven": true,
+     "secondLegalWhenGiven": true,
+     "secondStartedBeforeEitherEffect": true,
+     "first": {
+      "result": "Interrupt",
+      "started": true,
+      "acted": false,
+      "resolved": false,
+      "at": 43244.181
+     },
+     "second": {
+      "result": "Success",
+      "started": true,
+      "acted": true,
+      "resolved": true,
+      "at": 43244.181
+     },
+     "landedFirst": "lillend 1",
+     "markers": [
+      {
+       "buff": "KMG_Summoning_FeyCelestial_LillendAzata_DazeImmunity",
+       "caster": "unit 13",
+       "end": 43303.682,
+       "remaining": 59.5
+      }
+     ]
+    },
+    {
+     "pair": "wizard 1 then lillend 1",
+     "as": "two commands, summary",
+     "overlapped": true,
+     "seenInOrder": false
+    },
+    {
+     "pair": "wizard 1 then lillend 1",
+     "as": "two casts in one frame",
+     "target": "unit 16",
+     "markers": [
+      {
+       "buff": "StolenLandsFixes_DazeImmunityBuff",
+       "caster": "unit 8",
+       "end": 43304.215,
+       "remaining": 60.0
+      }
+     ],
+     "savingThrows": 2
+    },
+    {
+     "pair": "wizard 1 then lillend 1",
+     "as": "the first is saved against",
+     "target": "unit 17",
+     "markers": [
+      {
+       "buff": "KMG_Summoning_FeyCelestial_LillendAzata_DazeImmunity",
+       "caster": "unit 13",
+       "end": 43304.25,
+       "remaining": 60.0
+      }
+     ]
+    },
+    {
+     "pair": "lillend 1 then wizard 1",
+     "as": "two commands",
+     "delay": 0.3,
+     "target": "unit 18",
+     "firstLegalWhenGiven": true,
+     "secondLegalWhenGiven": true,
+     "secondStartedBeforeEitherEffect": true,
+     "first": {
+      "result": "Success",
+      "started": true,
+      "acted": true,
+      "resolved": true,
+      "at": 43245.367999999995
+     },
+     "second": {
+      "result": "Interrupt",
+      "started": true,
+      "acted": false,
+      "resolved": false,
+      "at": 43245.367999999995
+     },
+     "landedFirst": "lillend 1",
+     "markers": [
+      {
+       "buff": "KMG_Summoning_FeyCelestial_LillendAzata_DazeImmunity",
+       "caster": "unit 13",
+       "end": 43304.847,
+       "remaining": 59.48
+      }
+     ]
+    },
+    {
+     "pair": "lillend 1 then wizard 1",
+     "as": "two commands, summary",
+     "overlapped": true,
+     "seenInOrder": true
+    },
+    {
+     "pair": "lillend 1 then wizard 1",
+     "as": "two casts in one frame",
+     "target": "unit 19",
+     "markers": [
+      {
+       "buff": "KMG_Summoning_FeyCelestial_LillendAzata_DazeImmunity",
+       "caster": "unit 13",
+       "end": 43305.401,
+       "remaining": 60.0
+      }
+     ],
+     "savingThrows": 2
+    },
+    {
+     "pair": "lillend 1 then wizard 1",
+     "as": "the first is saved against",
+     "target": "unit 20",
+     "markers": [
+      {
+       "buff": "StolenLandsFixes_DazeImmunityBuff",
+       "caster": "unit 8",
+       "end": 43305.441,
+       "remaining": 60.0
+      }
+     ]
+    },
+    {
+     "pair": "lillend 1 then lillend 2",
+     "as": "two commands",
+     "delay": 0.3,
+     "target": "unit 21",
+     "firstLegalWhenGiven": true,
+     "secondLegalWhenGiven": true,
+     "secondStartedBeforeEitherEffect": true,
+     "first": {
+      "result": "Success",
+      "started": true,
+      "acted": true,
+      "resolved": true,
+      "at": 43246.534999999996
+     },
+     "second": {
+      "result": "Interrupt",
+      "started": true,
+      "acted": false,
+      "resolved": false,
+      "at": 43246.534999999996
+     },
+     "landedFirst": "lillend 1",
+     "markers": [
+      {
+       "buff": "KMG_Summoning_FeyCelestial_LillendAzata_DazeImmunity",
+       "caster": "unit 13",
+       "end": 43306.068,
+       "remaining": 59.53
+      }
+     ]
+    },
+    {
+     "pair": "lillend 1 then lillend 2",
+     "as": "two commands, summary",
+     "overlapped": true,
+     "seenInOrder": true
+    },
+    {
+     "pair": "lillend 1 then lillend 2",
+     "as": "two casts in one frame",
+     "target": "unit 22",
+     "markers": [
+      {
+       "buff": "KMG_Summoning_FeyCelestial_LillendAzata_DazeImmunity",
+       "caster": "unit 13",
+       "end": 43306.568,
+       "remaining": 60.0
+      }
+     ],
+     "savingThrows": 2
+    },
+    {
+     "pair": "lillend 1 then lillend 2",
+     "as": "the first is saved against",
+     "target": "unit 23",
+     "markers": [
+      {
+       "buff": "KMG_Summoning_FeyCelestial_LillendAzata_DazeImmunity",
+       "caster": "unit 24",
+       "end": 43306.606,
+       "remaining": 60.0
+      }
+     ]
+    }
+   ],
+   "findings": []
+  }
+ },
+ {
+  "session": "20270101T182538Z slf-confirm-second",
+  "launch": "02-queues-outcomes",
+  "step": "kmgStolenLandsDaze_outcomes",
+  "record": {
+   "script": "outcomes",
+   "expectedWindows": "shared",
+   "cases": [
+    {
+     "caster": "wizard 1",
+     "as": "legality",
+     "fourHitDiceOrLess": true,
+     "moreThanFourHitDice": false,
+     "notHumanoid": false,
+     "strong": "BanditLeader 10",
+     "beast": "Wolf Wolf",
+     "casterLevel": 1,
+     "dc": 13
+    },
+    {
+     "caster": "wizard 1",
+     "as": "the target fails",
+     "target": "unit 25",
+     "cast": {
+      "result": "Success",
+      "started": true,
+      "acted": true,
+      "resolved": true,
+      "at": 43256.731999999996,
+      "caster": "wizard 1"
+     },
+     "markers": [
+      {
+       "buff": "StolenLandsFixes_DazeImmunityBuff",
+       "caster": "unit 26",
+       "end": 43316.364,
+       "remaining": 59.63
+      }
+     ]
+    },
+    {
+     "caster": "wizard 1",
+     "as": "the target saves",
+     "target": "unit 27",
+     "cast": {
+      "result": "Success",
+      "started": true,
+      "acted": true,
+      "resolved": true,
+      "at": 43258.795,
+      "caster": "wizard 1"
+     },
+     "markers": []
+    },
+    {
+     "caster": "wizard 1",
+     "as": "the target resists",
+     "target": "unit 28",
+     "cast": {
+      "result": "Success",
+      "started": true,
+      "acted": true,
+      "resolved": true,
+      "at": 43260.886999999995,
+      "caster": "wizard 1"
+     },
+     "markers": []
+    },
+    {
+     "caster": "wizard 1",
+     "as": "the target is immune to the effect",
+     "target": "unit 29",
+     "cast": {
+      "result": "Success",
+      "started": true,
+      "acted": true,
+      "resolved": true,
+      "at": 43262.952,
+      "caster": "wizard 1"
+     },
+     "markers": [
+      {
+       "buff": "StolenLandsFixes_DazeImmunityBuff",
+       "caster": "unit 26",
+       "end": 43322.585999999996,
+       "remaining": 59.63
+      }
+     ]
+    },
+    {
+     "caster": "lillend 1",
+     "as": "legality",
+     "fourHitDiceOrLess": true,
+     "moreThanFourHitDice": false,
+     "notHumanoid": false,
+     "strong": "BanditLeader 10",
+     "beast": "Wolf Wolf",
+     "casterLevel": 7,
+     "dc": 14
+    },
+    {
+     "caster": "lillend 1",
+     "as": "the target fails",
+     "target": "unit 30",
+     "cast": {
+      "result": "Success",
+      "started": true,
+      "acted": true,
+      "resolved": true,
+      "at": 43267.115999999995,
+      "caster": "lillend 1"
+     },
+     "markers": [
+      {
+       "buff": "KMG_Summoning_FeyCelestial_LillendAzata_DazeImmunity",
+       "caster": "unit 31",
+       "end": 43326.617,
+       "remaining": 59.5
+      }
+     ]
+    },
+    {
+     "caster": "lillend 1",
+     "as": "the target saves",
+     "target": "unit 32",
+     "cast": {
+      "result": "Success",
+      "started": true,
+      "acted": true,
+      "resolved": true,
+      "at": 43268.215,
+      "caster": "lillend 1"
+     },
+     "markers": []
+    },
+    {
+     "caster": "lillend 1",
+     "as": "the target resists",
+     "target": "unit 33",
+     "cast": {
+      "result": "Success",
+      "started": true,
+      "acted": true,
+      "resolved": true,
+      "at": 43269.316,
+      "caster": "lillend 1"
+     },
+     "markers": []
+    },
+    {
+     "caster": "lillend 1",
+     "as": "the target is immune to the effect",
+     "target": "unit 34",
+     "cast": {
+      "result": "Success",
+      "started": true,
+      "acted": true,
+      "resolved": true,
+      "at": 43270.415,
+      "caster": "lillend 1"
+     },
+     "markers": []
+    }
+   ],
+   "findings": []
+  }
+ },
+ {
+  "session": "20270101T184218Z slf-own-checks",
+  "launch": "03-chargen-class-screen",
+  "step": "kmgInitialization_chargen",
+  "record": {
+   "loaderEntryActive": true,
+   "mainState": "Loaded",
+   "blueprintsInitialized": true,
+   "blueprintsFailed": false,
+   "contextFailed": false,
+   "failureChain": [],
+   "environment": {
+    "currentLocale": "enGB",
+    "currentPackLocale": "enGB",
+    "currentPackStrings": 41806,
+    "unassignedStringResolvesTo": "",
+    "emptyKeyResolvesTo": "",
+    "unknownKeyResolvesTo": "[unknown key: KmgLoaderCompatHarness.UnknownKeyProbe]",
+    "conditions": {
+     "blankResolutions": 325,
+     "nullResolutions": 0,
+     "gritUiPass": {
+      "installed": false,
+      "firstPassStillOpen": false,
+      "firstPassStoppedOnDescriptionOf": null,
+      "passesOpened": 0,
+      "passesCompleted": 0,
+      "projectAbilityDescriptionReads": 0,
+      "projectAbilitiesRead": 0,
+      "thrown": [],
+      "substituted": []
+     },
+     "libraryPrepared": false,
+     "nativeDescriptions": []
+    }
+   }
+  }
  }
 ]

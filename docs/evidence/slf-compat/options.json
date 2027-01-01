@@ -4119,5 +4119,1277 @@
     "20270101T143059Z slf-undead-first"
    ]
   }
+ ],
+ "magus/magus.sword.standard.works.cast": [
+  {
+   "value": "Success, Standard, slot spent",
+   "sessions": [
+    "20270101T183417Z slf-magus-first",
+    "20270101T183827Z slf-magus-only",
+    "20270101T190649Z slf-magus-first",
+    "20270101T191119Z slf-magus-only",
+    "20270101T191902Z slf-magus-first",
+    "20270101T192337Z slf-magus-only"
+   ]
+  }
+ ],
+ "magus/magus.sword.standard.works.opportunity": [
+  {
+   "value": true,
+   "sessions": [
+    "20270101T183417Z slf-magus-first",
+    "20270101T183827Z slf-magus-only",
+    "20270101T190649Z slf-magus-first",
+    "20270101T191119Z slf-magus-only",
+    "20270101T191902Z slf-magus-first",
+    "20270101T192337Z slf-magus-only"
+   ]
+  }
+ ],
+ "magus/magus.sword.standard.works.strikeBuff": [
+  {
+   "value": "seen True, afterwards True",
+   "sessions": [
+    "20270101T183417Z slf-magus-first",
+    "20270101T183827Z slf-magus-only",
+    "20270101T190649Z slf-magus-first",
+    "20270101T191119Z slf-magus-only",
+    "20270101T191902Z slf-magus-first",
+    "20270101T192337Z slf-magus-only"
+   ]
+  }
+ ],
+ "magus/magus.sword.standard.works.attacks": [
+  {
+   "value": "ordered by the cast 1, next order 1, penalty False, spell casts 2, working 2",
+   "sessions": [
+    "20270101T183417Z slf-magus-first",
+    "20270101T183827Z slf-magus-only"
+   ]
+  },
+  {
+   "value": "ordered by the cast 1, next order 1, penalty False, spell casts 2, working 2, concentration checks 0",
+   "sessions": [
+    "20270101T190649Z slf-magus-first",
+    "20270101T191119Z slf-magus-only",
+    "20270101T191902Z slf-magus-first",
+    "20270101T192337Z slf-magus-only"
+   ]
+  }
+ ],
+ "magus/magus.sword.standard.fails.cast": [
+  {
+   "value": "Fail, Standard, slot spent",
+   "sessions": [
+    "20270101T183417Z slf-magus-first",
+    "20270101T183827Z slf-magus-only",
+    "20270101T190649Z slf-magus-first",
+    "20270101T191119Z slf-magus-only",
+    "20270101T191902Z slf-magus-first",
+    "20270101T192337Z slf-magus-only"
+   ]
+  }
+ ],
+ "magus/magus.sword.standard.fails.opportunity": [
+  {
+   "value": true,
+   "sessions": [
+    "20270101T183417Z slf-magus-first",
+    "20270101T183827Z slf-magus-only",
+    "20270101T190649Z slf-magus-first",
+    "20270101T191119Z slf-magus-only",
+    "20270101T191902Z slf-magus-first",
+    "20270101T192337Z slf-magus-only"
+   ]
+  }
+ ],
+ "magus/magus.sword.standard.fails.strikeBuff": [
+  {
+   "value": "seen False, afterwards False",
+   "sessions": [
+    "20270101T183417Z slf-magus-first",
+    "20270101T183827Z slf-magus-only",
+    "20270101T190649Z slf-magus-first",
+    "20270101T191119Z slf-magus-only",
+    "20270101T191902Z slf-magus-first",
+    "20270101T192337Z slf-magus-only"
+   ]
+  }
+ ],
+ "magus/magus.sword.standard.fails.attacks": [
+  {
+   "value": "ordered by the cast 0, next order 1, penalty True, spell casts 1, working 0",
+   "sessions": [
+    "20270101T183417Z slf-magus-first",
+    "20270101T183827Z slf-magus-only"
+   ]
+  },
+  {
+   "value": "ordered by the cast 0, next order 1, penalty True, spell casts 1, working 0, concentration checks 1",
+   "sessions": [
+    "20270101T190649Z slf-magus-first",
+    "20270101T191119Z slf-magus-only",
+    "20270101T191902Z slf-magus-first",
+    "20270101T192337Z slf-magus-only"
+   ]
+  }
+ ],
+ "magus/magus.sword.standard.refused.cast": [
+  {
+   "value": "Fail, Standard, slot kept",
+   "sessions": [
+    "20270101T183417Z slf-magus-first",
+    "20270101T183827Z slf-magus-only",
+    "20270101T190649Z slf-magus-first",
+    "20270101T191119Z slf-magus-only",
+    "20270101T191902Z slf-magus-first",
+    "20270101T192337Z slf-magus-only"
+   ]
+  }
+ ],
+ "magus/magus.sword.standard.refused.opportunity": [
+  {
+   "value": true,
+   "sessions": [
+    "20270101T183417Z slf-magus-first",
+    "20270101T183827Z slf-magus-only",
+    "20270101T190649Z slf-magus-first",
+    "20270101T191119Z slf-magus-only",
+    "20270101T191902Z slf-magus-first",
+    "20270101T192337Z slf-magus-only"
+   ]
+  }
+ ],
+ "magus/magus.sword.standard.refused.strikeBuff": [
+  {
+   "value": "seen False, afterwards False",
+   "sessions": [
+    "20270101T183417Z slf-magus-first",
+    "20270101T183827Z slf-magus-only",
+    "20270101T190649Z slf-magus-first",
+    "20270101T191119Z slf-magus-only",
+    "20270101T191902Z slf-magus-first",
+    "20270101T192337Z slf-magus-only"
+   ]
+  }
+ ],
+ "magus/magus.sword.standard.refused.attacks": [
+  {
+   "value": "ordered by the cast 0, next order 1, penalty True, spell casts 0, working 0",
+   "sessions": [
+    "20270101T183417Z slf-magus-first",
+    "20270101T183827Z slf-magus-only"
+   ]
+  },
+  {
+   "value": "ordered by the cast 0, next order 1, penalty True, spell casts 0, working 0, concentration checks 1",
+   "sessions": [
+    "20270101T190649Z slf-magus-first",
+    "20270101T191119Z slf-magus-only",
+    "20270101T191902Z slf-magus-first",
+    "20270101T192337Z slf-magus-only"
+   ]
+  }
+ ],
+ "magus/magus.sword.standard.failsWhileHolding.cast": [
+  {
+   "value": "Fail, Standard, slot spent",
+   "sessions": [
+    "20270101T183417Z slf-magus-first",
+    "20270101T183827Z slf-magus-only",
+    "20270101T190649Z slf-magus-first",
+    "20270101T191119Z slf-magus-only",
+    "20270101T191902Z slf-magus-first",
+    "20270101T192337Z slf-magus-only"
+   ]
+  }
+ ],
+ "magus/magus.sword.standard.failsWhileHolding.opportunity": [
+  {
+   "value": true,
+   "sessions": [
+    "20270101T183417Z slf-magus-first",
+    "20270101T183827Z slf-magus-only",
+    "20270101T190649Z slf-magus-first",
+    "20270101T191119Z slf-magus-only",
+    "20270101T191902Z slf-magus-first",
+    "20270101T192337Z slf-magus-only"
+   ]
+  }
+ ],
+ "magus/magus.sword.standard.failsWhileHolding.strikeBuff": [
+  {
+   "value": "seen True, afterwards True",
+   "sessions": [
+    "20270101T183417Z slf-magus-first",
+    "20270101T183827Z slf-magus-only",
+    "20270101T190649Z slf-magus-first",
+    "20270101T191119Z slf-magus-only",
+    "20270101T191902Z slf-magus-first",
+    "20270101T192337Z slf-magus-only"
+   ]
+  }
+ ],
+ "magus/magus.sword.standard.failsWhileHolding.attacks": [
+  {
+   "value": "ordered by the cast 0, next order 2, penalty True, spell casts 1, working 0",
+   "sessions": [
+    "20270101T183417Z slf-magus-first",
+    "20270101T183827Z slf-magus-only"
+   ]
+  },
+  {
+   "value": "ordered by the cast 0, next order 2, penalty True, spell casts 1, working 0, concentration checks 1",
+   "sessions": [
+    "20270101T190649Z slf-magus-first",
+    "20270101T191119Z slf-magus-only",
+    "20270101T191902Z slf-magus-first",
+    "20270101T192337Z slf-magus-only"
+   ]
+  }
+ ],
+ "magus/magus.sword.standard.refusedWhileHolding.cast": [
+  {
+   "value": "Fail, Standard, slot kept",
+   "sessions": [
+    "20270101T183417Z slf-magus-first",
+    "20270101T183827Z slf-magus-only",
+    "20270101T190649Z slf-magus-first",
+    "20270101T191119Z slf-magus-only",
+    "20270101T191902Z slf-magus-first",
+    "20270101T192337Z slf-magus-only"
+   ]
+  }
+ ],
+ "magus/magus.sword.standard.refusedWhileHolding.opportunity": [
+  {
+   "value": true,
+   "sessions": [
+    "20270101T183417Z slf-magus-first",
+    "20270101T183827Z slf-magus-only",
+    "20270101T190649Z slf-magus-first",
+    "20270101T191119Z slf-magus-only",
+    "20270101T191902Z slf-magus-first",
+    "20270101T192337Z slf-magus-only"
+   ]
+  }
+ ],
+ "magus/magus.sword.standard.refusedWhileHolding.strikeBuff": [
+  {
+   "value": "seen True, afterwards True",
+   "sessions": [
+    "20270101T183417Z slf-magus-first",
+    "20270101T183827Z slf-magus-only",
+    "20270101T190649Z slf-magus-first",
+    "20270101T191119Z slf-magus-only",
+    "20270101T191902Z slf-magus-first",
+    "20270101T192337Z slf-magus-only"
+   ]
+  }
+ ],
+ "magus/magus.sword.standard.refusedWhileHolding.attacks": [
+  {
+   "value": "ordered by the cast 0, next order 2, penalty True, spell casts 0, working 0",
+   "sessions": [
+    "20270101T183417Z slf-magus-first",
+    "20270101T183827Z slf-magus-only"
+   ]
+  },
+  {
+   "value": "ordered by the cast 0, next order 2, penalty True, spell casts 0, working 0, concentration checks 1",
+   "sessions": [
+    "20270101T190649Z slf-magus-first",
+    "20270101T191119Z slf-magus-only",
+    "20270101T191902Z slf-magus-first",
+    "20270101T192337Z slf-magus-only"
+   ]
+  }
+ ],
+ "magus/magus.sword.swift.works.cast": [
+  {
+   "value": "Success, Swift, slot spent",
+   "sessions": [
+    "20270101T183417Z slf-magus-first",
+    "20270101T183827Z slf-magus-only",
+    "20270101T190649Z slf-magus-first",
+    "20270101T191119Z slf-magus-only",
+    "20270101T191902Z slf-magus-first",
+    "20270101T192337Z slf-magus-only"
+   ]
+  }
+ ],
+ "magus/magus.sword.swift.works.opportunity": [
+  {
+   "value": false,
+   "sessions": [
+    "20270101T183417Z slf-magus-first",
+    "20270101T183827Z slf-magus-only",
+    "20270101T190649Z slf-magus-first",
+    "20270101T191119Z slf-magus-only",
+    "20270101T191902Z slf-magus-first",
+    "20270101T192337Z slf-magus-only"
+   ]
+  }
+ ],
+ "magus/magus.sword.swift.works.strikeBuff": [
+  {
+   "value": "seen False, afterwards False",
+   "sessions": [
+    "20270101T183417Z slf-magus-first",
+    "20270101T183827Z slf-magus-only",
+    "20270101T190649Z slf-magus-first",
+    "20270101T191119Z slf-magus-only",
+    "20270101T191902Z slf-magus-first",
+    "20270101T192337Z slf-magus-only"
+   ]
+  }
+ ],
+ "magus/magus.sword.swift.works.attacks": [
+  {
+   "value": "ordered by the cast 1, next order 1, penalty False, spell casts 2, working 2",
+   "sessions": [
+    "20270101T183417Z slf-magus-first",
+    "20270101T183827Z slf-magus-only"
+   ]
+  },
+  {
+   "value": "ordered by the cast 1, next order 1, penalty False, spell casts 2, working 2, concentration checks 0",
+   "sessions": [
+    "20270101T190649Z slf-magus-first",
+    "20270101T191119Z slf-magus-only",
+    "20270101T191902Z slf-magus-first",
+    "20270101T192337Z slf-magus-only"
+   ]
+  }
+ ],
+ "magus/magus.sword.swift.fails.cast": [
+  {
+   "value": "Fail, Swift, slot spent",
+   "sessions": [
+    "20270101T183417Z slf-magus-first",
+    "20270101T183827Z slf-magus-only",
+    "20270101T190649Z slf-magus-first",
+    "20270101T191119Z slf-magus-only",
+    "20270101T191902Z slf-magus-first",
+    "20270101T192337Z slf-magus-only"
+   ]
+  }
+ ],
+ "magus/magus.sword.swift.fails.opportunity": [
+  {
+   "value": false,
+   "sessions": [
+    "20270101T183417Z slf-magus-first",
+    "20270101T183827Z slf-magus-only",
+    "20270101T190649Z slf-magus-first",
+    "20270101T191119Z slf-magus-only",
+    "20270101T191902Z slf-magus-first",
+    "20270101T192337Z slf-magus-only"
+   ]
+  }
+ ],
+ "magus/magus.sword.swift.fails.strikeBuff": [
+  {
+   "value": "seen False, afterwards False",
+   "sessions": [
+    "20270101T183417Z slf-magus-first",
+    "20270101T183827Z slf-magus-only",
+    "20270101T190649Z slf-magus-first",
+    "20270101T191119Z slf-magus-only",
+    "20270101T191902Z slf-magus-first",
+    "20270101T192337Z slf-magus-only"
+   ]
+  }
+ ],
+ "magus/magus.sword.swift.fails.attacks": [
+  {
+   "value": "ordered by the cast 0, next order 1, penalty False, spell casts 1, working 0",
+   "sessions": [
+    "20270101T183417Z slf-magus-first",
+    "20270101T183827Z slf-magus-only"
+   ]
+  },
+  {
+   "value": "ordered by the cast 0, next order 1, penalty False, spell casts 1, working 0, concentration checks 0",
+   "sessions": [
+    "20270101T190649Z slf-magus-first",
+    "20270101T191119Z slf-magus-only",
+    "20270101T191902Z slf-magus-first",
+    "20270101T192337Z slf-magus-only"
+   ]
+  }
+ ],
+ "magus/magus.sword.fullRound.works.cast": [
+  {
+   "value": "Fail, Standard full-round, slot spent",
+   "sessions": [
+    "20270101T183417Z slf-magus-first"
+   ]
+  },
+  {
+   "value": "Success, Standard full-round, slot spent",
+   "sessions": [
+    "20270101T183827Z slf-magus-only",
+    "20270101T190649Z slf-magus-first",
+    "20270101T191119Z slf-magus-only",
+    "20270101T191902Z slf-magus-first",
+    "20270101T192337Z slf-magus-only"
+   ]
+  }
+ ],
+ "magus/magus.sword.fullRound.works.opportunity": [
+  {
+   "value": false,
+   "sessions": [
+    "20270101T183417Z slf-magus-first",
+    "20270101T183827Z slf-magus-only",
+    "20270101T190649Z slf-magus-first",
+    "20270101T191119Z slf-magus-only",
+    "20270101T191902Z slf-magus-first",
+    "20270101T192337Z slf-magus-only"
+   ]
+  }
+ ],
+ "magus/magus.sword.fullRound.works.strikeBuff": [
+  {
+   "value": "seen False, afterwards False",
+   "sessions": [
+    "20270101T183417Z slf-magus-first",
+    "20270101T183827Z slf-magus-only",
+    "20270101T190649Z slf-magus-first",
+    "20270101T191119Z slf-magus-only",
+    "20270101T191902Z slf-magus-first",
+    "20270101T192337Z slf-magus-only"
+   ]
+  }
+ ],
+ "magus/magus.sword.fullRound.works.attacks": [
+  {
+   "value": "ordered by the cast 0, next order 1, penalty False, spell casts 0, working 0",
+   "sessions": [
+    "20270101T183417Z slf-magus-first"
+   ]
+  },
+  {
+   "value": "ordered by the cast 0, next order 1, penalty False, spell casts 1, working 1",
+   "sessions": [
+    "20270101T183827Z slf-magus-only"
+   ]
+  },
+  {
+   "value": "ordered by the cast 0, next order 1, penalty False, spell casts 1, working 1, concentration checks 1",
+   "sessions": [
+    "20270101T190649Z slf-magus-first",
+    "20270101T191119Z slf-magus-only",
+    "20270101T191902Z slf-magus-first",
+    "20270101T192337Z slf-magus-only"
+   ]
+  }
+ ],
+ "magus/magus.sword.fullRound.fails.cast": [
+  {
+   "value": "Fail, Standard full-round, slot spent",
+   "sessions": [
+    "20270101T183417Z slf-magus-first",
+    "20270101T183827Z slf-magus-only",
+    "20270101T190649Z slf-magus-first",
+    "20270101T191119Z slf-magus-only",
+    "20270101T191902Z slf-magus-first",
+    "20270101T192337Z slf-magus-only"
+   ]
+  }
+ ],
+ "magus/magus.sword.fullRound.fails.opportunity": [
+  {
+   "value": false,
+   "sessions": [
+    "20270101T183417Z slf-magus-first",
+    "20270101T183827Z slf-magus-only",
+    "20270101T190649Z slf-magus-first",
+    "20270101T191119Z slf-magus-only",
+    "20270101T191902Z slf-magus-first",
+    "20270101T192337Z slf-magus-only"
+   ]
+  }
+ ],
+ "magus/magus.sword.fullRound.fails.strikeBuff": [
+  {
+   "value": "seen False, afterwards False",
+   "sessions": [
+    "20270101T183417Z slf-magus-first",
+    "20270101T183827Z slf-magus-only",
+    "20270101T190649Z slf-magus-first",
+    "20270101T191119Z slf-magus-only",
+    "20270101T191902Z slf-magus-first",
+    "20270101T192337Z slf-magus-only"
+   ]
+  }
+ ],
+ "magus/magus.sword.fullRound.fails.attacks": [
+  {
+   "value": "ordered by the cast 0, next order 1, penalty False, spell casts 1, working 0",
+   "sessions": [
+    "20270101T183417Z slf-magus-first",
+    "20270101T183827Z slf-magus-only"
+   ]
+  },
+  {
+   "value": "ordered by the cast 0, next order 1, penalty False, spell casts 1, working 0, concentration checks 1",
+   "sessions": [
+    "20270101T190649Z slf-magus-first",
+    "20270101T191119Z slf-magus-only",
+    "20270101T191902Z slf-magus-first",
+    "20270101T192337Z slf-magus-only"
+   ]
+  }
+ ],
+ "magus/magus.bow.standard.works.cast": [
+  {
+   "value": "Success, Standard, slot spent",
+   "sessions": [
+    "20270101T183417Z slf-magus-first",
+    "20270101T183827Z slf-magus-only",
+    "20270101T190649Z slf-magus-first",
+    "20270101T191119Z slf-magus-only",
+    "20270101T191902Z slf-magus-first",
+    "20270101T192337Z slf-magus-only"
+   ]
+  }
+ ],
+ "magus/magus.bow.standard.works.opportunity": [
+  {
+   "value": true,
+   "sessions": [
+    "20270101T183417Z slf-magus-first",
+    "20270101T183827Z slf-magus-only",
+    "20270101T190649Z slf-magus-first",
+    "20270101T191119Z slf-magus-only",
+    "20270101T191902Z slf-magus-first",
+    "20270101T192337Z slf-magus-only"
+   ]
+  }
+ ],
+ "magus/magus.bow.standard.works.strikeBuff": [
+  {
+   "value": "seen True, afterwards True",
+   "sessions": [
+    "20270101T183417Z slf-magus-first",
+    "20270101T183827Z slf-magus-only",
+    "20270101T190649Z slf-magus-first",
+    "20270101T191119Z slf-magus-only",
+    "20270101T191902Z slf-magus-first",
+    "20270101T192337Z slf-magus-only"
+   ]
+  }
+ ],
+ "magus/magus.bow.standard.works.attacks": [
+  {
+   "value": "ordered by the cast 2, next order 1, penalty True, spell casts 1, working 1",
+   "sessions": [
+    "20270101T183417Z slf-magus-first",
+    "20270101T183827Z slf-magus-only"
+   ]
+  },
+  {
+   "value": "ordered by the cast 2, next order 1, penalty True, spell casts 1, working 1, concentration checks 0",
+   "sessions": [
+    "20270101T190649Z slf-magus-first",
+    "20270101T191119Z slf-magus-only",
+    "20270101T191902Z slf-magus-first",
+    "20270101T192337Z slf-magus-only"
+   ]
+  }
+ ],
+ "magus/magus.bow.standard.fails.cast": [
+  {
+   "value": "Success, Standard, slot spent",
+   "sessions": [
+    "20270101T183417Z slf-magus-first",
+    "20270101T191902Z slf-magus-first",
+    "20270101T192337Z slf-magus-only"
+   ]
+  },
+  {
+   "value": "Interrupt, Standard, slot kept",
+   "sessions": [
+    "20270101T183827Z slf-magus-only",
+    "20270101T190649Z slf-magus-first",
+    "20270101T191119Z slf-magus-only"
+   ]
+  }
+ ],
+ "magus/magus.bow.standard.fails.opportunity": [
+  {
+   "value": true,
+   "sessions": [
+    "20270101T183417Z slf-magus-first",
+    "20270101T191902Z slf-magus-first",
+    "20270101T192337Z slf-magus-only"
+   ]
+  },
+  {
+   "value": false,
+   "sessions": [
+    "20270101T183827Z slf-magus-only",
+    "20270101T190649Z slf-magus-first",
+    "20270101T191119Z slf-magus-only"
+   ]
+  }
+ ],
+ "magus/magus.bow.standard.fails.strikeBuff": [
+  {
+   "value": "seen True, afterwards True",
+   "sessions": [
+    "20270101T183417Z slf-magus-first",
+    "20270101T191902Z slf-magus-first",
+    "20270101T192337Z slf-magus-only"
+   ]
+  },
+  {
+   "value": "seen False, afterwards False",
+   "sessions": [
+    "20270101T183827Z slf-magus-only",
+    "20270101T190649Z slf-magus-first",
+    "20270101T191119Z slf-magus-only"
+   ]
+  }
+ ],
+ "magus/magus.bow.standard.fails.attacks": [
+  {
+   "value": "ordered by the cast 2, next order 1, penalty True, spell casts 1, working 1",
+   "sessions": [
+    "20270101T183417Z slf-magus-first"
+   ]
+  },
+  {
+   "value": "ordered by the cast 0, next order 1, penalty False, spell casts 0, working 0",
+   "sessions": [
+    "20270101T183827Z slf-magus-only"
+   ]
+  },
+  {
+   "value": "ordered by the cast 0, next order 1, penalty False, spell casts 0, working 0, concentration checks 0",
+   "sessions": [
+    "20270101T190649Z slf-magus-first",
+    "20270101T191119Z slf-magus-only"
+   ]
+  },
+  {
+   "value": "ordered by the cast 2, next order 1, penalty True, spell casts 1, working 0, concentration checks 0",
+   "sessions": [
+    "20270101T191902Z slf-magus-first",
+    "20270101T192337Z slf-magus-only"
+   ]
+  }
+ ],
+ "magus/magus.bow.standard.refused.cast": [
+  {
+   "value": "Fail, Standard, slot kept",
+   "sessions": [
+    "20270101T183417Z slf-magus-first",
+    "20270101T183827Z slf-magus-only",
+    "20270101T191119Z slf-magus-only",
+    "20270101T191902Z slf-magus-first",
+    "20270101T192337Z slf-magus-only"
+   ]
+  },
+  {
+   "value": "Interrupt, Standard, slot kept",
+   "sessions": [
+    "20270101T190649Z slf-magus-first"
+   ]
+  }
+ ],
+ "magus/magus.bow.standard.refused.opportunity": [
+  {
+   "value": true,
+   "sessions": [
+    "20270101T183417Z slf-magus-first",
+    "20270101T183827Z slf-magus-only",
+    "20270101T191119Z slf-magus-only",
+    "20270101T191902Z slf-magus-first",
+    "20270101T192337Z slf-magus-only"
+   ]
+  },
+  {
+   "value": false,
+   "sessions": [
+    "20270101T190649Z slf-magus-first"
+   ]
+  }
+ ],
+ "magus/magus.bow.standard.refused.strikeBuff": [
+  {
+   "value": "seen False, afterwards False",
+   "sessions": [
+    "20270101T183417Z slf-magus-first",
+    "20270101T183827Z slf-magus-only",
+    "20270101T190649Z slf-magus-first",
+    "20270101T191119Z slf-magus-only",
+    "20270101T191902Z slf-magus-first",
+    "20270101T192337Z slf-magus-only"
+   ]
+  }
+ ],
+ "magus/magus.bow.standard.refused.attacks": [
+  {
+   "value": "ordered by the cast 0, next order 1, penalty True, spell casts 0, working 0",
+   "sessions": [
+    "20270101T183417Z slf-magus-first",
+    "20270101T183827Z slf-magus-only"
+   ]
+  },
+  {
+   "value": "ordered by the cast 0, next order 1, penalty False, spell casts 0, working 0, concentration checks 0",
+   "sessions": [
+    "20270101T190649Z slf-magus-first"
+   ]
+  },
+  {
+   "value": "ordered by the cast 0, next order 1, penalty True, spell casts 0, working 0, concentration checks 0",
+   "sessions": [
+    "20270101T191119Z slf-magus-only",
+    "20270101T191902Z slf-magus-first",
+    "20270101T192337Z slf-magus-only"
+   ]
+  }
+ ],
+ "magus/magus.bow.standard.failsWhileHolding.cast": [
+  {
+   "value": "Success, Standard, slot spent",
+   "sessions": [
+    "20270101T183417Z slf-magus-first",
+    "20270101T183827Z slf-magus-only",
+    "20270101T190649Z slf-magus-first",
+    "20270101T191119Z slf-magus-only",
+    "20270101T191902Z slf-magus-first",
+    "20270101T192337Z slf-magus-only"
+   ]
+  }
+ ],
+ "magus/magus.bow.standard.failsWhileHolding.opportunity": [
+  {
+   "value": true,
+   "sessions": [
+    "20270101T183417Z slf-magus-first",
+    "20270101T183827Z slf-magus-only",
+    "20270101T190649Z slf-magus-first",
+    "20270101T191119Z slf-magus-only",
+    "20270101T191902Z slf-magus-first",
+    "20270101T192337Z slf-magus-only"
+   ]
+  }
+ ],
+ "magus/magus.bow.standard.failsWhileHolding.strikeBuff": [
+  {
+   "value": "seen True, afterwards True",
+   "sessions": [
+    "20270101T183417Z slf-magus-first",
+    "20270101T183827Z slf-magus-only",
+    "20270101T190649Z slf-magus-first",
+    "20270101T191119Z slf-magus-only",
+    "20270101T191902Z slf-magus-first",
+    "20270101T192337Z slf-magus-only"
+   ]
+  }
+ ],
+ "magus/magus.bow.standard.failsWhileHolding.attacks": [
+  {
+   "value": "ordered by the cast 2, next order 1, penalty True, spell casts 1, working 1",
+   "sessions": [
+    "20270101T183417Z slf-magus-first",
+    "20270101T183827Z slf-magus-only"
+   ]
+  },
+  {
+   "value": "ordered by the cast 2, next order 1, penalty True, spell casts 1, working 0, concentration checks 0",
+   "sessions": [
+    "20270101T190649Z slf-magus-first",
+    "20270101T191119Z slf-magus-only",
+    "20270101T191902Z slf-magus-first",
+    "20270101T192337Z slf-magus-only"
+   ]
+  }
+ ],
+ "magus/magus.bow.standard.refusedWhileHolding.cast": [
+  {
+   "value": "Fail, Standard, slot kept",
+   "sessions": [
+    "20270101T183417Z slf-magus-first",
+    "20270101T190649Z slf-magus-first",
+    "20270101T191119Z slf-magus-only",
+    "20270101T191902Z slf-magus-first",
+    "20270101T192337Z slf-magus-only"
+   ]
+  },
+  {
+   "value": "Interrupt, Standard, slot kept",
+   "sessions": [
+    "20270101T183827Z slf-magus-only"
+   ]
+  }
+ ],
+ "magus/magus.bow.standard.refusedWhileHolding.opportunity": [
+  {
+   "value": true,
+   "sessions": [
+    "20270101T183417Z slf-magus-first",
+    "20270101T190649Z slf-magus-first",
+    "20270101T191119Z slf-magus-only",
+    "20270101T191902Z slf-magus-first",
+    "20270101T192337Z slf-magus-only"
+   ]
+  },
+  {
+   "value": false,
+   "sessions": [
+    "20270101T183827Z slf-magus-only"
+   ]
+  }
+ ],
+ "magus/magus.bow.standard.refusedWhileHolding.strikeBuff": [
+  {
+   "value": "seen True, afterwards True",
+   "sessions": [
+    "20270101T183417Z slf-magus-first",
+    "20270101T183827Z slf-magus-only",
+    "20270101T190649Z slf-magus-first",
+    "20270101T191119Z slf-magus-only",
+    "20270101T191902Z slf-magus-first",
+    "20270101T192337Z slf-magus-only"
+   ]
+  }
+ ],
+ "magus/magus.bow.standard.refusedWhileHolding.attacks": [
+  {
+   "value": "ordered by the cast 0, next order 2, penalty True, spell casts 0, working 0",
+   "sessions": [
+    "20270101T183417Z slf-magus-first"
+   ]
+  },
+  {
+   "value": "ordered by the cast 0, next order 2, penalty False, spell casts 0, working 0",
+   "sessions": [
+    "20270101T183827Z slf-magus-only"
+   ]
+  },
+  {
+   "value": "ordered by the cast 0, next order 2, penalty True, spell casts 0, working 0, concentration checks 0",
+   "sessions": [
+    "20270101T190649Z slf-magus-first",
+    "20270101T191119Z slf-magus-only",
+    "20270101T191902Z slf-magus-first",
+    "20270101T192337Z slf-magus-only"
+   ]
+  }
+ ],
+ "magus/magus.bow.swift.works.cast": [
+  {
+   "value": "Success, Swift, slot spent",
+   "sessions": [
+    "20270101T183417Z slf-magus-first",
+    "20270101T183827Z slf-magus-only",
+    "20270101T190649Z slf-magus-first",
+    "20270101T191119Z slf-magus-only",
+    "20270101T191902Z slf-magus-first",
+    "20270101T192337Z slf-magus-only"
+   ]
+  }
+ ],
+ "magus/magus.bow.swift.works.opportunity": [
+  {
+   "value": false,
+   "sessions": [
+    "20270101T183417Z slf-magus-first",
+    "20270101T183827Z slf-magus-only",
+    "20270101T190649Z slf-magus-first",
+    "20270101T191119Z slf-magus-only",
+    "20270101T191902Z slf-magus-first",
+    "20270101T192337Z slf-magus-only"
+   ]
+  }
+ ],
+ "magus/magus.bow.swift.works.strikeBuff": [
+  {
+   "value": "seen False, afterwards False",
+   "sessions": [
+    "20270101T183417Z slf-magus-first",
+    "20270101T183827Z slf-magus-only",
+    "20270101T190649Z slf-magus-first",
+    "20270101T191119Z slf-magus-only",
+    "20270101T191902Z slf-magus-first",
+    "20270101T192337Z slf-magus-only"
+   ]
+  }
+ ],
+ "magus/magus.bow.swift.works.attacks": [
+  {
+   "value": "ordered by the cast 0, next order 1, penalty False, spell casts 1, working 1",
+   "sessions": [
+    "20270101T183417Z slf-magus-first",
+    "20270101T183827Z slf-magus-only"
+   ]
+  },
+  {
+   "value": "ordered by the cast 0, next order 1, penalty False, spell casts 1, working 1, concentration checks 0",
+   "sessions": [
+    "20270101T190649Z slf-magus-first",
+    "20270101T191119Z slf-magus-only",
+    "20270101T191902Z slf-magus-first",
+    "20270101T192337Z slf-magus-only"
+   ]
+  }
+ ],
+ "magus/magus.bow.swift.fails.cast": [
+  {
+   "value": "Fail, Swift, slot spent",
+   "sessions": [
+    "20270101T183417Z slf-magus-first",
+    "20270101T183827Z slf-magus-only",
+    "20270101T190649Z slf-magus-first",
+    "20270101T191119Z slf-magus-only",
+    "20270101T191902Z slf-magus-first",
+    "20270101T192337Z slf-magus-only"
+   ]
+  }
+ ],
+ "magus/magus.bow.swift.fails.opportunity": [
+  {
+   "value": false,
+   "sessions": [
+    "20270101T183417Z slf-magus-first",
+    "20270101T183827Z slf-magus-only",
+    "20270101T190649Z slf-magus-first",
+    "20270101T191119Z slf-magus-only",
+    "20270101T191902Z slf-magus-first",
+    "20270101T192337Z slf-magus-only"
+   ]
+  }
+ ],
+ "magus/magus.bow.swift.fails.strikeBuff": [
+  {
+   "value": "seen False, afterwards False",
+   "sessions": [
+    "20270101T183417Z slf-magus-first",
+    "20270101T183827Z slf-magus-only",
+    "20270101T190649Z slf-magus-first",
+    "20270101T191119Z slf-magus-only",
+    "20270101T191902Z slf-magus-first",
+    "20270101T192337Z slf-magus-only"
+   ]
+  }
+ ],
+ "magus/magus.bow.swift.fails.attacks": [
+  {
+   "value": "ordered by the cast 0, next order 1, penalty False, spell casts 1, working 0",
+   "sessions": [
+    "20270101T183417Z slf-magus-first",
+    "20270101T183827Z slf-magus-only"
+   ]
+  },
+  {
+   "value": "ordered by the cast 0, next order 1, penalty False, spell casts 1, working 0, concentration checks 0",
+   "sessions": [
+    "20270101T190649Z slf-magus-first",
+    "20270101T191119Z slf-magus-only",
+    "20270101T191902Z slf-magus-first",
+    "20270101T192337Z slf-magus-only"
+   ]
+  }
+ ],
+ "magus/magus.bow.fullRound.works.cast": [
+  {
+   "value": "Success, Standard full-round, slot spent",
+   "sessions": [
+    "20270101T183417Z slf-magus-first",
+    "20270101T183827Z slf-magus-only",
+    "20270101T190649Z slf-magus-first",
+    "20270101T191119Z slf-magus-only",
+    "20270101T191902Z slf-magus-first",
+    "20270101T192337Z slf-magus-only"
+   ]
+  }
+ ],
+ "magus/magus.bow.fullRound.works.opportunity": [
+  {
+   "value": false,
+   "sessions": [
+    "20270101T183417Z slf-magus-first",
+    "20270101T183827Z slf-magus-only",
+    "20270101T190649Z slf-magus-first",
+    "20270101T191119Z slf-magus-only",
+    "20270101T191902Z slf-magus-first",
+    "20270101T192337Z slf-magus-only"
+   ]
+  }
+ ],
+ "magus/magus.bow.fullRound.works.strikeBuff": [
+  {
+   "value": "seen False, afterwards False",
+   "sessions": [
+    "20270101T183417Z slf-magus-first",
+    "20270101T183827Z slf-magus-only",
+    "20270101T190649Z slf-magus-first",
+    "20270101T191119Z slf-magus-only",
+    "20270101T191902Z slf-magus-first",
+    "20270101T192337Z slf-magus-only"
+   ]
+  }
+ ],
+ "magus/magus.bow.fullRound.works.attacks": [
+  {
+   "value": "ordered by the cast 0, next order 1, penalty False, spell casts 1, working 1",
+   "sessions": [
+    "20270101T183417Z slf-magus-first",
+    "20270101T183827Z slf-magus-only"
+   ]
+  },
+  {
+   "value": "ordered by the cast 0, next order 1, penalty False, spell casts 1, working 1, concentration checks 0",
+   "sessions": [
+    "20270101T190649Z slf-magus-first",
+    "20270101T191119Z slf-magus-only",
+    "20270101T191902Z slf-magus-first",
+    "20270101T192337Z slf-magus-only"
+   ]
+  }
+ ],
+ "magus/magus.bow.fullRound.fails.cast": [
+  {
+   "value": "Fail, Standard full-round, slot spent",
+   "sessions": [
+    "20270101T183417Z slf-magus-first",
+    "20270101T183827Z slf-magus-only",
+    "20270101T190649Z slf-magus-first",
+    "20270101T191119Z slf-magus-only",
+    "20270101T191902Z slf-magus-first",
+    "20270101T192337Z slf-magus-only"
+   ]
+  }
+ ],
+ "magus/magus.bow.fullRound.fails.opportunity": [
+  {
+   "value": false,
+   "sessions": [
+    "20270101T183417Z slf-magus-first",
+    "20270101T183827Z slf-magus-only",
+    "20270101T190649Z slf-magus-first",
+    "20270101T191119Z slf-magus-only",
+    "20270101T191902Z slf-magus-first",
+    "20270101T192337Z slf-magus-only"
+   ]
+  }
+ ],
+ "magus/magus.bow.fullRound.fails.strikeBuff": [
+  {
+   "value": "seen False, afterwards False",
+   "sessions": [
+    "20270101T183417Z slf-magus-first",
+    "20270101T183827Z slf-magus-only",
+    "20270101T190649Z slf-magus-first",
+    "20270101T191119Z slf-magus-only",
+    "20270101T191902Z slf-magus-first",
+    "20270101T192337Z slf-magus-only"
+   ]
+  }
+ ],
+ "magus/magus.bow.fullRound.fails.attacks": [
+  {
+   "value": "ordered by the cast 0, next order 1, penalty False, spell casts 1, working 0",
+   "sessions": [
+    "20270101T183417Z slf-magus-first",
+    "20270101T183827Z slf-magus-only"
+   ]
+  },
+  {
+   "value": "ordered by the cast 0, next order 1, penalty False, spell casts 1, working 0, concentration checks 0",
+   "sessions": [
+    "20270101T190649Z slf-magus-first",
+    "20270101T191119Z slf-magus-only",
+    "20270101T191902Z slf-magus-first",
+    "20270101T192337Z slf-magus-only"
+   ]
+  }
+ ],
+ "magus/magus.sword.standard.losesConcentration.cast": [
+  {
+   "value": "Fail, Standard, slot spent",
+   "sessions": [
+    "20270101T190649Z slf-magus-first",
+    "20270101T191119Z slf-magus-only",
+    "20270101T191902Z slf-magus-first",
+    "20270101T192337Z slf-magus-only"
+   ]
+  }
+ ],
+ "magus/magus.sword.standard.losesConcentration.opportunity": [
+  {
+   "value": true,
+   "sessions": [
+    "20270101T190649Z slf-magus-first",
+    "20270101T191119Z slf-magus-only",
+    "20270101T191902Z slf-magus-first",
+    "20270101T192337Z slf-magus-only"
+   ]
+  }
+ ],
+ "magus/magus.sword.standard.losesConcentration.strikeBuff": [
+  {
+   "value": "seen False, afterwards False",
+   "sessions": [
+    "20270101T190649Z slf-magus-first",
+    "20270101T191119Z slf-magus-only",
+    "20270101T191902Z slf-magus-first",
+    "20270101T192337Z slf-magus-only"
+   ]
+  }
+ ],
+ "magus/magus.sword.standard.losesConcentration.attacks": [
+  {
+   "value": "ordered by the cast 0, next order 1, penalty True, spell casts 0, working 0, concentration checks 2",
+   "sessions": [
+    "20270101T190649Z slf-magus-first",
+    "20270101T191119Z slf-magus-only",
+    "20270101T191902Z slf-magus-first",
+    "20270101T192337Z slf-magus-only"
+   ]
+  }
+ ],
+ "magus/magus.sword.standard.weaponGone.cast": [
+  {
+   "value": "Interrupt, Standard, slot kept",
+   "sessions": [
+    "20270101T190649Z slf-magus-first",
+    "20270101T191119Z slf-magus-only",
+    "20270101T191902Z slf-magus-first",
+    "20270101T192337Z slf-magus-only"
+   ]
+  }
+ ],
+ "magus/magus.sword.standard.weaponGone.opportunity": [
+  {
+   "value": false,
+   "sessions": [
+    "20270101T190649Z slf-magus-first",
+    "20270101T191119Z slf-magus-only",
+    "20270101T191902Z slf-magus-first",
+    "20270101T192337Z slf-magus-only"
+   ]
+  }
+ ],
+ "magus/magus.sword.standard.weaponGone.strikeBuff": [
+  {
+   "value": "seen False, afterwards False",
+   "sessions": [
+    "20270101T190649Z slf-magus-first",
+    "20270101T191119Z slf-magus-only",
+    "20270101T191902Z slf-magus-first",
+    "20270101T192337Z slf-magus-only"
+   ]
+  }
+ ],
+ "magus/magus.sword.standard.weaponGone.attacks": [
+  {
+   "value": "ordered by the cast 0, next order 1, penalty False, spell casts 0, working 0, concentration checks 0",
+   "sessions": [
+    "20270101T190649Z slf-magus-first",
+    "20270101T191119Z slf-magus-only",
+    "20270101T191902Z slf-magus-first",
+    "20270101T192337Z slf-magus-only"
+   ]
+  }
+ ],
+ "magus/magus.bow.standard.losesConcentration.cast": [
+  {
+   "value": "Success, Standard, slot spent",
+   "sessions": [
+    "20270101T190649Z slf-magus-first",
+    "20270101T191119Z slf-magus-only",
+    "20270101T191902Z slf-magus-first",
+    "20270101T192337Z slf-magus-only"
+   ]
+  }
+ ],
+ "magus/magus.bow.standard.losesConcentration.opportunity": [
+  {
+   "value": true,
+   "sessions": [
+    "20270101T190649Z slf-magus-first",
+    "20270101T191119Z slf-magus-only",
+    "20270101T191902Z slf-magus-first",
+    "20270101T192337Z slf-magus-only"
+   ]
+  }
+ ],
+ "magus/magus.bow.standard.losesConcentration.strikeBuff": [
+  {
+   "value": "seen True, afterwards True",
+   "sessions": [
+    "20270101T190649Z slf-magus-first",
+    "20270101T191119Z slf-magus-only",
+    "20270101T191902Z slf-magus-first",
+    "20270101T192337Z slf-magus-only"
+   ]
+  }
+ ],
+ "magus/magus.bow.standard.losesConcentration.attacks": [
+  {
+   "value": "ordered by the cast 2, next order 1, penalty True, spell casts 1, working 1, concentration checks 0",
+   "sessions": [
+    "20270101T190649Z slf-magus-first",
+    "20270101T191119Z slf-magus-only",
+    "20270101T191902Z slf-magus-first",
+    "20270101T192337Z slf-magus-only"
+   ]
+  }
+ ],
+ "magus/magus.bow.standard.weaponGone.cast": [
+  {
+   "value": "Interrupt, Standard, slot kept",
+   "sessions": [
+    "20270101T190649Z slf-magus-first",
+    "20270101T191119Z slf-magus-only",
+    "20270101T191902Z slf-magus-first",
+    "20270101T192337Z slf-magus-only"
+   ]
+  }
+ ],
+ "magus/magus.bow.standard.weaponGone.opportunity": [
+  {
+   "value": false,
+   "sessions": [
+    "20270101T190649Z slf-magus-first",
+    "20270101T191119Z slf-magus-only",
+    "20270101T191902Z slf-magus-first",
+    "20270101T192337Z slf-magus-only"
+   ]
+  }
+ ],
+ "magus/magus.bow.standard.weaponGone.strikeBuff": [
+  {
+   "value": "seen False, afterwards False",
+   "sessions": [
+    "20270101T190649Z slf-magus-first",
+    "20270101T191119Z slf-magus-only",
+    "20270101T191902Z slf-magus-first",
+    "20270101T192337Z slf-magus-only"
+   ]
+  }
+ ],
+ "magus/magus.bow.standard.weaponGone.attacks": [
+  {
+   "value": "ordered by the cast 0, next order 0, penalty False, spell casts 0, working 0, concentration checks 0",
+   "sessions": [
+    "20270101T190649Z slf-magus-first"
+   ]
+  },
+  {
+   "value": "ordered by the cast 0, next order 1, penalty False, spell casts 0, working 0, concentration checks 0",
+   "sessions": [
+    "20270101T191119Z slf-magus-only",
+    "20270101T191902Z slf-magus-first",
+    "20270101T192337Z slf-magus-only"
+   ]
+  }
  ]
 }

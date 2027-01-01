@@ -1686,5 +1686,765 @@
    "ownerInstallUnchanged": true,
    "transactionSucceeded": true
   }
+ },
+ {
+  "session": "20270101T180854Z-umm-0.31.1-slf-daze-off",
+  "result": "PASS",
+  "machine": "DATA",
+  "loader": "umm-0.31.1",
+  "product": {
+   "version": "0.0.223",
+   "commit": "1e67705898dc12a4abe8605aad9a6a82330faa6c",
+   "zipSha256": "d585c715394fadfc1b4006e6a0b6e7a6fab7ac2770481cf6914b7c53651ad53d",
+   "dllSha256": "a90e80423d6260344c638e3285ede7d39656f7045051bec70cd39aa4eec4360d"
+  },
+  "harnessSha256": "04986cb7f093befed31954d710a589dec9312918047d8ff4aa20e1ef224c1fe2",
+  "launches": [
+   {
+    "label": "01-construction",
+    "verdict": "PASS",
+    "seconds": 198,
+    "problems": [],
+    "loadOrder": [
+     "StolenLandsFixes 1.0.0",
+     "KingmakerGunslinger 0.0.223",
+     "KmgLoaderCompatHarness 0.1.0"
+    ],
+    "stolenLands": {
+     "distribution": "nexus-512-1.0.0",
+     "version": "1.0.0",
+     "folder": "AStolenLandsFixes",
+     "switchedOff": false,
+     "sha256": "307a30e6e6dd62b6d465461a0f84389eed922fdf0c48abb1cc71e9a32423fd79",
+     "settings": {
+      "FixDazeImmunity": false
+     }
+    }
+   },
+   {
+    "label": "02-lillend-cantrips",
+    "verdict": "PASS",
+    "seconds": 234,
+    "problems": [],
+    "loadOrder": [
+     "StolenLandsFixes 1.0.0",
+     "KingmakerGunslinger 0.0.223",
+     "KmgLoaderCompatHarness 0.1.0"
+    ],
+    "stolenLands": {
+     "distribution": "nexus-512-1.0.0",
+     "version": "1.0.0",
+     "folder": "AStolenLandsFixes",
+     "switchedOff": false,
+     "sha256": "307a30e6e6dd62b6d465461a0f84389eed922fdf0c48abb1cc71e9a32423fd79",
+     "settings": {
+      "FixDazeImmunity": false
+     }
+    }
+   }
+  ],
+  "restoration": {
+   "ownership": "completed",
+   "registryRestore": "applied",
+   "registryRestored": true,
+   "ownerIntegrity": "verified",
+   "ownerSavesUnchanged": true,
+   "ownerInstallUnchanged": true,
+   "transactionSucceeded": true
+  }
+ },
+ {
+  "session": "20270101T181643Z-umm-0.31.1-slf-confirm-first",
+  "result": "FAIL",
+  "machine": "DATA",
+  "loader": "umm-0.31.1",
+  "product": {
+   "version": "0.0.223",
+   "commit": "1e67705898dc12a4abe8605aad9a6a82330faa6c",
+   "zipSha256": "d585c715394fadfc1b4006e6a0b6e7a6fab7ac2770481cf6914b7c53651ad53d",
+   "dllSha256": "a90e80423d6260344c638e3285ede7d39656f7045051bec70cd39aa4eec4360d"
+  },
+  "harnessSha256": "04986cb7f093befed31954d710a589dec9312918047d8ff4aa20e1ef224c1fe2",
+  "launches": [
+   {
+    "label": "01-windows",
+    "verdict": "PASS",
+    "seconds": 190,
+    "problems": [],
+    "loadOrder": [
+     "StolenLandsFixes 1.0.0",
+     "KingmakerGunslinger 0.0.223",
+     "KmgLoaderCompatHarness 0.1.0"
+    ],
+    "stolenLands": {
+     "distribution": "nexus-512-1.0.0",
+     "version": "1.0.0",
+     "folder": "AStolenLandsFixes",
+     "switchedOff": false,
+     "sha256": "307a30e6e6dd62b6d465461a0f84389eed922fdf0c48abb1cc71e9a32423fd79",
+     "settings": {}
+    }
+   },
+   {
+    "label": "02-queues-outcomes",
+    "verdict": "PASS",
+    "seconds": 141,
+    "problems": [],
+    "loadOrder": [
+     "StolenLandsFixes 1.0.0",
+     "KingmakerGunslinger 0.0.223",
+     "KmgLoaderCompatHarness 0.1.0"
+    ],
+    "stolenLands": {
+     "distribution": "nexus-512-1.0.0",
+     "version": "1.0.0",
+     "folder": "AStolenLandsFixes",
+     "switchedOff": false,
+     "sha256": "307a30e6e6dd62b6d465461a0f84389eed922fdf0c48abb1cc71e9a32423fd79",
+     "settings": {}
+    }
+   },
+   {
+    "label": "03-lillend-cantrips",
+    "verdict": "FAIL",
+    "seconds": 155,
+    "problems": [
+     "product disposable-expanded-summoning-sprint32-native-review: FAIL"
+    ],
+    "loadOrder": [
+     "StolenLandsFixes 1.0.0",
+     "KingmakerGunslinger 0.0.223",
+     "KmgLoaderCompatHarness 0.1.0"
+    ],
+    "stolenLands": {
+     "distribution": "nexus-512-1.0.0",
+     "version": "1.0.0",
+     "folder": "AStolenLandsFixes",
+     "switchedOff": false,
+     "sha256": "307a30e6e6dd62b6d465461a0f84389eed922fdf0c48abb1cc71e9a32423fd79",
+     "settings": {}
+    }
+   }
+  ],
+  "restoration": {
+   "ownership": "completed",
+   "registryRestore": "applied",
+   "registryRestored": true,
+   "ownerIntegrity": "verified",
+   "ownerSavesUnchanged": true,
+   "ownerInstallUnchanged": true,
+   "transactionSucceeded": true
+  }
+ },
+ {
+  "session": "20270101T182538Z-umm-0.31.1-slf-confirm-second",
+  "result": "PASS",
+  "machine": "DATA",
+  "loader": "umm-0.31.1",
+  "product": {
+   "version": "0.0.223",
+   "commit": "1e67705898dc12a4abe8605aad9a6a82330faa6c",
+   "zipSha256": "d585c715394fadfc1b4006e6a0b6e7a6fab7ac2770481cf6914b7c53651ad53d",
+   "dllSha256": "a90e80423d6260344c638e3285ede7d39656f7045051bec70cd39aa4eec4360d"
+  },
+  "harnessSha256": "04986cb7f093befed31954d710a589dec9312918047d8ff4aa20e1ef224c1fe2",
+  "launches": [
+   {
+    "label": "01-windows",
+    "verdict": "PASS",
+    "seconds": 178,
+    "problems": [],
+    "loadOrder": [
+     "KingmakerGunslinger 0.0.223",
+     "KmgLoaderCompatHarness 0.1.0",
+     "StolenLandsFixes 1.0.0"
+    ],
+    "stolenLands": {
+     "distribution": "nexus-512-1.0.0",
+     "version": "1.0.0",
+     "folder": "StolenLandsFixes",
+     "switchedOff": false,
+     "sha256": "307a30e6e6dd62b6d465461a0f84389eed922fdf0c48abb1cc71e9a32423fd79",
+     "settings": {}
+    }
+   },
+   {
+    "label": "02-queues-outcomes",
+    "verdict": "PASS",
+    "seconds": 141,
+    "problems": [],
+    "loadOrder": [
+     "KingmakerGunslinger 0.0.223",
+     "KmgLoaderCompatHarness 0.1.0",
+     "StolenLandsFixes 1.0.0"
+    ],
+    "stolenLands": {
+     "distribution": "nexus-512-1.0.0",
+     "version": "1.0.0",
+     "folder": "StolenLandsFixes",
+     "switchedOff": false,
+     "sha256": "307a30e6e6dd62b6d465461a0f84389eed922fdf0c48abb1cc71e9a32423fd79",
+     "settings": {}
+    }
+   },
+   {
+    "label": "03-lillend-cantrips",
+    "verdict": "PASS",
+    "seconds": 168,
+    "problems": [],
+    "loadOrder": [
+     "KingmakerGunslinger 0.0.223",
+     "KmgLoaderCompatHarness 0.1.0",
+     "StolenLandsFixes 1.0.0"
+    ],
+    "stolenLands": {
+     "distribution": "nexus-512-1.0.0",
+     "version": "1.0.0",
+     "folder": "StolenLandsFixes",
+     "switchedOff": false,
+     "sha256": "307a30e6e6dd62b6d465461a0f84389eed922fdf0c48abb1cc71e9a32423fd79",
+     "settings": {}
+    }
+   }
+  ],
+  "restoration": {
+   "ownership": "completed",
+   "registryRestore": "applied",
+   "registryRestored": true,
+   "ownerIntegrity": "verified",
+   "ownerSavesUnchanged": true,
+   "ownerInstallUnchanged": true,
+   "transactionSucceeded": true
+  }
+ },
+ {
+  "session": "20270101T183417Z-umm-0.31.1-slf-magus-first",
+  "result": "PASS",
+  "machine": "DATA",
+  "loader": "umm-0.31.1",
+  "product": {
+   "version": "0.0.223",
+   "commit": "1e67705898dc12a4abe8605aad9a6a82330faa6c",
+   "zipSha256": "d585c715394fadfc1b4006e6a0b6e7a6fab7ac2770481cf6914b7c53651ad53d",
+   "dllSha256": "a90e80423d6260344c638e3285ede7d39656f7045051bec70cd39aa4eec4360d"
+  },
+  "harnessSha256": "04986cb7f093befed31954d710a589dec9312918047d8ff4aa20e1ef224c1fe2",
+  "launches": [
+   {
+    "label": "01-magus",
+    "verdict": "PASS",
+    "seconds": 221,
+    "problems": [],
+    "loadOrder": [
+     "StolenLandsFixes 1.0.0",
+     "KingmakerGunslinger 0.0.223",
+     "KmgLoaderCompatHarness 0.1.0"
+    ],
+    "stolenLands": {
+     "distribution": "nexus-512-1.0.0",
+     "version": "1.0.0",
+     "folder": "AStolenLandsFixes",
+     "switchedOff": false,
+     "sha256": "307a30e6e6dd62b6d465461a0f84389eed922fdf0c48abb1cc71e9a32423fd79",
+     "settings": {}
+    }
+   }
+  ],
+  "restoration": {
+   "ownership": "completed",
+   "registryRestore": "applied",
+   "registryRestored": true,
+   "ownerIntegrity": "verified",
+   "ownerSavesUnchanged": true,
+   "ownerInstallUnchanged": true,
+   "transactionSucceeded": true
+  }
+ },
+ {
+  "session": "20270101T183827Z-umm-0.31.1-slf-magus-only",
+  "result": "PASS",
+  "machine": "DATA",
+  "loader": "umm-0.31.1",
+  "product": {
+   "version": "0.0.223",
+   "commit": "1e67705898dc12a4abe8605aad9a6a82330faa6c",
+   "zipSha256": "d585c715394fadfc1b4006e6a0b6e7a6fab7ac2770481cf6914b7c53651ad53d",
+   "dllSha256": "a90e80423d6260344c638e3285ede7d39656f7045051bec70cd39aa4eec4360d"
+  },
+  "harnessSha256": "04986cb7f093befed31954d710a589dec9312918047d8ff4aa20e1ef224c1fe2",
+  "launches": [
+   {
+    "label": "01-magus",
+    "verdict": "PASS",
+    "seconds": 202,
+    "problems": [],
+    "loadOrder": [
+     "StolenLandsFixes 1.0.0",
+     "KmgLoaderCompatHarness 0.1.0"
+    ],
+    "stolenLands": {
+     "distribution": "nexus-512-1.0.0",
+     "version": "1.0.0",
+     "folder": "AStolenLandsFixes",
+     "switchedOff": false,
+     "sha256": "307a30e6e6dd62b6d465461a0f84389eed922fdf0c48abb1cc71e9a32423fd79",
+     "settings": {}
+    }
+   }
+  ],
+  "restoration": {
+   "ownership": "completed",
+   "registryRestore": "applied",
+   "registryRestored": true,
+   "ownerIntegrity": "verified",
+   "ownerSavesUnchanged": true,
+   "ownerInstallUnchanged": true,
+   "transactionSucceeded": true
+  }
+ },
+ {
+  "session": "20270101T184218Z-umm-0.31.1-slf-own-checks",
+  "result": "FAIL",
+  "machine": "DATA",
+  "loader": "umm-0.31.1",
+  "product": {
+   "version": "0.0.223",
+   "commit": "1e67705898dc12a4abe8605aad9a6a82330faa6c",
+   "zipSha256": "d585c715394fadfc1b4006e6a0b6e7a6fab7ac2770481cf6914b7c53651ad53d",
+   "dllSha256": "a90e80423d6260344c638e3285ede7d39656f7045051bec70cd39aa4eec4360d"
+  },
+  "harnessSha256": "04986cb7f093befed31954d710a589dec9312918047d8ff4aa20e1ef224c1fe2",
+  "launches": [
+   {
+    "label": "01-dual-pistols-feint",
+    "verdict": "PASS",
+    "seconds": 111,
+    "problems": [],
+    "loadOrder": [
+     "StolenLandsFixes 1.0.0",
+     "KingmakerGunslinger 0.0.223",
+     "KmgLoaderCompatHarness 0.1.0"
+    ],
+    "stolenLands": {
+     "distribution": "nexus-512-1.0.0",
+     "version": "1.0.0",
+     "folder": "AStolenLandsFixes",
+     "switchedOff": false,
+     "sha256": "307a30e6e6dd62b6d465461a0f84389eed922fdf0c48abb1cc71e9a32423fd79",
+     "settings": {}
+    }
+   },
+   {
+    "label": "02-core",
+    "verdict": "PASS",
+    "seconds": 263,
+    "problems": [],
+    "loadOrder": [
+     "StolenLandsFixes 1.0.0",
+     "KingmakerGunslinger 0.0.223",
+     "KmgLoaderCompatHarness 0.1.0"
+    ],
+    "stolenLands": {
+     "distribution": "nexus-512-1.0.0",
+     "version": "1.0.0",
+     "folder": "AStolenLandsFixes",
+     "switchedOff": false,
+     "sha256": "307a30e6e6dd62b6d465461a0f84389eed922fdf0c48abb1cc71e9a32423fd79",
+     "settings": {}
+    }
+   },
+   {
+    "label": "03-chargen-class-screen",
+    "verdict": "PASS",
+    "seconds": 94,
+    "problems": [],
+    "loadOrder": [
+     "StolenLandsFixes 1.0.0",
+     "KingmakerGunslinger 0.0.223",
+     "KmgLoaderCompatHarness 0.1.0"
+    ],
+    "stolenLands": {
+     "distribution": "nexus-512-1.0.0",
+     "version": "1.0.0",
+     "folder": "AStolenLandsFixes",
+     "switchedOff": false,
+     "sha256": "307a30e6e6dd62b6d465461a0f84389eed922fdf0c48abb1cc71e9a32423fd79",
+     "settings": {}
+    }
+   },
+   {
+    "label": "04-gunslinger-creation-commit",
+    "verdict": "FAIL",
+    "seconds": 82,
+    "problems": [
+     "product disposable-gunslinger-creation-commit: FAIL"
+    ],
+    "loadOrder": [
+     "StolenLandsFixes 1.0.0",
+     "KingmakerGunslinger 0.0.223",
+     "KmgLoaderCompatHarness 0.1.0"
+    ],
+    "stolenLands": {
+     "distribution": "nexus-512-1.0.0",
+     "version": "1.0.0",
+     "folder": "AStolenLandsFixes",
+     "switchedOff": false,
+     "sha256": "307a30e6e6dd62b6d465461a0f84389eed922fdf0c48abb1cc71e9a32423fd79",
+     "settings": {}
+    }
+   },
+   {
+    "label": "05-gunslinger-levelup-commit",
+    "verdict": "PASS",
+    "seconds": 81,
+    "problems": [],
+    "loadOrder": [
+     "StolenLandsFixes 1.0.0",
+     "KingmakerGunslinger 0.0.223",
+     "KmgLoaderCompatHarness 0.1.0"
+    ],
+    "stolenLands": {
+     "distribution": "nexus-512-1.0.0",
+     "version": "1.0.0",
+     "folder": "AStolenLandsFixes",
+     "switchedOff": false,
+     "sha256": "307a30e6e6dd62b6d465461a0f84389eed922fdf0c48abb1cc71e9a32423fd79",
+     "settings": {}
+    }
+   },
+   {
+    "label": "06-tooltips",
+    "verdict": "PASS",
+    "seconds": 115,
+    "problems": [],
+    "loadOrder": [
+     "StolenLandsFixes 1.0.0",
+     "KingmakerGunslinger 0.0.223",
+     "KmgLoaderCompatHarness 0.1.0"
+    ],
+    "stolenLands": {
+     "distribution": "nexus-512-1.0.0",
+     "version": "1.0.0",
+     "folder": "AStolenLandsFixes",
+     "switchedOff": false,
+     "sha256": "307a30e6e6dd62b6d465461a0f84389eed922fdf0c48abb1cc71e9a32423fd79",
+     "settings": {}
+    }
+   }
+  ],
+  "restoration": {
+   "ownership": "completed",
+   "registryRestore": "applied",
+   "registryRestored": true,
+   "ownerIntegrity": "verified",
+   "ownerSavesUnchanged": true,
+   "ownerInstallUnchanged": true,
+   "transactionSucceeded": true
+  }
+ },
+ {
+  "session": "20270101T185516Z-umm-0.31.1-slf-spellstrike",
+  "result": "PASS",
+  "machine": "DATA",
+  "loader": "umm-0.31.1",
+  "product": {
+   "version": "0.0.223",
+   "commit": "1e67705898dc12a4abe8605aad9a6a82330faa6c",
+   "zipSha256": "d585c715394fadfc1b4006e6a0b6e7a6fab7ac2770481cf6914b7c53651ad53d",
+   "dllSha256": "a90e80423d6260344c638e3285ede7d39656f7045051bec70cd39aa4eec4360d"
+  },
+  "harnessSha256": "04986cb7f093befed31954d710a589dec9312918047d8ff4aa20e1ef224c1fe2",
+  "launches": [
+   {
+    "label": "01-spellstrike",
+    "verdict": "PASS",
+    "seconds": 659,
+    "problems": [],
+    "loadOrder": [
+     "StolenLandsFixes 1.0.0",
+     "CallOfTheWild 1.14.4c-2.1",
+     "KingmakerGunslinger 0.0.223",
+     "KmgLoaderCompatHarness 0.1.0",
+     "RacesUnleashed 1.0.11",
+     "TweakOrTreat 1.1.0",
+     "ZFavoredClass 1.3.1"
+    ],
+    "stolenLands": {
+     "distribution": "nexus-512-1.0.0",
+     "version": "1.0.0",
+     "folder": "AStolenLandsFixes",
+     "switchedOff": false,
+     "sha256": "307a30e6e6dd62b6d465461a0f84389eed922fdf0c48abb1cc71e9a32423fd79",
+     "settings": {}
+    }
+   }
+  ],
+  "restoration": {
+   "ownership": "completed",
+   "registryRestore": "applied",
+   "registryRestored": true,
+   "ownerIntegrity": "verified",
+   "ownerSavesUnchanged": true,
+   "ownerInstallUnchanged": true,
+   "transactionSucceeded": true
+  }
+ },
+ {
+  "session": "20270101T190649Z-umm-0.31.1-slf-magus-first",
+  "result": "PASS",
+  "machine": "DATA",
+  "loader": "umm-0.31.1",
+  "product": {
+   "version": "0.0.223",
+   "commit": "1e67705898dc12a4abe8605aad9a6a82330faa6c",
+   "zipSha256": "d585c715394fadfc1b4006e6a0b6e7a6fab7ac2770481cf6914b7c53651ad53d",
+   "dllSha256": "a90e80423d6260344c638e3285ede7d39656f7045051bec70cd39aa4eec4360d"
+  },
+  "harnessSha256": "ed57242b2e7d1a80bb4bfc1746a8247c040e489f62ff09ac3af855f6b76aa90e",
+  "launches": [
+   {
+    "label": "01-magus",
+    "verdict": "PASS",
+    "seconds": 241,
+    "problems": [],
+    "loadOrder": [
+     "StolenLandsFixes 1.0.0",
+     "KingmakerGunslinger 0.0.223",
+     "KmgLoaderCompatHarness 0.1.0"
+    ],
+    "stolenLands": {
+     "distribution": "nexus-512-1.0.0",
+     "version": "1.0.0",
+     "folder": "AStolenLandsFixes",
+     "switchedOff": false,
+     "sha256": "307a30e6e6dd62b6d465461a0f84389eed922fdf0c48abb1cc71e9a32423fd79",
+     "settings": {}
+    }
+   }
+  ],
+  "restoration": {
+   "ownership": "completed",
+   "registryRestore": "applied",
+   "registryRestored": true,
+   "ownerIntegrity": "verified",
+   "ownerSavesUnchanged": true,
+   "ownerInstallUnchanged": true,
+   "transactionSucceeded": true
+  }
+ },
+ {
+  "session": "20270101T191119Z-umm-0.31.1-slf-magus-only",
+  "result": "PASS",
+  "machine": "DATA",
+  "loader": "umm-0.31.1",
+  "product": {
+   "version": "0.0.223",
+   "commit": "1e67705898dc12a4abe8605aad9a6a82330faa6c",
+   "zipSha256": "d585c715394fadfc1b4006e6a0b6e7a6fab7ac2770481cf6914b7c53651ad53d",
+   "dllSha256": "a90e80423d6260344c638e3285ede7d39656f7045051bec70cd39aa4eec4360d"
+  },
+  "harnessSha256": "ed57242b2e7d1a80bb4bfc1746a8247c040e489f62ff09ac3af855f6b76aa90e",
+  "launches": [
+   {
+    "label": "01-magus",
+    "verdict": "PASS",
+    "seconds": 225,
+    "problems": [],
+    "loadOrder": [
+     "StolenLandsFixes 1.0.0",
+     "KmgLoaderCompatHarness 0.1.0"
+    ],
+    "stolenLands": {
+     "distribution": "nexus-512-1.0.0",
+     "version": "1.0.0",
+     "folder": "AStolenLandsFixes",
+     "switchedOff": false,
+     "sha256": "307a30e6e6dd62b6d465461a0f84389eed922fdf0c48abb1cc71e9a32423fd79",
+     "settings": {}
+    }
+   }
+  ],
+  "restoration": {
+   "ownership": "completed",
+   "registryRestore": "applied",
+   "registryRestored": true,
+   "ownerIntegrity": "verified",
+   "ownerSavesUnchanged": true,
+   "ownerInstallUnchanged": true,
+   "transactionSucceeded": true
+  }
+ },
+ {
+  "session": "20270101T191531Z-umm-0.31.1-slf-confirm-lillend",
+  "result": "FAIL",
+  "machine": "DATA",
+  "loader": "umm-0.31.1",
+  "product": {
+   "version": "0.0.223",
+   "commit": "1e67705898dc12a4abe8605aad9a6a82330faa6c",
+   "zipSha256": "d585c715394fadfc1b4006e6a0b6e7a6fab7ac2770481cf6914b7c53651ad53d",
+   "dllSha256": "a90e80423d6260344c638e3285ede7d39656f7045051bec70cd39aa4eec4360d"
+  },
+  "harnessSha256": "ed57242b2e7d1a80bb4bfc1746a8247c040e489f62ff09ac3af855f6b76aa90e",
+  "launches": [
+   {
+    "label": "01-lillend-cantrips",
+    "verdict": "FAIL",
+    "seconds": 182,
+    "problems": [
+     "product disposable-expanded-summoning-sprint32-native-review: FAIL"
+    ],
+    "loadOrder": [
+     "StolenLandsFixes 1.0.0",
+     "KingmakerGunslinger 0.0.223",
+     "KmgLoaderCompatHarness 0.1.0"
+    ],
+    "stolenLands": {
+     "distribution": "nexus-512-1.0.0",
+     "version": "1.0.0",
+     "folder": "AStolenLandsFixes",
+     "switchedOff": false,
+     "sha256": "307a30e6e6dd62b6d465461a0f84389eed922fdf0c48abb1cc71e9a32423fd79",
+     "settings": {}
+    }
+   }
+  ],
+  "restoration": {
+   "ownership": "completed",
+   "registryRestore": "applied",
+   "registryRestored": true,
+   "ownerIntegrity": "verified",
+   "ownerSavesUnchanged": true,
+   "ownerInstallUnchanged": true,
+   "transactionSucceeded": true
+  }
+ },
+ {
+  "session": "20270101T191902Z-umm-0.31.1-slf-magus-first",
+  "result": "PASS",
+  "machine": "DATA",
+  "loader": "umm-0.31.1",
+  "product": {
+   "version": "0.0.223",
+   "commit": "1e67705898dc12a4abe8605aad9a6a82330faa6c",
+   "zipSha256": "d585c715394fadfc1b4006e6a0b6e7a6fab7ac2770481cf6914b7c53651ad53d",
+   "dllSha256": "a90e80423d6260344c638e3285ede7d39656f7045051bec70cd39aa4eec4360d"
+  },
+  "harnessSha256": "969fe8ed25213bc2dd54a7aebbc1b0d86d93b23c0403d2c53a45f37815457a17",
+  "launches": [
+   {
+    "label": "01-magus",
+    "verdict": "PASS",
+    "seconds": 247,
+    "problems": [],
+    "loadOrder": [
+     "StolenLandsFixes 1.0.0",
+     "KingmakerGunslinger 0.0.223",
+     "KmgLoaderCompatHarness 0.1.0"
+    ],
+    "stolenLands": {
+     "distribution": "nexus-512-1.0.0",
+     "version": "1.0.0",
+     "folder": "AStolenLandsFixes",
+     "switchedOff": false,
+     "sha256": "307a30e6e6dd62b6d465461a0f84389eed922fdf0c48abb1cc71e9a32423fd79",
+     "settings": {}
+    }
+   }
+  ],
+  "restoration": {
+   "ownership": "completed",
+   "registryRestore": "applied",
+   "registryRestored": true,
+   "ownerIntegrity": "verified",
+   "ownerSavesUnchanged": true,
+   "ownerInstallUnchanged": true,
+   "transactionSucceeded": true
+  }
+ },
+ {
+  "session": "20270101T192337Z-umm-0.31.1-slf-magus-only",
+  "result": "PASS",
+  "machine": "DATA",
+  "loader": "umm-0.31.1",
+  "product": {
+   "version": "0.0.223",
+   "commit": "1e67705898dc12a4abe8605aad9a6a82330faa6c",
+   "zipSha256": "d585c715394fadfc1b4006e6a0b6e7a6fab7ac2770481cf6914b7c53651ad53d",
+   "dllSha256": "a90e80423d6260344c638e3285ede7d39656f7045051bec70cd39aa4eec4360d"
+  },
+  "harnessSha256": "969fe8ed25213bc2dd54a7aebbc1b0d86d93b23c0403d2c53a45f37815457a17",
+  "launches": [
+   {
+    "label": "01-magus",
+    "verdict": "PASS",
+    "seconds": 227,
+    "problems": [],
+    "loadOrder": [
+     "StolenLandsFixes 1.0.0",
+     "KmgLoaderCompatHarness 0.1.0"
+    ],
+    "stolenLands": {
+     "distribution": "nexus-512-1.0.0",
+     "version": "1.0.0",
+     "folder": "AStolenLandsFixes",
+     "switchedOff": false,
+     "sha256": "307a30e6e6dd62b6d465461a0f84389eed922fdf0c48abb1cc71e9a32423fd79",
+     "settings": {}
+    }
+   }
+  ],
+  "restoration": {
+   "ownership": "completed",
+   "registryRestore": "applied",
+   "registryRestored": true,
+   "ownerIntegrity": "verified",
+   "ownerSavesUnchanged": true,
+   "ownerInstallUnchanged": true,
+   "transactionSucceeded": true
+  }
+ },
+ {
+  "session": "20270101T192748Z-umm-0.31.1-slf-confirm-lillend",
+  "result": "PASS",
+  "machine": "DATA",
+  "loader": "umm-0.31.1",
+  "product": {
+   "version": "0.0.223",
+   "commit": "1e67705898dc12a4abe8605aad9a6a82330faa6c",
+   "zipSha256": "d585c715394fadfc1b4006e6a0b6e7a6fab7ac2770481cf6914b7c53651ad53d",
+   "dllSha256": "a90e80423d6260344c638e3285ede7d39656f7045051bec70cd39aa4eec4360d"
+  },
+  "harnessSha256": "969fe8ed25213bc2dd54a7aebbc1b0d86d93b23c0403d2c53a45f37815457a17",
+  "launches": [
+   {
+    "label": "01-lillend-cantrips",
+    "verdict": "PASS",
+    "seconds": 151,
+    "problems": [],
+    "loadOrder": [
+     "StolenLandsFixes 1.0.0",
+     "KingmakerGunslinger 0.0.223",
+     "KmgLoaderCompatHarness 0.1.0"
+    ],
+    "stolenLands": {
+     "distribution": "nexus-512-1.0.0",
+     "version": "1.0.0",
+     "folder": "AStolenLandsFixes",
+     "switchedOff": false,
+     "sha256": "307a30e6e6dd62b6d465461a0f84389eed922fdf0c48abb1cc71e9a32423fd79",
+     "settings": {}
+    }
+   }
+  ],
+  "restoration": {
+   "ownership": "completed",
+   "registryRestore": "applied",
+   "registryRestored": true,
+   "ownerIntegrity": "verified",
+   "ownerSavesUnchanged": true,
+   "ownerInstallUnchanged": true,
+   "transactionSucceeded": true
+  }
  }
 ]

@@ -1,0 +1,109 @@
+{
+  "name": "slf-confirm-second",
+  "description": "The final build, this mod loading first: start, finished spells, windows in both orders, queued casts, outcomes, and the Lillend herself.",
+  "ownerMods": [],
+  "stolenLands": {
+    "distribution": "nexus-512-1.0.0",
+    "folder": "StolenLandsFixes"
+  },
+  "fixtureSaves": [
+    "KMCS_AFTER_NORMAL_012_MODONLY.zks"
+  ],
+  "launches": [
+    {
+      "label": "windows",
+      "conditions": {
+        "observeStolenLandsDaze": "true"
+      },
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgInitialization",
+            "label": "completed",
+            "expect": "completed"
+          },
+          {
+            "op": "kmgStolenLandsGraph",
+            "label": "graph",
+            "invariants": {
+              "build.count": "1",
+              "build.returned": "true",
+              "own.present": "true",
+              "own.executables": "1",
+              "own.marker.grants": "0",
+              "own.own.targeting": "true",
+              "own.sharesObjectsWithNative": "0",
+              "library.identitiesOnce": "5",
+              "provider.active": "true",
+              "provider.fixDaze": "true",
+              "marker.registered": "true",
+              "native.marker.targeting": "true",
+              "native.marker.guard": "true",
+              "native.marker.grants": "1",
+              "native.own.targeting": "true",
+              "native.own.guard": "true",
+              "own.marker.targeting": "true",
+              "own.marker.guard": "true",
+              "stagHelmet.replaced": "true",
+              "product.disposition": "shared",
+              "build.nativeAlreadyFixed": "false"
+            },
+            "continueOnFailure": true
+          },
+          {
+            "op": "kmgStolenLandsDaze",
+            "label": "windows",
+            "match": "windows",
+            "timeoutSeconds": 600,
+            "invariants": {
+              "windows": "shared"
+            },
+            "continueOnFailure": true
+          }
+        ]
+      }
+    },
+    {
+      "label": "queues-outcomes",
+      "conditions": {
+        "observeStolenLandsDaze": "true"
+      },
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgStolenLandsDaze",
+            "label": "queues",
+            "match": "queues",
+            "timeoutSeconds": 600,
+            "invariants": {
+              "windows": "shared"
+            },
+            "continueOnFailure": true
+          },
+          {
+            "op": "kmgStolenLandsDaze",
+            "label": "outcomes",
+            "match": "outcomes",
+            "timeoutSeconds": 600,
+            "invariants": {
+              "windows": "shared"
+            },
+            "continueOnFailure": true
+          }
+        ]
+      }
+    },
+    {
+      "label": "lillend-cantrips",
+      "product": {
+        "scenario": "disposable-expanded-summoning-sprint32-native-review",
+        "parameters": {
+          "reviewPhase": "lillend-cantrips"
+        },
+        "timeoutSeconds": 1200
+      }
+    }
+  ]
+}
