@@ -160,6 +160,11 @@ Changed after `20270101T064009Z` (DATA, `older-release-read`, FAIL, candidate `7
 - C17, correction of the table: such a project does not finish when the pistol goes back to the bag, because the save does not say
   which pistol it was. Cancel it and start it again, as the changelog says.
 
+Changed after `20270101T064610Z` (DATA, `supplement-weapons`, FAIL, 2 of 3, candidate `7af94fca6`), before the next one:
+
+- C14, C17: the saved katana must have its own qualities and Frost. It was upgraded with Frost before it got its look, and the check
+  had compared it with a katana without Frost.
+
 ## Results
 
 Final product code: `f562201c1`; later commits change records only. "D" is the domain suite and the named gates.

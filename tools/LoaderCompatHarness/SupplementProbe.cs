@@ -719,8 +719,12 @@ namespace KmgLoaderCompatHarness
                 yield return GameSeconds(2.0);
                 row["inTheHand"] = new JArray(Shown(unit, want), Shown(unit, other));
                 RuleCalculateWeaponStats now = Rulebook.Trigger(new RuleCalculateWeaponStats(unit, one.Value, null)), usual = Rulebook.Trigger(new RuleCalculateWeaponStats(unit, new ItemEntityWeapon(plain), null));
-                row["sameMechanics"] = one.Value.Blueprint.Type == plain.Type && one.Value.Blueprint.Category == plain.Category && now.DamageDescription.First().Dice.ToString() == usual.DamageDescription.First().Dice.ToString() &&
-                    now.CriticalEdge == usual.CriticalEdge && now.CriticalMultiplier == usual.CriticalMultiplier && Fixed(one.Value.Blueprint).SequenceEqual(Fixed(plain));
+                // The katana was upgraded with Frost before it got its look, so it has that quality besides its own.
+                string[] qualities = Fixed(plain).Concat(gun ? new string[0] : new[] { ResourcesLibrary.GetBlueprints<BlueprintWeaponEnchantment>().Single(value => value.name == "Frost").AssetGuid }).OrderBy(value => value, StringComparer.Ordinal).ToArray();
+                Func<RuleCalculateWeaponStats, string> dice = value => value.DamageDescription.First().Dice + " " + value.CriticalEdge + " " + value.CriticalMultiplier;
+                row["mechanics"] = new JArray(dice(now), dice(usual));
+                row["qualities"] = new JArray(Fixed(one.Value.Blueprint));
+                row["sameMechanics"] = one.Value.Blueprint.Type == plain.Type && one.Value.Blueprint.Category == plain.Category && dice(now) == dice(usual) && Fixed(one.Value.Blueprint).SequenceEqual(qualities);
                 Fight(unit, mark);
                 unit.CombatState.Cooldown.StandardAction = 0f;
                 int hurt = mark.Damage, during = 0;
