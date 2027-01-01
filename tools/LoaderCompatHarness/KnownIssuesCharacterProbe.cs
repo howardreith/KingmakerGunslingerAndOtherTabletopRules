@@ -101,6 +101,42 @@ namespace KmgLoaderCompatHarness
             ["difficultTerrain"] = unit.Descriptor.State.HasCondition(UnitCondition.DifficultTerrain)
         };
 
+        private const string GroundRuntime = "KingmakerGunslinger.ElementalRaces.ElementalTreacherousGroundRuntime";
+
+        // Whether the product takes this spot for walkable ground, and how far above the nearest walkable ground of the area map it lies.
+        private static JObject GroundAt(Vector3 point)
+        {
+            object[] arguments = { point, null };
+            bool taken = (bool)Product(GroundRuntime).GetMethod("TryGround", Any).Invoke(null, arguments);
+            Pathfinding.NNInfo near = AstarPath.active.GetNearest(point);
+            return new JObject { ["taken"] = taken, ["aboveWalkable"] = Math.Round(point.y - near.clampedPosition.y, 3),
+                ["besideWalkable"] = Math.Round(new Vector2(point.x - near.clampedPosition.x, point.z - near.clampedPosition.z).magnitude, 3) };
+        }
+
+        /// <summary>
+        /// Where Treacherous Earth can be aimed from here: the floor under 72 spots within reach, read with the colliders that the game's
+        /// own pointer uses (PointerController, mask 2118913), and the ability's own answer for each.
+        /// </summary>
+        private static JObject GroundSurvey(UnitEntityData caster, AbilityData ability, out Vector3? accepted)
+        {
+            accepted = null;
+            var spots = new JArray();
+            for (int step = 0; step < 72; step++)
+            {
+                Vector3 flat = caster.Position + Quaternion.Euler(0f, step % 24 * 15f, 0f) * Vector3.forward * (0.5f + 0.45f * (step / 24));
+                RaycastHit hit;
+                if (!Physics.Raycast(flat + Vector3.up * 1.5f, Vector3.down, out hit, 4f, 2118913)) { spots.Add(new JObject { ["floor"] = false }); continue; }
+                JObject row = GroundAt(hit.point);
+                row["floor"] = true;
+                row["canTarget"] = ability.CanTarget(new TargetWrapper(hit.point));
+                spots.Add(row);
+                if ((bool)row["canTarget"] && accepted == null && (hit.point - caster.Position).magnitude > 0.8f) accepted = hit.point;
+            }
+            JObject[] floor = spots.OfType<JObject>().Where(row => (bool)row["floor"]).ToArray();
+            return new JObject { ["caster"] = GroundAt(caster.Position), ["reach"] = Math.Round(ability.GetApproachDistance(), 2), ["spots"] = spots.Count, ["withFloor"] = floor.Length,
+                ["targetable"] = floor.Count(row => (bool)row["canTarget"]), ["takenForGround"] = floor.Count(row => (bool)row["taken"]), ["rows"] = spots };
+        }
+
         private IEnumerator<object> OreadTreacherousSetup()
         {
             var rows = new JObject();
@@ -128,15 +164,44 @@ namespace KmgLoaderCompatHarness
 
             var silenced = SilenceOthers();
             main.IsBrainActive = false;
-            UnitEntityData inside = SpawnFriendly("TerrainInside", main.Position + main.OrientationDirection * 1.8f);
-            UnitEntityData outside = SpawnFriendly("TerrainOutside", main.Position - main.OrientationDirection * 7f);
+            var aimed = new AbilityData(main.Descriptor.Abilities.GetAbility(ResourcesLibrary.TryGetBlueprint<BlueprintAbility>(TreacherousAbility)));
+            // Every creature of the area stands on ground that a character can walk on, so the same rule has to take it.
+            rows["standing"] = new JArray(Game.Instance.State.Units.Where(unit => unit != null && unit.IsInGame && unit.View != null).Select(unit =>
+            {
+                JObject row = GroundAt(unit.Position);
+                row["unit"] = unit.Blueprint.name;
+                return row;
+            }));
+            var surveys = new JArray();
+            rows["surveys"] = surveys;
+            Vector3 home = main.Position;
+            Vector3? accepted = null, castFrom = null, castAt = null;
+            // From where the character stands, then from six other walkable places around it.
+            for (int place = 0; place < 7; place++)
+            {
+                Vector3 wanted = place == 0 ? home : home + Quaternion.Euler(0f, place * 60f, 0f) * Vector3.forward * 4f;
+                main.Position = place == 0 ? home : (Vector3)AstarPath.active.GetNearest(wanted).clampedPosition;
+                yield return GameSeconds(0.3);
+                JObject survey = GroundSurvey(main, aimed, out accepted);
+                survey["metersFromHome"] = Math.Round((main.Position - home).magnitude, 1);
+                surveys.Add(survey);
+                if (accepted != null && castAt == null) { castFrom = main.Position; castAt = accepted; }
+            }
+            Expect(castAt != null, "no spot within reach can be targeted from any of the seven places");
+            main.Position = castFrom ?? home;
+            yield return GameSeconds(0.3);
+            if (castAt == null) { Restore(silenced); main.IsBrainActive = true; yield break; }
+            Vector3 aim = castAt.Value - main.Position;
+            main.ForceLookAt(castAt.Value);
+            UnitEntityData inside = SpawnFriendly("TerrainInside", main.Position + aim.normalized * 1.8f);
+            UnitEntityData outside = SpawnFriendly("TerrainOutside", main.Position - aim.normalized * 7f);
             inside.IsBrainActive = outside.IsBrainActive = false;
             yield return GameSeconds(0.5);
             var cast = new JObject { ["usesBefore"] = UsesLeft(main, TreacherousUses), ["insideBefore"] = Footing(inside), ["outsideBefore"] = Footing(outside) };
             rows["cast"] = cast;
             var data = new AbilityData(main.Descriptor.Abilities.GetAbility(ResourcesLibrary.TryGetBlueprint<BlueprintAbility>(TreacherousAbility)));
             cast["action"] = data.ActionType.ToString();
-            Vector3 point = main.Position + main.OrientationDirection * 1.2f;
+            Vector3 point = castAt.Value;
             var orders = new JArray();
             cast["orders"] = orders;
             UnitUseAbility command = null;

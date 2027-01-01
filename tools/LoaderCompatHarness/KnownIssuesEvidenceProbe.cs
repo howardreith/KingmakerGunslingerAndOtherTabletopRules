@@ -36,8 +36,17 @@ namespace KmgLoaderCompatHarness
 
         /// <summary>
         /// The game's own Impatience buff on two ordinary bandits, with no summon, swallow or spell anywhere: one save, and
-        /// the same wait without a save before it. The buff's owner is the bandit's own ImpatienceTickingFeature.
+        /// the same wait without a save before it. The buff's owner is the bandit's own ImpatienceTickingFeature, which adds one
+        /// more copy at every initiative roll (the buff stacks) and removes the newest one when a save turns the unit off. So
+        /// both the rolls and the copies are counted: each save has to cost exactly one copy.
         /// </summary>
+        private sealed class InitiativeReader : IGlobalRulebookHandler<RuleInitiativeRoll>
+        {
+            internal readonly Dictionary<UnitEntityData, int> Rolls = new Dictionary<UnitEntityData, int>();
+            public void OnEventAboutToTrigger(RuleInitiativeRoll evt) { }
+            public void OnEventDidTrigger(RuleInitiativeRoll evt) { if (Rolls.ContainsKey(evt.Initiator)) Rolls[evt.Initiator]++; }
+        }
+
         private IEnumerator<object> ImpatienceAfterSave()
         {
             Game game = Game.Instance;
@@ -45,22 +54,25 @@ namespace KmgLoaderCompatHarness
             var silenced = SilenceOthers();
             BlueprintUnit source = ResourcesLibrary.GetBlueprints<BlueprintUnit>().Single(unit => unit.name == "CR7_BanditFighterRangedLevel8");
             var bandits = new List<UnitEntityData>();
+            var initiative = new InitiativeReader();
             foreach (float side in new[] { 3f, 5f })
             {
                 UnitEntityData unit = game.EntityCreator.SpawnUnit(source, Near(side, 2f), Quaternion.identity, game.State.LoadedAreaState.MainState);
                 spawned.Add(unit);
                 bandits.Add(unit);
+                initiative.Rolls[unit] = 0;
             }
+            EventBus.Subscribe(initiative);
             try
             {
                 yield return Until("both bandits in the area", () => bandits.All(unit => unit.IsInState && unit.Descriptor.IsTurnedOn), 20);
                 foreach (UnitEntityData unit in bandits) { unit.IsBrainActive = false; unit.Commands.InterruptAll(true); }
                 Record["feature"] = bandits.All(unit => unit.Descriptor.Progression.Features.Enumerable.Any(fact => fact.Blueprint.name == "ImpatienceTickingFeature"));
-                Record["beforeCombat"] = Impatience(bandits);
+                Record["beforeCombat"] = Impatience(bandits, initiative);
                 foreach (UnitEntityData unit in bandits) Fight(main, unit);
                 game.Player.UpdateIsInCombat();
                 yield return GameSeconds(0.5);
-                Record["inCombat"] = Impatience(bandits);
+                Record["inCombat"] = Impatience(bandits, initiative);
                 // Every fighter leaves together, as at the end of a fight; the game refuses a save in combat.
                 yield return Until("the fight to be over", () =>
                 {
@@ -68,7 +80,7 @@ namespace KmgLoaderCompatHarness
                     game.Player.UpdateIsInCombat();
                     return !game.Player.IsInCombat && game.SaveManager.IsSaveAllowed();
                 }, 20);
-                Record["afterCombat"] = Impatience(bandits);
+                Record["afterCombat"] = Impatience(bandits, initiative);
                 // The bandits still see the party, so the fight would start again by itself and the game would refuse the save.
                 double calm = Now() + 4d;
                 yield return Until("four quiet seconds", () =>
@@ -77,43 +89,62 @@ namespace KmgLoaderCompatHarness
                     game.Player.UpdateIsInCombat();
                     return Now() >= calm && !game.Player.IsInCombat && game.SaveManager.IsSaveAllowed();
                 }, 40);
-                Record["afterWaitWithoutSave"] = Impatience(bandits);
+                Record["afterWaitWithoutSave"] = Impatience(bandits, initiative);
                 game.IsPaused = true;
                 TimeSpan clock = game.TimeController.GameTime;
                 bool saved = false;
+                Buff[] newest = bandits.Select(unit => ImpatienceCopies(unit).LastOrDefault()).ToArray();
                 game.SaveGame(game.SaveManager.CreateNewSave("kis07a"), () => saved = true);
                 float deadline = Time.realtimeSinceStartup + 90f;
                 while (!(saved && !game.SaveManager.CommitInProgress && !LoadingProcess.Instance.IsLoadingInProcess) && Time.realtimeSinceStartup < deadline) yield return null;
                 Record["saveCompleted"] = saved;
                 Record["clockUnchanged"] = game.TimeController.GameTime == clock;
-                Record["afterSave"] = Impatience(bandits);
+                Record["afterSave"] = Impatience(bandits, initiative);
+                Record["newestCopyGone"] = bandits.Select((unit, index) => newest[index] != null && !ImpatienceCopies(unit).Contains(newest[index])).All(gone => gone);
+                // A second save in the same pause: the feature still points at the copy it has already removed.
+                bool again = false;
+                game.SaveGame(game.SaveManager.CreateNewSave("kis07a2"), () => again = true);
+                deadline = Time.realtimeSinceStartup + 90f;
+                while (!(again && !game.SaveManager.CommitInProgress && !LoadingProcess.Instance.IsLoadingInProcess) && Time.realtimeSinceStartup < deadline) yield return null;
+                Record["afterSecondSave"] = Impatience(bandits, initiative);
                 yield return GameSeconds(1);
                 foreach (UnitEntityData unit in bandits) Fight(main, unit);
                 yield return GameSeconds(0.5);
-                Record["nextFight"] = Impatience(bandits);
-                Expect(saved, "the save did not finish");
+                Record["nextFight"] = Impatience(bandits, initiative);
+                Expect(saved && again, "a save did not finish");
                 Expect((bool)Record["feature"], "the bandits do not carry the game's Impatience feature");
-                foreach (KeyValuePair<string, int> wanted in new Dictionary<string, int> { ["inCombat"] = 2, ["afterCombat"] = 2, ["afterWaitWithoutSave"] = 2, ["afterSave"] = 0 })
-                    if (((JArray)Record[wanted.Key]).Count(row => (bool)row["ticking"]) != wanted.Value)
-                        findings.Add(wanted.Key + ": expected the buff on " + wanted.Value + " of 2 bandits");
+                Func<string, string, int[]> read = (when, what) => ((JArray)Record[when]).Select(row => (int)row[what]).ToArray();
+                int[] before = read("afterWaitWithoutSave", "copies");
+                Expect(read("beforeCombat", "copies").All(count => count == 0), "a bandit had the buff before the fight");
+                Expect(before.All(count => count > 0) && before.SequenceEqual(read("afterWaitWithoutSave", "initiativeRolls")), "the bandits do not have one copy for each initiative roll");
+                Expect(read("afterSave", "copies").SequenceEqual(before.Select(count => count - 1)) &&
+                    read("afterSave", "initiativeRolls").SequenceEqual(read("afterWaitWithoutSave", "initiativeRolls")), "the save did not cost each bandit exactly one copy");
+                Expect((bool)Record["newestCopyGone"], "the copy that is gone is not the newest one");
             }
             finally
             {
+                EventBus.Unsubscribe(initiative);
                 foreach (UnitEntityData unit in bandits.Concat(new[] { main })) unit.CombatState.LeaveCombat();
                 game.Player.UpdateIsInCombat();
                 Restore(silenced);
             }
         }
 
-        private static JArray Impatience(IEnumerable<UnitEntityData> units)
+        private static Buff[] ImpatienceCopies(UnitEntityData unit)
+        {
+            return unit.Descriptor.Buffs.RawFacts.OfType<Buff>().Where(value => value.Blueprint.name == "ImpatienceTickingBuff").ToArray();
+        }
+
+        private static JArray Impatience(IEnumerable<UnitEntityData> units, InitiativeReader initiative)
         {
             return new JArray(units.Select(unit =>
             {
-                Buff buff = unit.Descriptor.Buffs.RawFacts.OfType<Buff>().FirstOrDefault(value => value.Blueprint.name == "ImpatienceTickingBuff");
+                Buff[] copies = ImpatienceCopies(unit);
                 return new JObject
                 {
-                    ["unit"] = unit.UniqueId, ["ticking"] = buff != null, ["own"] = buff == null ? null : (JToken)ReferenceEquals(buff.Context?.MaybeCaster, unit),
-                    ["hiddenInUi"] = buff == null ? null : (JToken)buff.Blueprint.IsHiddenInUI, ["inCombat"] = unit.CombatState.IsInCombat
+                    ["unit"] = unit.UniqueId, ["copies"] = copies.Length, ["initiativeRolls"] = initiative.Rolls[unit],
+                    ["allOwn"] = copies.All(buff => ReferenceEquals(buff.Context?.MaybeCaster, unit)), ["hiddenInUi"] = copies.Length == 0 ? null : (JToken)copies[0].Blueprint.IsHiddenInUI,
+                    ["stacking"] = copies.Length == 0 ? null : copies[0].Blueprint.Stacking.ToString(), ["inCombat"] = unit.CombatState.IsInCombat
                 };
             }));
         }
