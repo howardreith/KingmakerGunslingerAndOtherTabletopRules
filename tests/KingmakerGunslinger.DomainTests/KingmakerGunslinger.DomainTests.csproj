@@ -794,7 +794,9 @@
     <Compile Include="FirearmFeatIconTests.cs" />
     <Compile Include="ScrollItemIconTests.cs" />
     <Compile Include="FighterFirearmTrainingTests.cs" />
+    <Compile Include="StolenLandsDazeTests.cs" />
     <Compile Include="..\..\src\KingmakerGunslinger\Feats\FirearmWeaponGroupPolicy.cs"><Link>Feats\FirearmWeaponGroupPolicy.cs</Link></Compile>
+    <Compile Include="..\..\src\KingmakerGunslinger\Summoning\StolenLandsDazeContract.cs"><Link>Summoning\StolenLandsDazeContract.cs</Link></Compile>
     <Compile Include="..\..\src\KingmakerGunslinger\Feats\FirearmCategoryIsolationPolicy.cs"><Link>Feats\FirearmCategoryIsolationPolicy.cs</Link></Compile>
     <Compile Include="..\..\src\KingmakerGunslinger\Feats\FirearmNativeMonogramPolicy.cs"><Link>Feats\FirearmNativeMonogramPolicy.cs</Link></Compile>
     <Compile Include="NativeRacialActionIconFixtureTests.cs" />

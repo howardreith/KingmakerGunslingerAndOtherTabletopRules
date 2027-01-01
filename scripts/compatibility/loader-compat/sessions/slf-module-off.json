@@ -1,0 +1,101 @@
+{
+  "name": "slf-module-off",
+  "description": "Expanded Summoning is switched off: startup still works and the native spell is exactly the one Stolen Lands Fixes made.",
+  "ownerMods": [],
+  "stolenLands": {
+    "distribution": "lab-774a7a94",
+    "folder": "AStolenLandsFixes"
+  },
+  "fixtureSaves": [
+    "KMCS_AFTER_NORMAL_012_MODONLY.zks"
+  ],
+  "launches": [
+    {
+      "label": "switch-off",
+      "conditions": {
+        "observeStolenLandsDaze": "true"
+      },
+      "harness": {
+        "steps": [
+          {
+            "op": "kmgInitialization",
+            "label": "completed",
+            "expect": "completed"
+          },
+          {
+            "op": "ummPanel",
+            "label": "click-expanded-summoning",
+            "match": "KingmakerGunslinger",
+            "type": "Expanded Summoning",
+            "save": true,
+            "seconds": 3
+          }
+        ]
+      }
+    },
+    {
+      "label": "restarted",
+      "conditions": {
+        "observeStolenLandsDaze": "true"
+      },
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgInitialization",
+            "label": "completed",
+            "expect": "completed"
+          },
+          {
+            "op": "kmgStolenLandsGraph",
+            "label": "graph",
+            "invariants": {
+              "build.count": "1",
+              "build.returned": "true",
+              "own.present": "true",
+              "own.executables": "1",
+              "own.marker.grants": "0",
+              "own.own.targeting": "true",
+              "own.sharesObjectsWithNative": "0",
+              "library.identitiesOnce": "5",
+              "provider.active": "true",
+              "provider.fixDaze": "true",
+              "marker.registered": "true",
+              "native.marker.targeting": "true",
+              "native.marker.guard": "true",
+              "native.marker.grants": "1",
+              "native.own.targeting": "false",
+              "native.own.guard": "false",
+              "own.marker.targeting": "true",
+              "own.marker.guard": "true",
+              "stagHelmet.replaced": "true",
+              "product.disposition": "lillend-only",
+              "build.nativeAlreadyFixed": "true"
+            },
+            "continueOnFailure": true
+          },
+          {
+            "op": "kmgStolenLandsDaze",
+            "label": "windows",
+            "match": "windows",
+            "timeoutSeconds": 600,
+            "invariants": {
+              "windows": "provider"
+            },
+            "continueOnFailure": true
+          },
+          {
+            "op": "kmgStolenLandsDaze",
+            "label": "outcomes",
+            "match": "outcomes",
+            "timeoutSeconds": 600,
+            "invariants": {
+              "windows": "provider"
+            },
+            "continueOnFailure": true
+          }
+        ]
+      }
+    }
+  ]
+}

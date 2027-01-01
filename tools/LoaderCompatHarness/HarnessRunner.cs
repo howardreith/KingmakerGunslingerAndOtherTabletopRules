@@ -533,6 +533,13 @@ namespace KmgLoaderCompatHarness
                     return wrong.Length == 0 ? StepStatus.Done : Fail(string.Join("; ", wrong));
                 }
 
+                case "kmgStolenLandsConstruction":
+                {
+                    JObject built = StolenLandsConstruction.Run(out string problem);
+                    result["kmgStolenLandsConstruction_" + (step.Label ?? stepIndex.ToString())] = built;
+                    return problem == null ? StepStatus.Done : Fail(problem);
+                }
+
                 case "kmgStolenLandsDaze":
                 {
                     // "match" names the part of StolenLandsDazeProbe to run in the loaded save.

@@ -1,0 +1,76 @@
+{
+  "name": "slf-switched-off",
+  "description": "Stolen Lands Fixes is installed and switched off in the mod manager: both Daze spells as released.",
+  "ownerMods": [],
+  "stolenLands": {
+    "distribution": "lab-774a7a94",
+    "folder": "AStolenLandsFixes"
+  },
+  "modsOff": [
+    "StolenLandsFixes"
+  ],
+  "fixtureSaves": [
+    "KMCS_AFTER_NORMAL_012_MODONLY.zks"
+  ],
+  "launches": [
+    {
+      "label": "inactive",
+      "conditions": {
+        "observeStolenLandsDaze": "true"
+      },
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgInitialization",
+            "label": "completed",
+            "expect": "completed"
+          },
+          {
+            "op": "kmgStolenLandsGraph",
+            "label": "graph",
+            "invariants": {
+              "build.count": "1",
+              "build.returned": "true",
+              "own.present": "true",
+              "own.executables": "1",
+              "own.marker.grants": "0",
+              "own.own.targeting": "true",
+              "own.sharesObjectsWithNative": "0",
+              "library.identitiesOnce": "5",
+              "marker.registered": "false",
+              "native.marker.targeting": "false",
+              "native.own.targeting": "false",
+              "native.own.guard": "false",
+              "own.marker.targeting": "false",
+              "own.marker.guard": "false",
+              "product.disposition": "absent",
+              "provider.active": "false"
+            },
+            "continueOnFailure": true
+          },
+          {
+            "op": "kmgStolenLandsDaze",
+            "label": "outcomes",
+            "match": "outcomes",
+            "timeoutSeconds": 600,
+            "invariants": {
+              "windows": "own"
+            },
+            "continueOnFailure": true
+          },
+          {
+            "op": "kmgStolenLandsDaze",
+            "label": "queues",
+            "match": "queues",
+            "timeoutSeconds": 600,
+            "invariants": {
+              "windows": "own"
+            },
+            "continueOnFailure": true
+          }
+        ]
+      }
+    }
+  ]
+}

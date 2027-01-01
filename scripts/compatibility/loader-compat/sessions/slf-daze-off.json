@@ -1,0 +1,83 @@
+{
+  "name": "slf-daze-off",
+  "description": "Stolen Lands Fixes runs with only its Daze option off: both Daze spells as released, and the builder and the binding on private copies of the native spell.",
+  "ownerMods": [],
+  "stolenLands": {
+    "distribution": "lab-774a7a94",
+    "folder": "AStolenLandsFixes",
+    "settings": {
+      "FixDazeImmunity": false
+    }
+  },
+  "fixtureSaves": [
+    "KMCS_AFTER_NORMAL_012_MODONLY.zks"
+  ],
+  "launches": [
+    {
+      "label": "construction",
+      "conditions": {
+        "observeStolenLandsDaze": "true"
+      },
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgInitialization",
+            "label": "completed",
+            "expect": "completed"
+          },
+          {
+            "op": "kmgStolenLandsGraph",
+            "label": "graph",
+            "invariants": {
+              "build.count": "1",
+              "build.returned": "true",
+              "own.present": "true",
+              "own.executables": "1",
+              "own.marker.grants": "0",
+              "own.own.targeting": "true",
+              "own.sharesObjectsWithNative": "0",
+              "library.identitiesOnce": "5",
+              "marker.registered": "false",
+              "native.marker.targeting": "false",
+              "native.own.targeting": "false",
+              "native.own.guard": "false",
+              "own.marker.targeting": "false",
+              "own.marker.guard": "false",
+              "product.disposition": "absent",
+              "provider.active": "true",
+              "provider.fixDaze": "false",
+              "stagHelmet.replaced": "true"
+            },
+            "continueOnFailure": true
+          },
+          {
+            "op": "kmgStolenLandsConstruction",
+            "label": "copies",
+            "continueOnFailure": true
+          },
+          {
+            "op": "kmgStolenLandsDaze",
+            "label": "windows",
+            "match": "windows",
+            "timeoutSeconds": 600,
+            "invariants": {
+              "windows": "own"
+            },
+            "continueOnFailure": true
+          }
+        ]
+      }
+    },
+    {
+      "label": "lillend-cantrips",
+      "product": {
+        "scenario": "disposable-expanded-summoning-sprint32-native-review",
+        "parameters": {
+          "reviewPhase": "lillend-cantrips"
+        },
+        "timeoutSeconds": 1200
+      }
+    }
+  ]
+}

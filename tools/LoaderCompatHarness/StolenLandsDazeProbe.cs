@@ -628,7 +628,9 @@ namespace KmgLoaderCompatHarness
 
         private IEnumerator<object> PersistCheckScript()
         {
-            JObject state = JObject.Parse(File.ReadAllText(Path.Combine(ThornstepFixture.ProfileDir, StateFile)));
+            // Written by an earlier launch of this session, or brought along with the save of another session.
+            string path = new[] { ThornstepFixture.ProfileDir, Path.Combine(ThornstepFixture.ProfileDir, "Saved Games") }.Select(folder => Path.Combine(folder, StateFile)).First(File.Exists);
+            JObject state = JObject.Parse(File.ReadAllText(path));
             Record["state"] = state;
             var actors = ((JArray)state["actors"]).Select(token => new Actor { Name = (string)token["name"], Own = (bool)token["own"], Unit = Loaded((string)token["unit"]) }).ToList();
             foreach (Actor actor in actors) spawned.Add(actor.Unit);

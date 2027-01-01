@@ -11,6 +11,7 @@ using Kingmaker.Designers.EventConditionActionSystem.Actions;
 using Kingmaker.ElementsSystem;
 using Kingmaker.UnitLogic.Abilities.Blueprints;
 using Kingmaker.UnitLogic.Abilities.Components;
+using Kingmaker.UnitLogic.Abilities.Components.Base;
 using Kingmaker.UnitLogic.Abilities.Components.TargetCheckers;
 using Kingmaker.UnitLogic.Buffs.Blueprints;
 using Kingmaker.UnitLogic.Mechanics.Actions;
@@ -134,6 +135,7 @@ namespace KmgLoaderCompatHarness
                 ["own.sharesObjectsWithNative"] = SharedObjects(Get(library, OwnDaze), Get(library, NativeDaze)).Count +
                     SharedObjects(Get(library, OwnBuff), Get(library, NativeBuff)).Count,
                 ["stagHelmet.replaced"] = helmet != null && helmet.ComponentsArray.Any(component => component != null && component.GetType().Name == "StagHelmetInsightAttackBonus"),
+                ["product.disposition"] = Disposition(),
                 ["library.identitiesOnce"] = new[] { OwnDaze, OwnBuff, OwnImmunity, OwnAi, OwnEligibility }.Count(guid =>
                     library.GetAllBlueprints().Count(blueprint => blueprint != null && blueprint.AssetGuid == guid) == 1)
             };
@@ -145,6 +147,12 @@ namespace KmgLoaderCompatHarness
                 ["marker"] = marker == null ? null : Graph(marker),
                 ["sharedWithNative"] = new JArray(SharedObjects(Get(library, OwnDaze), Get(library, NativeDaze)).Cast<object>().ToArray())
             };
+        }
+
+        /// <summary>What the product reports about the other mod; absent in versions before the repair.</summary>
+        private static JToken Disposition()
+        {
+            return ProductProbes.Entry().Assembly?.GetType("KingmakerGunslinger.Summoning.StolenLandsDaze", false)?.GetProperty("Disposition", Any)?.GetValue(null, null) as string;
         }
 
         private static JArray LibraryPatches()
@@ -166,8 +174,9 @@ namespace KmgLoaderCompatHarness
             JObject graph = Graph(spell);
             graph["present"] = true;
             graph["executables"] = runs.Length;
-            // The cached list is what AbilityData.CanTarget really asks; reading it also fills it, as the game does.
-            graph["vetoesInTargeting"] = spell.TargetCheckers.OfType<AbilityTargetHasFact>().Any(check => check.Inverted && Has(check, vetoGuid));
+            // AbilityData.CanTarget asks the cached list. It is read here without filling it: a list filled while this mod
+            // builds would hide the check that Stolen Lands Fixes adds later.
+            graph["vetoesInTargeting"] = Checkers(spell).OfType<AbilityTargetHasFact>().Any(check => check.Inverted && Has(check, vetoGuid));
             graph["guardsEffect"] = runs.Length == 1 && runs[0].Actions.Actions.Length == 1 && Guarded(runs[0].Actions.Actions[0], vetoGuid);
             graph["grants"] = runs.Sum(run => Applies(run.Actions).Count(apply => apply.Buff != null && apply.Buff.AssetGuid == vetoGuid));
             return graph;
@@ -217,14 +226,26 @@ namespace KmgLoaderCompatHarness
                 };
         }
 
-        /// <summary>Objects that both blueprints own: a later change to one spell would reach the other.</summary>
-        private static List<string> SharedObjects(BlueprintScriptableObject first, BlueprintScriptableObject second)
+        internal static JToken Describe(object part) => Fields(part, new HashSet<object>(Identity.Instance));
+
+        /// <summary>The target checks the spell uses, leaving its cache as it was.</summary>
+        internal static IEnumerable<object> Checkers(BlueprintAbility spell)
+        {
+            var cached = (object[])typeof(BlueprintAbility).GetField("m_CachedTargetCheckers", Any).GetValue(spell);
+            return cached ?? spell.ComponentsArray.Where(component => component is IAbilityTargetChecker).Cast<object>().ToArray();
+        }
+
+        /// <summary>
+        /// Objects below the components that both blueprints own: a later change to one spell would reach the other. The
+        /// nine conditions of the action panel hint are left out; every released version shares them and nothing edits them.
+        /// </summary>
+        internal static List<string> SharedObjects(BlueprintScriptableObject first, BlueprintScriptableObject second)
         {
             if (first == null || second == null) return new List<string>();
             var ofFirst = new HashSet<object>(Identity.Instance);
             var ofSecond = new HashSet<object>(Identity.Instance);
-            Fields(first, ofFirst);
-            Fields(second, ofSecond);
+            foreach (BlueprintComponent component in first.ComponentsArray.Where(one => one.GetType().Name != "ActionPanelLogic")) Fields(component, ofFirst);
+            foreach (BlueprintComponent component in second.ComponentsArray.Where(one => one.GetType().Name != "ActionPanelLogic")) Fields(component, ofSecond);
             ofFirst.IntersectWith(ofSecond);
             return ofFirst.Select(shared => shared.GetType().Name).OrderBy(name => name, StringComparer.Ordinal).ToList();
         }
