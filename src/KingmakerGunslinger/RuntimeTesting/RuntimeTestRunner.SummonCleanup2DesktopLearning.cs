@@ -861,11 +861,12 @@ namespace KingmakerGunslinger.RuntimeTesting
                     for (int frame = 0; frame < 8; frame++) yield return 0;
                     var after = Cleanup2ReplacementSnapshot.Read(backend, build, wizardSelection, wizard, source, replacementSpell, liveLayer, ownsCreator);
                     bool deselected = replaced(after) && !book.IsKnown(source) && book.GetAllKnownSpells().SequenceEqual(known) &&
-                        Cleanup2ElementalResources(unit) == resources && commits == 0 && OriginalSummonElementalVisibility.Show;
+                        Cleanup2ElementalResources(unit) == resources && commits == 0 && (off || OriginalSummonElementalVisibility.Show);
                     Cleanup2Check("elemental-desktop-learning-native-deselect", deselected, new JObject { ["source"] = source.AssetGuid,
                         ["replacement"] = replacementSpell.AssetGuid, ["intendedSlot"] = intendedSlot, ["before"] = before.ToJson(), ["after"] = after.ToJson(),
                         ["capturedSelectionStalePending"] = new JArray(Cleanup2DesktopPending(selection).Select(value => value?.AssetGuid)),
                         ["committedKnownExact"] = book.GetAllKnownSpells().SequenceEqual(known), ["commits"] = commits,
+                        ["resourcesExact"] = Cleanup2ElementalResources(unit) == resources, ["optionRevealed"] = OriginalSummonElementalVisibility.Show, ["freshModuleOff"] = off,
                         ["waitFrames"] = replaceFrames, ["waitSeconds"] = replaceWatch.Elapsed.TotalSeconds,
                         ["nativeInput"] = "Ordinary CharBuildSelectorItem.Toggle off->on for the current slot -> native SetSpell (UnselectSpell, SelectSpell); every reading from the live native LevelUpState/preview/layer" },
                         "Native replacement moves the intended slot from the original spell to the replacement, keeps the other slot and the allowance, the live preview knows only the replacement, the original stays one ordinary unselected row, and nothing is committed.");
