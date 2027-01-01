@@ -49,6 +49,30 @@ namespace KingmakerGunslinger.Summoning
         internal IReadOnlyList<string> DeitySelectionFeatureGuids { get; private set; }
     }
 
+    /// <summary>One caster's facts for one synchronous pass over a menu's rows.
+    /// Make a new one for every pass; never hold it, because class, alignment
+    /// and deity can change between passes. A cast reads the facts itself.</summary>
+    internal sealed class SummonClericFactsForPass<TCaster> where TCaster : class
+    {
+        private readonly Func<TCaster, SummonClericFacts> _read;
+        private TCaster _caster;
+        private SummonClericFacts _facts;
+
+        internal SummonClericFactsForPass(Func<TCaster, SummonClericFacts> read)
+        { _read = read ?? throw new ArgumentNullException("read"); }
+
+        internal SummonClericFacts Read(TCaster caster)
+        {
+            if (_facts == null || !ReferenceEquals(_caster, caster))
+            {
+                _facts = null;
+                _facts = _read(caster);
+                _caster = caster;
+            }
+            return _facts;
+        }
+    }
+
     internal enum SummonClericDecision { NotCleric, Allowed, ForbiddenByAlignment, ForbiddenUnknownDeity }
 
     /// <summary>

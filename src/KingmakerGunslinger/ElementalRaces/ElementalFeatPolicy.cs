@@ -188,6 +188,29 @@ namespace KingmakerGunslinger.ElementalRaces
         }
     }
 
+    /// <summary>
+    /// What Firesight and Cloud Gazer need to know about a target's buffs. One invisibility or one unrelated source refuses
+    /// both, whatever follows, so the reader may stop there.
+    /// </summary>
+    internal struct ElementalConcealmentTally
+    {
+        internal bool Invisible { get; private set; }
+        internal int Qualifying { get; private set; }
+        internal int Unrelated { get; private set; }
+
+        /// <summary>Returns true once no further buff can change the answer.</summary>
+        internal bool Add(bool grantsInvisibility, bool conceals, bool qualifies)
+        {
+            if (grantsInvisibility) Invisible = true;
+            if (conceals)
+            {
+                if (qualifies) Qualifying++;
+                else Unrelated++;
+            }
+            return Invisible || Unrelated != 0;
+        }
+    }
+
     internal static class ElementalFeatPolicy
     {
         // Kingmaker 2.1.7b has no SpellDescriptor.Light member. These exact

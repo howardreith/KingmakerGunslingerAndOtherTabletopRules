@@ -47,8 +47,8 @@ namespace KingmakerGunslinger.ElementalRaces
                 n=>{ BlueprintScriptableObject b; return library.BlueprintsByAssetId.TryGetValue(n.Guid,out b)?b:null; },
                 (n,value)=>value.AssetGuid==n.Guid && value.name==n.Symbol.Replace('.','_') &&
                     value.GetType().Name==n.BlueprintType &&
-                    ReferenceEquals(ResourcesLibrary.TryGetBlueprint<BlueprintScriptableObject>(n.Guid),value) &&
-                    library.GetAllBlueprints().Count(b=>ReferenceEquals(b,value))==1);
+                    ReferenceEquals(ResourcesLibrary.TryGetBlueprint<BlueprintScriptableObject>(n.Guid),value),
+                library.GetAllBlueprints);
             if(assets==null) return null;
             var graph=new DormantElementalCharacterTraitGraph();
             for(int i=0;i<nodes.Length;i++) graph.AdoptCanonical(nodes[i],assets[i]);

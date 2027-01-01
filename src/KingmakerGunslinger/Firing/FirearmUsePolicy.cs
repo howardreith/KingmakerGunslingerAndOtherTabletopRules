@@ -93,6 +93,16 @@ namespace KingmakerGunslinger.Firing
         }
 
         /// <summary>
+        /// Notes the planned attack at this position. The list is made at the first withheld shot, with the earlier attacks as
+        /// kept ones, because nearly every order keeps all of its attacks. Null at the end means that nothing is withheld.
+        /// </summary>
+        internal static void NoteAttack(ref List<bool> withheld, int index, bool withhold)
+        {
+            if (withhold && withheld == null) withheld = new List<bool>(new bool[index]);
+            if (withheld != null) withheld.Add(withhold);
+        }
+
+        /// <summary>
         /// The planned attacks an order keeps, by position: every attack whose firearm shot is not withheld, in its
         /// original order (an attack that is not a shot is never withheld).
         /// </summary>

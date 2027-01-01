@@ -468,7 +468,8 @@ namespace KingmakerGunslinger.Summoning
             if (string.IsNullOrWhiteSpace(directory))
                 throw new InvalidOperationException(
                     "The installed package directory was unavailable for adapter registration.");
-            return BlueprintManifest.Load(directory);
+            return BlueprintManifestGeneration.Shared.For(
+                BlueprintBootstrap.Library, directory);
         }
 
         private static DependencyProbe ProbeCotw(ModContext context)

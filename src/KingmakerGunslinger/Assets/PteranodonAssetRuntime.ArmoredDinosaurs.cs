@@ -103,7 +103,7 @@ namespace KingmakerGunslinger.Assets
                             "stegosaurus silhouette contract");
                     string[] names;
                     AlbedoRequirement requirement;
-                    mesh = BuildMesh(json, out names, out requirement,
+                    mesh = BuildMesh(payload, out names, out requirement,
                         expected);
                     string reason;
                     albedo = LoadAlbedo(Path.GetDirectoryName(path),

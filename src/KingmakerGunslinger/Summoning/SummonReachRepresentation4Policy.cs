@@ -38,6 +38,10 @@ namespace KingmakerGunslinger.Summoning
         internal const int StoredRawFeet = 5;
         internal const int NativeMinWeaponRangeFeet = 2;
 
+        // The owners of the rows whose range SummonSprint29HugeMeleeReach sets outright.
+        internal const string CloudGiantOwner = "ff4696c6336141a3b2236cb0a22c86f3";
+        internal const string StormGiantOwner = "4b1143140c614a0aaaa1118c8a44c9ae";
+
         internal const string Natural = "natural";
         // A natural attack with a printed per-attack extension, e.g.
         // "Reach 5 ft. (10 ft. with tail)". Not a reach weapon.
@@ -153,14 +157,17 @@ namespace KingmakerGunslinger.Summoning
             new Row("brachiosaurus", "9093aef39ecc416092ef68655a7e56fb", "13b51070d6f84a15bfed98a04c98fa30", "KMG_Summoning_Natural_Brachiosaurus_Tail4d6", 9, Natural, 15),
         };
 
-        private static readonly Dictionary<string, Row> ByOwnerItem =
-            Rows.ToDictionary(row => row.Owner + "|" + row.Item, StringComparer.Ordinal);
+        // By owner, then item. Every range query of every wielder asks, and almost all of them end at the owner.
+        private static readonly Dictionary<string, Dictionary<string, Row>> ByOwner =
+            Rows.GroupBy(row => row.Owner, StringComparer.Ordinal).ToDictionary(rows => rows.Key,
+                rows => rows.ToDictionary(row => row.Item, StringComparer.Ordinal), StringComparer.Ordinal);
 
         internal static Row Find(string ownerGuid, string itemGuid)
         {
+            Dictionary<string, Row> items;
             Row row;
-            return ownerGuid != null && itemGuid != null &&
-                ByOwnerItem.TryGetValue(ownerGuid + "|" + itemGuid, out row) ? row : null;
+            return ownerGuid != null && itemGuid != null && ByOwner.TryGetValue(ownerGuid, out items) &&
+                items.TryGetValue(itemGuid, out row) ? row : null;
         }
 
         /// <summary>The feet to add to the exact owner's exact item's live

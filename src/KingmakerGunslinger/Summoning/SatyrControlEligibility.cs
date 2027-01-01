@@ -126,11 +126,10 @@ namespace KingmakerGunslinger.Summoning
             var source = data?.Caster?.Unit; var ability = data?.Blueprint;
             if (target == null || source == null || ability == null || ReferenceEquals(source, target) ||
                 ability.Type != AbilityType.Spell && ability.Type != AbilityType.SpellLike) return false;
-            var globes = target.Buffs.Enumerable.SelectMany(buff => buff.SelectComponents<AstralProtectiveGlobe>()).ToArray();
-            if (globes.Length == 0) return false;
+            if (!AstralProtectiveGlobe.IsOn(target)) return false;
             int level = data.CalculateParams().SpellLevel;
-            return globes.Any(globe => globe.Covers(level, ability.Type == AbilityType.Spell,
-                ability.Type == AbilityType.SpellLike, source));
+            return AstralProtectiveGlobe.AnyCovers(target, level, ability.Type == AbilityType.Spell,
+                ability.Type == AbilityType.SpellLike, source);
         }
 
     }

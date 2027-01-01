@@ -73,6 +73,7 @@ namespace KingmakerGunslinger.Spells.Teleportation
         private Color _tone = Color.black;
         private ScrollRect _scroll;
         private RectTransform _content;
+        private VerticalLayoutGroup _group;
         private LayoutElement _viewportLayout;
         private float _rowHeight;
         private float _maximumHeight;
@@ -173,7 +174,7 @@ namespace KingmakerGunslinger.Spells.Teleportation
             var element = clone.GetComponent<LayoutElement>() ?? clone.AddComponent<LayoutElement>();
             element.ignoreLayout = false; element.minWidth = 0; element.preferredWidth = -1; element.flexibleWidth = 1;
             element.minHeight = _rowHeight; element.preferredHeight = _rowHeight; element.flexibleHeight = 0;
-            var row = new Row { Action = action, Button = button, Clone = clone };
+            var row = new Row { Action = action, Button = button, Pointers = clone.GetComponentsInChildren<ButtonPF>(true) };
             ApplyReaderAvailability(row);
             button.SetConfirmAction(() => Choose(row)); _rows.Add(row); clone.SetActive(true);
         }
@@ -192,10 +193,9 @@ namespace KingmakerGunslinger.Spells.Teleportation
             if (row == null || row.Button == null) return;
             bool executable = row.Action != null && row.Action.ReaderResolved;
             row.Button.SetInteractable(executable);
-            if (row.Clone == null) return;
             string warning = TeleportContextPresentation.ScrollReaderWarning(executable, TeleportationText.Get);
-            foreach (var pointer in row.Clone.GetComponentsInChildren<ButtonPF>(true))
-                if (!string.Equals(pointer.DisableWarningMessage, warning,
+            foreach (var pointer in row.Pointers)
+                if (pointer != null && !string.Equals(pointer.DisableWarningMessage, warning,
                         StringComparison.Ordinal))
                     pointer.DisableWarningMessage = warning;
         }
@@ -217,25 +217,57 @@ namespace KingmakerGunslinger.Spells.Teleportation
                 // GS-AUD-0035: race guard for a refresh landing between the
                 // confirm event and this handler. It spends nothing.
                 if (row.Action == null || !row.Action.ReaderResolved) return;
-                var context = TeleportationWorldMapAdapter.Capture(false);
-                var fresh = TeleportationWorldMapAdapter.Compose(context, _location.Blueprint).SingleOrDefault(value => value.Key == row.Action.Key);
-                if (fresh == null) { _ready = false; TeleportContextConfirmationPresenter.Unavailable(row.Action, context); WorldMapPointConsoleSpellActionRuntime.Clear(_panel); return; }
-                _ready = false; // Consume this original action event before any synchronous settlement.
-                var rolls = QualificationRolls;
-                _model.Cancel(); // Native disposal pops only the destination input layer.
-                TeleportContextConfirmationPresenter.Begin(fresh, context, rolls);
+                ConsoleRowChoice.Run(new Choice(this, row));
             }
             catch (Exception exception) { WorldMapPointSpellActionRuntime.Report(exception); }
+        }
+
+        // The view that these rows were added to still shows the destination they were made for.
+        private bool ViewIsCurrent
+        {
+            get { return _panel != null && Game.Instance.IsControllerGamepad && ReferenceEquals(_model, WorldMapPointConsoleSpellActionPatches.Model(_panel)); }
+        }
+
+        private void Withdraw() { _ready = false; WorldMapPointConsoleSpellActionRuntime.Clear(_panel); }
+
+        private sealed class Choice : IConsoleRowChoice
+        {
+            private readonly TeleportConsoleDestinationRows _rows;
+            private readonly Row _row;
+            private readonly ITeleportationRolls _rolls;
+            private TeleportationWorldMapContext _context;
+            private WorldMapPointSpellAction _fresh;
+            internal Choice(TeleportConsoleDestinationRows rows, Row row) { _rows = rows; _row = row; _rolls = rows.QualificationRolls; }
+            public bool ViewIsCurrent { get { return _rows.ViewIsCurrent; } }
+            public bool DialogShown { get { return TeleportationConfirmationSurface.UnrelatedModalShown(); } }
+            public bool Prepare()
+            {
+                _context = TeleportationWorldMapAdapter.Capture(false);
+                _fresh = TeleportationWorldMapAdapter.Compose(_context, _rows._location.Blueprint).SingleOrDefault(value => value.Key == _row.Action.Key);
+                if (_fresh != null) return true;
+                _rows._ready = false;
+                TeleportContextConfirmationPresenter.Unavailable(_row.Action, _context);
+                _rows.Withdraw();
+                return false;
+            }
+            // The reader as it is now: Begin refuses a scroll without a certain one, and by then the destination is closed.
+            public bool CanExecute { get { return _fresh.ReaderResolved && TeleportContextConfirmationPresenter.CanExecute(_fresh); } }
+            public void Withdraw() { _rows.Withdraw(); }
+            public void CloseDestination()
+            {
+                _rows._ready = false; // Consume this original action event before any synchronous settlement.
+                _rows._model.Cancel(); // Native disposal pops only the destination input layer.
+            }
+            public void Begin() { TeleportContextConfirmationPresenter.Begin(_fresh, _context, _rolls); }
         }
         private void Update()
         {
             if (!_ready) return;
             try
             {
-                // An unrelated modal covering the popup invalidates the rows.
-                if (TeleportationConfirmationSurface.UnrelatedModalShown())
-                { WorldMapPointConsoleSpellActionRuntime.Clear(_panel); return; }
-                if (_panel == null || !Game.Instance.IsControllerGamepad || !ReferenceEquals(_model, WorldMapPointConsoleSpellActionPatches.Model(_panel)))
+                // An unrelated modal covering the popup, in whichever view, invalidates the rows. Every loaded view is looked at in every
+                // update: a cheaper sign of a new dialog could be missing for a while, and the rows would stay selectable under it.
+                if (!ConsoleRowChoice.MayStay(ViewIsCurrent, TeleportationConfirmationSurface.UnrelatedModalShown))
                 { WorldMapPointConsoleSpellActionRuntime.Clear(_panel); return; }
                 var context = TeleportationWorldMapAdapter.Capture(TeleportContextConfirmationPresenter.Pending);
                 var current = TeleportationWorldMapAdapter.Compose(context, _location.Blueprint).ToDictionary(value => value.Key, StringComparer.Ordinal);
@@ -294,7 +326,8 @@ namespace KingmakerGunslinger.Spells.Teleportation
             // The complete laid-out content: every row extent AND every group
             // separator, plus the group's spacing and padding — sized
             // deterministically from the values this container itself set.
-            var group = _content.GetComponent<VerticalLayoutGroup>();
+            if (_group == null) _group = _content.GetComponent<VerticalLayoutGroup>();
+            var group = _group;
             float content = _rows.Count * _rowHeight + _separators.Count * TeleportationUiDivider.SeparatorHeight;
             if (group != null) content += group.spacing * Math.Max(0, _rows.Count + _separators.Count - 1) + group.padding.vertical;
             _viewportLayout.preferredHeight = TeleportContextLayoutPolicy.ViewportHeight(content, _maximumHeight);
@@ -313,8 +346,9 @@ namespace KingmakerGunslinger.Spells.Teleportation
         }
         private void OnDestroy() { RemoveNavigation(); WorldMapPointConsoleSpellActionRuntime.Forget(_panel, this); }
         private sealed class Row { internal WorldMapPointSpellAction Action; internal ConsoleButton Button;
-            /// <summary>The cloned row object, which carries the native ButtonPF
-            /// whose DisableWarningMessage explains a disabled row.</summary>
-            internal GameObject Clone; }
+            /// <summary>The native ButtonPFs of the cloned row object, whose
+            /// DisableWarningMessage explains a disabled row. The clone is ours
+            /// and gains or loses no control after it is built.</summary>
+            internal ButtonPF[] Pointers; }
     }
 }

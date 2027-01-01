@@ -275,9 +275,12 @@ namespace KingmakerGunslinger.Summoning
                 state.EnableViewport(liveSlots, decision, desiredWidth,
                     desiredHeight);
             ApplyRect(root, canvasRect, decision);
+            // ApplyRect ends with a forced pass; only the viewport writes again.
             if (decision.RequiresScrolling)
+            {
                 state.FinalizeViewport(decision, desiredWidth, desiredHeight);
-            Canvas.ForceUpdateCanvases();
+                Canvas.ForceUpdateCanvases();
+            }
 
             Interlocked.Increment(ref _applied);
             if (decision.RequiresScrolling)
@@ -417,11 +420,12 @@ namespace KingmakerGunslinger.Summoning
                 OpeningDirection = decision.OpeningDirection
             };
             state.LastSnapshot = snapshot;
-            lock (StateGate) _lastResult = snapshot.ToString();
+            string text = snapshot.ToString();
+            lock (StateGate) _lastResult = text;
             ModContext context;
             if (ModContext.TryGet(out context))
                 context.Logger.Info("summoning", "variant-menu.layout-applied",
-                    snapshot.ToString());
+                    text);
         }
 
         private static SummonVariantMenuRect MeasureSafeRect(Canvas canvas,
@@ -519,10 +523,13 @@ namespace KingmakerGunslinger.Summoning
                 yMax - yMin);
         }
 
+        // Rewritten in full by every measurement, and only on the UI thread.
+        private static readonly Vector3[] Corners = new Vector3[4];
+
         private static SummonVariantMenuRect MeasureRect(RectTransform rect,
             RectTransform canvasRect)
         {
-            var corners = new Vector3[4];
+            Vector3[] corners = Corners;
             rect.GetWorldCorners(corners);
             float xMin = float.PositiveInfinity;
             float xMax = float.NegativeInfinity;
@@ -549,6 +556,7 @@ namespace KingmakerGunslinger.Summoning
                 finalRect.Width);
             root.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical,
                 finalRect.Height);
+            bool settled = false;
             for (int attempt = 0; attempt < 3; attempt++)
             {
                 Canvas.ForceUpdateCanvases();
@@ -557,7 +565,11 @@ namespace KingmakerGunslinger.Summoning
                         SummonVariantMenuLayoutPolicy.Epsilon &&
                     Math.Abs(sized.Height - finalRect.Height) <=
                         SummonVariantMenuLayoutPolicy.Epsilon)
+                {
+                    // Nothing was written since this pass, so it needs no other.
+                    settled = true;
                     break;
+                }
                 if (!FinitePositive(sized.Width) ||
                     !FinitePositive(sized.Height) ||
                     !FinitePositive(root.rect.width) ||
@@ -570,7 +582,7 @@ namespace KingmakerGunslinger.Summoning
                     root.rect.height * finalRect.Height / sized.Height);
             }
 
-            Canvas.ForceUpdateCanvases();
+            if (!settled) Canvas.ForceUpdateCanvases();
             SummonVariantMenuRect rendered = MeasureRect(root, canvasRect);
             SummonVariantMenuPlacementDecision placement =
                 SummonVariantMenuPlacementPolicy.Decide(rendered, decision);

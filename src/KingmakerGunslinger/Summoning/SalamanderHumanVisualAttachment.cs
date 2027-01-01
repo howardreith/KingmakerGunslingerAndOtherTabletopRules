@@ -153,7 +153,7 @@ namespace KingmakerGunslinger.Summoning
             JObject payload = JObject.Parse(json);
             string[] names;
             PteranodonAssetRuntime.AlbedoRequirement paint;
-            _mesh = PteranodonAssetRuntime.BuildMesh(json, out names, out paint, SalamanderHumanBindingPolicy.Names);
+            _mesh = PteranodonAssetRuntime.BuildMesh(payload, out names, out paint, SalamanderHumanBindingPolicy.Names);
             _mesh.name = _name + "_Mesh";
             if (!names.SequenceEqual(SalamanderHumanBindingPolicy.Names)) throw new InvalidDataException("Original driver ordering changed.");
             string reason;

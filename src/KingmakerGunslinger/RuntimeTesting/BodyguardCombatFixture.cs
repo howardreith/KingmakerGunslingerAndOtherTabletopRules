@@ -29,6 +29,7 @@ using Kingmaker.Utility;
 using KingmakerGunslinger.Blueprints;
 using KingmakerGunslinger.BodyguardFeats;
 using KingmakerGunslinger.Bootstrap;
+using KingmakerGunslinger.Diagnostics;
 using KingmakerGunslinger.AidAnotherCompatibility;
 using Newtonsoft.Json;
 using UnityEngine;
@@ -295,6 +296,15 @@ namespace KingmakerGunslinger.RuntimeTesting
         internal void SetAttackerPosition(Vector3 position)
         { SetPosition(Attacker, position); }
 
+        internal void SetProtectorPosition(UnitEntityData unit, Vector3 position)
+        { SetPosition(unit, position); }
+
+        /// <summary>
+        /// As in play: no rejection is recorded and no combat trace is written, so
+        /// the protectors are gathered on the path with the early exits.
+        /// </summary>
+        internal bool ProductionPath { get; set; }
+
         internal void SetCombatHelpful(UnitEntityData unit, bool active)
         {
             SetFeature(unit, BlueprintBootstrap.BodyguardFeats.HelpfulCombat,
@@ -399,7 +409,9 @@ namespace KingmakerGunslinger.RuntimeTesting
             params int[] aidRolls)
         {
             BodyguardRuntime.ClearAll("qualification-case-start");
-            BodyguardRuntimeDiagnostics.Reset();
+            BodyguardRuntimeDiagnostics.Reset(!ProductionPath);
+            bool traced = CombatTraceSettings.Enabled;
+            if (ProductionPath) CombatTraceSettings.SetEnabled(false);
             BodyguardQualificationRiderComponent.Reset(rider);
             BodyguardQualificationDamageProbe.Reset(true);
             RemoveRiders();
@@ -429,7 +441,10 @@ namespace KingmakerGunslinger.RuntimeTesting
                 Rulebook.Trigger(attack);
             }
             finally
-            { control = BodyguardQualificationControl.DescribeAndClear(); }
+            {
+                control = BodyguardQualificationControl.DescribeAndClear();
+                if (ProductionPath) CombatTraceSettings.SetEnabled(traced);
+            }
             if (attack == null || attack.AttackRoll == null)
                 throw new InvalidOperationException(
                     "Native attack did not expose RuleAttackRoll.");
