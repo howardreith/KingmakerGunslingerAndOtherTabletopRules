@@ -38,8 +38,8 @@ subscriptions, the temporary wall, the turn-based setting, the fight and the pau
 | Step runs out of time | Four spawned creatures stay by then. The fault itself was not reached | Nothing left |
 | The ordinary case afterwards | Fails: the turn never comes | Passes |
 
-- **The faults had changed something.** At the moment of the error and of the timeout, the repaired run records two new creatures, 26 without behavior, one
-  wall, turn-based mode on, a fight and two further subscriptions; at the failed setup, two spawned creatures, 24 without behavior and one
+- **The faults had changed something.** At the moment of the error and of the timeout, the repaired run records two new creatures, 24 without behavior, one
+  wall, turn-based mode on, a fight and two further subscriptions; at the failed setup, two spawned creatures, 24 without behavior and one further
   subscription. A fault that changes nothing fails the control.
 - **Not shown by the old run:** the wall, the setting and the subscription that stay after a timeout. The old probe got stuck before that fault. That
   gap is known from the code, was repaired by #329, and is only confirmed as closed here.
