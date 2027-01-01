@@ -310,6 +310,70 @@ namespace KingmakerGunslinger.DomainTests
             Rejected("A publication record that disagrees with the receipt", record, "publication-record:");
         }
 
+        internal static void ListingsOnOtherClassListsAreNotMutations()
+        {
+            const string listing = InheritedTierOnePublicationContract.ListingComponentType;
+            Func<string, int, InheritedComponentView> list = (guid, level) => new InheritedComponentView(new object(), listing, "", guid, level);
+            foreach (string parent in new[] { InheritedTierOnePublicationContract.SummonMonsterI, InheritedTierOnePublicationContract.SummonNaturesAllyI })
+            {
+                InheritedTierOneObservation listed = Withheld(parent);
+                foreach (string guid in new[] { "listA", "listB", "listC" }) listed.CurrentComponents.Add(list(guid, 1));
+                Passes("Three further class lists after the menu", listed);
+                Assertions.Equal(3, InheritedTierOnePublicationContract.ForeignListings(listed).Length, "the three are reported");
+                InheritedTierOneObservation twice = Withheld(parent);
+                twice.CurrentComponents.Add(list("listA", 1)); twice.CurrentComponents.Add(list("listA", 1));
+                Rejected("The same list twice", twice, "added-components:2");
+                InheritedTierOneObservation level = Withheld(parent);
+                level.CurrentComponents.Add(list("listA", 2));
+                Rejected("Another spell level", level, "listA@2");
+                InheritedTierOneObservation unnamed = Withheld(parent);
+                unnamed.CurrentComponents.Add(list(null, 1));
+                Rejected("A listing without a list", unnamed, "added-components:2");
+                InheritedTierOneObservation early = Withheld(parent);
+                early.CurrentComponents.Insert(0, list("listA", 1));
+                Rejected("A listing put before the published components", early, "added-components:2");
+                InheritedTierOneObservation known = Withheld(parent);
+                known.CurrentComponents[0] = new InheritedComponentView(known.CurrentComponents[0].Reference, listing, "a", "listA", 1);
+                known.CurrentComponents.Add(list("listA", 1));
+                Rejected("A list the parent already names", known, "added-components:2");
+                InheritedTierOneObservation missingMenu = Withheld(parent);
+                missingMenu.CurrentComponents[2] = list("listA", 1);
+                Rejected("A listing in place of the menu", missingMenu, "variants-components:0");
+                InheritedTierOneObservation template = Withheld(parent);
+                template.CurrentComponents.Add(list("listA", 1));
+                template.DifferencesExcludingMenu = new List<string> { "apply-buff-ids" };
+                Rejected("A changed template beside a listing", template, "parent-graph-changed:apply-buff-ids");
+            }
+        }
+
+        internal static void OnlyAListingExcusesAReplacedArray()
+        {
+            Func<InheritedTierOneObservation, object[]> live = value => value.CurrentComponents.Select(component => component.Reference).ToArray();
+            InheritedTierOneObservation plain = Withheld();
+            object[] published = live(plain);
+            Assertions.True(InheritedTierOnePublicationContract.HoldsPublished(published, published, plain), "the published array itself");
+            Assertions.False(InheritedTierOnePublicationContract.HoldsPublished(published, live(plain), plain),
+                "an equal copy of the array without a listing is a replacement");
+            Assertions.False(InheritedTierOnePublicationContract.HoldsPublished(null, published, plain) ||
+                InheritedTierOnePublicationContract.HoldsPublished(published, null, plain), "a missing array");
+
+            Func<Action<InheritedTierOneObservation>, bool> listed = change => {
+                InheritedTierOneObservation value = Withheld();
+                object[] before = live(value);
+                value.CurrentComponents.Add(new InheritedComponentView(new object(), InheritedTierOnePublicationContract.ListingComponentType, "", "listA", 1));
+                change(value);
+                return InheritedTierOnePublicationContract.HoldsPublished(before, live(value), value);
+            };
+            Func<InheritedComponentView, InheritedComponentView> other = component =>
+                new InheritedComponentView(new object(), component.Type, component.Name, component.SpellList, component.SpellLevel);
+            Assertions.True(listed(value => { }), "the published components and one listing");
+            Assertions.False(listed(value => value.CurrentComponents[0] = other(value.CurrentComponents[0])), "an original component replaced by an equal one");
+            Assertions.False(listed(value => value.CurrentComponents[2] = other(value.CurrentComponents[2])), "the menu replaced by an equal one");
+            Assertions.False(listed(value => value.CurrentComponents.RemoveAt(1)), "a published component gone");
+            Assertions.False(listed(value => value.CurrentComponents.Add(new InheritedComponentView(new object(), "SpellDescriptorComponent", "extra"))),
+                "another component beside the listing");
+        }
+
         internal static void PreservedChildIsProvedEvenWhenWithheld()
         {
             string parent = InheritedTierOnePublicationContract.SummonNaturesAllyI;

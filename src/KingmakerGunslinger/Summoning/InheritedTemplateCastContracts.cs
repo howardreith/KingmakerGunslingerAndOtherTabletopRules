@@ -433,12 +433,18 @@ namespace KingmakerGunslinger.Summoning
     /// <summary>One current component of a donor carrier, as seen by the census.</summary>
     internal sealed class InheritedComponentView
     {
-        internal InheritedComponentView(object reference, string type, string name)
-        { Reference = reference; Type = type ?? ""; Name = name ?? ""; }
+        internal InheritedComponentView(object reference, string type, string name, string spellList = null, int spellLevel = 0)
+        { Reference = reference; Type = type ?? ""; Name = name ?? ""; SpellList = spellList; SpellLevel = spellLevel; }
 
         internal object Reference { get; private set; }
         internal string Type { get; private set; }
         internal string Name { get; private set; }
+        /// <summary>For a spell list component only: the list it names and the level there.</summary>
+        internal string SpellList { get; private set; }
+        internal int SpellLevel { get; private set; }
+
+        public override string ToString()
+        { return Type.Substring(Type.LastIndexOf('.') + 1) + ":" + Name + (SpellList == null ? "" : ":" + SpellList + "@" + SpellLevel); }
     }
 
     /// <summary>Everything the census reads about one recorded donor carrier, once per carrier.</summary>
@@ -492,6 +498,42 @@ namespace KingmakerGunslinger.Summoning
         internal const string SummonNaturesAllyI = "c6147854641924442a3bb736080cfeb6";
         internal const string MenuComponentName = "$KMG_ExpandedSummoning_Variants";
         internal const string MenuComponentType = "Kingmaker.UnitLogic.Abilities.Components.AbilityVariants";
+        internal const string ListingComponentType = "Kingmaker.Blueprints.Classes.Spells.SpellListComponent";
+
+        /// <summary>
+        /// What another mod may add to a parent after the publication: the spell's place on one more class list. Each is a
+        /// spell list component after the menu, at this spell's own level, for a list the parent does not already name.
+        /// It is no part of the menu, the cast or a template. Any other addition stays a mutation.
+        /// </summary>
+        internal static InheritedComponentView[] ForeignListings(InheritedTierOneObservation value)
+        {
+            var listings = new List<InheritedComponentView>();
+            var lists = new HashSet<string>(StringComparer.Ordinal);
+            bool afterMenu = false;
+            foreach (InheritedComponentView component in value.CurrentComponents)
+            {
+                bool original = value.OriginalComponents.Any(reference => ReferenceEquals(reference, component.Reference));
+                if (component.Type == MenuComponentType) afterMenu = true;
+                if (component.Type != ListingComponentType || string.IsNullOrEmpty(component.SpellList)) continue;
+                bool newList = lists.Add(component.SpellList);
+                if (!original && afterMenu && newList && component.SpellLevel == 1) listings.Add(component);
+            }
+            return listings.ToArray();
+        }
+
+        /// <summary>
+        /// Whether the parent still holds what was published: the very array, or, only when another mod listed the spell on a
+        /// further class list, an array of the very same published components in order with nothing but those listings added.
+        /// </summary>
+        internal static bool HoldsPublished(object[] published, object[] live, InheritedTierOneObservation value)
+        {
+            if (published == null || live == null) return false;
+            if (ReferenceEquals(published, live)) return true;
+            InheritedComponentView[] listings = ForeignListings(value);
+            if (listings.Length == 0) return false;
+            object[] rest = live.Where(component => !listings.Any(listing => ReferenceEquals(listing.Reference, component))).ToArray();
+            return rest.Length == published.Length && !rest.Where((component, index) => !ReferenceEquals(component, published[index])).Any();
+        }
 
         /// <summary>"preserved", "expected-owned", "unexpected-owned" or "foreign".</summary>
         internal static string Classify(InheritedTierOneObservation value, InheritedMenuRow row)
@@ -512,16 +554,19 @@ namespace KingmakerGunslinger.Summoning
                 return "mutated";
             }
             int before = failures.Count;
-            // 1 and 2: the original components kept in order, plus exactly one owned menu component.
-            InheritedComponentView[] added = value.CurrentComponents
+            // 1 and 2: the original components kept in order, plus exactly one owned menu component. Listings on other
+            // classes' spell lists, added later by other mods, are set aside.
+            InheritedComponentView[] listings = ForeignListings(value);
+            InheritedComponentView[] added = value.CurrentComponents.Where(component => !listings.Contains(component))
                 .Where(component => !value.OriginalComponents.Any(original => ReferenceEquals(original, component.Reference))).ToArray();
-            object[] kept = value.CurrentComponents.Where(component => !added.Contains(component)).Select(component => component.Reference).ToArray();
-            if (value.CurrentComponents.Count != value.OriginalComponents.Count + 1)
-                failures.Add("component-count:" + value.CurrentComponents.Count + "/" + (value.OriginalComponents.Count + 1));
+            object[] kept = value.CurrentComponents.Where(component => !added.Contains(component) && !listings.Contains(component)).Select(component => component.Reference).ToArray();
+            if (value.CurrentComponents.Count - listings.Length != value.OriginalComponents.Count + 1)
+                failures.Add("component-count:" + (value.CurrentComponents.Count - listings.Length) + "/" + (value.OriginalComponents.Count + 1));
             if (kept.Length != value.OriginalComponents.Count ||
                 kept.Where((reference, index) => !ReferenceEquals(reference, value.OriginalComponents[index])).Any())
                 failures.Add("original-components-not-kept-in-order");
-            if (added.Length != 1) failures.Add("added-components:" + added.Length);
+            if (added.Length != 1) failures.Add("added-components:" + added.Length + "(" +
+                string.Join("+", added.Select(component => component.ToString()).ToArray()) + ")");
             else
             {
                 if (added[0].Type != MenuComponentType) failures.Add("added-component-type:" + added[0].Type);

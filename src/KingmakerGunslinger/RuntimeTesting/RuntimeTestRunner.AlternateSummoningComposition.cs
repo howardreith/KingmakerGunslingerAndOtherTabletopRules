@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Kingmaker.Blueprints;
+using Kingmaker.Blueprints.Classes.Spells;
 using Kingmaker.ElementsSystem;
 using Kingmaker.UnitLogic.Abilities.Blueprints;
 using Kingmaker.UnitLogic.Abilities.Components;
@@ -262,6 +263,7 @@ namespace KingmakerGunslinger.RuntimeTesting
             InheritedTemplateCensusResult result = InheritedTemplateCensus.Evaluate(observations, expected, nativeIds, true);
             // Donor validation once per recorded carrier (owner decision: one approved tier-one publication transition).
             var donorFindings = new List<string>();
+            var foreignListings = new List<string>();
             var transitions = new JArray();
             var donorCounts = new Dictionary<string, int>(StringComparer.Ordinal) {
                 { "unchanged", 0 }, { "approved-tier-one-publication", 0 }, { "mutated", 0 } };
@@ -274,6 +276,9 @@ namespace KingmakerGunslinger.RuntimeTesting
                 string disposition = InheritedTierOnePublicationContract.Judge(donorView, failures);
                 donorCounts[disposition] = donorCounts[disposition] + 1;
                 foreach (string failure in failures) donorFindings.Add("donor|" + carrier.Ability.AssetGuid + ":" + failure);
+                if (donorView.ReceiptDifferences.Count != 0)
+                    foreach (InheritedComponentView listing in InheritedTierOnePublicationContract.ForeignListings(donorView))
+                        foreignListings.Add(carrier.Ability.name + ":" + listing);
                 if (disposition == "approved-tier-one-publication" &&
                     donorView.Expectation.Disposition == InheritedPreservedExposure.WithholdCompleteReplacement) withheldTransitions++;
                 if (disposition == "approved-tier-one-publication")
@@ -381,6 +386,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                     ";donors=" + donorCounts.Values.Sum() + ":unchanged=" + donorCounts["unchanged"] + ",approvedTierOne=" +
                     donorCounts["approved-tier-one-publication"] + ",mutated=" + donorCounts["mutated"] +
                     ",withheld=" + withheldTransitions +
+                    ";foreignSpellLists=[" + string.Join(",", foreignListings.ToArray()) + "]" +
                     ";donorFindings=[" + string.Join(",", donorFindings.Take(20).ToArray()) + "]" +
                     ";findings=[" + string.Join(",", result.Findings.Take(40).ToArray()) +
                     "];unresolved=[" + string.Join(",", unresolved.Take(20).ToArray()) + "]",
@@ -420,7 +426,10 @@ namespace KingmakerGunslinger.RuntimeTesting
                 ReceiptDifferences = carrier.Differences(),
                 OriginalComponents = carrier.Receipt.Components.ToList(),
                 CurrentComponents = current.Select(component => new InheritedComponentView(component,
-                    component == null ? "<null>" : component.GetType().FullName, component == null ? "" : component.name)).ToList() };
+                    component == null ? "<null>" : component.GetType().FullName, component == null ? "" : component.name,
+                    component is SpellListComponent && ((SpellListComponent)component).SpellList != null ?
+                        ((SpellListComponent)component).SpellList.AssetGuid : null,
+                    component is SpellListComponent ? ((SpellListComponent)component).SpellLevel : 0)).ToList() };
             if (view.ReceiptDifferences.Count == 0) return view;
             bool monster = parent.AssetGuid == InheritedTierOnePublicationContract.SummonMonsterI;
             if (!monster && parent.AssetGuid != InheritedTierOnePublicationContract.SummonNaturesAllyI) return view;
@@ -503,7 +512,7 @@ namespace KingmakerGunslinger.RuntimeTesting
             if (record == null) view.RecordDisagreement = "no-record";
             else if (!(record.OriginalComponents ?? new BlueprintComponent[0]).Cast<object>().SequenceEqual(carrier.Receipt.Components))
                 view.RecordDisagreement = "original-components-differ-from-receipt";
-            else if (!ReferenceEquals(record.PublishedComponents, parent.ComponentsArray))
+            else if (!InheritedTierOnePublicationContract.HoldsPublished(record.PublishedComponents, parent.ComponentsArray, view))
                 view.RecordDisagreement = "published-components-not-live";
             else if (menu == null || !ReferenceEquals(record.PublishedVariants, menu))
                 view.RecordDisagreement = "published-variants-not-the-added-component";
