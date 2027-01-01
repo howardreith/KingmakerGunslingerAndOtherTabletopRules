@@ -89,6 +89,7 @@ namespace KmgLoaderCompatHarness
             return ProbeCleanup.RunAll(new[]
             {
                 new KeyValuePair<string, Action>("domination rule observer", EndDominationObservation),
+                new KeyValuePair<string, Action>("Impatience observer", EndImpatienceObservation),
                 new KeyValuePair<string, Action>("reach combat observer", EndReachCombatObservation),
                 new KeyValuePair<string, Action>("temporary reach spell", RestoreReachAbility),
                 new KeyValuePair<string, Action>("standard early-exit cleanup witness", () => verifyReachAbilityRestored?.Invoke()),
@@ -1439,6 +1440,12 @@ namespace KmgLoaderCompatHarness
             steps.Add("summoned purple worm (brain active: " + worm.IsBrainActive + ")");
             var dominate = NativeDominationSpell();
             if (dominate == null) { problems.Add("reach: native DominatePerson not found"); yield break; }
+            if (quickened)
+            {
+                impatienceRemovals = new DeedLifecycleProbe.RemovalReader();
+                result["impatienceRemovals"] = impatienceRemovals.Rows;
+                EventBus.Subscribe(impatienceRemovals);
+            }
             UnitEntityData caster = main;
             AbilityData prepared = null;
             if (quickened)
@@ -1608,7 +1615,20 @@ namespace KmgLoaderCompatHarness
             UnitEntityData controlUnit = closeGeometry ? SpawnMedium(main.Position - main.OrientationDirection) : main;
             if (controlUnit == null) { problems.Add("reach: independent save control could not spawn"); yield break; }
             Buff independentMarker = closeGeometry ? AddUnrelated(controlUnit) : null;
-            var control = controlUnit.Descriptor.Buffs.RawFacts.OfType<Buff>().ToArray();
+            if (quickened)
+            {
+                // A unit that has nothing to do with the worm gets the same buff, by its own hand as the game gives it. Then the
+                // same paused wait as around a save, without one.
+                var ticking = ResourcesLibrary.LibraryObject.GetAllBlueprints().OfType<BlueprintBuff>().Single(value => value.name == "ImpatienceTickingBuff");
+                controlUnit.Descriptor.AddBuff(ticking, controlUnit, (TimeSpan?)null);
+                result["impatienceBeforeWait"] = ImpatienceMoment(r, hostile, controlUnit);
+                TimeSpan waitClock = Game.Instance.TimeController.GameTime;
+                float waited = Time.realtimeSinceStartup + 15f;
+                while (Time.realtimeSinceStartup < waited) yield return null;
+                result["impatienceAfterWaitWithoutSave"] = ImpatienceMoment(r, hostile, controlUnit);
+                if (Game.Instance.TimeController.GameTime != waitClock) problems.Add("reach: the game clock moved during the paused wait");
+            }
+            var control = controlUnit.Descriptor.Buffs.RawFacts.OfType<Buff>().Where(buff => buff.Blueprint.name != "ImpatienceTickingBuff").ToArray();
             result["beforeSave"]["victimImpatienceAtDispatch"] = ReachImpatience(hostile);
             bool payloadActiveAtDispatch = originalPayload != null && originalPayload.Active;
             result["beforeSave"]["payloadActiveAtDispatch"] = payloadActiveAtDispatch;
@@ -1642,7 +1662,37 @@ namespace KmgLoaderCompatHarness
                 independentMarker == null || !independentMarker.Active ||
                 !(bool)result["foreignBuffsRetained"]))
                 problems.Add("reach: the live payload or the independent pre-save buff control was not preserved");
+            if (quickened)
+            {
+                result["impatienceAfterSave"] = ImpatienceMoment(r, hostile, controlUnit);
+                Game.Instance.IsPaused = false;
+                foreach (object step in SettleGameTime(3.0, 30f, () => true)) yield return step;
+                Game.Instance.IsPaused = true;
+                result["impatienceThreeSecondsLater"] = ImpatienceMoment(r, hostile, controlUnit);
+                result["impatienceRemovals"] = impatienceRemovals.Rows;
+            }
             independentMarker?.Remove();
+        }
+
+        private DeedLifecycleProbe.RemovalReader impatienceRemovals;
+
+        private void EndImpatienceObservation()
+        {
+            if (impatienceRemovals == null) return;
+            EventBus.Unsubscribe(impatienceRemovals);
+            impatienceRemovals = null;
+        }
+
+        /// <summary>Both units' own copies, with the hold, the worm's payload and the domination at the same moment.</summary>
+        private JObject ImpatienceMoment(Rel r, UnitEntityData victim, UnitEntityData unrelated)
+        {
+            return new JObject
+            {
+                ["gameSeconds"] = Game.Instance.TimeController.GameTime.TotalSeconds, ["inCombat"] = Game.Instance.Player.IsInCombat,
+                ["victim"] = ReachImpatience(victim), ["unrelated"] = ReachImpatience(unrelated), ["victimFaction"] = victim.Descriptor.Faction.name,
+                ["dominated"] = new JArray(victim.Descriptor.Buffs.RawFacts.OfType<Buff>().Where(buff => buff.Blueprint.name.IndexOf("Dominate", StringComparison.Ordinal) >= 0).Select(buff => buff.Blueprint.name).ToArray()),
+                ["state"] = State(r)
+            };
         }
 
         private static BlueprintAbility NativeDominationSpell() => ResourcesLibrary.LibraryObject.GetAllBlueprints()

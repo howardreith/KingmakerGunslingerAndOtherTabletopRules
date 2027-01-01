@@ -346,7 +346,13 @@ namespace KmgLoaderCompatHarness
                 Record["turnBasedSetting"] = turnBased.CurrentValue;
                 // These scripts wait for real time. The machine's own setting decides otherwise. A script about turns sets it
                 // again itself, and the session puts the player's settings back.
-                if (script.StartsWith("gunChemist", StringComparison.Ordinal) && turnBased.CurrentValue) turnBased.CurrentValue = false;
+                bool realTime = script.StartsWith("gunChemist", StringComparison.Ordinal) || new[]
+                {
+                    "realTimeKill", "fighterFirearmScreen", "combinedDeedsAtSixtyFeet", "impatienceAfterSave",
+                    "mephitBreathSaves", "firearmFeatNames", "gritCounters", "brokenFirearmFamilies", "pistolWhipEnhancement", "firearmFeatSheet", "firearmFeatLists",
+                    "fighterFirearmRanksAndBar", "dwarfMutagenReward", "bombDcEffects", "knownIssueLeft"
+                }.Contains(script);
+                if (realTime && turnBased.CurrentValue) turnBased.CurrentValue = false;
                 finishCallOfTheWildCreation = script.StartsWith("gunChemist", StringComparison.Ordinal) &&
                     AppDomain.CurrentDomain.GetAssemblies().Any(value => value.GetName().Name == "CallOfTheWild");
                 EventBus.Subscribe(observer);
@@ -559,6 +565,23 @@ namespace KmgLoaderCompatHarness
                     case "reporterOrdnance": routine = ReporterOrdnance(); break;
                     case "reporterSaveSetup": routine = ReporterSaveSetup(); break;
                     case "reporterSaveCheck": routine = ReporterSaveCheck(); break;
+                    case "realTimeKill": routine = RealTimeKill(); break;
+                    case "gunChemistHighRetrain": routine = GunChemistHighRetrain(); break;
+                    case "gunChemistHighRetrainLoaded": routine = GunChemistHighRetrainLoaded(); break;
+                    case "fighterFirearmScreen": routine = FighterFirearmScreen(); break;
+                    case "combinedDeedsAtSixtyFeet": routine = CombinedDeedsAtSixtyFeet(); break;
+                    case "impatienceAfterSave": routine = ImpatienceAfterSave(); break;
+                    case "mephitBreathSaves": routine = MephitBreathSaves(); break;
+                    case "firearmFeatSheet": routine = FirearmFeatSheet(); break;
+                    case "firearmFeatLists": routine = FirearmFeatLists(); break;
+                    case "fighterFirearmRanksAndBar": routine = FighterFirearmRanksAndBar(); break;
+                    case "dwarfMutagenReward": routine = DwarfMutagenReward(); break;
+                    case "bombDcEffects": routine = BombDcEffects(); break;
+                    case "knownIssueLeft": routine = KnownIssueLeft(); break;
+                    case "firearmFeatNames": routine = FirearmFeatNames(); break;
+                    case "gritCounters": routine = GritCounters(); break;
+                    case "brokenFirearmFamilies": routine = BrokenFirearmFamilies(); break;
+                    case "pistolWhipEnhancement": routine = PistolWhipEnhancement(); break;
                     case "reporterProficiency": routine = ReporterProficiency(); break;
                     case "followUpPointBlankMaster": routine = FollowUpPointBlankMaster(); break;
                     case "followUpRangedStudy": routine = FollowUpRangedStudy(); break;

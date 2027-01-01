@@ -1,0 +1,96 @@
+{
+  "name": "known-issues-deeds",
+  "description": "Known issues S05-C, S08-C and S08-D: what the grit counter shows and what each deed then does, and Deadeye with Steady Aim around the range boundaries.",
+  "ownerMods": [],
+  "fixtureSaves": [
+    "KMCS_AFTER_NORMAL_012_MODONLY.zks"
+  ],
+  "launches": [
+    {
+      "label": "grit-counters",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]",
+          "TypeInitializationException"
+        ]
+      },
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "expectMods",
+            "match": "KingmakerGunslinger,KmgLoaderCompatHarness"
+          },
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "gritCounters",
+            "match": "gritCounters",
+            "invariants": {
+              "class": "abca4797366d4df0831a418eee39069a",
+              "grit": "9876b3e744dd422b9c259d19861ad222",
+              "archetype": "468ebf7536f04f498749869396189fbd",
+              "steadyAim": "6309970e44b949db80bfd2fda8b62e31",
+              "quickClear": "c191d9cac2b349d1b9cb79e4172664be",
+              "utilityShot": "6c9cebcc46604ec09d3c0ea49e48bdad",
+              "startlingShot": "19a40245da23459ba478e6333df031c8",
+              "lightningReload": "13626eb6f20248b5934172c3270d167f",
+              "deadeye": "984386dce5bf4788b508e9f61c7568e5",
+              "stunningShot": "b1a5e61437714bd19ee84b10bead70a2",
+              "bleed": "7fcfa24d2dcb4044bc2fbe23a1937626"
+            },
+            "timeoutSeconds": 480,
+            "continueOnFailure": true
+          }
+        ]
+      }
+    },
+    {
+      "label": "ranges",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]",
+          "TypeInitializationException"
+        ]
+      },
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "expectMods",
+            "match": "KingmakerGunslinger,KmgLoaderCompatHarness"
+          },
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "combinedDeedsAtSixtyFeet",
+            "match": "combinedDeedsAtSixtyFeet",
+            "invariants": {
+              "ability": "6309970e44b949db80bfd2fda8b62e31",
+              "buff": "f1457546b92d497d9c5924296d358a18",
+              "archetype": "468ebf7536f04f498749869396189fbd",
+              "deadeyeAbility": "984386dce5bf4788b508e9f61c7568e5",
+              "deadeyeBuff": "88ca4220e3944b65b2b9fb3afea35b08",
+              "class": "abca4797366d4df0831a418eee39069a",
+              "grit": "9876b3e744dd422b9c259d19861ad222"
+            },
+            "timeoutSeconds": 600,
+            "continueOnFailure": true
+          }
+        ]
+      }
+    }
+  ]
+}
