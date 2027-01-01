@@ -8724,6 +8724,971 @@
      }
     }
    ]
+  },
+  "breaths": {
+   "run": "20270101T132442Z-umm-0.31.1-known-issues-breaths",
+   "session": "known-issues-breaths",
+   "machine": "DATA",
+   "summarySha256": "85fb46bada0a25ddb6d98a1bdeaa7e1069507c14350ddff1999fe390a85416f3",
+   "package": {
+    "mode": "build-local",
+    "version": "0.0.223",
+    "producerCommit": "2b7528ee5fc65dfc7e5236d84435a93b3222e2a3",
+    "packageSha256": "a621840ab437066658766e8871b6a779a025556f0101f3af5fe3a6d35c697d63",
+    "dllSha256": "87b5de4504aa074a0eb0ff3542b83f7fe28057e5eb633565cd1db8399f51d44f"
+   },
+   "loader": "umm-0.31.1",
+   "mods": {
+    "KingmakerGunslinger": {
+     "dllSha256": "87b5de4504aa074a0eb0ff3542b83f7fe28057e5eb633565cd1db8399f51d44f"
+    },
+    "KmgLoaderCompatHarness": {
+     "dllSha256": "d0d692fa2c9384bc4e37dfd7f9530a7eb1447b96adb504c924564953f4ef53a3"
+    }
+   },
+   "result": "pass",
+   "restoration": {
+    "transactionSucceeded": true,
+    "registryRestored": true,
+    "ownerIntegrity": "verified",
+    "ownerSaveFiles": 95,
+    "ownerSavesUnchanged": true,
+    "ownerInstallUnchanged": true,
+    "registry": {
+     "status": "verified",
+     "sha256Before": "cde8c4b87b10ceda36b824311605c817ea48f2e4e03ecb946ce48908f158f5cb",
+     "sha256After": "cde8c4b87b10ceda36b824311605c817ea48f2e4e03ecb946ce48908f158f5cb"
+    }
+   },
+   "launches": [
+    {
+     "label": "01-breaths",
+     "seconds": 127,
+     "verdict": "PASS",
+     "problems": [],
+     "harness": "passed",
+     "log": {
+      "present": [
+       "[blueprints][initialize.complete] x1"
+      ],
+      "absent": [
+       "[initialize.root-cause] x0",
+       "[initialize.failed] x0",
+       "TypeInitializationException x0"
+      ],
+      "once": []
+     },
+     "activeMods": [
+      "KingmakerGunslinger 0.0.223",
+      "KmgLoaderCompatHarness 0.1.0"
+     ],
+     "harnessResultSha256": "c6e5810df9f8619cb280726286033baba501a1ca3011fc13f145d86d438ef10b",
+     "steps": [
+      {
+       "step": "expectMods(KingmakerGunslinger,KmgLoaderCompatHarness)",
+       "label": null,
+       "status": "Done",
+       "failure": null
+      },
+      {
+       "step": "kmgDeedLifecycle[mephitBreathSaves](mephitBreathSaves)",
+       "label": null,
+       "status": "Done",
+       "failure": null
+      }
+     ],
+     "observations": {
+      "conditions": {},
+      "modsWithLoadErrors": [],
+      "kmgDeedLifecycle_mephitBreathSaves": {
+       "screenshots": [],
+       "script": "mephitBreathSaves",
+       "gameMode": "Default",
+       "turnBasedSetting": false,
+       "breaths": {
+        "KMG_Summoning_Special_DustMephit_Breath 1": {
+         "placing:enemy": {
+          "distance": 2.26,
+          "enemyOfBreather": true,
+          "inArea": true,
+          "sightBlocked": false,
+          "insideTheCone": true
+         },
+         "placing:allyInCone": {
+          "distance": 2.31,
+          "enemyOfBreather": false,
+          "inArea": true,
+          "sightBlocked": false,
+          "insideTheCone": true
+         },
+         "placing:allyOutside": {
+          "distance": 2.5,
+          "enemyOfBreather": false,
+          "inArea": true,
+          "sightBlocked": false,
+          "insideTheCone": false
+         },
+         "breatherCanAct": true,
+         "availableBeforeUse": true,
+         "commandResult": "Success",
+         "commandFinished": true,
+         "deliveryEnded": true,
+         "enemy": {
+          "saves:Reflex": 1,
+          "dc": 12,
+          "savePassed": false,
+          "damageEvents": 1,
+          "damage": 2,
+          "newBuffs": [
+           "Sickened",
+           "SickenedSystemCondition"
+          ]
+         },
+         "allyInCone": {
+          "saves:Reflex": 1,
+          "dc": 12,
+          "savePassed": true,
+          "newBuffs": []
+         },
+         "allyOutside": {
+          "newBuffs": []
+         },
+         "breather": {
+          "newBuffs": []
+         }
+        },
+        "KMG_Summoning_Special_IceMephit_Breath 1": {
+         "placing:enemy": {
+          "distance": 2.26,
+          "enemyOfBreather": true,
+          "inArea": true,
+          "sightBlocked": false,
+          "insideTheCone": true
+         },
+         "placing:allyInCone": {
+          "distance": 2.31,
+          "enemyOfBreather": false,
+          "inArea": true,
+          "sightBlocked": false,
+          "insideTheCone": true
+         },
+         "placing:allyOutside": {
+          "distance": 2.5,
+          "enemyOfBreather": false,
+          "inArea": true,
+          "sightBlocked": false,
+          "insideTheCone": false
+         },
+         "breatherCanAct": true,
+         "availableBeforeUse": true,
+         "commandResult": "Success",
+         "commandFinished": true,
+         "deliveryEnded": true,
+         "enemy": {
+          "saves:Reflex": 1,
+          "dc": 12,
+          "savePassed": false,
+          "damageEvents": 1,
+          "damage": 4,
+          "newBuffs": [
+           "Sickened",
+           "SickenedSystemCondition"
+          ]
+         },
+         "allyInCone": {
+          "saves:Reflex": 1,
+          "dc": 12,
+          "savePassed": false,
+          "newBuffs": []
+         },
+         "allyOutside": {
+          "newBuffs": []
+         },
+         "breather": {
+          "newBuffs": []
+         }
+        },
+        "KMG_Summoning_Special_MagmaMephit_Breath 1": {
+         "placing:enemy": {
+          "distance": 2.26,
+          "enemyOfBreather": true,
+          "inArea": true,
+          "sightBlocked": false,
+          "insideTheCone": true
+         },
+         "placing:allyInCone": {
+          "distance": 2.31,
+          "enemyOfBreather": false,
+          "inArea": true,
+          "sightBlocked": false,
+          "insideTheCone": true
+         },
+         "placing:allyOutside": {
+          "distance": 2.5,
+          "enemyOfBreather": false,
+          "inArea": true,
+          "sightBlocked": false,
+          "insideTheCone": false
+         },
+         "breatherCanAct": true,
+         "availableBeforeUse": true,
+         "commandResult": "Success",
+         "commandFinished": true,
+         "deliveryEnded": true,
+         "enemy": {
+          "saves:Reflex": 1,
+          "dc": 12,
+          "savePassed": false,
+          "damageEvents": 1,
+          "damage": 5,
+          "newBuffs": []
+         },
+         "allyInCone": {
+          "saves:Reflex": 1,
+          "dc": 12,
+          "savePassed": true,
+          "newBuffs": []
+         },
+         "allyOutside": {
+          "newBuffs": []
+         },
+         "breather": {
+          "newBuffs": []
+         }
+        },
+        "KMG_Summoning_Special_OozeMephit_Breath 1": {
+         "placing:enemy": {
+          "distance": 2.26,
+          "enemyOfBreather": true,
+          "inArea": true,
+          "sightBlocked": false,
+          "insideTheCone": true
+         },
+         "placing:allyInCone": {
+          "distance": 2.31,
+          "enemyOfBreather": false,
+          "inArea": true,
+          "sightBlocked": false,
+          "insideTheCone": true
+         },
+         "placing:allyOutside": {
+          "distance": 2.5,
+          "enemyOfBreather": false,
+          "inArea": true,
+          "sightBlocked": false,
+          "insideTheCone": false
+         },
+         "breatherCanAct": true,
+         "availableBeforeUse": true,
+         "commandResult": "Success",
+         "commandFinished": true,
+         "deliveryEnded": true,
+         "enemy": {
+          "saves:Reflex": 1,
+          "dc": 12,
+          "savePassed": true,
+          "newBuffs": []
+         },
+         "allyInCone": {
+          "saves:Reflex": 1,
+          "dc": 12,
+          "savePassed": false,
+          "newBuffs": []
+         },
+         "allyOutside": {
+          "newBuffs": []
+         },
+         "breather": {
+          "newBuffs": []
+         }
+        },
+        "KMG_Summoning_Special_OozeMephit_Breath 2": {
+         "placing:enemy": {
+          "distance": 2.26,
+          "enemyOfBreather": true,
+          "inArea": true,
+          "sightBlocked": false,
+          "insideTheCone": true
+         },
+         "placing:allyInCone": {
+          "distance": 2.31,
+          "enemyOfBreather": false,
+          "inArea": true,
+          "sightBlocked": false,
+          "insideTheCone": true
+         },
+         "placing:allyOutside": {
+          "distance": 2.5,
+          "enemyOfBreather": false,
+          "inArea": true,
+          "sightBlocked": false,
+          "insideTheCone": false
+         },
+         "breatherCanAct": true,
+         "availableBeforeUse": true,
+         "commandResult": "Success",
+         "commandFinished": true,
+         "deliveryEnded": true,
+         "enemy": {
+          "saves:Reflex": 1,
+          "dc": 12,
+          "savePassed": true,
+          "newBuffs": []
+         },
+         "allyInCone": {
+          "saves:Reflex": 1,
+          "dc": 12,
+          "savePassed": false,
+          "newBuffs": []
+         },
+         "allyOutside": {
+          "newBuffs": []
+         },
+         "breather": {
+          "newBuffs": []
+         }
+        },
+        "KMG_Summoning_Special_OozeMephit_Breath 3": {
+         "placing:enemy": {
+          "distance": 2.26,
+          "enemyOfBreather": true,
+          "inArea": true,
+          "sightBlocked": false,
+          "insideTheCone": true
+         },
+         "placing:allyInCone": {
+          "distance": 2.31,
+          "enemyOfBreather": false,
+          "inArea": true,
+          "sightBlocked": false,
+          "insideTheCone": true
+         },
+         "placing:allyOutside": {
+          "distance": 2.5,
+          "enemyOfBreather": false,
+          "inArea": true,
+          "sightBlocked": false,
+          "insideTheCone": false
+         },
+         "breatherCanAct": true,
+         "availableBeforeUse": true,
+         "commandResult": "Success",
+         "commandFinished": true,
+         "deliveryEnded": true,
+         "enemy": {
+          "saves:Reflex": 1,
+          "dc": 12,
+          "savePassed": false,
+          "damageEvents": 1,
+          "damage": 2,
+          "newBuffs": [
+           "Sickened",
+           "SickenedSystemCondition"
+          ]
+         },
+         "allyInCone": {
+          "saves:Reflex": 1,
+          "dc": 12,
+          "savePassed": false,
+          "newBuffs": []
+         },
+         "allyOutside": {
+          "newBuffs": []
+         },
+         "breather": {
+          "newBuffs": []
+         }
+        },
+        "KMG_Summoning_Special_SaltMephit_Breath 1": {
+         "placing:enemy": {
+          "distance": 2.26,
+          "enemyOfBreather": true,
+          "inArea": true,
+          "sightBlocked": false,
+          "insideTheCone": true
+         },
+         "placing:allyInCone": {
+          "distance": 2.31,
+          "enemyOfBreather": false,
+          "inArea": true,
+          "sightBlocked": false,
+          "insideTheCone": true
+         },
+         "placing:allyOutside": {
+          "distance": 2.5,
+          "enemyOfBreather": false,
+          "inArea": true,
+          "sightBlocked": false,
+          "insideTheCone": false
+         },
+         "breatherCanAct": true,
+         "availableBeforeUse": true,
+         "commandResult": "Success",
+         "commandFinished": true,
+         "deliveryEnded": true,
+         "enemy": {
+          "saves:Reflex": 1,
+          "dc": 12,
+          "savePassed": true,
+          "damageEvents": 1,
+          "damage": 1,
+          "newBuffs": []
+         },
+         "allyInCone": {
+          "saves:Reflex": 1,
+          "dc": 12,
+          "savePassed": false,
+          "newBuffs": []
+         },
+         "allyOutside": {
+          "newBuffs": []
+         },
+         "breather": {
+          "newBuffs": []
+         }
+        },
+        "KMG_Summoning_Special_SteamMephit_Breath 1": {
+         "placing:enemy": {
+          "distance": 2.26,
+          "enemyOfBreather": true,
+          "inArea": true,
+          "sightBlocked": false,
+          "insideTheCone": true
+         },
+         "placing:allyInCone": {
+          "distance": 2.31,
+          "enemyOfBreather": false,
+          "inArea": true,
+          "sightBlocked": false,
+          "insideTheCone": true
+         },
+         "placing:allyOutside": {
+          "distance": 2.5,
+          "enemyOfBreather": false,
+          "inArea": true,
+          "sightBlocked": false,
+          "insideTheCone": false
+         },
+         "breatherCanAct": true,
+         "availableBeforeUse": true,
+         "commandResult": "Success",
+         "commandFinished": true,
+         "deliveryEnded": true,
+         "enemy": {
+          "saves:Reflex": 1,
+          "dc": 12,
+          "savePassed": true,
+          "damageEvents": 1,
+          "damage": 1,
+          "newBuffs": []
+         },
+         "allyInCone": {
+          "saves:Reflex": 1,
+          "dc": 12,
+          "savePassed": false,
+          "newBuffs": []
+         },
+         "allyOutside": {
+          "newBuffs": []
+         },
+         "breather": {
+          "newBuffs": []
+         }
+        },
+        "KMG_Summoning_Special_AirMephit_Breath 1": {
+         "placing:enemy": {
+          "distance": 2.26,
+          "enemyOfBreather": true,
+          "inArea": true,
+          "sightBlocked": false,
+          "insideTheCone": true
+         },
+         "placing:allyInCone": {
+          "distance": 2.31,
+          "enemyOfBreather": false,
+          "inArea": true,
+          "sightBlocked": false,
+          "insideTheCone": true
+         },
+         "placing:allyOutside": {
+          "distance": 2.5,
+          "enemyOfBreather": false,
+          "inArea": true,
+          "sightBlocked": false,
+          "insideTheCone": false
+         },
+         "breatherCanAct": true,
+         "availableBeforeUse": true,
+         "commandResult": "Success",
+         "commandFinished": true,
+         "deliveryEnded": true,
+         "enemy": {
+          "saves:Reflex": 1,
+          "dc": 12,
+          "savePassed": false,
+          "damageEvents": 1,
+          "damage": 4,
+          "newBuffs": []
+         },
+         "allyInCone": {
+          "saves:Reflex": 1,
+          "dc": 12,
+          "savePassed": true,
+          "newBuffs": []
+         },
+         "allyOutside": {
+          "newBuffs": []
+         },
+         "breather": {
+          "newBuffs": []
+         }
+        },
+        "KMG_Summoning_Special_EarthMephit_Breath 1": {
+         "placing:enemy": {
+          "distance": 2.26,
+          "enemyOfBreather": true,
+          "inArea": true,
+          "sightBlocked": false,
+          "insideTheCone": true
+         },
+         "placing:allyInCone": {
+          "distance": 2.31,
+          "enemyOfBreather": false,
+          "inArea": true,
+          "sightBlocked": false,
+          "insideTheCone": true
+         },
+         "placing:allyOutside": {
+          "distance": 2.5,
+          "enemyOfBreather": false,
+          "inArea": true,
+          "sightBlocked": false,
+          "insideTheCone": false
+         },
+         "breatherCanAct": true,
+         "availableBeforeUse": true,
+         "commandResult": "Success",
+         "commandFinished": true,
+         "deliveryEnded": true,
+         "enemy": {
+          "saves:Reflex": 1,
+          "dc": 12,
+          "savePassed": false,
+          "damageEvents": 1,
+          "damage": 7,
+          "newBuffs": []
+         },
+         "allyInCone": {
+          "saves:Reflex": 1,
+          "dc": 12,
+          "savePassed": false,
+          "newBuffs": []
+         },
+         "allyOutside": {
+          "newBuffs": []
+         },
+         "breather": {
+          "newBuffs": []
+         }
+        },
+        "KMG_Summoning_Special_FireMephit_Breath 1": {
+         "placing:enemy": {
+          "distance": 2.26,
+          "enemyOfBreather": true,
+          "inArea": true,
+          "sightBlocked": false,
+          "insideTheCone": true
+         },
+         "placing:allyInCone": {
+          "distance": 2.31,
+          "enemyOfBreather": false,
+          "inArea": true,
+          "sightBlocked": false,
+          "insideTheCone": true
+         },
+         "placing:allyOutside": {
+          "distance": 2.5,
+          "enemyOfBreather": false,
+          "inArea": true,
+          "sightBlocked": false,
+          "insideTheCone": false
+         },
+         "breatherCanAct": true,
+         "availableBeforeUse": true,
+         "commandResult": "Success",
+         "commandFinished": true,
+         "deliveryEnded": true,
+         "enemy": {
+          "saves:Reflex": 1,
+          "dc": 12,
+          "savePassed": false,
+          "damageEvents": 1,
+          "damage": 7,
+          "newBuffs": []
+         },
+         "allyInCone": {
+          "saves:Reflex": 1,
+          "dc": 12,
+          "savePassed": false,
+          "newBuffs": []
+         },
+         "allyOutside": {
+          "newBuffs": []
+         },
+         "breather": {
+          "newBuffs": []
+         }
+        },
+        "KMG_Summoning_Special_WaterMephit_Breath 1": {
+         "placing:enemy": {
+          "distance": 2.26,
+          "enemyOfBreather": true,
+          "inArea": true,
+          "sightBlocked": false,
+          "insideTheCone": true
+         },
+         "placing:allyInCone": {
+          "distance": 2.31,
+          "enemyOfBreather": false,
+          "inArea": true,
+          "sightBlocked": false,
+          "insideTheCone": true
+         },
+         "placing:allyOutside": {
+          "distance": 2.5,
+          "enemyOfBreather": false,
+          "inArea": true,
+          "sightBlocked": false,
+          "insideTheCone": false
+         },
+         "breatherCanAct": true,
+         "availableBeforeUse": true,
+         "commandResult": "Success",
+         "commandFinished": true,
+         "deliveryEnded": true,
+         "enemy": {
+          "saves:Reflex": 1,
+          "dc": 12,
+          "savePassed": false,
+          "damageEvents": 1,
+          "damage": 8,
+          "newBuffs": []
+         },
+         "allyInCone": {
+          "saves:Reflex": 1,
+          "dc": 12,
+          "savePassed": true,
+          "newBuffs": []
+         },
+         "allyOutside": {
+          "newBuffs": []
+         },
+         "breather": {
+          "newBuffs": []
+         }
+        }
+       },
+       "turnedFromTheLane": 0,
+       "silencedUnits": 25,
+       "buffEvents": [],
+       "attackRollsOnWatchedUnits": [],
+       "damageOnWatchedUnits": [
+        {
+         "targetId": "9f108261-989c-4750-b878-ffaf4cd1be13",
+         "sourceId": "5981a826-7830-486f-81dc-cbc402c5e5ae",
+         "kind": "hitPoints",
+         "source": "KmgLoaderCompat_MephitBreather_1",
+         "target": "KmgLoaderCompat_Hostile_2",
+         "amount": 2,
+         "gameSeconds": 43233.06,
+         "fromShooter": false,
+         "hasAttackRoll": false,
+         "precisionDisabled": false,
+         "applied": 2,
+         "beforeDifficulty": 2,
+         "targetHitPointsLeft": -1,
+         "sequence": 1,
+         "watchedInstanceOnUnitAtThisEvent": false,
+         "packets": 1,
+         "packetKind": "physical",
+         "diceRolls": 1,
+         "diceSides": 4,
+         "bonus": 0,
+         "criticalModifier": null,
+         "rolled": 2,
+         "final": 2,
+         "deedShape": false
+        },
+        {
+         "targetId": "9f108261-989c-4750-b878-ffaf4cd1be13",
+         "sourceId": "5981a826-7830-486f-81dc-cbc402c5e5ae",
+         "kind": "hitPoints",
+         "source": "KmgLoaderCompat_MephitBreather_1",
+         "target": "KmgLoaderCompat_Hostile_2",
+         "amount": 4,
+         "gameSeconds": 43236.34,
+         "fromShooter": false,
+         "hasAttackRoll": false,
+         "precisionDisabled": false,
+         "applied": 4,
+         "beforeDifficulty": 4,
+         "targetHitPointsLeft": -3,
+         "sequence": 2,
+         "watchedInstanceOnUnitAtThisEvent": false,
+         "packets": 1,
+         "packetKind": "other",
+         "diceRolls": 1,
+         "diceSides": 4,
+         "bonus": 0,
+         "criticalModifier": null,
+         "rolled": 4,
+         "final": 4,
+         "deedShape": false
+        },
+        {
+         "targetId": "9f108261-989c-4750-b878-ffaf4cd1be13",
+         "sourceId": "5981a826-7830-486f-81dc-cbc402c5e5ae",
+         "kind": "hitPoints",
+         "source": "KmgLoaderCompat_MephitBreather_1",
+         "target": "KmgLoaderCompat_Hostile_2",
+         "amount": 5,
+         "gameSeconds": 43239.48,
+         "fromShooter": false,
+         "hasAttackRoll": false,
+         "precisionDisabled": false,
+         "applied": 5,
+         "beforeDifficulty": 5,
+         "targetHitPointsLeft": -4,
+         "sequence": 3,
+         "watchedInstanceOnUnitAtThisEvent": false,
+         "packets": 1,
+         "packetKind": "other",
+         "diceRolls": 1,
+         "diceSides": 8,
+         "bonus": 0,
+         "criticalModifier": null,
+         "rolled": 5,
+         "final": 5,
+         "deedShape": false
+        },
+        {
+         "targetId": "9f108261-989c-4750-b878-ffaf4cd1be13",
+         "sourceId": "5981a826-7830-486f-81dc-cbc402c5e5ae",
+         "kind": "hitPoints",
+         "source": "KmgLoaderCompat_MephitBreather_1",
+         "target": "KmgLoaderCompat_Hostile_2",
+         "amount": 2,
+         "gameSeconds": 43248.88,
+         "fromShooter": false,
+         "hasAttackRoll": false,
+         "precisionDisabled": false,
+         "applied": 2,
+         "beforeDifficulty": 2,
+         "targetHitPointsLeft": -1,
+         "sequence": 4,
+         "watchedInstanceOnUnitAtThisEvent": false,
+         "packets": 1,
+         "packetKind": "other",
+         "diceRolls": 1,
+         "diceSides": 4,
+         "bonus": 0,
+         "criticalModifier": null,
+         "rolled": 2,
+         "final": 2,
+         "deedShape": false
+        },
+        {
+         "targetId": "9f108261-989c-4750-b878-ffaf4cd1be13",
+         "sourceId": "5981a826-7830-486f-81dc-cbc402c5e5ae",
+         "kind": "hitPoints",
+         "source": "KmgLoaderCompat_MephitBreather_1",
+         "target": "KmgLoaderCompat_Hostile_2",
+         "amount": 1,
+         "gameSeconds": 43252.02,
+         "fromShooter": false,
+         "hasAttackRoll": false,
+         "precisionDisabled": false,
+         "applied": 1,
+         "beforeDifficulty": 1,
+         "targetHitPointsLeft": 0,
+         "sequence": 5,
+         "watchedInstanceOnUnitAtThisEvent": false,
+         "packets": 1,
+         "packetKind": "physical",
+         "diceRolls": 1,
+         "diceSides": 4,
+         "bonus": 0,
+         "criticalModifier": null,
+         "rolled": 1,
+         "final": 1,
+         "deedShape": false
+        },
+        {
+         "targetId": "9f108261-989c-4750-b878-ffaf4cd1be13",
+         "sourceId": "5981a826-7830-486f-81dc-cbc402c5e5ae",
+         "kind": "hitPoints",
+         "source": "KmgLoaderCompat_MephitBreather_1",
+         "target": "KmgLoaderCompat_Hostile_2",
+         "amount": 1,
+         "gameSeconds": 43255.26,
+         "fromShooter": false,
+         "hasAttackRoll": false,
+         "precisionDisabled": false,
+         "applied": 1,
+         "beforeDifficulty": 1,
+         "targetHitPointsLeft": 0,
+         "sequence": 6,
+         "watchedInstanceOnUnitAtThisEvent": false,
+         "packets": 1,
+         "packetKind": "other",
+         "diceRolls": 1,
+         "diceSides": 4,
+         "bonus": 0,
+         "criticalModifier": null,
+         "rolled": 1,
+         "final": 1,
+         "deedShape": false
+        },
+        {
+         "targetId": "9f108261-989c-4750-b878-ffaf4cd1be13",
+         "sourceId": "5981a826-7830-486f-81dc-cbc402c5e5ae",
+         "kind": "hitPoints",
+         "source": "KmgLoaderCompat_MephitBreather_1",
+         "target": "KmgLoaderCompat_Hostile_2",
+         "amount": 4,
+         "gameSeconds": 43258.36,
+         "fromShooter": false,
+         "hasAttackRoll": false,
+         "precisionDisabled": false,
+         "applied": 4,
+         "beforeDifficulty": 4,
+         "targetHitPointsLeft": -3,
+         "sequence": 7,
+         "watchedInstanceOnUnitAtThisEvent": false,
+         "packets": 1,
+         "packetKind": "physical",
+         "diceRolls": 1,
+         "diceSides": 8,
+         "bonus": 0,
+         "criticalModifier": null,
+         "rolled": 4,
+         "final": 4,
+         "deedShape": false
+        },
+        {
+         "targetId": "9f108261-989c-4750-b878-ffaf4cd1be13",
+         "sourceId": "5981a826-7830-486f-81dc-cbc402c5e5ae",
+         "kind": "hitPoints",
+         "source": "KmgLoaderCompat_MephitBreather_1",
+         "target": "KmgLoaderCompat_Hostile_2",
+         "amount": 7,
+         "gameSeconds": 43261.59,
+         "fromShooter": false,
+         "hasAttackRoll": false,
+         "precisionDisabled": false,
+         "applied": 7,
+         "beforeDifficulty": 7,
+         "targetHitPointsLeft": -6,
+         "sequence": 8,
+         "watchedInstanceOnUnitAtThisEvent": false,
+         "packets": 1,
+         "packetKind": "physical",
+         "diceRolls": 1,
+         "diceSides": 8,
+         "bonus": 0,
+         "criticalModifier": null,
+         "rolled": 7,
+         "final": 7,
+         "deedShape": false
+        },
+        {
+         "targetId": "9f108261-989c-4750-b878-ffaf4cd1be13",
+         "sourceId": "5981a826-7830-486f-81dc-cbc402c5e5ae",
+         "kind": "hitPoints",
+         "source": "KmgLoaderCompat_MephitBreather_1",
+         "target": "KmgLoaderCompat_Hostile_2",
+         "amount": 7,
+         "gameSeconds": 43264.76,
+         "fromShooter": false,
+         "hasAttackRoll": false,
+         "precisionDisabled": false,
+         "applied": 7,
+         "beforeDifficulty": 7,
+         "targetHitPointsLeft": -6,
+         "sequence": 9,
+         "watchedInstanceOnUnitAtThisEvent": false,
+         "packets": 1,
+         "packetKind": "other",
+         "diceRolls": 1,
+         "diceSides": 8,
+         "bonus": 0,
+         "criticalModifier": null,
+         "rolled": 7,
+         "final": 7,
+         "deedShape": false
+        },
+        {
+         "targetId": "9f108261-989c-4750-b878-ffaf4cd1be13",
+         "sourceId": "5981a826-7830-486f-81dc-cbc402c5e5ae",
+         "kind": "hitPoints",
+         "source": "KmgLoaderCompat_MephitBreather_1",
+         "target": "KmgLoaderCompat_Hostile_2",
+         "amount": 8,
+         "gameSeconds": 43267.9,
+         "fromShooter": false,
+         "hasAttackRoll": false,
+         "precisionDisabled": false,
+         "applied": 8,
+         "beforeDifficulty": 8,
+         "targetHitPointsLeft": -7,
+         "sequence": 10,
+         "watchedInstanceOnUnitAtThisEvent": false,
+         "packets": 1,
+         "packetKind": "other",
+         "diceRolls": 1,
+         "diceSides": 8,
+         "bonus": 0,
+         "criticalModifier": null,
+         "rolled": 8,
+         "final": 8,
+         "deedShape": false
+        }
+       ],
+       "pausesLifted": 1,
+       "gameModeAtEnd": "Default",
+       "findings": [],
+       "endedBecause": "",
+       "turnBasedCombat": false,
+       "termination": {
+        "step": "1|kmgDeedLifecycle_mephitBreathSaves",
+        "testFailure": "",
+        "passed": true,
+        "isolationRestored": true,
+        "cleanupAttempted": [
+         "suspended script",
+         "what the script owns",
+         "magic circle scroll state",
+         "reporter repairs state",
+         "native projectile reader",
+         "projectile camera",
+         "event subscription",
+         "forced natural roll",
+         "pause",
+         "unit 1 of 4",
+         "unit 2 of 4",
+         "unit 3 of 4",
+         "unit 4 of 4",
+         "blueprint clone 1 of 4",
+         "blueprint clone 2 of 4",
+         "blueprint clone 3 of 4",
+         "blueprint clone 4 of 4"
+        ],
+        "cleanupFailures": []
+       }
+      }
+     }
+    }
+   ]
   }
  },
  "testModReceipts": {
@@ -8739,6 +9704,13 @@
    "sourceTree": "3f19ae069e63ae7ee1df21db33d30e01cf25216a",
    "dllSha256": "a671b9dc8d30f3283f1f5b56e7ca1be801b5a24bbbc72ceb3924ae8f22e505f4",
    "rebuiltFromSourceSha256": "a671b9dc8d30f3283f1f5b56e7ca1be801b5a24bbbc72ceb3924ae8f22e505f4",
+   "identical": true
+  },
+  "breaths": {
+   "sourceCommit": "2011bcff1bb7aa02b9b0653c04f5eab0ff83df3e",
+   "sourceTree": "002c36a9dfefd0543e3d9b3e56d864f37071c832",
+   "dllSha256": "d0d692fa2c9384bc4e37dfd7f9530a7eb1447b96adb504c924564953f4ef53a3",
+   "rebuiltFromSourceSha256": "d0d692fa2c9384bc4e37dfd7f9530a7eb1447b96adb504c924564953f4ef53a3",
    "identical": true
   }
  }
