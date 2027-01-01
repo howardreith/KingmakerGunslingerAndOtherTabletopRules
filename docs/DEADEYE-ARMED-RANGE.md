@@ -133,13 +133,13 @@ So the unarmed click does step and full attack at 23 ft edge to edge, and no lon
 
 ## Repaired gaps in the test harness
 
-Three cleanup gaps affected the probe in the sessions below. None affects the product, and none occurred in those sessions. The second was repaired in v0.0.223 (PR #329), the other two later under known issue S08-A.
+Three cleanup gaps affected the probe in the sessions below. None affects the product. No script failed or timed out in the three sessions of the table, so the first two gaps cannot have had an effect there. They could have in the three earlier sessions that failed; nobody checked, and each was a game process of its own. The third is different: the shooter of the last scope rows (`ReachSecond`) was still disposed in the old way at the end of every one of them, also after a success. It came last and the game process ended right after it, so no measured row followed it; but those sessions did not check that everything was removed. The second was repaired in v0.0.223 (PR #329), the other two later under known issue S08-A.
 
 - The fixture's units were silenced before the probe's outer `try` began, so an exception in the setup left them without a brain. They are now read before anything changes and restored however the script ends.
 - If a step timed out, the harness did not dispose the probe's iterator, so its `finally` blocks did not run. The temporary sight segment, the turn-based setting and the event subscription stayed until the game process ended. Releasing a probe now disposes its script first. This holds for every script of this probe class.
 - Units still spawned at that point were only disposed, which leaves them in the engine's list. They are now removed the way the probe removes them when it succeeds.
 
-The session `deadeye-probe-cleanup` injects a setup failure, a mid-step exception and a timeout, compares the game with the state before each, and then runs one ordinary case.
+The session `deadeye-probe-cleanup` makes the setup fail, throws in mid-step and lets the runner's own time limit end a waiting step. After each, the next step compares the game with the state before the faults, including units that only wait to be created. Then one ordinary case runs. Two further launches make one release fail, after an ordinary end and after an error: the other releases must still run and the launch must stop.
 
 Every session runs in a disposable game copy and process, and the session transaction restores the game's settings either way.
 

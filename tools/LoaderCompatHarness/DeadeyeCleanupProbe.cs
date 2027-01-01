@@ -15,50 +15,55 @@ using UnityEngine;
 namespace KmgLoaderCompatHarness
 {
     /// <summary>
-    /// The armed-range probe must leave the game as it found it however it ends. This script runs that probe three times
-    /// through the runner's own slot with one injected fault each, compares the game with the state read before it, and
-    /// then runs one ordinary case to show that the next case still works.
+    /// The armed-range probe must leave the game as it found it however it ends. Each fault is a step of its own that the harness's
+    /// runner starts, times and ends like any other; a second step then compares the game with the state read before the first
+    /// fault. Nothing here starts or ends a probe itself. Last comes one ordinary case, to show that the next step still works.
+    /// A launch whose release is made to fail has to stop there, so it is compared while that release is still being reported.
     /// </summary>
     internal sealed partial class DeedLifecycleProbe
     {
-        private const string CleanupCase = "armed-blocked-sight", InjectedStall = "the injected stall";
+        private const string CleanupCase = "armed-blocked-sight";
+
+        /// <summary>What the steps of one launch hand on to each other.</summary>
+        private static class DeadeyeWatch
+        {
+            /// <summary>The game with a probe running, and the game after that probe was released. The first has the probe's own subscription.</summary>
+            internal static JObject Running, Released;
+            internal static Dictionary<string, UnitEntityData> Area;
+            internal static bool LeaveByThemselves;
+            internal static string Fault;
+            internal static JObject AtFault;
+            internal static string[] Spawned;
+        }
 
         private string InjectedFault
         {
             get { string value; return ids.TryGetValue("fault", out value) ? value : null; }
         }
 
+        private bool FaultOnly { get { return InjectedFault != null && InjectedFault != "none"; } }
+
+        private bool ReleaseMustFail { get { return InjectedFault != null && InjectedFault.StartsWith("release-", StringComparison.Ordinal); } }
+
         /// <summary>Records the game's state at the injected point, so a comparison afterwards cannot pass on an untouched game.</summary>
         private bool FaultHere(string fault)
         {
             if (InjectedFault != fault) return false;
-            Record["stateAtFault"] = CleanupState();
+            DeadeyeWatch.Fault = fault;
+            DeadeyeWatch.AtFault = CleanupState();
             // The game adds a unit to its own list only while it is not paused, so the probe's units are named by the probe.
-            Record["spawnedAtFault"] = new JArray(spawned.Select(unit => (object)unit.UniqueId).ToArray());
+            DeadeyeWatch.Spawned = spawned.Select(unit => unit.UniqueId).ToArray();
+            Record["stateAtFault"] = DeadeyeWatch.AtFault;
+            Record["spawnedAtFault"] = Named(DeadeyeWatch.Spawned);
+            Record["spawnedRegisteredAtFault"] = Registered(DeadeyeWatch.Spawned);
             return true;
         }
 
-        private IEnumerator<object> DeadeyeCleanup()
-        {
-            // The probe turns this mode on. It has to be off before, or that change could not be seen on a machine that plays in turns.
-            var mode = SettingsRoot.Instance.EnableTurnBasedMode;
-            bool machineMode = mode.CurrentValue;
-            Record["turnBasedSettingOfThisMachine"] = machineMode;
-            mode.CurrentValue = false;
-            Game.Instance.TurnBasedCombatController.Activate();
-            try { foreach (object wait in DeadeyeCleanupFaults()) yield return wait; }
-            finally
-            {
-                mode.CurrentValue = machineMode;
-                Game.Instance.TurnBasedCombatController.Activate();
-            }
-        }
-
-        private IEnumerable<object> DeadeyeCleanupFaults()
+        private IEnumerator<object> DeadeyeCleanupBefore()
         {
             Game.Instance.IsPaused = true;
             for (int frame = 0; frame < 30; frame++) yield return null;
-            // Guests of this area walk out by themselves while its scene plays. Watched first with no probe in the game, so that
+            // Guests of this area walk out by themselves while its scene plays. Watched first with no fault in the game, so that
             // their leaving is not taken for something a probe did.
             var area = new Dictionary<string, UnitEntityData>();
             foreach (UnitEntityData unit in Game.Instance.State.Units.Where(unit => unit != null)) area[unit.UniqueId] = unit;
@@ -68,80 +73,108 @@ namespace KmgLoaderCompatHarness
             Game.Instance.IsPaused = true;
             for (int frame = 0; frame < 30; frame++) yield return null;
             Record["leftWithNoProbe"] = new JObject { ["seconds"] = Math.Round(Time.realtimeSinceStartup - watched, 1), ["units"] = Named(area, Gone(area)) };
-            bool leaveByThemselves = Gone(area).Length != 0;
             JObject before = CleanupState();
-            Record["stateBefore"] = before;
-            var rows = new JObject();
-            Record["faults"] = rows;
-            foreach (string fault in new[] { "setup", "mid-step", "timeout", "none" })
+
+            // The comparison has to see a unit that the game has not added yet: while it is paused, a new one only waits in its queue.
+            string waiting;
+            string[] seen, knownIn, listedUnits;
+            using (HoldNewUnits("the waiting witness"))
             {
-              // The game's turn display sometimes gets stuck before the actor's turn. Then the probe ends by itself without reaching
-              // the fault. That ending has to be clean as well, and the fault is tried again.
-              for (int attempt = 1; ; attempt++)
-              {
-                var row = new JObject();
-                rows[attempt == 1 ? fault : fault + " #" + attempt] = row;
-                var values = new Dictionary<string, string>(ids) { ["mode"] = "cleanup", ["fault"] = fault };
-                var inner = new DeedLifecycleProbe(evidenceDirectory, "deadeye-cleanup-" + fault, "deadeyeArmedRange", values);
-                var slot = new ProbeSlot();
-                slot.Begin(fault, inner);
-                ProbeOutcome outcome = null;
-                float deadline = Time.realtimeSinceStartup + 150f;
-                while (outcome == null)
-                {
-                    outcome = slot.Poll(fault);
-                    // The runner ends a step that has run out of time in exactly this way.
-                    if (outcome == null && inner.pending != null && inner.pendingName == InjectedStall) outcome = slot.Terminate(fault, "injected step timeout");
-                    if (outcome == null && Time.realtimeSinceStartup > deadline) outcome = slot.Terminate(fault, "the probe did not reach its fault in 150 s");
-                    if (outcome == null) yield return null;
-                }
-                // Let the game run for a moment: a unit that was still waiting to join would only show itself now.
-                Game.Instance.IsPaused = false;
-                for (float ran = 0f; ran < 1f; ran += Time.unscaledDeltaTime) yield return null;
-                Game.Instance.IsPaused = true;
-                for (int frame = 0; frame < 30; frame++) yield return null;
-                JObject after = CleanupState(), dirty = inner.Record["stateAtFault"] as JObject;
-                row["endedBecause"] = FirstLine(outcome.TestFailure);
-                row["releaseFailures"] = new JArray(outcome.Cleanup.Failures.Cast<object>().ToArray());
-                string[] added = (inner.Record["spawnedAtFault"] as JArray ?? new JArray()).Select(id => (string)id).ToArray();
-                row["spawnedAtFault"] = new JArray(added.Cast<object>().ToArray());
-                row["changedAtFault"] = dirty == null ? null : new JArray(CleanupDifferences(before, dirty).Cast<object>().ToArray());
-                string[] left = CleanupDifferences(before, after).ToArray();
-                row["leftBehind"] = new JArray(left.Cast<object>().ToArray());
-                string[] gone = Ids(before, "unitIds").Except(Ids(after, "unitIds")).ToArray();
-                row["areaUnitsGone"] = Named(area, gone);
-                if (gone.Length != 0 && !leaveByThemselves) findings.Add(fault + ": units of the area are gone, and none left with no probe in the game");
-                if (gone.Any(id => !area.ContainsKey(id) || area[id].Descriptor.State.IsDead)) findings.Add(fault + ": a unit of the area died");
-                row["cases"] = inner.Record["cases"];
-                if (left.Length != 0) findings.Add(fault + ": left behind " + string.Join(", ", left));
-                if (outcome.Cleanup.Failures.Count != 0) findings.Add(fault + ": a release failed");
-                row["turnDisplayStuck"] = dirty == null && (outcome.TestFailure ?? string.Empty).IndexOf("never got a usable turn", StringComparison.Ordinal) >= 0;
-                if ((bool)row["turnDisplayStuck"] && attempt < 3) continue;
-                if (fault == "none")
-                {
-                    JToken measured = inner.Record["cases"]?[CleanupCase];
-                    if (!string.IsNullOrEmpty(outcome.TestFailure)) findings.Add("the case after the faults failed: " + FirstLine(outcome.TestFailure));
-                    if (measured?["sightRestored"]?.Value<bool>() != true || measured["lineOfSightBlocked"]?.Value<bool>() != true)
-                        findings.Add("the case after the faults did not measure its blocked line of sight");
-                    break;
-                }
-                string expected = fault == "timeout" ? "injected step timeout" : "injected " + fault + " failure";
-                if ((outcome.TestFailure ?? string.Empty).IndexOf(expected, StringComparison.Ordinal) < 0)
-                    findings.Add(fault + ": the probe did not end at its fault");
-                // A fault that changed nothing proves nothing about the cleanup.
-                foreach (string kind in fault == "setup" ? new[] { "units", "silenced" } : new[] { "units", "silenced", "subscriptions", "sightSegments", "turnBasedSetting" })
-                    if (dirty == null || (kind == "units" ? !added.Except(Ids(before, "unitIds")).Any() : JToken.DeepEquals(before[kind], dirty[kind]))) findings.Add(fault + ": " + kind + " had not changed when the fault was injected");
-                break;
-              }
+                waiting = SpawnFriendly("CleanupWaiting", Near(3f, 0f)).UniqueId;
+                knownIn = Registrations(waiting).ToArray();
+                listedUnits = Game.Instance.State.Units.Where(unit => unit != null).Select(unit => unit.UniqueId).ToArray();
+                seen = CleanupDifferences(before, CleanupState()).ToArray();
             }
+            string[] afterwards = CleanupDifferences(before, CleanupState()).ToArray();
+            Record["waitingWitness"] = new JObject { ["id"] = waiting, ["registeredIn"] = Named(knownIn), ["inTheGamesUnitList"] = listedUnits.Contains(waiting),
+                ["comparisonSays"] = Named(seen), ["comparisonSaysAfterRemoval"] = Named(afterwards), ["registeredAfterRemoval"] = Named(Registrations(waiting).ToArray()) };
+            Expect(knownIn.Contains("the entity-creation queue") && !listedUnits.Contains(waiting), "the witness was not waiting to be created");
+            Expect(seen.Any(text => text == "waiting to be created " + waiting), "the comparison does not see a unit that waits to be created");
+            Expect(afterwards.Length == 0 && Registrations(waiting).Count == 0, "the waiting witness was not removed");
+
+            DeadeyeWatch.Area = area;
+            DeadeyeWatch.LeaveByThemselves = Gone(area).Length != 0;
+            DeadeyeWatch.Running = before;
+            Record["stateBefore"] = before;
         }
 
-        private static string FirstLine(string text) => string.IsNullOrEmpty(text) ? text : text.Split('\r', '\n')[0];
+        private IEnumerator<object> DeadeyeCleanupAfter()
+        {
+            string fault = Id("after");
+            if (DeadeyeWatch.Running == null) throw new InvalidOperationException("the state before the faults was not read in this launch");
+            // First as the runner left it, then after the game has run for a moment: a unit that still waited would join only then.
+            JudgeDeadeyeCleanup(fault, DeadeyeWatch.Running, "atOnce");
+            Game.Instance.IsPaused = false;
+            for (float ran = 0f; ran < 1f; ran += Time.unscaledDeltaTime) yield return null;
+            Game.Instance.IsPaused = true;
+            for (int frame = 0; frame < 30; frame++) yield return null;
+            JudgeDeadeyeCleanup(fault, DeadeyeWatch.Running, "afterOneSecond");
+            DeadeyeWatch.Fault = null;
+            DeadeyeWatch.AtFault = null;
+            DeadeyeWatch.Spawned = null;
+        }
+
+        /// <summary>Compares the game with the state before the faults. Also fails if the fault was not reached or had changed nothing.</summary>
+        private bool JudgeDeadeyeCleanup(string fault, JObject before, string when)
+        {
+            int known = findings.Count;
+            JObject after = CleanupState(), dirty = DeadeyeWatch.AtFault;
+            string[] added = DeadeyeWatch.Spawned ?? new string[0], left = CleanupDifferences(before, after).ToArray();
+            string[] registered = added.Where(id => Registrations(id).Count != 0).ToArray();
+            string[] gone = Ids(before, "unitIds").Except(Ids(after, "unitIds")).ToArray();
+            Record[when] = new JObject
+            {
+                ["leftBehind"] = Named(left), ["spawnedAtFault"] = Named(added), ["spawnedStillRegistered"] = Registered(registered),
+                ["areaUnitsGone"] = Named(DeadeyeWatch.Area, gone), ["state"] = after,
+                ["changedAtFault"] = dirty == null ? null : Named(CleanupDifferences(DeadeyeWatch.Running, dirty).ToArray())
+            };
+            if (left.Length != 0) findings.Add(fault + ": left behind " + string.Join(", ", left));
+            if (registered.Length != 0) findings.Add(fault + ": spawned units are still registered: " + string.Join(", ", registered));
+            if (gone.Length != 0 && !DeadeyeWatch.LeaveByThemselves) findings.Add(fault + ": units of the area are gone, and none left with no probe in the game");
+            if (gone.Any(id => !DeadeyeWatch.Area.ContainsKey(id) || DeadeyeWatch.Area[id].Descriptor.State.IsDead)) findings.Add(fault + ": a unit of the area died");
+            if (fault == "none")
+            {
+                if (DeadeyeWatch.Fault != null) findings.Add("an earlier fault was not judged");
+                return findings.Count == known;
+            }
+            if (dirty == null || DeadeyeWatch.Fault != fault) { findings.Add(fault + ": the probe did not reach its fault"); return false; }
+            // A fault that changed nothing proves nothing about the cleanup. The setting shows a change only on a machine that plays in real time.
+            var kinds = new List<string> { "silenced" };
+            if (fault != "setup") kinds.AddRange(new[] { "subscriptions", "sightSegments", "turnBasedCombat" });
+            if (fault != "setup" && !(bool)before["turnBasedSetting"]) kinds.Add("turnBasedSetting");
+            foreach (string kind in kinds) if (JToken.DeepEquals(DeadeyeWatch.Running[kind], dirty[kind])) findings.Add(fault + ": " + kind + " had not changed when the fault was injected");
+            if (added.Length != 2 || added.Intersect(Ids(before, "unitIds")).Any()) findings.Add(fault + ": the probe had not spawned its two units when the fault was injected");
+            return findings.Count == known;
+        }
+
+        /// <summary>
+        /// Called when everything was released. A launch in which a release failed has to stop, so no later step can look: the comparison is
+        /// made here and joins the report of that failure.
+        /// </summary>
+        private void NoteDeadeyeRelease(CleanupReport report)
+        {
+            if (script == "deadeyeCleanupBefore") DeadeyeWatch.Released = CleanupState();
+            if (script != "deadeyeArmedRange" || !ReleaseMustFail) return;
+            if (DeadeyeWatch.Released == null) { report.Failures.Add("control: the state before the fault was not read in this launch"); return; }
+            int known = findings.Count;
+            bool clean = JudgeDeadeyeCleanup(InjectedFault, DeadeyeWatch.Released, "afterFailedRelease");
+            report.Failures.Add("control: " + (clean ? "everything else was given back" : string.Join("; ", findings.Skip(known).ToArray())));
+        }
+
+        private static JArray Named(IEnumerable<string> texts) => new JArray(texts.Cast<object>().ToArray());
+
+        private static JObject Registered(IEnumerable<string> ids)
+        {
+            var rows = new JObject();
+            foreach (string id in ids) rows[id] = Named(Registrations(id));
+            return rows;
+        }
 
         private static IEnumerable<string> CleanupDifferences(JObject before, JObject after)
         {
             // Units are compared by what is new; units of the area that left are judged by the caller.
             foreach (string id in Ids(after, "unitIds").Except(Ids(before, "unitIds"))) yield return "new unit " + id;
+            foreach (string id in Ids(after, "waiting").Except(Ids(before, "waiting"))) yield return "waiting to be created " + id;
             foreach (string id in Ids(after, "silenced").Except(Ids(before, "silenced"))) yield return "silenced " + id;
             foreach (string text in OtherDifferences(before, after)) yield return text;
         }
@@ -162,7 +195,7 @@ namespace KmgLoaderCompatHarness
 
         private static IEnumerable<string> OtherDifferences(JObject before, JObject after)
         {
-            return before.Properties().Where(property => property.Name != "units" && property.Name != "unitIds" && property.Name != "silenced" &&
+            return before.Properties().Where(property => property.Name != "units" && property.Name != "unitIds" && property.Name != "silenced" && property.Name != "waiting" &&
                 !JToken.DeepEquals(property.Value, after[property.Name]))
                 .Select(property => property.Name + " " + property.Value.ToString(Newtonsoft.Json.Formatting.None) + " -> " +
                     (after[property.Name] ?? "absent").ToString(Newtonsoft.Json.Formatting.None));
@@ -176,12 +209,15 @@ namespace KmgLoaderCompatHarness
             {
                 ["units"] = units.Length,
                 ["unitIds"] = new JArray(units.Select(unit => unit.UniqueId).OrderBy(id => id, StringComparer.Ordinal).Cast<object>().ToArray()),
+                ["waiting"] = Named(Game.Instance.EntityCreator.CreationQueue.Where(entry => entry.Entity != null).Select(entry => entry.Entity.UniqueId)),
                 ["silenced"] = new JArray(units.Where(unit => !unit.IsBrainActive).Select(unit => unit.UniqueId).OrderBy(id => id, StringComparer.Ordinal).Cast<object>().ToArray()),
                 ["subscriptions"] = GlobalSubscriptions(),
                 ["sightSegments"] = SightSegments(),
                 ["turnBasedSetting"] = SettingsRoot.Instance.EnableTurnBasedMode.CurrentValue,
                 ["turnBasedCombat"] = CombatController.IsInTurnBasedCombat(),
                 ["partyInCombat"] = Game.Instance.Player.IsInCombat,
+                ["ammunition"] = new AmmunitionScope().Counts(),
+                ["forcedRollWaiting"] = ProductStatic("KingmakerGunslinger.Misfires.FirearmMisfireRuntime", "PendingForcedNaturalRoll") != null,
                 ["paused"] = Game.Instance.IsPaused
             };
             return state;

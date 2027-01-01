@@ -583,7 +583,8 @@ namespace KmgLoaderCompatHarness
                     case "visualOwnership": routine = VisualOwnership(); break;
                     case "deadeyeRearming": routine = DeadeyeRearming(); break;
                     case "deadeyeArmedRange": routine = DeadeyeArmedRange(); break;
-                    case "deadeyeCleanup": routine = DeadeyeCleanup(); break;
+                    case "deadeyeCleanupBefore": routine = DeadeyeCleanupBefore(); break;
+                    case "deadeyeCleanupAfter": routine = DeadeyeCleanupAfter(); break;
                     case "blackTentaclesFirstProof": routine = BlackTentaclesFirstProof(); break;
                     case "blackTentaclesCombat": routine = BlackTentaclesCombat(); break;
                     case "blackTentaclesResidue": routine = BlackTentaclesResidue(); break;
@@ -686,6 +687,7 @@ namespace KmgLoaderCompatHarness
             spawned.Clear();
             clones.Clear();
             pending = null;
+            NoteDeadeyeRelease(report);
             return report;
         }
 
