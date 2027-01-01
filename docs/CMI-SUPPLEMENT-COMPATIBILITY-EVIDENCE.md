@@ -134,11 +134,13 @@ Changed after the first run of these sessions (candidate `2f49abfd6`, all FAIL),
 A balance point for the owner: the Supplement lets a gun become any other weapon and back for
 the plain price of the new type. This change keeps that rule.
 
-Changed after the laptop run `53086957849` of `crafted-operations` (candidate `7af94fca6`, test-failed, 4 of 5), before the next one:
+Changed after `53086957849` (laptop, `crafted-operations`, test-failed, 4 of 5) and `20270101T044012Z` (DATA, `supplement-operations`,
+FAIL, 5 of 6), both candidate `7af94fca6`, before the next ones:
 
 - The paid infusion check fires Dragon's Breath as its cone. It had ordered an attack, which a gun with that round never makes, so the
   untouched gun did not fire either.
 - The target fails every save. A Flare round dazzled it beside one gun and blinded it beside the other only because of the save.
+- The new look is asked for pistols only. The Supplement answers that a musket and a blunderbuss have no other appearance.
 
 ## Results
 

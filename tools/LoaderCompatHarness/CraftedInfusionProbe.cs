@@ -172,6 +172,8 @@ namespace KmgLoaderCompatHarness
                     {
                         // Dragon's Breath fits a blunderbuss only, so a blunderbuss with it has nothing to be reforged into.
                         if (route == "reforged" && kind.Kind == "Blunderbuss") continue;
+                        // Only pistols come in more than one look.
+                        if (route == "new look" && kind.Kind != "Pistol") continue;
                         var row = new JObject();
                         rows[route] = row;
                         Game.Instance.IsPaused = true;
