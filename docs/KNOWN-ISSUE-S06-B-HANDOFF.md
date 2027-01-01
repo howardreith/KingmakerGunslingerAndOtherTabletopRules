@@ -36,13 +36,19 @@ Native scenario `disposable-alternate-summoning-contracts`. [Sanitized record](.
 | Build | v0.0.222 with this change (`d0e4610db`), DLL `e5835f85…` | v0.0.223 with this change (`209d64d77`), DLL `435d6b31…` |
 | Assertions | 23 of 23 | 23 of 23 |
 | Entries on further class lists | None | Four: three for Summon Monster I, one for Summon Nature's Ally I |
-| The two published menus | Both correct, 7 and 9 creatures | The same |
+| This mod's entries in the menus of the two spells | 7 and 9, all that are required | 7 and 9, the same |
+| All entries in these menus | 7 and 9 | 8 and 10: one entry of another mod in each |
 | Placement records | 5769 | 5769, every record identical |
 
 - Versions: Call of the Wild 1.14.4c-2.1, ZFavoredClass 1.3.1, Races Unleashed 1.0.11 and Tweak or Treat 1.1.0. Tweak or Treat does not load
   without Races Unleashed; a first attempt without it gave no census result and is kept in the record.
-- Templates: all 49 placements that come from Summon Monster I apply the same two native template buffs as their source, and keep the template
-  they are meant to have. The 36 from Summon Nature's Ally I apply none. This is the same in both profiles.
+- Templates of the **source spell**: Summon Monster I itself applies two native templates, Celestial and Fiendish. Summon Nature's Ally I applies none.
+- Templates of the **49 abilities this mod builds from Summon Monster I**: each has to keep the template that was deliberately chosen for it. The census
+  found that template in every branch, after whatever comes from the source, and no removal. The 21 ordinary ones still carry the source's native
+  applications before it. The 28 for the Monster Tactician, Summoner, Master Summoner and Occultist carry none of them.
+- The **36 abilities built from Summon Nature's Ally I** (9 ordinary, 27 for the Naturalist, Feral Hunter and Preservationist) have no template,
+  native or chosen. All of this is the same in both profiles, and is read from the abilities' data, not from summoned creatures.
+- The one further menu entry of another mod is counted by the census but not named. It is not one of this mod's entries.
 - **Observed:** the four entries appear only when these mods are active. **Concluded, not observed in the game:** which of them adds which entry.
   The IDs of three lists occur only in ZFavoredClass's own files, the fourth only in Tweak or Treat's.
 

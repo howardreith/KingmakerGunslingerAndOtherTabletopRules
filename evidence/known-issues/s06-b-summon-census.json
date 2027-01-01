@@ -764,8 +764,6 @@
       "c707fdbe58d0c614a89a872b76777f4b",
       "83a8a909e7ad19b4fa57e306884cc8bd"
      ],
-     "menuChildren": 7,
-     "expectedOwnedChildren": 7,
      "placements": [
       {
        "caller": "canonical",
@@ -832,6 +830,54 @@
        ],
        "expected": "PreserveDeliberateTemplate"
       }
+     ],
+     "menuRows": {
+      "total": 7,
+      "ownRequired": 7,
+      "ofOtherMods": 0,
+      "ownUnexpected": 0
+     },
+     "generatedBranches": [
+      {
+       "caller": "canonical",
+       "placements": 21,
+       "branches": 21,
+       "lastNativeApply": 1,
+       "deliberateTemplateAfterDonor": true,
+       "removals": 0
+      },
+      {
+       "caller": "alternate:MonsterTactician",
+       "placements": 7,
+       "branches": 7,
+       "lastNativeApply": -1,
+       "deliberateTemplateAfterDonor": true,
+       "removals": 0
+      },
+      {
+       "caller": "alternate:Summoner",
+       "placements": 7,
+       "branches": 7,
+       "lastNativeApply": -1,
+       "deliberateTemplateAfterDonor": true,
+       "removals": 0
+      },
+      {
+       "caller": "alternate:MasterSummoner",
+       "placements": 7,
+       "branches": 14,
+       "lastNativeApply": -1,
+       "deliberateTemplateAfterDonor": true,
+       "removals": 0
+      },
+      {
+       "caller": "alternate:Occultist",
+       "placements": 7,
+       "branches": 7,
+       "lastNativeApply": -1,
+       "deliberateTemplateAfterDonor": true,
+       "removals": 0
+      }
      ]
     },
     {
@@ -846,8 +892,6 @@
      "templateBuffsOfThePreservedSpell": [
       "2c3b98e56c1b4e9479f692d7ef95b2d2"
      ],
-     "menuChildren": 9,
-     "expectedOwnedChildren": 9,
      "placements": [
       {
        "caller": "canonical",
@@ -888,6 +932,46 @@
         false
        ],
        "expected": "OutsideSummonMonster"
+      }
+     ],
+     "menuRows": {
+      "total": 9,
+      "ownRequired": 9,
+      "ofOtherMods": 0,
+      "ownUnexpected": 0
+     },
+     "generatedBranches": [
+      {
+       "caller": "canonical",
+       "placements": 9,
+       "branches": 9,
+       "lastNativeApply": -1,
+       "deliberateTemplateAfterDonor": false,
+       "removals": 0
+      },
+      {
+       "caller": "alternate:Naturalist",
+       "placements": 9,
+       "branches": 9,
+       "lastNativeApply": -1,
+       "deliberateTemplateAfterDonor": false,
+       "removals": 0
+      },
+      {
+       "caller": "alternate:FeralHunter",
+       "placements": 9,
+       "branches": 9,
+       "lastNativeApply": -1,
+       "deliberateTemplateAfterDonor": false,
+       "removals": 0
+      },
+      {
+       "caller": "alternate:Preservationist",
+       "placements": 9,
+       "branches": 9,
+       "lastNativeApply": -1,
+       "deliberateTemplateAfterDonor": false,
+       "removals": 0
       }
      ]
     }
@@ -914,8 +998,6 @@
       "c707fdbe58d0c614a89a872b76777f4b",
       "83a8a909e7ad19b4fa57e306884cc8bd"
      ],
-     "menuChildren": 8,
-     "expectedOwnedChildren": 7,
      "placements": [
       {
        "caller": "canonical",
@@ -982,6 +1064,54 @@
        ],
        "expected": "PreserveDeliberateTemplate"
       }
+     ],
+     "menuRows": {
+      "total": 8,
+      "ownRequired": 7,
+      "ofOtherMods": 1,
+      "ownUnexpected": 0
+     },
+     "generatedBranches": [
+      {
+       "caller": "canonical",
+       "placements": 21,
+       "branches": 21,
+       "lastNativeApply": 1,
+       "deliberateTemplateAfterDonor": true,
+       "removals": 0
+      },
+      {
+       "caller": "alternate:MonsterTactician",
+       "placements": 7,
+       "branches": 7,
+       "lastNativeApply": -1,
+       "deliberateTemplateAfterDonor": true,
+       "removals": 0
+      },
+      {
+       "caller": "alternate:Summoner",
+       "placements": 7,
+       "branches": 7,
+       "lastNativeApply": -1,
+       "deliberateTemplateAfterDonor": true,
+       "removals": 0
+      },
+      {
+       "caller": "alternate:MasterSummoner",
+       "placements": 7,
+       "branches": 14,
+       "lastNativeApply": -1,
+       "deliberateTemplateAfterDonor": true,
+       "removals": 0
+      },
+      {
+       "caller": "alternate:Occultist",
+       "placements": 7,
+       "branches": 7,
+       "lastNativeApply": -1,
+       "deliberateTemplateAfterDonor": true,
+       "removals": 0
+      }
      ]
     },
     {
@@ -998,8 +1128,6 @@
      "templateBuffsOfThePreservedSpell": [
       "2c3b98e56c1b4e9479f692d7ef95b2d2"
      ],
-     "menuChildren": 10,
-     "expectedOwnedChildren": 9,
      "placements": [
       {
        "caller": "canonical",
@@ -1040,6 +1168,46 @@
         false
        ],
        "expected": "OutsideSummonMonster"
+      }
+     ],
+     "menuRows": {
+      "total": 10,
+      "ownRequired": 9,
+      "ofOtherMods": 1,
+      "ownUnexpected": 0
+     },
+     "generatedBranches": [
+      {
+       "caller": "canonical",
+       "placements": 9,
+       "branches": 9,
+       "lastNativeApply": -1,
+       "deliberateTemplateAfterDonor": false,
+       "removals": 0
+      },
+      {
+       "caller": "alternate:Naturalist",
+       "placements": 9,
+       "branches": 9,
+       "lastNativeApply": -1,
+       "deliberateTemplateAfterDonor": false,
+       "removals": 0
+      },
+      {
+       "caller": "alternate:FeralHunter",
+       "placements": 9,
+       "branches": 9,
+       "lastNativeApply": -1,
+       "deliberateTemplateAfterDonor": false,
+       "removals": 0
+      },
+      {
+       "caller": "alternate:Preservationist",
+       "placements": 9,
+       "branches": 9,
+       "lastNativeApply": -1,
+       "deliberateTemplateAfterDonor": false,
+       "removals": 0
       }
      ]
     }
