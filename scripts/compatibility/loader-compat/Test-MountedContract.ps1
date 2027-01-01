@@ -10,17 +10,17 @@ $ProductDll = (Resolve-Path -LiteralPath $ProductDll).Path
 if (-not $Mode) {
     "product sha256=$(Get-LcSha256 $ProductDll) mvid=$([Reflection.Assembly]::ReflectionOnlyLoadFrom($ProductDll).ManifestModule.ModuleVersionId)"
     $failed = 0
-    foreach ($one in @('paired','paired-023','paired-030','paired-0300','paired-0301','paired-0302')) {
+    foreach ($one in @('paired','paired-023','paired-030','paired-0300','paired-0301','paired-0302','paired-0306')) {
         $out = & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $PSCommandPath -ProductDll $ProductDll -Mode $one -ManagedDir $ManagedDir 2>&1
         if ($LASTEXITCODE -ne 0) { $failed++; "FAIL $one" }
         $out | ForEach-Object { [string]$_ }
     }
-    "Mounted Combat contract: releases=6 failed=$failed. Offline member checks only."
+    "Mounted Combat contract: releases=7 failed=$failed. Offline member checks only."
     exit $failed
 }
 
 $pin = Get-LcTentaclePins $Mode
-$place = if ($Mode -cmatch '^paired-(023|030|0300|0301|0302)$') { "mounted-$($Matches[1])\reference\paired" } else { 'playtest-r2\reference\paired' }
+$place = if ($Mode -cmatch '^paired-(023|030|0300|0301|0302|0306)$') { "mounted-$($Matches[1])\reference\paired" } else { 'playtest-r2\reference\paired' }
 $dll = Join-Path $script:LcLabRoot "private\black-tentacles\$place\Mods\KingmakerMountedCombat\KingmakerMountedCombat.dll"
 if ((Get-LcSha256 $dll) -cne $pin.expectedSha256) { throw "The provider bytes differ for $($pin.version)." }
 $folders = @($ManagedDir, (Join-Path $ManagedDir 'UnityModManager'))

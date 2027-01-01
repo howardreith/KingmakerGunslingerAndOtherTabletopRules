@@ -106,7 +106,7 @@ namespace KingmakerGunslinger.Assets
                         "Sprint 35 infernal anatomy/donor contract");
                 string[] names;
                 AlbedoRequirement requirement;
-                mesh = BuildMesh(json, out names, out requirement,
+                mesh = BuildMesh(payload, out names, out requirement,
                     InfernalVisualPolicy35.Bones);
                 var tail = bone
                     ? BoneDevilTailVisual35.Tail.Read(payload["tail"], mesh,

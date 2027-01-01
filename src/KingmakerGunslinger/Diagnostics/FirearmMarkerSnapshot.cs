@@ -85,18 +85,20 @@ namespace KingmakerGunslinger.Diagnostics
                 : Definition.ToString();
         }
 
+        private static readonly FirearmMarkerSnapshot Absent = Identity(false, -1, null);
+
+        /// <summary>A weapon without any firearm marker, in the form that carries no descriptive text.</summary>
+        internal static readonly FirearmMarkerSnapshot Unmarked = Identity(true, 0, null);
+
         internal static FirearmMarkerSnapshot NoWeapon()
         {
-            return new FirearmMarkerSnapshot(
-                false,
-                -1,
-                null,
-                "<unavailable>",
-                "<unavailable>",
-                "<unavailable>",
-                "<unavailable>",
-                "<unavailable>",
-                "<unavailable>");
+            return Absent;
+        }
+
+        /// <summary>What a rule decides on: the marker count and the definition, without names or identifiers.</summary>
+        internal static FirearmMarkerSnapshot Identity(bool hasWeapon, int markerCount, FirearmDefinition definition)
+        {
+            return new FirearmMarkerSnapshot(hasWeapon, markerCount, definition, null, null, null, null, null, null);
         }
 
         private static string Normalize(string value)

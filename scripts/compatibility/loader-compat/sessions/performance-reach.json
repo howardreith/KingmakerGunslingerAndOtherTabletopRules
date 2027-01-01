@@ -1,0 +1,33 @@
+{
+  "name": "performance-reach",
+  "description": "Tabletop performance T3: summoned reach with Proper Flanking 2 and its dead zone.",
+  "ownerMods": [
+    "CallOfTheWild",
+    "ProperFlanking2"
+  ],
+  "fixtureSaves": [],
+  "launches": [
+    {
+      "label": "reach",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]"
+        ]
+      },
+      "product": {
+        "scenario": "disposable-expanded-summoning-sprint32-native-review",
+        "parameters": {
+          "reviewPhase": "summon-reach-sprint4"
+        },
+        "timeoutSeconds": 900
+      }
+    }
+  ]
+}

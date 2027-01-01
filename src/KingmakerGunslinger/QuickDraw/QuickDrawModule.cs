@@ -124,7 +124,7 @@ namespace KingmakerGunslinger.QuickDraw
         private static void Initialize(ModContext context, LibraryScriptableObject library)
         {
             string modDirectory = Path.GetDirectoryName(context.Assembly.Location);
-            var registry = new BlueprintRegistry(library, BlueprintManifest.Load(modDirectory), context.Logger);
+            var registry = new BlueprintRegistry(library, BlueprintManifestGeneration.Shared.For(library, modDirectory), context.Logger);
             BlueprintFeature fallback;
             try
             {

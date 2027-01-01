@@ -1,0 +1,70 @@
+{
+  "name": "performance-cotw",
+  "description": "Tabletop performance T7 and T8: Acadamae Graduate and Brown-Fur intent and sharing with Call of the Wild.",
+  "ownerMods": [
+    "CallOfTheWild"
+  ],
+  "fixtureSaves": [],
+  "launches": [
+    {
+      "label": "acadamae",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]"
+        ]
+      },
+      "product": {
+        "scenario": "disposable-acadamae-graduate",
+        "parameters": {},
+        "timeoutSeconds": 600
+      }
+    },
+    {
+      "label": "brown-fur-intent",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]"
+        ]
+      },
+      "product": {
+        "scenario": "disposable-brown-fur-player-intent",
+        "parameters": {},
+        "timeoutSeconds": 600
+      }
+    },
+    {
+      "label": "brown-fur-share",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]"
+        ]
+      },
+      "product": {
+        "scenario": "disposable-brown-fur-share-targeting",
+        "parameters": {},
+        "timeoutSeconds": 600
+      }
+    }
+  ]
+}

@@ -108,6 +108,8 @@ namespace KingmakerGunslinger.Firing
             ExactEquippedFirearmContext firearm;
             string reason;
             string useReason;
+            // Without a firearm in either hand no rule below applies, and the native order stands.
+            if (FirearmUseEligibility.HeldFirearm(executor) == null) return true;
             if (FirearmUseEligibility.DeniesFiring(executor, out useReason))
             {
                 if (FirearmUseEligibility.RefusesOrder(executor, out useReason, out bool roundLimit))

@@ -1,5 +1,4 @@
 using System;
-using System.Linq;
 using Kingmaker;
 using Kingmaker.Blueprints.Classes;
 using Kingmaker.UnitLogic;
@@ -35,9 +34,8 @@ namespace KingmakerGunslinger.Summoning
                 if (_feature == null || _context == null ||
                     !_context.FeatureModules.Active.ExpandedSummoning ||
                     Game.Instance == null || Game.Instance.Player == null) return;
-                foreach (var unit in Game.Instance.Player.Party.Where(value =>
-                    value != null && value.Descriptor != null))
-                    if (!unit.Descriptor.HasFact(_feature))
+                foreach (var unit in Game.Instance.Player.Party)
+                    if (unit != null && unit.Descriptor != null && !unit.Descriptor.HasFact(_feature))
                         unit.Descriptor.AddFact(_feature);
             }
             catch (Exception exception)

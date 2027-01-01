@@ -1,7 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Linq;
-using Kingmaker.Blueprints;
 using Kingmaker.Blueprints.Items.Weapons;
 using Kingmaker.Items;
 using Kingmaker.UnitLogic;
@@ -40,6 +38,14 @@ namespace KingmakerGunslinger.Actions
                 return false;
             }
 
+            // Most attackers hold no firearm at all.
+            if (!IsMarkedFirearm(caster.Body.PrimaryHand == null ? null : caster.Body.PrimaryHand.MaybeWeapon) &&
+                !IsMarkedFirearm(caster.Body.SecondaryHand == null ? null : caster.Body.SecondaryHand.MaybeWeapon))
+            {
+                reason = "Equip exactly one marked firearm.";
+                return false;
+            }
+
             var equipped = new List<ItemEntityWeapon>();
             AddDistinct(equipped, caster.Body.PrimaryHand == null
                 ? null
@@ -56,12 +62,6 @@ namespace KingmakerGunslinger.Actions
                 {
                     marked.Add(new MarkedWeapon(weapon, definition));
                 }
-            }
-
-            if (marked.Count == 0)
-            {
-                reason = "Equip exactly one marked firearm.";
-                return false;
             }
 
             if (marked.Count != 1)
@@ -262,17 +262,12 @@ namespace KingmakerGunslinger.Actions
                 return false;
             }
 
-            BlueprintWeaponType weaponType = GetWeaponTypeAccess().Get(weapon.Blueprint);
-            FirearmDefinitionComponent[] markers =
-                (weaponType.ComponentsArray ?? Array.Empty<BlueprintComponent>())
-                .OfType<FirearmDefinitionComponent>()
-                .ToArray();
-            if (markers.Length != 1)
-            {
-                return false;
-            }
-
-            definition = markers[0].Definition;
+            BlueprintWeaponType weaponType = weapon.Blueprint.Type;
+            // The validated reader names the item in its refusal of an incomplete blueprint.
+            if (ReferenceEquals(weaponType, null)) weaponType = GetWeaponTypeAccess().Get(weapon.Blueprint);
+            FirearmDefinitionComponent marker = FirearmMarkers.Single(weaponType);
+            if (ReferenceEquals(marker, null)) return false;
+            definition = marker.Definition;
             return definition != null;
         }
 

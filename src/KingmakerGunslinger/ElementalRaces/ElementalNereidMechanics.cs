@@ -26,6 +26,7 @@ using Kingmaker.UnitLogic.Mechanics;
 using Kingmaker.UnitLogic.Mechanics.Actions;
 using Kingmaker.Utility;
 using KingmakerGunslinger.Bootstrap;
+using KingmakerGunslinger.Development;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using UnityEngine;
@@ -188,9 +189,16 @@ namespace KingmakerGunslinger.ElementalRaces
         private Buff AddOwned(UnitEntityData target, BlueprintBuff blueprint, MechanicsContext context, AreaEffectEntityData area)
         {
             bool assistance = ReferenceEquals(blueprint, Assistance);
-            Buff existing = target.Buffs.Enumerable.SingleOrDefault(value =>
-                ReferenceEquals(value.Blueprint, blueprint) && (assistance
-                    ? IncludesContext(value.Context, Buff.Context) : value.SourceAreaEffectId == area.UniqueId));
+            Buff existing = null;
+            var facts = target.Buffs.RawFacts;
+            for (int index = 0; index < facts.Count; index++)
+            {
+                var value = facts[index] as Buff;
+                if (value == null || !ReferenceEquals(value.Blueprint, blueprint) || !(assistance
+                    ? IncludesContext(value.Context, Buff.Context) : value.SourceAreaEffectId == area.UniqueId)) continue;
+                if (existing != null) throw new InvalidOperationException("One Nereid aura granted the same effect twice.");
+                existing = value;
+            }
             if (existing != null) return existing;
             var application = context;
             if (ReferenceEquals(blueprint, Assistance))
@@ -210,17 +218,40 @@ namespace KingmakerGunslinger.ElementalRaces
         internal void RefreshAssistance(MechanicsContext context, AreaEffectEntityData area)
         {
             if (Buff == null || Buff.TimeLeft <= TimeSpan.Zero || area.IsEnded) return;
-            var affected = area.UnitsInside.Where(unit => unit.Buffs.Enumerable.Any(value =>
-                ReferenceEquals(value.Blueprint, Fascinated) && value.SourceAreaEffectId == area.UniqueId)).ToArray();
-            if (affected.Length == 0) return;
+            List<UnitEntityData> affected = null;
+            foreach (var unit in area.UnitsInside)
+            {
+                if (!IsAffected(unit, area)) continue;
+                if (affected == null) affected = new List<UnitEntityData>();
+                affected.Add(unit);
+            }
+            if (affected == null) return;
             // Any ally may approach and shake a subject free. Ability availability
             // has no arbitrary aura-edge restriction; native touch targeting and
             // the exact fascinated-target checker govern the actual command.
             // These temporary grants belong to this aura context, not membership
             // in its harmful area, and never grant another racial ability.
-            foreach (var helper in Game.Instance.State.Units.All.Where(unit => unit.IsInGame &&
-                !unit.Descriptor.State.IsDead && affected.Any(target => !unit.IsEnemy(target))).ToArray())
-                AddOwned(helper, Assistance, context, area);
+            foreach (var helper in LiveUnits.Snapshot())
+            {
+                if (!helper.IsInGame || helper.Descriptor.State.IsDead) continue;
+                foreach (var target in affected)
+                {
+                    if (helper.IsEnemy(target)) continue;
+                    AddOwned(helper, Assistance, context, area);
+                    break;
+                }
+            }
+        }
+        private bool IsAffected(UnitEntityData unit, AreaEffectEntityData area)
+        {
+            var facts = unit.Buffs.RawFacts;
+            for (int index = 0; index < facts.Count; index++)
+            {
+                var value = facts[index] as Buff;
+                if (value != null && ReferenceEquals(value.Blueprint, Fascinated) &&
+                    value.SourceAreaEffectId == area.UniqueId) return true;
+            }
+            return false;
         }
         public override void OnTurnOff()
         {
@@ -233,6 +264,9 @@ namespace KingmakerGunslinger.ElementalRaces
         }
         internal static bool IncludesContext(MechanicsContext context, MechanicsContext ancestor)
         {
+            if (context == null) return false;
+            if (ReferenceEquals(context, ancestor)) return true;
+            if (context.ParentContext == null) return false;
             var seen = new HashSet<MechanicsContext>();
             for (var current = context; current != null && seen.Add(current); current = current.ParentContext)
                 if (ReferenceEquals(current, ancestor)) return true;
@@ -271,10 +305,13 @@ namespace KingmakerGunslinger.ElementalRaces
             var state = ElementalNereidAuraState.Find(context, Aura);
             if (state == null || area.IsEnded) return;
             foreach (var unit in area.UnitsInside.ToArray())
+            {
+                if (!LiveFacts.Has(unit.Buffs, Fascinated)) continue;
                 foreach (var effect in unit.Buffs.Enumerable.Where(value =>
                     ReferenceEquals(value.Blueprint, Fascinated) && value.SourceAreaEffectId == area.UniqueId).ToArray())
                     foreach (var logic in effect.SelectComponents<ElementalNereidFascinated>().ToArray())
                         logic.ObserveThreats();
+            }
             state.RefreshAssistance(context, area);
         }
         protected override void OnUnitExit(MechanicsContext context, AreaEffectEntityData area, UnitEntityData unit)
@@ -363,19 +400,22 @@ namespace KingmakerGunslinger.ElementalRaces
             }
         }
 
-        private static bool HasDrawnWeapon(UnitEntityData unit)
+        internal static bool HasDrawnWeapon(UnitEntityData unit)
         {
             if (unit == null || unit.View == null || unit.View.HandsEquipment == null ||
                 !unit.View.HandsEquipment.InCombat) return false;
-            return new[] { unit.Descriptor.Body.PrimaryHand, unit.Descriptor.Body.SecondaryHand }.Any(hand =>
-                hand.MaybeWeapon != null && !hand.MaybeWeapon.Blueprint.IsUnarmed &&
-                !hand.MaybeWeapon.Blueprint.IsNatural);
+            return IsDrawn(unit.Descriptor.Body.PrimaryHand) || IsDrawn(unit.Descriptor.Body.SecondaryHand);
+        }
+        private static bool IsDrawn(Kingmaker.Items.Slots.HandSlot hand)
+        {
+            var weapon = hand.MaybeWeapon;
+            return weapon != null && !weapon.Blueprint.IsUnarmed && !weapon.Blueprint.IsNatural;
         }
 
         internal void ObserveThreats()
         {
             if (_positions == null || _drawnWeapons == null) OnTurnOn();
-            foreach (var unit in Game.Instance.State.Units.All.ToArray())
+            foreach (var unit in LiveUnits.Snapshot())
             {
                 Vector3 previous;
                 bool previouslyDrawn;
@@ -385,7 +425,7 @@ namespace KingmakerGunslinger.ElementalRaces
                 _positions[unit.UniqueId] = unit.Position;
                 _drawnWeapons[unit.UniqueId] = drawn;
                 if (drew && Perceives(unit)) { Break(); return; }
-                if (!observed || !unit.IsEnemy(Owner.Unit) || !Perceives(unit, false) || unit.View == null ||
+                if (!observed || !unit.IsEnemy(Owner.Unit) || unit.View == null ||
                     unit.View.MovementAgent == null || !unit.View.MovementAgent.IsReallyMoving ||
                     (unit.Position - Owner.Unit.Position).sqrMagnitude >=
                         (previous - Owner.Unit.Position).sqrMagnitude) continue;
@@ -398,6 +438,8 @@ namespace KingmakerGunslinger.ElementalRaces
                 if (command == null) command = unit.Commands.Standard;
                 if (command == null) command = unit.Commands.MoveContiniously;
                 if (command == null || command.IsFinished) continue;
+                // Sight is asked last. Few units move, fewer come closer, and asking changes nothing.
+                if (!Perceives(unit, false)) continue;
                 var source = Source;
                 if (source != null && source.SaveApproach(Owner.Unit, unit, command, Buff.Context)) { Break(); return; }
             }

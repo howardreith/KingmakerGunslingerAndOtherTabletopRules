@@ -189,6 +189,7 @@
     <Compile Include="RuntimeTesting\RuntimeTestRunner.Risk06TrampleRoute.cs" />
     <Compile Include="RuntimeTesting\AlphabeticalMenuObservationVerdict.cs" />
     <Compile Include="RuntimeTesting\SunderObservationVerdict.cs" />
+    <Compile Include="RuntimeTesting\StingContactVerdict.cs" />
     <Compile Include="Summoning\SummonPlaytestR6Policy.cs" />
     <Compile Include="Summoning\SummonAbilityCastCue.cs" />
     <Compile Include="Summoning\SummonCastCueLifecycle.cs" />
@@ -344,6 +345,11 @@
     <Compile Include="Summoning\GiantSummonPresentationPolicy.cs" />
     <Compile Include="Summoning\GiantSummonPresentationPatch.cs" />
     <Compile Include="Summoning\GiantSummonPalettePolicy.cs" />
+    <Compile Include="Summoning\GiantPaletteTexelMap.cs" />
+    <Compile Include="Summoning\TextureRetirementQueue.cs" />
+    <Compile Include="Summoning\RimAnimationShares.cs" />
+    <Compile Include="Summoning\StrikeTargetRenderer.cs" />
+    <Compile Include="Summoning\StrikeCourse.cs" />
     <Compile Include="Summoning\GiantSummonPaletteRuntime.cs" />
     <Compile Include="Summoning\CrabSummonAnimationBindingPolicy.cs" />
     <Compile Include="Summoning\SummonAttackGesturePolicy.cs" />
@@ -534,6 +540,9 @@
     <Compile Include="Acadamae\AcadamaeCastDecision.cs" />
     <Compile Include="Acadamae\AcadamaeCastingPolicy.cs" />
     <Compile Include="Acadamae\AcadamaeInvocationTracker.cs" />
+    <Compile Include="Acadamae\AcadamaeConversionChain.cs" />
+    <Compile Include="Acadamae\AcadamaeInvocationResolver.cs" />
+    <Compile Include="Acadamae\AcadamaeTraceGate.cs" />
     <Compile Include="Acadamae\AcadamaeCastingPatches.cs" />
     <Compile Include="Acadamae\AcadamaePrerequisiteRequest.cs" />
     <Compile Include="Acadamae\AcadamaePrerequisiteDecision.cs" />
@@ -744,6 +753,7 @@
     <Compile Include="Actions\ExactEquippedFirearmResolver.cs" />
     <Compile Include="Assets\FirearmAssetRuntime.cs" />
     <Compile Include="Assets\PteranodonAssetRuntime.cs" />
+    <Compile Include="Assets\SkinInfluenceDecoder.cs" />
     <Compile Include="Audio\FirearmSoundEventCatalog.cs" />
     <Compile Include="Audio\FirearmSoundBankManifest.cs" />
     <Compile Include="Audio\FirearmSoundBankManifestLoader.cs" />
@@ -833,6 +843,7 @@
     <Compile Include="Blueprints\BlueprintId.cs" />
     <Compile Include="Blueprints\BlueprintLibraryLookup.cs" />
     <Compile Include="Blueprints\BlueprintManifest.cs" />
+    <Compile Include="Blueprints\BlueprintManifestGeneration.cs" />
     <Compile Include="Blueprints\BlueprintRegistry.cs" />
     <Compile Include="Blueprints\DiagnosticBlueprints.cs" />
     <Compile Include="Blueprints\LocalizationService.cs" />
@@ -920,6 +931,7 @@
     <Compile Include="AidAnotherCompatibility\CotwAidAnotherResolver.cs" />
     <Compile Include="AidAnotherCompatibility\FavoredClassHelpfulPolicy.cs" />
     <Compile Include="AidAnotherCompatibility\FavoredClassTraitResolver.cs" />
+    <Compile Include="AidAnotherCompatibility\HostFileFingerprint.cs" />
     <Compile Include="AidAnotherCompatibility\AidAnotherGrantRuntime.cs" />
     <Compile Include="AidAnotherCompatibility\AidAnotherContextRankPatch.cs" />
     <Compile Include="AidAnotherCompatibility\AidAnotherCompatibilityDiagnostics.cs" />
@@ -1008,6 +1020,7 @@
     <Compile Include="Deeds\GunslingerDodgeStatus.cs" />
     <Compile Include="Deeds\GunslingerDodgeArmorClassBonus.cs" />
     <Compile Include="Deeds\GunslingerDodgeExpirationPatch.cs" />
+    <Compile Include="Deeds\GunslingerDodgeExpiry.cs" />
     <Compile Include="Deeds\DodgeGritCostCalculator.cs" />
     <Compile Include="Deeds\QuickClearDecision.cs" />
     <Compile Include="Deeds\QuickClearMode.cs" />
@@ -1060,6 +1073,12 @@
     <Compile Include="Development\FirearmVisualCalibrationUi.cs" />
     <Compile Include="Development\KingmakerDevelopmentBridge.cs" />
     <Compile Include="Development\ReflectionAccess.cs" />
+    <Compile Include="Development\SetSelection.cs" />
+    <Compile Include="Development\GuardedQuestion.cs" />
+    <Compile Include="Development\RecentNotes.cs" />
+    <Compile Include="Development\LiveFacts.cs" />
+    <Compile Include="Development\OncePerFrame.cs" />
+    <Compile Include="Development\LiveUnits.cs" />
     <Compile Include="Development\PersistenceEvidenceData.cs" />
     <Compile Include="Development\PersistenceEvidenceRecorder.cs" />
     <Compile Include="Development\PersistenceRuntimePreflightProbe.cs" />
@@ -1124,6 +1143,8 @@
     <Compile Include="Firearms\FirearmHandedness.cs" />
     <Compile Include="Firearms\FirearmHandednessPolicy.cs" />
     <Compile Include="Firearms\FirearmDefinitionComponent.cs" />
+    <Compile Include="Firearms\FirearmMarkers.cs" />
+    <Compile Include="Firearms\MarkerCount.cs" />
     <Compile Include="Firearms\FirearmDefinitions.cs" />
     <Compile Include="Firearms\ProductionFirearmCatalog.cs" />
     <Compile Include="Firearms\ProductionFirearmWeaponSpec.cs" />
@@ -1246,6 +1267,7 @@
     <Compile Include="Deeds\BleedingWoundAbilityLogic.cs" />
     <Compile Include="Deeds\BleedingWoundTick.cs" />
     <Compile Include="Deeds\BleedingWoundRuntime.cs" />
+    <Compile Include="Deeds\BuffScan.cs" />
     <Compile Include="Blueprints\BleedingWoundBlueprints.cs" />
     <Compile Include="Deeds\ExpertLoadingRequest.cs" />
     <Compile Include="Deeds\ExpertLoadingDecision.cs" />
@@ -1361,6 +1383,7 @@
     <Compile Include="Reloading\IFirearmReloadAttachment.cs" />
     <Compile Include="Spells\BlackTentacles\BlackTentaclesRules.cs" />
     <Compile Include="Spells\BlackTentacles\TentacleField.cs" />
+    <Compile Include="Spells\BlackTentacles\HeldHands.cs" />
     <Compile Include="Spells\BlackTentacles\TentacleEncounter.cs" />
     <Compile Include="Spells\BlackTentacles\TentaclePose.cs" />
     <Compile Include="Spells\BlackTentacles\TentacleMeshBuilder.cs" />
@@ -1541,7 +1564,9 @@
     <Compile Include="Spells\Teleportation\TeleportSpecialistSpellCachePatches.cs" />
     <Compile Include="Spells\Teleportation\TeleportSpecialistSpellCachePolicy.cs" />
     <Compile Include="Spells\Teleportation\TeleportScrollReaderPolicy.cs" />
+    <Compile Include="Spells\Teleportation\TeleportHandlerReflection.cs" />
     <Compile Include="Spells\Teleportation\TeleportScrollReaderAdapter.cs" />
+    <Compile Include="Spells\Teleportation\ConsoleRowChoice.cs" />
     <Compile Include="Spells\Teleportation\TeleportBeginPolicy.cs" />
     <Compile Include="Spells\Teleportation\TeleportationUiDivider.cs" />
     <Compile Include="Spells\Teleportation\TeleportationScrollVendorMigration.cs" />

@@ -68,7 +68,7 @@ namespace KingmakerGunslinger.DomainTests
             Assertions.True(casting.Contains("AccelerationModeActive =") &&
                 casting.Contains("AcadamaeGraduateMode.Marker") &&
                 casting.Contains("ResolveEffectiveModeState(ability)") &&
-                casting.Contains("matches[0].IsOn") &&
+                casting.Contains("isOn = hasActivatable && toggle.IsOn") &&
                 casting.Contains("AccelerationModeActive = mode.Active") &&
                 casting.Contains("eligibility.decision") &&
                 casting.Contains("constructor=three-argument-authoritative") &&
@@ -93,11 +93,8 @@ namespace KingmakerGunslinger.DomainTests
                 runtime.Contains("realSuccessSlotSpent") &&
                 runtime.Contains("spellBlueprintContract"),
                 "Acadamae qualification must reproduce the UI-detached canonical node, exercise the real player command, and record the exact spell contract.");
-            Assertions.True(casting.Contains("ResolveCanonicalInvocation") &&
-                casting.Contains("if (mode.Active &&") &&
-                casting.Contains("memorized-blueprint-identity") &&
-                casting.Contains("GetMemorizedSpellSlots(level)") &&
-                casting.Contains("ability.ParamSpellSlot = invocation.Slot") &&
+            // What the resolver does with a chain and its slots is tested by AcadamaeInvocationResolverTests.
+            Assertions.True(casting.Contains("GetMemorizedSpellSlots(level)") &&
                 casting.Contains("presentation.decision") &&
                 casting.Contains("patch.audit") &&
                 casting.Contains("typeof(UnitUseAbility).GetConstructor(BindingFlags.Instance |") &&
@@ -394,13 +391,10 @@ namespace KingmakerGunslinger.DomainTests
                     "Acadamae runtime fixture no longer resolves the exact player-facing KMG summon variant: " +
                     token);
             foreach (string token in new[] {
-                "ResolveCanonicalInvocation(ability)",
-                "slot != null && slot.Available && slot.Spell != null",
-                "ReferenceEquals(slot.Spell.Spellbook, spellbook)",
+                "return slot.Available ? slot.Spell : null;",
                 "GetMemorizedSpellSlots(level)",
-                "memorized-blueprint-identity",
-                "value.Blueprint.AssetGuid.ToString()",
-                "slot.Spell.Blueprint.AssetGuid.ToString()" })
+                "left.Blueprint.AssetGuid.ToString()",
+                "right.Blueprint.AssetGuid.ToString()" })
                 Assertions.True(casting.Contains(token),
                     "Acadamae prepared-variant eligibility contract is missing: " +
                     token);

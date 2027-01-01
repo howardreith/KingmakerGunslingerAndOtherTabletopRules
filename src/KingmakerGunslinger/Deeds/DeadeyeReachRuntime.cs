@@ -68,8 +68,7 @@ namespace KingmakerGunslinger.Deeds
         {
             DeadeyeBlueprintSet deadeye = BlueprintBootstrap.Deadeye;
             if (deadeye == null || actor == null || actor.Descriptor == null) return null;
-            return actor.Descriptor.Buffs.RawFacts.OfType<Buff>().FirstOrDefault(
-                buff => ReferenceEquals(buff.Blueprint, deadeye.ArmedBuff));
+            return BuffScan.First(actor.Descriptor.Buffs, deadeye.ArmedBuff);
         }
 
         /// <summary>The armed reach in meters of this exact held firearm, or null when Deadeye does not extend it.</summary>
