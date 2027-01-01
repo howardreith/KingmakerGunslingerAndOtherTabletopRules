@@ -1,0 +1,114 @@
+{
+  "name": "slf-options-only",
+  "description": "Stolen Lands Fixes alone: each Stolen Lands Fixes option that meets this mod, on and off: weapon training, the Stag Helmet, range texts, armour speed, Defensive Stance with rage, kingdom protection, and raised creatures.",
+  "ownerMods": [],
+  "stolenLands": {
+    "distribution": "nexus-512-1.0.0",
+    "folder": "AStolenLandsFixes"
+  },
+  "modsOff": [
+    "KingmakerGunslinger"
+  ],
+  "fixtureSaves": [
+    "KMCS_AFTER_NORMAL_012_MODONLY.zks"
+  ],
+  "launches": [
+    {
+      "label": "numbers",
+      "conditions": {},
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgStolenLandsDaze",
+            "label": "tables",
+            "match": "tables",
+            "timeoutSeconds": 900,
+            "invariants": {
+              "windows": "provider"
+            },
+            "continueOnFailure": true
+          },
+          {
+            "op": "kmgStolenLandsDaze",
+            "label": "mechanics",
+            "match": "mechanics",
+            "timeoutSeconds": 900,
+            "invariants": {
+              "windows": "provider"
+            },
+            "continueOnFailure": true
+          },
+          {
+            "op": "kmgStolenLandsDaze",
+            "label": "charge",
+            "match": "charge",
+            "timeoutSeconds": 900,
+            "invariants": {
+              "windows": "provider"
+            },
+            "continueOnFailure": true
+          },
+          {
+            "op": "kmgStolenLandsDaze",
+            "label": "speed",
+            "match": "speed",
+            "timeoutSeconds": 900,
+            "invariants": {
+              "windows": "provider"
+            },
+            "continueOnFailure": true
+          }
+        ]
+      }
+    },
+    {
+      "label": "bodies",
+      "conditions": {},
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgStolenLandsDaze",
+            "label": "stance",
+            "match": "stance",
+            "timeoutSeconds": 900,
+            "invariants": {
+              "windows": "provider"
+            },
+            "continueOnFailure": true
+          },
+          {
+            "op": "kmgStolenLandsDaze",
+            "label": "compulsion",
+            "match": "compulsion",
+            "timeoutSeconds": 900,
+            "invariants": {
+              "windows": "provider"
+            },
+            "continueOnFailure": true
+          }
+        ]
+      }
+    },
+    {
+      "label": "undead",
+      "conditions": {},
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgStolenLandsDaze",
+            "label": "undead",
+            "match": "undead",
+            "timeoutSeconds": 1200,
+            "invariants": {
+              "windows": "provider"
+            },
+            "continueOnFailure": true
+          }
+        ]
+      }
+    }
+  ]
+}

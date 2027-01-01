@@ -23,6 +23,9 @@ namespace KmgLoaderCompatHarness
         /// <summary>Controlled pre-initialization conditions; see ReproductionConditions.</summary>
         [JsonProperty("conditions")] public Dictionary<string, string> Conditions = new Dictionary<string, string>();
 
+        /// <summary>The files and mod states the runner staged; see ExpectedIdentity.</summary>
+        [JsonProperty("expectedIdentity")] public Newtonsoft.Json.Linq.JObject ExpectedIdentity;
+
         [JsonProperty("steps")] public List<HarnessStep> Steps = new List<HarnessStep>();
     }
 

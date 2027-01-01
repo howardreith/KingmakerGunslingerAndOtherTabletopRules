@@ -1,0 +1,39 @@
+{
+  "name": "slf-options-amethyst",
+  "description": "Stolen Lands Fixes alone with its one option that is off by default.",
+  "ownerMods": [],
+  "stolenLands": {
+    "distribution": "nexus-512-1.0.0",
+    "folder": "AStolenLandsFixes",
+    "settings": {
+      "FixAmethystRingName": true
+    }
+  },
+  "modsOff": [
+    "KingmakerGunslinger"
+  ],
+  "fixtureSaves": [
+    "KMCS_AFTER_NORMAL_012_MODONLY.zks"
+  ],
+  "launches": [
+    {
+      "label": "tables",
+      "conditions": {},
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgStolenLandsDaze",
+            "label": "tables",
+            "match": "tables",
+            "timeoutSeconds": 900,
+            "invariants": {
+              "windows": "provider"
+            },
+            "continueOnFailure": true
+          }
+        ]
+      }
+    }
+  ]
+}

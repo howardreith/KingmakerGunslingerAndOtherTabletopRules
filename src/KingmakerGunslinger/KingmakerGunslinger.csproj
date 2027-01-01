@@ -2506,6 +2506,8 @@
     <Compile Include="Summoning\FeyControlCasterCleanup32.cs" />
     <Compile Include="Summoning\LillendSpells32.cs" />
     <Compile Include="Summoning\Sprint32Suggestion.cs" />
+    <Compile Include="Summoning\StolenLandsDaze.cs" />
+    <Compile Include="Summoning\StolenLandsDazeContract.cs" />
     <Compile Include="Blueprints\ExpandedSummoningSpecialBuilder.Suggestion32.cs" />
     <Compile Include="Blueprints\ExpandedSummoningSpecialBuilder.Lillend32.cs" />
     <Compile Include="Blueprints\ExpandedSummoningSpecialBuilder.LillendSpells32.cs" />

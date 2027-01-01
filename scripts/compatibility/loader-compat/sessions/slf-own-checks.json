@@ -1,0 +1,267 @@
+{
+  "name": "slf-own-checks",
+  "description": "This mod's existing checks of systems that Stolen Lands Fixes also changes: feints, weapon training, class list, summon menus and tooltips.",
+  "ownerMods": [],
+  "stolenLands": {
+    "distribution": "nexus-512-1.0.0",
+    "folder": "AStolenLandsFixes"
+  },
+  "fixtureSaves": [
+    "KMCS_AFTER_NORMAL_012_MODONLY.zks"
+  ],
+  "launches": [
+    {
+      "label": "dual-pistols-feint",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "once": [
+          "[blueprints][initialize.start]",
+          "[blueprints][initialize.complete]",
+          "stolen-lands-daze.settled"
+        ],
+        "absent": [
+          "initialize.failed",
+          "initialize.root-cause",
+          "rollback",
+          "stolen-lands-daze.unavailable",
+          "Error while loading Harmony patches"
+        ]
+      },
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "dual-pistols-feint",
+            "match": "dualPistolFeint",
+            "invariants": {
+              "class": "abca4797366d4df0831a418eee39069a",
+              "grit": "9876b3e744dd422b9c259d19861ad222",
+              "crossbow": "19a5092244dcf99478dcd73c974828b1"
+            },
+            "timeoutSeconds": 420,
+            "continueOnFailure": true
+          }
+        ]
+      }
+    },
+    {
+      "label": "core",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "once": [
+          "[blueprints][initialize.start]",
+          "[blueprints][initialize.complete]",
+          "stolen-lands-daze.settled"
+        ],
+        "absent": [
+          "initialize.failed",
+          "initialize.root-cause",
+          "rollback",
+          "stolen-lands-daze.unavailable",
+          "Error while loading Harmony patches"
+        ]
+      },
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "expectMods",
+            "match": "KingmakerGunslinger,KmgLoaderCompatHarness"
+          },
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "fighterFirearmLevels",
+            "match": "fighterFirearmLevels",
+            "invariants": {
+              "class": "abca4797366d4df0831a418eee39069a",
+              "grit": "9876b3e744dd422b9c259d19861ad222",
+              "product": "candidate"
+            },
+            "timeoutSeconds": 900,
+            "continueOnFailure": true
+          },
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "fighterFirearmBonuses",
+            "match": "fighterFirearmBonuses",
+            "invariants": {
+              "class": "abca4797366d4df0831a418eee39069a",
+              "grit": "9876b3e744dd422b9c259d19861ad222",
+              "product": "candidate"
+            },
+            "timeoutSeconds": 900,
+            "continueOnFailure": true
+          },
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "fighterFirearmGloves",
+            "match": "fighterFirearmGloves",
+            "invariants": {
+              "class": "abca4797366d4df0831a418eee39069a",
+              "grit": "9876b3e744dd422b9c259d19861ad222",
+              "product": "candidate"
+            },
+            "timeoutSeconds": 900,
+            "continueOnFailure": true
+          },
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "fighterFirearmShots",
+            "match": "fighterFirearmShots",
+            "invariants": {
+              "class": "abca4797366d4df0831a418eee39069a",
+              "grit": "9876b3e744dd422b9c259d19861ad222",
+              "product": "candidate"
+            },
+            "timeoutSeconds": 900,
+            "continueOnFailure": true
+          },
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "fighterFirearmOrdnance",
+            "match": "fighterFirearmOrdnance",
+            "invariants": {
+              "class": "abca4797366d4df0831a418eee39069a",
+              "grit": "9876b3e744dd422b9c259d19861ad222",
+              "product": "candidate"
+            },
+            "timeoutSeconds": 900,
+            "continueOnFailure": true
+          },
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "reporterModifiers",
+            "match": "reporterModifiers",
+            "invariants": {
+              "class": "abca4797366d4df0831a418eee39069a",
+              "grit": "9876b3e744dd422b9c259d19861ad222",
+              "product": "candidate"
+            },
+            "timeoutSeconds": 900,
+            "continueOnFailure": true
+          }
+        ]
+      }
+    },
+    {
+      "label": "chargen-class-screen",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "conditions": {
+        "unassignedTextResolvesBlank": "true"
+      },
+      "expectLog": {
+        "once": [
+          "[blueprints][initialize.start]",
+          "[blueprints][initialize.complete]",
+          "stolen-lands-daze.settled"
+        ],
+        "absent": [
+          "initialize.failed",
+          "initialize.root-cause",
+          "rollback",
+          "stolen-lands-daze.unavailable",
+          "Error while loading Harmony patches"
+        ]
+      },
+      "harness": {
+        "steps": [
+          {
+            "op": "kmgInitialization",
+            "label": "chargen",
+            "expect": "completed",
+            "type": "enGB",
+            "continueOnFailure": true
+          },
+          {
+            "op": "kmgChargenClassScreen",
+            "label": "chargen",
+            "match": "abca4797366d4df0831a418eee39069a",
+            "contains": [
+              "Gunslinger"
+            ],
+            "timeoutSeconds": 180,
+            "continueOnFailure": true
+          }
+        ]
+      }
+    },
+    {
+      "product": {
+        "scenario": "disposable-gunslinger-creation-commit",
+        "parameters": {},
+        "timeoutSeconds": 600
+      },
+      "label": "gunslinger-creation-commit",
+      "expectLog": {
+        "once": [
+          "[blueprints][initialize.start]",
+          "[blueprints][initialize.complete]",
+          "stolen-lands-daze.settled"
+        ],
+        "absent": [
+          "initialize.failed",
+          "initialize.root-cause",
+          "rollback",
+          "stolen-lands-daze.unavailable",
+          "Error while loading Harmony patches"
+        ]
+      }
+    },
+    {
+      "product": {
+        "scenario": "disposable-gunslinger-levelup-commit",
+        "parameters": {},
+        "timeoutSeconds": 600
+      },
+      "label": "gunslinger-levelup-commit",
+      "expectLog": {
+        "once": [
+          "[blueprints][initialize.start]",
+          "[blueprints][initialize.complete]",
+          "stolen-lands-daze.settled"
+        ],
+        "absent": [
+          "initialize.failed",
+          "initialize.root-cause",
+          "rollback",
+          "stolen-lands-daze.unavailable",
+          "Error while loading Harmony patches"
+        ]
+      }
+    },
+    {
+      "label": "tooltips",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "once": [
+          "[blueprints][initialize.start]",
+          "[blueprints][initialize.complete]",
+          "stolen-lands-daze.settled"
+        ],
+        "absent": [
+          "initialize.failed",
+          "initialize.root-cause",
+          "rollback",
+          "stolen-lands-daze.unavailable",
+          "Error while loading Harmony patches"
+        ]
+      },
+      "product": {
+        "scenario": "disposable-expanded-summoning-cleanup2-native-review",
+        "parameters": {
+          "reviewPhase": "tooltips"
+        },
+        "timeoutSeconds": 900
+      }
+    }
+  ]
+}

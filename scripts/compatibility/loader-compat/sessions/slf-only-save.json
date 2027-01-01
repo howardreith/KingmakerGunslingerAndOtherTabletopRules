@@ -1,0 +1,56 @@
+{
+  "name": "slf-only-save",
+  "description": "Stolen Lands Fixes without this mod: a save with its own Daze marker, then the load. The load is expected to fail; that is the other mod's fault alone.",
+  "ownerMods": [],
+  "stolenLands": {
+    "distribution": "nexus-512-1.0.0",
+    "folder": "AStolenLandsFixes"
+  },
+  "modsOff": [
+    "KingmakerGunslinger"
+  ],
+  "fixtureSaves": [
+    "KMCS_AFTER_NORMAL_012_MODONLY.zks"
+  ],
+  "launches": [
+    {
+      "label": "persist-write",
+      "conditions": {},
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgStolenLandsDaze",
+            "label": "persistWrite",
+            "match": "persistWrite",
+            "timeoutSeconds": 900,
+            "invariants": {
+              "windows": "provider",
+              "save": "KMGSLF"
+            },
+            "continueOnFailure": true
+          }
+        ]
+      }
+    },
+    {
+      "label": "persist-check",
+      "conditions": {},
+      "harness": {
+        "save": "$written:KMGSLF",
+        "steps": [
+          {
+            "op": "kmgStolenLandsDaze",
+            "label": "persistCheck",
+            "match": "persistCheck",
+            "timeoutSeconds": 900,
+            "invariants": {
+              "windows": "provider"
+            },
+            "continueOnFailure": true
+          }
+        ]
+      }
+    }
+  ]
+}

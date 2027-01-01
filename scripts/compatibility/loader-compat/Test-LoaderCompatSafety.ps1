@@ -10,6 +10,7 @@ param([switch]$ListChecks)
 . (Join-Path $PSScriptRoot 'LoaderCompat.Common.ps1')
 . (Join-Path $PSScriptRoot 'SuggestionProfile.Intake.ps1')
 . (Join-Path $PSScriptRoot 'BlackTentaclesProfile.Intake.ps1')
+. (Join-Path $PSScriptRoot 'StolenLandsFixes.Intake.ps1')
 
 $failures = [Collections.Generic.List[string]]::new()
 $ran = [Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
@@ -399,6 +400,105 @@ try {
         -not (Test-Path -LiteralPath (Join-Path $stagePaths.ModsDir 'CallOfTheWild')) -and
         $alternateStaging.KingmakerGunslinger.dllSha256 -ceq $alternate.dllSha256 -and
         ((Get-LcTreeManifest (Join-Path $stagePaths.Pristine 'Mods')) -join '|') -ceq $namesPristineBefore) 'staging-name-alternate-product-and-owner-folders-staged'
+
+    # Stolen Lands Fixes: only the recorded files, the settings the session asks for, and its own folder.
+    $slfRoot = Join-Path $fixture 'stolen-lands'
+    $slfMod = Join-Path $slfRoot 'StolenLandsFixes'
+    $resetSlf = {
+        if (Test-Path -LiteralPath $slfRoot) { Remove-Item -LiteralPath $slfRoot -Recurse -Force }
+        New-Item -ItemType Directory -Force -Path $slfMod | Out-Null
+        [IO.File]::WriteAllText((Join-Path $slfMod 'Info.json'), '{"Id":"StolenLandsFixes"}')
+        [IO.File]::WriteAllText((Join-Path $slfMod 'StolenLandsFixes.dll'), 'offline fixture provider')
+    }
+    & $resetSlf
+    $slfRecords = [pscustomobject]@{ distributions = @([pscustomobject]@{ name = 'fixture'; origin = 'offline'; version = '1.0.0'; options = @('FixDazeImmunity')
+        files = [pscustomobject]@{ 'Info.json' = (Get-LcSha256 (Join-Path $slfMod 'Info.json')); 'StolenLandsFixes.dll' = (Get-LcSha256 (Join-Path $slfMod 'StolenLandsFixes.dll')) } }) }
+    $slfSession = { param($folder, $settings, $distribution = 'fixture') ConvertFrom-Json (ConvertTo-Json -Depth 5 @{ ownerMods = @('CallOfTheWild'); stolenLands = @{ distribution = $distribution; folder = $folder; settings = $settings } }) }
+    $slfIntake = Resolve-LcStolenLands $stagePaths (& $slfSession 'AStolenLandsFixes' @{ FixDazeImmunity = $false }) $slfRoot $slfRecords
+    Assert-That ($slfIntake.folder -ceq 'AStolenLandsFixes' -and $slfIntake.settings['FixDazeImmunity'] -eq $false) 'stolen-lands-recorded-files-accepted'
+    Assert-That ($null -eq (Resolve-LcStolenLands $stagePaths ([pscustomobject]@{ ownerMods = @() }) '' $slfRecords)) 'stolen-lands-not-used'
+    Assert-That ((Get-Refusal { Resolve-LcStolenLands $stagePaths ([pscustomobject]@{ ownerMods = @() }) $slfRoot $slfRecords }) -like '*does not use*') 'stolen-lands-unasked-refused'
+    Assert-That ((Get-Refusal { Resolve-LcStolenLands $stagePaths (& $slfSession 'StolenLandsFixes' $null) '' $slfRecords }) -like '*needs -StolenLandsRoot*') 'stolen-lands-missing-root-refused'
+    Assert-That ((Get-Refusal { Resolve-LcStolenLands $stagePaths (& $slfSession 'StolenLandsFixes' $null 'nexus') $slfRoot $slfRecords }) -like '*No recorded*') 'stolen-lands-unrecorded-distribution-refused'
+    Assert-That ((Get-Refusal { Resolve-LcStolenLands $stagePaths (& $slfSession 'StolenLandsFixes' @{ FixDaze = $false }) $slfRoot $slfRecords }) -like '*Not a Stolen Lands Fixes option*') 'stolen-lands-unknown-option-refused'
+    Assert-That ((Get-Refusal { Resolve-LcStolenLands $stagePaths (& $slfSession 'StolenLandsFixes' @{ FixDazeImmunity = 'no' }) $slfRoot $slfRecords }) -like '*Not a Stolen Lands Fixes option*') 'stolen-lands-untyped-option-refused'
+    foreach ($taken in '..', 'KingmakerGunslinger', 'KmgLoaderCompatHarness', 'CallOfTheWild') {
+        Assert-That ((Get-Refusal { Resolve-LcStolenLands $stagePaths (& $slfSession $taken $null) $slfRoot $slfRecords }) -like '*Invalid staging folder*') "stolen-lands-folder-refused-$taken"
+    }
+    $slfInside = Join-Path $stagePaths.Pristine 'slf'
+    New-Item -ItemType Directory -Force -Path $slfInside | Out-Null
+    Assert-That ((Get-Refusal { Resolve-LcStolenLands $stagePaths (& $slfSession 'StolenLandsFixes' $null) $slfInside $slfRecords }) -like '*outside the game folders*') 'stolen-lands-inside-the-copy-refused'
+    Remove-Item -LiteralPath $slfInside
+    [IO.File]::WriteAllText((Join-Path $slfMod 'StolenLandsFixes.dll'), 'another provider')
+    Assert-That ((Get-Refusal { Resolve-LcStolenLands $stagePaths (& $slfSession 'StolenLandsFixes' $null) $slfRoot $slfRecords }) -like '*not the recorded distribution: StolenLandsFixes.dll*') 'stolen-lands-wrong-provider-refused'
+    & $resetSlf
+    Remove-Item -LiteralPath (Join-Path $slfMod 'Info.json')
+    Assert-That ((Get-Refusal { Resolve-LcStolenLands $stagePaths (& $slfSession 'StolenLandsFixes' $null) $slfRoot $slfRecords }) -like '*not the recorded distribution: Info.json*') 'stolen-lands-missing-file-refused'
+    & $resetSlf
+    [IO.File]::WriteAllText((Join-Path $slfMod 'Settings.xml'), '<Settings />')
+    Assert-That ((Get-Refusal { Resolve-LcStolenLands $stagePaths (& $slfSession 'StolenLandsFixes' $null) $slfRoot $slfRecords }) -like '*not the recorded distribution: Settings.xml*') 'stolen-lands-foreign-settings-refused'
+    & $resetSlf
+    $slfAdd = { param($mods) Add-LcStolenLands $mods $slfIntake }
+    $slfVerify = { param($mods) Assert-LcStolenLandsFiles (Join-Path $mods $slfIntake.folder) $slfIntake.record $slfIntake.settings }
+    $slfBefore = (Get-LcTreeManifest $stagePaths.ModsDir) -join '|'
+    $slfBad = New-SuggestionSwapFixture
+    $slfRefusal = Get-Refusal { Set-LcGameCopyMods $stagePaths @('CallOfTheWild') $slfBad $harnessFixture -AddMods $slfAdd -VerifyMods {
+        param($mods)
+        if ($mods -eq $stagePaths.ModsDir) { [IO.File]::WriteAllText((Join-Path $mods 'AStolenLandsFixes\Settings.xml'), '<Settings><FixDazeImmunity>true</FixDazeImmunity></Settings>') }
+        & $slfVerify $mods
+    } }
+    Assert-That ($slfRefusal -like '*not the recorded distribution: Settings.xml*' -and ((Get-LcTreeManifest $stagePaths.ModsDir) -join '|') -ceq $slfBefore -and
+        @(Get-ChildItem -LiteralPath $stageCopy -Directory -Filter 'Mods.kmg-*').Count -eq 0 -and -not (Test-Path -LiteralPath (Split-Path -Parent $slfBad.privateCopy))) 'stolen-lands-changed-settings-refused-restored-and-cleaned'
+    $slfGood = New-SuggestionSwapFixture
+    [void](Set-LcGameCopyMods $stagePaths @('CallOfTheWild') $slfGood $harnessFixture -AddMods $slfAdd -VerifyMods $slfVerify)
+    Assert-That ((Get-Content -LiteralPath (Join-Path $stagePaths.ModsDir 'AStolenLandsFixes\Settings.xml') -Raw) -like '*<FixDazeImmunity>false</FixDazeImmunity>*' -and
+        -not (Test-Path -LiteralPath (Join-Path $slfMod 'Settings.xml'))) 'stolen-lands-staged-with-its-settings'
+    $slfEntry = [pscustomobject]@{ id = 'StolenLandsFixes'; version = '1.0.0'; enabled = $true; active = $true; loaded = $true; errorOnLoading = $false; path = (Join-Path $stagePaths.ModsDir 'AStolenLandsFixes')
+        assembly = [pscustomobject]@{ location = (Join-Path $stagePaths.ModsDir 'AStolenLandsFixes\StolenLandsFixes.dll.12.cache'); sha256 = $slfIntake.record.files.'StolenLandsFixes.dll'; mvid = 'fixture' } }
+    $slfIdentity = [pscustomobject]@{ modEntries = @($slfEntry) }
+    Assert-That ((Read-LcLoadedStolenLands $slfIdentity $slfIntake $stagePaths.ModsDir $false).sha256 -ceq $slfEntry.assembly.sha256) 'stolen-lands-loaded-file-accepted'
+    Assert-That ((Get-Refusal { Read-LcLoadedStolenLands $slfIdentity $slfIntake $stagePaths.ModsDir $true }) -like '*not simply switched off*') 'stolen-lands-active-when-off-refused'
+    $slfEntry.assembly.sha256 = 'other'
+    Assert-That ((Get-Refusal { Read-LcLoadedStolenLands $slfIdentity $slfIntake $stagePaths.ModsDir $false }) -like '*not the recorded file*') 'stolen-lands-loaded-other-file-refused'
+    $slfEntry.active = $false
+    Assert-That ((Get-Refusal { Read-LcLoadedStolenLands $slfIdentity $slfIntake $stagePaths.ModsDir $false }) -like '*not the recorded file, active*') 'stolen-lands-inactive-refused'
+    # Switching mods off: only the plain controls, only saves that do not need this mod, and nothing after a failed writer.
+    $offSession = { param($mods = @(), $launch = @{ label = 'one' }) ConvertFrom-Json (ConvertTo-Json -Depth 6 @{ ownerMods = @($mods); launches = @($launch) }) }
+    Assert-That ((Get-Refusal { Assert-LcModsOff (& $offSession) @('CallOfTheWild') $slfIntake }) -like '*Only these can be switched off*') 'mods-off-other-mod-refused'
+    Assert-That (-not (Get-Refusal { Assert-LcModsOff (& $offSession) @('KingmakerGunslinger') $slfIntake })) 'mods-off-plain-control-accepted'
+    Assert-That (-not (Get-Refusal { Assert-LcModsOff (& $offSession @('CallOfTheWild')) @('StolenLandsFixes') $slfIntake })) 'mods-off-inactive-provider-accepted'
+    Assert-That ((Get-Refusal { Assert-LcModsOff (& $offSession) @('KingmakerGunslinger') $null }) -like '*only in a session with Stolen Lands Fixes*') 'mods-off-without-provider-refused'
+    Assert-That ((Get-Refusal { Assert-LcModsOff (& $offSession @('CallOfTheWild')) @('KingmakerGunslinger') $slfIntake }) -like '*only other mod*') 'mods-off-with-other-mods-refused'
+    Assert-That ((Get-Refusal { Assert-LcModsOff (& $offSession) @('KingmakerGunslinger', 'StolenLandsFixes') $slfIntake }) -like '*only other mod*') 'mods-off-both-refused'
+    Assert-That ((Get-Refusal { Assert-LcModsOff (& $offSession @() @{ label = 'one'; product = @{ scenario = 'x' } }) @('KingmakerGunslinger') $slfIntake }) -like '*cannot run its scenarios*') 'mods-off-product-scenario-refused'
+    Add-Type -AssemblyName System.IO.Compression, System.IO.Compression.FileSystem
+    $saveRoot = Join-Path $fixture 'slf-saves'
+    New-Item -ItemType Directory -Force -Path $saveRoot | Out-Null
+    $saveManifest = Join-Path $saveRoot 'blueprints.json'
+    [IO.File]::WriteAllText($saveManifest, '[{"guid":"0123456789abcdef0123456789abcdef"}]')
+    $newSave = { param($name, $entries)
+        $path = Join-Path $saveRoot $name
+        $zip = [IO.Compression.ZipFile]::Open($path, 'Create')
+        try { foreach ($key in $entries.Keys) { $writer = New-Object IO.StreamWriter($zip.CreateEntry($key).Open()); $writer.Write($entries[$key]); $writer.Dispose() } } finally { $zip.Dispose() }
+        $path }
+    $plain = @{ 'header.json' = '{"Name":"KMG_TEST"}'; 'player.json' = '{"a":"ffffffffffffffffffffffffffffffff"}'; 'party.json' = '{}' }
+    Assert-That (-not (Get-Refusal { Assert-LcSaveWithoutProduct (& $newSave 'plain.zks' $plain) $saveManifest })) 'save-without-product-accepted'
+    $dependent = $plain.Clone(); $dependent['area.json'] = '{"Blueprint":"0123456789abcdef0123456789abcdef"}'
+    Assert-That ((Get-Refusal { Assert-LcSaveWithoutProduct (& $newSave 'dependent.zks' $dependent) $saveManifest }) -like '*needs this mod*') 'save-with-product-blueprint-refused'
+    $named = $plain.Clone(); $named['party.json'] = '{"$type":"KingmakerGunslinger.Spells.Teleportation.UnitPart"}'
+    Assert-That ((Get-Refusal { Assert-LcSaveWithoutProduct (& $newSave 'named.zks' $named) $saveManifest }) -like '*names this mod*') 'save-with-product-type-refused'
+    Assert-That ((Get-Refusal { Assert-LcSaveWithoutProduct (& $newSave 'partial.zks' @{ 'header.json' = '{}'; 'player.json' = '{}' }) $saveManifest }) -like '*incomplete*') 'save-ambiguous-refused'
+    [IO.File]::WriteAllText((Join-Path $saveRoot 'broken.zks'), 'no archive')
+    Assert-That ((Get-Refusal { Assert-LcSaveWithoutProduct (Join-Path $saveRoot 'broken.zks') $saveManifest }) -like '*cannot be read*') 'save-unreadable-refused'
+    [IO.File]::WriteAllText((Join-Path $saveRoot 'Manual_1_TAG.zks'), 'written')
+    Assert-That ((Resolve-LcWrittenSave $saveRoot 'TAG' @{ 'Manual_1_TAG.zks' = [pscustomobject]@{ label = '01'; verdict = 'PASS' } }) -ceq 'Manual_1_TAG.zks') 'written-save-of-passed-launch-accepted'
+    Assert-That ((Get-Refusal { Resolve-LcWrittenSave $saveRoot 'TAG' @{ 'Manual_1_TAG.zks' = [pscustomobject]@{ label = '01'; verdict = 'FAIL' } } }) -like '*did not pass*') 'written-save-of-failed-launch-refused'
+    Assert-That ((Get-Refusal { Resolve-LcWrittenSave $saveRoot 'TAG' @{} }) -like '*not written by a launch of this session*') 'written-save-of-unknown-origin-refused'
+    $expectedOff = Get-LcExpectedIdentity 'u' 'h2' 'h12' 'product' $slfIntake @('KingmakerGunslinger')
+    $expectedPair = Get-LcExpectedIdentity 'u' 'h2' 'h12' 'product' $slfIntake @()
+    Assert-That ($expectedOff.mods.KingmakerGunslinger -ceq 'off' -and $expectedPair.mods.KingmakerGunslinger -ceq 'product' -and
+        $expectedPair.mods.StolenLandsFixes -ceq $slfIntake.record.files.'StolenLandsFixes.dll' -and
+        (Get-LcExpectedIdentity 'u' 'h2' 'h12' 'product' $null @()).mods.StolenLandsFixes -ceq 'absent') 'expected-identity-names-each-mod'
 
     $proof = Join-Path $PSScriptRoot '../../../docs/evidence/tabletop-followup-s3'
     $namedStep = 'kmgSuggestionEffects_bound-links-and-damage-removal'
@@ -903,6 +1003,10 @@ $requiredCoverage = @(
     'tentacle-mvid-refused-0.3.6', 'tentacle-dll-refused-0.3.6', 'tentacle-extra-refused-0.3.6',
     'suggestion-placed-settings-mismatch-restores-and-cleans',
     'suggestion-old-native-observer-refused', 'suggestion-attributed-native-observer-accepted',
+    'mods-off-other-mod-refused', 'mods-off-plain-control-accepted', 'mods-off-inactive-provider-accepted', 'mods-off-without-provider-refused',
+    'mods-off-with-other-mods-refused', 'mods-off-both-refused', 'mods-off-product-scenario-refused',
+    'save-without-product-accepted', 'save-with-product-blueprint-refused', 'save-with-product-type-refused', 'save-ambiguous-refused', 'save-unreadable-refused',
+    'written-save-of-passed-launch-accepted', 'written-save-of-failed-launch-refused', 'written-save-of-unknown-origin-refused', 'expected-identity-names-each-mod',
     'all-fixture-transactions-released')
 $missing = @($requiredCoverage | Where-Object { -not $ran.Contains($_) })
 if ($checks -eq 0 -or $missing.Count) { throw "Loader-compatibility safety checks did not run the required coverage ($checks checks; missing: $($missing -join ', '))." }

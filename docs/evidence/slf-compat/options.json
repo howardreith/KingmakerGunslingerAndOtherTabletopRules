@@ -1,0 +1,5395 @@
+{
+ "tables/graph.727fcc6ef87e568479ab9dc3a8a5dc6c": [
+  {
+   "value": "64fbb93dd8b40ee3f869e11d56076db3331f7f43de9ef873e29e906307d5b5ed",
+   "sessions": [
+    "20270101T072436Z slf-options-only",
+    "20270101T072650Z slf-options-first",
+    "20270101T072943Z slf-options-only",
+    "20270101T073222Z slf-options-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142908Z slf-options-amethyst"
+   ]
+  },
+  {
+   "value": "d17d962b73906f880c509de55839df5d810db4ca29eaec47fa403ddc589236b8",
+   "sessions": [
+    "20270101T142051Z slf-options-absent"
+   ]
+  }
+ ],
+ "tables/name.727fcc6ef87e568479ab9dc3a8a5dc6c": [
+  {
+   "value": "Internal Fortitude",
+   "sessions": [
+    "20270101T072436Z slf-options-only",
+    "20270101T072650Z slf-options-first",
+    "20270101T072943Z slf-options-only",
+    "20270101T073222Z slf-options-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142051Z slf-options-absent",
+    "20270101T142908Z slf-options-amethyst"
+   ]
+  }
+ ],
+ "tables/text.727fcc6ef87e568479ab9dc3a8a5dc6c": [
+  {
+   "value": "102 characters, sha256 2a794533eaace0a3ce1025227f124beed760828d61b62302efd021d5ff667b08",
+   "sessions": [
+    "20270101T072436Z slf-options-only",
+    "20270101T072650Z slf-options-first",
+    "20270101T072943Z slf-options-only",
+    "20270101T073222Z slf-options-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142908Z slf-options-amethyst"
+   ]
+  },
+  {
+   "value": "73 characters, sha256 9417fa8cfec637cd388462b2a89e66806856d968f8db718afeaeabec3342c135",
+   "sessions": [
+    "20270101T142051Z slf-options-absent"
+   ]
+  }
+ ],
+ "tables/graph.d10496e92d0799a40bb3930b8f4fda0d": [
+  {
+   "value": "ded31442d764a82a52133f30bec148e3ac104457c752bcf6c61543b8439171f9",
+   "sessions": [
+    "20270101T072436Z slf-options-only",
+    "20270101T072650Z slf-options-first",
+    "20270101T072943Z slf-options-only",
+    "20270101T073222Z slf-options-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142051Z slf-options-absent",
+    "20270101T142908Z slf-options-amethyst"
+   ]
+  }
+ ],
+ "tables/name.d10496e92d0799a40bb3930b8f4fda0d": [
+  {
+   "value": "Increased Damage Reduction",
+   "sessions": [
+    "20270101T072436Z slf-options-only",
+    "20270101T072650Z slf-options-first",
+    "20270101T072943Z slf-options-only",
+    "20270101T073222Z slf-options-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142051Z slf-options-absent",
+    "20270101T142908Z slf-options-amethyst"
+   ]
+  }
+ ],
+ "tables/text.d10496e92d0799a40bb3930b8f4fda0d": [
+  {
+   "value": "308 characters, sha256 e4ec522943a7623bb1fe5ce9a8605aff28a7e02620893085b7cab236901c3da4",
+   "sessions": [
+    "20270101T072436Z slf-options-only",
+    "20270101T072650Z slf-options-first",
+    "20270101T072943Z slf-options-only",
+    "20270101T073222Z slf-options-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142051Z slf-options-absent",
+    "20270101T142908Z slf-options-amethyst"
+   ]
+  }
+ ],
+ "tables/graph.21ff8159995fe194b81d89b1c83f33a3": [
+  {
+   "value": "693f07e03eb32322935a11aacd31c38edb778218344c4349d18669cddea68330",
+   "sessions": [
+    "20270101T072436Z slf-options-only",
+    "20270101T072650Z slf-options-first",
+    "20270101T072943Z slf-options-only",
+    "20270101T073222Z slf-options-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142051Z slf-options-absent",
+    "20270101T142908Z slf-options-amethyst"
+   ]
+  }
+ ],
+ "tables/name.21ff8159995fe194b81d89b1c83f33a3": [
+  {
+   "value": "",
+   "sessions": [
+    "20270101T072436Z slf-options-only",
+    "20270101T072650Z slf-options-first",
+    "20270101T072943Z slf-options-only",
+    "20270101T073222Z slf-options-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142051Z slf-options-absent",
+    "20270101T142908Z slf-options-amethyst"
+   ]
+  }
+ ],
+ "tables/text.21ff8159995fe194b81d89b1c83f33a3": [
+  {
+   "value": "",
+   "sessions": [
+    "20270101T072436Z slf-options-only",
+    "20270101T072650Z slf-options-first",
+    "20270101T072943Z slf-options-only",
+    "20270101T073222Z slf-options-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142051Z slf-options-absent",
+    "20270101T142908Z slf-options-amethyst"
+   ]
+  }
+ ],
+ "tables/graph.3dccdf27a8209af478ac71cded18a271": [
+  {
+   "value": "bc4124b2d96cd18e8601bcfba588bdf44f83b205abdb8f595ace2e10ac5ab64d",
+   "sessions": [
+    "20270101T072436Z slf-options-only",
+    "20270101T072650Z slf-options-first",
+    "20270101T072943Z slf-options-only",
+    "20270101T073222Z slf-options-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142051Z slf-options-absent",
+    "20270101T142908Z slf-options-amethyst"
+   ]
+  }
+ ],
+ "tables/name.3dccdf27a8209af478ac71cded18a271": [
+  {
+   "value": "Defensive stance",
+   "sessions": [
+    "20270101T072436Z slf-options-only",
+    "20270101T072650Z slf-options-first",
+    "20270101T072943Z slf-options-only",
+    "20270101T073222Z slf-options-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142051Z slf-options-absent",
+    "20270101T142908Z slf-options-amethyst"
+   ]
+  }
+ ],
+ "tables/text.3dccdf27a8209af478ac71cded18a271": [
+  {
+   "value": "",
+   "sessions": [
+    "20270101T072436Z slf-options-only",
+    "20270101T072650Z slf-options-first",
+    "20270101T072943Z slf-options-only",
+    "20270101T073222Z slf-options-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142051Z slf-options-absent",
+    "20270101T142908Z slf-options-amethyst"
+   ]
+  }
+ ],
+ "tables/graph.4b76d32feb089ad4499c3a1ce8e1ac27": [
+  {
+   "value": "973e9bcf47398c91c4b746a830f345b5705257ba395ce57f1bbb0ec240316c7c",
+   "sessions": [
+    "20270101T072436Z slf-options-only",
+    "20270101T072650Z slf-options-first",
+    "20270101T072943Z slf-options-only",
+    "20270101T073222Z slf-options-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142908Z slf-options-amethyst"
+   ]
+  },
+  {
+   "value": "74003d3670fac1bc0dcc8003f62193e3248d92108e03bbc6aa9960f7a0c543a5",
+   "sessions": [
+    "20270101T142051Z slf-options-absent"
+   ]
+  }
+ ],
+ "tables/name.4b76d32feb089ad4499c3a1ce8e1ac27": [
+  {
+   "value": "Animate Dead",
+   "sessions": [
+    "20270101T072436Z slf-options-only",
+    "20270101T072650Z slf-options-first",
+    "20270101T072943Z slf-options-only",
+    "20270101T073222Z slf-options-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142051Z slf-options-absent",
+    "20270101T142908Z slf-options-amethyst"
+   ]
+  }
+ ],
+ "tables/text.4b76d32feb089ad4499c3a1ce8e1ac27": [
+  {
+   "value": "192 characters, sha256 bb7b87ef71e3c7154d82bf5c780c81f3f420a677d460b5b04356f7539a8b745b",
+   "sessions": [
+    "20270101T072436Z slf-options-only",
+    "20270101T072650Z slf-options-first",
+    "20270101T072943Z slf-options-only",
+    "20270101T073222Z slf-options-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142051Z slf-options-absent",
+    "20270101T142908Z slf-options-amethyst"
+   ]
+  }
+ ],
+ "tables/graph.4c1556984f24e5c4282c6fcda832b7b2": [
+  {
+   "value": "bd72e798dd705c0ac38b904d963670880a90b339a9e2b21dd82ba99522f5975e",
+   "sessions": [
+    "20270101T072436Z slf-options-only",
+    "20270101T072650Z slf-options-first",
+    "20270101T072943Z slf-options-only",
+    "20270101T073222Z slf-options-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142908Z slf-options-amethyst"
+   ]
+  },
+  {
+   "value": "5147ed5bfbf236d5aae9ccd624bf6e460f6286ed1ecebef568b0a7ac8da1ef95",
+   "sessions": [
+    "20270101T142051Z slf-options-absent"
+   ]
+  }
+ ],
+ "tables/name.4c1556984f24e5c4282c6fcda832b7b2": [
+  {
+   "value": "Animate Dead",
+   "sessions": [
+    "20270101T072436Z slf-options-only",
+    "20270101T072650Z slf-options-first",
+    "20270101T072943Z slf-options-only",
+    "20270101T073222Z slf-options-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142051Z slf-options-absent",
+    "20270101T142908Z slf-options-amethyst"
+   ]
+  }
+ ],
+ "tables/text.4c1556984f24e5c4282c6fcda832b7b2": [
+  {
+   "value": "192 characters, sha256 bb7b87ef71e3c7154d82bf5c780c81f3f420a677d460b5b04356f7539a8b745b",
+   "sessions": [
+    "20270101T072436Z slf-options-only",
+    "20270101T072650Z slf-options-first",
+    "20270101T072943Z slf-options-only",
+    "20270101T073222Z slf-options-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142051Z slf-options-absent",
+    "20270101T142908Z slf-options-amethyst"
+   ]
+  }
+ ],
+ "tables/graph.76a11b460be25e44ca85904d6806e5a3": [
+  {
+   "value": "cd090a17389c91f8ab3c5493bc2aa11d580d0857fac491a20fa6f38b6a49c9bd",
+   "sessions": [
+    "20270101T072436Z slf-options-only",
+    "20270101T072650Z slf-options-first",
+    "20270101T072943Z slf-options-only",
+    "20270101T073222Z slf-options-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142908Z slf-options-amethyst"
+   ]
+  },
+  {
+   "value": "7674bdfe00d6411df7b3da905e73d51171bc680d49648b6ceb37d3d26b64816e",
+   "sessions": [
+    "20270101T142051Z slf-options-absent"
+   ]
+  }
+ ],
+ "tables/name.76a11b460be25e44ca85904d6806e5a3": [
+  {
+   "value": "Create Undead",
+   "sessions": [
+    "20270101T072436Z slf-options-only",
+    "20270101T072650Z slf-options-first",
+    "20270101T072943Z slf-options-only",
+    "20270101T073222Z slf-options-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142051Z slf-options-absent",
+    "20270101T142908Z slf-options-amethyst"
+   ]
+  }
+ ],
+ "tables/text.76a11b460be25e44ca85904d6806e5a3": [
+  {
+   "value": "190 characters, sha256 5266491013cbe37d5f281724f1afcf088c892cae040d73b514a3f92566394d09",
+   "sessions": [
+    "20270101T072436Z slf-options-only",
+    "20270101T072650Z slf-options-first",
+    "20270101T072943Z slf-options-only",
+    "20270101T073222Z slf-options-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142051Z slf-options-absent",
+    "20270101T142908Z slf-options-amethyst"
+   ]
+  }
+ ],
+ "tables/graph.9b75cb3bd3108a24c81329a3734f2248": [
+  {
+   "value": "a651ab23ae509732c9eaf3e21bda821153d7d891f703fa5f2ed51de7390febf3",
+   "sessions": [
+    "20270101T072436Z slf-options-only",
+    "20270101T072650Z slf-options-first",
+    "20270101T072943Z slf-options-only",
+    "20270101T073222Z slf-options-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142908Z slf-options-amethyst"
+   ]
+  },
+  {
+   "value": "c1ff9494b179e7c1482fcbb0adc9885af45bc76787174b5a490643d3cf56cb5f",
+   "sessions": [
+    "20270101T142051Z slf-options-absent"
+   ]
+  }
+ ],
+ "tables/name.9b75cb3bd3108a24c81329a3734f2248": [
+  {
+   "value": "Create Undead (Graveknight)",
+   "sessions": [
+    "20270101T072436Z slf-options-only",
+    "20270101T072650Z slf-options-first",
+    "20270101T072943Z slf-options-only",
+    "20270101T073222Z slf-options-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142051Z slf-options-absent",
+    "20270101T142908Z slf-options-amethyst"
+   ]
+  }
+ ],
+ "tables/text.9b75cb3bd3108a24c81329a3734f2248": [
+  {
+   "value": "170 characters, sha256 fa2298688896b0520618e8e8d225bc6b5d9fcb51c1877d499708c215accfa0ce",
+   "sessions": [
+    "20270101T072436Z slf-options-only",
+    "20270101T072650Z slf-options-first",
+    "20270101T072943Z slf-options-only",
+    "20270101T073222Z slf-options-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142051Z slf-options-absent",
+    "20270101T142908Z slf-options-amethyst"
+   ]
+  }
+ ],
+ "tables/graph.43a1ea314c59c4a4eb2c193a1e17b805": [
+  {
+   "value": "7e261d7597c841b053b622782cc5e0cc47a17bad4855a1328008179ab8254fc7",
+   "sessions": [
+    "20270101T072436Z slf-options-only",
+    "20270101T072650Z slf-options-first",
+    "20270101T072943Z slf-options-only",
+    "20270101T073222Z slf-options-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142908Z slf-options-amethyst"
+   ]
+  },
+  {
+   "value": "8dcb4fac5b2a8a2740d0c2e4ca32bc86e09507543330cb72406c3a813e5598f9",
+   "sessions": [
+    "20270101T142051Z slf-options-absent"
+   ]
+  }
+ ],
+ "tables/name.43a1ea314c59c4a4eb2c193a1e17b805": [
+  {
+   "value": "Create Undead (Guardian Armor)",
+   "sessions": [
+    "20270101T072436Z slf-options-only",
+    "20270101T072650Z slf-options-first",
+    "20270101T072943Z slf-options-only",
+    "20270101T073222Z slf-options-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142051Z slf-options-absent",
+    "20270101T142908Z slf-options-amethyst"
+   ]
+  }
+ ],
+ "tables/text.43a1ea314c59c4a4eb2c193a1e17b805": [
+  {
+   "value": "173 characters, sha256 1e223b6a44cb1b13d6215064e2c5e280fc85a7d31cf073b88808676142557af8",
+   "sessions": [
+    "20270101T072436Z slf-options-only",
+    "20270101T072650Z slf-options-first",
+    "20270101T072943Z slf-options-only",
+    "20270101T073222Z slf-options-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142051Z slf-options-absent",
+    "20270101T142908Z slf-options-amethyst"
+   ]
+  }
+ ],
+ "tables/graph.868a0ad22d7fa4d4480deb50a9dca681": [
+  {
+   "value": "be9bbddeb01e2e6c8eed14dce34d63eb892db4ee454ca202b26e048a1ffb9e39",
+   "sessions": [
+    "20270101T072436Z slf-options-only",
+    "20270101T072650Z slf-options-first",
+    "20270101T072943Z slf-options-only",
+    "20270101T073222Z slf-options-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142908Z slf-options-amethyst"
+   ]
+  },
+  {
+   "value": "5a7ba8cf3d0194afa7b32573ed03385629e8b07fdc12be74e21f7afe7387ec87",
+   "sessions": [
+    "20270101T142051Z slf-options-absent"
+   ]
+  }
+ ],
+ "tables/name.868a0ad22d7fa4d4480deb50a9dca681": [
+  {
+   "value": "Immunity to Compulsions",
+   "sessions": [
+    "20270101T072436Z slf-options-only",
+    "20270101T072650Z slf-options-first",
+    "20270101T072943Z slf-options-only",
+    "20270101T073222Z slf-options-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142051Z slf-options-absent",
+    "20270101T142908Z slf-options-amethyst"
+   ]
+  }
+ ],
+ "tables/text.868a0ad22d7fa4d4480deb50a9dca681": [
+  {
+   "value": "133 characters, sha256 73e3af87b440557ed09db08186c64bdf78b4f419f15705b806f9279d5edda5d3",
+   "sessions": [
+    "20270101T072436Z slf-options-only",
+    "20270101T072650Z slf-options-first",
+    "20270101T072943Z slf-options-only",
+    "20270101T073222Z slf-options-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142051Z slf-options-absent",
+    "20270101T142908Z slf-options-amethyst"
+   ]
+  }
+ ],
+ "tables/graph.32c73d4df6c4f4746a748bc1f140d629": [
+  {
+   "value": "c823dd8ab66753a30e5a3a827155610a841c2f5b8b4c4b23b35780f627b8f9e6",
+   "sessions": [
+    "20270101T072436Z slf-options-only",
+    "20270101T072650Z slf-options-first",
+    "20270101T072943Z slf-options-only",
+    "20270101T073222Z slf-options-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142908Z slf-options-amethyst"
+   ]
+  },
+  {
+   "value": "56fbae6c6081cdee74eeae71e49b014cde91adbf4077d29573e2ed710051d982",
+   "sessions": [
+    "20270101T142051Z slf-options-absent"
+   ]
+  }
+ ],
+ "tables/name.32c73d4df6c4f4746a748bc1f140d629": [
+  {
+   "value": "Stag Helmet",
+   "sessions": [
+    "20270101T072436Z slf-options-only",
+    "20270101T072650Z slf-options-first",
+    "20270101T072943Z slf-options-only",
+    "20270101T073222Z slf-options-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142908Z slf-options-amethyst"
+   ]
+  },
+  {
+   "value": "",
+   "sessions": [
+    "20270101T142051Z slf-options-absent"
+   ]
+  }
+ ],
+ "tables/text.32c73d4df6c4f4746a748bc1f140d629": [
+  {
+   "value": "",
+   "sessions": [
+    "20270101T072436Z slf-options-only",
+    "20270101T072650Z slf-options-first",
+    "20270101T072943Z slf-options-only",
+    "20270101T073222Z slf-options-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142051Z slf-options-absent",
+    "20270101T142908Z slf-options-amethyst"
+   ]
+  }
+ ],
+ "tables/graph.9656b1c7214180f4b9a6ab56f83b92fb": [
+  {
+   "value": "4475a7d5eaa67c30393d94b71fc42ff1c8bf327fac56eaea3f096cdbe466ad1f",
+   "sessions": [
+    "20270101T072436Z slf-options-only",
+    "20270101T072650Z slf-options-first",
+    "20270101T072943Z slf-options-only",
+    "20270101T073222Z slf-options-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142908Z slf-options-amethyst"
+   ]
+  },
+  {
+   "value": "f1c39b421de334f5553acd121a84bc37885e2a980808e6dbaed7038e04bd754d",
+   "sessions": [
+    "20270101T142051Z slf-options-absent"
+   ]
+  }
+ ],
+ "tables/name.9656b1c7214180f4b9a6ab56f83b92fb": [
+  {
+   "value": "",
+   "sessions": [
+    "20270101T072436Z slf-options-only",
+    "20270101T072650Z slf-options-first",
+    "20270101T072943Z slf-options-only",
+    "20270101T073222Z slf-options-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142051Z slf-options-absent",
+    "20270101T142908Z slf-options-amethyst"
+   ]
+  }
+ ],
+ "tables/text.9656b1c7214180f4b9a6ab56f83b92fb": [
+  {
+   "value": "",
+   "sessions": [
+    "20270101T072436Z slf-options-only",
+    "20270101T072650Z slf-options-first",
+    "20270101T072943Z slf-options-only",
+    "20270101T073222Z slf-options-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142051Z slf-options-absent",
+    "20270101T142908Z slf-options-amethyst"
+   ]
+  }
+ ],
+ "tables/graph.5ef652f325d21414d8565fcfb19d8177": [
+  {
+   "value": "a8fd521e17550d041232224b612cf2e5c9f0eb1ee9b65b950d4046432e47e404",
+   "sessions": [
+    "20270101T072436Z slf-options-only",
+    "20270101T072650Z slf-options-first",
+    "20270101T072943Z slf-options-only",
+    "20270101T073222Z slf-options-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142051Z slf-options-absent",
+    "20270101T142908Z slf-options-amethyst"
+   ]
+  }
+ ],
+ "tables/graph.9d4a139cb5605fa409b1be3ad6e87ba9": [
+  {
+   "value": "bc85ff1ded12a48b6e916e7ff76e4273d540656d4a44ddba5e39d0d87a6170b2",
+   "sessions": [
+    "20270101T072436Z slf-options-only",
+    "20270101T072650Z slf-options-first",
+    "20270101T072943Z slf-options-only",
+    "20270101T073222Z slf-options-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142908Z slf-options-amethyst"
+   ]
+  },
+  {
+   "value": "8cf46e65db2cc67feb152071b98c33d2da5be4c543b2f5c880ef305c2e098081",
+   "sessions": [
+    "20270101T142051Z slf-options-absent"
+   ]
+  }
+ ],
+ "tables/name.9d4a139cb5605fa409b1be3ad6e87ba9": [
+  {
+   "value": "Aura of Efficiency: Damage Resistance",
+   "sessions": [
+    "20270101T072436Z slf-options-only",
+    "20270101T072650Z slf-options-first",
+    "20270101T072943Z slf-options-only",
+    "20270101T073222Z slf-options-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142051Z slf-options-absent",
+    "20270101T142908Z slf-options-amethyst"
+   ]
+  }
+ ],
+ "tables/text.9d4a139cb5605fa409b1be3ad6e87ba9": [
+  {
+   "value": "",
+   "sessions": [
+    "20270101T072436Z slf-options-only",
+    "20270101T072650Z slf-options-first",
+    "20270101T072943Z slf-options-only",
+    "20270101T073222Z slf-options-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142051Z slf-options-absent",
+    "20270101T142908Z slf-options-amethyst"
+   ]
+  }
+ ],
+ "tables/graph.a3a5ccc9c670e6f4ca4a686d23b89900": [
+  {
+   "value": "d23892c49f3ae793b76fdfaa519903ddf84cc2788b7e2952386e5ca554545ee7",
+   "sessions": [
+    "20270101T072436Z slf-options-only",
+    "20270101T072650Z slf-options-first",
+    "20270101T072943Z slf-options-only",
+    "20270101T073222Z slf-options-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142908Z slf-options-amethyst"
+   ]
+  },
+  {
+   "value": "bc93d693da10605d4b45fe1b40be3f17fae0aa9dba59bb616ddced51a58d882b",
+   "sessions": [
+    "20270101T142051Z slf-options-absent"
+   ]
+  }
+ ],
+ "tables/name.a3a5ccc9c670e6f4ca4a686d23b89900": [
+  {
+   "value": "Asmodeus",
+   "sessions": [
+    "20270101T072436Z slf-options-only",
+    "20270101T072650Z slf-options-first",
+    "20270101T072943Z slf-options-only",
+    "20270101T073222Z slf-options-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142051Z slf-options-absent",
+    "20270101T142908Z slf-options-amethyst"
+   ]
+  }
+ ],
+ "tables/text.a3a5ccc9c670e6f4ca4a686d23b89900": [
+  {
+   "value": "454 characters, sha256 ae754ba30e6d56caa7c789a0a8007d27b917247677d23221d279ae42379b98cc",
+   "sessions": [
+    "20270101T072436Z slf-options-only",
+    "20270101T072650Z slf-options-first",
+    "20270101T072943Z slf-options-only",
+    "20270101T073222Z slf-options-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142908Z slf-options-amethyst"
+   ]
+  },
+  {
+   "value": "436 characters, sha256 33cf2a5d3bc3d10fc1ae44e8d4b52b820b968409f33335db9c7e38519537f3a8",
+   "sessions": [
+    "20270101T142051Z slf-options-absent"
+   ]
+  }
+ ],
+ "tables/graph.31acd268039966940872c916782ae018": [
+  {
+   "value": "d27135fe5cccb560d12d3792d2dcb40617f07da9685095bd625291a1df597b4d",
+   "sessions": [
+    "20270101T072436Z slf-options-only",
+    "20270101T072650Z slf-options-first",
+    "20270101T072943Z slf-options-only",
+    "20270101T073222Z slf-options-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142908Z slf-options-amethyst"
+   ]
+  },
+  {
+   "value": "d712a9505e1e80b0146d27b6761d5658216e9dc8cfa4f5f4d132f6fd2c38032f",
+   "sessions": [
+    "20270101T142051Z slf-options-absent"
+   ]
+  }
+ ],
+ "tables/name.31acd268039966940872c916782ae018": [
+  {
+   "value": "Moonfire",
+   "sessions": [
+    "20270101T072436Z slf-options-only",
+    "20270101T072650Z slf-options-first",
+    "20270101T072943Z slf-options-only",
+    "20270101T073222Z slf-options-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142051Z slf-options-absent",
+    "20270101T142908Z slf-options-amethyst"
+   ]
+  }
+ ],
+ "tables/text.31acd268039966940872c916782ae018": [
+  {
+   "value": "587 characters, sha256 9753d31199877d735fc360e7acf59ffbb8d37cfa51c288e107d244b1d4c3e69d",
+   "sessions": [
+    "20270101T072436Z slf-options-only",
+    "20270101T072650Z slf-options-first",
+    "20270101T072943Z slf-options-only",
+    "20270101T073222Z slf-options-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142051Z slf-options-absent",
+    "20270101T142908Z slf-options-amethyst"
+   ]
+  }
+ ],
+ "tables/graph.cfe8c5683c759f047a56a4b5e77ac93f": [
+  {
+   "value": "ba27114b944b69c367b14505cb82a1ff2a6433ba7cdb75943affa4180ad07265",
+   "sessions": [
+    "20270101T072436Z slf-options-only",
+    "20270101T072650Z slf-options-first",
+    "20270101T072943Z slf-options-only",
+    "20270101T073222Z slf-options-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142908Z slf-options-amethyst"
+   ]
+  },
+  {
+   "value": "e579cf7fbbede2b9d8a843945819442e274691e03277f90c534d7fb1985b7ff9",
+   "sessions": [
+    "20270101T142051Z slf-options-absent"
+   ]
+  }
+ ],
+ "tables/graph.f1c8ec6179505714083ed9bd47599268": [
+  {
+   "value": "7b2accc442eaa868b776b5aec2ac7527efc874c0444d3b4a3b273dd09e0bf572",
+   "sessions": [
+    "20270101T072436Z slf-options-only",
+    "20270101T072650Z slf-options-first",
+    "20270101T072943Z slf-options-only",
+    "20270101T073222Z slf-options-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142908Z slf-options-amethyst"
+   ]
+  },
+  {
+   "value": "2bb692a047e6be4b9a4bafd6215840e307b7775fda7859d46c2bf86b1912a810",
+   "sessions": [
+    "20270101T142051Z slf-options-absent"
+   ]
+  }
+ ],
+ "tables/name.f1c8ec6179505714083ed9bd47599268": [
+  {
+   "value": "Swift Tactician",
+   "sessions": [
+    "20270101T072436Z slf-options-only",
+    "20270101T072650Z slf-options-first",
+    "20270101T072943Z slf-options-only",
+    "20270101T073222Z slf-options-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142051Z slf-options-absent",
+    "20270101T142908Z slf-options-amethyst"
+   ]
+  }
+ ],
+ "tables/text.f1c8ec6179505714083ed9bd47599268": [
+  {
+   "value": "671 characters, sha256 b28752cdd5c13f91cae057edfe201ca51479ccc06400387ea98c43da91833d1d",
+   "sessions": [
+    "20270101T072436Z slf-options-only",
+    "20270101T072650Z slf-options-first",
+    "20270101T072943Z slf-options-only",
+    "20270101T073222Z slf-options-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142051Z slf-options-absent",
+    "20270101T142908Z slf-options-amethyst"
+   ]
+  }
+ ],
+ "tables/graph.d686790990d66394b937f0a1ad536682": [
+  {
+   "value": "88384d3facf20dbb60210f18f9bc8420623780f7b59cb42b0bec3468d4f44d74",
+   "sessions": [
+    "20270101T072436Z slf-options-only",
+    "20270101T072650Z slf-options-first",
+    "20270101T072943Z slf-options-only",
+    "20270101T073222Z slf-options-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142908Z slf-options-amethyst"
+   ]
+  },
+  {
+   "value": "3e5f899886c0727e6903aa1db8a6d6020ee3af27f1db62615bb2e938317a25f5",
+   "sessions": [
+    "20270101T142051Z slf-options-absent"
+   ]
+  }
+ ],
+ "tables/name.d686790990d66394b937f0a1ad536682": [
+  {
+   "value": "",
+   "sessions": [
+    "20270101T072436Z slf-options-only",
+    "20270101T072650Z slf-options-first",
+    "20270101T072943Z slf-options-only",
+    "20270101T073222Z slf-options-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142051Z slf-options-absent",
+    "20270101T142908Z slf-options-amethyst"
+   ]
+  }
+ ],
+ "tables/text.d686790990d66394b937f0a1ad536682": [
+  {
+   "value": "",
+   "sessions": [
+    "20270101T072436Z slf-options-only",
+    "20270101T072650Z slf-options-first",
+    "20270101T072943Z slf-options-only",
+    "20270101T073222Z slf-options-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142051Z slf-options-absent",
+    "20270101T142908Z slf-options-amethyst"
+   ]
+  }
+ ],
+ "tables/graph.9ab054026b5c90c4097552792a80f7f2": [
+  {
+   "value": "0305906663550ec16c8b35197655926142a4f105820a883e7219bdeb8dbe3441",
+   "sessions": [
+    "20270101T072436Z slf-options-only",
+    "20270101T072650Z slf-options-first",
+    "20270101T072943Z slf-options-only",
+    "20270101T073222Z slf-options-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142908Z slf-options-amethyst"
+   ]
+  },
+  {
+   "value": "0f6224f231544a6730690dcd13b50f2de65c8f8de654fd190d464ce2286368d5",
+   "sessions": [
+    "20270101T142051Z slf-options-absent"
+   ]
+  }
+ ],
+ "tables/name.9ab054026b5c90c4097552792a80f7f2": [
+  {
+   "value": "Bloodthirst",
+   "sessions": [
+    "20270101T072436Z slf-options-only",
+    "20270101T072650Z slf-options-first",
+    "20270101T072943Z slf-options-only",
+    "20270101T073222Z slf-options-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142051Z slf-options-absent",
+    "20270101T142908Z slf-options-amethyst"
+   ]
+  }
+ ],
+ "tables/text.9ab054026b5c90c4097552792a80f7f2": [
+  {
+   "value": "170 characters, sha256 8ac42a3ce276a3b3f1a9e21b6fe58cbcb755430c82f8bede6126a3ee513ac723",
+   "sessions": [
+    "20270101T072436Z slf-options-only",
+    "20270101T072650Z slf-options-first",
+    "20270101T072943Z slf-options-only",
+    "20270101T073222Z slf-options-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142051Z slf-options-absent",
+    "20270101T142908Z slf-options-amethyst"
+   ]
+  }
+ ],
+ "tables/graph.8df12b4e95fee2846a4c78b1bb2faa50": [
+  {
+   "value": "903e687bca1c2c40cd3fc42a89c7fe9ffae16d1665471455a6dbd8e67e0b5baf",
+   "sessions": [
+    "20270101T072436Z slf-options-only",
+    "20270101T072650Z slf-options-first",
+    "20270101T072943Z slf-options-only",
+    "20270101T073222Z slf-options-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142908Z slf-options-amethyst"
+   ]
+  },
+  {
+   "value": "268488ec48aeb96043565d8940b13cd5283a8891226f782c6e35c9790ea40f84",
+   "sessions": [
+    "20270101T142051Z slf-options-absent"
+   ]
+  }
+ ],
+ "tables/name.8df12b4e95fee2846a4c78b1bb2faa50": [
+  {
+   "value": "Divine Intervention",
+   "sessions": [
+    "20270101T072436Z slf-options-only",
+    "20270101T072650Z slf-options-first",
+    "20270101T072943Z slf-options-only",
+    "20270101T073222Z slf-options-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142051Z slf-options-absent",
+    "20270101T142908Z slf-options-amethyst"
+   ]
+  }
+ ],
+ "tables/text.8df12b4e95fee2846a4c78b1bb2faa50": [
+  {
+   "value": "123 characters, sha256 7474230a772bfc8917770178ec881984ee38cbfcfc9694e3cd44a0cec16cdbd2",
+   "sessions": [
+    "20270101T072436Z slf-options-only",
+    "20270101T072650Z slf-options-first",
+    "20270101T072943Z slf-options-only",
+    "20270101T073222Z slf-options-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142051Z slf-options-absent",
+    "20270101T142908Z slf-options-amethyst"
+   ]
+  }
+ ],
+ "tables/graph.3cfeae23012c8b9488b5b36d51ee4a8d": [
+  {
+   "value": "2b6f1f6ea506e74e0339ebe456029b9e1eb30c81ea996ac937a7f4d2386f22e3",
+   "sessions": [
+    "20270101T072436Z slf-options-only",
+    "20270101T072650Z slf-options-first",
+    "20270101T072943Z slf-options-only",
+    "20270101T073222Z slf-options-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142051Z slf-options-absent",
+    "20270101T142908Z slf-options-amethyst"
+   ]
+  }
+ ],
+ "tables/name.3cfeae23012c8b9488b5b36d51ee4a8d": [
+  {
+   "value": "Garnet Ring",
+   "sessions": [
+    "20270101T072436Z slf-options-only",
+    "20270101T072650Z slf-options-first",
+    "20270101T072943Z slf-options-only",
+    "20270101T073222Z slf-options-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142051Z slf-options-absent"
+   ]
+  },
+  {
+   "value": "Amethyst Ring",
+   "sessions": [
+    "20270101T142908Z slf-options-amethyst"
+   ]
+  }
+ ],
+ "tables/text.3cfeae23012c8b9488b5b36d51ee4a8d": [
+  {
+   "value": "",
+   "sessions": [
+    "20270101T072436Z slf-options-only",
+    "20270101T072650Z slf-options-first",
+    "20270101T072943Z slf-options-only",
+    "20270101T073222Z slf-options-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142051Z slf-options-absent",
+    "20270101T142908Z slf-options-amethyst"
+   ]
+  }
+ ],
+ "tables/graph.8e2cc3e249d794b4aa5428437f20556d": [
+  {
+   "value": "0aeffb3e87f79c6f782e69396d3b2ef5be42782ccb39c7108fe673cc14793326",
+   "sessions": [
+    "20270101T072436Z slf-options-only",
+    "20270101T072650Z slf-options-first",
+    "20270101T072943Z slf-options-only",
+    "20270101T073222Z slf-options-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142051Z slf-options-absent",
+    "20270101T142908Z slf-options-amethyst"
+   ]
+  }
+ ],
+ "tables/name.8e2cc3e249d794b4aa5428437f20556d": [
+  {
+   "value": "Durance",
+   "sessions": [
+    "20270101T072436Z slf-options-only",
+    "20270101T072650Z slf-options-first",
+    "20270101T072943Z slf-options-only",
+    "20270101T073222Z slf-options-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142908Z slf-options-amethyst"
+   ]
+  },
+  {
+   "value": "Deterrence",
+   "sessions": [
+    "20270101T142051Z slf-options-absent"
+   ]
+  }
+ ],
+ "tables/text.8e2cc3e249d794b4aa5428437f20556d": [
+  {
+   "value": "",
+   "sessions": [
+    "20270101T072436Z slf-options-only",
+    "20270101T072650Z slf-options-first",
+    "20270101T072943Z slf-options-only",
+    "20270101T073222Z slf-options-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142051Z slf-options-absent",
+    "20270101T142908Z slf-options-amethyst"
+   ]
+  }
+ ],
+ "tables/graph.f95f4f3a10917114c82bcbebc4d0fd36": [
+  {
+   "value": "5eceeb5b541935090bc5e9c8207cbf801763447f6d4ee4e4c304436e813726ee",
+   "sessions": [
+    "20270101T072436Z slf-options-only",
+    "20270101T072650Z slf-options-first",
+    "20270101T072943Z slf-options-only",
+    "20270101T073222Z slf-options-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142051Z slf-options-absent",
+    "20270101T142908Z slf-options-amethyst"
+   ]
+  }
+ ],
+ "tables/name.f95f4f3a10917114c82bcbebc4d0fd36": [
+  {
+   "value": "Armored Swiftness",
+   "sessions": [
+    "20270101T072436Z slf-options-only",
+    "20270101T072650Z slf-options-first",
+    "20270101T072943Z slf-options-only",
+    "20270101T073222Z slf-options-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142051Z slf-options-absent",
+    "20270101T142908Z slf-options-amethyst"
+   ]
+  }
+ ],
+ "tables/text.f95f4f3a10917114c82bcbebc4d0fd36": [
+  {
+   "value": "88 characters, sha256 6e22d5b3b2250423b7b68c67443d2937b0cdce5d545616dccf94457fd1f92c22",
+   "sessions": [
+    "20270101T072436Z slf-options-only",
+    "20270101T072650Z slf-options-first",
+    "20270101T072943Z slf-options-only",
+    "20270101T073222Z slf-options-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142051Z slf-options-absent",
+    "20270101T142908Z slf-options-amethyst"
+   ]
+  }
+ ],
+ "tables/graph.0db9a2b013e8fc6409611c2a16ae56bc": [
+  {
+   "value": "63578ee2e8730a8adbd329bb99302d4af2a90b4f1a25238a225b7a5578e8f1c3",
+   "sessions": [
+    "20270101T072436Z slf-options-only",
+    "20270101T072650Z slf-options-first",
+    "20270101T072943Z slf-options-only",
+    "20270101T073222Z slf-options-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142051Z slf-options-absent",
+    "20270101T142908Z slf-options-amethyst"
+   ]
+  }
+ ],
+ "tables/name.0db9a2b013e8fc6409611c2a16ae56bc": [
+  {
+   "value": "Improved Armored Swiftness",
+   "sessions": [
+    "20270101T072436Z slf-options-only",
+    "20270101T072650Z slf-options-first",
+    "20270101T072943Z slf-options-only",
+    "20270101T073222Z slf-options-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142051Z slf-options-absent",
+    "20270101T142908Z slf-options-amethyst"
+   ]
+  }
+ ],
+ "tables/text.0db9a2b013e8fc6409611c2a16ae56bc": [
+  {
+   "value": "185 characters, sha256 505146b97f42961666329efe773a1b576faac0241ea7cc89471beb4184f1ff26",
+   "sessions": [
+    "20270101T072436Z slf-options-only",
+    "20270101T072650Z slf-options-first",
+    "20270101T072943Z slf-options-only",
+    "20270101T073222Z slf-options-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142051Z slf-options-absent",
+    "20270101T142908Z slf-options-amethyst"
+   ]
+  }
+ ],
+ "tables/graph.0e7a0b96f67660c4ca74786c187a02d2": [
+  {
+   "value": "170a40b1bfee52b7252d4c62a477b343591179c43fff6021d97ac83c0f03d624",
+   "sessions": [
+    "20270101T072436Z slf-options-only",
+    "20270101T072650Z slf-options-first",
+    "20270101T072943Z slf-options-only",
+    "20270101T073222Z slf-options-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142051Z slf-options-absent",
+    "20270101T142908Z slf-options-amethyst"
+   ]
+  }
+ ],
+ "tables/name.0e7a0b96f67660c4ca74786c187a02d2": [
+  {
+   "value": "Bracers of Archery",
+   "sessions": [
+    "20270101T072436Z slf-options-only",
+    "20270101T072650Z slf-options-first",
+    "20270101T072943Z slf-options-only",
+    "20270101T073222Z slf-options-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142051Z slf-options-absent",
+    "20270101T142908Z slf-options-amethyst"
+   ]
+  }
+ ],
+ "tables/text.0e7a0b96f67660c4ca74786c187a02d2": [
+  {
+   "value": "190 characters, sha256 0f3ca6fd4157d1bd4582990ce03396d38bf744d515d39de9fe234fa3c52c1b8a",
+   "sessions": [
+    "20270101T072436Z slf-options-only",
+    "20270101T072650Z slf-options-first",
+    "20270101T072943Z slf-options-only",
+    "20270101T073222Z slf-options-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142908Z slf-options-amethyst"
+   ]
+  },
+  {
+   "value": "133 characters, sha256 f37b6c60385a7a106c6ae9d8134a37ff8eb769337638e20a5f9ee80ccdc2e350",
+   "sessions": [
+    "20270101T142051Z slf-options-absent"
+   ]
+  }
+ ],
+ "tables/graph.01d51ff5f3db2164b88aaa662a9b0f2e": [
+  {
+   "value": "6c7d4c8e2518a3ca8b69d11ec2989ca9390ef59c3eeef313dfdba69240780da8",
+   "sessions": [
+    "20270101T072436Z slf-options-only",
+    "20270101T072650Z slf-options-first",
+    "20270101T072943Z slf-options-only",
+    "20270101T073222Z slf-options-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142051Z slf-options-absent",
+    "20270101T142908Z slf-options-amethyst"
+   ]
+  }
+ ],
+ "tables/name.01d51ff5f3db2164b88aaa662a9b0f2e": [
+  {
+   "value": "Lesser Bracers of Archery",
+   "sessions": [
+    "20270101T072436Z slf-options-only",
+    "20270101T072650Z slf-options-first",
+    "20270101T072943Z slf-options-only",
+    "20270101T073222Z slf-options-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142051Z slf-options-absent",
+    "20270101T142908Z slf-options-amethyst"
+   ]
+  }
+ ],
+ "tables/text.01d51ff5f3db2164b88aaa662a9b0f2e": [
+  {
+   "value": "148 characters, sha256 26af399d8bdb5454a7d9bc2dae0b66a84f71776d965537e0bb482b5cb9a5625c",
+   "sessions": [
+    "20270101T072436Z slf-options-only",
+    "20270101T072650Z slf-options-first",
+    "20270101T072943Z slf-options-only",
+    "20270101T073222Z slf-options-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142908Z slf-options-amethyst"
+   ]
+  },
+  {
+   "value": "91 characters, sha256 6ed28ee5fb0939879b414dc07bf2b5a5e3b6c318ddbb1c575138fa42242d12a9",
+   "sessions": [
+    "20270101T142051Z slf-options-absent"
+   ]
+  }
+ ],
+ "tables/graph.34682af5f1b1a814bb174077dc3b4ee2": [
+  {
+   "value": "3dcee8ecf9cf833ce96dee6f6bbd938446d073e64aff8e52f7f146df9cad099a",
+   "sessions": [
+    "20270101T072436Z slf-options-only",
+    "20270101T072650Z slf-options-first",
+    "20270101T072943Z slf-options-only",
+    "20270101T073222Z slf-options-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142051Z slf-options-absent",
+    "20270101T142908Z slf-options-amethyst"
+   ]
+  }
+ ],
+ "tables/name.34682af5f1b1a814bb174077dc3b4ee2": [
+  {
+   "value": "Bracers of the Ruby Phoenix Champion",
+   "sessions": [
+    "20270101T072436Z slf-options-only",
+    "20270101T072650Z slf-options-first",
+    "20270101T072943Z slf-options-only",
+    "20270101T073222Z slf-options-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142051Z slf-options-absent",
+    "20270101T142908Z slf-options-amethyst"
+   ]
+  }
+ ],
+ "tables/text.34682af5f1b1a814bb174077dc3b4ee2": [
+  {
+   "value": "322 characters, sha256 d0e3d2f4d8f58d9ce0a4e08457702d8c9bab68786b83b60bca192d3290321f33",
+   "sessions": [
+    "20270101T072436Z slf-options-only",
+    "20270101T072650Z slf-options-first",
+    "20270101T072943Z slf-options-only",
+    "20270101T073222Z slf-options-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142908Z slf-options-amethyst"
+   ]
+  },
+  {
+   "value": "265 characters, sha256 5c9b47b715e72910b2071317c7856fb4bc6fdde78e31b129bc735ad0f4931645",
+   "sessions": [
+    "20270101T142051Z slf-options-absent"
+   ]
+  }
+ ],
+ "tables/graph.67819271767a9dd4fbfd4ae700befea0": [
+  {
+   "value": "15fec6843a56eac0070111150f49fa71f8a39baaa3c2d82a9ecd96815c11af61",
+   "sessions": [
+    "20270101T072436Z slf-options-only",
+    "20270101T072650Z slf-options-first",
+    "20270101T072943Z slf-options-only",
+    "20270101T073222Z slf-options-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142051Z slf-options-absent",
+    "20270101T142908Z slf-options-amethyst"
+   ]
+  }
+ ],
+ "tables/bracersNotes.0e7a0b96f67660c4ca74786c187a02d2": [
+  {
+   "value": 1,
+   "sessions": [
+    "20270101T072436Z slf-options-only",
+    "20270101T072650Z slf-options-first",
+    "20270101T072943Z slf-options-only",
+    "20270101T073222Z slf-options-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142908Z slf-options-amethyst"
+   ]
+  },
+  {
+   "value": 0,
+   "sessions": [
+    "20270101T142051Z slf-options-absent"
+   ]
+  }
+ ],
+ "tables/bracersNotes.01d51ff5f3db2164b88aaa662a9b0f2e": [
+  {
+   "value": 1,
+   "sessions": [
+    "20270101T072436Z slf-options-only",
+    "20270101T072650Z slf-options-first",
+    "20270101T072943Z slf-options-only",
+    "20270101T073222Z slf-options-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142908Z slf-options-amethyst"
+   ]
+  },
+  {
+   "value": 0,
+   "sessions": [
+    "20270101T142051Z slf-options-absent"
+   ]
+  }
+ ],
+ "tables/bracersNotes.34682af5f1b1a814bb174077dc3b4ee2": [
+  {
+   "value": 1,
+   "sessions": [
+    "20270101T072436Z slf-options-only",
+    "20270101T072650Z slf-options-first",
+    "20270101T072943Z slf-options-only",
+    "20270101T073222Z slf-options-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142908Z slf-options-amethyst"
+   ]
+  },
+  {
+   "value": 0,
+   "sessions": [
+    "20270101T142051Z slf-options-absent"
+   ]
+  }
+ ],
+ "tables/target.1a3b471ecea51f7439a946b23577fd70": [
+  {
+   "value": "OverrunAbility: Target point within double your normal speed.\n",
+   "sessions": [
+    "20270101T072436Z slf-options-only",
+    "20270101T072650Z slf-options-first",
+    "20270101T072943Z slf-options-only",
+    "20270101T073222Z slf-options-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142908Z slf-options-amethyst"
+   ]
+  },
+  {
+   "value": "OverrunAbility: Target point within 0 ft. feet.\n",
+   "sessions": [
+    "20270101T142051Z slf-options-absent"
+   ]
+  }
+ ],
+ "tables/target.49b8bf9a35ecbd24482ee416cd7557b8": [
+  {
+   "value": "ChargeAbilityLanternKingStar: One enemy creature within double your normal speed.\n",
+   "sessions": [
+    "20270101T072436Z slf-options-only",
+    "20270101T072650Z slf-options-first",
+    "20270101T072943Z slf-options-only",
+    "20270101T073222Z slf-options-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142908Z slf-options-amethyst"
+   ]
+  },
+  {
+   "value": "ChargeAbilityLanternKingStar: One enemy creature within 0 ft. feet.\n",
+   "sessions": [
+    "20270101T142051Z slf-options-absent"
+   ]
+  }
+ ],
+ "tables/target.c78506dd0e14f7c45a599990e4e65038": [
+  {
+   "value": "ChargeAbility: One enemy creature within double your normal speed.\n",
+   "sessions": [
+    "20270101T072436Z slf-options-only",
+    "20270101T072650Z slf-options-first",
+    "20270101T072943Z slf-options-only",
+    "20270101T073222Z slf-options-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142908Z slf-options-amethyst"
+   ]
+  },
+  {
+   "value": "ChargeAbility: One enemy creature within 0 ft. feet.\n",
+   "sessions": [
+    "20270101T142051Z slf-options-absent"
+   ]
+  }
+ ],
+ "tables/target.d4b4757660cb66e4fbf376a43f1ffb13": [
+  {
+   "value": "SwiftBlowImprovedChargeAbility: One enemy creature within double your normal speed.\n",
+   "sessions": [
+    "20270101T072436Z slf-options-only",
+    "20270101T072650Z slf-options-first",
+    "20270101T072943Z slf-options-only",
+    "20270101T073222Z slf-options-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142908Z slf-options-amethyst"
+   ]
+  },
+  {
+   "value": "SwiftBlowImprovedChargeAbility: One enemy creature within 0 ft. feet.\n",
+   "sessions": [
+    "20270101T142051Z slf-options-absent"
+   ]
+  }
+ ],
+ "tables/CharBPhaseClassInChargen.gunslinger": [
+  {
+   "value": 0,
+   "sessions": [
+    "20270101T072436Z slf-options-only",
+    "20270101T072943Z slf-options-only"
+   ]
+  }
+ ],
+ "tables/CharBPhaseClassInChargen.sorted": [
+  {
+   "value": true,
+   "sessions": [
+    "20270101T072436Z slf-options-only",
+    "20270101T072650Z slf-options-first",
+    "20270101T072943Z slf-options-only",
+    "20270101T073222Z slf-options-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142908Z slf-options-amethyst"
+   ]
+  },
+  {
+   "value": false,
+   "sessions": [
+    "20270101T142051Z slf-options-absent"
+   ]
+  }
+ ],
+ "tables/CharBPhaseClass.gunslinger": [
+  {
+   "value": 0,
+   "sessions": [
+    "20270101T072436Z slf-options-only",
+    "20270101T072943Z slf-options-only"
+   ]
+  }
+ ],
+ "tables/CharBPhaseClass.sorted": [
+  {
+   "value": true,
+   "sessions": [
+    "20270101T072436Z slf-options-only",
+    "20270101T072650Z slf-options-first",
+    "20270101T072943Z slf-options-only",
+    "20270101T073222Z slf-options-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142908Z slf-options-amethyst"
+   ]
+  },
+  {
+   "value": false,
+   "sessions": [
+    "20270101T142051Z slf-options-absent"
+   ]
+  }
+ ],
+ "tables/CharBPhaseRace.oread": [
+  {
+   "value": 0,
+   "sessions": [
+    "20270101T072436Z slf-options-only",
+    "20270101T072943Z slf-options-only"
+   ]
+  }
+ ],
+ "mechanics/fortitude.stanceEndsFirst.powersOnly": [
+  {
+   "value": "sickened False, nauseated False, buffs 0",
+   "sessions": [
+    "20270101T072436Z slf-options-only",
+    "20270101T072650Z slf-options-first",
+    "20270101T072943Z slf-options-only",
+    "20270101T073222Z slf-options-first",
+    "20270101T074006Z slf-mechanics-only",
+    "20270101T074207Z slf-mechanics-first",
+    "20270101T135142Z slf-mechanics-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142548Z slf-mechanics-only",
+    "20270101T143059Z slf-undead-first"
+   ]
+  },
+  {
+   "value": "sickened True, nauseated True, buffs 0",
+   "sessions": [
+    "20270101T142051Z slf-options-absent"
+   ]
+  }
+ ],
+ "mechanics/fortitude.stanceEndsFirst.stance": [
+  {
+   "value": "sickened True, nauseated True, buffs 1",
+   "sessions": [
+    "20270101T072436Z slf-options-only",
+    "20270101T072650Z slf-options-first",
+    "20270101T072943Z slf-options-only",
+    "20270101T073222Z slf-options-first",
+    "20270101T074006Z slf-mechanics-only",
+    "20270101T074207Z slf-mechanics-first",
+    "20270101T135142Z slf-mechanics-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142548Z slf-mechanics-only",
+    "20270101T143059Z slf-undead-first"
+   ]
+  },
+  {
+   "value": "sickened True, nauseated True, buffs 0",
+   "sessions": [
+    "20270101T142051Z slf-options-absent"
+   ]
+  }
+ ],
+ "mechanics/fortitude.stanceEndsFirst.both": [
+  {
+   "value": "sickened True, nauseated True, buffs 1",
+   "sessions": [
+    "20270101T072436Z slf-options-only",
+    "20270101T072650Z slf-options-first",
+    "20270101T072943Z slf-options-only",
+    "20270101T073222Z slf-options-first",
+    "20270101T074006Z slf-mechanics-only",
+    "20270101T074207Z slf-mechanics-first",
+    "20270101T135142Z slf-mechanics-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142051Z slf-options-absent",
+    "20270101T142548Z slf-mechanics-only",
+    "20270101T143059Z slf-undead-first"
+   ]
+  }
+ ],
+ "mechanics/fortitude.stanceEndsFirst.afterFirstEnd": [
+  {
+   "value": "sickened False, nauseated False, buffs 0",
+   "sessions": [
+    "20270101T072436Z slf-options-only",
+    "20270101T072650Z slf-options-first",
+    "20270101T072943Z slf-options-only",
+    "20270101T073222Z slf-options-first",
+    "20270101T074006Z slf-mechanics-only",
+    "20270101T074207Z slf-mechanics-first",
+    "20270101T135142Z slf-mechanics-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142548Z slf-mechanics-only",
+    "20270101T143059Z slf-undead-first"
+   ]
+  },
+  {
+   "value": "sickened True, nauseated True, buffs 1",
+   "sessions": [
+    "20270101T142051Z slf-options-absent"
+   ]
+  }
+ ],
+ "mechanics/fortitude.stanceEndsFirst.nextRound": [
+  {
+   "value": "sickened False, nauseated False, buffs 0",
+   "sessions": [
+    "20270101T072436Z slf-options-only",
+    "20270101T072650Z slf-options-first",
+    "20270101T072943Z slf-options-only",
+    "20270101T073222Z slf-options-first",
+    "20270101T074006Z slf-mechanics-only",
+    "20270101T074207Z slf-mechanics-first",
+    "20270101T135142Z slf-mechanics-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142548Z slf-mechanics-only",
+    "20270101T143059Z slf-undead-first"
+   ]
+  },
+  {
+   "value": "sickened True, nauseated True, buffs 1",
+   "sessions": [
+    "20270101T142051Z slf-options-absent"
+   ]
+  }
+ ],
+ "mechanics/fortitude.stanceEndsFirst.afterBothEnd": [
+  {
+   "value": "sickened False, nauseated False, buffs 0",
+   "sessions": [
+    "20270101T072436Z slf-options-only",
+    "20270101T072650Z slf-options-first",
+    "20270101T072943Z slf-options-only",
+    "20270101T073222Z slf-options-first",
+    "20270101T074006Z slf-mechanics-only",
+    "20270101T074207Z slf-mechanics-first",
+    "20270101T135142Z slf-mechanics-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142548Z slf-mechanics-only",
+    "20270101T143059Z slf-undead-first"
+   ]
+  },
+  {
+   "value": "sickened True, nauseated True, buffs 0",
+   "sessions": [
+    "20270101T142051Z slf-options-absent"
+   ]
+  }
+ ],
+ "mechanics/fortitude.rageEndsFirst.powersOnly": [
+  {
+   "value": "sickened False, nauseated False, buffs 0",
+   "sessions": [
+    "20270101T072436Z slf-options-only",
+    "20270101T072650Z slf-options-first",
+    "20270101T072943Z slf-options-only",
+    "20270101T073222Z slf-options-first",
+    "20270101T074006Z slf-mechanics-only",
+    "20270101T074207Z slf-mechanics-first",
+    "20270101T135142Z slf-mechanics-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142548Z slf-mechanics-only",
+    "20270101T143059Z slf-undead-first"
+   ]
+  },
+  {
+   "value": "sickened True, nauseated True, buffs 0",
+   "sessions": [
+    "20270101T142051Z slf-options-absent"
+   ]
+  }
+ ],
+ "mechanics/fortitude.rageEndsFirst.stance": [
+  {
+   "value": "sickened True, nauseated True, buffs 1",
+   "sessions": [
+    "20270101T072436Z slf-options-only",
+    "20270101T072650Z slf-options-first",
+    "20270101T072943Z slf-options-only",
+    "20270101T073222Z slf-options-first",
+    "20270101T074006Z slf-mechanics-only",
+    "20270101T074207Z slf-mechanics-first",
+    "20270101T135142Z slf-mechanics-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142548Z slf-mechanics-only",
+    "20270101T143059Z slf-undead-first"
+   ]
+  },
+  {
+   "value": "sickened True, nauseated True, buffs 0",
+   "sessions": [
+    "20270101T142051Z slf-options-absent"
+   ]
+  }
+ ],
+ "mechanics/fortitude.rageEndsFirst.both": [
+  {
+   "value": "sickened True, nauseated True, buffs 1",
+   "sessions": [
+    "20270101T072436Z slf-options-only",
+    "20270101T072650Z slf-options-first",
+    "20270101T072943Z slf-options-only",
+    "20270101T073222Z slf-options-first",
+    "20270101T074006Z slf-mechanics-only",
+    "20270101T074207Z slf-mechanics-first",
+    "20270101T135142Z slf-mechanics-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142051Z slf-options-absent",
+    "20270101T142548Z slf-mechanics-only",
+    "20270101T143059Z slf-undead-first"
+   ]
+  }
+ ],
+ "mechanics/fortitude.rageEndsFirst.afterFirstEnd": [
+  {
+   "value": "sickened False, nauseated False, buffs 0",
+   "sessions": [
+    "20270101T072436Z slf-options-only",
+    "20270101T072650Z slf-options-first",
+    "20270101T072943Z slf-options-only",
+    "20270101T073222Z slf-options-first",
+    "20270101T074006Z slf-mechanics-only",
+    "20270101T074207Z slf-mechanics-first",
+    "20270101T135142Z slf-mechanics-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142548Z slf-mechanics-only",
+    "20270101T143059Z slf-undead-first"
+   ]
+  },
+  {
+   "value": "sickened True, nauseated True, buffs 0",
+   "sessions": [
+    "20270101T142051Z slf-options-absent"
+   ]
+  }
+ ],
+ "mechanics/fortitude.rageEndsFirst.nextRound": [
+  {
+   "value": "sickened False, nauseated False, buffs 0",
+   "sessions": [
+    "20270101T072436Z slf-options-only",
+    "20270101T072650Z slf-options-first",
+    "20270101T072943Z slf-options-only",
+    "20270101T073222Z slf-options-first",
+    "20270101T074006Z slf-mechanics-only",
+    "20270101T074207Z slf-mechanics-first",
+    "20270101T135142Z slf-mechanics-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142548Z slf-mechanics-only",
+    "20270101T143059Z slf-undead-first"
+   ]
+  },
+  {
+   "value": "sickened True, nauseated True, buffs 0",
+   "sessions": [
+    "20270101T142051Z slf-options-absent"
+   ]
+  }
+ ],
+ "mechanics/fortitude.rageEndsFirst.afterBothEnd": [
+  {
+   "value": "sickened False, nauseated False, buffs 0",
+   "sessions": [
+    "20270101T072436Z slf-options-only",
+    "20270101T072650Z slf-options-first",
+    "20270101T072943Z slf-options-only",
+    "20270101T073222Z slf-options-first",
+    "20270101T074006Z slf-mechanics-only",
+    "20270101T074207Z slf-mechanics-first",
+    "20270101T135142Z slf-mechanics-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142548Z slf-mechanics-only",
+    "20270101T143059Z slf-undead-first"
+   ]
+  },
+  {
+   "value": "sickened True, nauseated True, buffs 0",
+   "sessions": [
+    "20270101T142051Z slf-options-absent"
+   ]
+  }
+ ],
+ "mechanics/reduction.noStance": [
+  {
+   "value": "dealt 16, listed 0",
+   "sessions": [
+    "20270101T072436Z slf-options-only",
+    "20270101T072650Z slf-options-first",
+    "20270101T072943Z slf-options-only",
+    "20270101T073222Z slf-options-first",
+    "20270101T074006Z slf-mechanics-only",
+    "20270101T074207Z slf-mechanics-first",
+    "20270101T135142Z slf-mechanics-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142548Z slf-mechanics-only",
+    "20270101T143059Z slf-undead-first"
+   ]
+  },
+  {
+   "value": "dealt 15, listed 1",
+   "sessions": [
+    "20270101T142051Z slf-options-absent"
+   ]
+  }
+ ],
+ "mechanics/reduction.stance": [
+  {
+   "value": "dealt 13, listed 1",
+   "sessions": [
+    "20270101T072436Z slf-options-only",
+    "20270101T072650Z slf-options-first",
+    "20270101T072943Z slf-options-only",
+    "20270101T073222Z slf-options-first",
+    "20270101T074006Z slf-mechanics-only",
+    "20270101T074207Z slf-mechanics-first",
+    "20270101T135142Z slf-mechanics-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142051Z slf-options-absent",
+    "20270101T142548Z slf-mechanics-only",
+    "20270101T143059Z slf-undead-first"
+   ]
+  }
+ ],
+ "mechanics/reduction.stanceEnded": [
+  {
+   "value": "dealt 16, listed 0",
+   "sessions": [
+    "20270101T072436Z slf-options-only",
+    "20270101T072650Z slf-options-first",
+    "20270101T072943Z slf-options-only",
+    "20270101T073222Z slf-options-first",
+    "20270101T074006Z slf-mechanics-only",
+    "20270101T074207Z slf-mechanics-first",
+    "20270101T135142Z slf-mechanics-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142548Z slf-mechanics-only",
+    "20270101T143059Z slf-undead-first"
+   ]
+  },
+  {
+   "value": "dealt 15, listed 1",
+   "sessions": [
+    "20270101T142051Z slf-options-absent"
+   ]
+  }
+ ],
+ "animate/descriptor.summoning": [
+  {
+   "value": true,
+   "sessions": [
+    "20270101T072436Z slf-options-only",
+    "20270101T072650Z slf-options-first",
+    "20270101T072943Z slf-options-only",
+    "20270101T073222Z slf-options-first",
+    "20270101T141605Z slf-options-second"
+   ]
+  },
+  {
+   "value": false,
+   "sessions": [
+    "20270101T142051Z slf-options-absent"
+   ]
+  }
+ ],
+ "animate/school": [
+  {
+   "value": "Necromancy",
+   "sessions": [
+    "20270101T072436Z slf-options-only",
+    "20270101T072650Z slf-options-first",
+    "20270101T072943Z slf-options-only",
+    "20270101T073222Z slf-options-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142051Z slf-options-absent"
+   ]
+  }
+ ],
+ "animate/fullRound": [
+  {
+   "value": false,
+   "sessions": [
+    "20270101T072436Z slf-options-only",
+    "20270101T072650Z slf-options-first",
+    "20270101T072943Z slf-options-only",
+    "20270101T073222Z slf-options-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142051Z slf-options-absent"
+   ]
+  }
+ ],
+ "animate/action": [
+  {
+   "value": "Standard",
+   "sessions": [
+    "20270101T072436Z slf-options-only",
+    "20270101T072650Z slf-options-first",
+    "20270101T072943Z slf-options-only",
+    "20270101T073222Z slf-options-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142051Z slf-options-absent"
+   ]
+  }
+ ],
+ "animate/materialComponent": [
+  {
+   "value": "none",
+   "sessions": [
+    "20270101T072436Z slf-options-only",
+    "20270101T072650Z slf-options-first",
+    "20270101T072943Z slf-options-only",
+    "20270101T073222Z slf-options-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142051Z slf-options-absent"
+   ]
+  }
+ ],
+ "tables/te.target.0f12c70e9b264ae484fb720d0c6845aa": [
+  {
+   "value": "KMG_Summoning_Special_WoollyRhinoceros_Trample: Target point within twice this creature's speed.\n",
+   "sessions": [
+    "20270101T072650Z slf-options-first",
+    "20270101T073222Z slf-options-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142051Z slf-options-absent",
+    "20270101T142908Z slf-options-amethyst"
+   ]
+  }
+ ],
+ "tables/te.target.20c83d35a8234c9fb35e8f174d19e6ba": [
+  {
+   "value": "KMG_Summoning_Special_Triceratops_Trample: Target point within twice this creature's speed.\n",
+   "sessions": [
+    "20270101T072650Z slf-options-first",
+    "20270101T073222Z slf-options-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142051Z slf-options-absent",
+    "20270101T142908Z slf-options-amethyst"
+   ]
+  }
+ ],
+ "tables/te.target.309ec3dedcf04c15b3011933f5eafef4": [
+  {
+   "value": "KMG_Summoning_Special_Brachiosaurus_Trample: Target point within twice this creature's speed.\n",
+   "sessions": [
+    "20270101T072650Z slf-options-first",
+    "20270101T073222Z slf-options-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142051Z slf-options-absent",
+    "20270101T142908Z slf-options-amethyst"
+   ]
+  }
+ ],
+ "tables/te.target.3aff604814c3419184037ef39511dbf4": [
+  {
+   "value": "KMG_Summoning_Special_Bulette_Leap: One enemy creature within double your normal speed.\n",
+   "sessions": [
+    "20270101T072650Z slf-options-first",
+    "20270101T073222Z slf-options-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142908Z slf-options-amethyst"
+   ]
+  },
+  {
+   "value": "KMG_Summoning_Special_Bulette_Leap: One enemy creature within 0 ft. feet.\n",
+   "sessions": [
+    "20270101T142051Z slf-options-absent"
+   ]
+  }
+ ],
+ "tables/te.target.48d90c0f49c54e84a463b006e507e322": [
+  {
+   "value": "KMG_Summoning_Special_Bison_Trample: Target point within twice this creature's speed.\n",
+   "sessions": [
+    "20270101T072650Z slf-options-first",
+    "20270101T073222Z slf-options-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142051Z slf-options-absent",
+    "20270101T142908Z slf-options-amethyst"
+   ]
+  }
+ ],
+ "tables/te.target.a1f52aace5124004b76e2351c7023566": [
+  {
+   "value": "KMG_Summoning_Special_Mastodon_Trample: Target point within twice this creature's speed.\n",
+   "sessions": [
+    "20270101T072650Z slf-options-first",
+    "20270101T073222Z slf-options-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142051Z slf-options-absent",
+    "20270101T142908Z slf-options-amethyst"
+   ]
+  }
+ ],
+ "tables/te.target.a7c34e1d9b5f4a02ae6d8c71f3b02594": [
+  {
+   "value": "KMG_Summoning_Special_Elephant_Trample: Target point within twice this creature's speed.\n",
+   "sessions": [
+    "20270101T072650Z slf-options-first",
+    "20270101T073222Z slf-options-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142051Z slf-options-absent",
+    "20270101T142908Z slf-options-amethyst"
+   ]
+  }
+ ],
+ "tables/te.target.b41f7d2a6c8e40539af1c2d5e7b30486": [
+  {
+   "value": "KMG_Summoning_Special_Brachiosaurus_Overrun: Target point within twice this creature's speed.\n",
+   "sessions": [
+    "20270101T072650Z slf-options-first",
+    "20270101T073222Z slf-options-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142051Z slf-options-absent",
+    "20270101T142908Z slf-options-amethyst"
+   ]
+  }
+ ],
+ "tables/te.target.c55343b590f54f0ea18fd258c92dfcd5": [
+  {
+   "value": "KMG_Summoning_Special_Gorgon_Trample: Target point within twice this creature's speed.\n",
+   "sessions": [
+    "20270101T072650Z slf-options-first",
+    "20270101T073222Z slf-options-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142051Z slf-options-absent",
+    "20270101T142908Z slf-options-amethyst"
+   ]
+  }
+ ],
+ "tables/te.target.e4421da48c564c4f8553c4538a5ae0c4": [
+  {
+   "value": "KMG_Summoning_Special_GiantStagBeetle_Trample: Target point within twice this creature's speed.\n",
+   "sessions": [
+    "20270101T072650Z slf-options-first",
+    "20270101T073222Z slf-options-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142051Z slf-options-absent",
+    "20270101T142908Z slf-options-amethyst"
+   ]
+  }
+ ],
+ "tables/te.target.e58bb2d887ad435eaaa220c1c4528211": [
+  {
+   "value": "KMG_Summoning_Special_Aurochs_Trample: Target point within twice this creature's speed.\n",
+   "sessions": [
+    "20270101T072650Z slf-options-first",
+    "20270101T073222Z slf-options-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142051Z slf-options-absent",
+    "20270101T142908Z slf-options-amethyst"
+   ]
+  }
+ ],
+ "tables/te.CharBPhaseClassInChargen.gunslinger": [
+  {
+   "value": 1,
+   "sessions": [
+    "20270101T072650Z slf-options-first",
+    "20270101T073222Z slf-options-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142051Z slf-options-absent",
+    "20270101T142908Z slf-options-amethyst"
+   ]
+  }
+ ],
+ "tables/te.CharBPhaseClass.gunslinger": [
+  {
+   "value": 1,
+   "sessions": [
+    "20270101T072650Z slf-options-first",
+    "20270101T073222Z slf-options-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142051Z slf-options-absent",
+    "20270101T142908Z slf-options-amethyst"
+   ]
+  }
+ ],
+ "tables/te.CharBPhaseRace.oread": [
+  {
+   "value": 1,
+   "sessions": [
+    "20270101T072650Z slf-options-first",
+    "20270101T073222Z slf-options-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142051Z slf-options-absent",
+    "20270101T142908Z slf-options-amethyst"
+   ]
+  }
+ ],
+ "mechanics/te.fortitude.stanceEndsFirst.powersOnly": [
+  {
+   "value": "sickened False, nauseated False, buffs 0",
+   "sessions": [
+    "20270101T072650Z slf-options-first",
+    "20270101T073222Z slf-options-first",
+    "20270101T074207Z slf-mechanics-first",
+    "20270101T135142Z slf-mechanics-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T143059Z slf-undead-first"
+   ]
+  },
+  {
+   "value": "sickened True, nauseated True, buffs 0",
+   "sessions": [
+    "20270101T142051Z slf-options-absent"
+   ]
+  }
+ ],
+ "mechanics/te.fortitude.stanceEndsFirst.stance": [
+  {
+   "value": "sickened True, nauseated True, buffs 1",
+   "sessions": [
+    "20270101T072650Z slf-options-first",
+    "20270101T073222Z slf-options-first",
+    "20270101T074207Z slf-mechanics-first",
+    "20270101T135142Z slf-mechanics-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T143059Z slf-undead-first"
+   ]
+  },
+  {
+   "value": "sickened True, nauseated True, buffs 0",
+   "sessions": [
+    "20270101T142051Z slf-options-absent"
+   ]
+  }
+ ],
+ "mechanics/te.fortitude.stanceEndsFirst.both": [
+  {
+   "value": "sickened True, nauseated True, buffs 1",
+   "sessions": [
+    "20270101T072650Z slf-options-first",
+    "20270101T073222Z slf-options-first",
+    "20270101T074207Z slf-mechanics-first",
+    "20270101T135142Z slf-mechanics-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142051Z slf-options-absent",
+    "20270101T143059Z slf-undead-first"
+   ]
+  }
+ ],
+ "mechanics/te.fortitude.stanceEndsFirst.afterFirstEnd": [
+  {
+   "value": "sickened False, nauseated False, buffs 0",
+   "sessions": [
+    "20270101T072650Z slf-options-first",
+    "20270101T073222Z slf-options-first",
+    "20270101T074207Z slf-mechanics-first",
+    "20270101T135142Z slf-mechanics-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T143059Z slf-undead-first"
+   ]
+  },
+  {
+   "value": "sickened True, nauseated True, buffs 1",
+   "sessions": [
+    "20270101T142051Z slf-options-absent"
+   ]
+  }
+ ],
+ "mechanics/te.fortitude.stanceEndsFirst.nextRound": [
+  {
+   "value": "sickened False, nauseated False, buffs 0",
+   "sessions": [
+    "20270101T072650Z slf-options-first",
+    "20270101T073222Z slf-options-first",
+    "20270101T074207Z slf-mechanics-first",
+    "20270101T135142Z slf-mechanics-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T143059Z slf-undead-first"
+   ]
+  },
+  {
+   "value": "sickened True, nauseated True, buffs 1",
+   "sessions": [
+    "20270101T142051Z slf-options-absent"
+   ]
+  }
+ ],
+ "mechanics/te.fortitude.stanceEndsFirst.afterBothEnd": [
+  {
+   "value": "sickened False, nauseated False, buffs 0",
+   "sessions": [
+    "20270101T072650Z slf-options-first",
+    "20270101T073222Z slf-options-first",
+    "20270101T074207Z slf-mechanics-first",
+    "20270101T135142Z slf-mechanics-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T143059Z slf-undead-first"
+   ]
+  },
+  {
+   "value": "sickened True, nauseated True, buffs 0",
+   "sessions": [
+    "20270101T142051Z slf-options-absent"
+   ]
+  }
+ ],
+ "mechanics/te.fortitude.rageEndsFirst.powersOnly": [
+  {
+   "value": "sickened False, nauseated False, buffs 0",
+   "sessions": [
+    "20270101T072650Z slf-options-first",
+    "20270101T073222Z slf-options-first",
+    "20270101T074207Z slf-mechanics-first",
+    "20270101T135142Z slf-mechanics-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T143059Z slf-undead-first"
+   ]
+  },
+  {
+   "value": "sickened True, nauseated True, buffs 0",
+   "sessions": [
+    "20270101T142051Z slf-options-absent"
+   ]
+  }
+ ],
+ "mechanics/te.fortitude.rageEndsFirst.stance": [
+  {
+   "value": "sickened True, nauseated True, buffs 1",
+   "sessions": [
+    "20270101T072650Z slf-options-first",
+    "20270101T073222Z slf-options-first",
+    "20270101T074207Z slf-mechanics-first",
+    "20270101T135142Z slf-mechanics-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T143059Z slf-undead-first"
+   ]
+  },
+  {
+   "value": "sickened True, nauseated True, buffs 0",
+   "sessions": [
+    "20270101T142051Z slf-options-absent"
+   ]
+  }
+ ],
+ "mechanics/te.fortitude.rageEndsFirst.both": [
+  {
+   "value": "sickened True, nauseated True, buffs 1",
+   "sessions": [
+    "20270101T072650Z slf-options-first",
+    "20270101T073222Z slf-options-first",
+    "20270101T074207Z slf-mechanics-first",
+    "20270101T135142Z slf-mechanics-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142051Z slf-options-absent",
+    "20270101T143059Z slf-undead-first"
+   ]
+  }
+ ],
+ "mechanics/te.fortitude.rageEndsFirst.afterFirstEnd": [
+  {
+   "value": "sickened False, nauseated False, buffs 0",
+   "sessions": [
+    "20270101T072650Z slf-options-first",
+    "20270101T073222Z slf-options-first",
+    "20270101T074207Z slf-mechanics-first",
+    "20270101T135142Z slf-mechanics-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T143059Z slf-undead-first"
+   ]
+  },
+  {
+   "value": "sickened True, nauseated True, buffs 0",
+   "sessions": [
+    "20270101T142051Z slf-options-absent"
+   ]
+  }
+ ],
+ "mechanics/te.fortitude.rageEndsFirst.nextRound": [
+  {
+   "value": "sickened False, nauseated False, buffs 0",
+   "sessions": [
+    "20270101T072650Z slf-options-first",
+    "20270101T073222Z slf-options-first",
+    "20270101T074207Z slf-mechanics-first",
+    "20270101T135142Z slf-mechanics-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T143059Z slf-undead-first"
+   ]
+  },
+  {
+   "value": "sickened True, nauseated True, buffs 0",
+   "sessions": [
+    "20270101T142051Z slf-options-absent"
+   ]
+  }
+ ],
+ "mechanics/te.fortitude.rageEndsFirst.afterBothEnd": [
+  {
+   "value": "sickened False, nauseated False, buffs 0",
+   "sessions": [
+    "20270101T072650Z slf-options-first",
+    "20270101T073222Z slf-options-first",
+    "20270101T074207Z slf-mechanics-first",
+    "20270101T135142Z slf-mechanics-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T143059Z slf-undead-first"
+   ]
+  },
+  {
+   "value": "sickened True, nauseated True, buffs 0",
+   "sessions": [
+    "20270101T142051Z slf-options-absent"
+   ]
+  }
+ ],
+ "mechanics/speed.noArmour": [
+  {
+   "value": 30,
+   "sessions": [
+    "20270101T072943Z slf-options-only",
+    "20270101T073222Z slf-options-first",
+    "20270101T074006Z slf-mechanics-only",
+    "20270101T074207Z slf-mechanics-first",
+    "20270101T135142Z slf-mechanics-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142051Z slf-options-absent",
+    "20270101T142548Z slf-mechanics-only",
+    "20270101T143059Z slf-undead-first"
+   ]
+  }
+ ],
+ "mechanics/speed.Medium.armourFirst.worn": [
+  {
+   "value": 20,
+   "sessions": [
+    "20270101T072943Z slf-options-only",
+    "20270101T073222Z slf-options-first",
+    "20270101T074006Z slf-mechanics-only",
+    "20270101T074207Z slf-mechanics-first",
+    "20270101T135142Z slf-mechanics-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142051Z slf-options-absent",
+    "20270101T142548Z slf-mechanics-only",
+    "20270101T143059Z slf-undead-first"
+   ]
+  }
+ ],
+ "mechanics/speed.Medium.armourFirst.swiftness": [
+  {
+   "value": 25,
+   "sessions": [
+    "20270101T072943Z slf-options-only",
+    "20270101T073222Z slf-options-first",
+    "20270101T074006Z slf-mechanics-only",
+    "20270101T074207Z slf-mechanics-first",
+    "20270101T135142Z slf-mechanics-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142051Z slf-options-absent",
+    "20270101T142548Z slf-mechanics-only",
+    "20270101T143059Z slf-undead-first"
+   ]
+  }
+ ],
+ "mechanics/speed.Medium.armourFirst.improved": [
+  {
+   "value": 30,
+   "sessions": [
+    "20270101T072943Z slf-options-only",
+    "20270101T073222Z slf-options-first",
+    "20270101T074006Z slf-mechanics-only",
+    "20270101T074207Z slf-mechanics-first",
+    "20270101T135142Z slf-mechanics-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142548Z slf-mechanics-only",
+    "20270101T143059Z slf-undead-first"
+   ]
+  },
+  {
+   "value": 35,
+   "sessions": [
+    "20270101T142051Z slf-options-absent"
+   ]
+  }
+ ],
+ "mechanics/speed.Medium.armourFirst.takenOff": [
+  {
+   "value": 30,
+   "sessions": [
+    "20270101T072943Z slf-options-only",
+    "20270101T073222Z slf-options-first",
+    "20270101T074006Z slf-mechanics-only",
+    "20270101T074207Z slf-mechanics-first",
+    "20270101T135142Z slf-mechanics-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142548Z slf-mechanics-only",
+    "20270101T143059Z slf-undead-first"
+   ]
+  },
+  {
+   "value": 35,
+   "sessions": [
+    "20270101T142051Z slf-options-absent"
+   ]
+  }
+ ],
+ "mechanics/speed.Medium.armourFirst.powersGone": [
+  {
+   "value": 20,
+   "sessions": [
+    "20270101T072943Z slf-options-only",
+    "20270101T073222Z slf-options-first",
+    "20270101T074006Z slf-mechanics-only",
+    "20270101T074207Z slf-mechanics-first",
+    "20270101T135142Z slf-mechanics-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142051Z slf-options-absent",
+    "20270101T142548Z slf-mechanics-only",
+    "20270101T143059Z slf-undead-first"
+   ]
+  }
+ ],
+ "mechanics/speed.Medium.powersFirst.worn": [
+  {
+   "value": 30,
+   "sessions": [
+    "20270101T072943Z slf-options-only",
+    "20270101T073222Z slf-options-first",
+    "20270101T074006Z slf-mechanics-only",
+    "20270101T074207Z slf-mechanics-first",
+    "20270101T135142Z slf-mechanics-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142548Z slf-mechanics-only",
+    "20270101T143059Z slf-undead-first"
+   ]
+  },
+  {
+   "value": 35,
+   "sessions": [
+    "20270101T142051Z slf-options-absent"
+   ]
+  }
+ ],
+ "mechanics/speed.Medium.powersFirst.takenOff": [
+  {
+   "value": 30,
+   "sessions": [
+    "20270101T072943Z slf-options-only",
+    "20270101T073222Z slf-options-first",
+    "20270101T074006Z slf-mechanics-only",
+    "20270101T074207Z slf-mechanics-first",
+    "20270101T135142Z slf-mechanics-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142548Z slf-mechanics-only",
+    "20270101T143059Z slf-undead-first"
+   ]
+  },
+  {
+   "value": 35,
+   "sessions": [
+    "20270101T142051Z slf-options-absent"
+   ]
+  }
+ ],
+ "mechanics/speed.Medium.powersFirst.powersGone": [
+  {
+   "value": 20,
+   "sessions": [
+    "20270101T072943Z slf-options-only",
+    "20270101T073222Z slf-options-first",
+    "20270101T074006Z slf-mechanics-only",
+    "20270101T074207Z slf-mechanics-first",
+    "20270101T135142Z slf-mechanics-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142051Z slf-options-absent",
+    "20270101T142548Z slf-mechanics-only",
+    "20270101T143059Z slf-undead-first"
+   ]
+  }
+ ],
+ "mechanics/speed.Heavy.armourFirst.worn": [
+  {
+   "value": 20,
+   "sessions": [
+    "20270101T072943Z slf-options-only",
+    "20270101T073222Z slf-options-first",
+    "20270101T074006Z slf-mechanics-only",
+    "20270101T074207Z slf-mechanics-first",
+    "20270101T135142Z slf-mechanics-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142051Z slf-options-absent",
+    "20270101T142548Z slf-mechanics-only",
+    "20270101T143059Z slf-undead-first"
+   ]
+  }
+ ],
+ "mechanics/speed.Heavy.armourFirst.swiftness": [
+  {
+   "value": 25,
+   "sessions": [
+    "20270101T072943Z slf-options-only",
+    "20270101T073222Z slf-options-first",
+    "20270101T074006Z slf-mechanics-only",
+    "20270101T074207Z slf-mechanics-first",
+    "20270101T135142Z slf-mechanics-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142051Z slf-options-absent",
+    "20270101T142548Z slf-mechanics-only",
+    "20270101T143059Z slf-undead-first"
+   ]
+  }
+ ],
+ "mechanics/speed.Heavy.armourFirst.improved": [
+  {
+   "value": 30,
+   "sessions": [
+    "20270101T072943Z slf-options-only",
+    "20270101T073222Z slf-options-first",
+    "20270101T074006Z slf-mechanics-only",
+    "20270101T074207Z slf-mechanics-first",
+    "20270101T135142Z slf-mechanics-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142548Z slf-mechanics-only",
+    "20270101T143059Z slf-undead-first"
+   ]
+  },
+  {
+   "value": 35,
+   "sessions": [
+    "20270101T142051Z slf-options-absent"
+   ]
+  }
+ ],
+ "mechanics/speed.Heavy.armourFirst.takenOff": [
+  {
+   "value": 30,
+   "sessions": [
+    "20270101T072943Z slf-options-only",
+    "20270101T073222Z slf-options-first",
+    "20270101T074006Z slf-mechanics-only",
+    "20270101T074207Z slf-mechanics-first",
+    "20270101T135142Z slf-mechanics-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142548Z slf-mechanics-only",
+    "20270101T143059Z slf-undead-first"
+   ]
+  },
+  {
+   "value": 35,
+   "sessions": [
+    "20270101T142051Z slf-options-absent"
+   ]
+  }
+ ],
+ "mechanics/speed.Heavy.armourFirst.powersGone": [
+  {
+   "value": 20,
+   "sessions": [
+    "20270101T072943Z slf-options-only",
+    "20270101T073222Z slf-options-first",
+    "20270101T074006Z slf-mechanics-only",
+    "20270101T074207Z slf-mechanics-first",
+    "20270101T135142Z slf-mechanics-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142051Z slf-options-absent",
+    "20270101T142548Z slf-mechanics-only",
+    "20270101T143059Z slf-undead-first"
+   ]
+  }
+ ],
+ "mechanics/speed.Heavy.powersFirst.worn": [
+  {
+   "value": 30,
+   "sessions": [
+    "20270101T072943Z slf-options-only",
+    "20270101T073222Z slf-options-first",
+    "20270101T074006Z slf-mechanics-only",
+    "20270101T074207Z slf-mechanics-first",
+    "20270101T135142Z slf-mechanics-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142548Z slf-mechanics-only",
+    "20270101T143059Z slf-undead-first"
+   ]
+  },
+  {
+   "value": 35,
+   "sessions": [
+    "20270101T142051Z slf-options-absent"
+   ]
+  }
+ ],
+ "mechanics/speed.Heavy.powersFirst.takenOff": [
+  {
+   "value": 30,
+   "sessions": [
+    "20270101T072943Z slf-options-only",
+    "20270101T073222Z slf-options-first",
+    "20270101T074006Z slf-mechanics-only",
+    "20270101T074207Z slf-mechanics-first",
+    "20270101T135142Z slf-mechanics-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142548Z slf-mechanics-only",
+    "20270101T143059Z slf-undead-first"
+   ]
+  },
+  {
+   "value": 35,
+   "sessions": [
+    "20270101T142051Z slf-options-absent"
+   ]
+  }
+ ],
+ "mechanics/speed.Heavy.powersFirst.powersGone": [
+  {
+   "value": 20,
+   "sessions": [
+    "20270101T072943Z slf-options-only",
+    "20270101T073222Z slf-options-first",
+    "20270101T074006Z slf-mechanics-only",
+    "20270101T074207Z slf-mechanics-first",
+    "20270101T135142Z slf-mechanics-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142051Z slf-options-absent",
+    "20270101T142548Z slf-mechanics-only",
+    "20270101T143059Z slf-undead-first"
+   ]
+  }
+ ],
+ "mechanics/training.bow.bare": [
+  {
+   "value": "-1,-1,-1",
+   "sessions": [
+    "20270101T072943Z slf-options-only",
+    "20270101T073222Z slf-options-first",
+    "20270101T074006Z slf-mechanics-only",
+    "20270101T074207Z slf-mechanics-first",
+    "20270101T135142Z slf-mechanics-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142051Z slf-options-absent",
+    "20270101T142548Z slf-mechanics-only",
+    "20270101T143059Z slf-undead-first"
+   ]
+  }
+ ],
+ "mechanics/training.crossbow.bare": [
+  {
+   "value": "-1,-1,-1",
+   "sessions": [
+    "20270101T072943Z slf-options-only",
+    "20270101T073222Z slf-options-first",
+    "20270101T074006Z slf-mechanics-only",
+    "20270101T074207Z slf-mechanics-first",
+    "20270101T135142Z slf-mechanics-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142051Z slf-options-absent",
+    "20270101T142548Z slf-mechanics-only",
+    "20270101T143059Z slf-undead-first"
+   ]
+  }
+ ],
+ "mechanics/training.bow.bracers": [
+  {
+   "value": "1,1,1",
+   "sessions": [
+    "20270101T072943Z slf-options-only",
+    "20270101T073222Z slf-options-first",
+    "20270101T074006Z slf-mechanics-only",
+    "20270101T074207Z slf-mechanics-first",
+    "20270101T135142Z slf-mechanics-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142051Z slf-options-absent",
+    "20270101T142548Z slf-mechanics-only",
+    "20270101T143059Z slf-undead-first"
+   ]
+  }
+ ],
+ "mechanics/training.crossbow.bracers": [
+  {
+   "value": "-1,-1,-1",
+   "sessions": [
+    "20270101T072943Z slf-options-only",
+    "20270101T073222Z slf-options-first",
+    "20270101T074006Z slf-mechanics-only",
+    "20270101T074207Z slf-mechanics-first",
+    "20270101T135142Z slf-mechanics-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142051Z slf-options-absent",
+    "20270101T142548Z slf-mechanics-only",
+    "20270101T143059Z slf-undead-first"
+   ]
+  }
+ ],
+ "mechanics/training.bow.bracersAndStronger": [
+  {
+   "value": "4,4,4",
+   "sessions": [
+    "20270101T072943Z slf-options-only",
+    "20270101T073222Z slf-options-first",
+    "20270101T074006Z slf-mechanics-only",
+    "20270101T074207Z slf-mechanics-first",
+    "20270101T135142Z slf-mechanics-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142548Z slf-mechanics-only",
+    "20270101T143059Z slf-undead-first"
+   ]
+  },
+  {
+   "value": "6,6,6",
+   "sessions": [
+    "20270101T142051Z slf-options-absent"
+   ]
+  }
+ ],
+ "mechanics/training.crossbow.bracersAndStronger": [
+  {
+   "value": "4,4,4",
+   "sessions": [
+    "20270101T072943Z slf-options-only",
+    "20270101T073222Z slf-options-first",
+    "20270101T074006Z slf-mechanics-only",
+    "20270101T074207Z slf-mechanics-first",
+    "20270101T135142Z slf-mechanics-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142051Z slf-options-absent",
+    "20270101T142548Z slf-mechanics-only",
+    "20270101T143059Z slf-undead-first"
+   ]
+  }
+ ],
+ "mechanics/training.leftBehind": [
+  {
+   "value": 0,
+   "sessions": [
+    "20270101T072943Z slf-options-only",
+    "20270101T073222Z slf-options-first",
+    "20270101T074006Z slf-mechanics-only",
+    "20270101T074207Z slf-mechanics-first",
+    "20270101T135142Z slf-mechanics-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142051Z slf-options-absent",
+    "20270101T142548Z slf-mechanics-only",
+    "20270101T143059Z slf-undead-first"
+   ]
+  }
+ ],
+ "mechanics/helmet.sword": [
+  {
+   "value": "bonus 0, flat-footed False",
+   "sessions": [
+    "20270101T072943Z slf-options-only",
+    "20270101T073222Z slf-options-first"
+   ]
+  },
+  {
+   "value": "bonus -1, flat-footed False",
+   "sessions": [
+    "20270101T074006Z slf-mechanics-only",
+    "20270101T074207Z slf-mechanics-first",
+    "20270101T135142Z slf-mechanics-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142051Z slf-options-absent",
+    "20270101T142548Z slf-mechanics-only",
+    "20270101T143059Z slf-undead-first"
+   ]
+  }
+ ],
+ "mechanics/helmet.withoutHelmet": [
+  {
+   "value": "bonus 0, flat-footed False",
+   "sessions": [
+    "20270101T072943Z slf-options-only",
+    "20270101T073222Z slf-options-first",
+    "20270101T074006Z slf-mechanics-only",
+    "20270101T074207Z slf-mechanics-first",
+    "20270101T135142Z slf-mechanics-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142051Z slf-options-absent",
+    "20270101T142548Z slf-mechanics-only",
+    "20270101T143059Z slf-undead-first"
+   ]
+  }
+ ],
+ "mechanics/helmet.strongerInsight": [
+  {
+   "value": "bonus 0, flat-footed False",
+   "sessions": [
+    "20270101T072943Z slf-options-only",
+    "20270101T073222Z slf-options-first"
+   ]
+  },
+  {
+   "value": "bonus 3, flat-footed False",
+   "sessions": [
+    "20270101T074006Z slf-mechanics-only",
+    "20270101T074207Z slf-mechanics-first",
+    "20270101T135142Z slf-mechanics-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142051Z slf-options-absent",
+    "20270101T142548Z slf-mechanics-only",
+    "20270101T143059Z slf-undead-first"
+   ]
+  }
+ ],
+ "mechanics/helmet.leftBehind": [
+  {
+   "value": 0,
+   "sessions": [
+    "20270101T072943Z slf-options-only",
+    "20270101T073222Z slf-options-first",
+    "20270101T074006Z slf-mechanics-only",
+    "20270101T074207Z slf-mechanics-first",
+    "20270101T135142Z slf-mechanics-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142051Z slf-options-absent",
+    "20270101T142548Z slf-mechanics-only",
+    "20270101T143059Z slf-undead-first"
+   ]
+  }
+ ],
+ "mechanics/protection.wizard.friend.immune": [
+  {
+   "value": false,
+   "sessions": [
+    "20270101T072943Z slf-options-only",
+    "20270101T073222Z slf-options-first",
+    "20270101T074006Z slf-mechanics-only",
+    "20270101T074207Z slf-mechanics-first",
+    "20270101T135142Z slf-mechanics-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142548Z slf-mechanics-only",
+    "20270101T143059Z slf-undead-first"
+   ]
+  },
+  {
+   "value": true,
+   "sessions": [
+    "20270101T142051Z slf-options-absent"
+   ]
+  }
+ ],
+ "mechanics/protection.wizard.friend.effect": [
+  {
+   "value": true,
+   "sessions": [
+    "20270101T072943Z slf-options-only",
+    "20270101T073222Z slf-options-first",
+    "20270101T074006Z slf-mechanics-only",
+    "20270101T074207Z slf-mechanics-first",
+    "20270101T135142Z slf-mechanics-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142548Z slf-mechanics-only",
+    "20270101T143059Z slf-undead-first"
+   ]
+  },
+  {
+   "value": false,
+   "sessions": [
+    "20270101T142051Z slf-options-absent"
+   ]
+  }
+ ],
+ "mechanics/protection.wizard.enemy.immune": [
+  {
+   "value": false,
+   "sessions": [
+    "20270101T072943Z slf-options-only",
+    "20270101T073222Z slf-options-first",
+    "20270101T074006Z slf-mechanics-only",
+    "20270101T074207Z slf-mechanics-first",
+    "20270101T135142Z slf-mechanics-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142548Z slf-mechanics-only",
+    "20270101T143059Z slf-undead-first"
+   ]
+  },
+  {
+   "value": true,
+   "sessions": [
+    "20270101T142051Z slf-options-absent"
+   ]
+  }
+ ],
+ "mechanics/protection.wizard.enemy.effect": [
+  {
+   "value": true,
+   "sessions": [
+    "20270101T072943Z slf-options-only",
+    "20270101T073222Z slf-options-first",
+    "20270101T074006Z slf-mechanics-only",
+    "20270101T074207Z slf-mechanics-first",
+    "20270101T135142Z slf-mechanics-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142548Z slf-mechanics-only",
+    "20270101T143059Z slf-undead-first"
+   ]
+  },
+  {
+   "value": false,
+   "sessions": [
+    "20270101T142051Z slf-options-absent"
+   ]
+  }
+ ],
+ "animate/cast": [
+  {
+   "value": "Success",
+   "sessions": [
+    "20270101T072943Z slf-options-only",
+    "20270101T073222Z slf-options-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142051Z slf-options-absent"
+   ]
+  }
+ ],
+ "animate/raisedSome": [
+  {
+   "value": true,
+   "sessions": [
+    "20270101T072943Z slf-options-only",
+    "20270101T073222Z slf-options-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142051Z slf-options-absent"
+   ]
+  }
+ ],
+ "animate/turnsEach.round+0": [
+  {
+   "value": "0",
+   "sessions": [
+    "20270101T072943Z slf-options-only"
+   ]
+  },
+  {
+   "value": "1",
+   "sessions": [
+    "20270101T073222Z slf-options-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142051Z slf-options-absent"
+   ]
+  }
+ ],
+ "animate/turnsEach.round+1": [
+  {
+   "value": "1",
+   "sessions": [
+    "20270101T072943Z slf-options-only",
+    "20270101T073222Z slf-options-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142051Z slf-options-absent"
+   ]
+  }
+ ],
+ "animate/turnsEach.round+2": [
+  {
+   "value": "1",
+   "sessions": [
+    "20270101T072943Z slf-options-only",
+    "20270101T073222Z slf-options-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142051Z slf-options-absent"
+   ]
+  }
+ ],
+ "animate/lifetimeRounds": [
+  {
+   "value": "7",
+   "sessions": [
+    "20270101T072943Z slf-options-only",
+    "20270101T073222Z slf-options-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142051Z slf-options-absent"
+   ]
+  }
+ ],
+ "animate/wizardTired": [
+  {
+   "value": false,
+   "sessions": [
+    "20270101T072943Z slf-options-only",
+    "20270101T073222Z slf-options-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142051Z slf-options-absent"
+   ]
+  }
+ ],
+ "mechanics/te.speed.oread.noArmour": [
+  {
+   "value": 20,
+   "sessions": [
+    "20270101T073222Z slf-options-first",
+    "20270101T074207Z slf-mechanics-first",
+    "20270101T135142Z slf-mechanics-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142051Z slf-options-absent",
+    "20270101T143059Z slf-undead-first"
+   ]
+  }
+ ],
+ "mechanics/te.speed.oread.Medium.armourFirst.worn": [
+  {
+   "value": 20,
+   "sessions": [
+    "20270101T073222Z slf-options-first",
+    "20270101T074207Z slf-mechanics-first",
+    "20270101T135142Z slf-mechanics-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142051Z slf-options-absent",
+    "20270101T143059Z slf-undead-first"
+   ]
+  }
+ ],
+ "mechanics/te.speed.oread.Medium.armourFirst.swiftness": [
+  {
+   "value": 25,
+   "sessions": [
+    "20270101T073222Z slf-options-first",
+    "20270101T074207Z slf-mechanics-first",
+    "20270101T135142Z slf-mechanics-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142051Z slf-options-absent",
+    "20270101T143059Z slf-undead-first"
+   ]
+  }
+ ],
+ "mechanics/te.speed.oread.Medium.armourFirst.improved": [
+  {
+   "value": 30,
+   "sessions": [
+    "20270101T073222Z slf-options-first",
+    "20270101T074207Z slf-mechanics-first",
+    "20270101T135142Z slf-mechanics-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T143059Z slf-undead-first"
+   ]
+  },
+  {
+   "value": 35,
+   "sessions": [
+    "20270101T142051Z slf-options-absent"
+   ]
+  }
+ ],
+ "mechanics/te.speed.oread.Medium.armourFirst.takenOff": [
+  {
+   "value": 30,
+   "sessions": [
+    "20270101T073222Z slf-options-first",
+    "20270101T074207Z slf-mechanics-first",
+    "20270101T135142Z slf-mechanics-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T143059Z slf-undead-first"
+   ]
+  },
+  {
+   "value": 35,
+   "sessions": [
+    "20270101T142051Z slf-options-absent"
+   ]
+  }
+ ],
+ "mechanics/te.speed.oread.Medium.armourFirst.powersGone": [
+  {
+   "value": 20,
+   "sessions": [
+    "20270101T073222Z slf-options-first",
+    "20270101T074207Z slf-mechanics-first",
+    "20270101T135142Z slf-mechanics-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142051Z slf-options-absent",
+    "20270101T143059Z slf-undead-first"
+   ]
+  }
+ ],
+ "mechanics/te.speed.oread.Medium.powersFirst.worn": [
+  {
+   "value": 30,
+   "sessions": [
+    "20270101T073222Z slf-options-first",
+    "20270101T074207Z slf-mechanics-first",
+    "20270101T135142Z slf-mechanics-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T143059Z slf-undead-first"
+   ]
+  },
+  {
+   "value": 35,
+   "sessions": [
+    "20270101T142051Z slf-options-absent"
+   ]
+  }
+ ],
+ "mechanics/te.speed.oread.Medium.powersFirst.takenOff": [
+  {
+   "value": 30,
+   "sessions": [
+    "20270101T073222Z slf-options-first",
+    "20270101T074207Z slf-mechanics-first",
+    "20270101T135142Z slf-mechanics-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T143059Z slf-undead-first"
+   ]
+  },
+  {
+   "value": 35,
+   "sessions": [
+    "20270101T142051Z slf-options-absent"
+   ]
+  }
+ ],
+ "mechanics/te.speed.oread.Medium.powersFirst.powersGone": [
+  {
+   "value": 20,
+   "sessions": [
+    "20270101T073222Z slf-options-first",
+    "20270101T074207Z slf-mechanics-first",
+    "20270101T135142Z slf-mechanics-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142051Z slf-options-absent",
+    "20270101T143059Z slf-undead-first"
+   ]
+  }
+ ],
+ "mechanics/te.speed.oread.Heavy.armourFirst.worn": [
+  {
+   "value": 20,
+   "sessions": [
+    "20270101T073222Z slf-options-first",
+    "20270101T074207Z slf-mechanics-first",
+    "20270101T135142Z slf-mechanics-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142051Z slf-options-absent",
+    "20270101T143059Z slf-undead-first"
+   ]
+  }
+ ],
+ "mechanics/te.speed.oread.Heavy.armourFirst.swiftness": [
+  {
+   "value": 25,
+   "sessions": [
+    "20270101T073222Z slf-options-first",
+    "20270101T074207Z slf-mechanics-first",
+    "20270101T135142Z slf-mechanics-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142051Z slf-options-absent",
+    "20270101T143059Z slf-undead-first"
+   ]
+  }
+ ],
+ "mechanics/te.speed.oread.Heavy.armourFirst.improved": [
+  {
+   "value": 30,
+   "sessions": [
+    "20270101T073222Z slf-options-first",
+    "20270101T074207Z slf-mechanics-first",
+    "20270101T135142Z slf-mechanics-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T143059Z slf-undead-first"
+   ]
+  },
+  {
+   "value": 35,
+   "sessions": [
+    "20270101T142051Z slf-options-absent"
+   ]
+  }
+ ],
+ "mechanics/te.speed.oread.Heavy.armourFirst.takenOff": [
+  {
+   "value": 30,
+   "sessions": [
+    "20270101T073222Z slf-options-first",
+    "20270101T074207Z slf-mechanics-first",
+    "20270101T135142Z slf-mechanics-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T143059Z slf-undead-first"
+   ]
+  },
+  {
+   "value": 35,
+   "sessions": [
+    "20270101T142051Z slf-options-absent"
+   ]
+  }
+ ],
+ "mechanics/te.speed.oread.Heavy.armourFirst.powersGone": [
+  {
+   "value": 20,
+   "sessions": [
+    "20270101T073222Z slf-options-first",
+    "20270101T074207Z slf-mechanics-first",
+    "20270101T135142Z slf-mechanics-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142051Z slf-options-absent",
+    "20270101T143059Z slf-undead-first"
+   ]
+  }
+ ],
+ "mechanics/te.speed.oread.Heavy.powersFirst.worn": [
+  {
+   "value": 30,
+   "sessions": [
+    "20270101T073222Z slf-options-first",
+    "20270101T074207Z slf-mechanics-first",
+    "20270101T135142Z slf-mechanics-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T143059Z slf-undead-first"
+   ]
+  },
+  {
+   "value": 35,
+   "sessions": [
+    "20270101T142051Z slf-options-absent"
+   ]
+  }
+ ],
+ "mechanics/te.speed.oread.Heavy.powersFirst.takenOff": [
+  {
+   "value": 30,
+   "sessions": [
+    "20270101T073222Z slf-options-first",
+    "20270101T074207Z slf-mechanics-first",
+    "20270101T135142Z slf-mechanics-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T143059Z slf-undead-first"
+   ]
+  },
+  {
+   "value": 35,
+   "sessions": [
+    "20270101T142051Z slf-options-absent"
+   ]
+  }
+ ],
+ "mechanics/te.speed.oread.Heavy.powersFirst.powersGone": [
+  {
+   "value": 20,
+   "sessions": [
+    "20270101T073222Z slf-options-first",
+    "20270101T074207Z slf-mechanics-first",
+    "20270101T135142Z slf-mechanics-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142051Z slf-options-absent",
+    "20270101T143059Z slf-undead-first"
+   ]
+  }
+ ],
+ "mechanics/te.training.pistol.bare": [
+  {
+   "value": "-1,-1,-1",
+   "sessions": [
+    "20270101T073222Z slf-options-first",
+    "20270101T074207Z slf-mechanics-first",
+    "20270101T135142Z slf-mechanics-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142051Z slf-options-absent",
+    "20270101T143059Z slf-undead-first"
+   ]
+  }
+ ],
+ "mechanics/te.training.nodachi.bare": [
+  {
+   "value": "-1,-1,-1",
+   "sessions": [
+    "20270101T073222Z slf-options-first",
+    "20270101T074207Z slf-mechanics-first",
+    "20270101T135142Z slf-mechanics-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142051Z slf-options-absent",
+    "20270101T143059Z slf-undead-first"
+   ]
+  }
+ ],
+ "mechanics/te.training.pistol.bracers": [
+  {
+   "value": "-1,-1,-1",
+   "sessions": [
+    "20270101T073222Z slf-options-first",
+    "20270101T074207Z slf-mechanics-first",
+    "20270101T135142Z slf-mechanics-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142051Z slf-options-absent",
+    "20270101T143059Z slf-undead-first"
+   ]
+  }
+ ],
+ "mechanics/te.training.nodachi.bracers": [
+  {
+   "value": "-1,-1,-1",
+   "sessions": [
+    "20270101T073222Z slf-options-first",
+    "20270101T074207Z slf-mechanics-first",
+    "20270101T135142Z slf-mechanics-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142051Z slf-options-absent",
+    "20270101T143059Z slf-undead-first"
+   ]
+  }
+ ],
+ "mechanics/te.training.pistol.bracersAndStronger": [
+  {
+   "value": "4,4,4",
+   "sessions": [
+    "20270101T073222Z slf-options-first",
+    "20270101T074207Z slf-mechanics-first",
+    "20270101T135142Z slf-mechanics-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142051Z slf-options-absent",
+    "20270101T143059Z slf-undead-first"
+   ]
+  }
+ ],
+ "mechanics/te.training.nodachi.bracersAndStronger": [
+  {
+   "value": "4,4,4",
+   "sessions": [
+    "20270101T073222Z slf-options-first",
+    "20270101T074207Z slf-mechanics-first",
+    "20270101T135142Z slf-mechanics-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142051Z slf-options-absent",
+    "20270101T143059Z slf-undead-first"
+   ]
+  }
+ ],
+ "mechanics/te.helmet.beforeFeint": [
+  {
+   "value": "bonus 0, flat-footed False",
+   "sessions": [
+    "20270101T073222Z slf-options-first"
+   ]
+  },
+  {
+   "value": "bonus -1, flat-footed False",
+   "sessions": [
+    "20270101T074207Z slf-mechanics-first",
+    "20270101T135142Z slf-mechanics-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142051Z slf-options-absent",
+    "20270101T143059Z slf-undead-first"
+   ]
+  }
+ ],
+ "mechanics/te.helmet.feintedSword": [
+  {
+   "value": "bonus 0, flat-footed False",
+   "sessions": [
+    "20270101T073222Z slf-options-first"
+   ]
+  },
+  {
+   "value": "bonus 0, flat-footed True",
+   "sessions": [
+    "20270101T074207Z slf-mechanics-first",
+    "20270101T135142Z slf-mechanics-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142051Z slf-options-absent",
+    "20270101T143059Z slf-undead-first"
+   ]
+  }
+ ],
+ "mechanics/te.helmet.feintedPistol": [
+  {
+   "value": "bonus 0, flat-footed False",
+   "sessions": [
+    "20270101T073222Z slf-options-first",
+    "20270101T074207Z slf-mechanics-first"
+   ]
+  }
+ ],
+ "mechanics/te.helmet.feintedOther": [
+  {
+   "value": "bonus 0, flat-footed False",
+   "sessions": [
+    "20270101T073222Z slf-options-first",
+    "20270101T074207Z slf-mechanics-first",
+    "20270101T135142Z slf-mechanics-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142051Z slf-options-absent",
+    "20270101T143059Z slf-undead-first"
+   ]
+  }
+ ],
+ "mechanics/te.helmet.feintsLeftAfterRolls": [
+  {
+   "value": 1,
+   "sessions": [
+    "20270101T073222Z slf-options-first",
+    "20270101T074207Z slf-mechanics-first",
+    "20270101T135142Z slf-mechanics-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142051Z slf-options-absent",
+    "20270101T143059Z slf-undead-first"
+   ]
+  }
+ ],
+ "mechanics/te.protection.lillend.friend.immune": [
+  {
+   "value": false,
+   "sessions": [
+    "20270101T073222Z slf-options-first",
+    "20270101T074207Z slf-mechanics-first",
+    "20270101T135142Z slf-mechanics-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T143059Z slf-undead-first"
+   ]
+  },
+  {
+   "value": true,
+   "sessions": [
+    "20270101T142051Z slf-options-absent"
+   ]
+  }
+ ],
+ "mechanics/te.protection.lillend.friend.effect": [
+  {
+   "value": true,
+   "sessions": [
+    "20270101T073222Z slf-options-first",
+    "20270101T074207Z slf-mechanics-first",
+    "20270101T135142Z slf-mechanics-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T143059Z slf-undead-first"
+   ]
+  },
+  {
+   "value": false,
+   "sessions": [
+    "20270101T142051Z slf-options-absent"
+   ]
+  }
+ ],
+ "mechanics/te.protection.lillend.enemy.immune": [
+  {
+   "value": true,
+   "sessions": [
+    "20270101T073222Z slf-options-first",
+    "20270101T074207Z slf-mechanics-first",
+    "20270101T135142Z slf-mechanics-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142051Z slf-options-absent",
+    "20270101T143059Z slf-undead-first"
+   ]
+  }
+ ],
+ "mechanics/te.protection.lillend.enemy.effect": [
+  {
+   "value": false,
+   "sessions": [
+    "20270101T073222Z slf-options-first",
+    "20270101T074207Z slf-mechanics-first",
+    "20270101T135142Z slf-mechanics-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142051Z slf-options-absent",
+    "20270101T143059Z slf-undead-first"
+   ]
+  }
+ ],
+ "mechanics/helmet.open.strongerInsight": [
+  {
+   "value": "bonus 3, flat-footed True",
+   "sessions": [
+    "20270101T074006Z slf-mechanics-only",
+    "20270101T074207Z slf-mechanics-first",
+    "20270101T135142Z slf-mechanics-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142548Z slf-mechanics-only",
+    "20270101T143059Z slf-undead-first"
+   ]
+  },
+  {
+   "value": "bonus 4, flat-footed True",
+   "sessions": [
+    "20270101T142051Z slf-options-absent"
+   ]
+  }
+ ],
+ "mechanics/helmet.open.sword": [
+  {
+   "value": "bonus 0, flat-footed True",
+   "sessions": [
+    "20270101T074006Z slf-mechanics-only",
+    "20270101T074207Z slf-mechanics-first",
+    "20270101T135142Z slf-mechanics-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142051Z slf-options-absent",
+    "20270101T142548Z slf-mechanics-only",
+    "20270101T143059Z slf-undead-first"
+   ]
+  }
+ ],
+ "mechanics/helmet.open.bow": [
+  {
+   "value": "bonus 2, flat-footed True",
+   "sessions": [
+    "20270101T074006Z slf-mechanics-only"
+   ]
+  },
+  {
+   "value": "bonus -2, flat-footed True",
+   "sessions": [
+    "20270101T074207Z slf-mechanics-first"
+   ]
+  }
+ ],
+ "mechanics/helmet.open.withoutHelmet": [
+  {
+   "value": "bonus 0, flat-footed True",
+   "sessions": [
+    "20270101T074006Z slf-mechanics-only",
+    "20270101T074207Z slf-mechanics-first",
+    "20270101T135142Z slf-mechanics-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142051Z slf-options-absent",
+    "20270101T142548Z slf-mechanics-only",
+    "20270101T143059Z slf-undead-first"
+   ]
+  }
+ ],
+ "mechanics/helmet.closedAgain": [
+  {
+   "value": "bonus -1, flat-footed False",
+   "sessions": [
+    "20270101T074006Z slf-mechanics-only",
+    "20270101T074207Z slf-mechanics-first",
+    "20270101T135142Z slf-mechanics-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142051Z slf-options-absent",
+    "20270101T142548Z slf-mechanics-only",
+    "20270101T143059Z slf-undead-first"
+   ]
+  }
+ ],
+ "mechanics/te.helmet.open.pistol": [
+  {
+   "value": "bonus 0, flat-footed False",
+   "sessions": [
+    "20270101T074207Z slf-mechanics-first"
+   ]
+  }
+ ],
+ "mechanics/te.helmet.feintedAttack": [
+  {
+   "value": "0",
+   "sessions": [
+    "20270101T074207Z slf-mechanics-first",
+    "20270101T135142Z slf-mechanics-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142051Z slf-options-absent",
+    "20270101T143059Z slf-undead-first"
+   ]
+  }
+ ],
+ "mechanics/te.helmet.feintsLeftAfterAttack": [
+  {
+   "value": 0,
+   "sessions": [
+    "20270101T074207Z slf-mechanics-first",
+    "20270101T135142Z slf-mechanics-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142051Z slf-options-absent",
+    "20270101T143059Z slf-undead-first"
+   ]
+  }
+ ],
+ "mechanics/te.helmet.afterFeint": [
+  {
+   "value": "bonus -1, flat-footed False",
+   "sessions": [
+    "20270101T074207Z slf-mechanics-first",
+    "20270101T135142Z slf-mechanics-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142051Z slf-options-absent",
+    "20270101T143059Z slf-undead-first"
+   ]
+  }
+ ],
+ "mechanics/helmet.open.adds": [
+  {
+   "value": "1, flat-footed True",
+   "sessions": [
+    "20270101T135142Z slf-mechanics-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142051Z slf-options-absent",
+    "20270101T142548Z slf-mechanics-only",
+    "20270101T143059Z slf-undead-first"
+   ]
+  }
+ ],
+ "mechanics/helmet.open.bow.adds": [
+  {
+   "value": "1, flat-footed True",
+   "sessions": [
+    "20270101T135142Z slf-mechanics-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142051Z slf-options-absent",
+    "20270101T142548Z slf-mechanics-only",
+    "20270101T143059Z slf-undead-first"
+   ]
+  }
+ ],
+ "mechanics/te.helmet.open.pistol.adds": [
+  {
+   "value": "not rolled, 0, flat-footed False",
+   "sessions": [
+    "20270101T135142Z slf-mechanics-first",
+    "20270101T141605Z slf-options-second"
+   ]
+  },
+  {
+   "value": "1, flat-footed True",
+   "sessions": [
+    "20270101T142051Z slf-options-absent",
+    "20270101T143059Z slf-undead-first"
+   ]
+  }
+ ],
+ "mechanics/helmet.flanked": [
+  {
+   "value": true,
+   "sessions": [
+    "20270101T135142Z slf-mechanics-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142051Z slf-options-absent",
+    "20270101T142548Z slf-mechanics-only",
+    "20270101T143059Z slf-undead-first"
+   ]
+  }
+ ],
+ "mechanics/helmet.flanked.adds": [
+  {
+   "value": "1, flat-footed False",
+   "sessions": [
+    "20270101T135142Z slf-mechanics-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142051Z slf-options-absent",
+    "20270101T142548Z slf-mechanics-only",
+    "20270101T143059Z slf-undead-first"
+   ]
+  }
+ ],
+ "mechanics/te.helmet.flanked.pistol.adds": [
+  {
+   "value": "not rolled, 0, flat-footed False",
+   "sessions": [
+    "20270101T135142Z slf-mechanics-first",
+    "20270101T141605Z slf-options-second"
+   ]
+  },
+  {
+   "value": "1, flat-footed False",
+   "sessions": [
+    "20270101T142051Z slf-options-absent",
+    "20270101T143059Z slf-undead-first"
+   ]
+  }
+ ],
+ "mechanics/helmet.flankedAfter": [
+  {
+   "value": false,
+   "sessions": [
+    "20270101T135142Z slf-mechanics-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142051Z slf-options-absent",
+    "20270101T142548Z slf-mechanics-only",
+    "20270101T143059Z slf-undead-first"
+   ]
+  }
+ ],
+ "mechanics/te.helmet.feintedSword.adds": [
+  {
+   "value": "1, flat-footed True",
+   "sessions": [
+    "20270101T135142Z slf-mechanics-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142051Z slf-options-absent",
+    "20270101T143059Z slf-undead-first"
+   ]
+  }
+ ],
+ "mechanics/te.helmet.feintedPistol.adds": [
+  {
+   "value": "not rolled, 0, flat-footed False",
+   "sessions": [
+    "20270101T135142Z slf-mechanics-first",
+    "20270101T141605Z slf-options-second"
+   ]
+  },
+  {
+   "value": "0, flat-footed False",
+   "sessions": [
+    "20270101T142051Z slf-options-absent",
+    "20270101T143059Z slf-undead-first"
+   ]
+  }
+ ],
+ "undead/createUndead.slots": [
+  {
+   "value": 2,
+   "sessions": [
+    "20270101T135142Z slf-mechanics-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142051Z slf-options-absent",
+    "20270101T142548Z slf-mechanics-only",
+    "20270101T143059Z slf-undead-first"
+   ]
+  }
+ ],
+ "undead/te.acadamaeOn": [
+  {
+   "value": true,
+   "sessions": [
+    "20270101T135142Z slf-mechanics-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142051Z slf-options-absent",
+    "20270101T143059Z slf-undead-first"
+   ]
+  }
+ ],
+ "undead/graveknight.realTime.descriptor.summoning": [
+  {
+   "value": true,
+   "sessions": [
+    "20270101T135142Z slf-mechanics-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142548Z slf-mechanics-only",
+    "20270101T143059Z slf-undead-first"
+   ]
+  },
+  {
+   "value": false,
+   "sessions": [
+    "20270101T142051Z slf-options-absent"
+   ]
+  }
+ ],
+ "undead/graveknight.realTime.school": [
+  {
+   "value": "Necromancy",
+   "sessions": [
+    "20270101T135142Z slf-mechanics-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142051Z slf-options-absent",
+    "20270101T142548Z slf-mechanics-only",
+    "20270101T143059Z slf-undead-first"
+   ]
+  }
+ ],
+ "undead/graveknight.realTime.fullRound": [
+  {
+   "value": true,
+   "sessions": [
+    "20270101T135142Z slf-mechanics-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142051Z slf-options-absent",
+    "20270101T142548Z slf-mechanics-only",
+    "20270101T143059Z slf-undead-first"
+   ]
+  }
+ ],
+ "undead/graveknight.realTime.action": [
+  {
+   "value": "Standard",
+   "sessions": [
+    "20270101T135142Z slf-mechanics-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142051Z slf-options-absent",
+    "20270101T142548Z slf-mechanics-only",
+    "20270101T143059Z slf-undead-first"
+   ]
+  }
+ ],
+ "undead/graveknight.realTime.available": [
+  {
+   "value": true,
+   "sessions": [
+    "20270101T135142Z slf-mechanics-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142051Z slf-options-absent",
+    "20270101T142548Z slf-mechanics-only",
+    "20270101T143059Z slf-undead-first"
+   ]
+  }
+ ],
+ "undead/graveknight.realTime.cast": [
+  {
+   "value": "Interrupt",
+   "sessions": [
+    "20270101T135142Z slf-mechanics-first",
+    "20270101T141605Z slf-options-second"
+   ]
+  },
+  {
+   "value": "Success",
+   "sessions": [
+    "20270101T142051Z slf-options-absent",
+    "20270101T142548Z slf-mechanics-only",
+    "20270101T143059Z slf-undead-first"
+   ]
+  }
+ ],
+ "undead/graveknight.realTime.creatures": [
+  {
+   "value": "",
+   "sessions": [
+    "20270101T135142Z slf-mechanics-first",
+    "20270101T141605Z slf-options-second"
+   ]
+  },
+  {
+   "value": "CR11_GraveknightSummoned",
+   "sessions": [
+    "20270101T142051Z slf-options-absent",
+    "20270101T142548Z slf-mechanics-only",
+    "20270101T143059Z slf-undead-first"
+   ]
+  }
+ ],
+ "undead/graveknight.realTime.lifetimeRounds": [
+  {
+   "value": "",
+   "sessions": [
+    "20270101T135142Z slf-mechanics-first",
+    "20270101T141605Z slf-options-second"
+   ]
+  },
+  {
+   "value": "12",
+   "sessions": [
+    "20270101T142051Z slf-options-absent"
+   ]
+  },
+  {
+   "value": "13",
+   "sessions": [
+    "20270101T142548Z slf-mechanics-only",
+    "20270101T143059Z slf-undead-first"
+   ]
+  }
+ ],
+ "undead/graveknight.realTime.wizardTired": [
+  {
+   "value": false,
+   "sessions": [
+    "20270101T135142Z slf-mechanics-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142051Z slf-options-absent",
+    "20270101T142548Z slf-mechanics-only",
+    "20270101T143059Z slf-undead-first"
+   ]
+  }
+ ],
+ "undead/createUndead.slotsAfterFirst": [
+  {
+   "value": 2,
+   "sessions": [
+    "20270101T135142Z slf-mechanics-first",
+    "20270101T141605Z slf-options-second"
+   ]
+  },
+  {
+   "value": 1,
+   "sessions": [
+    "20270101T142051Z slf-options-absent",
+    "20270101T142548Z slf-mechanics-only",
+    "20270101T143059Z slf-undead-first"
+   ]
+  }
+ ],
+ "undead/guardianArmour.turn.descriptor.summoning": [
+  {
+   "value": true,
+   "sessions": [
+    "20270101T135142Z slf-mechanics-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142548Z slf-mechanics-only",
+    "20270101T143059Z slf-undead-first"
+   ]
+  },
+  {
+   "value": false,
+   "sessions": [
+    "20270101T142051Z slf-options-absent"
+   ]
+  }
+ ],
+ "undead/guardianArmour.turn.school": [
+  {
+   "value": "Necromancy",
+   "sessions": [
+    "20270101T135142Z slf-mechanics-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142051Z slf-options-absent",
+    "20270101T142548Z slf-mechanics-only",
+    "20270101T143059Z slf-undead-first"
+   ]
+  }
+ ],
+ "undead/guardianArmour.turn.fullRound": [
+  {
+   "value": true,
+   "sessions": [
+    "20270101T135142Z slf-mechanics-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142051Z slf-options-absent",
+    "20270101T142548Z slf-mechanics-only",
+    "20270101T143059Z slf-undead-first"
+   ]
+  }
+ ],
+ "undead/guardianArmour.turn.action": [
+  {
+   "value": "Standard",
+   "sessions": [
+    "20270101T135142Z slf-mechanics-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142051Z slf-options-absent",
+    "20270101T142548Z slf-mechanics-only",
+    "20270101T143059Z slf-undead-first"
+   ]
+  }
+ ],
+ "undead/guardianArmour.turn.available": [
+  {
+   "value": true,
+   "sessions": [
+    "20270101T135142Z slf-mechanics-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142051Z slf-options-absent",
+    "20270101T142548Z slf-mechanics-only",
+    "20270101T143059Z slf-undead-first"
+   ]
+  }
+ ],
+ "undead/guardianArmour.turn.cast": [
+  {
+   "value": "Interrupt",
+   "sessions": [
+    "20270101T135142Z slf-mechanics-first",
+    "20270101T141605Z slf-options-second"
+   ]
+  },
+  {
+   "value": "Success",
+   "sessions": [
+    "20270101T142051Z slf-options-absent",
+    "20270101T142548Z slf-mechanics-only",
+    "20270101T143059Z slf-undead-first"
+   ]
+  }
+ ],
+ "undead/guardianArmour.turn.creatures": [
+  {
+   "value": "",
+   "sessions": [
+    "20270101T135142Z slf-mechanics-first",
+    "20270101T141605Z slf-options-second"
+   ]
+  },
+  {
+   "value": "LivingArmorTankSummoned",
+   "sessions": [
+    "20270101T142051Z slf-options-absent",
+    "20270101T142548Z slf-mechanics-only",
+    "20270101T143059Z slf-undead-first"
+   ]
+  }
+ ],
+ "undead/guardianArmour.turn.lifetimeRounds": [
+  {
+   "value": "",
+   "sessions": [
+    "20270101T135142Z slf-mechanics-first",
+    "20270101T141605Z slf-options-second"
+   ]
+  },
+  {
+   "value": "12",
+   "sessions": [
+    "20270101T142051Z slf-options-absent",
+    "20270101T142548Z slf-mechanics-only",
+    "20270101T143059Z slf-undead-first"
+   ]
+  }
+ ],
+ "undead/guardianArmour.turn.wizardTired": [
+  {
+   "value": false,
+   "sessions": [
+    "20270101T135142Z slf-mechanics-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142051Z slf-options-absent",
+    "20270101T142548Z slf-mechanics-only",
+    "20270101T143059Z slf-undead-first"
+   ]
+  }
+ ],
+ "undead/jaethal.turn.descriptor.summoning": [
+  {
+   "value": true,
+   "sessions": [
+    "20270101T135142Z slf-mechanics-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142548Z slf-mechanics-only",
+    "20270101T143059Z slf-undead-first"
+   ]
+  },
+  {
+   "value": false,
+   "sessions": [
+    "20270101T142051Z slf-options-absent"
+   ]
+  }
+ ],
+ "undead/jaethal.turn.school": [
+  {
+   "value": "Necromancy",
+   "sessions": [
+    "20270101T135142Z slf-mechanics-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142051Z slf-options-absent",
+    "20270101T142548Z slf-mechanics-only",
+    "20270101T143059Z slf-undead-first"
+   ]
+  }
+ ],
+ "undead/jaethal.turn.fullRound": [
+  {
+   "value": false,
+   "sessions": [
+    "20270101T135142Z slf-mechanics-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142051Z slf-options-absent",
+    "20270101T142548Z slf-mechanics-only",
+    "20270101T143059Z slf-undead-first"
+   ]
+  }
+ ],
+ "undead/jaethal.turn.action": [
+  {
+   "value": "Standard",
+   "sessions": [
+    "20270101T135142Z slf-mechanics-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142051Z slf-options-absent",
+    "20270101T142548Z slf-mechanics-only",
+    "20270101T143059Z slf-undead-first"
+   ]
+  }
+ ],
+ "undead/jaethal.turn.available": [
+  {
+   "value": true,
+   "sessions": [
+    "20270101T135142Z slf-mechanics-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142051Z slf-options-absent",
+    "20270101T142548Z slf-mechanics-only",
+    "20270101T143059Z slf-undead-first"
+   ]
+  }
+ ],
+ "undead/jaethal.turn.cast": [
+  {
+   "value": "Success",
+   "sessions": [
+    "20270101T135142Z slf-mechanics-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142051Z slf-options-absent",
+    "20270101T142548Z slf-mechanics-only",
+    "20270101T143059Z slf-undead-first"
+   ]
+  }
+ ],
+ "undead/jaethal.turn.creatures": [
+  {
+   "value": "SkeletonSummoned",
+   "sessions": [
+    "20270101T135142Z slf-mechanics-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142051Z slf-options-absent",
+    "20270101T142548Z slf-mechanics-only",
+    "20270101T143059Z slf-undead-first"
+   ]
+  }
+ ],
+ "undead/jaethal.turn.lifetimeRounds": [
+  {
+   "value": "11",
+   "sessions": [
+    "20270101T135142Z slf-mechanics-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142051Z slf-options-absent",
+    "20270101T142548Z slf-mechanics-only",
+    "20270101T143059Z slf-undead-first"
+   ]
+  }
+ ],
+ "undead/jaethal.turn.wizardTired": [
+  {
+   "value": false,
+   "sessions": [
+    "20270101T135142Z slf-mechanics-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142051Z slf-options-absent",
+    "20270101T142548Z slf-mechanics-only",
+    "20270101T143059Z slf-undead-first"
+   ]
+  }
+ ],
+ "undead/createUndead.slotsAtEnd": [
+  {
+   "value": 2,
+   "sessions": [
+    "20270101T135142Z slf-mechanics-first",
+    "20270101T141605Z slf-options-second"
+   ]
+  },
+  {
+   "value": 0,
+   "sessions": [
+    "20270101T142051Z slf-options-absent",
+    "20270101T142548Z slf-mechanics-only",
+    "20270101T143059Z slf-undead-first"
+   ]
+  }
+ ],
+ "undead/guardianArmour.turn.turnsEach.round+0": [
+  {
+   "value": "",
+   "sessions": [
+    "20270101T135142Z slf-mechanics-first",
+    "20270101T141605Z slf-options-second"
+   ]
+  },
+  {
+   "value": "0",
+   "sessions": [
+    "20270101T142051Z slf-options-absent",
+    "20270101T142548Z slf-mechanics-only",
+    "20270101T143059Z slf-undead-first"
+   ]
+  }
+ ],
+ "undead/guardianArmour.turn.turnsEach.round+1": [
+  {
+   "value": "",
+   "sessions": [
+    "20270101T135142Z slf-mechanics-first",
+    "20270101T141605Z slf-options-second"
+   ]
+  },
+  {
+   "value": "1",
+   "sessions": [
+    "20270101T142051Z slf-options-absent",
+    "20270101T142548Z slf-mechanics-only",
+    "20270101T143059Z slf-undead-first"
+   ]
+  }
+ ],
+ "undead/jaethal.turn.turnsEach.round+0": [
+  {
+   "value": "0",
+   "sessions": [
+    "20270101T135142Z slf-mechanics-first"
+   ]
+  },
+  {
+   "value": "1",
+   "sessions": [
+    "20270101T141605Z slf-options-second",
+    "20270101T142051Z slf-options-absent",
+    "20270101T142548Z slf-mechanics-only",
+    "20270101T143059Z slf-undead-first"
+   ]
+  }
+ ],
+ "undead/jaethal.turn.turnsEach.round+1": [
+  {
+   "value": "1",
+   "sessions": [
+    "20270101T135142Z slf-mechanics-first",
+    "20270101T141605Z slf-options-second",
+    "20270101T142051Z slf-options-absent",
+    "20270101T142548Z slf-mechanics-only",
+    "20270101T143059Z slf-undead-first"
+   ]
+  }
+ ],
+ "magus/magus.sword.standard.works.cast": [
+  {
+   "value": "Success, Standard, slot spent",
+   "sessions": [
+    "20270101T183417Z slf-magus-first",
+    "20270101T183827Z slf-magus-only",
+    "20270101T190649Z slf-magus-first",
+    "20270101T191119Z slf-magus-only",
+    "20270101T191902Z slf-magus-first",
+    "20270101T192337Z slf-magus-only"
+   ]
+  }
+ ],
+ "magus/magus.sword.standard.works.opportunity": [
+  {
+   "value": true,
+   "sessions": [
+    "20270101T183417Z slf-magus-first",
+    "20270101T183827Z slf-magus-only",
+    "20270101T190649Z slf-magus-first",
+    "20270101T191119Z slf-magus-only",
+    "20270101T191902Z slf-magus-first",
+    "20270101T192337Z slf-magus-only"
+   ]
+  }
+ ],
+ "magus/magus.sword.standard.works.strikeBuff": [
+  {
+   "value": "seen True, afterwards True",
+   "sessions": [
+    "20270101T183417Z slf-magus-first",
+    "20270101T183827Z slf-magus-only",
+    "20270101T190649Z slf-magus-first",
+    "20270101T191119Z slf-magus-only",
+    "20270101T191902Z slf-magus-first",
+    "20270101T192337Z slf-magus-only"
+   ]
+  }
+ ],
+ "magus/magus.sword.standard.works.attacks": [
+  {
+   "value": "ordered by the cast 1, next order 1, penalty False, spell casts 2, working 2",
+   "sessions": [
+    "20270101T183417Z slf-magus-first",
+    "20270101T183827Z slf-magus-only"
+   ]
+  },
+  {
+   "value": "ordered by the cast 1, next order 1, penalty False, spell casts 2, working 2, concentration checks 0",
+   "sessions": [
+    "20270101T190649Z slf-magus-first",
+    "20270101T191119Z slf-magus-only",
+    "20270101T191902Z slf-magus-first",
+    "20270101T192337Z slf-magus-only"
+   ]
+  }
+ ],
+ "magus/magus.sword.standard.fails.cast": [
+  {
+   "value": "Fail, Standard, slot spent",
+   "sessions": [
+    "20270101T183417Z slf-magus-first",
+    "20270101T183827Z slf-magus-only",
+    "20270101T190649Z slf-magus-first",
+    "20270101T191119Z slf-magus-only",
+    "20270101T191902Z slf-magus-first",
+    "20270101T192337Z slf-magus-only"
+   ]
+  }
+ ],
+ "magus/magus.sword.standard.fails.opportunity": [
+  {
+   "value": true,
+   "sessions": [
+    "20270101T183417Z slf-magus-first",
+    "20270101T183827Z slf-magus-only",
+    "20270101T190649Z slf-magus-first",
+    "20270101T191119Z slf-magus-only",
+    "20270101T191902Z slf-magus-first",
+    "20270101T192337Z slf-magus-only"
+   ]
+  }
+ ],
+ "magus/magus.sword.standard.fails.strikeBuff": [
+  {
+   "value": "seen False, afterwards False",
+   "sessions": [
+    "20270101T183417Z slf-magus-first",
+    "20270101T183827Z slf-magus-only",
+    "20270101T190649Z slf-magus-first",
+    "20270101T191119Z slf-magus-only",
+    "20270101T191902Z slf-magus-first",
+    "20270101T192337Z slf-magus-only"
+   ]
+  }
+ ],
+ "magus/magus.sword.standard.fails.attacks": [
+  {
+   "value": "ordered by the cast 0, next order 1, penalty True, spell casts 1, working 0",
+   "sessions": [
+    "20270101T183417Z slf-magus-first",
+    "20270101T183827Z slf-magus-only"
+   ]
+  },
+  {
+   "value": "ordered by the cast 0, next order 1, penalty True, spell casts 1, working 0, concentration checks 1",
+   "sessions": [
+    "20270101T190649Z slf-magus-first",
+    "20270101T191119Z slf-magus-only",
+    "20270101T191902Z slf-magus-first",
+    "20270101T192337Z slf-magus-only"
+   ]
+  }
+ ],
+ "magus/magus.sword.standard.refused.cast": [
+  {
+   "value": "Fail, Standard, slot kept",
+   "sessions": [
+    "20270101T183417Z slf-magus-first",
+    "20270101T183827Z slf-magus-only",
+    "20270101T190649Z slf-magus-first",
+    "20270101T191119Z slf-magus-only",
+    "20270101T191902Z slf-magus-first",
+    "20270101T192337Z slf-magus-only"
+   ]
+  }
+ ],
+ "magus/magus.sword.standard.refused.opportunity": [
+  {
+   "value": true,
+   "sessions": [
+    "20270101T183417Z slf-magus-first",
+    "20270101T183827Z slf-magus-only",
+    "20270101T190649Z slf-magus-first",
+    "20270101T191119Z slf-magus-only",
+    "20270101T191902Z slf-magus-first",
+    "20270101T192337Z slf-magus-only"
+   ]
+  }
+ ],
+ "magus/magus.sword.standard.refused.strikeBuff": [
+  {
+   "value": "seen False, afterwards False",
+   "sessions": [
+    "20270101T183417Z slf-magus-first",
+    "20270101T183827Z slf-magus-only",
+    "20270101T190649Z slf-magus-first",
+    "20270101T191119Z slf-magus-only",
+    "20270101T191902Z slf-magus-first",
+    "20270101T192337Z slf-magus-only"
+   ]
+  }
+ ],
+ "magus/magus.sword.standard.refused.attacks": [
+  {
+   "value": "ordered by the cast 0, next order 1, penalty True, spell casts 0, working 0",
+   "sessions": [
+    "20270101T183417Z slf-magus-first",
+    "20270101T183827Z slf-magus-only"
+   ]
+  },
+  {
+   "value": "ordered by the cast 0, next order 1, penalty True, spell casts 0, working 0, concentration checks 1",
+   "sessions": [
+    "20270101T190649Z slf-magus-first",
+    "20270101T191119Z slf-magus-only",
+    "20270101T191902Z slf-magus-first",
+    "20270101T192337Z slf-magus-only"
+   ]
+  }
+ ],
+ "magus/magus.sword.standard.failsWhileHolding.cast": [
+  {
+   "value": "Fail, Standard, slot spent",
+   "sessions": [
+    "20270101T183417Z slf-magus-first",
+    "20270101T183827Z slf-magus-only",
+    "20270101T190649Z slf-magus-first",
+    "20270101T191119Z slf-magus-only",
+    "20270101T191902Z slf-magus-first",
+    "20270101T192337Z slf-magus-only"
+   ]
+  }
+ ],
+ "magus/magus.sword.standard.failsWhileHolding.opportunity": [
+  {
+   "value": true,
+   "sessions": [
+    "20270101T183417Z slf-magus-first",
+    "20270101T183827Z slf-magus-only",
+    "20270101T190649Z slf-magus-first",
+    "20270101T191119Z slf-magus-only",
+    "20270101T191902Z slf-magus-first",
+    "20270101T192337Z slf-magus-only"
+   ]
+  }
+ ],
+ "magus/magus.sword.standard.failsWhileHolding.strikeBuff": [
+  {
+   "value": "seen True, afterwards True",
+   "sessions": [
+    "20270101T183417Z slf-magus-first",
+    "20270101T183827Z slf-magus-only",
+    "20270101T190649Z slf-magus-first",
+    "20270101T191119Z slf-magus-only",
+    "20270101T191902Z slf-magus-first",
+    "20270101T192337Z slf-magus-only"
+   ]
+  }
+ ],
+ "magus/magus.sword.standard.failsWhileHolding.attacks": [
+  {
+   "value": "ordered by the cast 0, next order 2, penalty True, spell casts 1, working 0",
+   "sessions": [
+    "20270101T183417Z slf-magus-first",
+    "20270101T183827Z slf-magus-only"
+   ]
+  },
+  {
+   "value": "ordered by the cast 0, next order 2, penalty True, spell casts 1, working 0, concentration checks 1",
+   "sessions": [
+    "20270101T190649Z slf-magus-first",
+    "20270101T191119Z slf-magus-only",
+    "20270101T191902Z slf-magus-first",
+    "20270101T192337Z slf-magus-only"
+   ]
+  }
+ ],
+ "magus/magus.sword.standard.refusedWhileHolding.cast": [
+  {
+   "value": "Fail, Standard, slot kept",
+   "sessions": [
+    "20270101T183417Z slf-magus-first",
+    "20270101T183827Z slf-magus-only",
+    "20270101T190649Z slf-magus-first",
+    "20270101T191119Z slf-magus-only",
+    "20270101T191902Z slf-magus-first",
+    "20270101T192337Z slf-magus-only"
+   ]
+  }
+ ],
+ "magus/magus.sword.standard.refusedWhileHolding.opportunity": [
+  {
+   "value": true,
+   "sessions": [
+    "20270101T183417Z slf-magus-first",
+    "20270101T183827Z slf-magus-only",
+    "20270101T190649Z slf-magus-first",
+    "20270101T191119Z slf-magus-only",
+    "20270101T191902Z slf-magus-first",
+    "20270101T192337Z slf-magus-only"
+   ]
+  }
+ ],
+ "magus/magus.sword.standard.refusedWhileHolding.strikeBuff": [
+  {
+   "value": "seen True, afterwards True",
+   "sessions": [
+    "20270101T183417Z slf-magus-first",
+    "20270101T183827Z slf-magus-only",
+    "20270101T190649Z slf-magus-first",
+    "20270101T191119Z slf-magus-only",
+    "20270101T191902Z slf-magus-first",
+    "20270101T192337Z slf-magus-only"
+   ]
+  }
+ ],
+ "magus/magus.sword.standard.refusedWhileHolding.attacks": [
+  {
+   "value": "ordered by the cast 0, next order 2, penalty True, spell casts 0, working 0",
+   "sessions": [
+    "20270101T183417Z slf-magus-first",
+    "20270101T183827Z slf-magus-only"
+   ]
+  },
+  {
+   "value": "ordered by the cast 0, next order 2, penalty True, spell casts 0, working 0, concentration checks 1",
+   "sessions": [
+    "20270101T190649Z slf-magus-first",
+    "20270101T191119Z slf-magus-only",
+    "20270101T191902Z slf-magus-first",
+    "20270101T192337Z slf-magus-only"
+   ]
+  }
+ ],
+ "magus/magus.sword.swift.works.cast": [
+  {
+   "value": "Success, Swift, slot spent",
+   "sessions": [
+    "20270101T183417Z slf-magus-first",
+    "20270101T183827Z slf-magus-only",
+    "20270101T190649Z slf-magus-first",
+    "20270101T191119Z slf-magus-only",
+    "20270101T191902Z slf-magus-first",
+    "20270101T192337Z slf-magus-only"
+   ]
+  }
+ ],
+ "magus/magus.sword.swift.works.opportunity": [
+  {
+   "value": false,
+   "sessions": [
+    "20270101T183417Z slf-magus-first",
+    "20270101T183827Z slf-magus-only",
+    "20270101T190649Z slf-magus-first",
+    "20270101T191119Z slf-magus-only",
+    "20270101T191902Z slf-magus-first",
+    "20270101T192337Z slf-magus-only"
+   ]
+  }
+ ],
+ "magus/magus.sword.swift.works.strikeBuff": [
+  {
+   "value": "seen False, afterwards False",
+   "sessions": [
+    "20270101T183417Z slf-magus-first",
+    "20270101T183827Z slf-magus-only",
+    "20270101T190649Z slf-magus-first",
+    "20270101T191119Z slf-magus-only",
+    "20270101T191902Z slf-magus-first",
+    "20270101T192337Z slf-magus-only"
+   ]
+  }
+ ],
+ "magus/magus.sword.swift.works.attacks": [
+  {
+   "value": "ordered by the cast 1, next order 1, penalty False, spell casts 2, working 2",
+   "sessions": [
+    "20270101T183417Z slf-magus-first",
+    "20270101T183827Z slf-magus-only"
+   ]
+  },
+  {
+   "value": "ordered by the cast 1, next order 1, penalty False, spell casts 2, working 2, concentration checks 0",
+   "sessions": [
+    "20270101T190649Z slf-magus-first",
+    "20270101T191119Z slf-magus-only",
+    "20270101T191902Z slf-magus-first",
+    "20270101T192337Z slf-magus-only"
+   ]
+  }
+ ],
+ "magus/magus.sword.swift.fails.cast": [
+  {
+   "value": "Fail, Swift, slot spent",
+   "sessions": [
+    "20270101T183417Z slf-magus-first",
+    "20270101T183827Z slf-magus-only",
+    "20270101T190649Z slf-magus-first",
+    "20270101T191119Z slf-magus-only",
+    "20270101T191902Z slf-magus-first",
+    "20270101T192337Z slf-magus-only"
+   ]
+  }
+ ],
+ "magus/magus.sword.swift.fails.opportunity": [
+  {
+   "value": false,
+   "sessions": [
+    "20270101T183417Z slf-magus-first",
+    "20270101T183827Z slf-magus-only",
+    "20270101T190649Z slf-magus-first",
+    "20270101T191119Z slf-magus-only",
+    "20270101T191902Z slf-magus-first",
+    "20270101T192337Z slf-magus-only"
+   ]
+  }
+ ],
+ "magus/magus.sword.swift.fails.strikeBuff": [
+  {
+   "value": "seen False, afterwards False",
+   "sessions": [
+    "20270101T183417Z slf-magus-first",
+    "20270101T183827Z slf-magus-only",
+    "20270101T190649Z slf-magus-first",
+    "20270101T191119Z slf-magus-only",
+    "20270101T191902Z slf-magus-first",
+    "20270101T192337Z slf-magus-only"
+   ]
+  }
+ ],
+ "magus/magus.sword.swift.fails.attacks": [
+  {
+   "value": "ordered by the cast 0, next order 1, penalty False, spell casts 1, working 0",
+   "sessions": [
+    "20270101T183417Z slf-magus-first",
+    "20270101T183827Z slf-magus-only"
+   ]
+  },
+  {
+   "value": "ordered by the cast 0, next order 1, penalty False, spell casts 1, working 0, concentration checks 0",
+   "sessions": [
+    "20270101T190649Z slf-magus-first",
+    "20270101T191119Z slf-magus-only",
+    "20270101T191902Z slf-magus-first",
+    "20270101T192337Z slf-magus-only"
+   ]
+  }
+ ],
+ "magus/magus.sword.fullRound.works.cast": [
+  {
+   "value": "Fail, Standard full-round, slot spent",
+   "sessions": [
+    "20270101T183417Z slf-magus-first"
+   ]
+  },
+  {
+   "value": "Success, Standard full-round, slot spent",
+   "sessions": [
+    "20270101T183827Z slf-magus-only",
+    "20270101T190649Z slf-magus-first",
+    "20270101T191119Z slf-magus-only",
+    "20270101T191902Z slf-magus-first",
+    "20270101T192337Z slf-magus-only"
+   ]
+  }
+ ],
+ "magus/magus.sword.fullRound.works.opportunity": [
+  {
+   "value": false,
+   "sessions": [
+    "20270101T183417Z slf-magus-first",
+    "20270101T183827Z slf-magus-only",
+    "20270101T190649Z slf-magus-first",
+    "20270101T191119Z slf-magus-only",
+    "20270101T191902Z slf-magus-first",
+    "20270101T192337Z slf-magus-only"
+   ]
+  }
+ ],
+ "magus/magus.sword.fullRound.works.strikeBuff": [
+  {
+   "value": "seen False, afterwards False",
+   "sessions": [
+    "20270101T183417Z slf-magus-first",
+    "20270101T183827Z slf-magus-only",
+    "20270101T190649Z slf-magus-first",
+    "20270101T191119Z slf-magus-only",
+    "20270101T191902Z slf-magus-first",
+    "20270101T192337Z slf-magus-only"
+   ]
+  }
+ ],
+ "magus/magus.sword.fullRound.works.attacks": [
+  {
+   "value": "ordered by the cast 0, next order 1, penalty False, spell casts 0, working 0",
+   "sessions": [
+    "20270101T183417Z slf-magus-first"
+   ]
+  },
+  {
+   "value": "ordered by the cast 0, next order 1, penalty False, spell casts 1, working 1",
+   "sessions": [
+    "20270101T183827Z slf-magus-only"
+   ]
+  },
+  {
+   "value": "ordered by the cast 0, next order 1, penalty False, spell casts 1, working 1, concentration checks 1",
+   "sessions": [
+    "20270101T190649Z slf-magus-first",
+    "20270101T191119Z slf-magus-only",
+    "20270101T191902Z slf-magus-first",
+    "20270101T192337Z slf-magus-only"
+   ]
+  }
+ ],
+ "magus/magus.sword.fullRound.fails.cast": [
+  {
+   "value": "Fail, Standard full-round, slot spent",
+   "sessions": [
+    "20270101T183417Z slf-magus-first",
+    "20270101T183827Z slf-magus-only",
+    "20270101T190649Z slf-magus-first",
+    "20270101T191119Z slf-magus-only",
+    "20270101T191902Z slf-magus-first",
+    "20270101T192337Z slf-magus-only"
+   ]
+  }
+ ],
+ "magus/magus.sword.fullRound.fails.opportunity": [
+  {
+   "value": false,
+   "sessions": [
+    "20270101T183417Z slf-magus-first",
+    "20270101T183827Z slf-magus-only",
+    "20270101T190649Z slf-magus-first",
+    "20270101T191119Z slf-magus-only",
+    "20270101T191902Z slf-magus-first",
+    "20270101T192337Z slf-magus-only"
+   ]
+  }
+ ],
+ "magus/magus.sword.fullRound.fails.strikeBuff": [
+  {
+   "value": "seen False, afterwards False",
+   "sessions": [
+    "20270101T183417Z slf-magus-first",
+    "20270101T183827Z slf-magus-only",
+    "20270101T190649Z slf-magus-first",
+    "20270101T191119Z slf-magus-only",
+    "20270101T191902Z slf-magus-first",
+    "20270101T192337Z slf-magus-only"
+   ]
+  }
+ ],
+ "magus/magus.sword.fullRound.fails.attacks": [
+  {
+   "value": "ordered by the cast 0, next order 1, penalty False, spell casts 1, working 0",
+   "sessions": [
+    "20270101T183417Z slf-magus-first",
+    "20270101T183827Z slf-magus-only"
+   ]
+  },
+  {
+   "value": "ordered by the cast 0, next order 1, penalty False, spell casts 1, working 0, concentration checks 1",
+   "sessions": [
+    "20270101T190649Z slf-magus-first",
+    "20270101T191119Z slf-magus-only",
+    "20270101T191902Z slf-magus-first",
+    "20270101T192337Z slf-magus-only"
+   ]
+  }
+ ],
+ "magus/magus.bow.standard.works.cast": [
+  {
+   "value": "Success, Standard, slot spent",
+   "sessions": [
+    "20270101T183417Z slf-magus-first",
+    "20270101T183827Z slf-magus-only",
+    "20270101T190649Z slf-magus-first",
+    "20270101T191119Z slf-magus-only",
+    "20270101T191902Z slf-magus-first",
+    "20270101T192337Z slf-magus-only"
+   ]
+  }
+ ],
+ "magus/magus.bow.standard.works.opportunity": [
+  {
+   "value": true,
+   "sessions": [
+    "20270101T183417Z slf-magus-first",
+    "20270101T183827Z slf-magus-only",
+    "20270101T190649Z slf-magus-first",
+    "20270101T191119Z slf-magus-only",
+    "20270101T191902Z slf-magus-first",
+    "20270101T192337Z slf-magus-only"
+   ]
+  }
+ ],
+ "magus/magus.bow.standard.works.strikeBuff": [
+  {
+   "value": "seen True, afterwards True",
+   "sessions": [
+    "20270101T183417Z slf-magus-first",
+    "20270101T183827Z slf-magus-only",
+    "20270101T190649Z slf-magus-first",
+    "20270101T191119Z slf-magus-only",
+    "20270101T191902Z slf-magus-first",
+    "20270101T192337Z slf-magus-only"
+   ]
+  }
+ ],
+ "magus/magus.bow.standard.works.attacks": [
+  {
+   "value": "ordered by the cast 2, next order 1, penalty True, spell casts 1, working 1",
+   "sessions": [
+    "20270101T183417Z slf-magus-first",
+    "20270101T183827Z slf-magus-only"
+   ]
+  },
+  {
+   "value": "ordered by the cast 2, next order 1, penalty True, spell casts 1, working 1, concentration checks 0",
+   "sessions": [
+    "20270101T190649Z slf-magus-first",
+    "20270101T191119Z slf-magus-only",
+    "20270101T191902Z slf-magus-first",
+    "20270101T192337Z slf-magus-only"
+   ]
+  }
+ ],
+ "magus/magus.bow.standard.fails.cast": [
+  {
+   "value": "Success, Standard, slot spent",
+   "sessions": [
+    "20270101T183417Z slf-magus-first",
+    "20270101T191902Z slf-magus-first",
+    "20270101T192337Z slf-magus-only"
+   ]
+  },
+  {
+   "value": "Interrupt, Standard, slot kept",
+   "sessions": [
+    "20270101T183827Z slf-magus-only",
+    "20270101T190649Z slf-magus-first",
+    "20270101T191119Z slf-magus-only"
+   ]
+  }
+ ],
+ "magus/magus.bow.standard.fails.opportunity": [
+  {
+   "value": true,
+   "sessions": [
+    "20270101T183417Z slf-magus-first",
+    "20270101T191902Z slf-magus-first",
+    "20270101T192337Z slf-magus-only"
+   ]
+  },
+  {
+   "value": false,
+   "sessions": [
+    "20270101T183827Z slf-magus-only",
+    "20270101T190649Z slf-magus-first",
+    "20270101T191119Z slf-magus-only"
+   ]
+  }
+ ],
+ "magus/magus.bow.standard.fails.strikeBuff": [
+  {
+   "value": "seen True, afterwards True",
+   "sessions": [
+    "20270101T183417Z slf-magus-first",
+    "20270101T191902Z slf-magus-first",
+    "20270101T192337Z slf-magus-only"
+   ]
+  },
+  {
+   "value": "seen False, afterwards False",
+   "sessions": [
+    "20270101T183827Z slf-magus-only",
+    "20270101T190649Z slf-magus-first",
+    "20270101T191119Z slf-magus-only"
+   ]
+  }
+ ],
+ "magus/magus.bow.standard.fails.attacks": [
+  {
+   "value": "ordered by the cast 2, next order 1, penalty True, spell casts 1, working 1",
+   "sessions": [
+    "20270101T183417Z slf-magus-first"
+   ]
+  },
+  {
+   "value": "ordered by the cast 0, next order 1, penalty False, spell casts 0, working 0",
+   "sessions": [
+    "20270101T183827Z slf-magus-only"
+   ]
+  },
+  {
+   "value": "ordered by the cast 0, next order 1, penalty False, spell casts 0, working 0, concentration checks 0",
+   "sessions": [
+    "20270101T190649Z slf-magus-first",
+    "20270101T191119Z slf-magus-only"
+   ]
+  },
+  {
+   "value": "ordered by the cast 2, next order 1, penalty True, spell casts 1, working 0, concentration checks 0",
+   "sessions": [
+    "20270101T191902Z slf-magus-first",
+    "20270101T192337Z slf-magus-only"
+   ]
+  }
+ ],
+ "magus/magus.bow.standard.refused.cast": [
+  {
+   "value": "Fail, Standard, slot kept",
+   "sessions": [
+    "20270101T183417Z slf-magus-first",
+    "20270101T183827Z slf-magus-only",
+    "20270101T191119Z slf-magus-only",
+    "20270101T191902Z slf-magus-first",
+    "20270101T192337Z slf-magus-only"
+   ]
+  },
+  {
+   "value": "Interrupt, Standard, slot kept",
+   "sessions": [
+    "20270101T190649Z slf-magus-first"
+   ]
+  }
+ ],
+ "magus/magus.bow.standard.refused.opportunity": [
+  {
+   "value": true,
+   "sessions": [
+    "20270101T183417Z slf-magus-first",
+    "20270101T183827Z slf-magus-only",
+    "20270101T191119Z slf-magus-only",
+    "20270101T191902Z slf-magus-first",
+    "20270101T192337Z slf-magus-only"
+   ]
+  },
+  {
+   "value": false,
+   "sessions": [
+    "20270101T190649Z slf-magus-first"
+   ]
+  }
+ ],
+ "magus/magus.bow.standard.refused.strikeBuff": [
+  {
+   "value": "seen False, afterwards False",
+   "sessions": [
+    "20270101T183417Z slf-magus-first",
+    "20270101T183827Z slf-magus-only",
+    "20270101T190649Z slf-magus-first",
+    "20270101T191119Z slf-magus-only",
+    "20270101T191902Z slf-magus-first",
+    "20270101T192337Z slf-magus-only"
+   ]
+  }
+ ],
+ "magus/magus.bow.standard.refused.attacks": [
+  {
+   "value": "ordered by the cast 0, next order 1, penalty True, spell casts 0, working 0",
+   "sessions": [
+    "20270101T183417Z slf-magus-first",
+    "20270101T183827Z slf-magus-only"
+   ]
+  },
+  {
+   "value": "ordered by the cast 0, next order 1, penalty False, spell casts 0, working 0, concentration checks 0",
+   "sessions": [
+    "20270101T190649Z slf-magus-first"
+   ]
+  },
+  {
+   "value": "ordered by the cast 0, next order 1, penalty True, spell casts 0, working 0, concentration checks 0",
+   "sessions": [
+    "20270101T191119Z slf-magus-only",
+    "20270101T191902Z slf-magus-first",
+    "20270101T192337Z slf-magus-only"
+   ]
+  }
+ ],
+ "magus/magus.bow.standard.failsWhileHolding.cast": [
+  {
+   "value": "Success, Standard, slot spent",
+   "sessions": [
+    "20270101T183417Z slf-magus-first",
+    "20270101T183827Z slf-magus-only",
+    "20270101T190649Z slf-magus-first",
+    "20270101T191119Z slf-magus-only",
+    "20270101T191902Z slf-magus-first",
+    "20270101T192337Z slf-magus-only"
+   ]
+  }
+ ],
+ "magus/magus.bow.standard.failsWhileHolding.opportunity": [
+  {
+   "value": true,
+   "sessions": [
+    "20270101T183417Z slf-magus-first",
+    "20270101T183827Z slf-magus-only",
+    "20270101T190649Z slf-magus-first",
+    "20270101T191119Z slf-magus-only",
+    "20270101T191902Z slf-magus-first",
+    "20270101T192337Z slf-magus-only"
+   ]
+  }
+ ],
+ "magus/magus.bow.standard.failsWhileHolding.strikeBuff": [
+  {
+   "value": "seen True, afterwards True",
+   "sessions": [
+    "20270101T183417Z slf-magus-first",
+    "20270101T183827Z slf-magus-only",
+    "20270101T190649Z slf-magus-first",
+    "20270101T191119Z slf-magus-only",
+    "20270101T191902Z slf-magus-first",
+    "20270101T192337Z slf-magus-only"
+   ]
+  }
+ ],
+ "magus/magus.bow.standard.failsWhileHolding.attacks": [
+  {
+   "value": "ordered by the cast 2, next order 1, penalty True, spell casts 1, working 1",
+   "sessions": [
+    "20270101T183417Z slf-magus-first",
+    "20270101T183827Z slf-magus-only"
+   ]
+  },
+  {
+   "value": "ordered by the cast 2, next order 1, penalty True, spell casts 1, working 0, concentration checks 0",
+   "sessions": [
+    "20270101T190649Z slf-magus-first",
+    "20270101T191119Z slf-magus-only",
+    "20270101T191902Z slf-magus-first",
+    "20270101T192337Z slf-magus-only"
+   ]
+  }
+ ],
+ "magus/magus.bow.standard.refusedWhileHolding.cast": [
+  {
+   "value": "Fail, Standard, slot kept",
+   "sessions": [
+    "20270101T183417Z slf-magus-first",
+    "20270101T190649Z slf-magus-first",
+    "20270101T191119Z slf-magus-only",
+    "20270101T191902Z slf-magus-first",
+    "20270101T192337Z slf-magus-only"
+   ]
+  },
+  {
+   "value": "Interrupt, Standard, slot kept",
+   "sessions": [
+    "20270101T183827Z slf-magus-only"
+   ]
+  }
+ ],
+ "magus/magus.bow.standard.refusedWhileHolding.opportunity": [
+  {
+   "value": true,
+   "sessions": [
+    "20270101T183417Z slf-magus-first",
+    "20270101T190649Z slf-magus-first",
+    "20270101T191119Z slf-magus-only",
+    "20270101T191902Z slf-magus-first",
+    "20270101T192337Z slf-magus-only"
+   ]
+  },
+  {
+   "value": false,
+   "sessions": [
+    "20270101T183827Z slf-magus-only"
+   ]
+  }
+ ],
+ "magus/magus.bow.standard.refusedWhileHolding.strikeBuff": [
+  {
+   "value": "seen True, afterwards True",
+   "sessions": [
+    "20270101T183417Z slf-magus-first",
+    "20270101T183827Z slf-magus-only",
+    "20270101T190649Z slf-magus-first",
+    "20270101T191119Z slf-magus-only",
+    "20270101T191902Z slf-magus-first",
+    "20270101T192337Z slf-magus-only"
+   ]
+  }
+ ],
+ "magus/magus.bow.standard.refusedWhileHolding.attacks": [
+  {
+   "value": "ordered by the cast 0, next order 2, penalty True, spell casts 0, working 0",
+   "sessions": [
+    "20270101T183417Z slf-magus-first"
+   ]
+  },
+  {
+   "value": "ordered by the cast 0, next order 2, penalty False, spell casts 0, working 0",
+   "sessions": [
+    "20270101T183827Z slf-magus-only"
+   ]
+  },
+  {
+   "value": "ordered by the cast 0, next order 2, penalty True, spell casts 0, working 0, concentration checks 0",
+   "sessions": [
+    "20270101T190649Z slf-magus-first",
+    "20270101T191119Z slf-magus-only",
+    "20270101T191902Z slf-magus-first",
+    "20270101T192337Z slf-magus-only"
+   ]
+  }
+ ],
+ "magus/magus.bow.swift.works.cast": [
+  {
+   "value": "Success, Swift, slot spent",
+   "sessions": [
+    "20270101T183417Z slf-magus-first",
+    "20270101T183827Z slf-magus-only",
+    "20270101T190649Z slf-magus-first",
+    "20270101T191119Z slf-magus-only",
+    "20270101T191902Z slf-magus-first",
+    "20270101T192337Z slf-magus-only"
+   ]
+  }
+ ],
+ "magus/magus.bow.swift.works.opportunity": [
+  {
+   "value": false,
+   "sessions": [
+    "20270101T183417Z slf-magus-first",
+    "20270101T183827Z slf-magus-only",
+    "20270101T190649Z slf-magus-first",
+    "20270101T191119Z slf-magus-only",
+    "20270101T191902Z slf-magus-first",
+    "20270101T192337Z slf-magus-only"
+   ]
+  }
+ ],
+ "magus/magus.bow.swift.works.strikeBuff": [
+  {
+   "value": "seen False, afterwards False",
+   "sessions": [
+    "20270101T183417Z slf-magus-first",
+    "20270101T183827Z slf-magus-only",
+    "20270101T190649Z slf-magus-first",
+    "20270101T191119Z slf-magus-only",
+    "20270101T191902Z slf-magus-first",
+    "20270101T192337Z slf-magus-only"
+   ]
+  }
+ ],
+ "magus/magus.bow.swift.works.attacks": [
+  {
+   "value": "ordered by the cast 0, next order 1, penalty False, spell casts 1, working 1",
+   "sessions": [
+    "20270101T183417Z slf-magus-first",
+    "20270101T183827Z slf-magus-only"
+   ]
+  },
+  {
+   "value": "ordered by the cast 0, next order 1, penalty False, spell casts 1, working 1, concentration checks 0",
+   "sessions": [
+    "20270101T190649Z slf-magus-first",
+    "20270101T191119Z slf-magus-only",
+    "20270101T191902Z slf-magus-first",
+    "20270101T192337Z slf-magus-only"
+   ]
+  }
+ ],
+ "magus/magus.bow.swift.fails.cast": [
+  {
+   "value": "Fail, Swift, slot spent",
+   "sessions": [
+    "20270101T183417Z slf-magus-first",
+    "20270101T183827Z slf-magus-only",
+    "20270101T190649Z slf-magus-first",
+    "20270101T191119Z slf-magus-only",
+    "20270101T191902Z slf-magus-first",
+    "20270101T192337Z slf-magus-only"
+   ]
+  }
+ ],
+ "magus/magus.bow.swift.fails.opportunity": [
+  {
+   "value": false,
+   "sessions": [
+    "20270101T183417Z slf-magus-first",
+    "20270101T183827Z slf-magus-only",
+    "20270101T190649Z slf-magus-first",
+    "20270101T191119Z slf-magus-only",
+    "20270101T191902Z slf-magus-first",
+    "20270101T192337Z slf-magus-only"
+   ]
+  }
+ ],
+ "magus/magus.bow.swift.fails.strikeBuff": [
+  {
+   "value": "seen False, afterwards False",
+   "sessions": [
+    "20270101T183417Z slf-magus-first",
+    "20270101T183827Z slf-magus-only",
+    "20270101T190649Z slf-magus-first",
+    "20270101T191119Z slf-magus-only",
+    "20270101T191902Z slf-magus-first",
+    "20270101T192337Z slf-magus-only"
+   ]
+  }
+ ],
+ "magus/magus.bow.swift.fails.attacks": [
+  {
+   "value": "ordered by the cast 0, next order 1, penalty False, spell casts 1, working 0",
+   "sessions": [
+    "20270101T183417Z slf-magus-first",
+    "20270101T183827Z slf-magus-only"
+   ]
+  },
+  {
+   "value": "ordered by the cast 0, next order 1, penalty False, spell casts 1, working 0, concentration checks 0",
+   "sessions": [
+    "20270101T190649Z slf-magus-first",
+    "20270101T191119Z slf-magus-only",
+    "20270101T191902Z slf-magus-first",
+    "20270101T192337Z slf-magus-only"
+   ]
+  }
+ ],
+ "magus/magus.bow.fullRound.works.cast": [
+  {
+   "value": "Success, Standard full-round, slot spent",
+   "sessions": [
+    "20270101T183417Z slf-magus-first",
+    "20270101T183827Z slf-magus-only",
+    "20270101T190649Z slf-magus-first",
+    "20270101T191119Z slf-magus-only",
+    "20270101T191902Z slf-magus-first",
+    "20270101T192337Z slf-magus-only"
+   ]
+  }
+ ],
+ "magus/magus.bow.fullRound.works.opportunity": [
+  {
+   "value": false,
+   "sessions": [
+    "20270101T183417Z slf-magus-first",
+    "20270101T183827Z slf-magus-only",
+    "20270101T190649Z slf-magus-first",
+    "20270101T191119Z slf-magus-only",
+    "20270101T191902Z slf-magus-first",
+    "20270101T192337Z slf-magus-only"
+   ]
+  }
+ ],
+ "magus/magus.bow.fullRound.works.strikeBuff": [
+  {
+   "value": "seen False, afterwards False",
+   "sessions": [
+    "20270101T183417Z slf-magus-first",
+    "20270101T183827Z slf-magus-only",
+    "20270101T190649Z slf-magus-first",
+    "20270101T191119Z slf-magus-only",
+    "20270101T191902Z slf-magus-first",
+    "20270101T192337Z slf-magus-only"
+   ]
+  }
+ ],
+ "magus/magus.bow.fullRound.works.attacks": [
+  {
+   "value": "ordered by the cast 0, next order 1, penalty False, spell casts 1, working 1",
+   "sessions": [
+    "20270101T183417Z slf-magus-first",
+    "20270101T183827Z slf-magus-only"
+   ]
+  },
+  {
+   "value": "ordered by the cast 0, next order 1, penalty False, spell casts 1, working 1, concentration checks 0",
+   "sessions": [
+    "20270101T190649Z slf-magus-first",
+    "20270101T191119Z slf-magus-only",
+    "20270101T191902Z slf-magus-first",
+    "20270101T192337Z slf-magus-only"
+   ]
+  }
+ ],
+ "magus/magus.bow.fullRound.fails.cast": [
+  {
+   "value": "Fail, Standard full-round, slot spent",
+   "sessions": [
+    "20270101T183417Z slf-magus-first",
+    "20270101T183827Z slf-magus-only",
+    "20270101T190649Z slf-magus-first",
+    "20270101T191119Z slf-magus-only",
+    "20270101T191902Z slf-magus-first",
+    "20270101T192337Z slf-magus-only"
+   ]
+  }
+ ],
+ "magus/magus.bow.fullRound.fails.opportunity": [
+  {
+   "value": false,
+   "sessions": [
+    "20270101T183417Z slf-magus-first",
+    "20270101T183827Z slf-magus-only",
+    "20270101T190649Z slf-magus-first",
+    "20270101T191119Z slf-magus-only",
+    "20270101T191902Z slf-magus-first",
+    "20270101T192337Z slf-magus-only"
+   ]
+  }
+ ],
+ "magus/magus.bow.fullRound.fails.strikeBuff": [
+  {
+   "value": "seen False, afterwards False",
+   "sessions": [
+    "20270101T183417Z slf-magus-first",
+    "20270101T183827Z slf-magus-only",
+    "20270101T190649Z slf-magus-first",
+    "20270101T191119Z slf-magus-only",
+    "20270101T191902Z slf-magus-first",
+    "20270101T192337Z slf-magus-only"
+   ]
+  }
+ ],
+ "magus/magus.bow.fullRound.fails.attacks": [
+  {
+   "value": "ordered by the cast 0, next order 1, penalty False, spell casts 1, working 0",
+   "sessions": [
+    "20270101T183417Z slf-magus-first",
+    "20270101T183827Z slf-magus-only"
+   ]
+  },
+  {
+   "value": "ordered by the cast 0, next order 1, penalty False, spell casts 1, working 0, concentration checks 0",
+   "sessions": [
+    "20270101T190649Z slf-magus-first",
+    "20270101T191119Z slf-magus-only",
+    "20270101T191902Z slf-magus-first",
+    "20270101T192337Z slf-magus-only"
+   ]
+  }
+ ],
+ "magus/magus.sword.standard.losesConcentration.cast": [
+  {
+   "value": "Fail, Standard, slot spent",
+   "sessions": [
+    "20270101T190649Z slf-magus-first",
+    "20270101T191119Z slf-magus-only",
+    "20270101T191902Z slf-magus-first",
+    "20270101T192337Z slf-magus-only"
+   ]
+  }
+ ],
+ "magus/magus.sword.standard.losesConcentration.opportunity": [
+  {
+   "value": true,
+   "sessions": [
+    "20270101T190649Z slf-magus-first",
+    "20270101T191119Z slf-magus-only",
+    "20270101T191902Z slf-magus-first",
+    "20270101T192337Z slf-magus-only"
+   ]
+  }
+ ],
+ "magus/magus.sword.standard.losesConcentration.strikeBuff": [
+  {
+   "value": "seen False, afterwards False",
+   "sessions": [
+    "20270101T190649Z slf-magus-first",
+    "20270101T191119Z slf-magus-only",
+    "20270101T191902Z slf-magus-first",
+    "20270101T192337Z slf-magus-only"
+   ]
+  }
+ ],
+ "magus/magus.sword.standard.losesConcentration.attacks": [
+  {
+   "value": "ordered by the cast 0, next order 1, penalty True, spell casts 0, working 0, concentration checks 2",
+   "sessions": [
+    "20270101T190649Z slf-magus-first",
+    "20270101T191119Z slf-magus-only",
+    "20270101T191902Z slf-magus-first",
+    "20270101T192337Z slf-magus-only"
+   ]
+  }
+ ],
+ "magus/magus.sword.standard.weaponGone.cast": [
+  {
+   "value": "Interrupt, Standard, slot kept",
+   "sessions": [
+    "20270101T190649Z slf-magus-first",
+    "20270101T191119Z slf-magus-only",
+    "20270101T191902Z slf-magus-first",
+    "20270101T192337Z slf-magus-only"
+   ]
+  }
+ ],
+ "magus/magus.sword.standard.weaponGone.opportunity": [
+  {
+   "value": false,
+   "sessions": [
+    "20270101T190649Z slf-magus-first",
+    "20270101T191119Z slf-magus-only",
+    "20270101T191902Z slf-magus-first",
+    "20270101T192337Z slf-magus-only"
+   ]
+  }
+ ],
+ "magus/magus.sword.standard.weaponGone.strikeBuff": [
+  {
+   "value": "seen False, afterwards False",
+   "sessions": [
+    "20270101T190649Z slf-magus-first",
+    "20270101T191119Z slf-magus-only",
+    "20270101T191902Z slf-magus-first",
+    "20270101T192337Z slf-magus-only"
+   ]
+  }
+ ],
+ "magus/magus.sword.standard.weaponGone.attacks": [
+  {
+   "value": "ordered by the cast 0, next order 1, penalty False, spell casts 0, working 0, concentration checks 0",
+   "sessions": [
+    "20270101T190649Z slf-magus-first",
+    "20270101T191119Z slf-magus-only",
+    "20270101T191902Z slf-magus-first",
+    "20270101T192337Z slf-magus-only"
+   ]
+  }
+ ],
+ "magus/magus.bow.standard.losesConcentration.cast": [
+  {
+   "value": "Success, Standard, slot spent",
+   "sessions": [
+    "20270101T190649Z slf-magus-first",
+    "20270101T191119Z slf-magus-only",
+    "20270101T191902Z slf-magus-first",
+    "20270101T192337Z slf-magus-only"
+   ]
+  }
+ ],
+ "magus/magus.bow.standard.losesConcentration.opportunity": [
+  {
+   "value": true,
+   "sessions": [
+    "20270101T190649Z slf-magus-first",
+    "20270101T191119Z slf-magus-only",
+    "20270101T191902Z slf-magus-first",
+    "20270101T192337Z slf-magus-only"
+   ]
+  }
+ ],
+ "magus/magus.bow.standard.losesConcentration.strikeBuff": [
+  {
+   "value": "seen True, afterwards True",
+   "sessions": [
+    "20270101T190649Z slf-magus-first",
+    "20270101T191119Z slf-magus-only",
+    "20270101T191902Z slf-magus-first",
+    "20270101T192337Z slf-magus-only"
+   ]
+  }
+ ],
+ "magus/magus.bow.standard.losesConcentration.attacks": [
+  {
+   "value": "ordered by the cast 2, next order 1, penalty True, spell casts 1, working 1, concentration checks 0",
+   "sessions": [
+    "20270101T190649Z slf-magus-first",
+    "20270101T191119Z slf-magus-only",
+    "20270101T191902Z slf-magus-first",
+    "20270101T192337Z slf-magus-only"
+   ]
+  }
+ ],
+ "magus/magus.bow.standard.weaponGone.cast": [
+  {
+   "value": "Interrupt, Standard, slot kept",
+   "sessions": [
+    "20270101T190649Z slf-magus-first",
+    "20270101T191119Z slf-magus-only",
+    "20270101T191902Z slf-magus-first",
+    "20270101T192337Z slf-magus-only"
+   ]
+  }
+ ],
+ "magus/magus.bow.standard.weaponGone.opportunity": [
+  {
+   "value": false,
+   "sessions": [
+    "20270101T190649Z slf-magus-first",
+    "20270101T191119Z slf-magus-only",
+    "20270101T191902Z slf-magus-first",
+    "20270101T192337Z slf-magus-only"
+   ]
+  }
+ ],
+ "magus/magus.bow.standard.weaponGone.strikeBuff": [
+  {
+   "value": "seen False, afterwards False",
+   "sessions": [
+    "20270101T190649Z slf-magus-first",
+    "20270101T191119Z slf-magus-only",
+    "20270101T191902Z slf-magus-first",
+    "20270101T192337Z slf-magus-only"
+   ]
+  }
+ ],
+ "magus/magus.bow.standard.weaponGone.attacks": [
+  {
+   "value": "ordered by the cast 0, next order 0, penalty False, spell casts 0, working 0, concentration checks 0",
+   "sessions": [
+    "20270101T190649Z slf-magus-first"
+   ]
+  },
+  {
+   "value": "ordered by the cast 0, next order 1, penalty False, spell casts 0, working 0, concentration checks 0",
+   "sessions": [
+    "20270101T191119Z slf-magus-only",
+    "20270101T191902Z slf-magus-first",
+    "20270101T192337Z slf-magus-only"
+   ]
+  }
+ ]
+}

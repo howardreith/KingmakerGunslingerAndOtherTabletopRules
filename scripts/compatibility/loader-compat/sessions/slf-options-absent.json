@@ -1,0 +1,149 @@
+{
+  "name": "slf-options-absent",
+  "description": "This mod alone: the same checks.",
+  "ownerMods": [],
+  "fixtureSaves": [
+    "KMCS_AFTER_NORMAL_012_MODONLY.zks"
+  ],
+  "launches": [
+    {
+      "label": "numbers",
+      "conditions": {},
+      "expectLog": {
+        "once": [
+          "[blueprints][initialize.start]",
+          "[blueprints][initialize.complete]",
+          "stolen-lands-daze.settled"
+        ],
+        "absent": [
+          "initialize.failed",
+          "initialize.root-cause",
+          "rollback",
+          "stolen-lands-daze.unavailable",
+          "Error while loading Harmony patches"
+        ]
+      },
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgStolenLandsDaze",
+            "label": "tables",
+            "match": "tables",
+            "timeoutSeconds": 900,
+            "invariants": {
+              "windows": "own"
+            },
+            "continueOnFailure": true
+          },
+          {
+            "op": "kmgStolenLandsDaze",
+            "label": "mechanics",
+            "match": "mechanics",
+            "timeoutSeconds": 900,
+            "invariants": {
+              "windows": "own"
+            },
+            "continueOnFailure": true
+          },
+          {
+            "op": "kmgStolenLandsDaze",
+            "label": "charge",
+            "match": "charge",
+            "timeoutSeconds": 900,
+            "invariants": {
+              "windows": "own"
+            },
+            "continueOnFailure": true
+          },
+          {
+            "op": "kmgStolenLandsDaze",
+            "label": "speed",
+            "match": "speed",
+            "timeoutSeconds": 900,
+            "invariants": {
+              "windows": "own"
+            },
+            "continueOnFailure": true
+          }
+        ]
+      }
+    },
+    {
+      "label": "bodies",
+      "conditions": {},
+      "expectLog": {
+        "once": [
+          "[blueprints][initialize.start]",
+          "[blueprints][initialize.complete]",
+          "stolen-lands-daze.settled"
+        ],
+        "absent": [
+          "initialize.failed",
+          "initialize.root-cause",
+          "rollback",
+          "stolen-lands-daze.unavailable",
+          "Error while loading Harmony patches"
+        ]
+      },
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgStolenLandsDaze",
+            "label": "stance",
+            "match": "stance",
+            "timeoutSeconds": 900,
+            "invariants": {
+              "windows": "own"
+            },
+            "continueOnFailure": true
+          },
+          {
+            "op": "kmgStolenLandsDaze",
+            "label": "compulsion",
+            "match": "compulsion",
+            "timeoutSeconds": 900,
+            "invariants": {
+              "windows": "own"
+            },
+            "continueOnFailure": true
+          }
+        ]
+      }
+    },
+    {
+      "label": "undead",
+      "conditions": {},
+      "expectLog": {
+        "once": [
+          "[blueprints][initialize.start]",
+          "[blueprints][initialize.complete]",
+          "stolen-lands-daze.settled"
+        ],
+        "absent": [
+          "initialize.failed",
+          "initialize.root-cause",
+          "rollback",
+          "stolen-lands-daze.unavailable",
+          "Error while loading Harmony patches"
+        ]
+      },
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgStolenLandsDaze",
+            "label": "undead",
+            "match": "undead",
+            "timeoutSeconds": 1200,
+            "invariants": {
+              "windows": "own"
+            },
+            "continueOnFailure": true
+          }
+        ]
+      }
+    }
+  ]
+}

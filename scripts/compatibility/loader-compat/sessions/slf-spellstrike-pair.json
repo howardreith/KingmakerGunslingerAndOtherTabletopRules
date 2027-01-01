@@ -1,0 +1,52 @@
+{
+  "name": "slf-spellstrike-pair",
+  "description": "Only the two mods: an Eldritch Archer with a pistol, its ammunition, reloads, damage and refused orders.",
+  "ownerMods": [],
+  "stolenLands": {
+    "distribution": "nexus-512-1.0.0",
+    "folder": "AStolenLandsFixes"
+  },
+  "fixtureSaves": [
+    "KMCS_AFTER_NORMAL_012_MODONLY.zks"
+  ],
+  "launches": [
+    {
+      "label": "spellstrike",
+      "conditions": {},
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "once": [
+          "[blueprints][initialize.start]",
+          "[blueprints][initialize.complete]",
+          "stolen-lands-daze.settled"
+        ],
+        "absent": [
+          "initialize.failed",
+          "initialize.root-cause",
+          "rollback",
+          "stolen-lands-daze.unavailable",
+          "Error while loading Harmony patches"
+        ]
+      },
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "reporterSpellstrike",
+            "match": "reporterSpellstrike",
+            "timeoutSeconds": 900,
+            "invariants": {
+              "class": "abca4797366d4df0831a418eee39069a",
+              "grit": "9876b3e744dd422b9c259d19861ad222",
+              "product": "candidate"
+            },
+            "continueOnFailure": true
+          }
+        ]
+      }
+    }
+  ]
+}

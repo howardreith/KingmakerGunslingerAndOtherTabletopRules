@@ -1,0 +1,56 @@
+{
+  "name": "slf-only",
+  "description": "Stolen Lands Fixes without this mod: its own Daze window and outcomes.",
+  "ownerMods": [],
+  "stolenLands": {
+    "distribution": "nexus-512-1.0.0",
+    "folder": "AStolenLandsFixes"
+  },
+  "modsOff": [
+    "KingmakerGunslinger"
+  ],
+  "fixtureSaves": [
+    "KMCS_AFTER_NORMAL_012_MODONLY.zks"
+  ],
+  "launches": [
+    {
+      "label": "provider",
+      "conditions": {},
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgStolenLandsDaze",
+            "label": "windows",
+            "match": "windows",
+            "timeoutSeconds": 900,
+            "invariants": {
+              "windows": "provider"
+            },
+            "continueOnFailure": true
+          },
+          {
+            "op": "kmgStolenLandsDaze",
+            "label": "outcomes",
+            "match": "outcomes",
+            "timeoutSeconds": 900,
+            "invariants": {
+              "windows": "provider"
+            },
+            "continueOnFailure": true
+          },
+          {
+            "op": "kmgStolenLandsDaze",
+            "label": "queues",
+            "match": "queues",
+            "timeoutSeconds": 900,
+            "invariants": {
+              "windows": "provider"
+            },
+            "continueOnFailure": true
+          }
+        ]
+      }
+    }
+  ]
+}

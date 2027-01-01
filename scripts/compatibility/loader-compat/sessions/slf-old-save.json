@@ -1,0 +1,55 @@
+{
+  "name": "slf-old-save",
+  "description": "The save of slf-save-before, loaded with the repaired version beside Stolen Lands Fixes.",
+  "ownerMods": [],
+  "stolenLands": {
+    "distribution": "nexus-512-1.0.0",
+    "folder": "AStolenLandsFixes"
+  },
+  "fixtureSaves": [
+    "SLF_BEFORE.zks",
+    "kmg-stolen-lands-persisted.json"
+  ],
+  "launches": [
+    {
+      "label": "persist-check",
+      "conditions": {
+        "observeStolenLandsDaze": "true"
+      },
+      "harness": {
+        "save": "SLF_BEFORE.zks",
+        "steps": [
+          {
+            "op": "kmgInitialization",
+            "label": "completed",
+            "expect": "completed"
+          },
+          {
+            "op": "kmgStolenLandsDaze",
+            "label": "persistCheck",
+            "match": "persistCheck",
+            "timeoutSeconds": 900,
+            "invariants": {
+              "windows": "shared"
+            },
+            "continueOnFailure": true
+          }
+        ]
+      },
+      "expectLog": {
+        "once": [
+          "[blueprints][initialize.start]",
+          "[blueprints][initialize.complete]",
+          "stolen-lands-daze.settled"
+        ],
+        "absent": [
+          "initialize.failed",
+          "initialize.root-cause",
+          "rollback",
+          "stolen-lands-daze.unavailable",
+          "Error while loading Harmony patches"
+        ]
+      }
+    }
+  ]
+}

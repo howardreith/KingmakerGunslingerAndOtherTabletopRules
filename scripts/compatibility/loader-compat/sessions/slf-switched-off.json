@@ -1,0 +1,92 @@
+{
+  "name": "slf-switched-off",
+  "description": "Stolen Lands Fixes is installed and switched off in the mod manager: both Daze spells as released.",
+  "ownerMods": [],
+  "stolenLands": {
+    "distribution": "nexus-512-1.0.0",
+    "folder": "AStolenLandsFixes"
+  },
+  "modsOff": [
+    "StolenLandsFixes"
+  ],
+  "fixtureSaves": [
+    "KMCS_AFTER_NORMAL_012_MODONLY.zks"
+  ],
+  "launches": [
+    {
+      "label": "inactive",
+      "conditions": {
+        "observeStolenLandsDaze": "true"
+      },
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgInitialization",
+            "label": "completed",
+            "expect": "completed"
+          },
+          {
+            "op": "kmgStolenLandsGraph",
+            "label": "graph",
+            "invariants": {
+              "build.count": "1",
+              "build.returned": "true",
+              "own.present": "true",
+              "own.executables": "1",
+              "own.marker.grants": "0",
+              "own.own.targeting": "true",
+              "own.sharesObjectsWithNative": "0",
+              "library.identitiesOnce": "5",
+              "marker.registered": "false",
+              "native.marker.targeting": "false",
+              "native.own.targeting": "false",
+              "native.own.guard": "false",
+              "own.marker.targeting": "false",
+              "own.marker.guard": "false",
+              "product.disposition": "absent",
+              "provider.active": "false",
+              "te.gunslingerOffered": "true",
+              "provider.libraryPatches": "0"
+            },
+            "continueOnFailure": true
+          },
+          {
+            "op": "kmgStolenLandsDaze",
+            "label": "outcomes",
+            "match": "outcomes",
+            "timeoutSeconds": 900,
+            "invariants": {
+              "windows": "own"
+            },
+            "continueOnFailure": true
+          },
+          {
+            "op": "kmgStolenLandsDaze",
+            "label": "queues",
+            "match": "queues",
+            "timeoutSeconds": 900,
+            "invariants": {
+              "windows": "own"
+            },
+            "continueOnFailure": true
+          }
+        ]
+      },
+      "expectLog": {
+        "once": [
+          "[blueprints][initialize.start]",
+          "[blueprints][initialize.complete]",
+          "stolen-lands-daze.settled"
+        ],
+        "absent": [
+          "initialize.failed",
+          "initialize.root-cause",
+          "rollback",
+          "stolen-lands-daze.unavailable",
+          "Error while loading Harmony patches"
+        ]
+      }
+    }
+  ]
+}

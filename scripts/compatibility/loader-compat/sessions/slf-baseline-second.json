@@ -1,0 +1,58 @@
+{
+  "name": "slf-baseline-second",
+  "description": "Unrepaired v0.0.223 loading before Stolen Lands Fixes: it starts, and neither Daze respects the other's one-minute window. The window checks are expected to fail.",
+  "ownerMods": [],
+  "stolenLands": {
+    "distribution": "lab-774a7a94",
+    "folder": "StolenLandsFixes"
+  },
+  "fixtureSaves": [
+    "KMCS_AFTER_NORMAL_012_MODONLY.zks"
+  ],
+  "launches": [
+    {
+      "label": "windows",
+      "conditions": {
+        "observeStolenLandsDaze": "true"
+      },
+      "expectHarnessFailure": [
+        "wizard 1 then lillend 1",
+        "lillend 1 then wizard 1"
+      ],
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgInitialization",
+            "label": "completed",
+            "expect": "completed"
+          },
+          {
+            "op": "kmgStolenLandsGraph",
+            "label": "graph",
+            "invariants": {
+              "provider.active": "true",
+              "build.count": "1",
+              "build.nativeAlreadyFixed": "false",
+              "build.returned": "true",
+              "native.marker.targeting": "true",
+              "native.own.targeting": "false",
+              "own.marker.targeting": "false",
+              "stagHelmet.replaced": "true",
+              "library.identitiesOnce": "5"
+            }
+          },
+          {
+            "op": "kmgStolenLandsDaze",
+            "label": "windows",
+            "match": "windows",
+            "timeoutSeconds": 420,
+            "invariants": {
+              "windows": "shared"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

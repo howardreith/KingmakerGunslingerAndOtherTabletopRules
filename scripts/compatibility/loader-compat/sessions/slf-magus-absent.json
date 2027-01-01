@@ -1,0 +1,43 @@
+{
+  "name": "slf-magus-absent",
+  "description": "This mod alone: Spell Combat and Spellstrike with casts that work, fail and are refused.",
+  "ownerMods": [],
+  "fixtureSaves": [
+    "KMCS_AFTER_NORMAL_012_MODONLY.zks"
+  ],
+  "launches": [
+    {
+      "label": "magus",
+      "conditions": {},
+      "expectLog": {
+        "once": [
+          "[blueprints][initialize.start]",
+          "[blueprints][initialize.complete]",
+          "stolen-lands-daze.settled"
+        ],
+        "absent": [
+          "initialize.failed",
+          "initialize.root-cause",
+          "rollback",
+          "stolen-lands-daze.unavailable",
+          "Error while loading Harmony patches"
+        ]
+      },
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgStolenLandsDaze",
+            "label": "magus",
+            "match": "magus",
+            "timeoutSeconds": 1200,
+            "invariants": {
+              "windows": "own"
+            },
+            "continueOnFailure": true
+          }
+        ]
+      }
+    }
+  ]
+}

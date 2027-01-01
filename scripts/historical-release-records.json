@@ -55,6 +55,15 @@
       "packageSha256": "8c575edd92e46fd3c73a6b17d6257ddc8626543d790ee054c343402e03401468",
       "dllSha256": "eaae583afab2f779f40cdca20229c2ed963e8e7408d45793ab16e50accd8d332",
       "dllMvid": "1b7ee630-8952-42dc-a4d1-1fae141900b0"
+    },
+    {
+      "version": "0.0.223",
+      "tag": "v0.0.223",
+      "tagCommit": "2b7528ee5fc65dfc7e5236d84435a93b3222e2a3",
+      "asset": "KingmakerGunslinger-0.0.223-fewer-pauses.zip",
+      "packageSha256": "a621840ab437066658766e8871b6a779a025556f0101f3af5fe3a6d35c697d63",
+      "dllSha256": "87b5de4504aa074a0eb0ff3542b83f7fe28057e5eb633565cd1db8399f51d44f",
+      "dllMvid": "a7c3d532-c2ee-476e-b305-7fc8c7aa2f89"
     }
   ]
 }

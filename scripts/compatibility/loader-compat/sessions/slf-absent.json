@@ -1,0 +1,225 @@
+{
+  "name": "slf-absent",
+  "description": "Without Stolen Lands Fixes: both Daze spells as released.",
+  "ownerMods": [],
+  "fixtureSaves": [
+    "KMCS_AFTER_NORMAL_012_MODONLY.zks"
+  ],
+  "launches": [
+    {
+      "label": "windows",
+      "conditions": {
+        "observeStolenLandsDaze": "true"
+      },
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgInitialization",
+            "label": "completed",
+            "expect": "completed"
+          },
+          {
+            "op": "kmgStolenLandsGraph",
+            "label": "graph",
+            "invariants": {
+              "build.count": "1",
+              "build.returned": "true",
+              "own.present": "true",
+              "own.executables": "1",
+              "own.marker.grants": "0",
+              "own.own.targeting": "true",
+              "own.sharesObjectsWithNative": "0",
+              "library.identitiesOnce": "5",
+              "marker.registered": "false",
+              "native.marker.targeting": "false",
+              "native.own.targeting": "false",
+              "native.own.guard": "false",
+              "own.marker.targeting": "false",
+              "own.marker.guard": "false",
+              "product.disposition": "absent",
+              "provider.active": "false",
+              "te.gunslingerOffered": "true",
+              "provider.libraryPatches": "0"
+            },
+            "continueOnFailure": true
+          },
+          {
+            "op": "kmgStolenLandsDaze",
+            "label": "windows",
+            "match": "windows",
+            "timeoutSeconds": 900,
+            "invariants": {
+              "windows": "own"
+            },
+            "continueOnFailure": true
+          }
+        ]
+      },
+      "expectLog": {
+        "once": [
+          "[blueprints][initialize.start]",
+          "[blueprints][initialize.complete]",
+          "stolen-lands-daze.settled"
+        ],
+        "absent": [
+          "initialize.failed",
+          "initialize.root-cause",
+          "rollback",
+          "stolen-lands-daze.unavailable",
+          "Error while loading Harmony patches"
+        ]
+      }
+    },
+    {
+      "label": "outcomes-queues",
+      "conditions": {
+        "observeStolenLandsDaze": "true"
+      },
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgStolenLandsDaze",
+            "label": "outcomes",
+            "match": "outcomes",
+            "timeoutSeconds": 900,
+            "invariants": {
+              "windows": "own"
+            },
+            "continueOnFailure": true
+          },
+          {
+            "op": "kmgStolenLandsDaze",
+            "label": "queues",
+            "match": "queues",
+            "timeoutSeconds": 900,
+            "invariants": {
+              "windows": "own"
+            },
+            "continueOnFailure": true
+          },
+          {
+            "op": "kmgStolenLandsDaze",
+            "label": "casterGone",
+            "match": "casterGone",
+            "timeoutSeconds": 900,
+            "invariants": {
+              "windows": "own"
+            },
+            "continueOnFailure": true
+          }
+        ]
+      },
+      "expectLog": {
+        "once": [
+          "[blueprints][initialize.start]",
+          "[blueprints][initialize.complete]",
+          "stolen-lands-daze.settled"
+        ],
+        "absent": [
+          "initialize.failed",
+          "initialize.root-cause",
+          "rollback",
+          "stolen-lands-daze.unavailable",
+          "Error while loading Harmony patches"
+        ]
+      }
+    },
+    {
+      "label": "lillend-cantrips",
+      "product": {
+        "scenario": "disposable-expanded-summoning-sprint32-native-review",
+        "parameters": {
+          "reviewPhase": "lillend-cantrips"
+        },
+        "timeoutSeconds": 1200
+      },
+      "expectLog": {
+        "once": [
+          "[blueprints][initialize.start]",
+          "[blueprints][initialize.complete]",
+          "stolen-lands-daze.settled"
+        ],
+        "absent": [
+          "initialize.failed",
+          "initialize.root-cause",
+          "rollback",
+          "stolen-lands-daze.unavailable",
+          "Error while loading Harmony patches"
+        ]
+      }
+    },
+    {
+      "label": "persist-write",
+      "conditions": {
+        "observeStolenLandsDaze": "true"
+      },
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgStolenLandsDaze",
+            "label": "persistWrite",
+            "match": "persistWrite",
+            "timeoutSeconds": 900,
+            "invariants": {
+              "windows": "own",
+              "save": "KMGSLF"
+            },
+            "continueOnFailure": true
+          }
+        ]
+      },
+      "expectLog": {
+        "once": [
+          "[blueprints][initialize.start]",
+          "[blueprints][initialize.complete]",
+          "stolen-lands-daze.settled"
+        ],
+        "absent": [
+          "initialize.failed",
+          "initialize.root-cause",
+          "rollback",
+          "stolen-lands-daze.unavailable",
+          "Error while loading Harmony patches"
+        ]
+      }
+    },
+    {
+      "label": "persist-check",
+      "conditions": {
+        "observeStolenLandsDaze": "true"
+      },
+      "harness": {
+        "save": "$written:KMGSLF",
+        "steps": [
+          {
+            "op": "kmgStolenLandsDaze",
+            "label": "persistCheck",
+            "match": "persistCheck",
+            "timeoutSeconds": 900,
+            "invariants": {
+              "windows": "own"
+            },
+            "continueOnFailure": true
+          }
+        ]
+      },
+      "expectLog": {
+        "once": [
+          "[blueprints][initialize.start]",
+          "[blueprints][initialize.complete]",
+          "stolen-lands-daze.settled"
+        ],
+        "absent": [
+          "initialize.failed",
+          "initialize.root-cause",
+          "rollback",
+          "stolen-lands-daze.unavailable",
+          "Error while loading Harmony patches"
+        ]
+      }
+    }
+  ]
+}

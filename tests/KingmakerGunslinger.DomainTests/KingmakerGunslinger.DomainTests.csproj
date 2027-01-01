@@ -671,6 +671,8 @@
     <Compile Include="SwallowD2ObserverTests.cs" />
     <Compile Include="..\..\tools\LoaderCompatHarness\SwallowSaveTerminal.cs"><Link>LoaderCompatHarness\SwallowSaveTerminal.cs</Link></Compile>
     <Compile Include="LoaderCompatProbeLifecycleTests.cs" />
+    <Compile Include="ExpectedIdentityTests.cs" />
+    <Compile Include="..\..\tools\LoaderCompatHarness\ExpectedIdentity.cs"><Link>LoaderCompatHarness\ExpectedIdentity.cs</Link></Compile>
     <Compile Include="DeadeyeRearmObservationTests.cs" />
     <Compile Include="GunslingerDodgeScenarioVerdictTests.cs" />
     <Compile Include="PresentationAuditTests.cs" />
@@ -794,7 +796,9 @@
     <Compile Include="FirearmFeatIconTests.cs" />
     <Compile Include="ScrollItemIconTests.cs" />
     <Compile Include="FighterFirearmTrainingTests.cs" />
+    <Compile Include="StolenLandsDazeTests.cs" />
     <Compile Include="..\..\src\KingmakerGunslinger\Feats\FirearmWeaponGroupPolicy.cs"><Link>Feats\FirearmWeaponGroupPolicy.cs</Link></Compile>
+    <Compile Include="..\..\src\KingmakerGunslinger\Summoning\StolenLandsDazeContract.cs"><Link>Summoning\StolenLandsDazeContract.cs</Link></Compile>
     <Compile Include="..\..\src\KingmakerGunslinger\Feats\FirearmCategoryIsolationPolicy.cs"><Link>Feats\FirearmCategoryIsolationPolicy.cs</Link></Compile>
     <Compile Include="..\..\src\KingmakerGunslinger\Feats\FirearmNativeMonogramPolicy.cs"><Link>Feats\FirearmNativeMonogramPolicy.cs</Link></Compile>
     <Compile Include="NativeRacialActionIconFixtureTests.cs" />

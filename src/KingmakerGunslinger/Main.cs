@@ -131,6 +131,7 @@ namespace KingmakerGunslinger
                 AidAnotherOptionalExtensionCoordinator.Install(context);
                 Summoning.AlternateSummoningCoordinator.Install(context);
                 Summoning.Sprint32Suggestion.Install(context);
+                Summoning.StolenLandsDaze.Install(context);
                 Summoning.R5CotwSpells.Install(context);
 
                 // A LoadDictionary call observed during PatchAll is retained and processed

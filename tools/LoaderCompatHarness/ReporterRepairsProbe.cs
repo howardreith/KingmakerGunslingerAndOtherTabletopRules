@@ -362,6 +362,8 @@ namespace KmgLoaderCompatHarness
                     trials.Add(new CastTrial { Name = "reach-crossbow-" + i, Spell = grasp, Touch = true, Reach = true, Crossbow = true });
                 }
             }
+            // The feat that carries a touch spell with the shot belongs to Call of the Wild.
+            if (ResourcesLibrary.TryGetBlueprint("12ebb355c7e34596badbf3cf5b88c30f") == null) Record["withoutReachSpellstrike"] = trials.RemoveAll(trial => trial.Reach);
             var rows = new JObject();
             Record["trials"] = rows;
             WatchRepairs(actor);
