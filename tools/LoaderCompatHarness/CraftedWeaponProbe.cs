@@ -868,7 +868,9 @@ namespace KmgLoaderCompatHarness
             ItemEntityWeapon made = Game.Instance.Player.Inventory.OfType<ItemEntityWeapon>().Single(item => ReferenceEquals(item.Blueprint, CraftedCopy(Firearm("Pistol"), "Enhancement1")));
             Record["pistol"] = CraftOps.Describe(made);
             Record["infusion"] = Infusion(made)?.ToString();
-            Expect(Tokens(made).Length == 1 && Infusion(made) != null && Infusion(made).GetType().Name == "OrdnanceInfusionRecord", "the loaded, infused pistol did not survive the save");
+            // Version 0.0.222 lost the infusion in the upgrade and wrote nothing down about a project's stashed firearm.
+            bool older = ids.TryGetValue("writtenBy", out string writer) && writer == "0.0.222";
+            Expect(Tokens(made).Length == 1 && (older ? Infusion(made) == null : Infusion(made) != null && Infusion(made).GetType().Name == "OrdnanceInfusionRecord"), "the loaded, infused pistol did not survive the save");
             ItemEntityWeapon repaired = Game.Instance.Player.Inventory.OfType<ItemEntityWeapon>().Single(item => ReferenceEquals(item.Blueprint, CraftedCopy(Firearm("Pistol"), "Frost")));
             Record["repairedPistol"] = CraftOps.Describe(repaired);
             Record["repairedCondition"] = FullState(repaired)["condition"];
@@ -882,19 +884,44 @@ namespace KmgLoaderCompatHarness
             ItemEntityWeapon[] stored = stash.OfType<ItemEntityWeapon>().Where(item => item.Blueprint.AssetGuid == pistol).ToArray();
             var row = new JObject { ["pistolsInStash"] = stored.Length, ["inputIsLive"] = stored.Contains(input), ["inputTokens"] = Tokens(input).Length };
             Record["stashedProject"] = row;
-            Expect(stored.Length == 2 && stored.Contains(input) && Tokens(input).Length == 1, "the reloaded project does not point at its own stashed pistol");
-            stash.Transfer(input, Game.Instance.Player.Inventory);
-            row["sameObjectAfterMove"] = ReferenceEquals(input.Collection, Game.Instance.Player.Inventory);
             ModifiableValue arcana = caster.Stats.GetStat(StatType.SkillKnowledgeArcana);
             int skill = arcana.BaseValue;
             arcana.BaseValue = 60;
-            try { Work(caster); }
+            try
+            {
+                if (older)
+                {
+                    // Neither stashed pistol is provably the project's own. It waits, also with both in the bag, and is paid back.
+                    string[] state = stored.Select(item => LoadedWith(item) + " " + string.Join(",", Tokens(item))).ToArray();
+                    Work(caster);
+                    row["message"] = (string)Member(project, "LastMessage");
+                    row["waitsInStash"] = projects.Contains(project) && stored.All(item => ReferenceEquals(item.Collection, stash));
+                    foreach (ItemEntityWeapon item in stored) stash.Transfer(item, Game.Instance.Player.Inventory);
+                    Work(caster);
+                    row["waitsInBag"] = projects.Contains(project) && stored.All(InBag);
+                    long purse = Game.Instance.Player.Money;
+                    row["price"] = Convert.ToInt64(Member(project, "GoldSpent"));
+                    CraftCall("CancelCraftingProject", project);
+                    row["refund"] = Game.Instance.Player.Money - purse;
+                    row["projectsLeft"] = projects.Count;
+                    Expect(stored.Length == 2 && !stored.Contains(input) && ((string)row["message"] ?? "").StartsWith("Waiting for the original") && (bool)row["waitsInStash"] && (bool)row["waitsInBag"] &&
+                        (long)row["price"] > 0 && (long)row["refund"] == (long)row["price"] && projects.Count == 0 && stored.All(InBag) && state.SequenceEqual(stored.Select(item => LoadedWith(item) + " " + string.Join(",", Tokens(item)))),
+                        "the project of the older save did not wait for its pistol and pay back its price: " + row);
+                }
+                else
+                {
+                    Expect(stored.Length == 2 && stored.Contains(input) && Tokens(input).Length == 1, "the reloaded project does not point at its own stashed pistol");
+                    stash.Transfer(input, Game.Instance.Player.Inventory);
+                    row["sameObjectAfterMove"] = ReferenceEquals(input.Collection, Game.Instance.Player.Inventory);
+                    Work(caster);
+                    var finished = (ItemEntityWeapon)Member(project, "ResultItem");
+                    row["projectsLeft"] = projects.Count;
+                    row["message"] = (string)Member(project, "LastMessage");
+                    Expect(projects.Count == 0 && InBag(finished) && Tokens(finished).Length == 1 && stash.OfType<ItemEntityWeapon>().Count(item => item.Blueprint.AssetGuid == pistol) == 1,
+                        "the reloaded project did not finish with its own pistol");
+                }
+            }
             finally { arcana.BaseValue = skill; }
-            var finished = (ItemEntityWeapon)Member(project, "ResultItem");
-            row["projectsLeft"] = projects.Count;
-            row["message"] = (string)Member(project, "LastMessage");
-            Expect(projects.Count == 0 && InBag(finished) && Tokens(finished).Length == 1 && stash.OfType<ItemEntityWeapon>().Count(item => item.Blueprint.AssetGuid == pistol) == 1,
-                "the reloaded project did not finish with its own pistol");
             FindProjectileLane(out Vector3 from, out Vector3 to);
             List<UnitEntityData> silenced = SilenceOthers();
             try

@@ -153,6 +153,13 @@ Changed after `20270101T051201Z` (DATA, `crafted-weapons-cotw`, FAIL, 1 of 2, ca
 - A named copy in a weapon set must add exactly one equipment line to the ownership report. The check had expected one line in all.
   The report also lists an item in hand as inventory, so it gave three, as in the earlier sessions that passed.
 
+Changed after `20270101T064009Z` (DATA, `older-release-read`, FAIL, candidate `7af94fca6`), before the next one:
+
+- C17: the check still expected a project from v0.0.222 to find its stashed pistol. It now expects what the table above says: the
+  project waits, takes neither pistol, and pays back its price when it is cancelled.
+- C17, correction of the table: such a project does not finish when the pistol goes back to the bag, because the save does not say
+  which pistol it was. Cancel it and start it again, as the changelog says.
+
 ## Results
 
 Final product code: `f562201c1`; later commits change records only. "D" is the domain suite and the named gates.

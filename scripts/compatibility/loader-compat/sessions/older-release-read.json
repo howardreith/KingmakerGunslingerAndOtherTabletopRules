@@ -38,7 +38,9 @@
             "match": "craftedSaveCheck",
             "timeoutSeconds": 240,
             "continueOnFailure": true,
-            "invariants": {}
+            "invariants": {
+              "writtenBy": "0.0.222"
+            }
           }
         ]
       }
