@@ -403,6 +403,8 @@ namespace KmgLoaderCompatHarness
         /// One turn of turn-based combat. Nothing in it sets an action counter: what is spent was spent by the reload before. The
         /// firearm is emptied again between the orders, and feats are added, which no player can do in a turn.
         /// The character is the save's own main character: in turns, the game shows the action bar only for members of the party.
+        /// The player's option "end turn automatically" is off here: with it, the game ends the turn as soon as both actions are spent,
+        /// and nobody could look at the button then.
         /// </summary>
         private IEnumerable<object> PriceInOneTurn(string firearm, UnitEntityData actor, UnitEntityData hostile, BlueprintAbility reload,
             ActionWords words, AmmunitionScope ammunition, JObject row, JArray photos)
@@ -411,9 +413,13 @@ namespace KmgLoaderCompatHarness
             CombatController controller = game.TurnBasedCombatController;
             UnitEntityData leader = game.Player.MainCharacter.Value;
             game.IsPaused = true;
+            bool endsByItself = SettingsRoot.Instance.AutoEndTurn.CurrentValue;
+            IDisposable option = tentacles.Hold("the option to end turns automatically", () => SettingsRoot.Instance.AutoEndTurn.CurrentValue = endsByItself);
             ItemEntityWeapon weapon = Equip(actor, Firearm(firearm));
             try
             {
+                SettingsRoot.Instance.AutoEndTurn.CurrentValue = false;
+                row["turnsEndByThemselves"] = new JObject { ["before"] = endsByItself, ["inThisTurn"] = SettingsRoot.Instance.AutoEndTurn.CurrentValue };
                 SetRounds(weapon, false);
                 PaperMode(actor, false);
                 ammunition.Exactly(5, 5, 5);
@@ -508,6 +514,7 @@ namespace KmgLoaderCompatHarness
                 try { if (actor.Body.PrimaryHand.HasItem) actor.Body.PrimaryHand.RemoveItem(false); }
                 finally { Kingmaker.Items.Slots.ItemSlot.IgnoreLock.Release(); }
                 weapon.Dispose();
+                option.Dispose();
             }
             game.IsPaused = false;
             yield return GameSeconds(0.5);
