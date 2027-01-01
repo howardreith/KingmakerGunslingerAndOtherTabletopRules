@@ -346,7 +346,7 @@ namespace KmgLoaderCompatHarness
                 Record["turnBasedSetting"] = turnBased.CurrentValue;
                 // These scripts wait for real time. The machine's own setting decides otherwise. A script about turns sets it
                 // again itself, and the session puts the player's settings back.
-                if ((script.StartsWith("gunChemist", StringComparison.Ordinal) || script == "paperCartridgeFullAttack") && turnBased.CurrentValue)
+                if ((script.StartsWith("gunChemist", StringComparison.Ordinal) || script.StartsWith("paperCartridge", StringComparison.Ordinal)) && turnBased.CurrentValue)
                     turnBased.CurrentValue = false;
                 finishCallOfTheWildCreation = script.StartsWith("gunChemist", StringComparison.Ordinal) &&
                     AppDomain.CurrentDomain.GetAssemblies().Any(value => value.GetName().Name == "CallOfTheWild");
@@ -430,6 +430,7 @@ namespace KmgLoaderCompatHarness
                     case "gunChemistRiderBoundaries": routine = GunChemistRiderBoundaries(); break;
                     case "gunChemistSequenceReloads": routine = GunChemistSequenceReloads(); break;
                     case "paperCartridgeFullAttack": routine = PaperCartridgeFullAttack(); break;
+                    case "paperCartridgeAbandoned": routine = PaperCartridgeAbandoned(); break;
                     case "gunChemistRangedTurn": routine = GunChemistFastOrdnanceTurnBased(true,true); break;
                     case "gunChemistCounterWindows": routine = GunChemistFastOrdnance(true,false,true); break;
                     case "gunChemistPurchaseTurns": routine = GunChemistFastOrdnanceTurnBased(true); break;

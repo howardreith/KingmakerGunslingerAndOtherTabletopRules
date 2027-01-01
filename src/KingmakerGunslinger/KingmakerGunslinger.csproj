@@ -1921,6 +1921,7 @@
     <Compile Include="RuntimeTesting\RuntimeTestRunner.FirearmAdditionalInput.cs" />
     <Compile Include="RuntimeTesting\RuntimeTestRunner.FirearmReviewCoexistence.cs" />
     <Compile Include="RuntimeTesting\RuntimeTestRunner.FirearmReviewCosts.cs" />
+    <Compile Include="RuntimeTesting\RuntimeTestRunner.PaperReloadRefusal.cs" />
     <Compile Include="RuntimeTesting\RuntimeTestRunner.FirearmReviewRetarget.cs" />
     <Compile Include="RuntimeTesting\RuntimeTestRunner.FirearmReviewReloadTurns.cs" />
     <Compile Include="RuntimeTesting\RuntimeTestRunner.FirearmReviewOwnership.cs" />

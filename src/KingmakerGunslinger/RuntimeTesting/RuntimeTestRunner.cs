@@ -10336,7 +10336,7 @@ namespace KingmakerGunslinger.RuntimeTesting
             UnitEntityData unit = null, target = null;
             ItemEntityWeapon weapon = null;
             ActivatableAbility mode = null;
-            bool unstartedRefused = false, autoOff = false, exhausted = false, cleaned = false;
+            bool unstartedRefused = false, faultRejected = false, autoOff = false, exhausted = false, cleaned = false;
             string observed = null;
             try
             {
@@ -10409,7 +10409,27 @@ namespace KingmakerGunslinger.RuntimeTesting
                 };
                 bool eligible = observedExact && ReferenceEquals(observedFirearm.Weapon, weapon) && command.IsFullAttack &&
                     paperStart >= 3 && !command.IsStarted;
-                unstartedRefused = eligible && refuses(1) && refuses(1);
+                string commits;
+                using (var demands = new PaperReloadRefusals(command))
+                {
+                    // The order ends in the same way for a refusal and for a caught fault, so the answer to the demand decides.
+                    Func<bool> refusedAsUnstarted = () =>
+                    {
+                        demands.Commits.Clear();
+                        return refuses(1) && demands.Commits.Count == 1 && demands.Commits[0].RefusedAsUnstarted;
+                    };
+                    bool first = refusedAsUnstarted();
+                    commits = "first[" + string.Join("|", demands.Commits.Select(value => value.ToString()).ToArray()) + "]";
+                    bool second = refusedAsUnstarted();
+                    commits += ";second[" + string.Join("|", demands.Commits.Select(value => value.ToString()).ToArray()) + "]";
+                    unstartedRefused = eligible && first && second;
+
+                    demands.InjectFault = true;
+                    bool looksRefused = refuses(1), accepted = refusedAsUnstarted();
+                    faultRejected = eligible && looksRefused && !accepted;
+                    commits += ";injectedFault[endsTheOrderLikeARefusal=" + looksRefused + ",acceptedAsRefusal=" + accepted + "," +
+                        string.Join("|", demands.Commits.Select(value => value.ToString()).ToArray()) + "]";
+                }
 
                 unit.AutoUseAbility = null;
                 autoOff = refuses(0);
@@ -10421,7 +10441,8 @@ namespace KingmakerGunslinger.RuntimeTesting
                 inventory.Add(ReloadInventoryComponent.LeadBall, 1);
                 exhausted = refuses(0);
                 observed = nativeBoundary + ";fixtureReady=" + eligible + ";cartridges=" + paperStart +
-                    ";orderStarted=" + command.IsStarted + ";unstartedRefused=" + unstartedRefused + ";autoOff=" + autoOff +
+                    ";orderStarted=" + command.IsStarted + ";unstartedRefused=" + unstartedRefused + ";faultRejected=" + faultRejected +
+                    ";" + commits + ";autoOff=" + autoOff +
                     ";exhausted=" + exhausted + ";attempted=" +
                     FreeActionFullAttackReloadPatch.Attempted + ";succeeded=" +
                     FreeActionFullAttackReloadPatch.Succeeded;
@@ -10448,7 +10469,10 @@ namespace KingmakerGunslinger.RuntimeTesting
                 Assertion("paper-full-attack-unstarted-order-refused",
                     "an order that never started loads and spends nothing and ends before an empty shot",
                     observed, unstartedRefused,
-                    "the reload is asked for and refused at the live-order check"),
+                    "each of two demands reaches the commit, belongs to this order, is invalid because the order never started and is answered HandlingNotPerformed"),
+                Assertion("paper-full-attack-fault-is-no-refusal",
+                    "a fault inside the commit ends the order in the same way but is not accepted as the refusal",
+                    observed, faultRejected, "the same verdict with an exception thrown in the commit"),
                 Assertion("paper-full-attack-auto-use-control",
                     "auto-use off ends remaining attacks without cartridge consumption",
                     observed, autoOff, "exact native AutoUseAbility identity"),
@@ -15148,7 +15172,8 @@ namespace KingmakerGunslinger.RuntimeTesting
             RuntimeTestResult reload = RunDisposablePaperCartridgeReload();
             assertions.Add(PaperComprehensiveSlice("reload", reload));
             RuntimeTestResult fullAttack = RunDisposablePaperCartridgeFullAttack();
-            assertions.Add(PaperComprehensiveSlice("full-attack", fullAttack));
+            assertions.Add(PaperComprehensiveSlice("full-attack", fullAttack,
+                "refusals only; reloads that succeed in a live order: loader-compat session paper-cartridge-full-attack"));
             RuntimeTestResult lightning = RunDisposableGunslingerLightningReload();
             assertions.Add(PaperComprehensiveSlice("lightning-reload", lightning));
             RuntimeTestResult misfire = RunDisposablePaperCartridgeMisfire();
@@ -15164,7 +15189,7 @@ namespace KingmakerGunslinger.RuntimeTesting
         }
 
         private static RuntimeTestAssertion PaperComprehensiveSlice(
-            string name, RuntimeTestResult result)
+            string name, RuntimeTestResult result, string scope = null)
         {
             int total = result == null || result.Assertions == null ? 0 : result.Assertions.Count;
             int passed = result == null || result.Assertions == null ? 0 :
@@ -15173,7 +15198,7 @@ namespace KingmakerGunslinger.RuntimeTesting
             return Assertion("paper-comprehensive-" + name,
                 "the complete request-local slice passes and restores external state",
                 "result=" + (result == null ? "null" : result.Status) +
-                    ";assertions=" + passed + "/" + total,
+                    ";assertions=" + passed + "/" + total + (scope == null ? string.Empty : ";scope=" + scope),
                 exact, "composed guarded slice with its own guaranteed cleanup");
         }
 

@@ -1,6 +1,6 @@
 {
   "name": "paper-cartridge-full-attack",
-  "description": "Automatic Paper Cartridge reloads in a real full attack: one early pistol, a free hand and three attacks fire, reload, fire, reload and fire. Controls: auto-use off, the last cartridge, a misfire that breaks the pistol, a target killed by the first shot and a cancelled order. The second launch runs the save-free refusal checks.",
+  "description": "Automatic Paper Cartridge reloads in a real full attack: one early pistol, a free hand and three attacks fire, reload, fire, reload and fire. Controls: auto-use off, the last cartridge, a misfire that breaks the pistol, a target that the test kills after the first roll and an order that the test cancels. Then the script is abandoned after its first shot, once with a release made to fail. The second launch runs the save-free refusal checks.",
   "ownerMods": [],
   "fixtureSaves": [
     "KMCS_AFTER_NORMAL_012_MODONLY.zks"
@@ -33,6 +33,18 @@
               "crossbow": "19a5092244dcf99478dcd73c974828b1"
             },
             "timeoutSeconds": 600,
+            "continueOnFailure": true
+          },
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "paper-cartridge-abandoned",
+            "match": "paperCartridgeAbandoned",
+            "invariants": {
+              "class": "abca4797366d4df0831a418eee39069a",
+              "grit": "9876b3e744dd422b9c259d19861ad222",
+              "crossbow": "19a5092244dcf99478dcd73c974828b1"
+            },
+            "timeoutSeconds": 120,
             "continueOnFailure": true
           }
         ]
