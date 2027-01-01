@@ -5,6 +5,7 @@ using System.IO;
 using System.Linq;
 using System.Reflection;
 using Kingmaker;
+using Kingmaker.Blueprints.Classes;
 using Kingmaker.EntitySystem.Entities;
 using Kingmaker.UnitLogic;
 using Kingmaker.UnitLogic.Abilities;
@@ -56,7 +57,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                 var caster = fixture.Caster;
                 var subject = fixture.SpawnFixtureUnit(null, caster.Blueprint.Faction,
                     new Vector3(1, 0, 0), "TreacherousGroundSubject");
-                caster.Descriptor.AddFact(trait.Marker); caster.Descriptor.AddFact(provider);
+                caster.Descriptor.AddFact(trait.Marker); AddMissingProvider(caster, trait, provider);
                 navigation = new ElementalNereidScenario.NativeNereidMovement(rows, assertions,
                     vertices.ToArray(), triangles.ToArray(), physicalGround: true);
                 PlaceTerrainActor(caster, Vector3.zero);
@@ -73,10 +74,13 @@ namespace KingmakerGunslinger.RuntimeTesting
                     !can(new Vector3(float.NaN, 0, 0)) && !can(new Vector3(float.PositiveInfinity, 0, 0)) &&
                     !ElementalTreacherousGroundRuntime.TryGround(new Vector3(17, 0, 0), out contact),
                     "contact is a verified 3D triangle point; floating, below-floor, nonfinite and off-mesh points fail closed");
+                // Under the upper storey, beside it, and with the creature off the aimed point, so each answer has one cause.
+                string above = FloorOffset(caster, subject, can, Vector3.zero, .6f), below = FloorOffset(caster, subject, can, new Vector3(6, 0, 10), -.6f),
+                    level = FloorOffset(caster, subject, can, new Vector3(6, 0, -10), 1.4f);
                 Check(assertions, rows, "ground-walkable-triangles-beside-the-floor",
-                    FloorOffset(caster, subject, can, new Vector3(6, 0, -10), .6f) && FloorOffset(caster, subject, can, new Vector3(6, 0, 10), -.6f) &&
-                    !FloorOffset(caster, subject, can, new Vector3(-6, 0, -10), 1.4f),
-                    "authored areas: triangles .6 m above or below the floor still make it walkable ground; 1.4 m is another level");
+                    above == "floor,patch" && below == "floor,patch" && level == "",
+                    "authored areas: triangles .6 m above or below the floor still make it walkable ground; 1.4 m is another level;" +
+                    "accepted at +.6=" + above + ";at -.6=" + below + ";at +1.4=" + level);
                 PlaceTerrainActor(caster, Vector3.zero);
                 float reach = data.GetApproachDistance();
                 Check(assertions, rows, "ground-native-touch-boundary",
@@ -175,8 +179,15 @@ namespace KingmakerGunslinger.RuntimeTesting
             }
         }
 
+        // The chosen trait grants its provider by itself. A second copy would add the daily use's resource twice, which the game reports as an error.
+        private static void AddMissingProvider(UnitEntityData caster, ElementalAlternateTraitBlueprints trait, BlueprintFeature provider)
+        {
+            if (!caster.Descriptor.HasFact(trait.Provider)) caster.Descriptor.AddFact(provider);
+        }
+
         // The graph's own triangles are moved, the floor's collider stays: what an authored hall looks like to this rule.
-        private static bool FloorOffset(UnitEntityData caster, UnitEntityData subject, Func<Vector3, bool> can, Vector3 place, float offset)
+        // Lists what was accepted: the floor itself, a point at the triangles' height, a point .2 m up, and whether both creatures share a patch.
+        private static string FloorOffset(UnitEntityData caster, UnitEntityData subject, Func<Vector3, bool> can, Vector3 place, float offset)
         {
             var graph = (NavMeshGraph)AstarPath.active.graphs[0];
             Int3[] vertices = graph.vertices, before = vertices.ToArray();
@@ -189,9 +200,11 @@ namespace KingmakerGunslinger.RuntimeTesting
                 foreach (int index in plane) vertices[index].y += (int)Math.Round(offset * 1000);
                 NavMeshGraph.RebuildBBTree(graph);
                 PlaceTerrainActor(caster, place);
-                PlaceTerrainActor(subject, place + Vector3.right);
-                return can(place + Vector3.right) && !can(place + new Vector3(1, offset, 0)) && !can(place + new Vector3(1, .2f, 0)) &&
-                    ElementalTreacherousGroundRuntime.SamePatchGround(place + Vector3.right, subject.Position);
+                PlaceTerrainActor(subject, place + new Vector3(0, 0, 1.2f));
+                return string.Join(",", new[] { can(place + Vector3.right) ? "floor" : null, can(place + new Vector3(1, offset, 0)) ? "triangles" : null,
+                    can(place + new Vector3(1, .2f, 0)) ? "air" : null,
+                    offset < 1 && ElementalTreacherousGroundRuntime.SamePatchGround(place + Vector3.right, subject.Position) ? "patch" : null }
+                    .Where(value => value != null).ToArray());
             }
             finally
             {

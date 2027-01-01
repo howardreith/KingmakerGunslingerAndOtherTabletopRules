@@ -40,7 +40,7 @@ namespace KingmakerGunslinger.ElementalRaces
                 return false;
             ElementalGroundPoint origin;
             if (!TryGround(caster.Position, out origin) || !TryGround(target.Point, out ground) ||
-                !OnFloor(target.Point)) return false;
+                !BlackTentaclesGround.OnFloor(target.Point, ContactToleranceMeters)) return false;
             // Use the actual native touch command's distance, including the
             // caster's current size. No spell range or metamagic is introduced.
             float reach = new AbilityData(ability, caster.Descriptor).GetApproachDistance();
@@ -49,12 +49,6 @@ namespace KingmakerGunslinger.ElementalRaces
                 LineOfSightGeometry.Instance != null &&
                 !LineOfSightGeometry.Instance.HasObstacle(caster.Position, target.Point, 0),
                 ConnectedSurface(origin, ground));
-        }
-
-        private static bool OnFloor(Vector3 point)
-        {
-            float height;
-            return BlackTentaclesGround.Floor(point, out height) && Math.Abs(height - point.y) <= ContactToleranceMeters;
         }
 
         internal static bool SamePatchGround(Vector3 center, Vector3 position)

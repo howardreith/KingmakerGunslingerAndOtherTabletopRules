@@ -83,7 +83,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                         ElementalSpellAffinityScenario.Advance(caster.Descriptor,
                             BlueprintLibraryLookup.RequireExact<BlueprintCharacterClass>(BlueprintBootstrap.Library,
                                 "48ac8db94d5de7645906c7d0ad3bcfbd", "terrain command level fixture"), 2);
-                        caster.Descriptor.AddFact(provider);
+                        AddMissingProvider(caster, trait, provider);
                         caster.Descriptor.Resources.Restore(resource, 1);
                         // The fixture borrows the save-free main-menu Player.
                         // Temporarily mark this one tutorial as seen; the exact

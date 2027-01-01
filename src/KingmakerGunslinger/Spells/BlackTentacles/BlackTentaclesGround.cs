@@ -43,5 +43,17 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
             }
             return found;
         }
+
+        /// <summary>
+        /// A floor's surface passes within the tolerance of this very point. The ray is as short as the tolerance: a ray gives one hit
+        /// for each collider, so a long one would stop at an upper storey that shares its collider with this floor.
+        /// </summary>
+        internal static bool OnFloor(Vector3 point, float tolerance)
+        {
+            int count = Physics.RaycastNonAlloc(point + Vector3.up * tolerance, Vector3.down, Hits, 2f * tolerance, FloorMask);
+            for (int i = 0; i < count; i++)
+                if (Hits[i].collider != null && Hits[i].collider.GetComponentInParent<UnitEntityView>() == null) return true;
+            return false;
+        }
     }
 }
