@@ -1131,6 +1131,7 @@ namespace KingmakerGunslinger.CraftMagicItemsCompatibility
                     crafter, StatType.SkillKnowledgeWorld,
                     CraftMagicItemsCompatibilityPolicy.AmmunitionMundaneBaseDc,
                     0, null, null, false, null, true });
+                CraftMagicItemsTransactionGuard.HasOrdered = false;
                 using (CraftMagicItemsAmmunitionCostScope.Begin(contract))
                     plan.RenderCraftControl.Invoke(null, new object[] {
                         crafter, plan.CraftingData, recipe, 0, item, null });
@@ -1139,7 +1140,10 @@ namespace KingmakerGunslinger.CraftMagicItemsCompatibility
             }
             catch (Exception exception)
             {
-                ReportUiBoundaryFailure("ammunition-ui", exception);
+                // A failed order does not mean that the panel is broken. The
+                // crafting mod reports it like a failed order of its own.
+                if (!CraftMagicItemsTransactionGuard.HasOrdered)
+                    ReportUiBoundaryFailure("ammunition-ui", exception);
                 CraftMagicItemsUiFailureCapture failure =
                     CraftMagicItemsUiFailurePolicy.Capture(exception);
                 ExceptionDispatchInfo.Capture(failure.Root).Throw();

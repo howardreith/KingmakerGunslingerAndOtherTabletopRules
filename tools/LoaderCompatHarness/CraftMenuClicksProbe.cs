@@ -279,7 +279,7 @@ namespace KmgLoaderCompatHarness
             var rows = new JObject();
             Record["clicks"] = rows;
             Func<int> count = () => projects.Count;
-            Func<object, BlueprintItem, KeyValuePair<string, string>[]> way = (data, item) => Mundane(main, data, item.Name, null).Where(value => value.Key != "Crafter: ").ToArray();
+            Func<object, BlueprintItem, KeyValuePair<string, string>[]> way = (data, item) => Mundane(main, data, item.Name, null).Where(value => value.Key != "Crafter: ").OrderBy(value => value.Key == Category ? 0 : value.Key == "Item: " ? 2 : 1).ToArray();
             try
             {
                 // 1. From another section into the ordinary weapons, as the window first shows them, and over to the ammunition.
@@ -297,7 +297,7 @@ namespace KmgLoaderCompatHarness
                 foreach (object w in Clicked(rows, "order lead balls", mouse, settings, () => mouse.Click(button: "Craft "))) yield return w;
                 JToken row = rows["order lead balls"];
                 row["projects"] = count();
-                Expect(mouse.HitEvent == "MouseUp" && mouse.Hit.Contains(ammunition[0].Name) && (long)row["paid"] == PriceIn(row) && PriceIn(row) > 0 && count() == 1 && bag.Count(ammunition[0]) == before &&
+                Expect(mouse.HitEvent == EventType.MouseUp.ToString() && mouse.Hit.Contains(ammunition[0].Name) && (long)row["paid"] == PriceIn(row) && PriceIn(row) > 0 && count() == 1 && bag.Count(ammunition[0]) == before &&
                     mouse.Labels.Any(value => value.Contains("currently has 1 crafting projects")), "the lead balls were not ordered once: " + row);
                 for (int day = 0; day < 8 && count() > 0; day++) RestDays(main, 1);
                 row["made"] = bag.Count(ammunition[0]) - before;
@@ -309,11 +309,11 @@ namespace KmgLoaderCompatHarness
                 foreach (KeyValuePair<string, string> pick in way(CraftData("CraftMundaneMartialWeapons"), sword))
                 {
                     foreach (object w in Clicked(rows, "ordinary: " + pick.Value, mouse, settings, () => mouse.Click(pick.Key, pick.Value))) yield return w;
-                    Expect(mouse.Chosen[pick.Key] == pick.Value && !mouse.Options.ContainsKey(recipes), "the ordinary weapons did not come back: " + rows.Last);
+                    Expect(mouse.Chosen[pick.Key] == pick.Value && !mouse.Options.Values.Any(value => value.Any(text => text.Contains(ammunition[0].Name))), "the ordinary weapons did not come back: " + rows.Last);
                 }
                 foreach (object w in Clicked(rows, "order a longsword", mouse, settings, () => mouse.Click(button: "Craft "))) yield return w;
                 row = rows["order a longsword"];
-                Expect(mouse.HitEvent == "MouseUp" && (long)row["paid"] == PriceIn(row) && PriceIn(row) > 0 && count() == 1, "the longsword was not ordered once: " + row);
+                Expect(mouse.HitEvent == EventType.MouseUp.ToString() && (long)row["paid"] == PriceIn(row) && PriceIn(row) > 0 && count() == 1, "the longsword was not ordered once: " + row);
                 foreach (object w in Clicked(rows, "cancel the longsword", mouse, settings, () => mouse.Click(button: Cross))) yield return w;
                 Expect(count() == 0 && (long)rows["cancel the longsword"]["paid"] == -(long)row["paid"], "the cancelled longsword was not refunded: " + rows.Last);
 
@@ -324,7 +324,7 @@ namespace KmgLoaderCompatHarness
                 before = bag.Count(pistol);
                 foreach (object w in Clicked(rows, "order a pistol", mouse, settings, () => mouse.Click(button: "Craft "))) yield return w;
                 row = rows["order a pistol"];
-                Expect(mouse.HitEvent == "MouseUp" && (long)row["paid"] == PriceIn(row) && PriceIn(row) > 0 && count() == 1, "the pistol was not ordered once: " + row);
+                Expect(mouse.HitEvent == EventType.MouseUp.ToString() && (long)row["paid"] == PriceIn(row) && PriceIn(row) > 0 && count() == 1, "the pistol was not ordered once: " + row);
                 for (int rest = 0; rest < 10 && count() > 0; rest++) RestDays(main, 5);
                 row["made"] = bag.Count(pistol) - before;
                 Expect(count() == 0 && (int)row["made"] == 1, "the ordered pistol did not arrive: " + row);
@@ -341,14 +341,14 @@ namespace KmgLoaderCompatHarness
                     before = bag.Count(ammunition[1]);
                     CraftPress.Said.Clear();
                     CraftPress.Arm(fails ? "begin" : null, ammunition[1]);
-                    foreach (object w in Clicked(rows, name, mouse, atOnce, () => mouse.Click(button: "Craft "))) yield return w;
+                    foreach (object w in Clicked(rows, name, mouse, atOnce, () => mouse.Click(button: "Craft "), fails)) yield return w;
                     CraftPress.Point = null;
                     row = rows[name];
                     row["made"] = bag.Count(ammunition[1]) - before;
                     row["said"] = new JArray(CraftPress.Said);
                     row["thrown"] = CraftPress.Thrown;
-                    Expect(mouse.HitEvent == "MouseUp" && (int)row["made"] == (fails ? 0 : 20) && (long)row["paid"] == (fails ? 0 : PriceIn(row)) && (int)row["thrown"] == (fails ? 1 : 0) && CraftPress.Said.Any(value => value.Contains(GuardRefund)) == fails &&
-                        mouse.Chosen[Category] == DataName(batches), name + ": " + row);
+                    Expect(mouse.HitEvent == EventType.MouseUp.ToString() && (int)row["made"] == (fails ? 0 : 20) && (long)row["paid"] == (fails ? 0 : PriceIn(row)) && (int)row["thrown"] == (fails ? 1 : 0) && CraftPress.Said.Any(value => value.Contains(GuardRefund)) == fails &&
+                        mouse.Errors.Count == (fails ? 1 : 0) && mouse.Errors.All(value => value.Contains("harness fault")) && mouse.Chosen[Category] == DataName(batches) && mouse.Hit.Contains(ammunition[1].Name), name + ": " + row);
                 }
                 Setting("CraftingTakesNoTime", false);
 

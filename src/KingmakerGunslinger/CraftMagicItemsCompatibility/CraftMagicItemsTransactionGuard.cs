@@ -236,6 +236,11 @@ namespace KingmakerGunslinger.CraftMagicItemsCompatibility
         internal static bool HasFailed
         { get { return _payment != null && _payment.Refused; } }
 
+        /// <summary>An order was placed and is settled by now. An error after
+        /// that belongs to this order and not to the panel it came from.
+        /// </summary>
+        internal static bool HasOrdered { get; set; }
+
         /// <summary>Runs even if CMI throws. What was paid for is there, or the
         /// payment is returned.</summary>
         internal static void AfterPayment(PaymentScope scope)
@@ -252,6 +257,8 @@ namespace KingmakerGunslinger.CraftMagicItemsCompatibility
                 new KeyValuePair<BlueprintItem, int>(value.Key, value.Value -
                     player.Inventory.Count(value.Key))).Where(value =>
                         value.Value > 0).ToArray();
+            HasOrdered = paid > 0 || used.Length != 0 || started.Length != 0 ||
+                scope.Delivered;
             if (CraftMagicItemsProjectPolicy.Settle(scope.Delivered, complete,
                     started.Length != 0, paid > 0 || used.Length != 0,
                     scope.Refused) != CraftMagicItemsPaymentOutcome.Undo)

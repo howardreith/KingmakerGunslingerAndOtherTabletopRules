@@ -9,6 +9,7 @@
 - Upgrading a loaded firearm that a character is holding no longer empties it.
 - Upgrading a firearm keeps the infusion you paid for in its loaded round, with the same time left. An infusion that an earlier version already lost does not come back.
 - A timed firearm upgrade no longer uses an identical firearm when the original is missing. The project waits for the original, or you can cancel it for a refund. An unfinished upgrade in an older save also waits if its firearm is in the shared stash: cancel it and start it again.
+- If an ammunition order fails, its price is returned and crafting support stays on. Before, it was gone until you restarted the game.
 - Crafting support comes back when you switch Craft Magic Items off and on during a game. Before, it stayed off until you restarted the game.
 - If an upgrade of one of this mod's weapons fails after you paid, this mod puts the original weapon back and keeps the project or returns the price. If the original cannot be put back, a message says so: load an earlier save.
 - A firearm whose round or infusion is recorded unclearly is refused before you pay.

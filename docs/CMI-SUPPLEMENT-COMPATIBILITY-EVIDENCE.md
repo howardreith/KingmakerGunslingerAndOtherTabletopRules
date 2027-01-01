@@ -211,6 +211,13 @@ Changed after `20270101T203745Z` (DATA, `supplement-operations`, FAIL, 5 of 6), 
 - C10, C11: `craftedMenuClicks` stopped before its first click, on a mistake in how it saved the window's earlier choices. It now has the short
   sessions `supplement-clicks` and `crafted-clicks`. The other checks of that session passed and did not change.
 
+Changed after `20270101T212108Z` (DATA, `supplement-clicks`, FAIL), before the next one:
+
+- C10, C11, C16, product: an ammunition order that failed inside the crafting mod was refunded, but this mod then took its own panel for broken and removed
+  all its crafting entries until the next start. Paid projects stayed protected. A failed order now leaves the panel as it is.
+- The rest were mistakes in the test: it picked the item before the weapon class, expected the newer name of Unity's mouse event, compared the label of a
+  grid instead of what it offers, and did not expect the crafting mod to log the failed order.
+
 ## Results
 
 Product code: `7af94fca6`. Later commits change tests, sessions and records only. Earlier sessions on `f562201c1` and `2f49abfd6` tested
@@ -397,6 +404,7 @@ Found through review round 2 and repaired in `3cdfd01da`, `9bf786055` and `10c43
 - A damaged generated ID no longer counts as a named weapon (R1-F5).
 - If putting the original back fails, the message says what was reached, and the price or the project is settled to match (R1-F1).
 - If the crafting mod lacks a member that the guard needs, paid firearm projects wait and can be cancelled (R1-F6).
+- One failed ammunition order removed all of this mod's crafting entries until the next start (found by the new click check for R1-F9).
 
 ### Known limits
 
