@@ -183,6 +183,7 @@ namespace KmgLoaderCompatHarness
                     case "mechanics": routine = MechanicsScript(); break;
                     case "animate": routine = AnimateScript(); break;
                     case "undead": routine = UndeadScript(); break;
+                    case "magus": routine = MagusScript(); break;
                     default: return Verdict("unknown script " + script);
                 }
             }

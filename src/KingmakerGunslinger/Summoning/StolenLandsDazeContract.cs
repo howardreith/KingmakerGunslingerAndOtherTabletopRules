@@ -12,15 +12,16 @@ namespace KingmakerGunslinger.Summoning
         internal const string Shared = "shared";
 
         internal bool MarkerExists, MarkerIsBuff, TargetingRefuses, ProviderRuns;
-        internal int Effects, Grants, GuardedGrants;
+        internal int Effects, Grants, GuardedGrants, OtherBuffs;
 
         /// <summary>The disposition, and for an unrecognized shape the first thing that differs.</summary>
         internal string Judge(bool published, out string difference)
         {
             difference = null;
             // Not installed, switched off at the start, or with its Daze option off: nothing was changed.
-            if (!MarkerExists && !TargetingRefuses && Grants == 0) return Absent;
-            if (!ProviderRuns) difference = "the mod is not running";
+            if (!MarkerExists && !TargetingRefuses && Grants == 0 && (!ProviderRuns || OtherBuffs == 0)) return Absent;
+            if (!MarkerExists && !TargetingRefuses && Grants == 0) difference = "the spell gives a buff that is not the known immunity";
+            else if (!ProviderRuns) difference = "the mod is not running";
             else if (!MarkerIsBuff) difference = "its immunity is not a registered buff";
             else if (Effects != 1) difference = "the spell does not have one effect";
             else if (Grants != 1 || GuardedGrants != 1) difference = "its immunity is not given once, behind its own check";

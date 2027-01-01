@@ -15,6 +15,11 @@ namespace KingmakerGunslinger.DomainTests
 
         private static string Judge(StolenLandsDazeContract contract, bool published, out string difference) { return contract.Judge(published, out difference); }
 
+        private static KeyValuePair<string, Action<StolenLandsDazeContract>> Named(string reason, Action<StolenLandsDazeContract> change)
+        {
+            return new KeyValuePair<string, Action<StolenLandsDazeContract>>(reason, change);
+        }
+
         internal static void TheKnownShapeIsJoined()
         {
             string difference;
@@ -37,31 +42,35 @@ namespace KingmakerGunslinger.DomainTests
                         Assertions.Equal(null, difference, "nothing to report");
                     }
                 }
+            // Without the other mod, a buff that some third mod adds is no business of this check.
+            Assertions.Equal("absent", Judge(new StolenLandsDazeContract { Effects = 1, OtherBuffs = 1 }, true, out difference), "a third mod's buff");
+            Assertions.Equal(null, difference, "nothing to report");
         }
 
         internal static void EveryOtherShapeIsLeftAloneAndNamed()
         {
-            var changes = new Dictionary<string, Action<StolenLandsDazeContract>>
+            var changes = new Dictionary<string, KeyValuePair<string, Action<StolenLandsDazeContract>>>
             {
-                { "no marker, still checked", value => { value.MarkerExists = value.MarkerIsBuff = false; value.Grants = value.GuardedGrants = 0; } },
-                { "marker of another type", value => { value.MarkerIsBuff = false; value.Grants = value.GuardedGrants = 0; } },
-                { "marker without a grant", value => value.Grants = value.GuardedGrants = 0 },
-                { "marker given twice", value => value.Grants = value.GuardedGrants = 2 },
-                { "one of two grants unguarded", value => value.Grants = 2 },
-                { "marker given without its check", value => value.GuardedGrants = 0 },
-                { "marker not checked when targeting", value => value.TargetingRefuses = false },
-                { "no effect", value => { value.Effects = 0; value.Grants = value.GuardedGrants = 0; } },
-                { "second effect", value => value.Effects = 2 },
-                { "a mod that is not running", value => value.ProviderRuns = false }
+                { "no marker, still checked", Named("not a registered buff", value => { value.MarkerExists = value.MarkerIsBuff = false; value.Grants = value.GuardedGrants = 0; }) },
+                { "marker of another type", Named("not a registered buff", value => value.MarkerIsBuff = false) },
+                { "another marker", Named("not the known immunity", value => { value.MarkerExists = value.MarkerIsBuff = value.TargetingRefuses = false; value.Grants = value.GuardedGrants = 0; value.OtherBuffs = 1; }) },
+                { "marker without a grant", Named("given once", value => value.Grants = value.GuardedGrants = 0) },
+                { "marker given twice", Named("given once", value => value.Grants = value.GuardedGrants = 2) },
+                { "one of two grants unguarded", Named("given once", value => value.Grants = 2) },
+                { "marker given without its check", Named("given once", value => value.GuardedGrants = 0) },
+                { "marker not checked when targeting", Named("when targeting", value => value.TargetingRefuses = false) },
+                { "no effect", Named("one effect", value => { value.Effects = 0; value.Grants = value.GuardedGrants = 0; }) },
+                { "second effect", Named("one effect", value => value.Effects = 2) },
+                { "a mod that is not running", Named("not running", value => value.ProviderRuns = false) }
             };
             foreach (var change in changes)
                 foreach (bool published in new[] { false, true })
                 {
                     StolenLandsDazeContract contract = Known();
-                    change.Value(contract);
+                    change.Value.Value(contract);
                     string difference;
                     Assertions.Equal("unrecognized", Judge(contract, published, out difference), change.Key);
-                    Assertions.True(!string.IsNullOrEmpty(difference), change.Key + " is not named");
+                    Assertions.True(difference != null && difference.Contains(change.Value.Key), change.Key + " is reported as: " + difference);
                 }
         }
     }

@@ -18,7 +18,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = sys.argv[1]
 UNIT = re.compile(r'\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b')
 DROP = ('events', 'casters', 'screenshots', 'termination', 'graphs')
-OPTIONS = ('tables', 'mechanics', 'animate', 'undead')
+OPTIONS = ('tables', 'mechanics', 'animate', 'undead', 'magus')
 
 
 def load(path):

@@ -1,0 +1,36 @@
+{
+  "name": "slf-magus-only",
+  "description": "The same Magus casts with Stolen Lands Fixes and without this mod; the values to compare with.",
+  "ownerMods": [],
+  "stolenLands": {
+    "distribution": "nexus-512-1.0.0",
+    "folder": "AStolenLandsFixes"
+  },
+  "modsOff": [
+    "KingmakerGunslinger"
+  ],
+  "fixtureSaves": [
+    "KMCS_AFTER_NORMAL_012_MODONLY.zks"
+  ],
+  "launches": [
+    {
+      "label": "magus",
+      "conditions": {},
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgStolenLandsDaze",
+            "label": "magus",
+            "match": "magus",
+            "timeoutSeconds": 600,
+            "invariants": {
+              "windows": "provider"
+            },
+            "continueOnFailure": true
+          }
+        ]
+      }
+    }
+  ]
+}

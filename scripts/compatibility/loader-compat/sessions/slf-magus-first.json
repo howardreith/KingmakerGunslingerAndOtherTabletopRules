@@ -1,0 +1,33 @@
+{
+  "name": "slf-magus-first",
+  "description": "A Magus with a sword and an Eldritch Archer with a bow: casts that work, fail or are refused, and the attack after them. Stolen Lands Fixes loading first.",
+  "ownerMods": [],
+  "stolenLands": {
+    "distribution": "nexus-512-1.0.0",
+    "folder": "AStolenLandsFixes"
+  },
+  "fixtureSaves": [
+    "KMCS_AFTER_NORMAL_012_MODONLY.zks"
+  ],
+  "launches": [
+    {
+      "label": "magus",
+      "conditions": {},
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgStolenLandsDaze",
+            "label": "magus",
+            "match": "magus",
+            "timeoutSeconds": 600,
+            "invariants": {
+              "windows": "shared"
+            },
+            "continueOnFailure": true
+          }
+        ]
+      }
+    }
+  ]
+}

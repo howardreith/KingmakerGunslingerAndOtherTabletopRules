@@ -4,14 +4,17 @@ using System.Linq;
 using System.Reflection;
 using Harmony12;
 using Kingmaker.Blueprints;
+using Kingmaker.Blueprints.Classes.Spells;
 using Kingmaker.Blueprints.Facts;
 using Kingmaker.Designers.EventConditionActionSystem.Actions;
+using Kingmaker.Designers.Mechanics.Facts;
 using Kingmaker.ElementsSystem;
 using Kingmaker.UnitLogic.Abilities.Blueprints;
 using Kingmaker.UnitLogic.Abilities.Components;
 using Kingmaker.UnitLogic.Abilities.Components.Base;
 using Kingmaker.UnitLogic.Abilities.Components.TargetCheckers;
 using Kingmaker.UnitLogic.Buffs.Blueprints;
+using Kingmaker.UnitLogic.FactLogic;
 using Kingmaker.UnitLogic.Mechanics.Actions;
 using Kingmaker.UnitLogic.Mechanics.Conditions;
 using Newtonsoft.Json.Linq;
@@ -58,6 +61,9 @@ namespace KmgLoaderCompatHarness
                 { "wrapped the same way", stage => Wrap(stage, StolenLandsObserver.Marker, true, true, true) },
                 { "with a second failed-save action", stage => Saved(stage).Failed = new ActionList { Actions = Saved(stage).Failed.Actions.Concat(new GameAction[] { Foreign(stage) }).ToArray() } },
                 { "behind an unrelated guard", stage => { AbilityEffectRunAction run = Effect(stage.Native); run.Actions = Guard(Buff(stage, "0000000000000000000000000000a001"), run.Actions); } },
+                { "without spell resistance", stage => stage.Native.SpellResistance = false },
+                { "without its cantrip mark", stage => stage.Native.ComponentsArray = stage.Native.ComponentsArray.Where(one => !(one is CantripComponent)).ToArray() },
+                { "with a second cantrip mark", stage => stage.Native.ComponentsArray = stage.Native.ComponentsArray.Concat(new BlueprintComponent[] { ScriptableObject.CreateInstance<CantripComponent>() }).ToArray() },
                 { "without any action", stage => Effect(stage.Native).Actions = new ActionList { Actions = new GameAction[0] } }
             };
             var builder = new JObject();
@@ -97,6 +103,8 @@ namespace KmgLoaderCompatHarness
             {
                 new { Name = "changed by Stolen Lands Fixes", Change = (Action<Stage>)ApplyProvider, Expected = "shared" },
                 new { Name = "not changed", Change = (Action<Stage>)(stage => { }), Expected = "absent" },
+                new { Name = "changed by it, inside a guard without conditions", Change = (Action<Stage>)(stage => { ApplyProvider(stage); AbilityEffectRunAction run = Effect(stage.Native); run.Actions = Guard(stage.NativeBuff, run.Actions); ((Conditional)run.Actions.Actions[0]).ConditionsChecker.Conditions = null; }), Expected = "shared" },
+                new { Name = "another marker", Change = (Action<Stage>)(stage => Wrap(stage, "0000000000000000000000000000a003", true, true, true)), Expected = "unrecognized" },
                 new { Name = "the marker is no buff", Change = (Action<Stage>)(stage => { ApplyProvider(stage); stage.Library.BlueprintsByAssetId[StolenLandsObserver.Marker] = Identify(ScriptableObject.CreateInstance<BlueprintUnitFact>(), StolenLandsObserver.Marker); }), Expected = "unrecognized" },
                 new { Name = "the marker is not registered", Change = (Action<Stage>)(stage => { ApplyProvider(stage); stage.Library.BlueprintsByAssetId.Remove(StolenLandsObserver.Marker); }), Expected = "unrecognized" },
                 new { Name = "registered only", Change = (Action<Stage>)(stage => Buff(stage, StolenLandsObserver.Marker)), Expected = "unrecognized" },

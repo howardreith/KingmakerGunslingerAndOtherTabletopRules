@@ -30,6 +30,7 @@ namespace KingmakerGunslinger.Summoning
     {
         internal const string ModId = "StolenLandsFixes";
         internal const string NativeDazeGuid = "55f14bc84d7c85446b07a1b5dd6b2b4c";
+        internal const string NativeBuffGuid = "9934fedff1b14994ea90205d189c8759";
         internal const string MarkerGuid = "a7f3c81e4b2d49a18e5c6f0d12349b71";
 
         internal const string Failed = "failed";
@@ -59,8 +60,8 @@ namespace KingmakerGunslinger.Summoning
             catch (Exception exception) { Disposition = Failed; failure = exception; }
             if (Disposition == Failed || Disposition == StolenLandsDazeContract.Unrecognized)
                 _context.Logger.Failure("summoning", "stolen-lands-daze.unavailable",
-                    "Stolen Lands Fixes changed Daze in a way this version does not know" + (detail == null ? string.Empty : " (" + detail + ")") +
-                    ". Its Daze is left as it is and the Lillend's Daze works on its own; their one-minute immunities are not shared. Please report both mod versions.",
+                    "The one-minute Daze immunities of this mod and of Stolen Lands Fixes could not be joined" + (detail == null ? string.Empty : ": " + detail) +
+                    ". The game's Daze is left as it is and the Lillend's Daze works on its own. Please report the versions of both mods.",
                     failure);
             else _context.Logger.Info("summoning", "stolen-lands-daze.settled", "Daze immunity with Stolen Lands Fixes: " + Disposition + ".");
         }
@@ -98,7 +99,7 @@ namespace KingmakerGunslinger.Summoning
             var contract = new StolenLandsDazeContract { MarkerExists = found != null, MarkerIsBuff = marker != null, ProviderRuns = providerRuns,
                 Effects = runs.All(value => value.GetType() == typeof(AbilityEffectRunAction)) ? components.OfType<AbilityApplyEffect>().Count() : 0,
                 TargetingRefuses = marker == null ? components.Any(IsMarkerRefusal) : components.Any(value => Refuses(value, marker)) };
-            if (marker != null) foreach (var run in runs) CountGrants(run.Actions, marker, false, ref contract.Grants, ref contract.GuardedGrants);
+            foreach (var run in runs) CountBuffs(run.Actions, marker, false, contract);
             string disposition = contract.Judge(published, out detail);
             if (disposition != StolenLandsDazeContract.Shared && disposition != StolenLandsDazeContract.LillendOnly) return disposition;
 
@@ -155,23 +156,29 @@ namespace KingmakerGunslinger.Summoning
             return new ActionList { Actions = new GameAction[] { guard } };
         }
 
-        /// <summary>How often the actions give the marker, and how often only to a target that does not have it yet.</summary>
-        private static void CountGrants(ActionList list, BlueprintBuff marker, bool behindCheck, ref int grants, ref int guarded)
+        /// <summary>
+        /// How often the actions give the marker, how often only to a target that does not have it yet, and how often they
+        /// give a buff that is neither the marker nor the spell's own condition.
+        /// </summary>
+        private static void CountBuffs(ActionList list, BlueprintBuff marker, bool behindCheck, StolenLandsDazeContract contract)
         {
             foreach (GameAction action in list?.Actions ?? Array.Empty<GameAction>())
             {
                 var apply = action as ContextActionApplyBuff; var conditional = action as Conditional; var saved = action as ContextActionConditionalSaved;
-                if (apply != null && ReferenceEquals(apply.Buff, marker)) { grants++; if (behindCheck) guarded++; }
+                if (apply != null && marker != null && ReferenceEquals(apply.Buff, marker)) { contract.Grants++; if (behindCheck) contract.GuardedGrants++; }
+                else if (apply != null && apply.Buff != null && apply.Buff.AssetGuid != NativeBuffGuid) contract.OtherBuffs++;
                 if (saved != null)
                 {
-                    CountGrants(saved.Succeed, marker, behindCheck, ref grants, ref guarded);
-                    CountGrants(saved.Failed, marker, behindCheck, ref grants, ref guarded);
+                    CountBuffs(saved.Succeed, marker, behindCheck, contract);
+                    CountBuffs(saved.Failed, marker, behindCheck, contract);
                 }
                 if (conditional == null) continue;
-                bool check = conditional.ConditionsChecker.Operation == Operation.And && conditional.ConditionsChecker.Conditions
+                // The game allows a guard without any conditions; it is always passed.
+                var checker = conditional.ConditionsChecker;
+                bool check = marker != null && checker?.Conditions != null && checker.Operation == Operation.And && checker.Conditions
                     .OfType<ContextConditionHasBuff>().Any(value => value.Not && ReferenceEquals(value.Buff, marker));
-                CountGrants(conditional.IfTrue, marker, behindCheck || check, ref grants, ref guarded);
-                CountGrants(conditional.IfFalse, marker, behindCheck, ref grants, ref guarded);
+                CountBuffs(conditional.IfTrue, marker, behindCheck || check, contract);
+                CountBuffs(conditional.IfFalse, marker, behindCheck, contract);
             }
         }
     }

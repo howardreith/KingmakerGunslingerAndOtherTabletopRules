@@ -34,8 +34,9 @@ namespace KingmakerGunslinger.Blueprints
             ExpandedSummoningAbilityBuilder.CopyFields(native, spell);
             spell.name = InternalName(symbol); spell.Parent = null; spell.Type = AbilityType.Spell;
             spell.ActionType = UnitCommand.CommandType.Standard; spell.SetIsFullRoundAction(false);
+            spell.SpellResistance = true;
             var nativeEffect = BlueprintLibraryLookup.RequireExact<BlueprintBuff>(library,
-                "9934fedff1b14994ea90205d189c8759", "native Daze condition");
+                StolenLandsDaze.NativeBuffGuid, "native Daze condition");
             var effect = Require<BlueprintBuff>(bySymbol, symbol + "Buff");
             CopyFields(nativeEffect, effect); effect.name = InternalName(symbol + "Buff");
             var activation = OwnDazeActivation32(nativeEffect);
@@ -78,10 +79,11 @@ namespace KingmakerGunslinger.Blueprints
             var refuse = ScriptableObject.CreateInstance<AbilityTargetHasFact>();
             refuse.Inverted = true; refuse.CheckedFacts = new BlueprintUnitFact[] { immunity };
             // Targeting, descriptors and visuals still come from the native spell,
-            // with whatever another mod has corrected there.
+            // with whatever another mod has corrected there. That it is a cantrip
+            // is this spell's own fact.
             spell.ComponentsArray = ReplaceDonorParts32<AbilityApplyEffect>(native.ComponentsArray.Where(value =>
-                    !(value is SpellListComponent) && !StolenLandsDaze.IsMarkerRefusal(value)), run)
-                .Concat(new BlueprintComponent[] { refuse }).ToArray();
+                    !(value is SpellListComponent) && !(value is CantripComponent) && !StolenLandsDaze.IsMarkerRefusal(value)), run)
+                .Concat(new BlueprintComponent[] { ScriptableObject.CreateInstance<CantripComponent>(), refuse }).ToArray();
             if (spell.GetComponents<CantripComponent>().Count() != 1 || !spell.SpellResistance ||
                 spell.GetComponents<AbilityApplyEffect>().Count() != 1 || effect.GetComponents<AddFactContextActions>().Count() != 1)
                 throw new InvalidOperationException("The private Lillend Daze is not one cantrip with one effect that spell resistance can stop.");
