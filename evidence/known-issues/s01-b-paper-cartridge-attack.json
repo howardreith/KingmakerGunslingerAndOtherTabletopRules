@@ -1,0 +1,5144 @@
+{
+ "case": "S01-B",
+ "machine": "DATA (Windows 10) or old laptop (HOWARD-LAPTOP), disposable game copies; each run names its loader",
+ "runs": {
+  "data0223": {
+   "what": "DATA: this branch on v0.0.223",
+   "run": "20270101T023103Z-umm-0.31.1-paper-cartridge-full-attack",
+   "session": "paper-cartridge-full-attack",
+   "machine": "DATA (Windows 10) or old laptop (HOWARD-LAPTOP), disposable game copies; each run names its loader",
+   "summarySha256": "3275d02ebd3b4459793866311d50be7ca94c069a3040eb11dcfb6ba4854b51b9",
+   "package": {
+    "mode": "development",
+    "version": "0.0.223",
+    "producerCommit": "2e4d807d588e4ae063a7acde5f98e119dcd00323",
+    "packageSha256": "0d25452d8f3335dc1f6914f672951176313f8685c35fadcd7f6335abe938cd4a",
+    "dllSha256": "9e6c06182cdea6bf6747d5812c5a7799119b6f6661814aabb8eae110e6fbf617"
+   },
+   "loader": "umm-0.31.1",
+   "mods": {
+    "KingmakerGunslinger": {
+     "dllSha256": "9e6c06182cdea6bf6747d5812c5a7799119b6f6661814aabb8eae110e6fbf617"
+    },
+    "KmgLoaderCompatHarness": {
+     "dllSha256": "79f1a865850e4822b50dcea03710966036dee3d0b1d0ae1e048665e170d7e16e"
+    }
+   },
+   "result": "pass",
+   "restoration": {
+    "transactionSucceeded": true,
+    "registryRestored": true,
+    "ownerIntegrity": "verified",
+    "ownerSaveFiles": 95,
+    "ownerSavesUnchanged": true,
+    "ownerInstallUnchanged": true,
+    "registry": {
+     "status": "verified",
+     "sha256Before": "cde8c4b87b10ceda36b824311605c817ea48f2e4e03ecb946ce48908f158f5cb",
+     "sha256After": "cde8c4b87b10ceda36b824311605c817ea48f2e4e03ecb946ce48908f158f5cb"
+    }
+   },
+   "launches": [
+    {
+     "label": "01-paper-cartridge-full-attack-live",
+     "seconds": 142,
+     "verdict": "PASS",
+     "problems": [],
+     "harness": "passed",
+     "log": {
+      "present": [
+       "[blueprints][initialize.complete] x1"
+      ],
+      "absent": [
+       "[initialize.root-cause] x0",
+       "[initialize.failed] x0"
+      ],
+      "once": []
+     },
+     "activeMods": [
+      "KingmakerGunslinger 0.0.223",
+      "KmgLoaderCompatHarness 0.1.0"
+     ],
+     "harnessResultSha256": "0a285b8a7de867db0544ad1ce616c795f81cf2d0685894cc293f2235269a8dd8",
+     "steps": [
+      {
+       "step": "kmgDeedLifecycle[paper-cartridge-full-attack](paperCartridgeFullAttack)",
+       "label": null,
+       "status": "Done",
+       "failure": null
+      }
+     ],
+     "observations": {
+      "conditions": {},
+      "kmgDeedLifecycle_paper-cartridge-full-attack": {
+       "screenshots": [],
+       "script": "paperCartridgeFullAttack",
+       "gameMode": "Default",
+       "turnBasedSetting": false,
+       "paperFullAttack": {
+        "threeShots": {
+         "distanceFeet": 17.0,
+         "hostile": true,
+         "gameMode": "Default",
+         "turnBasedCombat": false,
+         "authorizedToFire": true,
+         "before": {
+          "weapon": {
+           "blueprint": "KMG_EarlyPistol_Item",
+           "loadedRounds": 1,
+           "loadedAmmunition": "kmg.debug.lead-ball",
+           "condition": "Normal"
+          },
+          "ammunition": {
+           "blackPowder": 5,
+           "leadBalls": 5,
+           "paperCartridges": 10
+          }
+         },
+         "commandStarted": true,
+         "commandFinished": true,
+         "commandResult": "Success",
+         "plannedAttacks": 3,
+         "cooldownsWhenOrderEnded": {
+          "standard": 0.649815738,
+          "move": 0.0,
+          "swift": 0.0
+         },
+         "shotsWhenOrderEnded": 3,
+         "commits": [
+          {
+           "action": "Free",
+           "loadingHand": "FreeHand",
+           "afterShots": 1,
+           "frame": 4226,
+           "boundToOrder": true,
+           "occasion": "Inline",
+           "status": "Loaded",
+           "ammunition": {
+            "blackPowder": 5,
+            "leadBalls": 5,
+            "paperCartridges": 9
+           }
+          },
+          {
+           "action": "Free",
+           "loadingHand": "FreeHand",
+           "afterShots": 2,
+           "frame": 4286,
+           "boundToOrder": true,
+           "occasion": "Inline",
+           "status": "Loaded",
+           "ammunition": {
+            "blackPowder": 5,
+            "leadBalls": 5,
+            "paperCartridges": 8
+           }
+          }
+         ],
+         "shots": [
+          {
+           "hand": "primary",
+           "samePistol": true,
+           "sameTarget": true,
+           "natural": 19,
+           "result": "Hit"
+          },
+          {
+           "hand": "primary",
+           "samePistol": true,
+           "sameTarget": true,
+           "natural": 19,
+           "result": "Hit"
+          },
+          {
+           "hand": "primary",
+           "samePistol": true,
+           "sameTarget": true,
+           "natural": 19,
+           "result": "Hit"
+          }
+         ],
+         "after": {
+          "weapon": {
+           "blueprint": "KMG_EarlyPistol_Item",
+           "loadedRounds": 0,
+           "loadedAmmunition": null,
+           "condition": "Normal"
+          },
+          "ammunition": {
+           "blackPowder": 5,
+           "leadBalls": 5,
+           "paperCartridges": 8
+          }
+         },
+         "targetDead": false,
+         "productLog": []
+        },
+        "autoUseOff": {
+         "distanceFeet": 17.0,
+         "hostile": true,
+         "gameMode": "Default",
+         "turnBasedCombat": false,
+         "authorizedToFire": true,
+         "before": {
+          "weapon": {
+           "blueprint": "KMG_EarlyPistol_Item",
+           "loadedRounds": 1,
+           "loadedAmmunition": "kmg.debug.lead-ball",
+           "condition": "Normal"
+          },
+          "ammunition": {
+           "blackPowder": 5,
+           "leadBalls": 5,
+           "paperCartridges": 10
+          }
+         },
+         "commandStarted": true,
+         "commandFinished": true,
+         "commandResult": "Success",
+         "plannedAttacks": 3,
+         "cooldownsWhenOrderEnded": {
+          "standard": 2.667042,
+          "move": 0.0,
+          "swift": 0.0
+         },
+         "shotsWhenOrderEnded": 1,
+         "commits": [],
+         "shots": [
+          {
+           "hand": "primary",
+           "samePistol": true,
+           "sameTarget": true,
+           "natural": 19,
+           "result": "Hit"
+          }
+         ],
+         "after": {
+          "weapon": {
+           "blueprint": "KMG_EarlyPistol_Item",
+           "loadedRounds": 0,
+           "loadedAmmunition": null,
+           "condition": "Normal"
+          },
+          "ammunition": {
+           "blackPowder": 5,
+           "leadBalls": 5,
+           "paperCartridges": 10
+          }
+         },
+         "targetDead": false,
+         "productLog": []
+        },
+        "lastCartridge": {
+         "distanceFeet": 17.0,
+         "hostile": true,
+         "gameMode": "Default",
+         "turnBasedCombat": false,
+         "authorizedToFire": true,
+         "before": {
+          "weapon": {
+           "blueprint": "KMG_EarlyPistol_Item",
+           "loadedRounds": 1,
+           "loadedAmmunition": "kmg.debug.lead-ball",
+           "condition": "Normal"
+          },
+          "ammunition": {
+           "blackPowder": 5,
+           "leadBalls": 5,
+           "paperCartridges": 1
+          }
+         },
+         "commandStarted": true,
+         "commandFinished": true,
+         "commandResult": "Success",
+         "plannedAttacks": 3,
+         "cooldownsWhenOrderEnded": {
+          "standard": 0.659098864,
+          "move": 0.0,
+          "swift": 0.0
+         },
+         "shotsWhenOrderEnded": 2,
+         "commits": [
+          {
+           "action": "Free",
+           "loadingHand": "FreeHand",
+           "afterShots": 1,
+           "frame": 4840,
+           "boundToOrder": true,
+           "occasion": "Inline",
+           "status": "Loaded",
+           "ammunition": {
+            "blackPowder": 5,
+            "leadBalls": 5,
+            "paperCartridges": 0
+           }
+          }
+         ],
+         "shots": [
+          {
+           "hand": "primary",
+           "samePistol": true,
+           "sameTarget": true,
+           "natural": 19,
+           "result": "Hit"
+          },
+          {
+           "hand": "primary",
+           "samePistol": true,
+           "sameTarget": true,
+           "natural": 19,
+           "result": "Hit"
+          }
+         ],
+         "after": {
+          "weapon": {
+           "blueprint": "KMG_EarlyPistol_Item",
+           "loadedRounds": 0,
+           "loadedAmmunition": null,
+           "condition": "Normal"
+          },
+          "ammunition": {
+           "blackPowder": 5,
+           "leadBalls": 5,
+           "paperCartridges": 0
+          }
+         },
+         "targetDead": false,
+         "productLog": []
+        },
+        "misfireBreaksPistol": {
+         "distanceFeet": 17.0,
+         "hostile": true,
+         "gameMode": "Default",
+         "turnBasedCombat": false,
+         "authorizedToFire": true,
+         "before": {
+          "weapon": {
+           "blueprint": "KMG_EarlyPistol_Item",
+           "loadedRounds": 1,
+           "loadedAmmunition": "kmg.debug.lead-ball",
+           "condition": "Normal"
+          },
+          "ammunition": {
+           "blackPowder": 5,
+           "leadBalls": 5,
+           "paperCartridges": 10
+          }
+         },
+         "commandStarted": true,
+         "commandFinished": true,
+         "commandResult": "Success",
+         "plannedAttacks": 3,
+         "cooldownsWhenOrderEnded": {
+          "standard": 0.665858,
+          "move": 0.0,
+          "swift": 0.0
+         },
+         "shotsWhenOrderEnded": 2,
+         "commits": [
+          {
+           "action": "Free",
+           "loadingHand": "FreeHand",
+           "afterShots": 1,
+           "frame": 5103,
+           "boundToOrder": true,
+           "occasion": "Inline",
+           "status": "Loaded",
+           "ammunition": {
+            "blackPowder": 5,
+            "leadBalls": 5,
+            "paperCartridges": 9
+           }
+          }
+         ],
+         "shots": [
+          {
+           "hand": "primary",
+           "samePistol": true,
+           "sameTarget": true,
+           "natural": 19,
+           "result": "Hit"
+          },
+          {
+           "hand": "primary",
+           "samePistol": true,
+           "sameTarget": true,
+           "natural": 1,
+           "result": "Miss"
+          }
+         ],
+         "after": {
+          "weapon": {
+           "blueprint": "KMG_EarlyPistol_Item",
+           "loadedRounds": 0,
+           "loadedAmmunition": null,
+           "condition": "Broken"
+          },
+          "ammunition": {
+           "blackPowder": 5,
+           "leadBalls": 5,
+           "paperCartridges": 9
+          }
+         },
+         "targetDead": false,
+         "productLog": []
+        },
+        "targetKilled": {
+         "distanceFeet": 17.0,
+         "hostile": true,
+         "gameMode": "Default",
+         "turnBasedCombat": false,
+         "authorizedToFire": true,
+         "before": {
+          "weapon": {
+           "blueprint": "KMG_EarlyPistol_Item",
+           "loadedRounds": 1,
+           "loadedAmmunition": "kmg.debug.lead-ball",
+           "condition": "Normal"
+          },
+          "ammunition": {
+           "blackPowder": 5,
+           "leadBalls": 5,
+           "paperCartridges": 10
+          }
+         },
+         "commandStarted": true,
+         "commandFinished": true,
+         "commandResult": "Interrupt",
+         "plannedAttacks": 3,
+         "cooldownsWhenOrderEnded": {
+          "standard": 5.33270168,
+          "move": 0.0,
+          "swift": 0.0
+         },
+         "shotsWhenOrderEnded": 1,
+         "commits": [],
+         "shots": [
+          {
+           "hand": "primary",
+           "samePistol": true,
+           "sameTarget": true,
+           "natural": 19,
+           "result": "Hit"
+          }
+         ],
+         "after": {
+          "weapon": {
+           "blueprint": "KMG_EarlyPistol_Item",
+           "loadedRounds": 0,
+           "loadedAmmunition": null,
+           "condition": "Normal"
+          },
+          "ammunition": {
+           "blackPowder": 5,
+           "leadBalls": 5,
+           "paperCartridges": 10
+          }
+         },
+         "targetDead": true,
+         "productLog": []
+        },
+        "orderCancelled": {
+         "distanceFeet": 17.0,
+         "hostile": true,
+         "gameMode": "Default",
+         "turnBasedCombat": false,
+         "authorizedToFire": true,
+         "before": {
+          "weapon": {
+           "blueprint": "KMG_EarlyPistol_Item",
+           "loadedRounds": 1,
+           "loadedAmmunition": "kmg.debug.lead-ball",
+           "condition": "Normal"
+          },
+          "ammunition": {
+           "blackPowder": 5,
+           "leadBalls": 5,
+           "paperCartridges": 10
+          }
+         },
+         "cancel": {
+          "presses": 24,
+          "shots": 1,
+          "reloads": 0,
+          "ammunition": {
+           "blackPowder": 5,
+           "leadBalls": 5,
+           "paperCartridges": 10
+          },
+          "result": "Interrupt"
+         },
+         "commandStarted": true,
+         "commandFinished": true,
+         "commandResult": "Interrupt",
+         "plannedAttacks": 3,
+         "cooldownsWhenOrderEnded": {
+          "standard": 4.633368,
+          "move": 0.0,
+          "swift": 0.0
+         },
+         "shotsWhenOrderEnded": 1,
+         "commits": [],
+         "shots": [
+          {
+           "hand": "primary",
+           "samePistol": true,
+           "sameTarget": true,
+           "natural": 19,
+           "result": "Hit"
+          }
+         ],
+         "after": {
+          "weapon": {
+           "blueprint": "KMG_EarlyPistol_Item",
+           "loadedRounds": 0,
+           "loadedAmmunition": null,
+           "condition": "Normal"
+          },
+          "ammunition": {
+           "blackPowder": 5,
+           "leadBalls": 5,
+           "paperCartridges": 10
+          }
+         },
+         "targetDead": false,
+         "productLog": []
+        }
+       },
+       "silencedUnits": 25,
+       "buffEvents": [],
+       "attackRollsOnWatchedUnits": [
+        {
+         "initiator": "KmgLoaderCompat_PaperFullAttack_1",
+         "target": "KmgLoaderCompat_Hostile_2",
+         "targetArmorClass": 10,
+         "targetFlatFooted": true,
+         "hit": true,
+         "gameSeconds": 43232.47
+        },
+        {
+         "initiator": "KmgLoaderCompat_PaperFullAttack_1",
+         "target": "KmgLoaderCompat_Hostile_2",
+         "targetArmorClass": 10,
+         "targetFlatFooted": false,
+         "hit": true,
+         "gameSeconds": 43234.45
+        },
+        {
+         "initiator": "KmgLoaderCompat_PaperFullAttack_1",
+         "target": "KmgLoaderCompat_Hostile_2",
+         "targetArmorClass": 10,
+         "targetFlatFooted": false,
+         "hit": true,
+         "gameSeconds": 43236.45
+        },
+        {
+         "initiator": "KmgLoaderCompat_PaperFullAttack_3",
+         "target": "KmgLoaderCompat_Hostile_4",
+         "targetArmorClass": 10,
+         "targetFlatFooted": true,
+         "hit": true,
+         "gameSeconds": 43241.19
+        },
+        {
+         "initiator": "KmgLoaderCompat_PaperFullAttack_5",
+         "target": "KmgLoaderCompat_Hostile_6",
+         "targetArmorClass": 10,
+         "targetFlatFooted": false,
+         "hit": true,
+         "gameSeconds": 43252.92
+        },
+        {
+         "initiator": "KmgLoaderCompat_PaperFullAttack_5",
+         "target": "KmgLoaderCompat_Hostile_6",
+         "targetArmorClass": 10,
+         "targetFlatFooted": false,
+         "hit": true,
+         "gameSeconds": 43254.88
+        },
+        {
+         "initiator": "KmgLoaderCompat_PaperFullAttack_7",
+         "target": "KmgLoaderCompat_Hostile_8",
+         "targetArmorClass": 10,
+         "targetFlatFooted": true,
+         "hit": true,
+         "gameSeconds": 43261.64
+        },
+        {
+         "initiator": "KmgLoaderCompat_PaperFullAttack_7",
+         "target": "KmgLoaderCompat_Hostile_8",
+         "targetArmorClass": 10,
+         "targetFlatFooted": true,
+         "hit": false,
+         "gameSeconds": 43263.61
+        },
+        {
+         "initiator": "KmgLoaderCompat_PaperFullAttack_9",
+         "target": "KmgLoaderCompat_Hostile_10",
+         "targetArmorClass": 10,
+         "targetFlatFooted": true,
+         "hit": true,
+         "gameSeconds": 43270.36
+        },
+        {
+         "initiator": "KmgLoaderCompat_PaperFullAttack_11",
+         "target": "KmgLoaderCompat_Hostile_12",
+         "targetArmorClass": 10,
+         "targetFlatFooted": true,
+         "hit": true,
+         "gameSeconds": 43274.43
+        }
+       ],
+       "attackRollsByShooters": [
+        {
+         "initiator": "KmgLoaderCompat_PaperFullAttack_1",
+         "target": "KmgLoaderCompat_Hostile_2",
+         "weapon": "KMG_EarlyPistol_Item",
+         "weaponRangeFeet": 20,
+         "fromWeaponAttackRule": true,
+         "distanceMeters": 5.18,
+         "distanceFeet": 16.99,
+         "rangeGeometry": {
+          "shooterPositionMeters": [
+           37.008,
+           2.06563473,
+           -2.402
+          ],
+          "targetPositionMeters": [
+           37.008,
+           2.06563544,
+           -7.582
+          ],
+          "shooterSize": "Medium",
+          "targetSize": "Medium",
+          "shooterCorpulenceMeters": 0.5,
+          "targetCorpulenceMeters": 0.5,
+          "centerFeet": 16.9948,
+          "edgeFeet": 13.7139
+         },
+         "rangeBonusFeet": 0,
+         "natural": 19,
+         "attackBonus": 115,
+         "attackBonusPenalty": 0,
+         "shootingIntoMeleePenalty": 0,
+         "result": "Hit",
+         "hit": true,
+         "targetHitPointsLeft": 5000,
+         "centerDistanceMetersUnrounded": 5.179999828338623,
+         "selectedArmorClass": 10,
+         "targetFlatFooted": true,
+         "targetOrdinaryArmorClass": 10,
+         "targetTouchArmorClass": 10,
+         "selected": "undetermined",
+         "productArmorClassMessage": "Firearm: Touch AC (17 ft.).",
+         "completedWithoutMisfire": true,
+         "autoHit": false,
+         "criticalRoll": false,
+         "criticalConfirmed": false,
+         "precisionImmune": false,
+         "initiatorInCombat": true,
+         "targetInCombat": true,
+         "armedWhenRollStarted": false,
+         "armedWhenRollEnded": false,
+         "gameSeconds": 43232.47,
+         "secondaryArmedWhenRollStarted": false,
+         "secondaryArmedWhenRollEnded": false,
+         "sequence": 1,
+         "initiatorCharacterLevel": 11,
+         "targetCharacterLevel": 0,
+         "targetHelpless": false,
+         "exactWatchedInstanceAtRollStart": false,
+         "exactWatchedInstanceAtRollEnd": false
+        },
+        {
+         "initiator": "KmgLoaderCompat_PaperFullAttack_1",
+         "target": "KmgLoaderCompat_Hostile_2",
+         "weapon": "KMG_EarlyPistol_Item",
+         "weaponRangeFeet": 20,
+         "fromWeaponAttackRule": true,
+         "distanceMeters": 5.18,
+         "distanceFeet": 16.99,
+         "rangeGeometry": {
+          "shooterPositionMeters": [
+           37.008,
+           2.06563473,
+           -2.402
+          ],
+          "targetPositionMeters": [
+           37.008,
+           2.06563544,
+           -7.582
+          ],
+          "shooterSize": "Medium",
+          "targetSize": "Medium",
+          "shooterCorpulenceMeters": 0.5,
+          "targetCorpulenceMeters": 0.5,
+          "centerFeet": 16.9948,
+          "edgeFeet": 13.7139
+         },
+         "rangeBonusFeet": 0,
+         "natural": 19,
+         "attackBonus": 110,
+         "attackBonusPenalty": 5,
+         "shootingIntoMeleePenalty": 0,
+         "result": "Hit",
+         "hit": true,
+         "targetHitPointsLeft": 4996,
+         "centerDistanceMetersUnrounded": 5.179999828338623,
+         "selectedArmorClass": 10,
+         "targetFlatFooted": false,
+         "targetOrdinaryArmorClass": 10,
+         "targetTouchArmorClass": 10,
+         "selected": "undetermined",
+         "productArmorClassMessage": "Firearm: Touch AC (17 ft.).",
+         "completedWithoutMisfire": true,
+         "autoHit": false,
+         "criticalRoll": false,
+         "criticalConfirmed": false,
+         "precisionImmune": false,
+         "initiatorInCombat": true,
+         "targetInCombat": true,
+         "armedWhenRollStarted": false,
+         "armedWhenRollEnded": false,
+         "gameSeconds": 43234.45,
+         "secondaryArmedWhenRollStarted": false,
+         "secondaryArmedWhenRollEnded": false,
+         "sequence": 3,
+         "initiatorCharacterLevel": 11,
+         "targetCharacterLevel": 0,
+         "targetHelpless": false,
+         "exactWatchedInstanceAtRollStart": false,
+         "exactWatchedInstanceAtRollEnd": false
+        },
+        {
+         "initiator": "KmgLoaderCompat_PaperFullAttack_1",
+         "target": "KmgLoaderCompat_Hostile_2",
+         "weapon": "KMG_EarlyPistol_Item",
+         "weaponRangeFeet": 20,
+         "fromWeaponAttackRule": true,
+         "distanceMeters": 5.18,
+         "distanceFeet": 16.99,
+         "rangeGeometry": {
+          "shooterPositionMeters": [
+           37.008,
+           2.06563473,
+           -2.402
+          ],
+          "targetPositionMeters": [
+           37.008,
+           2.06563544,
+           -7.582
+          ],
+          "shooterSize": "Medium",
+          "targetSize": "Medium",
+          "shooterCorpulenceMeters": 0.5,
+          "targetCorpulenceMeters": 0.5,
+          "centerFeet": 16.9948,
+          "edgeFeet": 13.7139
+         },
+         "rangeBonusFeet": 0,
+         "natural": 19,
+         "attackBonus": 105,
+         "attackBonusPenalty": 10,
+         "shootingIntoMeleePenalty": 0,
+         "result": "Hit",
+         "hit": true,
+         "targetHitPointsLeft": 4990,
+         "centerDistanceMetersUnrounded": 5.179999828338623,
+         "selectedArmorClass": 10,
+         "targetFlatFooted": false,
+         "targetOrdinaryArmorClass": 10,
+         "targetTouchArmorClass": 10,
+         "selected": "undetermined",
+         "productArmorClassMessage": "Firearm: Touch AC (17 ft.).",
+         "completedWithoutMisfire": true,
+         "autoHit": false,
+         "criticalRoll": false,
+         "criticalConfirmed": false,
+         "precisionImmune": false,
+         "initiatorInCombat": true,
+         "targetInCombat": true,
+         "armedWhenRollStarted": false,
+         "armedWhenRollEnded": false,
+         "gameSeconds": 43236.45,
+         "secondaryArmedWhenRollStarted": false,
+         "secondaryArmedWhenRollEnded": false,
+         "sequence": 5,
+         "initiatorCharacterLevel": 11,
+         "targetCharacterLevel": 0,
+         "targetHelpless": false,
+         "exactWatchedInstanceAtRollStart": false,
+         "exactWatchedInstanceAtRollEnd": false
+        },
+        {
+         "initiator": "KmgLoaderCompat_PaperFullAttack_3",
+         "target": "KmgLoaderCompat_Hostile_4",
+         "weapon": "KMG_EarlyPistol_Item",
+         "weaponRangeFeet": 20,
+         "fromWeaponAttackRule": true,
+         "distanceMeters": 5.18,
+         "distanceFeet": 16.99,
+         "rangeGeometry": {
+          "shooterPositionMeters": [
+           37.008,
+           2.06563473,
+           -2.402
+          ],
+          "targetPositionMeters": [
+           37.008,
+           2.06563544,
+           -7.582
+          ],
+          "shooterSize": "Medium",
+          "targetSize": "Medium",
+          "shooterCorpulenceMeters": 0.5,
+          "targetCorpulenceMeters": 0.5,
+          "centerFeet": 16.9948,
+          "edgeFeet": 13.7139
+         },
+         "rangeBonusFeet": 0,
+         "natural": 19,
+         "attackBonus": 115,
+         "attackBonusPenalty": 0,
+         "shootingIntoMeleePenalty": 0,
+         "result": "Hit",
+         "hit": true,
+         "targetHitPointsLeft": 5000,
+         "centerDistanceMetersUnrounded": 5.179999828338623,
+         "selectedArmorClass": 10,
+         "targetFlatFooted": true,
+         "targetOrdinaryArmorClass": 10,
+         "targetTouchArmorClass": 10,
+         "selected": "undetermined",
+         "productArmorClassMessage": "Firearm: Touch AC (17 ft.).",
+         "completedWithoutMisfire": true,
+         "autoHit": false,
+         "criticalRoll": false,
+         "criticalConfirmed": false,
+         "precisionImmune": false,
+         "initiatorInCombat": true,
+         "targetInCombat": true,
+         "armedWhenRollStarted": false,
+         "armedWhenRollEnded": false,
+         "gameSeconds": 43241.19,
+         "secondaryArmedWhenRollStarted": false,
+         "secondaryArmedWhenRollEnded": false,
+         "sequence": 7,
+         "initiatorCharacterLevel": 11,
+         "targetCharacterLevel": 0,
+         "targetHelpless": false,
+         "exactWatchedInstanceAtRollStart": false,
+         "exactWatchedInstanceAtRollEnd": false
+        },
+        {
+         "initiator": "KmgLoaderCompat_PaperFullAttack_5",
+         "target": "KmgLoaderCompat_Hostile_6",
+         "weapon": "KMG_EarlyPistol_Item",
+         "weaponRangeFeet": 20,
+         "fromWeaponAttackRule": true,
+         "distanceMeters": 5.18,
+         "distanceFeet": 16.99,
+         "rangeGeometry": {
+          "shooterPositionMeters": [
+           37.008,
+           2.06563473,
+           -2.402
+          ],
+          "targetPositionMeters": [
+           37.008,
+           2.06563544,
+           -7.582
+          ],
+          "shooterSize": "Medium",
+          "targetSize": "Medium",
+          "shooterCorpulenceMeters": 0.5,
+          "targetCorpulenceMeters": 0.5,
+          "centerFeet": 16.9948,
+          "edgeFeet": 13.7139
+         },
+         "rangeBonusFeet": 0,
+         "natural": 19,
+         "attackBonus": 115,
+         "attackBonusPenalty": 0,
+         "shootingIntoMeleePenalty": 0,
+         "result": "Hit",
+         "hit": true,
+         "targetHitPointsLeft": 5000,
+         "centerDistanceMetersUnrounded": 5.179999828338623,
+         "selectedArmorClass": 10,
+         "targetFlatFooted": false,
+         "targetOrdinaryArmorClass": 10,
+         "targetTouchArmorClass": 10,
+         "selected": "undetermined",
+         "productArmorClassMessage": "Firearm: Touch AC (17 ft.).",
+         "completedWithoutMisfire": true,
+         "autoHit": false,
+         "criticalRoll": false,
+         "criticalConfirmed": false,
+         "precisionImmune": false,
+         "initiatorInCombat": true,
+         "targetInCombat": true,
+         "armedWhenRollStarted": false,
+         "armedWhenRollEnded": false,
+         "gameSeconds": 43252.92,
+         "secondaryArmedWhenRollStarted": false,
+         "secondaryArmedWhenRollEnded": false,
+         "sequence": 9,
+         "initiatorCharacterLevel": 11,
+         "targetCharacterLevel": 0,
+         "targetHelpless": false,
+         "exactWatchedInstanceAtRollStart": false,
+         "exactWatchedInstanceAtRollEnd": false
+        },
+        {
+         "initiator": "KmgLoaderCompat_PaperFullAttack_5",
+         "target": "KmgLoaderCompat_Hostile_6",
+         "weapon": "KMG_EarlyPistol_Item",
+         "weaponRangeFeet": 20,
+         "fromWeaponAttackRule": true,
+         "distanceMeters": 5.18,
+         "distanceFeet": 16.99,
+         "rangeGeometry": {
+          "shooterPositionMeters": [
+           37.008,
+           2.06563473,
+           -2.402
+          ],
+          "targetPositionMeters": [
+           37.008,
+           2.06563544,
+           -7.582
+          ],
+          "shooterSize": "Medium",
+          "targetSize": "Medium",
+          "shooterCorpulenceMeters": 0.5,
+          "targetCorpulenceMeters": 0.5,
+          "centerFeet": 16.9948,
+          "edgeFeet": 13.7139
+         },
+         "rangeBonusFeet": 0,
+         "natural": 19,
+         "attackBonus": 110,
+         "attackBonusPenalty": 5,
+         "shootingIntoMeleePenalty": 0,
+         "result": "Hit",
+         "hit": true,
+         "targetHitPointsLeft": 4995,
+         "centerDistanceMetersUnrounded": 5.179999828338623,
+         "selectedArmorClass": 10,
+         "targetFlatFooted": false,
+         "targetOrdinaryArmorClass": 10,
+         "targetTouchArmorClass": 10,
+         "selected": "undetermined",
+         "productArmorClassMessage": "Firearm: Touch AC (17 ft.).",
+         "completedWithoutMisfire": true,
+         "autoHit": false,
+         "criticalRoll": false,
+         "criticalConfirmed": false,
+         "precisionImmune": false,
+         "initiatorInCombat": true,
+         "targetInCombat": true,
+         "armedWhenRollStarted": false,
+         "armedWhenRollEnded": false,
+         "gameSeconds": 43254.88,
+         "secondaryArmedWhenRollStarted": false,
+         "secondaryArmedWhenRollEnded": false,
+         "sequence": 11,
+         "initiatorCharacterLevel": 11,
+         "targetCharacterLevel": 0,
+         "targetHelpless": false,
+         "exactWatchedInstanceAtRollStart": false,
+         "exactWatchedInstanceAtRollEnd": false
+        },
+        {
+         "initiator": "KmgLoaderCompat_PaperFullAttack_7",
+         "target": "KmgLoaderCompat_Hostile_8",
+         "weapon": "KMG_EarlyPistol_Item",
+         "weaponRangeFeet": 20,
+         "fromWeaponAttackRule": true,
+         "distanceMeters": 5.18,
+         "distanceFeet": 16.99,
+         "rangeGeometry": {
+          "shooterPositionMeters": [
+           37.008,
+           2.06563473,
+           -2.402
+          ],
+          "targetPositionMeters": [
+           37.008,
+           2.06563544,
+           -7.582
+          ],
+          "shooterSize": "Medium",
+          "targetSize": "Medium",
+          "shooterCorpulenceMeters": 0.5,
+          "targetCorpulenceMeters": 0.5,
+          "centerFeet": 16.9948,
+          "edgeFeet": 13.7139
+         },
+         "rangeBonusFeet": 0,
+         "natural": 19,
+         "attackBonus": 115,
+         "attackBonusPenalty": 0,
+         "shootingIntoMeleePenalty": 0,
+         "result": "Hit",
+         "hit": true,
+         "targetHitPointsLeft": 5000,
+         "centerDistanceMetersUnrounded": 5.179999828338623,
+         "selectedArmorClass": 10,
+         "targetFlatFooted": true,
+         "targetOrdinaryArmorClass": 10,
+         "targetTouchArmorClass": 10,
+         "selected": "undetermined",
+         "productArmorClassMessage": "Firearm: Touch AC (17 ft.).",
+         "completedWithoutMisfire": true,
+         "autoHit": false,
+         "criticalRoll": false,
+         "criticalConfirmed": false,
+         "precisionImmune": false,
+         "initiatorInCombat": true,
+         "targetInCombat": true,
+         "armedWhenRollStarted": false,
+         "armedWhenRollEnded": false,
+         "gameSeconds": 43261.64,
+         "secondaryArmedWhenRollStarted": false,
+         "secondaryArmedWhenRollEnded": false,
+         "sequence": 13,
+         "initiatorCharacterLevel": 11,
+         "targetCharacterLevel": 0,
+         "targetHelpless": false,
+         "exactWatchedInstanceAtRollStart": false,
+         "exactWatchedInstanceAtRollEnd": false
+        },
+        {
+         "initiator": "KmgLoaderCompat_PaperFullAttack_7",
+         "target": "KmgLoaderCompat_Hostile_8",
+         "weapon": "KMG_EarlyPistol_Item",
+         "weaponRangeFeet": 20,
+         "fromWeaponAttackRule": true,
+         "distanceMeters": 5.18,
+         "distanceFeet": 16.99,
+         "rangeGeometry": {
+          "shooterPositionMeters": [
+           37.008,
+           2.06563473,
+           -2.402
+          ],
+          "targetPositionMeters": [
+           37.008,
+           2.06563544,
+           -7.582
+          ],
+          "shooterSize": "Medium",
+          "targetSize": "Medium",
+          "shooterCorpulenceMeters": 0.5,
+          "targetCorpulenceMeters": 0.5,
+          "centerFeet": 16.9948,
+          "edgeFeet": 13.7139
+         },
+         "rangeBonusFeet": 0,
+         "natural": 1,
+         "attackBonus": 110,
+         "attackBonusPenalty": 5,
+         "shootingIntoMeleePenalty": 0,
+         "result": "Miss",
+         "hit": false,
+         "targetHitPointsLeft": 4992,
+         "centerDistanceMetersUnrounded": 5.179999828338623,
+         "selectedArmorClass": 10,
+         "targetFlatFooted": true,
+         "targetOrdinaryArmorClass": 10,
+         "targetTouchArmorClass": 10,
+         "selected": "undetermined",
+         "productArmorClassMessage": "Firearm: Touch AC (17 ft.).",
+         "completedWithoutMisfire": false,
+         "autoHit": false,
+         "criticalRoll": false,
+         "criticalConfirmed": false,
+         "precisionImmune": false,
+         "initiatorInCombat": true,
+         "targetInCombat": true,
+         "armedWhenRollStarted": false,
+         "armedWhenRollEnded": false,
+         "gameSeconds": 43263.61,
+         "secondaryArmedWhenRollStarted": false,
+         "secondaryArmedWhenRollEnded": false,
+         "sequence": 15,
+         "initiatorCharacterLevel": 11,
+         "targetCharacterLevel": 0,
+         "targetHelpless": false,
+         "exactWatchedInstanceAtRollStart": false,
+         "exactWatchedInstanceAtRollEnd": false
+        },
+        {
+         "initiator": "KmgLoaderCompat_PaperFullAttack_9",
+         "target": "KmgLoaderCompat_Hostile_10",
+         "weapon": "KMG_EarlyPistol_Item",
+         "weaponRangeFeet": 20,
+         "fromWeaponAttackRule": true,
+         "distanceMeters": 5.18,
+         "distanceFeet": 16.99,
+         "rangeGeometry": {
+          "shooterPositionMeters": [
+           37.008,
+           2.06563473,
+           -2.402
+          ],
+          "targetPositionMeters": [
+           37.008,
+           2.06563544,
+           -7.582
+          ],
+          "shooterSize": "Medium",
+          "targetSize": "Medium",
+          "shooterCorpulenceMeters": 0.5,
+          "targetCorpulenceMeters": 0.5,
+          "centerFeet": 16.9948,
+          "edgeFeet": 13.7139
+         },
+         "rangeBonusFeet": 0,
+         "natural": 19,
+         "attackBonus": 115,
+         "attackBonusPenalty": 0,
+         "shootingIntoMeleePenalty": 0,
+         "result": "Hit",
+         "hit": true,
+         "targetHitPointsLeft": 5000,
+         "centerDistanceMetersUnrounded": 5.179999828338623,
+         "selectedArmorClass": 10,
+         "targetFlatFooted": true,
+         "targetOrdinaryArmorClass": 10,
+         "targetTouchArmorClass": 10,
+         "selected": "undetermined",
+         "productArmorClassMessage": "Firearm: Touch AC (17 ft.).",
+         "completedWithoutMisfire": true,
+         "autoHit": false,
+         "criticalRoll": false,
+         "criticalConfirmed": false,
+         "precisionImmune": false,
+         "initiatorInCombat": true,
+         "targetInCombat": true,
+         "armedWhenRollStarted": false,
+         "armedWhenRollEnded": false,
+         "gameSeconds": 43270.36,
+         "secondaryArmedWhenRollStarted": false,
+         "secondaryArmedWhenRollEnded": false,
+         "sequence": 16,
+         "initiatorCharacterLevel": 11,
+         "targetCharacterLevel": 0,
+         "targetHelpless": false,
+         "exactWatchedInstanceAtRollStart": false,
+         "exactWatchedInstanceAtRollEnd": false
+        },
+        {
+         "initiator": "KmgLoaderCompat_PaperFullAttack_11",
+         "target": "KmgLoaderCompat_Hostile_12",
+         "weapon": "KMG_EarlyPistol_Item",
+         "weaponRangeFeet": 20,
+         "fromWeaponAttackRule": true,
+         "distanceMeters": 5.18,
+         "distanceFeet": 16.99,
+         "rangeGeometry": {
+          "shooterPositionMeters": [
+           37.008,
+           2.06563473,
+           -2.402
+          ],
+          "targetPositionMeters": [
+           37.008,
+           2.06563544,
+           -7.582
+          ],
+          "shooterSize": "Medium",
+          "targetSize": "Medium",
+          "shooterCorpulenceMeters": 0.5,
+          "targetCorpulenceMeters": 0.5,
+          "centerFeet": 16.9948,
+          "edgeFeet": 13.7139
+         },
+         "rangeBonusFeet": 0,
+         "natural": 19,
+         "attackBonus": 115,
+         "attackBonusPenalty": 0,
+         "shootingIntoMeleePenalty": 0,
+         "result": "Hit",
+         "hit": true,
+         "targetHitPointsLeft": 5000,
+         "centerDistanceMetersUnrounded": 5.179999828338623,
+         "selectedArmorClass": 10,
+         "targetFlatFooted": true,
+         "targetOrdinaryArmorClass": 10,
+         "targetTouchArmorClass": 10,
+         "selected": "undetermined",
+         "productArmorClassMessage": "Firearm: Touch AC (17 ft.).",
+         "completedWithoutMisfire": true,
+         "autoHit": false,
+         "criticalRoll": false,
+         "criticalConfirmed": false,
+         "precisionImmune": false,
+         "initiatorInCombat": true,
+         "targetInCombat": true,
+         "armedWhenRollStarted": false,
+         "armedWhenRollEnded": false,
+         "gameSeconds": 43274.43,
+         "secondaryArmedWhenRollStarted": false,
+         "secondaryArmedWhenRollEnded": false,
+         "sequence": 18,
+         "initiatorCharacterLevel": 11,
+         "targetCharacterLevel": 0,
+         "targetHelpless": false,
+         "exactWatchedInstanceAtRollStart": false,
+         "exactWatchedInstanceAtRollEnd": false
+        }
+       ],
+       "damageOnWatchedUnits": [
+        {
+         "targetId": "56c95f82-1a39-4057-b79b-115991aa6a2e",
+         "sourceId": "bd6b35c8-3247-4dba-a8d8-622364d16c56",
+         "kind": "hitPoints",
+         "source": "KmgLoaderCompat_PaperFullAttack_1",
+         "target": "KmgLoaderCompat_Hostile_2",
+         "amount": 4,
+         "gameSeconds": 43232.7,
+         "fromShooter": true,
+         "hasAttackRoll": true,
+         "precisionDisabled": false,
+         "applied": 4,
+         "beforeDifficulty": 4,
+         "targetHitPointsLeft": 4996,
+         "sequence": 2,
+         "watchedInstanceOnUnitAtThisEvent": false,
+         "packets": 1,
+         "packetKind": "physical",
+         "diceRolls": 1,
+         "diceSides": 8,
+         "bonus": 0,
+         "criticalModifier": null,
+         "rolled": 4,
+         "final": 4,
+         "deedShape": false
+        },
+        {
+         "targetId": "56c95f82-1a39-4057-b79b-115991aa6a2e",
+         "sourceId": "bd6b35c8-3247-4dba-a8d8-622364d16c56",
+         "kind": "hitPoints",
+         "source": "KmgLoaderCompat_PaperFullAttack_1",
+         "target": "KmgLoaderCompat_Hostile_2",
+         "amount": 6,
+         "gameSeconds": 43234.69,
+         "fromShooter": true,
+         "hasAttackRoll": true,
+         "precisionDisabled": false,
+         "applied": 6,
+         "beforeDifficulty": 6,
+         "targetHitPointsLeft": 4990,
+         "sequence": 4,
+         "watchedInstanceOnUnitAtThisEvent": false,
+         "packets": 1,
+         "packetKind": "physical",
+         "diceRolls": 1,
+         "diceSides": 8,
+         "bonus": 0,
+         "criticalModifier": null,
+         "rolled": 6,
+         "final": 6,
+         "deedShape": false
+        },
+        {
+         "targetId": "56c95f82-1a39-4057-b79b-115991aa6a2e",
+         "sourceId": "bd6b35c8-3247-4dba-a8d8-622364d16c56",
+         "kind": "hitPoints",
+         "source": "KmgLoaderCompat_PaperFullAttack_1",
+         "target": "KmgLoaderCompat_Hostile_2",
+         "amount": 7,
+         "gameSeconds": 43236.68,
+         "fromShooter": true,
+         "hasAttackRoll": true,
+         "precisionDisabled": false,
+         "applied": 7,
+         "beforeDifficulty": 7,
+         "targetHitPointsLeft": 4983,
+         "sequence": 6,
+         "watchedInstanceOnUnitAtThisEvent": false,
+         "packets": 1,
+         "packetKind": "physical",
+         "diceRolls": 1,
+         "diceSides": 8,
+         "bonus": 0,
+         "criticalModifier": null,
+         "rolled": 7,
+         "final": 7,
+         "deedShape": false
+        },
+        {
+         "targetId": "5a2bd92c-deaf-40ad-9b92-a54036016fea",
+         "sourceId": "b4cfade8-9264-47d3-9169-3a32d5e1d0a6",
+         "kind": "hitPoints",
+         "source": "KmgLoaderCompat_PaperFullAttack_3",
+         "target": "KmgLoaderCompat_Hostile_4",
+         "amount": 3,
+         "gameSeconds": 43241.43,
+         "fromShooter": true,
+         "hasAttackRoll": true,
+         "precisionDisabled": false,
+         "applied": 3,
+         "beforeDifficulty": 3,
+         "targetHitPointsLeft": 4997,
+         "sequence": 8,
+         "watchedInstanceOnUnitAtThisEvent": false,
+         "packets": 1,
+         "packetKind": "physical",
+         "diceRolls": 1,
+         "diceSides": 8,
+         "bonus": 0,
+         "criticalModifier": null,
+         "rolled": 3,
+         "final": 3,
+         "deedShape": false
+        },
+        {
+         "targetId": "d6379c51-6749-4569-80a5-6bb28aede3cc",
+         "sourceId": "30e2f0b0-b67e-43e6-9550-565174e948ee",
+         "kind": "hitPoints",
+         "source": "KmgLoaderCompat_PaperFullAttack_5",
+         "target": "KmgLoaderCompat_Hostile_6",
+         "amount": 5,
+         "gameSeconds": 43253.15,
+         "fromShooter": true,
+         "hasAttackRoll": true,
+         "precisionDisabled": false,
+         "applied": 5,
+         "beforeDifficulty": 5,
+         "targetHitPointsLeft": 4995,
+         "sequence": 10,
+         "watchedInstanceOnUnitAtThisEvent": false,
+         "packets": 1,
+         "packetKind": "physical",
+         "diceRolls": 1,
+         "diceSides": 8,
+         "bonus": 0,
+         "criticalModifier": null,
+         "rolled": 5,
+         "final": 5,
+         "deedShape": false
+        },
+        {
+         "targetId": "d6379c51-6749-4569-80a5-6bb28aede3cc",
+         "sourceId": "30e2f0b0-b67e-43e6-9550-565174e948ee",
+         "kind": "hitPoints",
+         "source": "KmgLoaderCompat_PaperFullAttack_5",
+         "target": "KmgLoaderCompat_Hostile_6",
+         "amount": 3,
+         "gameSeconds": 43255.11,
+         "fromShooter": true,
+         "hasAttackRoll": true,
+         "precisionDisabled": false,
+         "applied": 3,
+         "beforeDifficulty": 3,
+         "targetHitPointsLeft": 4992,
+         "sequence": 12,
+         "watchedInstanceOnUnitAtThisEvent": false,
+         "packets": 1,
+         "packetKind": "physical",
+         "diceRolls": 1,
+         "diceSides": 8,
+         "bonus": 0,
+         "criticalModifier": null,
+         "rolled": 3,
+         "final": 3,
+         "deedShape": false
+        },
+        {
+         "targetId": "29a83fbe-8b87-4226-b1ea-9feb3578ce0f",
+         "sourceId": "0f982cba-6d85-4bd4-a02f-5f88e9c1dc03",
+         "kind": "hitPoints",
+         "source": "KmgLoaderCompat_PaperFullAttack_7",
+         "target": "KmgLoaderCompat_Hostile_8",
+         "amount": 8,
+         "gameSeconds": 43261.88,
+         "fromShooter": true,
+         "hasAttackRoll": true,
+         "precisionDisabled": false,
+         "applied": 8,
+         "beforeDifficulty": 8,
+         "targetHitPointsLeft": 4992,
+         "sequence": 14,
+         "watchedInstanceOnUnitAtThisEvent": false,
+         "packets": 1,
+         "packetKind": "physical",
+         "diceRolls": 1,
+         "diceSides": 8,
+         "bonus": 0,
+         "criticalModifier": null,
+         "rolled": 8,
+         "final": 8,
+         "deedShape": false
+        },
+        {
+         "targetId": "3beeb36f-06df-4bf6-9ebd-19a24057c61f",
+         "sourceId": "77ea039c-d89e-4466-9224-5da1c4cdfe06",
+         "kind": "hitPoints",
+         "source": "KmgLoaderCompat_PaperFullAttack_9",
+         "target": "KmgLoaderCompat_Hostile_10",
+         "amount": 8,
+         "gameSeconds": 43270.59,
+         "fromShooter": true,
+         "hasAttackRoll": true,
+         "precisionDisabled": false,
+         "applied": 8,
+         "beforeDifficulty": 8,
+         "targetHitPointsLeft": -118,
+         "sequence": 17,
+         "watchedInstanceOnUnitAtThisEvent": false,
+         "packets": 1,
+         "packetKind": "physical",
+         "diceRolls": 1,
+         "diceSides": 8,
+         "bonus": 0,
+         "criticalModifier": null,
+         "rolled": 8,
+         "final": 8,
+         "deedShape": false
+        },
+        {
+         "targetId": "2c15d42a-2e73-4475-8838-a95e95b72a7d",
+         "sourceId": "68b516d0-5652-495f-a3bb-55ff8184a074",
+         "kind": "hitPoints",
+         "source": "KmgLoaderCompat_PaperFullAttack_11",
+         "target": "KmgLoaderCompat_Hostile_12",
+         "amount": 8,
+         "gameSeconds": 43274.66,
+         "fromShooter": true,
+         "hasAttackRoll": true,
+         "precisionDisabled": false,
+         "applied": 8,
+         "beforeDifficulty": 8,
+         "targetHitPointsLeft": 4992,
+         "sequence": 19,
+         "watchedInstanceOnUnitAtThisEvent": false,
+         "packets": 1,
+         "packetKind": "physical",
+         "diceRolls": 1,
+         "diceSides": 8,
+         "bonus": 0,
+         "criticalModifier": null,
+         "rolled": 8,
+         "final": 8,
+         "deedShape": false
+        }
+       ],
+       "pausesLifted": 7,
+       "gameModeAtEnd": "Default",
+       "findings": [],
+       "endedBecause": "",
+       "turnBasedCombat": false,
+       "termination": {
+        "step": "0|kmgDeedLifecycle_paper-cartridge-full-attack",
+        "testFailure": "",
+        "passed": true,
+        "isolationRestored": true,
+        "cleanupAttempted": [
+         "suspended script",
+         "what the script owns",
+         "magic circle scroll state",
+         "reporter repairs state",
+         "native projectile reader",
+         "projectile camera",
+         "event subscription",
+         "forced natural roll",
+         "pause",
+         "blueprint clone 1 of 12",
+         "blueprint clone 2 of 12",
+         "blueprint clone 3 of 12",
+         "blueprint clone 4 of 12",
+         "blueprint clone 5 of 12",
+         "blueprint clone 6 of 12",
+         "blueprint clone 7 of 12",
+         "blueprint clone 8 of 12",
+         "blueprint clone 9 of 12",
+         "blueprint clone 10 of 12",
+         "blueprint clone 11 of 12",
+         "blueprint clone 12 of 12"
+        ],
+        "cleanupFailures": []
+       }
+      }
+     }
+    },
+    {
+     "label": "02-paper-cartridge-full-attack",
+     "seconds": 76,
+     "verdict": "PASS",
+     "problems": [],
+     "harness": null,
+     "log": null,
+     "activeMods": [
+      "KingmakerGunslinger 0.0.223",
+      "KmgLoaderCompatHarness 0.1.0"
+     ],
+     "product": {
+      "resultSha256": "5d7130ab6b37ae5e9ec190d41484ed6f01da43c8b01d57e6658162f6b8e79b94",
+      "scenario": "disposable-paper-cartridge-full-attack",
+      "status": "PASS",
+      "assertions": [
+       {
+        "name": "paper-full-attack-unstarted-order-refused",
+        "expected": "an order that never started loads and spends nothing and ends before an empty shot",
+        "observed": "isFull=True;executor=True;previous=True;previousWeapon=True;planned=True;plannedWeapon=True;exact=True;exactWeapon=True;auto=True;reason=;fixtureReady=True;cartridges=3;orderStarted=False;unstartedRefused=True;autoOff=True;exhausted=True;attempted=2;succeeded=0;cleaned=True",
+        "status": "PASS"
+       },
+       {
+        "name": "paper-full-attack-auto-use-control",
+        "expected": "auto-use off ends remaining attacks without cartridge consumption",
+        "observed": "isFull=True;executor=True;previous=True;previousWeapon=True;planned=True;plannedWeapon=True;exact=True;exactWeapon=True;auto=True;reason=;fixtureReady=True;cartridges=3;orderStarted=False;unstartedRefused=True;autoOff=True;exhausted=True;attempted=2;succeeded=0;cleaned=True",
+        "status": "PASS"
+       },
+       {
+        "name": "paper-full-attack-no-fallback",
+        "expected": "cartridge exhaustion ends before an empty shot despite loose stock",
+        "observed": "isFull=True;executor=True;previous=True;previousWeapon=True;planned=True;plannedWeapon=True;exact=True;exactWeapon=True;auto=True;reason=;fixtureReady=True;cartridges=3;orderStarted=False;unstartedRefused=True;autoOff=True;exhausted=True;attempted=2;succeeded=0;cleaned=True",
+        "status": "PASS"
+       },
+       {
+        "name": "request-local-cleanup",
+        "expected": "exact inventory/unit/item restoration",
+        "observed": "isFull=True;executor=True;previous=True;previousWeapon=True;planned=True;plannedWeapon=True;exact=True;exactWeapon=True;auto=True;reason=;fixtureReady=True;cartridges=3;orderStarted=False;unstartedRefused=True;autoOff=True;exhausted=True;attempted=2;succeeded=0;cleaned=True",
+        "status": "PASS"
+       },
+       {
+        "name": "loaded-mod-version",
+        "expected": "0.0.223",
+        "observed": "0.0.223",
+        "status": "PASS"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "laptop0222": {
+   "what": "Old laptop run 53049236013: this branch on v0.0.222; the runner says unknown and the pass is recovered",
+   "run": "20261231T231025Z-umm-0.32.4-paper-cartridge-full-attack",
+   "session": "paper-cartridge-full-attack",
+   "machine": "DATA (Windows 10) or old laptop (HOWARD-LAPTOP), disposable game copies; each run names its loader",
+   "summarySha256": "2035b9f8bb5ad3c77ce68ce68d553572deeb09d9137cfdc347c4fc48eca37c97",
+   "package": {
+    "mode": "development",
+    "version": "0.0.222",
+    "producerCommit": "8ef035be58c16e24290e6a04117edd7f74f8abc6",
+    "packageSha256": "199ba1a17578f863b1629407324ee084e812784b66f1101433f39e7f8b69bd34",
+    "dllSha256": "cb1cb9154fa4d532f99da0745a2a809b93998bf404e2dcbf7cc281deea636d2b"
+   },
+   "loader": "umm-0.32.4",
+   "mods": {
+    "KingmakerGunslinger": {
+     "dllSha256": "cb1cb9154fa4d532f99da0745a2a809b93998bf404e2dcbf7cc281deea636d2b"
+    },
+    "KmgLoaderCompatHarness": {
+     "dllSha256": "423ad9a563d69a8c8f55fb741065281ea1651144ebef940390b71ce8a5ad95ab"
+    }
+   },
+   "result": "pass",
+   "restoration": {
+    "transactionSucceeded": true,
+    "registryRestored": true,
+    "ownerIntegrity": "verified",
+    "ownerSaveFiles": 118,
+    "ownerSavesUnchanged": true,
+    "ownerInstallUnchanged": true,
+    "registry": {
+     "status": "verified",
+     "sha256Before": "717132d647a520d0369005a0316492205fc5edf58256cbaa055a0086c0b09b78",
+     "sha256After": "717132d647a520d0369005a0316492205fc5edf58256cbaa055a0086c0b09b78"
+    }
+   },
+   "launches": [
+    {
+     "label": "01-paper-cartridge-full-attack-live",
+     "seconds": 141,
+     "verdict": "PASS",
+     "problems": [],
+     "harness": "passed",
+     "log": {
+      "present": [
+       "[blueprints][initialize.complete] x1"
+      ],
+      "absent": [
+       "[initialize.root-cause] x0",
+       "[initialize.failed] x0"
+      ],
+      "once": []
+     },
+     "activeMods": [
+      "KingmakerGunslinger 0.0.222",
+      "KmgLoaderCompatHarness 0.1.0"
+     ],
+     "harnessResultSha256": "e302a527177cff9fe2d034b79649a3c469bb4697aacb740e2e02aa6ff19bb674",
+     "steps": [
+      {
+       "step": "kmgDeedLifecycle[paper-cartridge-full-attack](paperCartridgeFullAttack)",
+       "label": null,
+       "status": "Done",
+       "failure": null
+      }
+     ],
+     "observations": {
+      "conditions": {},
+      "kmgDeedLifecycle_paper-cartridge-full-attack": {
+       "screenshots": [],
+       "script": "paperCartridgeFullAttack",
+       "gameMode": "Default",
+       "turnBasedSetting": true,
+       "paperFullAttack": {
+        "threeShots": {
+         "distanceFeet": 17.0,
+         "hostile": true,
+         "gameMode": "Default",
+         "turnBasedCombat": false,
+         "authorizedToFire": true,
+         "before": {
+          "weapon": {
+           "blueprint": "KMG_EarlyPistol_Item",
+           "loadedRounds": 1,
+           "loadedAmmunition": "kmg.debug.lead-ball",
+           "condition": "Normal"
+          },
+          "ammunition": {
+           "blackPowder": 5,
+           "leadBalls": 5,
+           "paperCartridges": 10
+          }
+         },
+         "commandStarted": true,
+         "commandFinished": true,
+         "commandResult": "Success",
+         "plannedAttacks": 3,
+         "cooldownsWhenOrderEnded": {
+          "standard": 0.660849154,
+          "move": 0.0,
+          "swift": 0.0
+         },
+         "shotsWhenOrderEnded": 3,
+         "commits": [
+          {
+           "action": "Free",
+           "loadingHand": "FreeHand",
+           "afterShots": 1,
+           "frame": 4166,
+           "boundToOrder": true,
+           "occasion": "Inline",
+           "status": "Loaded",
+           "ammunition": {
+            "blackPowder": 5,
+            "leadBalls": 5,
+            "paperCartridges": 9
+           }
+          },
+          {
+           "action": "Free",
+           "loadingHand": "FreeHand",
+           "afterShots": 2,
+           "frame": 4256,
+           "boundToOrder": true,
+           "occasion": "Inline",
+           "status": "Loaded",
+           "ammunition": {
+            "blackPowder": 5,
+            "leadBalls": 5,
+            "paperCartridges": 8
+           }
+          }
+         ],
+         "shots": [
+          {
+           "hand": "primary",
+           "samePistol": true,
+           "sameTarget": true,
+           "natural": 19,
+           "result": "Hit"
+          },
+          {
+           "hand": "primary",
+           "samePistol": true,
+           "sameTarget": true,
+           "natural": 19,
+           "result": "Hit"
+          },
+          {
+           "hand": "primary",
+           "samePistol": true,
+           "sameTarget": true,
+           "natural": 19,
+           "result": "Hit"
+          }
+         ],
+         "after": {
+          "weapon": {
+           "blueprint": "KMG_EarlyPistol_Item",
+           "loadedRounds": 0,
+           "loadedAmmunition": null,
+           "condition": "Normal"
+          },
+          "ammunition": {
+           "blackPowder": 5,
+           "leadBalls": 5,
+           "paperCartridges": 8
+          }
+         },
+         "targetDead": false,
+         "productLog": []
+        },
+        "autoUseOff": {
+         "distanceFeet": 17.0,
+         "hostile": true,
+         "gameMode": "Default",
+         "turnBasedCombat": false,
+         "authorizedToFire": true,
+         "before": {
+          "weapon": {
+           "blueprint": "KMG_EarlyPistol_Item",
+           "loadedRounds": 1,
+           "loadedAmmunition": "kmg.debug.lead-ball",
+           "condition": "Normal"
+          },
+          "ammunition": {
+           "blackPowder": 5,
+           "leadBalls": 5,
+           "paperCartridges": 10
+          }
+         },
+         "commandStarted": true,
+         "commandFinished": true,
+         "commandResult": "Success",
+         "plannedAttacks": 3,
+         "cooldownsWhenOrderEnded": {
+          "standard": 2.6483314,
+          "move": 0.0,
+          "swift": 0.0
+         },
+         "shotsWhenOrderEnded": 1,
+         "commits": [],
+         "shots": [
+          {
+           "hand": "primary",
+           "samePistol": true,
+           "sameTarget": true,
+           "natural": 19,
+           "result": "Hit"
+          }
+         ],
+         "after": {
+          "weapon": {
+           "blueprint": "KMG_EarlyPistol_Item",
+           "loadedRounds": 0,
+           "loadedAmmunition": null,
+           "condition": "Normal"
+          },
+          "ammunition": {
+           "blackPowder": 5,
+           "leadBalls": 5,
+           "paperCartridges": 10
+          }
+         },
+         "targetDead": false,
+         "productLog": []
+        },
+        "lastCartridge": {
+         "distanceFeet": 17.0,
+         "hostile": true,
+         "gameMode": "Default",
+         "turnBasedCombat": false,
+         "authorizedToFire": true,
+         "before": {
+          "weapon": {
+           "blueprint": "KMG_EarlyPistol_Item",
+           "loadedRounds": 1,
+           "loadedAmmunition": "kmg.debug.lead-ball",
+           "condition": "Normal"
+          },
+          "ammunition": {
+           "blackPowder": 5,
+           "leadBalls": 5,
+           "paperCartridges": 1
+          }
+         },
+         "commandStarted": true,
+         "commandFinished": true,
+         "commandResult": "Success",
+         "plannedAttacks": 3,
+         "cooldownsWhenOrderEnded": {
+          "standard": 0.656143248,
+          "move": 0.0,
+          "swift": 0.0
+         },
+         "shotsWhenOrderEnded": 2,
+         "commits": [
+          {
+           "action": "Free",
+           "loadingHand": "FreeHand",
+           "afterShots": 1,
+           "frame": 4863,
+           "boundToOrder": true,
+           "occasion": "Inline",
+           "status": "Loaded",
+           "ammunition": {
+            "blackPowder": 5,
+            "leadBalls": 5,
+            "paperCartridges": 0
+           }
+          }
+         ],
+         "shots": [
+          {
+           "hand": "primary",
+           "samePistol": true,
+           "sameTarget": true,
+           "natural": 19,
+           "result": "Hit"
+          },
+          {
+           "hand": "primary",
+           "samePistol": true,
+           "sameTarget": true,
+           "natural": 19,
+           "result": "Hit"
+          }
+         ],
+         "after": {
+          "weapon": {
+           "blueprint": "KMG_EarlyPistol_Item",
+           "loadedRounds": 0,
+           "loadedAmmunition": null,
+           "condition": "Normal"
+          },
+          "ammunition": {
+           "blackPowder": 5,
+           "leadBalls": 5,
+           "paperCartridges": 0
+          }
+         },
+         "targetDead": false,
+         "productLog": []
+        },
+        "misfireBreaksPistol": {
+         "distanceFeet": 17.0,
+         "hostile": true,
+         "gameMode": "Default",
+         "turnBasedCombat": false,
+         "authorizedToFire": true,
+         "before": {
+          "weapon": {
+           "blueprint": "KMG_EarlyPistol_Item",
+           "loadedRounds": 1,
+           "loadedAmmunition": "kmg.debug.lead-ball",
+           "condition": "Normal"
+          },
+          "ammunition": {
+           "blackPowder": 5,
+           "leadBalls": 5,
+           "paperCartridges": 10
+          }
+         },
+         "commandStarted": true,
+         "commandFinished": true,
+         "commandResult": "Success",
+         "plannedAttacks": 3,
+         "cooldownsWhenOrderEnded": {
+          "standard": 0.6330712,
+          "move": 0.0,
+          "swift": 0.0
+         },
+         "shotsWhenOrderEnded": 2,
+         "commits": [
+          {
+           "action": "Free",
+           "loadingHand": "FreeHand",
+           "afterShots": 1,
+           "frame": 5235,
+           "boundToOrder": true,
+           "occasion": "Inline",
+           "status": "Loaded",
+           "ammunition": {
+            "blackPowder": 5,
+            "leadBalls": 5,
+            "paperCartridges": 9
+           }
+          }
+         ],
+         "shots": [
+          {
+           "hand": "primary",
+           "samePistol": true,
+           "sameTarget": true,
+           "natural": 19,
+           "result": "Hit"
+          },
+          {
+           "hand": "primary",
+           "samePistol": true,
+           "sameTarget": true,
+           "natural": 1,
+           "result": "Miss"
+          }
+         ],
+         "after": {
+          "weapon": {
+           "blueprint": "KMG_EarlyPistol_Item",
+           "loadedRounds": 0,
+           "loadedAmmunition": null,
+           "condition": "Broken"
+          },
+          "ammunition": {
+           "blackPowder": 5,
+           "leadBalls": 5,
+           "paperCartridges": 9
+          }
+         },
+         "targetDead": false,
+         "productLog": []
+        },
+        "targetKilled": {
+         "distanceFeet": 17.0,
+         "hostile": true,
+         "gameMode": "Default",
+         "turnBasedCombat": false,
+         "authorizedToFire": true,
+         "before": {
+          "weapon": {
+           "blueprint": "KMG_EarlyPistol_Item",
+           "loadedRounds": 1,
+           "loadedAmmunition": "kmg.debug.lead-ball",
+           "condition": "Normal"
+          },
+          "ammunition": {
+           "blackPowder": 5,
+           "leadBalls": 5,
+           "paperCartridges": 10
+          }
+         },
+         "commandStarted": true,
+         "commandFinished": true,
+         "commandResult": "Interrupt",
+         "plannedAttacks": 3,
+         "cooldownsWhenOrderEnded": {
+          "standard": 5.37125063,
+          "move": 0.0,
+          "swift": 0.0
+         },
+         "shotsWhenOrderEnded": 1,
+         "commits": [],
+         "shots": [
+          {
+           "hand": "primary",
+           "samePistol": true,
+           "sameTarget": true,
+           "natural": 19,
+           "result": "Hit"
+          }
+         ],
+         "after": {
+          "weapon": {
+           "blueprint": "KMG_EarlyPistol_Item",
+           "loadedRounds": 0,
+           "loadedAmmunition": null,
+           "condition": "Normal"
+          },
+          "ammunition": {
+           "blackPowder": 5,
+           "leadBalls": 5,
+           "paperCartridges": 10
+          }
+         },
+         "targetDead": true,
+         "productLog": []
+        },
+        "orderCancelled": {
+         "distanceFeet": 17.0,
+         "hostile": true,
+         "gameMode": "Default",
+         "turnBasedCombat": false,
+         "authorizedToFire": true,
+         "before": {
+          "weapon": {
+           "blueprint": "KMG_EarlyPistol_Item",
+           "loadedRounds": 1,
+           "loadedAmmunition": "kmg.debug.lead-ball",
+           "condition": "Normal"
+          },
+          "ammunition": {
+           "blackPowder": 5,
+           "leadBalls": 5,
+           "paperCartridges": 10
+          }
+         },
+         "cancel": {
+          "presses": 37,
+          "shots": 1,
+          "reloads": 0,
+          "ammunition": {
+           "blackPowder": 5,
+           "leadBalls": 5,
+           "paperCartridges": 10
+          },
+          "result": "Interrupt"
+         },
+         "commandStarted": true,
+         "commandFinished": true,
+         "commandResult": "Interrupt",
+         "plannedAttacks": 3,
+         "cooldownsWhenOrderEnded": {
+          "standard": 4.639144,
+          "move": 0.0,
+          "swift": 0.0
+         },
+         "shotsWhenOrderEnded": 1,
+         "commits": [],
+         "shots": [
+          {
+           "hand": "primary",
+           "samePistol": true,
+           "sameTarget": true,
+           "natural": 19,
+           "result": "Hit"
+          }
+         ],
+         "after": {
+          "weapon": {
+           "blueprint": "KMG_EarlyPistol_Item",
+           "loadedRounds": 0,
+           "loadedAmmunition": null,
+           "condition": "Normal"
+          },
+          "ammunition": {
+           "blackPowder": 5,
+           "leadBalls": 5,
+           "paperCartridges": 10
+          }
+         },
+         "targetDead": false,
+         "productLog": []
+        }
+       },
+       "silencedUnits": 25,
+       "buffEvents": [],
+       "attackRollsOnWatchedUnits": [
+        {
+         "initiator": "KmgLoaderCompat_PaperFullAttack_1",
+         "target": "KmgLoaderCompat_Hostile_2",
+         "targetArmorClass": 10,
+         "targetFlatFooted": true,
+         "hit": true,
+         "gameSeconds": 43231.86
+        },
+        {
+         "initiator": "KmgLoaderCompat_PaperFullAttack_1",
+         "target": "KmgLoaderCompat_Hostile_2",
+         "targetArmorClass": 10,
+         "targetFlatFooted": true,
+         "hit": true,
+         "gameSeconds": 43233.86
+        },
+        {
+         "initiator": "KmgLoaderCompat_PaperFullAttack_1",
+         "target": "KmgLoaderCompat_Hostile_2",
+         "targetArmorClass": 10,
+         "targetFlatFooted": true,
+         "hit": true,
+         "gameSeconds": 43235.85
+        },
+        {
+         "initiator": "KmgLoaderCompat_PaperFullAttack_3",
+         "target": "KmgLoaderCompat_Hostile_4",
+         "targetArmorClass": 10,
+         "targetFlatFooted": true,
+         "hit": true,
+         "gameSeconds": 43240.6
+        },
+        {
+         "initiator": "KmgLoaderCompat_PaperFullAttack_5",
+         "target": "KmgLoaderCompat_Hostile_6",
+         "targetArmorClass": 10,
+         "targetFlatFooted": true,
+         "hit": true,
+         "gameSeconds": 43247.34
+        },
+        {
+         "initiator": "KmgLoaderCompat_PaperFullAttack_5",
+         "target": "KmgLoaderCompat_Hostile_6",
+         "targetArmorClass": 10,
+         "targetFlatFooted": true,
+         "hit": true,
+         "gameSeconds": 43249.33
+        },
+        {
+         "initiator": "KmgLoaderCompat_PaperFullAttack_7",
+         "target": "KmgLoaderCompat_Hostile_8",
+         "targetArmorClass": 10,
+         "targetFlatFooted": true,
+         "hit": true,
+         "gameSeconds": 43256.08
+        },
+        {
+         "initiator": "KmgLoaderCompat_PaperFullAttack_7",
+         "target": "KmgLoaderCompat_Hostile_8",
+         "targetArmorClass": 10,
+         "targetFlatFooted": true,
+         "hit": false,
+         "gameSeconds": 43258.06
+        },
+        {
+         "initiator": "KmgLoaderCompat_PaperFullAttack_9",
+         "target": "KmgLoaderCompat_Hostile_10",
+         "targetArmorClass": 10,
+         "targetFlatFooted": true,
+         "hit": true,
+         "gameSeconds": 43264.83
+        },
+        {
+         "initiator": "KmgLoaderCompat_PaperFullAttack_11",
+         "target": "KmgLoaderCompat_Hostile_12",
+         "targetArmorClass": 10,
+         "targetFlatFooted": true,
+         "hit": true,
+         "gameSeconds": 43268.85
+        }
+       ],
+       "attackRollsByShooters": [
+        {
+         "initiator": "KmgLoaderCompat_PaperFullAttack_1",
+         "target": "KmgLoaderCompat_Hostile_2",
+         "weapon": "KMG_EarlyPistol_Item",
+         "weaponRangeFeet": 20,
+         "fromWeaponAttackRule": true,
+         "distanceMeters": 5.18,
+         "distanceFeet": 16.99,
+         "rangeGeometry": {
+          "shooterPositionMeters": [
+           37.008,
+           2.06563473,
+           -2.402
+          ],
+          "targetPositionMeters": [
+           37.008,
+           2.06563544,
+           -7.582
+          ],
+          "shooterSize": "Medium",
+          "targetSize": "Medium",
+          "shooterCorpulenceMeters": 0.5,
+          "targetCorpulenceMeters": 0.5,
+          "centerFeet": 16.9948,
+          "edgeFeet": 13.7139
+         },
+         "rangeBonusFeet": 0,
+         "natural": 19,
+         "attackBonus": 115,
+         "attackBonusPenalty": 0,
+         "shootingIntoMeleePenalty": 0,
+         "result": "Hit",
+         "hit": true,
+         "targetHitPointsLeft": 5000,
+         "centerDistanceMetersUnrounded": 5.179999828338623,
+         "selectedArmorClass": 10,
+         "targetFlatFooted": true,
+         "targetOrdinaryArmorClass": 10,
+         "targetTouchArmorClass": 10,
+         "selected": "undetermined",
+         "productArmorClassMessage": "Firearm: Touch AC (17 ft.).",
+         "completedWithoutMisfire": true,
+         "autoHit": false,
+         "criticalRoll": false,
+         "criticalConfirmed": false,
+         "precisionImmune": false,
+         "initiatorInCombat": true,
+         "targetInCombat": true,
+         "armedWhenRollStarted": false,
+         "armedWhenRollEnded": false,
+         "gameSeconds": 43231.86,
+         "secondaryArmedWhenRollStarted": false,
+         "secondaryArmedWhenRollEnded": false,
+         "sequence": 1,
+         "initiatorCharacterLevel": 11,
+         "targetCharacterLevel": 0,
+         "targetHelpless": false,
+         "exactWatchedInstanceAtRollStart": false,
+         "exactWatchedInstanceAtRollEnd": false
+        },
+        {
+         "initiator": "KmgLoaderCompat_PaperFullAttack_1",
+         "target": "KmgLoaderCompat_Hostile_2",
+         "weapon": "KMG_EarlyPistol_Item",
+         "weaponRangeFeet": 20,
+         "fromWeaponAttackRule": true,
+         "distanceMeters": 5.18,
+         "distanceFeet": 16.99,
+         "rangeGeometry": {
+          "shooterPositionMeters": [
+           37.008,
+           2.06563473,
+           -2.402
+          ],
+          "targetPositionMeters": [
+           37.008,
+           2.06563544,
+           -7.582
+          ],
+          "shooterSize": "Medium",
+          "targetSize": "Medium",
+          "shooterCorpulenceMeters": 0.5,
+          "targetCorpulenceMeters": 0.5,
+          "centerFeet": 16.9948,
+          "edgeFeet": 13.7139
+         },
+         "rangeBonusFeet": 0,
+         "natural": 19,
+         "attackBonus": 110,
+         "attackBonusPenalty": 5,
+         "shootingIntoMeleePenalty": 0,
+         "result": "Hit",
+         "hit": true,
+         "targetHitPointsLeft": 4997,
+         "centerDistanceMetersUnrounded": 5.179999828338623,
+         "selectedArmorClass": 10,
+         "targetFlatFooted": true,
+         "targetOrdinaryArmorClass": 10,
+         "targetTouchArmorClass": 10,
+         "selected": "undetermined",
+         "productArmorClassMessage": "Firearm: Touch AC (17 ft.).",
+         "completedWithoutMisfire": true,
+         "autoHit": false,
+         "criticalRoll": false,
+         "criticalConfirmed": false,
+         "precisionImmune": false,
+         "initiatorInCombat": true,
+         "targetInCombat": true,
+         "armedWhenRollStarted": false,
+         "armedWhenRollEnded": false,
+         "gameSeconds": 43233.86,
+         "secondaryArmedWhenRollStarted": false,
+         "secondaryArmedWhenRollEnded": false,
+         "sequence": 3,
+         "initiatorCharacterLevel": 11,
+         "targetCharacterLevel": 0,
+         "targetHelpless": false,
+         "exactWatchedInstanceAtRollStart": false,
+         "exactWatchedInstanceAtRollEnd": false
+        },
+        {
+         "initiator": "KmgLoaderCompat_PaperFullAttack_1",
+         "target": "KmgLoaderCompat_Hostile_2",
+         "weapon": "KMG_EarlyPistol_Item",
+         "weaponRangeFeet": 20,
+         "fromWeaponAttackRule": true,
+         "distanceMeters": 5.18,
+         "distanceFeet": 16.99,
+         "rangeGeometry": {
+          "shooterPositionMeters": [
+           37.008,
+           2.06563473,
+           -2.402
+          ],
+          "targetPositionMeters": [
+           37.008,
+           2.06563544,
+           -7.582
+          ],
+          "shooterSize": "Medium",
+          "targetSize": "Medium",
+          "shooterCorpulenceMeters": 0.5,
+          "targetCorpulenceMeters": 0.5,
+          "centerFeet": 16.9948,
+          "edgeFeet": 13.7139
+         },
+         "rangeBonusFeet": 0,
+         "natural": 19,
+         "attackBonus": 105,
+         "attackBonusPenalty": 10,
+         "shootingIntoMeleePenalty": 0,
+         "result": "Hit",
+         "hit": true,
+         "targetHitPointsLeft": 4994,
+         "centerDistanceMetersUnrounded": 5.179999828338623,
+         "selectedArmorClass": 10,
+         "targetFlatFooted": true,
+         "targetOrdinaryArmorClass": 10,
+         "targetTouchArmorClass": 10,
+         "selected": "undetermined",
+         "productArmorClassMessage": "Firearm: Touch AC (17 ft.).",
+         "completedWithoutMisfire": true,
+         "autoHit": false,
+         "criticalRoll": false,
+         "criticalConfirmed": false,
+         "precisionImmune": false,
+         "initiatorInCombat": true,
+         "targetInCombat": true,
+         "armedWhenRollStarted": false,
+         "armedWhenRollEnded": false,
+         "gameSeconds": 43235.85,
+         "secondaryArmedWhenRollStarted": false,
+         "secondaryArmedWhenRollEnded": false,
+         "sequence": 5,
+         "initiatorCharacterLevel": 11,
+         "targetCharacterLevel": 0,
+         "targetHelpless": false,
+         "exactWatchedInstanceAtRollStart": false,
+         "exactWatchedInstanceAtRollEnd": false
+        },
+        {
+         "initiator": "KmgLoaderCompat_PaperFullAttack_3",
+         "target": "KmgLoaderCompat_Hostile_4",
+         "weapon": "KMG_EarlyPistol_Item",
+         "weaponRangeFeet": 20,
+         "fromWeaponAttackRule": true,
+         "distanceMeters": 5.18,
+         "distanceFeet": 16.99,
+         "rangeGeometry": {
+          "shooterPositionMeters": [
+           37.008,
+           2.06563473,
+           -2.402
+          ],
+          "targetPositionMeters": [
+           37.008,
+           2.06563544,
+           -7.582
+          ],
+          "shooterSize": "Medium",
+          "targetSize": "Medium",
+          "shooterCorpulenceMeters": 0.5,
+          "targetCorpulenceMeters": 0.5,
+          "centerFeet": 16.9948,
+          "edgeFeet": 13.7139
+         },
+         "rangeBonusFeet": 0,
+         "natural": 19,
+         "attackBonus": 115,
+         "attackBonusPenalty": 0,
+         "shootingIntoMeleePenalty": 0,
+         "result": "Hit",
+         "hit": true,
+         "targetHitPointsLeft": 5000,
+         "centerDistanceMetersUnrounded": 5.179999828338623,
+         "selectedArmorClass": 10,
+         "targetFlatFooted": true,
+         "targetOrdinaryArmorClass": 10,
+         "targetTouchArmorClass": 10,
+         "selected": "undetermined",
+         "productArmorClassMessage": "Firearm: Touch AC (17 ft.).",
+         "completedWithoutMisfire": true,
+         "autoHit": false,
+         "criticalRoll": false,
+         "criticalConfirmed": false,
+         "precisionImmune": false,
+         "initiatorInCombat": true,
+         "targetInCombat": true,
+         "armedWhenRollStarted": false,
+         "armedWhenRollEnded": false,
+         "gameSeconds": 43240.6,
+         "secondaryArmedWhenRollStarted": false,
+         "secondaryArmedWhenRollEnded": false,
+         "sequence": 7,
+         "initiatorCharacterLevel": 11,
+         "targetCharacterLevel": 0,
+         "targetHelpless": false,
+         "exactWatchedInstanceAtRollStart": false,
+         "exactWatchedInstanceAtRollEnd": false
+        },
+        {
+         "initiator": "KmgLoaderCompat_PaperFullAttack_5",
+         "target": "KmgLoaderCompat_Hostile_6",
+         "weapon": "KMG_EarlyPistol_Item",
+         "weaponRangeFeet": 20,
+         "fromWeaponAttackRule": true,
+         "distanceMeters": 5.18,
+         "distanceFeet": 16.99,
+         "rangeGeometry": {
+          "shooterPositionMeters": [
+           37.008,
+           2.06563473,
+           -2.402
+          ],
+          "targetPositionMeters": [
+           37.008,
+           2.06563544,
+           -7.582
+          ],
+          "shooterSize": "Medium",
+          "targetSize": "Medium",
+          "shooterCorpulenceMeters": 0.5,
+          "targetCorpulenceMeters": 0.5,
+          "centerFeet": 16.9948,
+          "edgeFeet": 13.7139
+         },
+         "rangeBonusFeet": 0,
+         "natural": 19,
+         "attackBonus": 115,
+         "attackBonusPenalty": 0,
+         "shootingIntoMeleePenalty": 0,
+         "result": "Hit",
+         "hit": true,
+         "targetHitPointsLeft": 5000,
+         "centerDistanceMetersUnrounded": 5.179999828338623,
+         "selectedArmorClass": 10,
+         "targetFlatFooted": true,
+         "targetOrdinaryArmorClass": 10,
+         "targetTouchArmorClass": 10,
+         "selected": "undetermined",
+         "productArmorClassMessage": "Firearm: Touch AC (17 ft.).",
+         "completedWithoutMisfire": true,
+         "autoHit": false,
+         "criticalRoll": false,
+         "criticalConfirmed": false,
+         "precisionImmune": false,
+         "initiatorInCombat": true,
+         "targetInCombat": true,
+         "armedWhenRollStarted": false,
+         "armedWhenRollEnded": false,
+         "gameSeconds": 43247.34,
+         "secondaryArmedWhenRollStarted": false,
+         "secondaryArmedWhenRollEnded": false,
+         "sequence": 9,
+         "initiatorCharacterLevel": 11,
+         "targetCharacterLevel": 0,
+         "targetHelpless": false,
+         "exactWatchedInstanceAtRollStart": false,
+         "exactWatchedInstanceAtRollEnd": false
+        },
+        {
+         "initiator": "KmgLoaderCompat_PaperFullAttack_5",
+         "target": "KmgLoaderCompat_Hostile_6",
+         "weapon": "KMG_EarlyPistol_Item",
+         "weaponRangeFeet": 20,
+         "fromWeaponAttackRule": true,
+         "distanceMeters": 5.18,
+         "distanceFeet": 16.99,
+         "rangeGeometry": {
+          "shooterPositionMeters": [
+           37.008,
+           2.06563473,
+           -2.402
+          ],
+          "targetPositionMeters": [
+           37.008,
+           2.06563544,
+           -7.582
+          ],
+          "shooterSize": "Medium",
+          "targetSize": "Medium",
+          "shooterCorpulenceMeters": 0.5,
+          "targetCorpulenceMeters": 0.5,
+          "centerFeet": 16.9948,
+          "edgeFeet": 13.7139
+         },
+         "rangeBonusFeet": 0,
+         "natural": 19,
+         "attackBonus": 110,
+         "attackBonusPenalty": 5,
+         "shootingIntoMeleePenalty": 0,
+         "result": "Hit",
+         "hit": true,
+         "targetHitPointsLeft": 4996,
+         "centerDistanceMetersUnrounded": 5.179999828338623,
+         "selectedArmorClass": 10,
+         "targetFlatFooted": true,
+         "targetOrdinaryArmorClass": 10,
+         "targetTouchArmorClass": 10,
+         "selected": "undetermined",
+         "productArmorClassMessage": "Firearm: Touch AC (17 ft.).",
+         "completedWithoutMisfire": true,
+         "autoHit": false,
+         "criticalRoll": false,
+         "criticalConfirmed": false,
+         "precisionImmune": false,
+         "initiatorInCombat": true,
+         "targetInCombat": true,
+         "armedWhenRollStarted": false,
+         "armedWhenRollEnded": false,
+         "gameSeconds": 43249.33,
+         "secondaryArmedWhenRollStarted": false,
+         "secondaryArmedWhenRollEnded": false,
+         "sequence": 11,
+         "initiatorCharacterLevel": 11,
+         "targetCharacterLevel": 0,
+         "targetHelpless": false,
+         "exactWatchedInstanceAtRollStart": false,
+         "exactWatchedInstanceAtRollEnd": false
+        },
+        {
+         "initiator": "KmgLoaderCompat_PaperFullAttack_7",
+         "target": "KmgLoaderCompat_Hostile_8",
+         "weapon": "KMG_EarlyPistol_Item",
+         "weaponRangeFeet": 20,
+         "fromWeaponAttackRule": true,
+         "distanceMeters": 5.18,
+         "distanceFeet": 16.99,
+         "rangeGeometry": {
+          "shooterPositionMeters": [
+           37.008,
+           2.06563473,
+           -2.402
+          ],
+          "targetPositionMeters": [
+           37.008,
+           2.06563544,
+           -7.582
+          ],
+          "shooterSize": "Medium",
+          "targetSize": "Medium",
+          "shooterCorpulenceMeters": 0.5,
+          "targetCorpulenceMeters": 0.5,
+          "centerFeet": 16.9948,
+          "edgeFeet": 13.7139
+         },
+         "rangeBonusFeet": 0,
+         "natural": 19,
+         "attackBonus": 115,
+         "attackBonusPenalty": 0,
+         "shootingIntoMeleePenalty": 0,
+         "result": "Hit",
+         "hit": true,
+         "targetHitPointsLeft": 5000,
+         "centerDistanceMetersUnrounded": 5.179999828338623,
+         "selectedArmorClass": 10,
+         "targetFlatFooted": true,
+         "targetOrdinaryArmorClass": 10,
+         "targetTouchArmorClass": 10,
+         "selected": "undetermined",
+         "productArmorClassMessage": "Firearm: Touch AC (17 ft.).",
+         "completedWithoutMisfire": true,
+         "autoHit": false,
+         "criticalRoll": false,
+         "criticalConfirmed": false,
+         "precisionImmune": false,
+         "initiatorInCombat": true,
+         "targetInCombat": true,
+         "armedWhenRollStarted": false,
+         "armedWhenRollEnded": false,
+         "gameSeconds": 43256.08,
+         "secondaryArmedWhenRollStarted": false,
+         "secondaryArmedWhenRollEnded": false,
+         "sequence": 13,
+         "initiatorCharacterLevel": 11,
+         "targetCharacterLevel": 0,
+         "targetHelpless": false,
+         "exactWatchedInstanceAtRollStart": false,
+         "exactWatchedInstanceAtRollEnd": false
+        },
+        {
+         "initiator": "KmgLoaderCompat_PaperFullAttack_7",
+         "target": "KmgLoaderCompat_Hostile_8",
+         "weapon": "KMG_EarlyPistol_Item",
+         "weaponRangeFeet": 20,
+         "fromWeaponAttackRule": true,
+         "distanceMeters": 5.18,
+         "distanceFeet": 16.99,
+         "rangeGeometry": {
+          "shooterPositionMeters": [
+           37.008,
+           2.06563473,
+           -2.402
+          ],
+          "targetPositionMeters": [
+           37.008,
+           2.06563544,
+           -7.582
+          ],
+          "shooterSize": "Medium",
+          "targetSize": "Medium",
+          "shooterCorpulenceMeters": 0.5,
+          "targetCorpulenceMeters": 0.5,
+          "centerFeet": 16.9948,
+          "edgeFeet": 13.7139
+         },
+         "rangeBonusFeet": 0,
+         "natural": 1,
+         "attackBonus": 110,
+         "attackBonusPenalty": 5,
+         "shootingIntoMeleePenalty": 0,
+         "result": "Miss",
+         "hit": false,
+         "targetHitPointsLeft": 4994,
+         "centerDistanceMetersUnrounded": 5.179999828338623,
+         "selectedArmorClass": 10,
+         "targetFlatFooted": true,
+         "targetOrdinaryArmorClass": 10,
+         "targetTouchArmorClass": 10,
+         "selected": "undetermined",
+         "productArmorClassMessage": "Firearm: Touch AC (17 ft.).",
+         "completedWithoutMisfire": false,
+         "autoHit": false,
+         "criticalRoll": false,
+         "criticalConfirmed": false,
+         "precisionImmune": false,
+         "initiatorInCombat": true,
+         "targetInCombat": true,
+         "armedWhenRollStarted": false,
+         "armedWhenRollEnded": false,
+         "gameSeconds": 43258.06,
+         "secondaryArmedWhenRollStarted": false,
+         "secondaryArmedWhenRollEnded": false,
+         "sequence": 15,
+         "initiatorCharacterLevel": 11,
+         "targetCharacterLevel": 0,
+         "targetHelpless": false,
+         "exactWatchedInstanceAtRollStart": false,
+         "exactWatchedInstanceAtRollEnd": false
+        },
+        {
+         "initiator": "KmgLoaderCompat_PaperFullAttack_9",
+         "target": "KmgLoaderCompat_Hostile_10",
+         "weapon": "KMG_EarlyPistol_Item",
+         "weaponRangeFeet": 20,
+         "fromWeaponAttackRule": true,
+         "distanceMeters": 5.18,
+         "distanceFeet": 16.99,
+         "rangeGeometry": {
+          "shooterPositionMeters": [
+           37.008,
+           2.06563473,
+           -2.402
+          ],
+          "targetPositionMeters": [
+           37.008,
+           2.06563544,
+           -7.582
+          ],
+          "shooterSize": "Medium",
+          "targetSize": "Medium",
+          "shooterCorpulenceMeters": 0.5,
+          "targetCorpulenceMeters": 0.5,
+          "centerFeet": 16.9948,
+          "edgeFeet": 13.7139
+         },
+         "rangeBonusFeet": 0,
+         "natural": 19,
+         "attackBonus": 115,
+         "attackBonusPenalty": 0,
+         "shootingIntoMeleePenalty": 0,
+         "result": "Hit",
+         "hit": true,
+         "targetHitPointsLeft": 5000,
+         "centerDistanceMetersUnrounded": 5.179999828338623,
+         "selectedArmorClass": 10,
+         "targetFlatFooted": true,
+         "targetOrdinaryArmorClass": 10,
+         "targetTouchArmorClass": 10,
+         "selected": "undetermined",
+         "productArmorClassMessage": "Firearm: Touch AC (17 ft.).",
+         "completedWithoutMisfire": true,
+         "autoHit": false,
+         "criticalRoll": false,
+         "criticalConfirmed": false,
+         "precisionImmune": false,
+         "initiatorInCombat": true,
+         "targetInCombat": true,
+         "armedWhenRollStarted": false,
+         "armedWhenRollEnded": false,
+         "gameSeconds": 43264.83,
+         "secondaryArmedWhenRollStarted": false,
+         "secondaryArmedWhenRollEnded": false,
+         "sequence": 16,
+         "initiatorCharacterLevel": 11,
+         "targetCharacterLevel": 0,
+         "targetHelpless": false,
+         "exactWatchedInstanceAtRollStart": false,
+         "exactWatchedInstanceAtRollEnd": false
+        },
+        {
+         "initiator": "KmgLoaderCompat_PaperFullAttack_11",
+         "target": "KmgLoaderCompat_Hostile_12",
+         "weapon": "KMG_EarlyPistol_Item",
+         "weaponRangeFeet": 20,
+         "fromWeaponAttackRule": true,
+         "distanceMeters": 5.18,
+         "distanceFeet": 16.99,
+         "rangeGeometry": {
+          "shooterPositionMeters": [
+           37.008,
+           2.06563473,
+           -2.402
+          ],
+          "targetPositionMeters": [
+           37.008,
+           2.06563544,
+           -7.582
+          ],
+          "shooterSize": "Medium",
+          "targetSize": "Medium",
+          "shooterCorpulenceMeters": 0.5,
+          "targetCorpulenceMeters": 0.5,
+          "centerFeet": 16.9948,
+          "edgeFeet": 13.7139
+         },
+         "rangeBonusFeet": 0,
+         "natural": 19,
+         "attackBonus": 115,
+         "attackBonusPenalty": 0,
+         "shootingIntoMeleePenalty": 0,
+         "result": "Hit",
+         "hit": true,
+         "targetHitPointsLeft": 5000,
+         "centerDistanceMetersUnrounded": 5.179999828338623,
+         "selectedArmorClass": 10,
+         "targetFlatFooted": true,
+         "targetOrdinaryArmorClass": 10,
+         "targetTouchArmorClass": 10,
+         "selected": "undetermined",
+         "productArmorClassMessage": "Firearm: Touch AC (17 ft.).",
+         "completedWithoutMisfire": true,
+         "autoHit": false,
+         "criticalRoll": false,
+         "criticalConfirmed": false,
+         "precisionImmune": false,
+         "initiatorInCombat": true,
+         "targetInCombat": true,
+         "armedWhenRollStarted": false,
+         "armedWhenRollEnded": false,
+         "gameSeconds": 43268.85,
+         "secondaryArmedWhenRollStarted": false,
+         "secondaryArmedWhenRollEnded": false,
+         "sequence": 18,
+         "initiatorCharacterLevel": 11,
+         "targetCharacterLevel": 0,
+         "targetHelpless": false,
+         "exactWatchedInstanceAtRollStart": false,
+         "exactWatchedInstanceAtRollEnd": false
+        }
+       ],
+       "damageOnWatchedUnits": [
+        {
+         "targetId": "d2227361-ae86-427f-a2a7-c82c5ba1e582",
+         "sourceId": "8e500fc7-ba20-4e4e-b6d0-0f5aee9b7d4a",
+         "kind": "hitPoints",
+         "source": "KmgLoaderCompat_PaperFullAttack_1",
+         "target": "KmgLoaderCompat_Hostile_2",
+         "amount": 3,
+         "gameSeconds": 43232.1,
+         "fromShooter": true,
+         "hasAttackRoll": true,
+         "precisionDisabled": false,
+         "applied": 3,
+         "beforeDifficulty": 3,
+         "targetHitPointsLeft": 4997,
+         "sequence": 2,
+         "watchedInstanceOnUnitAtThisEvent": false,
+         "packets": 1,
+         "packetKind": "physical",
+         "diceRolls": 1,
+         "diceSides": 8,
+         "bonus": 0,
+         "criticalModifier": null,
+         "rolled": 3,
+         "final": 3,
+         "deedShape": false
+        },
+        {
+         "targetId": "d2227361-ae86-427f-a2a7-c82c5ba1e582",
+         "sourceId": "8e500fc7-ba20-4e4e-b6d0-0f5aee9b7d4a",
+         "kind": "hitPoints",
+         "source": "KmgLoaderCompat_PaperFullAttack_1",
+         "target": "KmgLoaderCompat_Hostile_2",
+         "amount": 3,
+         "gameSeconds": 43234.11,
+         "fromShooter": true,
+         "hasAttackRoll": true,
+         "precisionDisabled": false,
+         "applied": 3,
+         "beforeDifficulty": 3,
+         "targetHitPointsLeft": 4994,
+         "sequence": 4,
+         "watchedInstanceOnUnitAtThisEvent": false,
+         "packets": 1,
+         "packetKind": "physical",
+         "diceRolls": 1,
+         "diceSides": 8,
+         "bonus": 0,
+         "criticalModifier": null,
+         "rolled": 3,
+         "final": 3,
+         "deedShape": false
+        },
+        {
+         "targetId": "d2227361-ae86-427f-a2a7-c82c5ba1e582",
+         "sourceId": "8e500fc7-ba20-4e4e-b6d0-0f5aee9b7d4a",
+         "kind": "hitPoints",
+         "source": "KmgLoaderCompat_PaperFullAttack_1",
+         "target": "KmgLoaderCompat_Hostile_2",
+         "amount": 8,
+         "gameSeconds": 43236.08,
+         "fromShooter": true,
+         "hasAttackRoll": true,
+         "precisionDisabled": false,
+         "applied": 8,
+         "beforeDifficulty": 8,
+         "targetHitPointsLeft": 4986,
+         "sequence": 6,
+         "watchedInstanceOnUnitAtThisEvent": false,
+         "packets": 1,
+         "packetKind": "physical",
+         "diceRolls": 1,
+         "diceSides": 8,
+         "bonus": 0,
+         "criticalModifier": null,
+         "rolled": 8,
+         "final": 8,
+         "deedShape": false
+        },
+        {
+         "targetId": "c7891f81-b7fe-47d5-aeab-39f8d85222cc",
+         "sourceId": "dff2b8ec-71a8-4986-9912-60d0a90eaab9",
+         "kind": "hitPoints",
+         "source": "KmgLoaderCompat_PaperFullAttack_3",
+         "target": "KmgLoaderCompat_Hostile_4",
+         "amount": 3,
+         "gameSeconds": 43240.83,
+         "fromShooter": true,
+         "hasAttackRoll": true,
+         "precisionDisabled": false,
+         "applied": 3,
+         "beforeDifficulty": 3,
+         "targetHitPointsLeft": 4997,
+         "sequence": 8,
+         "watchedInstanceOnUnitAtThisEvent": false,
+         "packets": 1,
+         "packetKind": "physical",
+         "diceRolls": 1,
+         "diceSides": 8,
+         "bonus": 0,
+         "criticalModifier": null,
+         "rolled": 3,
+         "final": 3,
+         "deedShape": false
+        },
+        {
+         "targetId": "81e9a13c-3795-444a-b0a0-caeda5db0a2f",
+         "sourceId": "d04ffed3-ee7e-45ce-b6b0-7369b9e4b70f",
+         "kind": "hitPoints",
+         "source": "KmgLoaderCompat_PaperFullAttack_5",
+         "target": "KmgLoaderCompat_Hostile_6",
+         "amount": 4,
+         "gameSeconds": 43247.58,
+         "fromShooter": true,
+         "hasAttackRoll": true,
+         "precisionDisabled": false,
+         "applied": 4,
+         "beforeDifficulty": 4,
+         "targetHitPointsLeft": 4996,
+         "sequence": 10,
+         "watchedInstanceOnUnitAtThisEvent": false,
+         "packets": 1,
+         "packetKind": "physical",
+         "diceRolls": 1,
+         "diceSides": 8,
+         "bonus": 0,
+         "criticalModifier": null,
+         "rolled": 4,
+         "final": 4,
+         "deedShape": false
+        },
+        {
+         "targetId": "81e9a13c-3795-444a-b0a0-caeda5db0a2f",
+         "sourceId": "d04ffed3-ee7e-45ce-b6b0-7369b9e4b70f",
+         "kind": "hitPoints",
+         "source": "KmgLoaderCompat_PaperFullAttack_5",
+         "target": "KmgLoaderCompat_Hostile_6",
+         "amount": 3,
+         "gameSeconds": 43249.58,
+         "fromShooter": true,
+         "hasAttackRoll": true,
+         "precisionDisabled": false,
+         "applied": 3,
+         "beforeDifficulty": 3,
+         "targetHitPointsLeft": 4993,
+         "sequence": 12,
+         "watchedInstanceOnUnitAtThisEvent": false,
+         "packets": 1,
+         "packetKind": "physical",
+         "diceRolls": 1,
+         "diceSides": 8,
+         "bonus": 0,
+         "criticalModifier": null,
+         "rolled": 3,
+         "final": 3,
+         "deedShape": false
+        },
+        {
+         "targetId": "327e692a-80b8-4583-806e-5adf4745fe02",
+         "sourceId": "d5519d92-8774-4dc5-a8c7-5de07c198562",
+         "kind": "hitPoints",
+         "source": "KmgLoaderCompat_PaperFullAttack_7",
+         "target": "KmgLoaderCompat_Hostile_8",
+         "amount": 6,
+         "gameSeconds": 43256.31,
+         "fromShooter": true,
+         "hasAttackRoll": true,
+         "precisionDisabled": false,
+         "applied": 6,
+         "beforeDifficulty": 6,
+         "targetHitPointsLeft": 4994,
+         "sequence": 14,
+         "watchedInstanceOnUnitAtThisEvent": false,
+         "packets": 1,
+         "packetKind": "physical",
+         "diceRolls": 1,
+         "diceSides": 8,
+         "bonus": 0,
+         "criticalModifier": null,
+         "rolled": 6,
+         "final": 6,
+         "deedShape": false
+        },
+        {
+         "targetId": "3d8fd5fb-1438-4b5d-bb51-2b96c0530325",
+         "sourceId": "dedb5a8b-2f3e-4b30-ab5d-d49fe903f9e4",
+         "kind": "hitPoints",
+         "source": "KmgLoaderCompat_PaperFullAttack_9",
+         "target": "KmgLoaderCompat_Hostile_10",
+         "amount": 4,
+         "gameSeconds": 43265.07,
+         "fromShooter": true,
+         "hasAttackRoll": true,
+         "precisionDisabled": false,
+         "applied": 4,
+         "beforeDifficulty": 4,
+         "targetHitPointsLeft": -114,
+         "sequence": 17,
+         "watchedInstanceOnUnitAtThisEvent": false,
+         "packets": 1,
+         "packetKind": "physical",
+         "diceRolls": 1,
+         "diceSides": 8,
+         "bonus": 0,
+         "criticalModifier": null,
+         "rolled": 4,
+         "final": 4,
+         "deedShape": false
+        },
+        {
+         "targetId": "2565e993-ed37-414d-ac01-fc345dd58758",
+         "sourceId": "e89ec6e0-0443-4477-a400-1198ea4e50c9",
+         "kind": "hitPoints",
+         "source": "KmgLoaderCompat_PaperFullAttack_11",
+         "target": "KmgLoaderCompat_Hostile_12",
+         "amount": 4,
+         "gameSeconds": 43269.08,
+         "fromShooter": true,
+         "hasAttackRoll": true,
+         "precisionDisabled": false,
+         "applied": 4,
+         "beforeDifficulty": 4,
+         "targetHitPointsLeft": 4996,
+         "sequence": 19,
+         "watchedInstanceOnUnitAtThisEvent": false,
+         "packets": 1,
+         "packetKind": "physical",
+         "diceRolls": 1,
+         "diceSides": 8,
+         "bonus": 0,
+         "criticalModifier": null,
+         "rolled": 4,
+         "final": 4,
+         "deedShape": false
+        }
+       ],
+       "pausesLifted": 7,
+       "gameModeAtEnd": "Default",
+       "findings": [],
+       "endedBecause": "",
+       "turnBasedCombat": false,
+       "termination": {
+        "step": "0|kmgDeedLifecycle_paper-cartridge-full-attack",
+        "testFailure": "",
+        "passed": true,
+        "isolationRestored": true,
+        "cleanupAttempted": [
+         "black tentacles resources",
+         "magic circle scroll state",
+         "reporter repairs state",
+         "native projectile reader",
+         "projectile camera",
+         "event subscription",
+         "forced natural roll",
+         "pause",
+         "blueprint clone 1 of 12",
+         "blueprint clone 2 of 12",
+         "blueprint clone 3 of 12",
+         "blueprint clone 4 of 12",
+         "blueprint clone 5 of 12",
+         "blueprint clone 6 of 12",
+         "blueprint clone 7 of 12",
+         "blueprint clone 8 of 12",
+         "blueprint clone 9 of 12",
+         "blueprint clone 10 of 12",
+         "blueprint clone 11 of 12",
+         "blueprint clone 12 of 12"
+        ],
+        "cleanupFailures": []
+       }
+      }
+     }
+    },
+    {
+     "label": "02-paper-cartridge-full-attack",
+     "seconds": 80,
+     "verdict": "PASS",
+     "problems": [],
+     "harness": null,
+     "log": null,
+     "activeMods": [
+      "KingmakerGunslinger 0.0.222",
+      "KmgLoaderCompatHarness 0.1.0"
+     ],
+     "product": {
+      "resultSha256": "6e7e2495853624724576ca65aa19ebac1fc010d26094cc9aab1e79eb88a64bce",
+      "scenario": "disposable-paper-cartridge-full-attack",
+      "status": "PASS",
+      "assertions": [
+       {
+        "name": "paper-full-attack-unstarted-order-refused",
+        "expected": "an order that never started loads and spends nothing and ends before an empty shot",
+        "observed": "isFull=True;executor=True;previous=True;previousWeapon=True;planned=True;plannedWeapon=True;exact=True;exactWeapon=True;auto=True;reason=;fixtureReady=True;cartridges=3;orderStarted=False;unstartedRefused=True;autoOff=True;exhausted=True;attempted=2;succeeded=0;cleaned=True",
+        "status": "PASS"
+       },
+       {
+        "name": "paper-full-attack-auto-use-control",
+        "expected": "auto-use off ends remaining attacks without cartridge consumption",
+        "observed": "isFull=True;executor=True;previous=True;previousWeapon=True;planned=True;plannedWeapon=True;exact=True;exactWeapon=True;auto=True;reason=;fixtureReady=True;cartridges=3;orderStarted=False;unstartedRefused=True;autoOff=True;exhausted=True;attempted=2;succeeded=0;cleaned=True",
+        "status": "PASS"
+       },
+       {
+        "name": "paper-full-attack-no-fallback",
+        "expected": "cartridge exhaustion ends before an empty shot despite loose stock",
+        "observed": "isFull=True;executor=True;previous=True;previousWeapon=True;planned=True;plannedWeapon=True;exact=True;exactWeapon=True;auto=True;reason=;fixtureReady=True;cartridges=3;orderStarted=False;unstartedRefused=True;autoOff=True;exhausted=True;attempted=2;succeeded=0;cleaned=True",
+        "status": "PASS"
+       },
+       {
+        "name": "request-local-cleanup",
+        "expected": "exact inventory/unit/item restoration",
+        "observed": "isFull=True;executor=True;previous=True;previousWeapon=True;planned=True;plannedWeapon=True;exact=True;exactWeapon=True;auto=True;reason=;fixtureReady=True;cartridges=3;orderStarted=False;unstartedRefused=True;autoOff=True;exhausted=True;attempted=2;succeeded=0;cleaned=True",
+        "status": "PASS"
+       },
+       {
+        "name": "loaded-mod-version",
+        "expected": "0.0.222",
+        "observed": "0.0.222",
+        "status": "PASS"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "orderNeverStarted": {
+   "what": "Old laptop run 52984629072: turn-based mode was on so the order never started; the test fails as it must",
+   "run": "20261231T154515Z-umm-0.32.4-paper-cartridge-full-attack",
+   "session": "paper-cartridge-full-attack",
+   "machine": "DATA (Windows 10) or old laptop (HOWARD-LAPTOP), disposable game copies; each run names its loader",
+   "summarySha256": "0973e22737ab5ed08aba483e6ff306d34373ac392cf89bbffd3efad9d13946ae",
+   "package": {
+    "mode": "development",
+    "version": "0.0.222",
+    "producerCommit": "5406b59507311515a9f00611a26d289b9c0debd9",
+    "packageSha256": "b7f39a6586bcca1a44c3b790f0481ac0f21b2af436694bf35602be9e74c51b30",
+    "dllSha256": "170b70a93e7aaff2a579fbab3cf149594e57268da2a1f2e0c468e3083845bb83"
+   },
+   "loader": "umm-0.32.4",
+   "mods": {
+    "KingmakerGunslinger": {
+     "dllSha256": "170b70a93e7aaff2a579fbab3cf149594e57268da2a1f2e0c468e3083845bb83"
+    },
+    "KmgLoaderCompatHarness": {
+     "dllSha256": "0655aeb69aebf6f9a9d36e7584510ec5a77843ca58af8095b4f6058d5d885fcc"
+    }
+   },
+   "result": "fail",
+   "restoration": {
+    "transactionSucceeded": true,
+    "registryRestored": true,
+    "ownerIntegrity": "verified",
+    "ownerSaveFiles": 118,
+    "ownerSavesUnchanged": true,
+    "ownerInstallUnchanged": true,
+    "registry": {
+     "status": "verified",
+     "sha256Before": "761af1f567d87905081a572b7aa2cea271b1676f8cb8fe9525e9c4b6d49981ad",
+     "sha256After": "761af1f567d87905081a572b7aa2cea271b1676f8cb8fe9525e9c4b6d49981ad"
+    }
+   },
+   "launches": [
+    {
+     "label": "01-paper-cartridge-full-attack-live",
+     "seconds": 707,
+     "verdict": "FAIL",
+     "problems": [
+      "harness: kmgDeedLifecycle[paper-cartridge-full-attack](paperCartridgeFullAttack): step timeout after 600s"
+     ],
+     "harness": "failed",
+     "log": {
+      "present": [
+       "[blueprints][initialize.complete] x1"
+      ],
+      "absent": [
+       "[initialize.root-cause] x0",
+       "[initialize.failed] x0"
+      ],
+      "once": []
+     },
+     "activeMods": [
+      "KingmakerGunslinger 0.0.222",
+      "KmgLoaderCompatHarness 0.1.0"
+     ],
+     "harnessResultSha256": "93a6e3dd65d4578729b2ab13a36998f9321374fbee8175bb2180be426541ab7c",
+     "steps": [
+      {
+       "step": "kmgDeedLifecycle[paper-cartridge-full-attack](paperCartridgeFullAttack)",
+       "label": null,
+       "status": "Failed",
+       "failure": "step timeout after 600s"
+      }
+     ],
+     "observations": {
+      "conditions": {},
+      "kmgDeedLifecycle_paper-cartridge-full-attack": {
+       "screenshots": [],
+       "script": "paperCartridgeFullAttack",
+       "gameMode": "Default",
+       "turnBasedSetting": true,
+       "paperFullAttack": {
+        "threeShots": {
+         "distanceFeet": 17.0,
+         "hostile": true,
+         "authorizedToFire": true,
+         "before": {
+          "weapon": {
+           "blueprint": "KMG_EarlyPistol_Item",
+           "loadedRounds": 1,
+           "loadedAmmunition": "kmg.debug.lead-ball",
+           "condition": "Normal"
+          },
+          "ammunition": {
+           "blackPowder": 5,
+           "leadBalls": 5,
+           "paperCartridges": 10
+          }
+         },
+         "commandStarted": false,
+         "commandFinished": false,
+         "commandResult": "None",
+         "plannedAttacks": 3,
+         "cooldownsWhenOrderEnded": {
+          "standard": 0.0,
+          "move": 0.0,
+          "swift": 0.0
+         },
+         "shotsWhenOrderEnded": 0,
+         "commits": [],
+         "shots": [],
+         "after": {
+          "weapon": {
+           "blueprint": "KMG_EarlyPistol_Item",
+           "loadedRounds": 1,
+           "loadedAmmunition": "kmg.debug.lead-ball",
+           "condition": "Normal"
+          },
+          "ammunition": {
+           "blackPowder": 5,
+           "leadBalls": 5,
+           "paperCartridges": 10
+          }
+         },
+         "targetDead": false,
+         "productLog": []
+        },
+        "autoUseOff": {
+         "distanceFeet": 17.0,
+         "hostile": true,
+         "authorizedToFire": true,
+         "before": {
+          "weapon": {
+           "blueprint": "KMG_EarlyPistol_Item",
+           "loadedRounds": 1,
+           "loadedAmmunition": "kmg.debug.lead-ball",
+           "condition": "Normal"
+          },
+          "ammunition": {
+           "blackPowder": 5,
+           "leadBalls": 5,
+           "paperCartridges": 10
+          }
+         },
+         "commandStarted": false,
+         "commandFinished": false,
+         "commandResult": "None",
+         "plannedAttacks": 3,
+         "cooldownsWhenOrderEnded": {
+          "standard": 0.0,
+          "move": 0.0,
+          "swift": 0.0
+         },
+         "shotsWhenOrderEnded": 0,
+         "commits": [],
+         "shots": [],
+         "after": {
+          "weapon": {
+           "blueprint": "KMG_EarlyPistol_Item",
+           "loadedRounds": 1,
+           "loadedAmmunition": "kmg.debug.lead-ball",
+           "condition": "Normal"
+          },
+          "ammunition": {
+           "blackPowder": 5,
+           "leadBalls": 5,
+           "paperCartridges": 10
+          }
+         },
+         "targetDead": false,
+         "productLog": []
+        },
+        "lastCartridge": {
+         "distanceFeet": 17.0,
+         "hostile": true,
+         "authorizedToFire": true,
+         "before": {
+          "weapon": {
+           "blueprint": "KMG_EarlyPistol_Item",
+           "loadedRounds": 1,
+           "loadedAmmunition": "kmg.debug.lead-ball",
+           "condition": "Normal"
+          },
+          "ammunition": {
+           "blackPowder": 5,
+           "leadBalls": 5,
+           "paperCartridges": 1
+          }
+         },
+         "commandStarted": false,
+         "commandFinished": false,
+         "commandResult": "None",
+         "plannedAttacks": 3,
+         "cooldownsWhenOrderEnded": {
+          "standard": 0.0,
+          "move": 0.0,
+          "swift": 0.0
+         },
+         "shotsWhenOrderEnded": 0,
+         "commits": [],
+         "shots": [],
+         "after": {
+          "weapon": {
+           "blueprint": "KMG_EarlyPistol_Item",
+           "loadedRounds": 1,
+           "loadedAmmunition": "kmg.debug.lead-ball",
+           "condition": "Normal"
+          },
+          "ammunition": {
+           "blackPowder": 5,
+           "leadBalls": 5,
+           "paperCartridges": 1
+          }
+         },
+         "targetDead": false,
+         "productLog": []
+        },
+        "misfireBreaksPistol": {
+         "distanceFeet": 17.0,
+         "hostile": true,
+         "authorizedToFire": true,
+         "before": {
+          "weapon": {
+           "blueprint": "KMG_EarlyPistol_Item",
+           "loadedRounds": 1,
+           "loadedAmmunition": "kmg.debug.lead-ball",
+           "condition": "Normal"
+          },
+          "ammunition": {
+           "blackPowder": 5,
+           "leadBalls": 5,
+           "paperCartridges": 10
+          }
+         },
+         "commandStarted": false,
+         "commandFinished": false,
+         "commandResult": "None",
+         "plannedAttacks": 3,
+         "cooldownsWhenOrderEnded": {
+          "standard": 0.0,
+          "move": 0.0,
+          "swift": 0.0
+         },
+         "shotsWhenOrderEnded": 0
+        }
+       },
+       "silencedUnits": 25,
+       "buffEvents": [],
+       "attackRollsOnWatchedUnits": [],
+       "damageOnWatchedUnits": [],
+       "pausesLifted": 1,
+       "gameModeAtEnd": "EscMode",
+       "findings": [
+        "timed out waiting for 0.3 s of game time",
+        "timed out waiting for threeShots",
+        "timed out waiting for 2 s of game time",
+        "threeShots: the engine did not start a three-attack order by an authorized shooter on an enemy",
+        "threeShots: the order did not end",
+        "threeShots: expected 3 shots, saw 0",
+        "threeShots: expected 2 free reloads between shots, one cartridge each: []",
+        "threeShots: cartridges spent 0, powder 0, balls 0",
+        "threeShots: the pistol ended as {\"blueprint\":\"KMG_EarlyPistol_Item\",\"loadedRounds\":1,\"loadedAmmunition\":\"kmg.debug.lead-ball\",\"condition\":\"Normal\"}",
+        "timed out waiting for 0.3 s of game time",
+        "timed out waiting for 0.3 s of game time",
+        "timed out waiting for autoUseOff",
+        "timed out waiting for 2 s of game time",
+        "autoUseOff: the engine did not start a three-attack order by an authorized shooter on an enemy",
+        "autoUseOff: the order did not end",
+        "autoUseOff: expected 1 shots, saw 0",
+        "autoUseOff: the pistol ended as {\"blueprint\":\"KMG_EarlyPistol_Item\",\"loadedRounds\":1,\"loadedAmmunition\":\"kmg.debug.lead-ball\",\"condition\":\"Normal\"}",
+        "timed out waiting for 0.3 s of game time",
+        "timed out waiting for 0.3 s of game time",
+        "timed out waiting for lastCartridge",
+        "timed out waiting for 2 s of game time",
+        "lastCartridge: the engine did not start a three-attack order by an authorized shooter on an enemy",
+        "lastCartridge: the order did not end",
+        "lastCartridge: expected 2 shots, saw 0",
+        "lastCartridge: expected 1 free reloads between shots, one cartridge each: []",
+        "lastCartridge: cartridges spent 0, powder 0, balls 0",
+        "lastCartridge: the pistol ended as {\"blueprint\":\"KMG_EarlyPistol_Item\",\"loadedRounds\":1,\"loadedAmmunition\":\"kmg.debug.lead-ball\",\"condition\":\"Normal\"}",
+        "timed out waiting for 0.3 s of game time",
+        "timed out waiting for 0.3 s of game time",
+        "timed out waiting for misfireBreaksPistol"
+       ],
+       "endedBecause": "step timeout after 600s",
+       "turnBasedCombat": true,
+       "termination": {
+        "step": "0|kmgDeedLifecycle_paper-cartridge-full-attack",
+        "testFailure": "step timeout after 600s",
+        "passed": false,
+        "isolationRestored": true,
+        "cleanupAttempted": [
+         "black tentacles resources",
+         "magic circle scroll state",
+         "reporter repairs state",
+         "native projectile reader",
+         "projectile camera",
+         "event subscription",
+         "forced natural roll",
+         "pause",
+         "unit 1 of 2",
+         "unit 2 of 2",
+         "blueprint clone 1 of 8",
+         "blueprint clone 2 of 8",
+         "blueprint clone 3 of 8",
+         "blueprint clone 4 of 8",
+         "blueprint clone 5 of 8",
+         "blueprint clone 6 of 8",
+         "blueprint clone 7 of 8",
+         "blueprint clone 8 of 8"
+        ],
+        "cleanupFailures": []
+       }
+      }
+     }
+    },
+    {
+     "label": "02-paper-cartridge-full-attack",
+     "seconds": 91,
+     "verdict": "FAIL",
+     "problems": [
+      "product disposable-paper-cartridge-full-attack: FAIL"
+     ],
+     "harness": null,
+     "log": null,
+     "activeMods": [
+      "KingmakerGunslinger 0.0.222",
+      "KmgLoaderCompatHarness 0.1.0"
+     ],
+     "product": {
+      "resultSha256": "d26170f5451b02689e1fdead948c9671ad42f9f929c4620edd418f77ebbb1e27",
+      "scenario": "disposable-paper-cartridge-full-attack",
+      "status": "FAIL",
+      "assertions": [
+       {
+        "name": "paper-full-attack-unstarted-order-refused",
+        "expected": "an order that never started, on a target outside the game, loads and spends nothing and ends before an empty shot",
+        "observed": "isFull=True;executor=True;previous=True;previousWeapon=True;planned=True;plannedWeapon=True;exact=True;exactWeapon=True;auto=True;reason=;unstartedRefused=False;autoOff=True;exhausted=True;attempted=0;succeeded=0;cleaned=True",
+        "status": "FAIL"
+       },
+       {
+        "name": "paper-full-attack-auto-use-control",
+        "expected": "auto-use off ends remaining attacks without cartridge consumption",
+        "observed": "isFull=True;executor=True;previous=True;previousWeapon=True;planned=True;plannedWeapon=True;exact=True;exactWeapon=True;auto=True;reason=;unstartedRefused=False;autoOff=True;exhausted=True;attempted=0;succeeded=0;cleaned=True",
+        "status": "PASS"
+       },
+       {
+        "name": "paper-full-attack-no-fallback",
+        "expected": "cartridge exhaustion ends before an empty shot despite loose stock",
+        "observed": "isFull=True;executor=True;previous=True;previousWeapon=True;planned=True;plannedWeapon=True;exact=True;exactWeapon=True;auto=True;reason=;unstartedRefused=False;autoOff=True;exhausted=True;attempted=0;succeeded=0;cleaned=True",
+        "status": "PASS"
+       },
+       {
+        "name": "request-local-cleanup",
+        "expected": "exact inventory/unit/item restoration",
+        "observed": "isFull=True;executor=True;previous=True;previousWeapon=True;planned=True;plannedWeapon=True;exact=True;exactWeapon=True;auto=True;reason=;unstartedRefused=False;autoOff=True;exhausted=True;attempted=0;succeeded=0;cleaned=True",
+        "status": "PASS"
+       },
+       {
+        "name": "loaded-mod-version",
+        "expected": "0.0.222",
+        "observed": "0.0.222",
+        "status": "PASS"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "released0222": {
+   "what": "DATA: released 0.0.222 with its own unchanged scenario: shows the reported failure",
+   "run": "20261231T204600Z-umm-0.31.1-paper-cartridge-full-attack",
+   "session": "paper-cartridge-full-attack",
+   "machine": "DATA (Windows 10) or old laptop (HOWARD-LAPTOP), disposable game copies; each run names its loader",
+   "summarySha256": "c5e404bdadbc55b8ce5120a79c04b79edfd093a36930d5458c1ca6754988fb00",
+   "package": {
+    "mode": "build-local",
+    "version": "0.0.222",
+    "producerCommit": "bfa1090a6518b9b006ddb6ea8ab914bfd60a026f",
+    "packageSha256": "8c575edd92e46fd3c73a6b17d6257ddc8626543d790ee054c343402e03401468",
+    "dllSha256": "eaae583afab2f779f40cdca20229c2ed963e8e7408d45793ab16e50accd8d332"
+   },
+   "loader": "umm-0.31.1",
+   "mods": {
+    "KingmakerGunslinger": {
+     "dllSha256": "eaae583afab2f779f40cdca20229c2ed963e8e7408d45793ab16e50accd8d332"
+    },
+    "KmgLoaderCompatHarness": {
+     "dllSha256": "5dfed7bca23075afe1a9b4f7846362383855ee9fdacbaf325bc91eca28d41c1e"
+    }
+   },
+   "result": "fail",
+   "restoration": {
+    "transactionSucceeded": true,
+    "registryRestored": true,
+    "ownerIntegrity": "verified",
+    "ownerSaveFiles": 95,
+    "ownerSavesUnchanged": true,
+    "ownerInstallUnchanged": true,
+    "registry": {
+     "status": "verified",
+     "sha256Before": "cde8c4b87b10ceda36b824311605c817ea48f2e4e03ecb946ce48908f158f5cb",
+     "sha256After": "cde8c4b87b10ceda36b824311605c817ea48f2e4e03ecb946ce48908f158f5cb"
+    }
+   },
+   "launches": [
+    {
+     "label": "01-paper-cartridge-full-attack-live",
+     "seconds": 145,
+     "verdict": "FAIL",
+     "problems": [
+      "harness: kmgDeedLifecycle[paper-cartridge-full-attack](paperCartridgeFullAttack): orderCancelled: expected 1 shots, saw 3; orderCancelled: expected 0 free reloads between shots, one cartridge each: [{\"action\":\"Free\",\"loadingHand\":\"FreeHand\",\"afterShots\":1,\"frame\":5513,\"boundToOrder\":true,\"occasion\":\"Inline\",\"status\":\"Loaded\",\"ammunition\":{\"blackPowder\":5,\"leadBalls\":5,\"paperCartridges\":9}},{\"action\":\"Free\",\"loadingHand\":\"FreeHand\",\"afterShots\":2,\"frame\":5572,\"boundToOrder\":true,\"occasion\":\"Inline\",\"status\":\"Loaded\",\"ammunition\":{\"blackPowder\":5,\"leadBalls\":5,\"paperCartridges\":8}}]; orderCancelled: cartridges spent 2, powder 0, balls 0"
+     ],
+     "harness": "failed",
+     "log": {
+      "present": [
+       "[blueprints][initialize.complete] x1"
+      ],
+      "absent": [
+       "[initialize.root-cause] x0",
+       "[initialize.failed] x0"
+      ],
+      "once": []
+     },
+     "activeMods": [
+      "KingmakerGunslinger 0.0.222",
+      "KmgLoaderCompatHarness 0.1.0"
+     ],
+     "harnessResultSha256": "c350ab489c1fd53dae885f94ceccf9099a8b3495b41d116a7f4c6335ff7ebf9b",
+     "steps": [
+      {
+       "step": "kmgDeedLifecycle[paper-cartridge-full-attack](paperCartridgeFullAttack)",
+       "label": null,
+       "status": "Failed",
+       "failure": "orderCancelled: expected 1 shots, saw 3; orderCancelled: expected 0 free reloads between shots, one cartridge each: [{\"action\":\"Free\",\"loadingHand\":\"FreeHand\",\"afterShots\":1,\"frame\":5513,\"boundToOrder\":true,\"occasion\":\"Inline\",\"status\":\"Loaded\",\"ammunition\":{\"blackPowder\":5,\"leadBalls\":5,\"paperCartridges\":9}},{\"action\":\"Free\",\"loadingHand\":\"FreeHand\",\"afterShots\":2,\"frame\":5572,\"boundToOrder\":true,\"occasion\":\"Inline\",\"status\":\"Loaded\",\"ammunition\":{\"blackPowder\":5,\"leadBalls\":5,\"paperCartridges\":8}}]; orderCancelled: cartridges spent 2, powder 0, balls 0"
+      }
+     ],
+     "observations": {
+      "conditions": {},
+      "kmgDeedLifecycle_paper-cartridge-full-attack": {
+       "screenshots": [],
+       "script": "paperCartridgeFullAttack",
+       "gameMode": "Default",
+       "turnBasedSetting": false,
+       "paperFullAttack": {
+        "threeShots": {
+         "distanceFeet": 17.0,
+         "hostile": true,
+         "gameMode": "Default",
+         "turnBasedCombat": false,
+         "authorizedToFire": true,
+         "before": {
+          "weapon": {
+           "blueprint": "KMG_EarlyPistol_Item",
+           "loadedRounds": 1,
+           "loadedAmmunition": "kmg.debug.lead-ball",
+           "condition": "Normal"
+          },
+          "ammunition": {
+           "blackPowder": 5,
+           "leadBalls": 5,
+           "paperCartridges": 10
+          }
+         },
+         "commandStarted": true,
+         "commandFinished": true,
+         "commandResult": "Success",
+         "plannedAttacks": 3,
+         "cooldownsWhenOrderEnded": {
+          "standard": 0.6496433,
+          "move": 0.0,
+          "swift": 0.0
+         },
+         "shotsWhenOrderEnded": 3,
+         "commits": [
+          {
+           "action": "Free",
+           "loadingHand": "FreeHand",
+           "afterShots": 1,
+           "frame": 4244,
+           "boundToOrder": true,
+           "occasion": "Inline",
+           "status": "Loaded",
+           "ammunition": {
+            "blackPowder": 5,
+            "leadBalls": 5,
+            "paperCartridges": 9
+           }
+          },
+          {
+           "action": "Free",
+           "loadingHand": "FreeHand",
+           "afterShots": 2,
+           "frame": 4304,
+           "boundToOrder": true,
+           "occasion": "Inline",
+           "status": "Loaded",
+           "ammunition": {
+            "blackPowder": 5,
+            "leadBalls": 5,
+            "paperCartridges": 8
+           }
+          }
+         ],
+         "shots": [
+          {
+           "hand": "primary",
+           "samePistol": true,
+           "sameTarget": true,
+           "natural": 19,
+           "result": "Hit"
+          },
+          {
+           "hand": "primary",
+           "samePistol": true,
+           "sameTarget": true,
+           "natural": 19,
+           "result": "Hit"
+          },
+          {
+           "hand": "primary",
+           "samePistol": true,
+           "sameTarget": true,
+           "natural": 19,
+           "result": "Hit"
+          }
+         ],
+         "after": {
+          "weapon": {
+           "blueprint": "KMG_EarlyPistol_Item",
+           "loadedRounds": 0,
+           "loadedAmmunition": null,
+           "condition": "Normal"
+          },
+          "ammunition": {
+           "blackPowder": 5,
+           "leadBalls": 5,
+           "paperCartridges": 8
+          }
+         },
+         "targetDead": false,
+         "productLog": []
+        },
+        "autoUseOff": {
+         "distanceFeet": 17.0,
+         "hostile": true,
+         "gameMode": "Default",
+         "turnBasedCombat": false,
+         "authorizedToFire": true,
+         "before": {
+          "weapon": {
+           "blueprint": "KMG_EarlyPistol_Item",
+           "loadedRounds": 1,
+           "loadedAmmunition": "kmg.debug.lead-ball",
+           "condition": "Normal"
+          },
+          "ammunition": {
+           "blackPowder": 5,
+           "leadBalls": 5,
+           "paperCartridges": 10
+          }
+         },
+         "commandStarted": true,
+         "commandFinished": true,
+         "commandResult": "Success",
+         "plannedAttacks": 3,
+         "cooldownsWhenOrderEnded": {
+          "standard": 2.63740015,
+          "move": 0.0,
+          "swift": 0.0
+         },
+         "shotsWhenOrderEnded": 1,
+         "commits": [],
+         "shots": [
+          {
+           "hand": "primary",
+           "samePistol": true,
+           "sameTarget": true,
+           "natural": 19,
+           "result": "Hit"
+          }
+         ],
+         "after": {
+          "weapon": {
+           "blueprint": "KMG_EarlyPistol_Item",
+           "loadedRounds": 0,
+           "loadedAmmunition": null,
+           "condition": "Normal"
+          },
+          "ammunition": {
+           "blackPowder": 5,
+           "leadBalls": 5,
+           "paperCartridges": 10
+          }
+         },
+         "targetDead": false,
+         "productLog": []
+        },
+        "lastCartridge": {
+         "distanceFeet": 17.0,
+         "hostile": true,
+         "gameMode": "Default",
+         "turnBasedCombat": false,
+         "authorizedToFire": true,
+         "before": {
+          "weapon": {
+           "blueprint": "KMG_EarlyPistol_Item",
+           "loadedRounds": 1,
+           "loadedAmmunition": "kmg.debug.lead-ball",
+           "condition": "Normal"
+          },
+          "ammunition": {
+           "blackPowder": 5,
+           "leadBalls": 5,
+           "paperCartridges": 1
+          }
+         },
+         "commandStarted": true,
+         "commandFinished": true,
+         "commandResult": "Success",
+         "plannedAttacks": 3,
+         "cooldownsWhenOrderEnded": {
+          "standard": 0.6325593,
+          "move": 0.0,
+          "swift": 0.0
+         },
+         "shotsWhenOrderEnded": 2,
+         "commits": [
+          {
+           "action": "Free",
+           "loadingHand": "FreeHand",
+           "afterShots": 1,
+           "frame": 4712,
+           "boundToOrder": true,
+           "occasion": "Inline",
+           "status": "Loaded",
+           "ammunition": {
+            "blackPowder": 5,
+            "leadBalls": 5,
+            "paperCartridges": 0
+           }
+          }
+         ],
+         "shots": [
+          {
+           "hand": "primary",
+           "samePistol": true,
+           "sameTarget": true,
+           "natural": 19,
+           "result": "Hit"
+          },
+          {
+           "hand": "primary",
+           "samePistol": true,
+           "sameTarget": true,
+           "natural": 19,
+           "result": "Hit"
+          }
+         ],
+         "after": {
+          "weapon": {
+           "blueprint": "KMG_EarlyPistol_Item",
+           "loadedRounds": 0,
+           "loadedAmmunition": null,
+           "condition": "Normal"
+          },
+          "ammunition": {
+           "blackPowder": 5,
+           "leadBalls": 5,
+           "paperCartridges": 0
+          }
+         },
+         "targetDead": false,
+         "productLog": []
+        },
+        "misfireBreaksPistol": {
+         "distanceFeet": 17.0,
+         "hostile": true,
+         "gameMode": "Default",
+         "turnBasedCombat": false,
+         "authorizedToFire": true,
+         "before": {
+          "weapon": {
+           "blueprint": "KMG_EarlyPistol_Item",
+           "loadedRounds": 1,
+           "loadedAmmunition": "kmg.debug.lead-ball",
+           "condition": "Normal"
+          },
+          "ammunition": {
+           "blackPowder": 5,
+           "leadBalls": 5,
+           "paperCartridges": 10
+          }
+         },
+         "commandStarted": true,
+         "commandFinished": true,
+         "commandResult": "Success",
+         "plannedAttacks": 3,
+         "cooldownsWhenOrderEnded": {
+          "standard": 0.6652077,
+          "move": 0.0,
+          "swift": 0.0
+         },
+         "shotsWhenOrderEnded": 2,
+         "commits": [
+          {
+           "action": "Free",
+           "loadingHand": "FreeHand",
+           "afterShots": 1,
+           "frame": 4976,
+           "boundToOrder": true,
+           "occasion": "Inline",
+           "status": "Loaded",
+           "ammunition": {
+            "blackPowder": 5,
+            "leadBalls": 5,
+            "paperCartridges": 9
+           }
+          }
+         ],
+         "shots": [
+          {
+           "hand": "primary",
+           "samePistol": true,
+           "sameTarget": true,
+           "natural": 19,
+           "result": "Hit"
+          },
+          {
+           "hand": "primary",
+           "samePistol": true,
+           "sameTarget": true,
+           "natural": 1,
+           "result": "Miss"
+          }
+         ],
+         "after": {
+          "weapon": {
+           "blueprint": "KMG_EarlyPistol_Item",
+           "loadedRounds": 0,
+           "loadedAmmunition": null,
+           "condition": "Broken"
+          },
+          "ammunition": {
+           "blackPowder": 5,
+           "leadBalls": 5,
+           "paperCartridges": 9
+          }
+         },
+         "targetDead": false,
+         "productLog": []
+        },
+        "targetKilled": {
+         "distanceFeet": 17.0,
+         "hostile": true,
+         "gameMode": "Default",
+         "turnBasedCombat": false,
+         "authorizedToFire": true,
+         "before": {
+          "weapon": {
+           "blueprint": "KMG_EarlyPistol_Item",
+           "loadedRounds": 1,
+           "loadedAmmunition": "kmg.debug.lead-ball",
+           "condition": "Normal"
+          },
+          "ammunition": {
+           "blackPowder": 5,
+           "leadBalls": 5,
+           "paperCartridges": 10
+          }
+         },
+         "commandStarted": true,
+         "commandFinished": true,
+         "commandResult": "Interrupt",
+         "plannedAttacks": 3,
+         "cooldownsWhenOrderEnded": {
+          "standard": 5.33366776,
+          "move": 0.0,
+          "swift": 0.0
+         },
+         "shotsWhenOrderEnded": 1,
+         "commits": [],
+         "shots": [
+          {
+           "hand": "primary",
+           "samePistol": true,
+           "sameTarget": true,
+           "natural": 19,
+           "result": "Hit"
+          }
+         ],
+         "after": {
+          "weapon": {
+           "blueprint": "KMG_EarlyPistol_Item",
+           "loadedRounds": 0,
+           "loadedAmmunition": null,
+           "condition": "Normal"
+          },
+          "ammunition": {
+           "blackPowder": 5,
+           "leadBalls": 5,
+           "paperCartridges": 10
+          }
+         },
+         "targetDead": true,
+         "productLog": []
+        },
+        "orderCancelled": {
+         "distanceFeet": 17.0,
+         "hostile": true,
+         "gameMode": "Default",
+         "turnBasedCombat": false,
+         "authorizedToFire": true,
+         "before": {
+          "weapon": {
+           "blueprint": "KMG_EarlyPistol_Item",
+           "loadedRounds": 1,
+           "loadedAmmunition": "kmg.debug.lead-ball",
+           "condition": "Normal"
+          },
+          "ammunition": {
+           "blackPowder": 5,
+           "leadBalls": 5,
+           "paperCartridges": 10
+          }
+         },
+         "commandStarted": true,
+         "commandFinished": true,
+         "commandResult": "Success",
+         "plannedAttacks": 3,
+         "cooldownsWhenOrderEnded": {
+          "standard": 0.6660524,
+          "move": 0.0,
+          "swift": 0.0
+         },
+         "shotsWhenOrderEnded": 3,
+         "commits": [
+          {
+           "action": "Free",
+           "loadingHand": "FreeHand",
+           "afterShots": 1,
+           "frame": 5513,
+           "boundToOrder": true,
+           "occasion": "Inline",
+           "status": "Loaded",
+           "ammunition": {
+            "blackPowder": 5,
+            "leadBalls": 5,
+            "paperCartridges": 9
+           }
+          },
+          {
+           "action": "Free",
+           "loadingHand": "FreeHand",
+           "afterShots": 2,
+           "frame": 5572,
+           "boundToOrder": true,
+           "occasion": "Inline",
+           "status": "Loaded",
+           "ammunition": {
+            "blackPowder": 5,
+            "leadBalls": 5,
+            "paperCartridges": 8
+           }
+          }
+         ],
+         "shots": [
+          {
+           "hand": "primary",
+           "samePistol": true,
+           "sameTarget": true,
+           "natural": 19,
+           "result": "Hit"
+          },
+          {
+           "hand": "primary",
+           "samePistol": true,
+           "sameTarget": true,
+           "natural": 19,
+           "result": "Hit"
+          },
+          {
+           "hand": "primary",
+           "samePistol": true,
+           "sameTarget": true,
+           "natural": 19,
+           "result": "Hit"
+          }
+         ],
+         "after": {
+          "weapon": {
+           "blueprint": "KMG_EarlyPistol_Item",
+           "loadedRounds": 0,
+           "loadedAmmunition": null,
+           "condition": "Normal"
+          },
+          "ammunition": {
+           "blackPowder": 5,
+           "leadBalls": 5,
+           "paperCartridges": 8
+          }
+         },
+         "targetDead": false,
+         "productLog": []
+        }
+       },
+       "silencedUnits": 25,
+       "buffEvents": [],
+       "attackRollsOnWatchedUnits": [
+        {
+         "initiator": "KmgLoaderCompat_PaperFullAttack_1",
+         "target": "KmgLoaderCompat_Hostile_2",
+         "targetArmorClass": 10,
+         "targetFlatFooted": true,
+         "hit": true,
+         "gameSeconds": 43235.8
+        },
+        {
+         "initiator": "KmgLoaderCompat_PaperFullAttack_1",
+         "target": "KmgLoaderCompat_Hostile_2",
+         "targetArmorClass": 10,
+         "targetFlatFooted": false,
+         "hit": true,
+         "gameSeconds": 43237.79
+        },
+        {
+         "initiator": "KmgLoaderCompat_PaperFullAttack_1",
+         "target": "KmgLoaderCompat_Hostile_2",
+         "targetArmorClass": 10,
+         "targetFlatFooted": false,
+         "hit": true,
+         "gameSeconds": 43239.78
+        },
+        {
+         "initiator": "KmgLoaderCompat_PaperFullAttack_3",
+         "target": "KmgLoaderCompat_Hostile_4",
+         "targetArmorClass": 10,
+         "targetFlatFooted": true,
+         "hit": true,
+         "gameSeconds": 43244.56
+        },
+        {
+         "initiator": "KmgLoaderCompat_PaperFullAttack_5",
+         "target": "KmgLoaderCompat_Hostile_6",
+         "targetArmorClass": 10,
+         "targetFlatFooted": true,
+         "hit": true,
+         "gameSeconds": 43251.31
+        },
+        {
+         "initiator": "KmgLoaderCompat_PaperFullAttack_5",
+         "target": "KmgLoaderCompat_Hostile_6",
+         "targetArmorClass": 10,
+         "targetFlatFooted": true,
+         "hit": true,
+         "gameSeconds": 43253.28
+        },
+        {
+         "initiator": "KmgLoaderCompat_PaperFullAttack_7",
+         "target": "KmgLoaderCompat_Hostile_8",
+         "targetArmorClass": 10,
+         "targetFlatFooted": true,
+         "hit": true,
+         "gameSeconds": 43260.07
+        },
+        {
+         "initiator": "KmgLoaderCompat_PaperFullAttack_7",
+         "target": "KmgLoaderCompat_Hostile_8",
+         "targetArmorClass": 10,
+         "targetFlatFooted": true,
+         "hit": false,
+         "gameSeconds": 43262.04
+        },
+        {
+         "initiator": "KmgLoaderCompat_PaperFullAttack_9",
+         "target": "KmgLoaderCompat_Hostile_10",
+         "targetArmorClass": 10,
+         "targetFlatFooted": false,
+         "hit": true,
+         "gameSeconds": 43273.82
+        },
+        {
+         "initiator": "KmgLoaderCompat_PaperFullAttack_11",
+         "target": "KmgLoaderCompat_Hostile_12",
+         "targetArmorClass": 10,
+         "targetFlatFooted": true,
+         "hit": true,
+         "gameSeconds": 43277.9
+        },
+        {
+         "initiator": "KmgLoaderCompat_PaperFullAttack_11",
+         "target": "KmgLoaderCompat_Hostile_12",
+         "targetArmorClass": 10,
+         "targetFlatFooted": true,
+         "hit": true,
+         "gameSeconds": 43279.9
+        },
+        {
+         "initiator": "KmgLoaderCompat_PaperFullAttack_11",
+         "target": "KmgLoaderCompat_Hostile_12",
+         "targetArmorClass": 10,
+         "targetFlatFooted": true,
+         "hit": true,
+         "gameSeconds": 43281.86
+        }
+       ],
+       "attackRollsByShooters": [
+        {
+         "initiator": "KmgLoaderCompat_PaperFullAttack_1",
+         "target": "KmgLoaderCompat_Hostile_2",
+         "weapon": "KMG_EarlyPistol_Item",
+         "weaponRangeFeet": 20,
+         "fromWeaponAttackRule": true,
+         "distanceMeters": 5.18,
+         "distanceFeet": 16.99,
+         "rangeGeometry": {
+          "shooterPositionMeters": [
+           37.008,
+           2.06563473,
+           -2.402
+          ],
+          "targetPositionMeters": [
+           37.008,
+           2.06563544,
+           -7.582
+          ],
+          "shooterSize": "Medium",
+          "targetSize": "Medium",
+          "shooterCorpulenceMeters": 0.5,
+          "targetCorpulenceMeters": 0.5,
+          "centerFeet": 16.9948,
+          "edgeFeet": 13.7139
+         },
+         "rangeBonusFeet": 0,
+         "natural": 19,
+         "attackBonus": 115,
+         "attackBonusPenalty": 0,
+         "shootingIntoMeleePenalty": 0,
+         "result": "Hit",
+         "hit": true,
+         "targetHitPointsLeft": 5000,
+         "centerDistanceMetersUnrounded": 5.179999828338623,
+         "selectedArmorClass": 10,
+         "targetFlatFooted": true,
+         "targetOrdinaryArmorClass": 10,
+         "targetTouchArmorClass": 10,
+         "selected": "undetermined",
+         "productArmorClassMessage": "Firearm: Touch AC (17 ft.).",
+         "completedWithoutMisfire": true,
+         "autoHit": false,
+         "criticalRoll": false,
+         "criticalConfirmed": false,
+         "precisionImmune": false,
+         "initiatorInCombat": true,
+         "targetInCombat": true,
+         "armedWhenRollStarted": false,
+         "armedWhenRollEnded": false,
+         "gameSeconds": 43235.8,
+         "secondaryArmedWhenRollStarted": false,
+         "secondaryArmedWhenRollEnded": false,
+         "sequence": 1,
+         "initiatorCharacterLevel": 11,
+         "targetCharacterLevel": 0,
+         "targetHelpless": false,
+         "exactWatchedInstanceAtRollStart": false,
+         "exactWatchedInstanceAtRollEnd": false
+        },
+        {
+         "initiator": "KmgLoaderCompat_PaperFullAttack_1",
+         "target": "KmgLoaderCompat_Hostile_2",
+         "weapon": "KMG_EarlyPistol_Item",
+         "weaponRangeFeet": 20,
+         "fromWeaponAttackRule": true,
+         "distanceMeters": 5.18,
+         "distanceFeet": 16.99,
+         "rangeGeometry": {
+          "shooterPositionMeters": [
+           37.008,
+           2.06563473,
+           -2.402
+          ],
+          "targetPositionMeters": [
+           37.008,
+           2.06563544,
+           -7.582
+          ],
+          "shooterSize": "Medium",
+          "targetSize": "Medium",
+          "shooterCorpulenceMeters": 0.5,
+          "targetCorpulenceMeters": 0.5,
+          "centerFeet": 16.9948,
+          "edgeFeet": 13.7139
+         },
+         "rangeBonusFeet": 0,
+         "natural": 19,
+         "attackBonus": 110,
+         "attackBonusPenalty": 5,
+         "shootingIntoMeleePenalty": 0,
+         "result": "Hit",
+         "hit": true,
+         "targetHitPointsLeft": 4999,
+         "centerDistanceMetersUnrounded": 5.179999828338623,
+         "selectedArmorClass": 10,
+         "targetFlatFooted": false,
+         "targetOrdinaryArmorClass": 10,
+         "targetTouchArmorClass": 10,
+         "selected": "undetermined",
+         "productArmorClassMessage": "Firearm: Touch AC (17 ft.).",
+         "completedWithoutMisfire": true,
+         "autoHit": false,
+         "criticalRoll": false,
+         "criticalConfirmed": false,
+         "precisionImmune": false,
+         "initiatorInCombat": true,
+         "targetInCombat": true,
+         "armedWhenRollStarted": false,
+         "armedWhenRollEnded": false,
+         "gameSeconds": 43237.79,
+         "secondaryArmedWhenRollStarted": false,
+         "secondaryArmedWhenRollEnded": false,
+         "sequence": 3,
+         "initiatorCharacterLevel": 11,
+         "targetCharacterLevel": 0,
+         "targetHelpless": false,
+         "exactWatchedInstanceAtRollStart": false,
+         "exactWatchedInstanceAtRollEnd": false
+        },
+        {
+         "initiator": "KmgLoaderCompat_PaperFullAttack_1",
+         "target": "KmgLoaderCompat_Hostile_2",
+         "weapon": "KMG_EarlyPistol_Item",
+         "weaponRangeFeet": 20,
+         "fromWeaponAttackRule": true,
+         "distanceMeters": 5.18,
+         "distanceFeet": 16.99,
+         "rangeGeometry": {
+          "shooterPositionMeters": [
+           37.008,
+           2.06563473,
+           -2.402
+          ],
+          "targetPositionMeters": [
+           37.008,
+           2.06563544,
+           -7.582
+          ],
+          "shooterSize": "Medium",
+          "targetSize": "Medium",
+          "shooterCorpulenceMeters": 0.5,
+          "targetCorpulenceMeters": 0.5,
+          "centerFeet": 16.9948,
+          "edgeFeet": 13.7139
+         },
+         "rangeBonusFeet": 0,
+         "natural": 19,
+         "attackBonus": 105,
+         "attackBonusPenalty": 10,
+         "shootingIntoMeleePenalty": 0,
+         "result": "Hit",
+         "hit": true,
+         "targetHitPointsLeft": 4994,
+         "centerDistanceMetersUnrounded": 5.179999828338623,
+         "selectedArmorClass": 10,
+         "targetFlatFooted": false,
+         "targetOrdinaryArmorClass": 10,
+         "targetTouchArmorClass": 10,
+         "selected": "undetermined",
+         "productArmorClassMessage": "Firearm: Touch AC (17 ft.).",
+         "completedWithoutMisfire": true,
+         "autoHit": false,
+         "criticalRoll": false,
+         "criticalConfirmed": false,
+         "precisionImmune": false,
+         "initiatorInCombat": true,
+         "targetInCombat": true,
+         "armedWhenRollStarted": false,
+         "armedWhenRollEnded": false,
+         "gameSeconds": 43239.78,
+         "secondaryArmedWhenRollStarted": false,
+         "secondaryArmedWhenRollEnded": false,
+         "sequence": 5,
+         "initiatorCharacterLevel": 11,
+         "targetCharacterLevel": 0,
+         "targetHelpless": false,
+         "exactWatchedInstanceAtRollStart": false,
+         "exactWatchedInstanceAtRollEnd": false
+        },
+        {
+         "initiator": "KmgLoaderCompat_PaperFullAttack_3",
+         "target": "KmgLoaderCompat_Hostile_4",
+         "weapon": "KMG_EarlyPistol_Item",
+         "weaponRangeFeet": 20,
+         "fromWeaponAttackRule": true,
+         "distanceMeters": 5.18,
+         "distanceFeet": 16.99,
+         "rangeGeometry": {
+          "shooterPositionMeters": [
+           37.008,
+           2.06563473,
+           -2.402
+          ],
+          "targetPositionMeters": [
+           37.008,
+           2.06563544,
+           -7.582
+          ],
+          "shooterSize": "Medium",
+          "targetSize": "Medium",
+          "shooterCorpulenceMeters": 0.5,
+          "targetCorpulenceMeters": 0.5,
+          "centerFeet": 16.9948,
+          "edgeFeet": 13.7139
+         },
+         "rangeBonusFeet": 0,
+         "natural": 19,
+         "attackBonus": 115,
+         "attackBonusPenalty": 0,
+         "shootingIntoMeleePenalty": 0,
+         "result": "Hit",
+         "hit": true,
+         "targetHitPointsLeft": 5000,
+         "centerDistanceMetersUnrounded": 5.179999828338623,
+         "selectedArmorClass": 10,
+         "targetFlatFooted": true,
+         "targetOrdinaryArmorClass": 10,
+         "targetTouchArmorClass": 10,
+         "selected": "undetermined",
+         "productArmorClassMessage": "Firearm: Touch AC (17 ft.).",
+         "completedWithoutMisfire": true,
+         "autoHit": false,
+         "criticalRoll": false,
+         "criticalConfirmed": false,
+         "precisionImmune": false,
+         "initiatorInCombat": true,
+         "targetInCombat": true,
+         "armedWhenRollStarted": false,
+         "armedWhenRollEnded": false,
+         "gameSeconds": 43244.56,
+         "secondaryArmedWhenRollStarted": false,
+         "secondaryArmedWhenRollEnded": false,
+         "sequence": 7,
+         "initiatorCharacterLevel": 11,
+         "targetCharacterLevel": 0,
+         "targetHelpless": false,
+         "exactWatchedInstanceAtRollStart": false,
+         "exactWatchedInstanceAtRollEnd": false
+        },
+        {
+         "initiator": "KmgLoaderCompat_PaperFullAttack_5",
+         "target": "KmgLoaderCompat_Hostile_6",
+         "weapon": "KMG_EarlyPistol_Item",
+         "weaponRangeFeet": 20,
+         "fromWeaponAttackRule": true,
+         "distanceMeters": 5.18,
+         "distanceFeet": 16.99,
+         "rangeGeometry": {
+          "shooterPositionMeters": [
+           37.008,
+           2.06563473,
+           -2.402
+          ],
+          "targetPositionMeters": [
+           37.008,
+           2.06563544,
+           -7.582
+          ],
+          "shooterSize": "Medium",
+          "targetSize": "Medium",
+          "shooterCorpulenceMeters": 0.5,
+          "targetCorpulenceMeters": 0.5,
+          "centerFeet": 16.9948,
+          "edgeFeet": 13.7139
+         },
+         "rangeBonusFeet": 0,
+         "natural": 19,
+         "attackBonus": 115,
+         "attackBonusPenalty": 0,
+         "shootingIntoMeleePenalty": 0,
+         "result": "Hit",
+         "hit": true,
+         "targetHitPointsLeft": 5000,
+         "centerDistanceMetersUnrounded": 5.179999828338623,
+         "selectedArmorClass": 10,
+         "targetFlatFooted": true,
+         "targetOrdinaryArmorClass": 10,
+         "targetTouchArmorClass": 10,
+         "selected": "undetermined",
+         "productArmorClassMessage": "Firearm: Touch AC (17 ft.).",
+         "completedWithoutMisfire": true,
+         "autoHit": false,
+         "criticalRoll": false,
+         "criticalConfirmed": false,
+         "precisionImmune": false,
+         "initiatorInCombat": true,
+         "targetInCombat": true,
+         "armedWhenRollStarted": false,
+         "armedWhenRollEnded": false,
+         "gameSeconds": 43251.31,
+         "secondaryArmedWhenRollStarted": false,
+         "secondaryArmedWhenRollEnded": false,
+         "sequence": 9,
+         "initiatorCharacterLevel": 11,
+         "targetCharacterLevel": 0,
+         "targetHelpless": false,
+         "exactWatchedInstanceAtRollStart": false,
+         "exactWatchedInstanceAtRollEnd": false
+        },
+        {
+         "initiator": "KmgLoaderCompat_PaperFullAttack_5",
+         "target": "KmgLoaderCompat_Hostile_6",
+         "weapon": "KMG_EarlyPistol_Item",
+         "weaponRangeFeet": 20,
+         "fromWeaponAttackRule": true,
+         "distanceMeters": 5.18,
+         "distanceFeet": 16.99,
+         "rangeGeometry": {
+          "shooterPositionMeters": [
+           37.008,
+           2.06563473,
+           -2.402
+          ],
+          "targetPositionMeters": [
+           37.008,
+           2.06563544,
+           -7.582
+          ],
+          "shooterSize": "Medium",
+          "targetSize": "Medium",
+          "shooterCorpulenceMeters": 0.5,
+          "targetCorpulenceMeters": 0.5,
+          "centerFeet": 16.9948,
+          "edgeFeet": 13.7139
+         },
+         "rangeBonusFeet": 0,
+         "natural": 19,
+         "attackBonus": 110,
+         "attackBonusPenalty": 5,
+         "shootingIntoMeleePenalty": 0,
+         "result": "Hit",
+         "hit": true,
+         "targetHitPointsLeft": 4998,
+         "centerDistanceMetersUnrounded": 5.179999828338623,
+         "selectedArmorClass": 10,
+         "targetFlatFooted": true,
+         "targetOrdinaryArmorClass": 10,
+         "targetTouchArmorClass": 10,
+         "selected": "undetermined",
+         "productArmorClassMessage": "Firearm: Touch AC (17 ft.).",
+         "completedWithoutMisfire": true,
+         "autoHit": false,
+         "criticalRoll": false,
+         "criticalConfirmed": false,
+         "precisionImmune": false,
+         "initiatorInCombat": true,
+         "targetInCombat": true,
+         "armedWhenRollStarted": false,
+         "armedWhenRollEnded": false,
+         "gameSeconds": 43253.28,
+         "secondaryArmedWhenRollStarted": false,
+         "secondaryArmedWhenRollEnded": false,
+         "sequence": 11,
+         "initiatorCharacterLevel": 11,
+         "targetCharacterLevel": 0,
+         "targetHelpless": false,
+         "exactWatchedInstanceAtRollStart": false,
+         "exactWatchedInstanceAtRollEnd": false
+        },
+        {
+         "initiator": "KmgLoaderCompat_PaperFullAttack_7",
+         "target": "KmgLoaderCompat_Hostile_8",
+         "weapon": "KMG_EarlyPistol_Item",
+         "weaponRangeFeet": 20,
+         "fromWeaponAttackRule": true,
+         "distanceMeters": 5.18,
+         "distanceFeet": 16.99,
+         "rangeGeometry": {
+          "shooterPositionMeters": [
+           37.008,
+           2.06563473,
+           -2.402
+          ],
+          "targetPositionMeters": [
+           37.008,
+           2.06563544,
+           -7.582
+          ],
+          "shooterSize": "Medium",
+          "targetSize": "Medium",
+          "shooterCorpulenceMeters": 0.5,
+          "targetCorpulenceMeters": 0.5,
+          "centerFeet": 16.9948,
+          "edgeFeet": 13.7139
+         },
+         "rangeBonusFeet": 0,
+         "natural": 19,
+         "attackBonus": 115,
+         "attackBonusPenalty": 0,
+         "shootingIntoMeleePenalty": 0,
+         "result": "Hit",
+         "hit": true,
+         "targetHitPointsLeft": 5000,
+         "centerDistanceMetersUnrounded": 5.179999828338623,
+         "selectedArmorClass": 10,
+         "targetFlatFooted": true,
+         "targetOrdinaryArmorClass": 10,
+         "targetTouchArmorClass": 10,
+         "selected": "undetermined",
+         "productArmorClassMessage": "Firearm: Touch AC (17 ft.).",
+         "completedWithoutMisfire": true,
+         "autoHit": false,
+         "criticalRoll": false,
+         "criticalConfirmed": false,
+         "precisionImmune": false,
+         "initiatorInCombat": true,
+         "targetInCombat": true,
+         "armedWhenRollStarted": false,
+         "armedWhenRollEnded": false,
+         "gameSeconds": 43260.07,
+         "secondaryArmedWhenRollStarted": false,
+         "secondaryArmedWhenRollEnded": false,
+         "sequence": 13,
+         "initiatorCharacterLevel": 11,
+         "targetCharacterLevel": 0,
+         "targetHelpless": false,
+         "exactWatchedInstanceAtRollStart": false,
+         "exactWatchedInstanceAtRollEnd": false
+        },
+        {
+         "initiator": "KmgLoaderCompat_PaperFullAttack_7",
+         "target": "KmgLoaderCompat_Hostile_8",
+         "weapon": "KMG_EarlyPistol_Item",
+         "weaponRangeFeet": 20,
+         "fromWeaponAttackRule": true,
+         "distanceMeters": 5.18,
+         "distanceFeet": 16.99,
+         "rangeGeometry": {
+          "shooterPositionMeters": [
+           37.008,
+           2.06563473,
+           -2.402
+          ],
+          "targetPositionMeters": [
+           37.008,
+           2.06563544,
+           -7.582
+          ],
+          "shooterSize": "Medium",
+          "targetSize": "Medium",
+          "shooterCorpulenceMeters": 0.5,
+          "targetCorpulenceMeters": 0.5,
+          "centerFeet": 16.9948,
+          "edgeFeet": 13.7139
+         },
+         "rangeBonusFeet": 0,
+         "natural": 1,
+         "attackBonus": 110,
+         "attackBonusPenalty": 5,
+         "shootingIntoMeleePenalty": 0,
+         "result": "Miss",
+         "hit": false,
+         "targetHitPointsLeft": 4992,
+         "centerDistanceMetersUnrounded": 5.179999828338623,
+         "selectedArmorClass": 10,
+         "targetFlatFooted": true,
+         "targetOrdinaryArmorClass": 10,
+         "targetTouchArmorClass": 10,
+         "selected": "undetermined",
+         "productArmorClassMessage": "Firearm: Touch AC (17 ft.).",
+         "completedWithoutMisfire": false,
+         "autoHit": false,
+         "criticalRoll": false,
+         "criticalConfirmed": false,
+         "precisionImmune": false,
+         "initiatorInCombat": true,
+         "targetInCombat": true,
+         "armedWhenRollStarted": false,
+         "armedWhenRollEnded": false,
+         "gameSeconds": 43262.04,
+         "secondaryArmedWhenRollStarted": false,
+         "secondaryArmedWhenRollEnded": false,
+         "sequence": 15,
+         "initiatorCharacterLevel": 11,
+         "targetCharacterLevel": 0,
+         "targetHelpless": false,
+         "exactWatchedInstanceAtRollStart": false,
+         "exactWatchedInstanceAtRollEnd": false
+        },
+        {
+         "initiator": "KmgLoaderCompat_PaperFullAttack_9",
+         "target": "KmgLoaderCompat_Hostile_10",
+         "weapon": "KMG_EarlyPistol_Item",
+         "weaponRangeFeet": 20,
+         "fromWeaponAttackRule": true,
+         "distanceMeters": 5.18,
+         "distanceFeet": 16.99,
+         "rangeGeometry": {
+          "shooterPositionMeters": [
+           37.008,
+           2.06563473,
+           -2.402
+          ],
+          "targetPositionMeters": [
+           37.008,
+           2.06563544,
+           -7.582
+          ],
+          "shooterSize": "Medium",
+          "targetSize": "Medium",
+          "shooterCorpulenceMeters": 0.5,
+          "targetCorpulenceMeters": 0.5,
+          "centerFeet": 16.9948,
+          "edgeFeet": 13.7139
+         },
+         "rangeBonusFeet": 0,
+         "natural": 19,
+         "attackBonus": 115,
+         "attackBonusPenalty": 0,
+         "shootingIntoMeleePenalty": 0,
+         "result": "Hit",
+         "hit": true,
+         "targetHitPointsLeft": 5000,
+         "centerDistanceMetersUnrounded": 5.179999828338623,
+         "selectedArmorClass": 10,
+         "targetFlatFooted": false,
+         "targetOrdinaryArmorClass": 10,
+         "targetTouchArmorClass": 10,
+         "selected": "undetermined",
+         "productArmorClassMessage": "Firearm: Touch AC (17 ft.).",
+         "completedWithoutMisfire": true,
+         "autoHit": false,
+         "criticalRoll": false,
+         "criticalConfirmed": false,
+         "precisionImmune": false,
+         "initiatorInCombat": true,
+         "targetInCombat": true,
+         "armedWhenRollStarted": false,
+         "armedWhenRollEnded": false,
+         "gameSeconds": 43273.82,
+         "secondaryArmedWhenRollStarted": false,
+         "secondaryArmedWhenRollEnded": false,
+         "sequence": 16,
+         "initiatorCharacterLevel": 11,
+         "targetCharacterLevel": 0,
+         "targetHelpless": false,
+         "exactWatchedInstanceAtRollStart": false,
+         "exactWatchedInstanceAtRollEnd": false
+        },
+        {
+         "initiator": "KmgLoaderCompat_PaperFullAttack_11",
+         "target": "KmgLoaderCompat_Hostile_12",
+         "weapon": "KMG_EarlyPistol_Item",
+         "weaponRangeFeet": 20,
+         "fromWeaponAttackRule": true,
+         "distanceMeters": 5.18,
+         "distanceFeet": 16.99,
+         "rangeGeometry": {
+          "shooterPositionMeters": [
+           37.008,
+           2.06563473,
+           -2.402
+          ],
+          "targetPositionMeters": [
+           37.008,
+           2.06563544,
+           -7.582
+          ],
+          "shooterSize": "Medium",
+          "targetSize": "Medium",
+          "shooterCorpulenceMeters": 0.5,
+          "targetCorpulenceMeters": 0.5,
+          "centerFeet": 16.9948,
+          "edgeFeet": 13.7139
+         },
+         "rangeBonusFeet": 0,
+         "natural": 19,
+         "attackBonus": 115,
+         "attackBonusPenalty": 0,
+         "shootingIntoMeleePenalty": 0,
+         "result": "Hit",
+         "hit": true,
+         "targetHitPointsLeft": 5000,
+         "centerDistanceMetersUnrounded": 5.179999828338623,
+         "selectedArmorClass": 10,
+         "targetFlatFooted": true,
+         "targetOrdinaryArmorClass": 10,
+         "targetTouchArmorClass": 10,
+         "selected": "undetermined",
+         "productArmorClassMessage": "Firearm: Touch AC (17 ft.).",
+         "completedWithoutMisfire": true,
+         "autoHit": false,
+         "criticalRoll": false,
+         "criticalConfirmed": false,
+         "precisionImmune": false,
+         "initiatorInCombat": true,
+         "targetInCombat": true,
+         "armedWhenRollStarted": false,
+         "armedWhenRollEnded": false,
+         "gameSeconds": 43277.9,
+         "secondaryArmedWhenRollStarted": false,
+         "secondaryArmedWhenRollEnded": false,
+         "sequence": 18,
+         "initiatorCharacterLevel": 11,
+         "targetCharacterLevel": 0,
+         "targetHelpless": false,
+         "exactWatchedInstanceAtRollStart": false,
+         "exactWatchedInstanceAtRollEnd": false
+        },
+        {
+         "initiator": "KmgLoaderCompat_PaperFullAttack_11",
+         "target": "KmgLoaderCompat_Hostile_12",
+         "weapon": "KMG_EarlyPistol_Item",
+         "weaponRangeFeet": 20,
+         "fromWeaponAttackRule": true,
+         "distanceMeters": 5.18,
+         "distanceFeet": 16.99,
+         "rangeGeometry": {
+          "shooterPositionMeters": [
+           37.008,
+           2.06563473,
+           -2.402
+          ],
+          "targetPositionMeters": [
+           37.008,
+           2.06563544,
+           -7.582
+          ],
+          "shooterSize": "Medium",
+          "targetSize": "Medium",
+          "shooterCorpulenceMeters": 0.5,
+          "targetCorpulenceMeters": 0.5,
+          "centerFeet": 16.9948,
+          "edgeFeet": 13.7139
+         },
+         "rangeBonusFeet": 0,
+         "natural": 19,
+         "attackBonus": 110,
+         "attackBonusPenalty": 5,
+         "shootingIntoMeleePenalty": 0,
+         "result": "Hit",
+         "hit": true,
+         "targetHitPointsLeft": 4995,
+         "centerDistanceMetersUnrounded": 5.179999828338623,
+         "selectedArmorClass": 10,
+         "targetFlatFooted": true,
+         "targetOrdinaryArmorClass": 10,
+         "targetTouchArmorClass": 10,
+         "selected": "undetermined",
+         "productArmorClassMessage": "Firearm: Touch AC (17 ft.).",
+         "completedWithoutMisfire": true,
+         "autoHit": false,
+         "criticalRoll": false,
+         "criticalConfirmed": false,
+         "precisionImmune": false,
+         "initiatorInCombat": true,
+         "targetInCombat": true,
+         "armedWhenRollStarted": false,
+         "armedWhenRollEnded": false,
+         "gameSeconds": 43279.9,
+         "secondaryArmedWhenRollStarted": false,
+         "secondaryArmedWhenRollEnded": false,
+         "sequence": 20,
+         "initiatorCharacterLevel": 11,
+         "targetCharacterLevel": 0,
+         "targetHelpless": false,
+         "exactWatchedInstanceAtRollStart": false,
+         "exactWatchedInstanceAtRollEnd": false
+        },
+        {
+         "initiator": "KmgLoaderCompat_PaperFullAttack_11",
+         "target": "KmgLoaderCompat_Hostile_12",
+         "weapon": "KMG_EarlyPistol_Item",
+         "weaponRangeFeet": 20,
+         "fromWeaponAttackRule": true,
+         "distanceMeters": 5.18,
+         "distanceFeet": 16.99,
+         "rangeGeometry": {
+          "shooterPositionMeters": [
+           37.008,
+           2.06563473,
+           -2.402
+          ],
+          "targetPositionMeters": [
+           37.008,
+           2.06563544,
+           -7.582
+          ],
+          "shooterSize": "Medium",
+          "targetSize": "Medium",
+          "shooterCorpulenceMeters": 0.5,
+          "targetCorpulenceMeters": 0.5,
+          "centerFeet": 16.9948,
+          "edgeFeet": 13.7139
+         },
+         "rangeBonusFeet": 0,
+         "natural": 19,
+         "attackBonus": 105,
+         "attackBonusPenalty": 10,
+         "shootingIntoMeleePenalty": 0,
+         "result": "Hit",
+         "hit": true,
+         "targetHitPointsLeft": 4994,
+         "centerDistanceMetersUnrounded": 5.179999828338623,
+         "selectedArmorClass": 10,
+         "targetFlatFooted": true,
+         "targetOrdinaryArmorClass": 10,
+         "targetTouchArmorClass": 10,
+         "selected": "undetermined",
+         "productArmorClassMessage": "Firearm: Touch AC (17 ft.).",
+         "completedWithoutMisfire": true,
+         "autoHit": false,
+         "criticalRoll": false,
+         "criticalConfirmed": false,
+         "precisionImmune": false,
+         "initiatorInCombat": true,
+         "targetInCombat": true,
+         "armedWhenRollStarted": false,
+         "armedWhenRollEnded": false,
+         "gameSeconds": 43281.86,
+         "secondaryArmedWhenRollStarted": false,
+         "secondaryArmedWhenRollEnded": false,
+         "sequence": 22,
+         "initiatorCharacterLevel": 11,
+         "targetCharacterLevel": 0,
+         "targetHelpless": false,
+         "exactWatchedInstanceAtRollStart": false,
+         "exactWatchedInstanceAtRollEnd": false
+        }
+       ],
+       "damageOnWatchedUnits": [
+        {
+         "targetId": "fe8e66bc-9c68-4487-9556-a8ca9a42f2a6",
+         "sourceId": "903ed6db-36e9-44c8-9831-97523d3001fb",
+         "kind": "hitPoints",
+         "source": "KmgLoaderCompat_PaperFullAttack_1",
+         "target": "KmgLoaderCompat_Hostile_2",
+         "amount": 1,
+         "gameSeconds": 43236.06,
+         "fromShooter": true,
+         "hasAttackRoll": true,
+         "precisionDisabled": false,
+         "applied": 1,
+         "beforeDifficulty": 1,
+         "targetHitPointsLeft": 4999,
+         "sequence": 2,
+         "watchedInstanceOnUnitAtThisEvent": false,
+         "packets": 1,
+         "packetKind": "physical",
+         "diceRolls": 1,
+         "diceSides": 8,
+         "bonus": 0,
+         "criticalModifier": null,
+         "rolled": 1,
+         "final": 1,
+         "deedShape": false
+        },
+        {
+         "targetId": "fe8e66bc-9c68-4487-9556-a8ca9a42f2a6",
+         "sourceId": "903ed6db-36e9-44c8-9831-97523d3001fb",
+         "kind": "hitPoints",
+         "source": "KmgLoaderCompat_PaperFullAttack_1",
+         "target": "KmgLoaderCompat_Hostile_2",
+         "amount": 5,
+         "gameSeconds": 43238.02,
+         "fromShooter": true,
+         "hasAttackRoll": true,
+         "precisionDisabled": false,
+         "applied": 5,
+         "beforeDifficulty": 5,
+         "targetHitPointsLeft": 4994,
+         "sequence": 4,
+         "watchedInstanceOnUnitAtThisEvent": false,
+         "packets": 1,
+         "packetKind": "physical",
+         "diceRolls": 1,
+         "diceSides": 8,
+         "bonus": 0,
+         "criticalModifier": null,
+         "rolled": 5,
+         "final": 5,
+         "deedShape": false
+        },
+        {
+         "targetId": "fe8e66bc-9c68-4487-9556-a8ca9a42f2a6",
+         "sourceId": "903ed6db-36e9-44c8-9831-97523d3001fb",
+         "kind": "hitPoints",
+         "source": "KmgLoaderCompat_PaperFullAttack_1",
+         "target": "KmgLoaderCompat_Hostile_2",
+         "amount": 3,
+         "gameSeconds": 43240.01,
+         "fromShooter": true,
+         "hasAttackRoll": true,
+         "precisionDisabled": false,
+         "applied": 3,
+         "beforeDifficulty": 3,
+         "targetHitPointsLeft": 4991,
+         "sequence": 6,
+         "watchedInstanceOnUnitAtThisEvent": false,
+         "packets": 1,
+         "packetKind": "physical",
+         "diceRolls": 1,
+         "diceSides": 8,
+         "bonus": 0,
+         "criticalModifier": null,
+         "rolled": 3,
+         "final": 3,
+         "deedShape": false
+        },
+        {
+         "targetId": "2ca2fdb2-b004-44de-8140-e67d4ea0136b",
+         "sourceId": "c434f9f5-1cce-4269-a680-c18c3c83c154",
+         "kind": "hitPoints",
+         "source": "KmgLoaderCompat_PaperFullAttack_3",
+         "target": "KmgLoaderCompat_Hostile_4",
+         "amount": 1,
+         "gameSeconds": 43244.81,
+         "fromShooter": true,
+         "hasAttackRoll": true,
+         "precisionDisabled": false,
+         "applied": 1,
+         "beforeDifficulty": 1,
+         "targetHitPointsLeft": 4999,
+         "sequence": 8,
+         "watchedInstanceOnUnitAtThisEvent": false,
+         "packets": 1,
+         "packetKind": "physical",
+         "diceRolls": 1,
+         "diceSides": 8,
+         "bonus": 0,
+         "criticalModifier": null,
+         "rolled": 1,
+         "final": 1,
+         "deedShape": false
+        },
+        {
+         "targetId": "c3a2a01b-6c33-440b-8f2e-8e128a7b9e82",
+         "sourceId": "1e9cad8a-1cbf-4d8c-ba21-9f902c775717",
+         "kind": "hitPoints",
+         "source": "KmgLoaderCompat_PaperFullAttack_5",
+         "target": "KmgLoaderCompat_Hostile_6",
+         "amount": 2,
+         "gameSeconds": 43251.54,
+         "fromShooter": true,
+         "hasAttackRoll": true,
+         "precisionDisabled": false,
+         "applied": 2,
+         "beforeDifficulty": 2,
+         "targetHitPointsLeft": 4998,
+         "sequence": 10,
+         "watchedInstanceOnUnitAtThisEvent": false,
+         "packets": 1,
+         "packetKind": "physical",
+         "diceRolls": 1,
+         "diceSides": 8,
+         "bonus": 0,
+         "criticalModifier": null,
+         "rolled": 2,
+         "final": 2,
+         "deedShape": false
+        },
+        {
+         "targetId": "c3a2a01b-6c33-440b-8f2e-8e128a7b9e82",
+         "sourceId": "1e9cad8a-1cbf-4d8c-ba21-9f902c775717",
+         "kind": "hitPoints",
+         "source": "KmgLoaderCompat_PaperFullAttack_5",
+         "target": "KmgLoaderCompat_Hostile_6",
+         "amount": 3,
+         "gameSeconds": 43253.51,
+         "fromShooter": true,
+         "hasAttackRoll": true,
+         "precisionDisabled": false,
+         "applied": 3,
+         "beforeDifficulty": 3,
+         "targetHitPointsLeft": 4995,
+         "sequence": 12,
+         "watchedInstanceOnUnitAtThisEvent": false,
+         "packets": 1,
+         "packetKind": "physical",
+         "diceRolls": 1,
+         "diceSides": 8,
+         "bonus": 0,
+         "criticalModifier": null,
+         "rolled": 3,
+         "final": 3,
+         "deedShape": false
+        },
+        {
+         "targetId": "dc6cdb5b-ec35-41fd-9289-cc06c05a6936",
+         "sourceId": "e023f791-2123-4fca-9ff7-e3b1bad433cd",
+         "kind": "hitPoints",
+         "source": "KmgLoaderCompat_PaperFullAttack_7",
+         "target": "KmgLoaderCompat_Hostile_8",
+         "amount": 8,
+         "gameSeconds": 43260.3,
+         "fromShooter": true,
+         "hasAttackRoll": true,
+         "precisionDisabled": false,
+         "applied": 8,
+         "beforeDifficulty": 8,
+         "targetHitPointsLeft": 4992,
+         "sequence": 14,
+         "watchedInstanceOnUnitAtThisEvent": false,
+         "packets": 1,
+         "packetKind": "physical",
+         "diceRolls": 1,
+         "diceSides": 8,
+         "bonus": 0,
+         "criticalModifier": null,
+         "rolled": 8,
+         "final": 8,
+         "deedShape": false
+        },
+        {
+         "targetId": "e94fdb5a-8b55-4ec2-9803-b8e4565ad301",
+         "sourceId": "ff05bb10-89d2-4507-939f-6dc6b9ef6fe8",
+         "kind": "hitPoints",
+         "source": "KmgLoaderCompat_PaperFullAttack_9",
+         "target": "KmgLoaderCompat_Hostile_10",
+         "amount": 6,
+         "gameSeconds": 43274.05,
+         "fromShooter": true,
+         "hasAttackRoll": true,
+         "precisionDisabled": false,
+         "applied": 6,
+         "beforeDifficulty": 6,
+         "targetHitPointsLeft": -116,
+         "sequence": 17,
+         "watchedInstanceOnUnitAtThisEvent": false,
+         "packets": 1,
+         "packetKind": "physical",
+         "diceRolls": 1,
+         "diceSides": 8,
+         "bonus": 0,
+         "criticalModifier": null,
+         "rolled": 6,
+         "final": 6,
+         "deedShape": false
+        },
+        {
+         "targetId": "021cfd9d-5ecb-44e3-89ce-bffa18c5f347",
+         "sourceId": "1f725328-9a3d-486c-b640-ceef5fe8b8be",
+         "kind": "hitPoints",
+         "source": "KmgLoaderCompat_PaperFullAttack_11",
+         "target": "KmgLoaderCompat_Hostile_12",
+         "amount": 5,
+         "gameSeconds": 43278.13,
+         "fromShooter": true,
+         "hasAttackRoll": true,
+         "precisionDisabled": false,
+         "applied": 5,
+         "beforeDifficulty": 5,
+         "targetHitPointsLeft": 4995,
+         "sequence": 19,
+         "watchedInstanceOnUnitAtThisEvent": false,
+         "packets": 1,
+         "packetKind": "physical",
+         "diceRolls": 1,
+         "diceSides": 8,
+         "bonus": 0,
+         "criticalModifier": null,
+         "rolled": 5,
+         "final": 5,
+         "deedShape": false
+        },
+        {
+         "targetId": "021cfd9d-5ecb-44e3-89ce-bffa18c5f347",
+         "sourceId": "1f725328-9a3d-486c-b640-ceef5fe8b8be",
+         "kind": "hitPoints",
+         "source": "KmgLoaderCompat_PaperFullAttack_11",
+         "target": "KmgLoaderCompat_Hostile_12",
+         "amount": 1,
+         "gameSeconds": 43280.13,
+         "fromShooter": true,
+         "hasAttackRoll": true,
+         "precisionDisabled": false,
+         "applied": 1,
+         "beforeDifficulty": 1,
+         "targetHitPointsLeft": 4994,
+         "sequence": 21,
+         "watchedInstanceOnUnitAtThisEvent": false,
+         "packets": 1,
+         "packetKind": "physical",
+         "diceRolls": 1,
+         "diceSides": 8,
+         "bonus": 0,
+         "criticalModifier": null,
+         "rolled": 1,
+         "final": 1,
+         "deedShape": false
+        },
+        {
+         "targetId": "021cfd9d-5ecb-44e3-89ce-bffa18c5f347",
+         "sourceId": "1f725328-9a3d-486c-b640-ceef5fe8b8be",
+         "kind": "hitPoints",
+         "source": "KmgLoaderCompat_PaperFullAttack_11",
+         "target": "KmgLoaderCompat_Hostile_12",
+         "amount": 8,
+         "gameSeconds": 43282.1,
+         "fromShooter": true,
+         "hasAttackRoll": true,
+         "precisionDisabled": false,
+         "applied": 8,
+         "beforeDifficulty": 8,
+         "targetHitPointsLeft": 4986,
+         "sequence": 23,
+         "watchedInstanceOnUnitAtThisEvent": false,
+         "packets": 1,
+         "packetKind": "physical",
+         "diceRolls": 1,
+         "diceSides": 8,
+         "bonus": 0,
+         "criticalModifier": null,
+         "rolled": 8,
+         "final": 8,
+         "deedShape": false
+        }
+       ],
+       "pausesLifted": 7,
+       "gameModeAtEnd": "Default",
+       "findings": [
+        "orderCancelled: expected 1 shots, saw 3",
+        "orderCancelled: expected 0 free reloads between shots, one cartridge each: [{\"action\":\"Free\",\"loadingHand\":\"FreeHand\",\"afterShots\":1,\"frame\":5513,\"boundToOrder\":true,\"occasion\":\"Inline\",\"status\":\"Loaded\",\"ammunition\":{\"blackPowder\":5,\"leadBalls\":5,\"paperCartridges\":9}},{\"action\":\"Free\",\"loadingHand\":\"FreeHand\",\"afterShots\":2,\"frame\":5572,\"boundToOrder\":true,\"occasion\":\"Inline\",\"status\":\"Loaded\",\"ammunition\":{\"blackPowder\":5,\"leadBalls\":5,\"paperCartridges\":8}}]",
+        "orderCancelled: cartridges spent 2, powder 0, balls 0"
+       ],
+       "endedBecause": "orderCancelled: expected 1 shots, saw 3; orderCancelled: expected 0 free reloads between shots, one cartridge each: [{\"action\":\"Free\",\"loadingHand\":\"FreeHand\",\"afterShots\":1,\"frame\":5513,\"boundToOrder\":true,\"occasion\":\"Inline\",\"status\":\"Loaded\",\"ammunition\":{\"blackPowder\":5,\"leadBalls\":5,\"paperCartridges\":9}},{\"action\":\"Free\",\"loadingHand\":\"FreeHand\",\"afterShots\":2,\"frame\":5572,\"boundToOrder\":true,\"occasion\":\"Inline\",\"status\":\"Loaded\",\"ammunition\":{\"blackPowder\":5,\"leadBalls\":5,\"paperCartridges\":8}}]; orderCancelled: cartridges spent 2, powder 0, balls 0",
+       "turnBasedCombat": false,
+       "termination": {
+        "step": "0|kmgDeedLifecycle_paper-cartridge-full-attack",
+        "testFailure": "orderCancelled: expected 1 shots, saw 3; orderCancelled: expected 0 free reloads between shots, one cartridge each: [{\"action\":\"Free\",\"loadingHand\":\"FreeHand\",\"afterShots\":1,\"frame\":5513,\"boundToOrder\":true,\"occasion\":\"Inline\",\"status\":\"Loaded\",\"ammunition\":{\"blackPowder\":5,\"leadBalls\":5,\"paperCartridges\":9}},{\"action\":\"Free\",\"loadingHand\":\"FreeHand\",\"afterShots\":2,\"frame\":5572,\"boundToOrder\":true,\"occasion\":\"Inline\",\"status\":\"Loaded\",\"ammunition\":{\"blackPowder\":5,\"leadBalls\":5,\"paperCartridges\":8}}]; orderCancelled: cartridges spent 2, powder 0, balls 0",
+        "passed": false,
+        "isolationRestored": true,
+        "cleanupAttempted": [
+         "black tentacles resources",
+         "magic circle scroll state",
+         "reporter repairs state",
+         "native projectile reader",
+         "projectile camera",
+         "event subscription",
+         "forced natural roll",
+         "pause",
+         "blueprint clone 1 of 12",
+         "blueprint clone 2 of 12",
+         "blueprint clone 3 of 12",
+         "blueprint clone 4 of 12",
+         "blueprint clone 5 of 12",
+         "blueprint clone 6 of 12",
+         "blueprint clone 7 of 12",
+         "blueprint clone 8 of 12",
+         "blueprint clone 9 of 12",
+         "blueprint clone 10 of 12",
+         "blueprint clone 11 of 12",
+         "blueprint clone 12 of 12"
+        ],
+        "cleanupFailures": []
+       }
+      }
+     }
+    },
+    {
+     "label": "02-paper-cartridge-full-attack",
+     "seconds": 73,
+     "verdict": "FAIL",
+     "problems": [
+      "product disposable-paper-cartridge-full-attack: FAIL"
+     ],
+     "harness": null,
+     "log": null,
+     "activeMods": [
+      "KingmakerGunslinger 0.0.222",
+      "KmgLoaderCompatHarness 0.1.0"
+     ],
+     "product": {
+      "resultSha256": "aa311657f681f752ca16afa91f12b3abbac35550bd45d5d7cc75dbbaf0dbe0b8",
+      "scenario": "disposable-paper-cartridge-full-attack",
+      "status": "FAIL",
+      "assertions": [
+       {
+        "name": "paper-full-attack-native-boundary",
+        "expected": "two planned iterations on one native UnitAttack reload the exact Pistol",
+        "observed": "isFull=True;executor=True;previous=True;previousWeapon=True;planned=True;plannedWeapon=True;exact=True;exactWeapon=True;auto=True;reason=;repeated=False;autoOff=True;exhausted=True;attempted=2;succeeded=0;cleaned=True",
+        "status": "FAIL"
+       },
+       {
+        "name": "paper-full-attack-auto-use-control",
+        "expected": "auto-use off ends remaining attacks without cartridge consumption",
+        "observed": "isFull=True;executor=True;previous=True;previousWeapon=True;planned=True;plannedWeapon=True;exact=True;exactWeapon=True;auto=True;reason=;repeated=False;autoOff=True;exhausted=True;attempted=2;succeeded=0;cleaned=True",
+        "status": "PASS"
+       },
+       {
+        "name": "paper-full-attack-no-fallback",
+        "expected": "cartridge exhaustion ends before an empty shot despite loose stock",
+        "observed": "isFull=True;executor=True;previous=True;previousWeapon=True;planned=True;plannedWeapon=True;exact=True;exactWeapon=True;auto=True;reason=;repeated=False;autoOff=True;exhausted=True;attempted=2;succeeded=0;cleaned=True",
+        "status": "PASS"
+       },
+       {
+        "name": "request-local-cleanup",
+        "expected": "exact inventory/unit/item restoration",
+        "observed": "isFull=True;executor=True;previous=True;previousWeapon=True;planned=True;plannedWeapon=True;exact=True;exactWeapon=True;auto=True;reason=;repeated=False;autoOff=True;exhausted=True;attempted=2;succeeded=0;cleaned=True",
+        "status": "PASS"
+       },
+       {
+        "name": "loaded-mod-version",
+        "expected": "0.0.222",
+        "observed": "0.0.222",
+        "status": "PASS"
+       }
+      ]
+     }
+    }
+   ]
+  }
+ },
+ "harnessSource": {
+  "sourceCommit": "2e4d807d588e4ae063a7acde5f98e119dcd00323",
+  "sourceTree": "5dcd8ace2cd8cbfd0f98e8e7b244331bc5b86150",
+  "dllSha256": "79f1a865850e4822b50dcea03710966036dee3d0b1d0ae1e048665e170d7e16e",
+  "rebuiltFromSourceSha256": "79f1a865850e4822b50dcea03710966036dee3d0b1d0ae1e048665e170d7e16e",
+  "identical": true
+ }
+}
