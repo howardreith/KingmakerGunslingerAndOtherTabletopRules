@@ -313,16 +313,22 @@ namespace KingmakerGunslinger.RuntimeTesting
                 if (!target) return 0;
                 var area = Spawn(caster, ability, blueprint, floor); areas.Add(area); Tick(area);
                 bool slowed = subject.Descriptor.State.HasCondition(UnitCondition.DifficultTerrain);
-                Check(assertions, rows, "ground-area-hovering-occupant", area.UnitsInside.Contains(subject) && slowed && Math.Abs(area.Position.y) < .001f,
+                bool inside = area.UnitsInside.Contains(subject);
+                Check(assertions, rows, "ground-area-hovering-occupant", inside && slowed && Math.Abs(area.Position.y) < .001f,
                     "a creature .45 m above the patch's floor has difficult terrain;patch=" + area.Position.ToString("F3") + ";creature=" +
-                    subject.Position.ToString("F3") + ";slowed=" + slowed);
+                    subject.Position.ToString("F3") + ";inside=" + inside + ";slowed=" + slowed);
                 var wings = BlueprintBootstrap.ElementalFeats.RequireSymbol<BlueprintBuff>(ElementalRaceIdentityCatalog.WingsOfAirBuff);
                 var flying = subject.Descriptor.AddBuff(wings, new Kingmaker.UnitLogic.Mechanics.MechanicsContext(subject, subject.Descriptor, wings, null,
                     new TargetWrapper(subject)), TimeSpan.FromMinutes(5));
-                bool immune;
-                try { Tick(area); immune = area.UnitsInside.Contains(subject) && !subject.Descriptor.State.HasCondition(UnitCondition.DifficultTerrain); }
+                try
+                {
+                    Tick(area);
+                    inside = area.UnitsInside.Contains(subject);
+                    slowed = subject.Descriptor.State.HasCondition(UnitCondition.DifficultTerrain);
+                }
                 finally { flying.Remove(); }
-                Check(assertions, rows, "ground-area-real-flight-stays-immune", immune, "the same place with the released Wings of Air: inside, and not slowed");
+                Check(assertions, rows, "ground-area-real-flight-stays-immune", inside && !slowed,
+                    "the same place with the released Wings of Air;inside=" + inside + ";slowed=" + slowed);
                 area.ForceEnd(); Tick(area);
                 return 0;
             });

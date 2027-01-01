@@ -173,6 +173,8 @@ namespace KingmakerGunslinger.RuntimeTesting
         private static void PlaceTerrainActor(UnitEntityData unit, Vector3 position)
         {
             unit.Position = position; unit.View.transform.position = position;
+            // An area looks for creatures in the scene's grid only. The game files every creature there on each movement tick.
+            Game.Instance.CurrentScene.Area.InteractiveObjectGrid.MoveTo(unit, position.x, position.z);
         }
         private static void NativeTerrainMovement(UnitEntityData caster, UnitEntityData target, UnitEntityData other,
             BlueprintAbility ability, BlueprintBuff terrain, BlueprintAbilityAreaEffect blueprint,
