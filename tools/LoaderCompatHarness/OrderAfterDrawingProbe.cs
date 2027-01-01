@@ -49,6 +49,7 @@ namespace KmgLoaderCompatHarness
             new DrawCase { Name = "ammunitionLost", Then = "ammunition", Reloads = 0, Shots = 0 },
             new DrawCase { Name = "weaponChanged", Then = "weapon", Reloads = 0, Shots = 0 },
             new DrawCase { Name = "weaponPutAwayAndDrawnAgain", Then = "back", Reloads = 0, Shots = 0 },
+            new DrawCase { Name = "sameFramePutAwayAndDrawnAgain", Left = null, Then = "back", Reloads = 0, Shots = 0 },
             new DrawCase { Name = "autoUseTurnedOff", Then = "autoUse", Reloads = 0, Shots = 0 },
             new DrawCase { Name = "otherTarget", Then = "other" }
         };
@@ -67,7 +68,11 @@ namespace KmgLoaderCompatHarness
                 // In turns the drawing takes the move action. The standard action may still pay for the reload; then no shot is left.
                 var turnCases = new[] { new DrawCase { Name = "turnMoveSpent", Shots = 0 },
                     new DrawCase { Name = "turnNothingLeft", NoStandard = true, Reloads = 0, Shots = 0 } };
-                foreach (DrawCase item in DrawFault == null ? DrawCases.Concat(turnCases).ToArray() :
+                string only;
+                ids.TryGetValue("case", out only);
+                DrawCase[] chosen = DrawCases.Concat(turnCases).Where(one => only == null || one.Name == only).ToArray();
+                if (chosen.Length == 0) throw new ArgumentException("no case " + only);
+                foreach (DrawCase item in DrawFault == null ? chosen :
                     new[] { new DrawCase { Name = "fault", Rounds = (int)DrawWatch.Before["ammunition"]["blackPowder"] + 3 } })
                 {
                     DrawCase one = item;
@@ -447,6 +452,9 @@ namespace KmgLoaderCompatHarness
             if (item.Reloads == 0) check(row["reloadStartedSeconds"].Type == JTokenType.Null, "a reload started");
             else if (!inTurns) check(row["reloadStartedSeconds"].Type != JTokenType.Null && (double)row["reloadStartedSeconds"] >= left - 0.1f,
                 "the reload started after " + row["reloadStartedSeconds"] + " s with " + left + " s of the draw left");
+            // A click in the frame of the weapon change comes before the game charges for the draw; the others find the move action running down.
+            if (reloadOrdered && !inTurns && !item.QuickDraw) check((bool)row["autoUseOfferedByGame"] == (left <= 0f), "the game " + ((bool)row["autoUseOfferedByGame"] ? "offered" : "did not offer") +
+                " the reload at the click with " + left + " s of the draw left");
             if (item.Then == "back")
             {
                 var switches = (JArray)row["switches"];

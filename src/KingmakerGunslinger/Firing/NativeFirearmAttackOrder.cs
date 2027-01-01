@@ -195,7 +195,7 @@ namespace KingmakerGunslinger.Firing
             var reload = command as UnitUseAbility;
             if (reload != null)
                 EmptyFirearmAttackCommandPatch.CaptureReload(reload, actor,
-                    view.EntityData, firearm.Weapon);
+                    view.EntityData, firearm.Weapon, true);
             return command;
         }
         private static Binding Track(UnitCommand command, UnitEntityData actor,

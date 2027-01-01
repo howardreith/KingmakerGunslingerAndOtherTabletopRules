@@ -8,7 +8,7 @@ drawn, reloads and shoots. Until now the click was refused as "unloaded" and los
 ## Scope
 
 - Base: `master` at `2b7528ee5fc65dfc7e5236d84435a93b3222e2a3` (v0.0.223), merged into this branch; intake was at `bfa1090a6` (v0.0.222).
-- **Excluded**, and left alone: #303 (Arcanist archetypes) and #331 (CMI Supplement). Open pull requests, second check on 1 January 2027, 08:51
+- **Excluded**, and left alone: #303 (Eldritch Archer Ranged Spellstrike) and #331 (CMI Supplement). Open pull requests, second check on 1 January 2027, 08:51
   (all drafts; `master` unchanged at `2b7528ee5`): #303 (`664ef57df`), #331 (`6cbb4ec00`),
   #332 (`fba749676`), #333 (`3080939da`), #334 (`302c69a37`), #335 (`d1e2ee1c5`), #336 (`396b45f2c`), #337 (`3a674eddf`), #338 (`ffc9a392a`),
   #339 (`231374760`), #341 (`d9d8d7d99`), #342 (`393deb3e3`), #343 (`27d0d4379`).
