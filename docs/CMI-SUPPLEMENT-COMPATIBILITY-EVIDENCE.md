@@ -148,6 +148,11 @@ Changed after `20270101T050154Z` (DATA, `supplement-failures`, FAIL, 3 of 5, can
 - The foreign entry that must survive a failed registration is prepared before the crafting mod is switched on. The old code looked
   for the crafting mod in the middle of that and failed itself, so the conflict never took place.
 
+Changed after `20270101T051201Z` (DATA, `crafted-weapons-cotw`, FAIL, 1 of 2, candidate `7af94fca6`), before the next one:
+
+- A named copy in a weapon set must add exactly one equipment line to the ownership report. The check had expected one line in all.
+  The report also lists an item in hand as inventory, so it gave three, as in the earlier sessions that passed.
+
 ## Results
 
 Final product code: `f562201c1`; later commits change records only. "D" is the domain suite and the named gates.

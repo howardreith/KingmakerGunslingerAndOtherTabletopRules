@@ -789,6 +789,8 @@ namespace KmgLoaderCompatHarness
                 rows[key] = row;
                 Func<int> owned = () => ((ICollection)Member(recovery.GetMethod("Inspect", CraftAny).Invoke(null, new object[] { key }), "OwnedCopies")).Count;
                 Func<string> refusal = () => (string)Member(recovery.GetMethod("Inspect", CraftAny).Invoke(null, new object[] { key }), "Refusal");
+                // An item in hand is also listed as part of the party's inventory; only its own equipment line counts here.
+                Func<BlueprintItemWeapon, int> equipped = copy => ((IEnumerable)Member(recovery.GetMethod("Inspect", CraftAny).Invoke(null, new object[] { key }), "OwnedCopies")).Cast<string>().Count(value => value.StartsWith("equipment ", StringComparison.Ordinal) && value.Contains("item=" + copy.AssetGuid + ";"));
                 // The saved game of this session may hold copies already, so every place is read as a change.
                 int none = owned();
                 BlueprintItemWeapon once = CraftedCopy(weapon), twice = CraftedCopy(once);
@@ -810,10 +812,10 @@ namespace KmgLoaderCompatHarness
                     // What the hand holds already is put away for the reading and given back.
                     var slot = main.Body.HandsEquipmentSets.Last().PrimaryHand;
                     ItemEntity worn = slot.MaybeItem;
-                    int offset = 0;
-                    if (worn != null) { slot.RemoveItem(); offset = owned() - none; }
+                    if (worn != null) slot.RemoveItem();
+                    int others = equipped(copy);
                     slot.InsertItem(item);
-                    int inSet = ReferenceEquals(slot.MaybeItem, item) ? owned() - none - offset : -1;
+                    int inSet = ReferenceEquals(slot.MaybeItem, item) ? equipped(copy) - others : -1;
                     slot.RemoveItem();
                     if (InBag(item)) bag.Remove(item);
                     if (worn != null) slot.InsertItem(worn);
