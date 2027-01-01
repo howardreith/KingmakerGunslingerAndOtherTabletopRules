@@ -222,6 +222,13 @@ HOWARD-LAPTOP, its own build of the named commit, whose product code is the same
 - The crafting mod's own window has no firearm entry. The first failed check is the first grid of the menu.
 - The game and the Supplement themselves start and run normally.
 
+This is the request for compatibility, reproduced on the unchanged release: with the Supplement, none of this mod's crafting was there. It was
+run after the repair, on the same fixture, not before it.
+
+The Supplement's discussion page was **not read**. The site refused the automated request (HTTP 403) and no browser was connected. No log or
+steps from a player were supplied, and the mission says that the available reports establish no specific failure. So the mission's own short
+test was used. Whether a player described something else there is not known.
+
 ### Environment of each run
 
 "Restored" means: the owner's mods, settings and saves were put back and compared, and the runtime lease was completed. Hashes are shortened; the
