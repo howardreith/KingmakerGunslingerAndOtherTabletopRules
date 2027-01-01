@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text.RegularExpressions;
 using Kingmaker;
+using Kingmaker.Blueprints.Classes;
+using Kingmaker.Blueprints.Classes.Selection;
 using Kingmaker.EntitySystem.Entities;
 using Kingmaker.Items;
 using Kingmaker.PubSubSystem;
@@ -372,8 +374,35 @@ namespace KmgLoaderCompatHarness
         // ---- the same button in the character's own turn ----
 
         /// <summary>
+        /// Gives a party member what a Gunslinger learns at level 1, except choices, and a free weapon set for the firearm. At the end
+        /// everything learned since is forgotten again and the character's own weapons are back in hand.
+        /// </summary>
+        private IDisposable LendGunslingerTraining(UnitEntityData unit)
+        {
+            var features = unit.Descriptor.Progression.Features;
+            var toggles = unit.Descriptor.ActivatableAbilities;
+            var known = new HashSet<object>(features.RawFacts.Cast<object>().Concat(toggles.RawFacts.Cast<object>()));
+            int weapons = unit.Body.CurrentHandEquipmentSetIndex;
+            int free = unit.Body.HandsEquipmentSets.ToList().FindIndex(set => !set.PrimaryHand.HasItem && !set.SecondaryHand.HasItem);
+            if (free < 0) throw new InvalidOperationException("The main character has no free weapon set.");
+            IDisposable held = tentacles.Hold("the main character's lent training", () =>
+            {
+                foreach (var toggle in toggles.RawFacts.Where(fact => !known.Contains(fact)).ToArray()) toggles.RemoveFact(toggle);
+                foreach (var feature in features.RawFacts.Where(fact => !known.Contains(fact)).ToArray()) features.RemoveFact(feature);
+                unit.Body.CurrentHandEquipmentSetIndex = weapons;
+                if (features.RawFacts.Cast<object>().Concat(toggles.RawFacts.Cast<object>()).Any(fact => !known.Contains(fact)) ||
+                    unit.Body.CurrentHandEquipmentSetIndex != weapons) throw new InvalidOperationException("the main character is not as before");
+            });
+            foreach (BlueprintFeature feature in Blueprint<BlueprintCharacterClass>("class").Progression.LevelEntries.Where(entry => entry.Level == 1)
+                .SelectMany(entry => entry.Features).OfType<BlueprintFeature>().Where(feature => !(feature is IFeatureSelection))) features.AddFeature(feature);
+            unit.Body.CurrentHandEquipmentSetIndex = free;
+            return held;
+        }
+
+        /// <summary>
         /// One turn of turn-based combat. Nothing in it sets an action counter: what is spent was spent by the reload before. The
         /// firearm is emptied again between the orders, and feats are added, which no player can do in a turn.
+        /// The character is the save's own main character: in turns, the game shows the action bar only for members of the party.
         /// </summary>
         private IEnumerable<object> PriceInOneTurn(string firearm, UnitEntityData actor, UnitEntityData hostile, BlueprintAbility reload,
             ActionWords words, AmmunitionScope ammunition, JObject row, JArray photos)
@@ -544,12 +573,10 @@ namespace KmgLoaderCompatHarness
                     string kind = firearm, name = kind + " in a turn";
                     var row = new JObject();
                     rows[name] = row;
-                    UnitEntityData fighter = Gunslinger("ReloadTurn" + kind, from, 1, 14);
-                    fighter.IsBrainActive = false;
-                    foreach (object wait in Round2Step(name, rows, () => PriceInOneTurn(kind, fighter, hostile, reload, words, ammunition, row, photos))) yield return wait;
+                    UnitEntityData member = Game.Instance.Player.MainCharacter.Value;
+                    using (LendGunslingerTraining(member))
+                        foreach (object wait in Round2Step(name, rows, () => PriceInOneTurn(kind, member, hostile, reload, words, ammunition, row, photos))) yield return wait;
                     Expect(rows[name + "Fault"] == null, name + ": " + rows[name + "Fault"]);
-                    RemoveWitness(fighter);
-                    spawned.Remove(fighter);
                 }
 
                 // Altered copies of this run's own records: a wrong price must not pass the comparison above.
