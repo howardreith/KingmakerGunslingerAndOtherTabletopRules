@@ -528,6 +528,13 @@ namespace KingmakerGunslinger.Firing
             Binding binding = Get(command);
             if (binding != null && !binding.Preview) Ledger.Interrupted(binding.Order, command);
         }
+        /// <summary>Ends an accepted command and its player order for good.</summary>
+        internal static void Withdraw(UnitCommand command)
+        {
+            Binding binding = Get(command);
+            if (binding != null && !binding.Preview) Ledger.Cancel(binding.Order);
+            command.Interrupt(true);
+        }
         internal static bool MayResume(Binding binding)
         {
             return binding != null && !binding.Proposal && !binding.Preview &&

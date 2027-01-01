@@ -97,6 +97,41 @@ namespace KingmakerGunslinger.Firing
             harmony.Patch(ended, null, new HarmonyMethod(endedPostfix), null);
             NativeFirearmAttackOrderPatch.Install(harmony);
             RangedSpellstrikeReload.Install(harmony);
+            Kingmaker.PubSubSystem.EventBus.Subscribe(WeaponChanges);
+        }
+
+        private static readonly WeaponChangeWatcher WeaponChanges = new WeaponChangeWatcher();
+
+        /// <summary>
+        /// A reload that waits for a running move action belongs to the firearm that was held when the player clicked. Putting
+        /// that firearm away withdraws the order for good; holding it again must not bring the attack back.
+        /// </summary>
+        private sealed class WeaponChangeWatcher : Kingmaker.PubSubSystem.IUnitEquipmentHandler,
+            Kingmaker.PubSubSystem.IUnitActiveEquipmentSetHandler
+        {
+            public void HandleEquipmentSlotUpdated(Kingmaker.Items.Slots.ItemSlot slot, Kingmaker.Items.ItemEntity previousItem)
+            {
+                if (slot is Kingmaker.Items.Slots.HandSlot) WithdrawWaitingReload(slot.Owner);
+            }
+
+            public void HandleUnitChangeActiveEquipmentSet(UnitDescriptor unit) { WithdrawWaitingReload(unit); }
+        }
+
+        private static void WithdrawWaitingReload(UnitDescriptor unit)
+        {
+            UnitEntityData actor = unit?.Unit;
+            if (actor?.Commands == null || unit.Body == null || NativeFirearmAttackOrder.SimulatingInput) return;
+            foreach (UnitCommand command in new List<UnitCommand>(actor.Commands.Raw))
+            {
+                var reload = command as UnitUseAbility;
+                if (reload == null || reload.IsStarted || reload.IsFinished) continue;
+                PendingAttack pending;
+                lock (PendingGate)
+                    if (!Pending.TryGetValue(reload, out pending) || !pending.Waited) continue;
+                if (ReferenceEquals(unit.Body.PrimaryHand.MaybeItem, pending.FirearmWeapon) ||
+                    ReferenceEquals(unit.Body.SecondaryHand.MaybeItem, pending.FirearmWeapon)) continue;
+                NativeFirearmAttackOrder.Withdraw(reload);
+            }
         }
 
         private static bool Prefix(UnitEntityData __0, UnitEntityData __1,
@@ -246,6 +281,7 @@ namespace KingmakerGunslinger.Firing
             if (disposition == EmptyFirearmCommandDisposition.QueueReload &&
                 executor != null)
             {
+                bool waits = executor.GetAvailableAutoUseAbility() == null;
                 var reload = OpeningReload(executor, freshPlayerOrder);
                 if (reload != null)
                 {
@@ -253,7 +289,7 @@ namespace KingmakerGunslinger.Firing
                         new Kingmaker.Utility.TargetWrapper(executor));
                     Kingmaker.Items.ItemEntityWeapon capturedWeapon =
                         ResolveExactWeapon(executor);
-                    CaptureReload(command, executor, target, capturedWeapon);
+                    CaptureReload(command, executor, target, capturedWeapon, waits);
                     result = command;
                 }
             }
@@ -261,7 +297,7 @@ namespace KingmakerGunslinger.Firing
         }
 
         internal static void CaptureReload(UnitUseAbility command, UnitEntityData executor,
-            UnitEntityData target, Kingmaker.Items.ItemEntityWeapon weapon)
+            UnitEntityData target, Kingmaker.Items.ItemEntityWeapon weapon, bool waits = false)
         {
             if (command == null || weapon == null || target == null) return;
             NativeFirearmAttackOrder.CaptureReloadBinding(command, executor, weapon);
@@ -270,7 +306,7 @@ namespace KingmakerGunslinger.Firing
                 Pending.Remove(command);
                 Pending.Add(command, new PendingAttack(executor, target, weapon,
                     GunChemist.AlchemicalCartridgeRuntime.SelectedSupply(executor.Descriptor),
-                    BrokenSequenceSuppressionRuntime.GetDegradationEpoch(executor, weapon)));
+                    BrokenSequenceSuppressionRuntime.GetDegradationEpoch(executor, weapon)) { Waited = waits });
             }
         }
 
@@ -624,6 +660,8 @@ namespace KingmakerGunslinger.Firing
         private sealed class PendingAttack
         {
             internal bool Superseded;
+            /// <summary>Queued while the character's move action was still running down.</summary>
+            internal bool Waited;
 
             internal PendingAttack(UnitEntityData executor, UnitEntityData target,
                 Kingmaker.Items.ItemEntityWeapon firearmWeapon, GunChemist.SelectedCartridgeSupply supply,

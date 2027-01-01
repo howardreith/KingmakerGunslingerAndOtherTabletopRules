@@ -1,0 +1,97 @@
+{
+  "name": "order-after-drawing-cleanup",
+  "description": "The order-after-drawing probe is ended in ways it does not choose, while it waits in turn-based combat with changed ammunition. First launch: the runner's own time limit ends it, and the next step compares the game with the state before. Second launch: giving back the turn-based mode reports a failure; everything else must still be given back and the launch must stop before the next step.",
+  "ownerMods": [],
+  "fixtureSaves": [
+    "KMCS_AFTER_NORMAL_012_MODONLY.zks"
+  ],
+  "launches": [
+    {
+      "label": "abandoned",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]",
+          "TypeInitializationException"
+        ]
+      },
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "fault-timeout",
+            "match": "orderAfterDrawing",
+            "invariants": {
+              "class": "abca4797366d4df0831a418eee39069a",
+              "grit": "9876b3e744dd422b9c259d19861ad222",
+              "fault": "timeout"
+            },
+            "timeoutSeconds": 90,
+            "expectFailure": "step timeout after 90s"
+          },
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "after-timeout",
+            "match": "orderAfterDrawingLeft",
+            "invariants": {},
+            "timeoutSeconds": 60
+          }
+        ]
+      }
+    },
+    {
+      "label": "failed-release",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]",
+          "TypeInitializationException"
+        ]
+      },
+      "expectHarnessFailure": [
+        "turn-based mode: InvalidOperationException: made to fail by the test",
+        "control: everything else was given back",
+        "could not all be released"
+      ],
+      "expectStepsNotRun": [
+        "next-step"
+      ],
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "fault-release",
+            "match": "orderAfterDrawing",
+            "invariants": {
+              "class": "abca4797366d4df0831a418eee39069a",
+              "grit": "9876b3e744dd422b9c259d19861ad222",
+              "fault": "release"
+            },
+            "timeoutSeconds": 120
+          },
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "next-step",
+            "match": "orderAfterDrawingLeft",
+            "invariants": {},
+            "timeoutSeconds": 60
+          }
+        ]
+      }
+    }
+  ]
+}

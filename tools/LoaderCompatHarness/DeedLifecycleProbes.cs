@@ -560,6 +560,7 @@ namespace KmgLoaderCompatHarness
                     case "reporterSaveSetup": routine = ReporterSaveSetup(); break;
                     case "reporterSaveCheck": routine = ReporterSaveCheck(); break;
                     case "orderAfterDrawing": routine = OrderAfterDrawing(); break;
+                    case "orderAfterDrawingLeft": routine = OrderAfterDrawingLeft(); break;
                     case "reporterProficiency": routine = ReporterProficiency(); break;
                     case "followUpPointBlankMaster": routine = FollowUpPointBlankMaster(); break;
                     case "followUpRangedStudy": routine = FollowUpRangedStudy(); break;
