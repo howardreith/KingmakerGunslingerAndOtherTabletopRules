@@ -232,6 +232,11 @@ Changed after `20270101T231219Z` (DATA, `supplement-neighbors`, FAIL 5 of 6), be
   hit that the first did not have. Now everything that a shot left on the target is taken off and written down before the next one. The failed launch has a
   session of its own, `supplement-fighter`. The other five launches passed and did not change.
 
+Changed after `20270101T235231Z` (DATA, `supplement-fighter`, FAIL 0 of 1), before the next one:
+
+- C25, C27: the infused pair now agreed. The other pair did not: the cartridge also dazzles other creatures within 20 feet, as its description says, and the
+  second Fighter waits inside that distance. What the first shot left on the second shooter is now taken off and written down as well.
+
 ## Results
 
 Product code: `7af94fca6`. Later commits change tests, sessions and records only. Earlier sessions on `f562201c1` and `2f49abfd6` tested

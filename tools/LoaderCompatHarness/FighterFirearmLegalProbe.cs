@@ -469,10 +469,13 @@ namespace KmgLoaderCompatHarness
                             if (empty) unit.Descriptor.Resources.Spend(resource, unit.Descriptor.Resources.GetResourceAmount(resource));
                             var one = new JObject { ["ordnanceBefore"] = unit.Descriptor.Resources.GetResourceAmount(resource), ["maximum"] = resource.GetMaxAmount(unit.Descriptor), ["mayFire"] = MayFireNow(unit), ["cartridge"] = LoadedWith(pistol) };
                             row[ReferenceEquals(unit, trained) ? "trained" : "control"] = one;
-                            // A Flare Cartridge blinds, and an attack on a blinded target gets a bonus: both shooters need the same target.
+                            // A Flare Cartridge blinds its target, which helps the next attack, and dazzles others within 20 ft, which hinders it.
                             Buff[] added = target.Buffs.Enumerable.Except(own).ToArray();
                             one["takenOffTheTarget"] = new JArray(added.Select(value => value.Blueprint.name));
                             foreach (Buff buff in added) target.Buffs.RemoveFact(buff);
+                            Buff[] caught = unit.Buffs.Enumerable.Where(value => ReferenceEquals(value.Context.MaybeCaster, ReferenceEquals(unit, trained) ? control : trained)).ToArray();
+                            one["takenOffTheShooter"] = new JArray(caught.Select(value => value.Blueprint.name));
+                            foreach (Buff buff in caught) unit.Buffs.RemoveFact(buff);
                             foreach (object step in OrderShot(watch, unit, target, 15, one)) yield return step;
                             one["ordnanceAfter"] = unit.Descriptor.Resources.GetResourceAmount(resource);
                             one["roundsAfter"] = FullState(pistol)["loadedRounds"];
