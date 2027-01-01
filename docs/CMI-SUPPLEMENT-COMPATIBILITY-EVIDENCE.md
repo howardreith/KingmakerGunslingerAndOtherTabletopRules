@@ -218,6 +218,14 @@ Changed after `20270101T212108Z` (DATA, `supplement-clicks`, FAIL), before the n
 - The rest were mistakes in the test: it picked the item before the weapon class, expected the newer name of Unity's mouse event, compared the label of a
   grid instead of what it offers, and did not expect the crafting mod to log the failed order.
 
+Changed after `20270101T212430Z` (DATA, `supplement-saved`, FAIL 2 of 3), before the next one:
+
+- C23: at the start of its next turn the unmodified Boughkeeper still gave its bonus; the two crafted copies did not. The same check had passed in the two
+  sessions before. The check changes a running fight to turns. Units that still had to wait keep that wait, so their turns in a round start at different
+  moments, while the game ends an effect of 6 seconds by the clock. This explanation comes from the game's code; the failed run did not record the times.
+- The check now lets all units start the first round at the same moment, as in a fight that begins in turns. It records the start of every turn and the end
+  of the bonus, and gives each wielder an effect of the game itself for the same 6 seconds as a control.
+
 ## Results
 
 Product code: `7af94fca6`. Later commits change tests, sessions and records only. Earlier sessions on `f562201c1` and `2f49abfd6` tested
