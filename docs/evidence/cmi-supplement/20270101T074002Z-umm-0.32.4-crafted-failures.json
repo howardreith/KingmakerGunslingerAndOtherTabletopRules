@@ -1,0 +1,1961 @@
+{
+ "session": "20270101T074002Z-umm-0.32.4-crafted-failures",
+ "status": "PASS",
+ "machine": "HOWARD-LAPTOP",
+ "sourceSha256": "a58a58412554e74111b607ba3457973ad5699a5269c090640740d2e740b3e145",
+ "kmtest": {
+  "runId": "53103103705",
+  "status": "pass",
+  "reason": "all 5 launches passed",
+  "commit": "bb6c8b33d0dacfb10203bbcf020f9429c7c4edeb",
+  "restoration": {
+   "verified": true,
+   "disposition": "verified",
+   "ummVerified": true,
+   "installedMatchesPreRun": true
+  }
+ },
+ "candidate": {
+  "mode": "development",
+  "version": "0.0.223",
+  "producerCommit": "bb6c8b33d0dacfb10203bbcf020f9429c7c4edeb",
+  "packageSha256": "87a87ae1916e28be9a92cd808d36c356ba4c82fec33146591bc8640a076a9785",
+  "dllSha256": "533c5412d64eb3e6af0bd39b43eea96716a2cb00ca0430690a1d6fa84b44904a",
+  "dllMvid": "29343391-13cd-4abb-b0db-0d6ec77dab82"
+ },
+ "stagedMods": {
+  "CallOfTheWild": {
+   "version": "1.14.4c-2.1",
+   "dllSha256": "4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915"
+  },
+  "ZFavoredClass": {
+   "version": "1.3.1",
+   "dllSha256": "dcd3adf98d1a04c30d772381e7c56ce4beff35a98bcea165aff206a2f0aac26c"
+  },
+  "CraftMagicItems": {
+   "version": "2.1.0",
+   "dllSha256": "4ae2da61470350b31beef162717a604c9ccd322f66193917944ea4a9596e392d"
+  },
+  "KingmakerGunslinger": {
+   "dllSha256": "533c5412d64eb3e6af0bd39b43eea96716a2cb00ca0430690a1d6fa84b44904a"
+  },
+  "KmgLoaderCompatHarness": {
+   "dllSha256": "aa8b5ef7a1c20f71524d84a82fad812edcbc45c9331af9e1fa7bf07d66ec5419"
+  }
+ },
+ "loader": {
+  "unityModManager": "0.32.4",
+  "harmony": "2.3.6",
+  "files": {
+   "0Harmony-1.2.dll": "e6bf807993cace95c4c45d126fe2f85a10346bec4f3ee589cb7e63138072312d",
+   "0Harmony.dll": "df043f05c6e43602fa8e8f38f52a3a2cf962aab7a65a9d85573ea25f01a63e80",
+   "0Harmony12.dll": "aa1cd48317254985d8b700cc74953477d1b40c3022ce9aa4c95ed2b8327e1292",
+   "Config.xml": "12d1609e57ac027e1635df01b3af41318b9c8685e2f7a262cb504542288466a1",
+   "dnlib.dll": "54c7968cfbdda0e9fddfa0f844d2dbef3bb3a5a4d2d7462d5413eac3fd0614ca",
+   "UnityModManager.dll": "1387468bc3af41c50fe51859a3bb7af4922891aa8f13a6187e7a348ceaabfd88",
+   "UnityModManager.xml": "17f3935444d3fa6d95f3754c522062a8a510bbf5682a659c35e1e0c2248c7ba8",
+   "winhttp.dll": "7e90398dd7154b41f76e0524aedb795a7bcbe2ed9a14e4ceee214235aa04e442",
+   "doorstop_config.ini": "ba2b102a596ac7da571bbf5f22af49abdaac517b35d67a7da759371be309c9f4"
+  }
+ },
+ "restoration": {
+  "runtimeLease": "runtime-20270101T074021Z-d0302b63e8e3484481c889906e541e69",
+  "transactionId": "b3fd8fec48264ad0ac41f8549c938759",
+  "ownership": "completed",
+  "registryRestored": true,
+  "ownerIntegrity": "verified",
+  "ownerSavesUnchanged": true,
+  "ownerInstallUnchanged": true,
+  "transactionSucceeded": true,
+  "hostConflict": null
+ },
+ "launches": [
+  {
+   "launch": "01-failures",
+   "verdict": "PASS",
+   "seconds": 158,
+   "problems": [],
+   "loader": {
+    "unityModManager": "0.32.4.0",
+    "harmony12": "1.2.0.1",
+    "harmony2": [
+     "2.3.6.0"
+    ]
+   },
+   "modsInLoadOrder": [
+    {
+     "id": "CallOfTheWild",
+     "version": "1.14.4c-2.1",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "CallOfTheWild.Main.Load",
+     "mvid": "8caab254-aacf-4811-8093-44b9184e6e53",
+     "sha256": "4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915"
+    },
+    {
+     "id": "CraftMagicItems",
+     "version": "2.1.0",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "CraftMagicItems.Main.Load",
+     "mvid": "0044a45b-3bca-439e-86c5-a6aa4d42855e",
+     "sha256": "4ae2da61470350b31beef162717a604c9ccd322f66193917944ea4a9596e392d"
+    },
+    {
+     "id": "KingmakerGunslinger",
+     "version": "0.0.223",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "KingmakerGunslinger.Main.Load",
+     "mvid": "29343391-13cd-4abb-b0db-0d6ec77dab82",
+     "sha256": "533c5412d64eb3e6af0bd39b43eea96716a2cb00ca0430690a1d6fa84b44904a"
+    },
+    {
+     "id": "KmgLoaderCompatHarness",
+     "version": "0.1.0",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "KmgLoaderCompatHarness.HarnessMain.Load",
+     "mvid": "1dd9a41f-6b5f-4fca-a064-ff71801da2c3",
+     "sha256": "aa8b5ef7a1c20f71524d84a82fad812edcbc45c9331af9e1fa7bf07d66ec5419"
+    },
+    {
+     "id": "ZFavoredClass",
+     "version": "1.3.1",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "ZFavoredClass.Main.Load",
+     "mvid": "3efd38e7-8682-4b4d-8d53-e368a3664919",
+     "sha256": "dcd3adf98d1a04c30d772381e7c56ce4beff35a98bcea165aff206a2f0aac26c"
+    }
+   ],
+   "steps": [
+    {
+     "step": "kmgDeedLifecycle[craftedPaidFailures](craftedPaidFailures)",
+     "status": "Done",
+     "failure": null
+    },
+    {
+     "step": "kmgDeedLifecycle[craftedWorkFailures](craftedWorkFailures)",
+     "status": "Done",
+     "failure": null
+    },
+    {
+     "step": "kmgDeedLifecycle[craftedUnclearRecords](craftedUnclearRecords)",
+     "status": "Done",
+     "failure": null
+    },
+    {
+     "step": "kmgDeedLifecycle[craftedEligibility](craftedEligibility)",
+     "status": "Done",
+     "failure": null
+    }
+   ],
+   "observations": {
+    "kmgDeedLifecycle_craftedPaidFailures": {
+     "script": "craftedPaidFailures",
+     "gameMode": "Default",
+     "turnBasedSetting": true,
+     "instant/bag/none": {
+      "button": "Upgrade Pistol to (custom) Pistol for 575 gold",
+      "labels": [],
+      "thrown": 0,
+      "seenByCraftingMod": null,
+      "said": [
+       "Spent 575 gold to begin crafting <b>Pistol</b>.",
+       "Lost item: <b>Pistol</b>.",
+       "Received item: <b>Pistol</b>."
+      ],
+      "different": [
+       "money -575",
+       "bag or its order",
+       "item records: a303d71d244640959827e9464df5a867 x1 @2 t432306520000 -> a303d71d244640959827e9464df5a867#CraftMagicItems(enchantments=(d42fc23b92c640846ac137dc26e000d4)) x1 @2 t432306520000"
+      ],
+      "made": {
+       "tokens": [
+        "c11a8965dbdd43f08080f4dc51a29113"
+       ],
+       "load": "LooseBasic",
+       "condition": "Normal",
+       "infusion": "creator=535ba77c-6fe4-4e1d-a12c-8bd6abb402ae;level=8;int=4;dice=4d6;dc=18;modifier=0;riders=0;applied=43230;minimumEnd=43242;expiry=43254",
+       "owner": "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae"
+      },
+      "paid": 575
+     },
+     "instant/bag/begin": {
+      "button": "Upgrade Pistol to (custom) Pistol for 575 gold",
+      "labels": [],
+      "thrown": 1,
+      "seenByCraftingMod": "harness fault: begin",
+      "said": [
+       "Pistol could not be upgraded safely. It is unchanged and the cost was returned."
+      ],
+      "different": [],
+      "made": null,
+      "paid": 0
+     },
+     "instant/bag/removed": {
+      "button": "Upgrade Pistol to (custom) Pistol for 575 gold",
+      "labels": [],
+      "thrown": 1,
+      "seenByCraftingMod": null,
+      "said": [
+       "Spent 575 gold to begin crafting <b>Pistol</b>.",
+       "Lost item: <b>Pistol</b>.",
+       "Pistol could not be upgraded safely. It is unchanged and the cost was returned."
+      ],
+      "different": [],
+      "made": null,
+      "paid": 0
+     },
+     "instant/bag/restoring": {
+      "button": "Upgrade Pistol to (custom) Pistol for 575 gold",
+      "labels": [],
+      "thrown": 2,
+      "seenByCraftingMod": null,
+      "said": [
+       "Spent 575 gold to begin crafting <b>Pistol</b>.",
+       "Lost item: <b>Pistol</b>.",
+       "Pistol could not be upgraded safely. It is unchanged and the cost was returned."
+      ],
+      "different": [],
+      "made": null,
+      "paid": 0
+     },
+     "instant/bag/blocked": {
+      "button": "Upgrade Pistol to (custom) Pistol for 575 gold",
+      "labels": [],
+      "thrown": 2,
+      "seenByCraftingMod": null,
+      "said": [
+       "Spent 575 gold to begin crafting <b>Pistol</b>.",
+       "Lost item: <b>Pistol</b>.",
+       "Pistol could not be upgraded safely. It is unchanged and the cost was returned."
+      ],
+      "different": [],
+      "made": null,
+      "paid": 0
+     },
+     "instant/bag/stored": {
+      "button": "Upgrade Pistol to (custom) Pistol for 575 gold",
+      "labels": [],
+      "thrown": 1,
+      "seenByCraftingMod": null,
+      "said": [
+       "Spent 575 gold to begin crafting <b>Pistol</b>.",
+       "Lost item: <b>Pistol</b>.",
+       "Received item: <b>Pistol</b>."
+      ],
+      "different": [
+       "money -575",
+       "bag or its order",
+       "item records: a303d71d244640959827e9464df5a867 x1 @2 t432308450000 -> a303d71d244640959827e9464df5a867#CraftMagicItems(enchantments=(d42fc23b92c640846ac137dc26e000d4)) x1 @2 t432308720000"
+      ],
+      "made": {
+       "tokens": [
+        "c11a8965dbdd43f08080f4dc51a29113"
+       ],
+       "load": "LooseBasic",
+       "condition": "Normal",
+       "infusion": "creator=535ba77c-6fe4-4e1d-a12c-8bd6abb402ae;level=8;int=4;dice=4d6;dc=18;modifier=0;riders=0;applied=43230;minimumEnd=43242;expiry=43254",
+       "owner": "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae"
+      },
+      "paid": 575
+     },
+     "instant/stash/none": {
+      "button": "Upgrade Pistol to (custom) Pistol for 575 gold",
+      "labels": [],
+      "thrown": 0,
+      "seenByCraftingMod": null,
+      "said": [
+       "Spent 575 gold to begin crafting <b>Pistol</b>."
+      ],
+      "different": [
+       "money -575",
+       "stash or its order",
+       "item records: a303d71d244640959827e9464df5a867 x1 @0 t432308720000 -> a303d71d244640959827e9464df5a867#CraftMagicItems(enchantments=(d42fc23b92c640846ac137dc26e000d4)) x1 @0 t0"
+      ],
+      "made": {
+       "tokens": [
+        "c11a8965dbdd43f08080f4dc51a29113"
+       ],
+       "load": "LooseBasic",
+       "condition": "Normal",
+       "infusion": "creator=535ba77c-6fe4-4e1d-a12c-8bd6abb402ae;level=8;int=4;dice=4d6;dc=18;modifier=0;riders=0;applied=43230;minimumEnd=43242;expiry=43254",
+       "owner": "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae"
+      },
+      "paid": 575
+     },
+     "instant/stash/begin": {
+      "button": "Upgrade Pistol to (custom) Pistol for 575 gold",
+      "labels": [],
+      "thrown": 1,
+      "seenByCraftingMod": "harness fault: begin",
+      "said": [
+       "Pistol could not be upgraded safely. It is unchanged and the cost was returned."
+      ],
+      "different": [],
+      "made": null,
+      "paid": 0
+     },
+     "instant/stash/removed": {
+      "button": "Upgrade Pistol to (custom) Pistol for 575 gold",
+      "labels": [],
+      "thrown": 1,
+      "seenByCraftingMod": null,
+      "said": [
+       "Spent 575 gold to begin crafting <b>Pistol</b>.",
+       "Pistol could not be upgraded safely. It is unchanged and the cost was returned."
+      ],
+      "different": [],
+      "made": null,
+      "paid": 0
+     },
+     "instant/stash/restoring": {
+      "button": "Upgrade Pistol to (custom) Pistol for 575 gold",
+      "labels": [],
+      "thrown": 2,
+      "seenByCraftingMod": null,
+      "said": [
+       "Spent 575 gold to begin crafting <b>Pistol</b>.",
+       "Pistol could not be upgraded safely. It is unchanged and the cost was returned."
+      ],
+      "different": [],
+      "made": null,
+      "paid": 0
+     },
+     "instant/stash/blocked": {
+      "button": "Upgrade Pistol to (custom) Pistol for 575 gold",
+      "labels": [],
+      "thrown": 2,
+      "seenByCraftingMod": null,
+      "said": [
+       "Spent 575 gold to begin crafting <b>Pistol</b>.",
+       "Pistol could not be upgraded safely. It is unchanged and the cost was returned."
+      ],
+      "different": [],
+      "made": null,
+      "paid": 0
+     },
+     "instant/stash/stored": {
+      "button": "Upgrade Pistol to (custom) Pistol for 575 gold",
+      "labels": [],
+      "thrown": 1,
+      "seenByCraftingMod": null,
+      "said": [
+       "Spent 575 gold to begin crafting <b>Pistol</b>."
+      ],
+      "different": [
+       "money -575",
+       "stash or its order",
+       "item records: a303d71d244640959827e9464df5a867 x1 @0 t432310070000 -> a303d71d244640959827e9464df5a867#CraftMagicItems(enchantments=(d42fc23b92c640846ac137dc26e000d4)) x1 @0 t0"
+      ],
+      "made": {
+       "tokens": [
+        "c11a8965dbdd43f08080f4dc51a29113"
+       ],
+       "load": "LooseBasic",
+       "condition": "Normal",
+       "infusion": "creator=535ba77c-6fe4-4e1d-a12c-8bd6abb402ae;level=8;int=4;dice=4d6;dc=18;modifier=0;riders=0;applied=43231;minimumEnd=43243;expiry=43255",
+       "owner": "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae"
+      },
+      "paid": 575
+     },
+     "instant/hand/none": {
+      "button": "Upgrade Pistol to (custom) Pistol for 575 gold",
+      "labels": [],
+      "thrown": 0,
+      "seenByCraftingMod": null,
+      "said": [
+       "Spent 575 gold to begin crafting <b>Pistol</b>.",
+       "<b><b><color=#800501>Hedwirg</color></b></b> removes <b>Pistol</b>.",
+       "Lost item: <b>Pistol</b>.",
+       "Received item: <b>Pistol</b>.",
+       "<b><b><color=#800501>Hedwirg</color></b></b> equips <b>Pistol</b>."
+      ],
+      "different": [
+       "money -575",
+       "bag or its order",
+       "weapon sets",
+       "item records: a303d71d244640959827e9464df5a867 x1 @-1 t432310340000 -> a303d71d244640959827e9464df5a867#CraftMagicItems(enchantments=(d42fc23b92c640846ac137dc26e000d4)) x1 @-1 t432310550000"
+      ],
+      "made": {
+       "tokens": [
+        "c11a8965dbdd43f08080f4dc51a29113"
+       ],
+       "load": "LooseBasic",
+       "condition": "Normal",
+       "infusion": "creator=535ba77c-6fe4-4e1d-a12c-8bd6abb402ae;level=8;int=4;dice=4d6;dc=18;modifier=0;riders=0;applied=43231;minimumEnd=43243;expiry=43255",
+       "owner": "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae"
+      },
+      "paid": 575
+     },
+     "instant/hand/begin": {
+      "button": "Upgrade Pistol to (custom) Pistol for 575 gold",
+      "labels": [],
+      "thrown": 1,
+      "seenByCraftingMod": "harness fault: begin",
+      "said": [
+       "Pistol could not be upgraded safely. It is unchanged and the cost was returned."
+      ],
+      "different": [],
+      "made": null,
+      "paid": 0
+     },
+     "instant/hand/removed": {
+      "button": "Upgrade Pistol to (custom) Pistol for 575 gold",
+      "labels": [],
+      "thrown": 1,
+      "seenByCraftingMod": null,
+      "said": [
+       "Spent 575 gold to begin crafting <b>Pistol</b>.",
+       "<b><b><color=#800501>Hedwirg</color></b></b> removes <b>Pistol</b>.",
+       "Lost item: <b>Pistol</b>.",
+       "Pistol could not be upgraded safely. It is unchanged and the cost was returned."
+      ],
+      "different": [],
+      "made": null,
+      "paid": 0
+     },
+     "instant/hand/restoring": {
+      "button": "Upgrade Pistol to (custom) Pistol for 575 gold",
+      "labels": [],
+      "thrown": 2,
+      "seenByCraftingMod": null,
+      "said": [
+       "Spent 575 gold to begin crafting <b>Pistol</b>.",
+       "<b><b><color=#800501>Hedwirg</color></b></b> removes <b>Pistol</b>.",
+       "Lost item: <b>Pistol</b>.",
+       "Pistol could not be upgraded safely. It is unchanged and the cost was returned."
+      ],
+      "different": [],
+      "made": null,
+      "paid": 0
+     },
+     "instant/hand/blocked": {
+      "button": "Upgrade Pistol to (custom) Pistol for 575 gold",
+      "labels": [],
+      "thrown": 2,
+      "seenByCraftingMod": null,
+      "said": [
+       "Spent 575 gold to begin crafting <b>Pistol</b>.",
+       "<b><b><color=#800501>Hedwirg</color></b></b> removes <b>Pistol</b>.",
+       "Lost item: <b>Pistol</b>.",
+       "Pistol could not be upgraded safely. It is unchanged and the cost was returned."
+      ],
+      "different": [],
+      "made": null,
+      "paid": 0
+     },
+     "instant/hand/stored": {
+      "button": "Upgrade Pistol to (custom) Pistol for 575 gold",
+      "labels": [],
+      "thrown": 1,
+      "seenByCraftingMod": null,
+      "said": [
+       "Spent 575 gold to begin crafting <b>Pistol</b>.",
+       "<b><b><color=#800501>Hedwirg</color></b></b> removes <b>Pistol</b>.",
+       "Lost item: <b>Pistol</b>.",
+       "Received item: <b>Pistol</b>.",
+       "<b><b><color=#800501>Hedwirg</color></b></b> equips <b>Pistol</b>."
+      ],
+      "different": [
+       "money -575",
+       "bag or its order",
+       "weapon sets",
+       "item records: a303d71d244640959827e9464df5a867 x1 @-1 t432312140000 -> a303d71d244640959827e9464df5a867#CraftMagicItems(enchantments=(d42fc23b92c640846ac137dc26e000d4)) x1 @-1 t432312540000"
+      ],
+      "made": {
+       "tokens": [
+        "c11a8965dbdd43f08080f4dc51a29113"
+       ],
+       "load": "LooseBasic",
+       "condition": "Normal",
+       "infusion": "creator=535ba77c-6fe4-4e1d-a12c-8bd6abb402ae;level=8;int=4;dice=4d6;dc=18;modifier=0;riders=0;applied=43231;minimumEnd=43243;expiry=43255",
+       "owner": "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae"
+      },
+      "paid": 575
+     },
+     "instant/offHand/none": {
+      "button": "Upgrade Pistol to (custom) Pistol for 575 gold",
+      "labels": [],
+      "thrown": 0,
+      "seenByCraftingMod": null,
+      "said": [
+       "Spent 575 gold to begin crafting <b>Pistol</b>.",
+       "<b><b><color=#800501>Hedwirg</color></b></b> removes <b>Pistol</b>.",
+       "Lost item: <b>Pistol</b>.",
+       "Received item: <b>Pistol</b>.",
+       "<b><b><color=#800501>Hedwirg</color></b></b> equips <b>Pistol</b>."
+      ],
+      "different": [
+       "money -575",
+       "bag or its order",
+       "weapon sets",
+       "item records: a303d71d244640959827e9464df5a867 x1 @-1 t432312540000 -> a303d71d244640959827e9464df5a867#CraftMagicItems(enchantments=(d42fc23b92c640846ac137dc26e000d4)) x1 @-1 t432312940000"
+      ],
+      "made": {
+       "tokens": [
+        "c11a8965dbdd43f08080f4dc51a29113"
+       ],
+       "load": "LooseBasic",
+       "condition": "Normal",
+       "infusion": "creator=535ba77c-6fe4-4e1d-a12c-8bd6abb402ae;level=8;int=4;dice=4d6;dc=18;modifier=0;riders=0;applied=43231;minimumEnd=43243;expiry=43255",
+       "owner": "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae"
+      },
+      "paid": 575
+     },
+     "instant/offHand/begin": {
+      "button": "Upgrade Pistol to (custom) Pistol for 575 gold",
+      "labels": [],
+      "thrown": 1,
+      "seenByCraftingMod": "harness fault: begin",
+      "said": [
+       "Pistol could not be upgraded safely. It is unchanged and the cost was returned."
+      ],
+      "different": [],
+      "made": null,
+      "paid": 0
+     },
+     "instant/offHand/removed": {
+      "button": "Upgrade Pistol to (custom) Pistol for 575 gold",
+      "labels": [],
+      "thrown": 1,
+      "seenByCraftingMod": null,
+      "said": [
+       "Spent 575 gold to begin crafting <b>Pistol</b>.",
+       "<b><b><color=#800501>Hedwirg</color></b></b> removes <b>Pistol</b>.",
+       "Lost item: <b>Pistol</b>.",
+       "Pistol could not be upgraded safely. It is unchanged and the cost was returned."
+      ],
+      "different": [],
+      "made": null,
+      "paid": 0
+     },
+     "instant/offHand/restoring": {
+      "button": "Upgrade Pistol to (custom) Pistol for 575 gold",
+      "labels": [],
+      "thrown": 2,
+      "seenByCraftingMod": null,
+      "said": [
+       "Spent 575 gold to begin crafting <b>Pistol</b>.",
+       "<b><b><color=#800501>Hedwirg</color></b></b> removes <b>Pistol</b>.",
+       "Lost item: <b>Pistol</b>.",
+       "Pistol could not be upgraded safely. It is unchanged and the cost was returned."
+      ],
+      "different": [],
+      "made": null,
+      "paid": 0
+     },
+     "instant/offHand/blocked": {
+      "button": "Upgrade Pistol to (custom) Pistol for 575 gold",
+      "labels": [],
+      "thrown": 2,
+      "seenByCraftingMod": null,
+      "said": [
+       "Spent 575 gold to begin crafting <b>Pistol</b>.",
+       "<b><b><color=#800501>Hedwirg</color></b></b> removes <b>Pistol</b>.",
+       "Lost item: <b>Pistol</b>.",
+       "Pistol could not be upgraded safely. It is unchanged and the cost was returned."
+      ],
+      "different": [],
+      "made": null,
+      "paid": 0
+     },
+     "instant/offHand/stored": {
+      "button": "Upgrade Pistol to (custom) Pistol for 575 gold",
+      "labels": [],
+      "thrown": 1,
+      "seenByCraftingMod": null,
+      "said": [
+       "Spent 575 gold to begin crafting <b>Pistol</b>.",
+       "<b><b><color=#800501>Hedwirg</color></b></b> removes <b>Pistol</b>.",
+       "Lost item: <b>Pistol</b>.",
+       "Received item: <b>Pistol</b>.",
+       "<b><b><color=#800501>Hedwirg</color></b></b> equips <b>Pistol</b>."
+      ],
+      "different": [
+       "money -575",
+       "bag or its order",
+       "weapon sets",
+       "item records: a303d71d244640959827e9464df5a867 x1 @-1 t432314540000 -> a303d71d244640959827e9464df5a867#CraftMagicItems(enchantments=(d42fc23b92c640846ac137dc26e000d4)) x1 @-1 t432314940000"
+      ],
+      "made": {
+       "tokens": [
+        "c11a8965dbdd43f08080f4dc51a29113"
+       ],
+       "load": "LooseBasic",
+       "condition": "Normal",
+       "infusion": "creator=535ba77c-6fe4-4e1d-a12c-8bd6abb402ae;level=8;int=4;dice=4d6;dc=18;modifier=0;riders=0;applied=43231;minimumEnd=43243;expiry=43255",
+       "owner": "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae"
+      },
+      "paid": 575
+     },
+     "instant/otherSet/none": {
+      "button": "Upgrade Pistol to (custom) Pistol for 575 gold",
+      "labels": [],
+      "thrown": 0,
+      "seenByCraftingMod": null,
+      "said": [
+       "Spent 575 gold to begin crafting <b>Pistol</b>.",
+       "<b><b><color=#800501>Hedwirg</color></b></b> removes <b>Pistol</b>.",
+       "Lost item: <b>Pistol</b>.",
+       "Received item: <b>Pistol</b>.",
+       "<b><b><color=#800501>Hedwirg</color></b></b> equips <b>Pistol</b>."
+      ],
+      "different": [
+       "money -575",
+       "bag or its order",
+       "weapon sets",
+       "item records: a303d71d244640959827e9464df5a867 x1 @-1 t432314940000 -> a303d71d244640959827e9464df5a867#CraftMagicItems(enchantments=(d42fc23b92c640846ac137dc26e000d4)) x1 @-1 t432315340000"
+      ],
+      "made": {
+       "tokens": [
+        "c11a8965dbdd43f08080f4dc51a29113"
+       ],
+       "load": "LooseBasic",
+       "condition": "Normal",
+       "infusion": "creator=535ba77c-6fe4-4e1d-a12c-8bd6abb402ae;level=8;int=4;dice=4d6;dc=18;modifier=0;riders=0;applied=43231;minimumEnd=43243;expiry=43255",
+       "owner": "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae"
+      },
+      "paid": 575
+     },
+     "instant/otherSet/begin": {
+      "button": "Upgrade Pistol to (custom) Pistol for 575 gold",
+      "labels": [],
+      "thrown": 1,
+      "seenByCraftingMod": "harness fault: begin",
+      "said": [
+       "Pistol could not be upgraded safely. It is unchanged and the cost was returned."
+      ],
+      "different": [],
+      "made": null,
+      "paid": 0
+     },
+     "instant/otherSet/removed": {
+      "button": "Upgrade Pistol to (custom) Pistol for 575 gold",
+      "labels": [],
+      "thrown": 1,
+      "seenByCraftingMod": null,
+      "said": [
+       "Spent 575 gold to begin crafting <b>Pistol</b>.",
+       "<b><b><color=#800501>Hedwirg</color></b></b> removes <b>Pistol</b>.",
+       "Lost item: <b>Pistol</b>.",
+       "Pistol could not be upgraded safely. It is unchanged and the cost was returned."
+      ],
+      "different": [],
+      "made": null,
+      "paid": 0
+     },
+     "instant/otherSet/restoring": {
+      "button": "Upgrade Pistol to (custom) Pistol for 575 gold",
+      "labels": [],
+      "thrown": 2,
+      "seenByCraftingMod": null,
+      "said": [
+       "Spent 575 gold to begin crafting <b>Pistol</b>.",
+       "<b><b><color=#800501>Hedwirg</color></b></b> removes <b>Pistol</b>.",
+       "Lost item: <b>Pistol</b>.",
+       "Pistol could not be upgraded safely. It is unchanged and the cost was returned."
+      ],
+      "different": [],
+      "made": null,
+      "paid": 0
+     },
+     "instant/otherSet/blocked": {
+      "button": "Upgrade Pistol to (custom) Pistol for 575 gold",
+      "labels": [],
+      "thrown": 2,
+      "seenByCraftingMod": null,
+      "said": [
+       "Spent 575 gold to begin crafting <b>Pistol</b>.",
+       "<b><b><color=#800501>Hedwirg</color></b></b> removes <b>Pistol</b>.",
+       "Lost item: <b>Pistol</b>.",
+       "Pistol could not be upgraded safely. It is unchanged and the cost was returned."
+      ],
+      "different": [],
+      "made": null,
+      "paid": 0
+     },
+     "instant/otherSet/stored": {
+      "button": "Upgrade Pistol to (custom) Pistol for 575 gold",
+      "labels": [],
+      "thrown": 1,
+      "seenByCraftingMod": null,
+      "said": [
+       "Spent 575 gold to begin crafting <b>Pistol</b>.",
+       "<b><b><color=#800501>Hedwirg</color></b></b> removes <b>Pistol</b>.",
+       "Lost item: <b>Pistol</b>.",
+       "Received item: <b>Pistol</b>.",
+       "<b><b><color=#800501>Hedwirg</color></b></b> equips <b>Pistol</b>."
+      ],
+      "different": [
+       "money -575",
+       "bag or its order",
+       "weapon sets",
+       "item records: a303d71d244640959827e9464df5a867 x1 @-1 t432316940000 -> a303d71d244640959827e9464df5a867#CraftMagicItems(enchantments=(d42fc23b92c640846ac137dc26e000d4)) x1 @-1 t432317340000"
+      ],
+      "made": {
+       "tokens": [
+        "c11a8965dbdd43f08080f4dc51a29113"
+       ],
+       "load": "LooseBasic",
+       "condition": "Normal",
+       "infusion": "creator=535ba77c-6fe4-4e1d-a12c-8bd6abb402ae;level=8;int=4;dice=4d6;dc=18;modifier=0;riders=0;applied=43231;minimumEnd=43243;expiry=43255",
+       "owner": "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae"
+      },
+      "paid": 575
+     },
+     "timedUpgrade/none": {
+      "button": "Upgrade Pistol to (custom) Pistol for 575 gold",
+      "labels": [],
+      "thrown": 0,
+      "seenByCraftingMod": null,
+      "said": [
+       "Spent 575 gold to begin crafting <b>Pistol</b>.",
+       "Crafting should take about 5 days while adventuring, or 2 days somewhere safe."
+      ],
+      "different": [
+       "money -575",
+       "projects",
+       "upgrade index"
+      ],
+      "paid": 575,
+      "made": 0,
+      "refundOnCancel": 575
+     },
+     "timedUpgrade/begin": {
+      "button": "Upgrade Pistol to (custom) Pistol for 575 gold",
+      "labels": [],
+      "thrown": 1,
+      "seenByCraftingMod": "harness fault: begin",
+      "said": [
+       "Pistol could not be upgraded safely. It is unchanged and the cost was returned."
+      ],
+      "different": [],
+      "paid": 0,
+      "made": 0
+     },
+     "timedUpgrade/queued": {
+      "button": "Upgrade Pistol to (custom) Pistol for 575 gold",
+      "labels": [],
+      "thrown": 1,
+      "seenByCraftingMod": "harness fault: queued",
+      "said": [
+       "Spent 575 gold to begin crafting <b>Pistol</b>.",
+       "Pistol could not be upgraded safely. It is unchanged and the cost was returned."
+      ],
+      "different": [],
+      "paid": 0,
+      "made": 0
+     },
+     "timedUpgrade/estimate": {
+      "button": "Upgrade Pistol to (custom) Pistol for 575 gold",
+      "labels": [],
+      "thrown": 1,
+      "seenByCraftingMod": "harness fault: estimate",
+      "said": [
+       "Spent 575 gold to begin crafting <b>Pistol</b>."
+      ],
+      "different": [
+       "money -575",
+       "projects",
+       "upgrade index"
+      ],
+      "paid": 575,
+      "made": 0,
+      "refundOnCancel": 575
+     },
+     "timedNew/none": {
+      "button": "Craft (custom) Pistol for 825 gold",
+      "labels": [],
+      "thrown": 0,
+      "seenByCraftingMod": null,
+      "said": [
+       "Spent 825 gold to begin crafting <b>Pistol</b>.",
+       "Crafting should take about 7 days while adventuring, or 2 days somewhere safe."
+      ],
+      "different": [
+       "money -825",
+       "projects",
+       "creation list"
+      ],
+      "paid": 825,
+      "made": 0,
+      "refundOnCancel": 825
+     },
+     "timedNew/begin": {
+      "button": "Craft (custom) Pistol for 825 gold",
+      "labels": [],
+      "thrown": 1,
+      "seenByCraftingMod": "harness fault: begin",
+      "said": [
+       "Pistol could not be crafted. The cost was returned."
+      ],
+      "different": [],
+      "paid": 0,
+      "made": 0
+     },
+     "timedNew/queued": {
+      "button": "Craft (custom) Pistol for 825 gold",
+      "labels": [],
+      "thrown": 1,
+      "seenByCraftingMod": "harness fault: queued",
+      "said": [
+       "Spent 825 gold to begin crafting <b>Pistol</b>.",
+       "Pistol could not be crafted. The cost was returned."
+      ],
+      "different": [],
+      "paid": 0,
+      "made": 0
+     },
+     "timedNew/estimate": {
+      "button": "Craft (custom) Pistol for 825 gold",
+      "labels": [],
+      "thrown": 1,
+      "seenByCraftingMod": "harness fault: estimate",
+      "said": [
+       "Spent 825 gold to begin crafting <b>Pistol</b>."
+      ],
+      "different": [
+       "money -825",
+       "projects",
+       "creation list"
+      ],
+      "paid": 825,
+      "made": 0,
+      "refundOnCancel": 825
+     },
+     "instantNew/none": {
+      "button": "Craft (custom) Pistol for 825 gold",
+      "labels": [],
+      "thrown": 0,
+      "seenByCraftingMod": null,
+      "said": [
+       "Spent 825 gold to begin crafting <b>Pistol</b>.",
+       "Received item: <b>Pistol</b>."
+      ],
+      "different": [
+       "money -825",
+       "bag or its order",
+       "item records:  -> a303d71d244640959827e9464df5a867#CraftMagicItems(enchantments=(d42fc23b92c640846ac137dc26e000d4)) x1 @2 t432319760000"
+      ],
+      "paid": 825,
+      "made": 1
+     },
+     "instantNew/begin": {
+      "button": "Craft (custom) Pistol for 825 gold",
+      "labels": [],
+      "thrown": 1,
+      "seenByCraftingMod": "harness fault: begin",
+      "said": [
+       "Pistol could not be crafted. The cost was returned."
+      ],
+      "different": [],
+      "paid": 0,
+      "made": 0
+     },
+     "instantNew/removed": {
+      "button": "Craft (custom) Pistol for 825 gold",
+      "labels": [],
+      "thrown": 1,
+      "seenByCraftingMod": null,
+      "said": [
+       "Spent 825 gold to begin crafting <b>Pistol</b>.",
+       "Pistol could not be crafted. The cost was returned."
+      ],
+      "different": [],
+      "paid": 0,
+      "made": 0
+     },
+     "instantNew/stored": {
+      "button": "Craft (custom) Pistol for 825 gold",
+      "labels": [],
+      "thrown": 1,
+      "seenByCraftingMod": null,
+      "said": [
+       "Spent 825 gold to begin crafting <b>Pistol</b>.",
+       "Received item: <b>Pistol</b>."
+      ],
+      "different": [
+       "money -825",
+       "bag or its order",
+       "item records:  -> a303d71d244640959827e9464df5a867#CraftMagicItems(enchantments=(d42fc23b92c640846ac137dc26e000d4)) x1 @2 t432320380000"
+      ],
+      "paid": 825,
+      "made": 1
+     },
+     "materials": {
+      "none": {
+       "button": "Craft (custom) Pistol for 825 gold and 3 Diamond Dust",
+       "labels": [],
+       "thrown": 0,
+       "seenByCraftingMod": null,
+       "said": [
+        "Lost items: <b>Diamond Dust x3</b>.",
+        "Spent 825 gold and 3 Diamond Dust to begin crafting <b>Pistol</b>.",
+        "Received item: <b>Pistol</b>."
+       ],
+       "gemsUsed": 3,
+       "paid": 825
+      },
+      "begin": {
+       "button": "Craft (custom) Pistol for 825 gold and 3 Diamond Dust",
+       "labels": [],
+       "thrown": 1,
+       "seenByCraftingMod": "harness fault: begin",
+       "said": [
+        "Lost items: <b>Diamond Dust x3</b>.",
+        "Received items: <b>Diamond Dust x3</b>.",
+        "Pistol could not be crafted. The cost was returned."
+       ],
+       "gemsUsed": 0,
+       "paid": 0
+      }
+     },
+     "refusedBeforePayment": {
+      "button": null,
+      "labels": [],
+      "thrown": 1,
+      "seenByCraftingMod": null,
+      "said": [],
+      "different": []
+     },
+     "ordinaryLongsword": {
+      "button": "Upgrade Longsword to (custom) Longsword +1 for 575 gold",
+      "labels": [],
+      "thrown": 1,
+      "seenByCraftingMod": "harness fault: begin",
+      "said": [],
+      "paid": 575
+     },
+     "pausesLifted": 1,
+     "gameModeAtEnd": "Default",
+     "findings": [],
+     "turnBasedCombat": false
+    },
+    "kmgDeedLifecycle_craftedWorkFailures": {
+     "script": "craftedWorkFailures",
+     "gameMode": "Pause",
+     "turnBasedSetting": false,
+     "removed": {
+      "thrown": 1,
+      "seenByCraftingMod": null,
+      "said": [
+       "Waiting for the original Pistol. Another firearm of the same kind is not used in its place. Bring it back, or cancel the project for a refund.",
+       "<b><color=#800501>Hedwirg</color></b> is below caster level 1, raising the crafting DC by 5.",
+       "<b><color=#800501>Hedwirg</color></b> made 1625 progress of 1 remaining towards completing <b>Longsword +1</b>.",
+       "<b><color=#800501>Hedwirg</color></b> has completed crafting <b>Longsword +1</b>!",
+       "<b><color=#800501>Hedwirg</color></b> is below caster level 1, raising the crafting DC by 5.",
+       "<b><color=#800501>Hedwirg</color></b> made 1625 progress of 1 remaining towards completing <b>Pistol</b>.",
+       "<b><color=#800501>Hedwirg</color></b> is below caster level 1, raising the crafting DC by 5.",
+       "<b><color=#800501>Hedwirg</color></b> made 1625 progress of 1 remaining towards completing <b>Musket</b>.",
+       "<b><color=#800501>Hedwirg</color></b> has completed crafting <b>Musket</b>!",
+       "The finished item could not replace the original safely. The original is unchanged and the project is kept; you can cancel it for a refund."
+      ],
+      "left": [
+       "b",
+       "d",
+       "e"
+      ],
+      "messages": [
+       "The finished item could not replace the original safely. The original is unchanged and the project is kept; you can cancel it for a refund.",
+       "",
+       "Waiting for the original Pistol. Another firearm of the same kind is not used in its place. Bring it back, or cancel the project for a refund."
+      ],
+      "sourcePlace": [
+       8,
+       7,
+       3,
+       3
+      ],
+      "afterRetry": {
+       "left": 2,
+       "made": true,
+       "sourceInBag": false,
+       "record": {
+        "tokens": [
+         "c11a8965dbdd43f08080f4dc51a29113"
+        ],
+        "load": "LooseBasic",
+        "condition": "Normal",
+        "infusion": "creator=535ba77c-6fe4-4e1d-a12c-8bd6abb402ae;level=8;int=4;dice=4d6;dc=18;modifier=0;riders=0;applied=43232;minimumEnd=43244;expiry=43256",
+        "owner": null
+       },
+       "said": [
+        "Waiting for the original Pistol. Another firearm of the same kind is not used in its place. Bring it back, or cancel the project for a refund.",
+        "<b><color=#800501>Hedwirg</color></b> is below caster level 1, raising the crafting DC by 5.",
+        "<b><color=#800501>Hedwirg</color></b> made 0 progress of -1624 remaining towards completing <b>Pistol</b>.",
+        "<b><color=#800501>Hedwirg</color></b> has completed crafting <b>Pistol</b>!",
+        "<b><color=#800501>Hedwirg</color></b> is below caster level 1, raising the crafting DC by 5.",
+        "<b><color=#800501>Hedwirg</color></b> made 4875 progress of 1000000 remaining towards completing <b>Longsword +1</b>.",
+        "Crafting of <b>Longsword +1</b> is 0% complete."
+       ]
+      },
+      "refund": 130
+     },
+     "restoring": {
+      "thrown": 3,
+      "seenByCraftingMod": null,
+      "said": [
+       "Waiting for the original Pistol. Another firearm of the same kind is not used in its place. Bring it back, or cancel the project for a refund.",
+       "<b><color=#800501>Hedwirg</color></b> is below caster level 1, raising the crafting DC by 5.",
+       "<b><color=#800501>Hedwirg</color></b> made 1625 progress of 1 remaining towards completing <b>Longsword +1</b>.",
+       "<b><color=#800501>Hedwirg</color></b> has completed crafting <b>Longsword +1</b>!",
+       "<b><color=#800501>Hedwirg</color></b> is below caster level 1, raising the crafting DC by 5.",
+       "<b><color=#800501>Hedwirg</color></b> made 1625 progress of 1 remaining towards completing <b>Pistol</b>.",
+       "<b><color=#800501>Hedwirg</color></b> is below caster level 1, raising the crafting DC by 5.",
+       "<b><color=#800501>Hedwirg</color></b> made 1625 progress of 1 remaining towards completing <b>Musket</b>.",
+       "The finished item could not replace the original safely. The original is unchanged and the project is kept; you can cancel it for a refund.",
+       "The finished item could not be handed over. The project is kept; you can cancel it for a refund."
+      ],
+      "left": [
+       "b",
+       "c",
+       "d",
+       "e"
+      ],
+      "messages": [
+       "The finished item could not replace the original safely. The original is unchanged and the project is kept; you can cancel it for a refund.",
+       "The finished item could not be handed over. The project is kept; you can cancel it for a refund.",
+       "Waiting for the original Pistol. Another firearm of the same kind is not used in its place. Bring it back, or cancel the project for a refund."
+      ],
+      "sourcePlace": [
+       8,
+       7,
+       3,
+       3
+      ],
+      "afterRetry": {
+       "left": 2,
+       "made": true,
+       "sourceInBag": false,
+       "record": {
+        "tokens": [
+         "c11a8965dbdd43f08080f4dc51a29113"
+        ],
+        "load": "LooseBasic",
+        "condition": "Normal",
+        "infusion": "creator=535ba77c-6fe4-4e1d-a12c-8bd6abb402ae;level=8;int=4;dice=4d6;dc=18;modifier=0;riders=0;applied=43232;minimumEnd=43244;expiry=43256",
+        "owner": null
+       },
+       "said": [
+        "Waiting for the original Pistol. Another firearm of the same kind is not used in its place. Bring it back, or cancel the project for a refund.",
+        "<b><color=#800501>Hedwirg</color></b> is below caster level 1, raising the crafting DC by 5.",
+        "<b><color=#800501>Hedwirg</color></b> made 0 progress of -1624 remaining towards completing <b>Pistol</b>.",
+        "<b><color=#800501>Hedwirg</color></b> has completed crafting <b>Pistol</b>!",
+        "<b><color=#800501>Hedwirg</color></b> is below caster level 1, raising the crafting DC by 5.",
+        "<b><color=#800501>Hedwirg</color></b> made 0 progress of -1624 remaining towards completing <b>Musket</b>.",
+        "<b><color=#800501>Hedwirg</color></b> has completed crafting <b>Musket</b>!",
+        "<b><color=#800501>Hedwirg</color></b> is below caster level 1, raising the crafting DC by 5.",
+        "<b><color=#800501>Hedwirg</color></b> made 4875 progress of 1000000 remaining towards completing <b>Longsword +1</b>.",
+        "Crafting of <b>Longsword +1</b> is 0% complete."
+       ]
+      },
+      "refund": 130
+     },
+     "blocked": {
+      "thrown": 3,
+      "seenByCraftingMod": null,
+      "said": [
+       "Waiting for the original Pistol. Another firearm of the same kind is not used in its place. Bring it back, or cancel the project for a refund.",
+       "<b><color=#800501>Hedwirg</color></b> is below caster level 1, raising the crafting DC by 5.",
+       "<b><color=#800501>Hedwirg</color></b> made 1625 progress of 1 remaining towards completing <b>Longsword +1</b>.",
+       "<b><color=#800501>Hedwirg</color></b> has completed crafting <b>Longsword +1</b>!",
+       "<b><color=#800501>Hedwirg</color></b> is below caster level 1, raising the crafting DC by 5.",
+       "<b><color=#800501>Hedwirg</color></b> made 1625 progress of 1 remaining towards completing <b>Pistol</b>.",
+       "<b><color=#800501>Hedwirg</color></b> is below caster level 1, raising the crafting DC by 5.",
+       "<b><color=#800501>Hedwirg</color></b> made 1625 progress of 1 remaining towards completing <b>Musket</b>.",
+       "The finished item could not replace the original safely. The original is unchanged and the project is kept; you can cancel it for a refund.",
+       "The finished item could not be handed over. The project is kept; you can cancel it for a refund."
+      ],
+      "left": [
+       "b",
+       "c",
+       "d",
+       "e"
+      ],
+      "messages": [
+       "The finished item could not replace the original safely. The original is unchanged and the project is kept; you can cancel it for a refund.",
+       "The finished item could not be handed over. The project is kept; you can cancel it for a refund.",
+       "Waiting for the original Pistol. Another firearm of the same kind is not used in its place. Bring it back, or cancel the project for a refund."
+      ],
+      "sourcePlace": [
+       8,
+       7,
+       3,
+       3
+      ],
+      "afterRetry": {
+       "left": 2,
+       "made": true,
+       "sourceInBag": false,
+       "record": {
+        "tokens": [
+         "c11a8965dbdd43f08080f4dc51a29113"
+        ],
+        "load": "LooseBasic",
+        "condition": "Normal",
+        "infusion": "creator=535ba77c-6fe4-4e1d-a12c-8bd6abb402ae;level=8;int=4;dice=4d6;dc=18;modifier=0;riders=0;applied=43232;minimumEnd=43244;expiry=43256",
+        "owner": null
+       },
+       "said": [
+        "Waiting for the original Pistol. Another firearm of the same kind is not used in its place. Bring it back, or cancel the project for a refund.",
+        "<b><color=#800501>Hedwirg</color></b> is below caster level 1, raising the crafting DC by 5.",
+        "<b><color=#800501>Hedwirg</color></b> made 0 progress of -1624 remaining towards completing <b>Pistol</b>.",
+        "<b><color=#800501>Hedwirg</color></b> has completed crafting <b>Pistol</b>!",
+        "<b><color=#800501>Hedwirg</color></b> is below caster level 1, raising the crafting DC by 5.",
+        "<b><color=#800501>Hedwirg</color></b> made 0 progress of -1624 remaining towards completing <b>Musket</b>.",
+        "<b><color=#800501>Hedwirg</color></b> has completed crafting <b>Musket</b>!",
+        "<b><color=#800501>Hedwirg</color></b> is below caster level 1, raising the crafting DC by 5.",
+        "<b><color=#800501>Hedwirg</color></b> made 4875 progress of 1000000 remaining towards completing <b>Longsword +1</b>.",
+        "Crafting of <b>Longsword +1</b> is 0% complete."
+       ]
+      },
+      "refund": 130
+     },
+     "stored": {
+      "thrown": 1,
+      "left": 0,
+      "copies": 1,
+      "said": [
+       "<b><color=#800501>Hedwirg</color></b> is below caster level 1, raising the crafting DC by 5.",
+       "<b><color=#800501>Hedwirg</color></b> made 1625 progress of 1 remaining towards completing <b>Pistol</b>.",
+       "<b><color=#800501>Hedwirg</color></b> has completed crafting <b>Pistol</b>!"
+      ]
+     },
+     "pausesLifted": 0,
+     "gameModeAtEnd": "Pause",
+     "findings": [],
+     "turnBasedCombat": false
+    },
+    "kmgDeedLifecycle_craftedUnclearRecords": {
+     "script": "craftedUnclearRecords",
+     "gameMode": "Pause",
+     "turnBasedSetting": false,
+     "twoLoadingRecords": {
+      "infusion": null,
+      "button": null,
+      "labels": [
+       "Pistol cannot be changed. Its loading or ownership record is unclear, so it was left alone."
+      ],
+      "thrown": 1,
+      "seenByCraftingMod": null,
+      "said": [],
+      "afterControl": [],
+      "afterDirectCall": []
+     },
+     "infusionTwice": {
+      "infusion": "invalid: 2 infusion layers on one item.",
+      "button": null,
+      "labels": [],
+      "thrown": 1,
+      "seenByCraftingMod": null,
+      "said": [],
+      "afterControl": [],
+      "afterDirectCall": []
+     },
+     "infusionWithoutRound": {
+      "infusion": "creator=535ba77c-6fe4-4e1d-a12c-8bd6abb402ae;level=8;int=4;dice=4d6;dc=18;modifier=0;riders=0;applied=43232;minimumEnd=43244;expiry=43256",
+      "button": null,
+      "labels": [],
+      "thrown": 1,
+      "seenByCraftingMod": null,
+      "said": [],
+      "afterControl": [],
+      "afterDirectCall": []
+     },
+     "infusionWithoutContext": {
+      "infusion": "invalid: The infusion layer lost its context.",
+      "button": null,
+      "labels": [],
+      "thrown": 1,
+      "seenByCraftingMod": null,
+      "said": [],
+      "afterControl": [],
+      "afterDirectCall": []
+     },
+     "infusionWithOtherDeadline": {
+      "infusion": "invalid: The infusion's native expiry disagrees with its record.",
+      "button": null,
+      "labels": [],
+      "thrown": 1,
+      "seenByCraftingMod": null,
+      "said": [],
+      "afterControl": [],
+      "afterDirectCall": []
+     },
+     "result/otherRound": {
+      "different": [],
+      "resultLayers": [
+       2,
+       2
+      ],
+      "resultInBag": false
+     },
+     "result/otherInfusion": {
+      "different": [],
+      "resultLayers": [
+       3,
+       3
+      ],
+      "resultInBag": false
+     },
+     "result/otherOwner": {
+      "different": [],
+      "resultLayers": [
+       2,
+       2
+      ],
+      "resultInBag": false
+     },
+     "result/ownerOnlyOnResult": {
+      "different": [],
+      "resultLayers": [
+       2,
+       2
+      ],
+      "resultInBag": false
+     },
+     "result/sameRecords": {
+      "different": [
+       "bag or its order",
+       "item records: a303d71d244640959827e9464df5a867 x1 @4 t432330110000 -> a303d71d244640959827e9464df5a867#CraftMagicItems(enchantments=(d42fc23b92c640846ac137dc26e000d4)) x1 @4 t432330110000"
+      ],
+      "resultLayers": [
+       2,
+       4
+      ],
+      "resultInBag": true
+     },
+     "pausesLifted": 1,
+     "gameModeAtEnd": "Default",
+     "findings": [],
+     "turnBasedCombat": false
+    },
+    "kmgDeedLifecycle_craftedEligibility": {
+     "script": "craftedEligibility",
+     "gameMode": "Pause",
+     "turnBasedSetting": false,
+     "off": null,
+     "newItems": {
+      "KMGMagicFirearms": [
+       "KMG_EarlyPistol_Item",
+       "KMG_EarlyMusket_Item",
+       "KMG_EarlyBlunderbuss_Item"
+      ],
+      "CraftMundaneKMGFirearms": [
+       "KMG_EarlyPistol_Item",
+       "KMG_EarlyMusket_Item",
+       "KMG_EarlyBlunderbuss_Item"
+      ],
+      "CraftMundaneMartialWeapons": [
+       "KMG_EasternWeapons_Nodachi_Item"
+      ],
+      "CraftMundaneExoticWeapons": [
+       "KMG_EasternWeapons_Wakizashi_Item",
+       "KMG_EasternWeapons_Katana_Item",
+       "KMG_ElvenBranchedSpear_Item"
+      ]
+     },
+     "ownedItems": {
+      "pistol": {
+       "plainListed": false,
+       "listed": true,
+       "button": "Upgrade Pistol to (custom) Pistol for 1500 gold",
+       "labels": [],
+       "thrown": 1,
+       "seenByCraftingMod": null,
+       "said": [
+        "Spent 1500 gold to begin crafting <b>Pistol</b>.",
+        "Lost item: <b>Pistol</b>.",
+        "Received item: <b>Pistol</b>."
+       ],
+       "paid": 1500,
+       "made": 1
+      },
+      "advancedRifle": {
+       "plainListed": false,
+       "listed": true,
+       "button": "Upgrade Advanced Rifle to (custom) Advanced Rifle for 1500 gold",
+       "labels": [],
+       "thrown": 1,
+       "seenByCraftingMod": null,
+       "said": [
+        "Spent 1500 gold to begin crafting <b>Advanced Rifle</b>.",
+        "Lost item: <b>Advanced Rifle</b>.",
+        "Received item: <b>Advanced Rifle</b>."
+       ],
+       "paid": 1500,
+       "made": 1
+      },
+      "advancedRevolver": {
+       "plainListed": false,
+       "listed": false,
+       "button": null,
+       "labels": [
+        "Advanced Revolver cannot be upgraded."
+       ],
+       "thrown": 1,
+       "seenByCraftingMod": null,
+       "said": [],
+       "paid": 0,
+       "made": 0
+      },
+      "katana": {
+       "listed": true,
+       "button": "Upgrade Katana to (custom) Katana for 575 gold",
+       "labels": [],
+       "thrown": 1,
+       "seenByCraftingMod": null,
+       "said": [
+        "Spent 575 gold to begin crafting <b>Katana</b>.",
+        "Lost item: <b>Katana</b>.",
+        "Received item: <b>Katana</b>."
+       ],
+       "paid": 575,
+       "made": 1
+      },
+      "spear": {
+       "listed": true,
+       "button": "Upgrade Elven Branched Spear to (custom) Elven Branched Spear for 575 gold",
+       "labels": [],
+       "thrown": 1,
+       "seenByCraftingMod": null,
+       "said": [
+        "Spent 575 gold to begin crafting <b>Elven Branched Spear</b>.",
+        "Lost item: <b>Elven Branched Spear</b>.",
+        "Received item: <b>Elven Branched Spear</b>."
+       ],
+       "paid": 575,
+       "made": 1
+      },
+      "namedKatana": {
+       "listed": true,
+       "button": "Upgrade Moonlit Crossing to (custom) Moonlit Crossing for 7500 gold",
+       "labels": [],
+       "thrown": 1,
+       "seenByCraftingMod": null,
+       "said": [
+        "Spent 7500 gold to begin crafting <b>Moonlit Crossing</b>.",
+        "Lost item: <b>Moonlit Crossing</b>.",
+        "Received item: <b>Moonlit Crossing</b>."
+       ],
+       "paid": 7500,
+       "made": 1
+      }
+     },
+     "wrongResults": {
+      "newNamed": {
+       "button": null,
+       "labels": [
+        "Moonlit Crossing is a named weapon. It can only be upgraded after you find it."
+       ],
+       "thrown": 1,
+       "seenByCraftingMod": null,
+       "said": [],
+       "different": [
+        "bag or its order",
+        "item records:  -> 457e6f3694405f27999cf46047fafa52#CraftMagicItems(enchantments=(421e54078b7719d40915ce0672511d0b)) x1 @4 t432334860000"
+       ],
+       "proposed": false
+      },
+      "newAdvancedRevolver": {
+       "button": null,
+       "labels": [
+        "Advanced Revolver cannot be crafted."
+       ],
+       "thrown": 1,
+       "seenByCraftingMod": null,
+       "said": [],
+       "different": [
+        "bag or its order",
+        "item records:  -> 8ed461fbcc154c51b07e5549211e9f5e#CraftMagicItems(enchantments=(d42fc23b92c640846ac137dc26e000d4)) x1 @4 t432336240000"
+       ],
+       "proposed": false
+      },
+      "newAdvancedRifle": {
+       "button": null,
+       "labels": [
+        "Advanced Rifle cannot be crafted."
+       ],
+       "thrown": 1,
+       "seenByCraftingMod": null,
+       "said": [],
+       "different": [
+        "bag or its order",
+        "item records:  -> a267e7bbc10e425f8adb87844d572b29#CraftMagicItems(enchantments=(d42fc23b92c640846ac137dc26e000d4)) x1 @4 t432337530000"
+       ],
+       "proposed": false
+      },
+      "plainIntoNamed": {
+       "button": null,
+       "labels": [
+        "Moonlit Crossing is a named weapon. It can only be upgraded after you find it."
+       ],
+       "thrown": 1,
+       "seenByCraftingMod": null,
+       "said": [],
+       "different": [],
+       "proposed": false
+      },
+      "namedIntoOtherNamed": {
+       "button": null,
+       "labels": [
+        "Moonlit Crossing is a named weapon. It can only be upgraded after you find it."
+       ],
+       "thrown": 1,
+       "seenByCraftingMod": null,
+       "said": [],
+       "different": [],
+       "proposed": false
+      },
+      "namedIntoPlain": {
+       "button": null,
+       "labels": [
+        "Moonlit Crossing would lose its own history, so this is not possible."
+       ],
+       "thrown": 1,
+       "seenByCraftingMod": null,
+       "said": [],
+       "different": [],
+       "proposed": false
+      },
+      "pistolIntoMusket": {
+       "button": null,
+       "labels": [
+        "Pistol cannot become another type of weapon by an upgrade."
+       ],
+       "thrown": 1,
+       "seenByCraftingMod": null,
+       "said": [],
+       "different": [],
+       "proposed": false
+      },
+      "swordIntoPistol": {
+       "button": null,
+       "labels": [
+        "Longsword cannot become another type of weapon by an upgrade."
+       ],
+       "thrown": 1,
+       "seenByCraftingMod": null,
+       "said": [],
+       "different": [],
+       "proposed": false
+      }
+     },
+     "pausesLifted": 1,
+     "gameModeAtEnd": "Default",
+     "findings": [],
+     "turnBasedCombat": false
+    }
+   },
+   "sources": {
+    "launch-summary.json": "8a6e9e78d6d52094429188d0bcc85dce6ced60a13295fefc4c93877d9ea875aa",
+    "harness/loader-identity.json": "551412473f1a820b60870cf47694e80b37bdf2a35b3516e8e8ed021db85cd6b1",
+    "harness/harness-result.json": "5e68cd864e60d81f4a29f811ac6099294ee4757cfa9c1f3ed6ee263f39e9977d"
+   }
+  },
+  {
+   "launch": "02-stored-projects",
+   "verdict": "PASS",
+   "seconds": 148,
+   "problems": [],
+   "loader": {
+    "unityModManager": "0.32.4.0",
+    "harmony12": "1.2.0.1",
+    "harmony2": [
+     "2.3.6.0"
+    ]
+   },
+   "modsInLoadOrder": [
+    {
+     "id": "CallOfTheWild",
+     "version": "1.14.4c-2.1",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "CallOfTheWild.Main.Load",
+     "mvid": "8caab254-aacf-4811-8093-44b9184e6e53",
+     "sha256": "4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915"
+    },
+    {
+     "id": "CraftMagicItems",
+     "version": "2.1.0",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "CraftMagicItems.Main.Load",
+     "mvid": "0044a45b-3bca-439e-86c5-a6aa4d42855e",
+     "sha256": "4ae2da61470350b31beef162717a604c9ccd322f66193917944ea4a9596e392d"
+    },
+    {
+     "id": "KingmakerGunslinger",
+     "version": "0.0.223",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "KingmakerGunslinger.Main.Load",
+     "mvid": "29343391-13cd-4abb-b0db-0d6ec77dab82",
+     "sha256": "533c5412d64eb3e6af0bd39b43eea96716a2cb00ca0430690a1d6fa84b44904a"
+    },
+    {
+     "id": "KmgLoaderCompatHarness",
+     "version": "0.1.0",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "KmgLoaderCompatHarness.HarnessMain.Load",
+     "mvid": "1dd9a41f-6b5f-4fca-a064-ff71801da2c3",
+     "sha256": "aa8b5ef7a1c20f71524d84a82fad812edcbc45c9331af9e1fa7bf07d66ec5419"
+    },
+    {
+     "id": "ZFavoredClass",
+     "version": "1.3.1",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "ZFavoredClass.Main.Load",
+     "mvid": "3efd38e7-8682-4b4d-8d53-e368a3664919",
+     "sha256": "dcd3adf98d1a04c30d772381e7c56ce4beff35a98bcea165aff206a2f0aac26c"
+    }
+   ],
+   "steps": [
+    {
+     "step": "kmgDeedLifecycle[craftedStashSetup](craftedStashSetup)",
+     "status": "Done",
+     "failure": null
+    },
+    {
+     "step": "saveGame[kmgstash]",
+     "status": "Done",
+     "failure": null
+    }
+   ],
+   "observations": {
+    "kmgDeedLifecycle_craftedStashSetup": {
+     "script": "craftedStashSetup",
+     "gameMode": "Default",
+     "turnBasedSetting": false,
+     "stash": [
+      "a303d71d244640959827e9464df5a867",
+      "a303d71d244640959827e9464df5a867"
+     ],
+     "ground": [
+      "a303d71d244640959827e9464df5a867",
+      "a303d71d244640959827e9464df5a867"
+     ],
+     "places": [
+      0,
+      1,
+      0
+     ],
+     "pausesLifted": 0,
+     "gameModeAtEnd": "Pause",
+     "findings": [],
+     "turnBasedCombat": false
+    }
+   },
+   "sources": {
+    "launch-summary.json": "9b6808865b897a2d79a9c0075895d8594a6d15d52504aaa279c41352039dc6d4",
+    "harness/loader-identity.json": "93dcd4f27a9d62bc6c459cf8f2f4aed353f92d5d10a47dbc183420e44b87a8cd",
+    "harness/harness-result.json": "6e327c2ebde37d9e46f83b04c817d0e97210741b02446cedc35a2c79cc77e288"
+   }
+  },
+  {
+   "launch": "03-stored-projects-fresh-load",
+   "verdict": "PASS",
+   "seconds": 147,
+   "problems": [],
+   "loader": {
+    "unityModManager": "0.32.4.0",
+    "harmony12": "1.2.0.1",
+    "harmony2": [
+     "2.3.6.0"
+    ]
+   },
+   "modsInLoadOrder": [
+    {
+     "id": "CallOfTheWild",
+     "version": "1.14.4c-2.1",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "CallOfTheWild.Main.Load",
+     "mvid": "8caab254-aacf-4811-8093-44b9184e6e53",
+     "sha256": "4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915"
+    },
+    {
+     "id": "CraftMagicItems",
+     "version": "2.1.0",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "CraftMagicItems.Main.Load",
+     "mvid": "0044a45b-3bca-439e-86c5-a6aa4d42855e",
+     "sha256": "4ae2da61470350b31beef162717a604c9ccd322f66193917944ea4a9596e392d"
+    },
+    {
+     "id": "KingmakerGunslinger",
+     "version": "0.0.223",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "KingmakerGunslinger.Main.Load",
+     "mvid": "29343391-13cd-4abb-b0db-0d6ec77dab82",
+     "sha256": "533c5412d64eb3e6af0bd39b43eea96716a2cb00ca0430690a1d6fa84b44904a"
+    },
+    {
+     "id": "KmgLoaderCompatHarness",
+     "version": "0.1.0",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "KmgLoaderCompatHarness.HarnessMain.Load",
+     "mvid": "1dd9a41f-6b5f-4fca-a064-ff71801da2c3",
+     "sha256": "aa8b5ef7a1c20f71524d84a82fad812edcbc45c9331af9e1fa7bf07d66ec5419"
+    },
+    {
+     "id": "ZFavoredClass",
+     "version": "1.3.1",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "ZFavoredClass.Main.Load",
+     "mvid": "3efd38e7-8682-4b4d-8d53-e368a3664919",
+     "sha256": "dcd3adf98d1a04c30d772381e7c56ce4beff35a98bcea165aff206a2f0aac26c"
+    }
+   ],
+   "steps": [
+    {
+     "step": "expectLoadedFrom[loaded-from-kmgstash](kmgstash)",
+     "status": "Done",
+     "failure": null
+    },
+    {
+     "step": "kmgDeedLifecycle[craftedStashCheck](craftedStashCheck)",
+     "status": "Done",
+     "failure": null
+    }
+   ],
+   "observations": {
+    "kmgDeedLifecycle_craftedStashCheck": {
+     "script": "craftedStashCheck",
+     "gameMode": "Default",
+     "turnBasedSetting": false,
+     "loaded": {
+      "place": 1,
+      "tokens": 1
+     },
+     "empty": {
+      "place": 0,
+      "tokens": 0
+     },
+     "away": {
+      "place": -1,
+      "hasCollection": true,
+      "sameContents": true
+     },
+     "finished": {
+      "left": [
+       230
+      ],
+      "loadedResult": "LooseBasic",
+      "emptyResult": "empty",
+      "inStash": [
+       true,
+       true,
+       false
+      ],
+      "pistolsLeft": 0,
+      "message": "Waiting for the original Pistol. Another firearm of the same kind is not used in its place. Bring it back, or cancel the project for a refund.",
+      "said": [
+       "Waiting for the original Pistol. Another firearm of the same kind is not used in its place. Bring it back, or cancel the project for a refund.",
+       "<b><color=#800501>Hedwirg</color></b> is below caster level 1, raising the crafting DC by 5.",
+       "<b><color=#800501>Hedwirg</color></b> made 6500 progress of 1 remaining towards completing <b>Pistol</b>.",
+       "<b><color=#800501>Hedwirg</color></b> has completed crafting <b>Pistol</b>!",
+       "<b><color=#800501>Hedwirg</color></b> is below caster level 1, raising the crafting DC by 5.",
+       "<b><color=#800501>Hedwirg</color></b> made 6500 progress of 1 remaining towards completing <b>Pistol</b>.",
+       "<b><color=#800501>Hedwirg</color></b> has completed crafting <b>Pistol</b>!"
+      ]
+     },
+     "lookAlike": {
+      "kept": true,
+      "message": "Waiting for the original Pistol. Another firearm of the same kind is not used in its place. Bring it back, or cancel the project for a refund.",
+      "refund": 230
+     },
+     "pausesLifted": 0,
+     "gameModeAtEnd": "Pause",
+     "findings": [],
+     "turnBasedCombat": false
+    }
+   },
+   "sources": {
+    "launch-summary.json": "06054e1b1c419e401ca5fcea892f9f3a884d545a76d5c3df48c3b6f65e4488ae",
+    "harness/loader-identity.json": "0e5d6b9431302abaf5343c1e1de8ecbe9db2faf06409f9008f328789f1d0eda7",
+    "harness/harness-result.json": "1908889fcd3ff43dfb50fcb225a017f519ae9a02e3adfca357512897e5444834"
+   }
+  },
+  {
+   "launch": "04-changed-provider",
+   "verdict": "PASS",
+   "seconds": 153,
+   "problems": [],
+   "loader": {
+    "unityModManager": "0.32.4.0",
+    "harmony12": "1.2.0.1",
+    "harmony2": [
+     "2.3.6.0"
+    ]
+   },
+   "modsInLoadOrder": [
+    {
+     "id": "CallOfTheWild",
+     "version": "1.14.4c-2.1",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "CallOfTheWild.Main.Load",
+     "mvid": "8caab254-aacf-4811-8093-44b9184e6e53",
+     "sha256": "4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915"
+    },
+    {
+     "id": "CraftMagicItems",
+     "version": "2.1.0",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "CraftMagicItems.Main.Load",
+     "mvid": "0044a45b-3bca-439e-86c5-a6aa4d42855e",
+     "sha256": "4ae2da61470350b31beef162717a604c9ccd322f66193917944ea4a9596e392d"
+    },
+    {
+     "id": "KingmakerGunslinger",
+     "version": "0.0.223",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "KingmakerGunslinger.Main.Load",
+     "mvid": "29343391-13cd-4abb-b0db-0d6ec77dab82",
+     "sha256": "533c5412d64eb3e6af0bd39b43eea96716a2cb00ca0430690a1d6fa84b44904a"
+    },
+    {
+     "id": "KmgLoaderCompatHarness",
+     "version": "0.1.0",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "KmgLoaderCompatHarness.HarnessMain.Load",
+     "mvid": "1dd9a41f-6b5f-4fca-a064-ff71801da2c3",
+     "sha256": "aa8b5ef7a1c20f71524d84a82fad812edcbc45c9331af9e1fa7bf07d66ec5419"
+    },
+    {
+     "id": "ZFavoredClass",
+     "version": "1.3.1",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "ZFavoredClass.Main.Load",
+     "mvid": "3efd38e7-8682-4b4d-8d53-e368a3664919",
+     "sha256": "dcd3adf98d1a04c30d772381e7c56ce4beff35a98bcea165aff206a2f0aac26c"
+    }
+   ],
+   "steps": [
+    {
+     "step": "kmgDeedLifecycle[craftedPublication](craftedPublication)",
+     "status": "Done",
+     "failure": null
+    },
+    {
+     "step": "kmgDeedLifecycle[craftedProviderOffNextStart](craftedProviderOffNextStart)",
+     "status": "Done",
+     "failure": null
+    }
+   ],
+   "observations": {
+    "kmgDeedLifecycle_craftedPublication": {
+     "script": "craftedPublication",
+     "gameMode": "Default",
+     "turnBasedSetting": false,
+     "complete": "7a72b0ff:18/18/1/88/302",
+     "withoutThisMod": "16e078d9:15/15/1/80/301",
+     "afterConflict": {
+      "status": {
+       "state": "Incompatible",
+       "types": 0,
+       "bases": 0,
+       "recipes": 0
+      },
+      "graph": "b147f4ca:15/15/1/81/302",
+      "foreignBase": true,
+      "reliableRecipes": 1
+     },
+     "retry": {
+      "status": {
+       "state": "Active",
+       "types": 3,
+       "bases": 7,
+       "recipes": 50
+      },
+      "graph": "7a72b0ff:18/18/1/88/302"
+     },
+     "pausesLifted": 0,
+     "gameModeAtEnd": "Default",
+     "findings": [],
+     "turnBasedCombat": false
+    },
+    "kmgDeedLifecycle_craftedProviderOffNextStart": {
+     "script": "craftedProviderOffNextStart",
+     "gameMode": "Pause",
+     "turnBasedSetting": false,
+     "provider": "CraftMagicItems",
+     "pausesLifted": 0,
+     "gameModeAtEnd": "Pause",
+     "findings": [],
+     "turnBasedCombat": false
+    }
+   },
+   "sources": {
+    "launch-summary.json": "cb5eb61b7a9abdbc74509daa8378ee144d391673dc7a696755383b5fe803e95d",
+    "harness/loader-identity.json": "bbeee23226292755bf3a5cdda44af3759943934807ac8e59510743e25a3a3d93",
+    "harness/harness-result.json": "dc6cb5575d6e72e40de795fef548aa9f01253310fe33f46f7e4447d91ecc7763"
+   }
+  },
+  {
+   "launch": "05-provider-off-at-start",
+   "verdict": "PASS",
+   "seconds": 149,
+   "problems": [],
+   "loader": {
+    "unityModManager": "0.32.4.0",
+    "harmony12": "1.2.0.1",
+    "harmony2": [
+     "2.3.6.0"
+    ]
+   },
+   "modsInLoadOrder": [
+    {
+     "id": "CallOfTheWild",
+     "version": "1.14.4c-2.1",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "CallOfTheWild.Main.Load",
+     "mvid": "8caab254-aacf-4811-8093-44b9184e6e53",
+     "sha256": "4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915"
+    },
+    {
+     "id": "CraftMagicItems",
+     "version": "2.1.0",
+     "active": false,
+     "loaded": false,
+     "errorOnLoading": false,
+     "entryMethod": "CraftMagicItems.Main.Load",
+     "mvid": null,
+     "sha256": null
+    },
+    {
+     "id": "KingmakerGunslinger",
+     "version": "0.0.223",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "KingmakerGunslinger.Main.Load",
+     "mvid": "29343391-13cd-4abb-b0db-0d6ec77dab82",
+     "sha256": "533c5412d64eb3e6af0bd39b43eea96716a2cb00ca0430690a1d6fa84b44904a"
+    },
+    {
+     "id": "KmgLoaderCompatHarness",
+     "version": "0.1.0",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "KmgLoaderCompatHarness.HarnessMain.Load",
+     "mvid": "1dd9a41f-6b5f-4fca-a064-ff71801da2c3",
+     "sha256": "aa8b5ef7a1c20f71524d84a82fad812edcbc45c9331af9e1fa7bf07d66ec5419"
+    },
+    {
+     "id": "ZFavoredClass",
+     "version": "1.3.1",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "ZFavoredClass.Main.Load",
+     "mvid": "3efd38e7-8682-4b4d-8d53-e368a3664919",
+     "sha256": "dcd3adf98d1a04c30d772381e7c56ce4beff35a98bcea165aff206a2f0aac26c"
+    }
+   ],
+   "steps": [
+    {
+     "step": "kmgDeedLifecycle[craftedLateEnable](craftedLateEnable)",
+     "status": "Done",
+     "failure": null
+    }
+   ],
+   "observations": {
+    "kmgDeedLifecycle_craftedLateEnable": {
+     "script": "craftedLateEnable",
+     "gameMode": "Default",
+     "turnBasedSetting": false,
+     "offAtStart": {
+      "enabled": false,
+      "active": false,
+      "loaded": false,
+      "patched": false,
+      "status": {
+       "state": "InstalledDisabled",
+       "types": 0,
+       "bases": 0,
+       "recipes": 0
+      }
+     },
+     "reportedError": {
+      "patched": false,
+      "status": {
+       "state": "ProviderFailed",
+       "types": 0,
+       "bases": 0,
+       "recipes": 0
+      }
+     },
+     "switchedOn": {
+      "active": true,
+      "loaded": true,
+      "error": false,
+      "patched": true,
+      "status": {
+       "state": "Active",
+       "types": 3,
+       "bases": 7,
+       "recipes": 50
+      }
+     },
+     "graph": "7a72b0ff:18/18/1/88/302",
+     "upgrade": {
+      "tokens": [
+       "c11a8965dbdd43f08080f4dc51a29113"
+      ],
+      "load": "LooseBasic",
+      "condition": "Normal",
+      "infusion": null,
+      "owner": null
+     },
+     "pausesLifted": 1,
+     "gameModeAtEnd": "Default",
+     "findings": [],
+     "turnBasedCombat": false
+    }
+   },
+   "sources": {
+    "launch-summary.json": "ebcf5db3163957f35dc29373ce283ed503d3c8b1365d77fefe77bf00f7215e55",
+    "harness/loader-identity.json": "ec8413cb744e7a26b0899f2d0f456b586392b9897b8858315a1e6558c72cb32f",
+    "harness/harness-result.json": "f419eed6834379d39dc7259ecfc4e807db32f1b2a305b3f3d899471e749fc0ea"
+   }
+  }
+ ]
+}

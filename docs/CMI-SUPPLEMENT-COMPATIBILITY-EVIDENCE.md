@@ -4,8 +4,8 @@ Mission: [CMI-SUPPLEMENT-COMPATIBILITY-MISSION.md](missions/CMI-SUPPLEMENT-COMPA
 Base: `bfa1090a6518b9b006ddb6ea8ab914bfd60a026f` (v0.0.222). v0.0.223 (`2b7528ee5`) is merged in; it changes nothing in the crafting support.
 
 Status, 2027-01-01: **open**. The findings R1-F1 to R1-F17 of independent review round 1 (candidate `1ffe92869`) are repaired. All final
-sessions with the Supplement have passed; some with the original mod still wait for the test laptop, and until
-they have run the "O / T" column below is provisional.
+sessions with the Supplement have passed; one with the original mod (O6) and the older session without a crafting mod (T2) are still to run, and until
+they have the "O / T" column below is provisional.
 
 Profiles: **S** Supplement 2.0 with Call of the Wild. **O** original Craft Magic
 Items 2.1.0. **T** neither. **X** Supplement 1.2.1 Test Copy.
@@ -198,6 +198,7 @@ Game 2.1.7b in the isolated game copy, Unity Mod Manager 0.31.1, Harmony 2.3.1.1
 | OW | `20270101T063739Z-umm-0.31.1-older-release-write`: released v0.0.222 writes a save | O with Call of the Wild | FAIL as expected: v0.0.222 dropped the paid infusion. The save is the input of OR and SR |
 | OR | `20270101T071832Z-umm-0.31.1-older-release-read`: this version reads that save | O with Call of the Wild | PASS, 1 launch, 149 s |
 | SR | `20270101T072122Z-umm-0.31.1-older-release-read-supplement`: this version reads that save | S | PASS, 1 launch, 150 s |
+| O6 | `cmi-bugfixes` | O with Kingmaker Bugfixes 1.3.3 | waiting for a place on DATA |
 
 ### Sessions on the laptop
 
@@ -206,11 +207,10 @@ HOWARD-LAPTOP, its own build of the named commit, whose product code is the same
 | Ref | Run | Commit | Mods | kmtest |
 | --- | --- | --- | --- | --- |
 | O1 | 53092822600 `crafted-operations` | `f648b0ddd` | O with Call of the Wild | pass, 5 launches |
-| O2 | `crafted-failures` | `bb6c8b33d` | O with Call of the Wild | waiting for the laptop |
-| O3 | `crafted-weapons-neighbors` | `bb6c8b33d` | O with Call of the Wild | waiting for the laptop |
-| O4 | `crafted-weapons` | `bb6c8b33d` | O alone | waiting for the laptop |
-| O5 | `crafted-weapons-cotw` | `6250669e5` | O with Call of the Wild | waiting for the laptop |
-| O6 | `cmi-bugfixes` | `6250669e5` | O | waiting for the laptop |
+| O2 | 53103103705 `crafted-failures` | `bb6c8b33d` | O with Call of the Wild | pass, 5 of 5 launches, 755 s |
+| O3 | 53109534059 `crafted-weapons-neighbors` | `bb6c8b33d` | O with Call of the Wild | pass, 4 of 4 launches, 738 s |
+| O4 | 53118044536 `crafted-weapons` | `bb6c8b33d` | O alone | pass, 2 of 2 launches, 362 s |
+| O5 | 53122105035 `crafted-weapons-cotw` | `6250669e5` | O with Call of the Wild | pass, 2 of 2 launches, 484 s |
 | T2 | `alone` | `6250669e5` | T | waiting for the laptop |
 
 ### Released v0.0.222 with the Supplement
@@ -249,6 +249,10 @@ extracts have them in full, with the sources' own hashes. The order is the order
 | `20270101T072122Z-umm-0.31.1-older-release-read-supplement` | PASS, 1 of 1 | UMM 0.31.1, Harmony 2.3.1.1 | CallOfTheWild > CraftMagicItemsSupplement > KingmakerGunslinger > ZFavoredClass | `6fcf462739ba` | `ef9d0ce3c9ea` | restored, verified, lease completed |
 | `20270101T063023Z-umm-0.31.1-supplement-baseline` | FAIL, 0 of 4 | UMM 0.31.1, Harmony 2.3.1.1 | CallOfTheWild > CraftMagicItemsSupplement > KingmakerGunslinger > ZFavoredClass | `eaae583afab2` | `3a6861802e2f` | restored, verified, lease completed |
 | `20270101T055144Z-umm-0.32.4-crafted-operations` | PASS, 5 of 5 | UMM 0.32.4, Harmony 2.3.6 | CallOfTheWild > CraftMagicItems > KingmakerGunslinger > ZFavoredClass | `0e906ed746b5` | `6654e664dce8` | restored, verified, lease completed |
+| `20270101T074002Z-umm-0.32.4-crafted-failures` | PASS, 5 of 5 | UMM 0.32.4, Harmony 2.3.6 | CallOfTheWild > CraftMagicItems > KingmakerGunslinger > ZFavoredClass; then CallOfTheWild > CraftMagicItems (off) > KingmakerGunslinger > ZFavoredClass | `533c5412d64e` | `aa8b5ef7a1c2` | restored, verified, lease completed |
+| `20270101T082241Z-umm-0.32.4-crafted-weapons-neighbors` | PASS, 4 of 4 | UMM 0.32.4, Harmony 2.3.6 | CallOfTheWild > CraftMagicItems > KingmakerGunslinger > ZFavoredClass | `533c5412d64e` | `aa8b5ef7a1c2` | restored, verified, lease completed |
+| `20270101T094712Z-umm-0.32.4-crafted-weapons` | PASS, 2 of 2 | UMM 0.32.4, Harmony 2.3.6 | CraftMagicItems > KingmakerGunslinger | `533c5412d64e` | `aa8b5ef7a1c2` | restored, verified, lease completed |
+| `20270101T101848Z-umm-0.32.4-crafted-weapons-cotw` | PASS, 2 of 2 | UMM 0.32.4, Harmony 2.3.6 | CallOfTheWild > CraftMagicItems > KingmakerGunslinger > ZFavoredClass | `997244803e22` | `1c43245b0a45` | restored, verified, lease completed |
 
 ### Identities
 
@@ -320,6 +324,7 @@ Nothing here is a result for the final code. The records stay in the evidence fo
 | `20261231T223955Z-umm-0.31.1-supplement-failures` | `2f49abfd6` | One defect in the product, repaired: when putting the original back failed as well, it was gone although the message said "unchanged". The rest were mistakes in the test |
 | `20261231T225047Z-umm-0.31.1-supplement-operations`, `20261231T230745Z-umm-0.31.1-no-crafting-mod`, `20261231T230957Z-umm-0.31.1-supplement-neighbors`, `20261231T233353Z-umm-0.31.1-supplement-modules` | `2f49abfd6` | Mistakes in the tests, listed above |
 | Laptop 53044149081 `crafted-failures`, 53049064447 `no-crafting-mod` (both kmtest `unknown`, recovered FAIL) | `2f49abfd6` | The same mistakes. In the second, game time did not advance on the laptop; on DATA the session passes |
+| Laptop 53125636442 `cmi-bugfixes` (kmtest `infrastructure-failed`) | `6250669e5` | Nothing was started, 0 of 4 launches: the laptop's game copy does not have Kingmaker Bugfixes. The session belongs to DATA |
 | Laptop 53086957849 `crafted-operations` (kmtest `test-failed`) | `7af94fca6` | Mistakes in the infusion test, 4 of 5 passed |
 | `20270101T044012Z-umm-0.31.1-supplement-operations` | `7af94fca6` | The same and one more, 5 of 6 passed |
 | `20270101T050154Z-umm-0.31.1-supplement-failures` | `7af94fca6` | Two mistakes in the test, 3 of 5 passed |
