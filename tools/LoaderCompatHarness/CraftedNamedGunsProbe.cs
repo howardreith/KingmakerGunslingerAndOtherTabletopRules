@@ -77,7 +77,7 @@ namespace KmgLoaderCompatHarness
                     bag.Remove(gun);
                     row["recovery"]["withoutIt"] = OwnedCopies(named);
                     bag.Add(gun);
-                    Expect((int)row["recovery"]["ownedAfter"] == owned && (int)row["recovery"]["withoutIt"] == owned - 1 && ((string)row["recovery"]["refusal"] ?? "").StartsWith("Owned", StringComparison.Ordinal), key + ": the gun does not count as the named weapon: " + row["recovery"]);
+                    Expect((int)row["recovery"]["ownedAfter"] == owned && owned > 0 && (int)row["recovery"]["withoutIt"] < owned && ((string)row["recovery"]["refusal"] ?? "").StartsWith("Owned", StringComparison.Ordinal) && ((string)row["recovery"]["refusal"]).Contains(made.AssetGuid), key + ": the gun does not count as the named weapon: " + row["recovery"]);
 
                     // Its ability, with the weapon in the hand, put away, in the other set and taken up again.
                     copyKind = into + ": ";
@@ -203,6 +203,12 @@ namespace KmgLoaderCompatHarness
                     Expect(endless.All(bad.ContainsKey), "the list of unreadable identities does not fit");
                     bag.Remove(source);
                     int owned = OwnedCopies(named);
+                    // The report may name one item more than once; the original in the same place says how often.
+                    ItemEntityWeapon original = Give(named);
+                    int each = OwnedCopies(named) - owned;
+                    bag.Remove(original);
+                    rows["linesForTheOriginal"] = each;
+                    Expect(each > 0 && OwnedCopies(named) == owned, named.Name + " itself is not counted: " + each);
                     foreach (KeyValuePair<string, string> one in good.Concat(bad))
                     {
                         bool valid = good.ContainsKey(one.Key);
@@ -238,7 +244,7 @@ namespace KmgLoaderCompatHarness
                         row["grantsOnTheWeapon"] = granted;
                         row["abilityOnTheWielder"] = fact;
                         row["countedAsOwned"] = counted;
-                        if (valid) Expect(weapon != null && ancestor == named.Name && (string)row["reforgedFrom"] == (one.Key.StartsWith("upgraded", StringComparison.Ordinal) ? null : named.Name) && granted == 1 && fact && counted == 1, named.Name + ", " + one.Key + ": " + row);
+                        if (valid) Expect(weapon != null && ancestor == named.Name && (string)row["reforgedFrom"] == (one.Key.StartsWith("upgraded", StringComparison.Ordinal) ? null : named.Name) && granted == 1 && fact && counted == each, named.Name + ", " + one.Key + ": " + row);
                         // A ring is never a weapon, so its identity may be read; it gets nothing from that.
                         else Expect(ancestor == null && granted == 0 && !fact && counted == 0 && ((string)row["reforgedFrom"] == null || one.Key == "a ring as root" && weapon == null), named.Name + ", " + one.Key + " was taken for the named weapon: " + row);
                     }
