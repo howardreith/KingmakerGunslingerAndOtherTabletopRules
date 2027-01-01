@@ -1,11 +1,60 @@
 {
   "name": "oread-treacherous-earth",
-  "description": "An Oread with Treacherous Earth aims at the real floor of an authored hall, uses it, is saved, loaded, and retrains out and back.",
+  "description": "An Oread with Treacherous Earth, made on the game's new-character screen and, apart from that, retrained from another race, aims at the real floor of an authored hall and uses it. The created one is saved, loaded, and retrains out and back. First a setup is broken off after it silenced the creatures around.",
   "ownerMods": [],
   "fixtureSaves": [
     "KMCS_AFTER_NORMAL_012_MODONLY.zks"
   ],
   "launches": [
+    {
+      "label": "oread-broken-off",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]"
+        ]
+      },
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "expectMods",
+            "match": "KingmakerGunslinger,KmgLoaderCompatHarness"
+          },
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "oreadTreacherousBroken",
+            "match": "oreadTreacherousSetup",
+            "invariants": {
+              "class": "abca4797366d4df0831a418eee39069a",
+              "grit": "9876b3e744dd422b9c259d19861ad222",
+              "chemist": "31dd614828d00b851922618cbfb7c02d",
+              "fault": "silenced"
+            },
+            "timeoutSeconds": 180,
+            "expectFailure": "injected fault after silencing",
+            "continueOnFailure": true
+          },
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "oreadTreacherousAfterFault",
+            "match": "oreadTreacherousAfterFault",
+            "invariants": {
+              "class": "abca4797366d4df0831a418eee39069a",
+              "grit": "9876b3e744dd422b9c259d19861ad222",
+              "chemist": "31dd614828d00b851922618cbfb7c02d"
+            },
+            "timeoutSeconds": 60
+          }
+        ]
+      }
+    },
     {
       "label": "oread",
       "gameArguments": [
@@ -36,8 +85,7 @@
               "grit": "9876b3e744dd422b9c259d19861ad222",
               "chemist": "31dd614828d00b851922618cbfb7c02d"
             },
-            "timeoutSeconds": 360,
-            "continueOnFailure": true
+            "timeoutSeconds": 600
           },
           {
             "op": "saveGame",
@@ -81,8 +129,7 @@
               "grit": "9876b3e744dd422b9c259d19861ad222",
               "chemist": "31dd614828d00b851922618cbfb7c02d"
             },
-            "timeoutSeconds": 360,
-            "continueOnFailure": true
+            "timeoutSeconds": 360
           }
         ]
       }

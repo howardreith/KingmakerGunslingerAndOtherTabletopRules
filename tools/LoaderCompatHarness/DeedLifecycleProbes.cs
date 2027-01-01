@@ -561,6 +561,7 @@ namespace KmgLoaderCompatHarness
                     case "reporterSaveCheck": routine = ReporterSaveCheck(); break;
                     case "oreadTreacherousSetup": routine = OreadTreacherousSetup(); break;
                     case "oreadTreacherousLoaded": routine = OreadTreacherousLoaded(); break;
+                    case "oreadTreacherousAfterFault": routine = OreadTreacherousAfterFault(); break;
                     case "reporterProficiency": routine = ReporterProficiency(); break;
                     case "followUpPointBlankMaster": routine = FollowUpPointBlankMaster(); break;
                     case "followUpRangedStudy": routine = FollowUpRangedStudy(); break;

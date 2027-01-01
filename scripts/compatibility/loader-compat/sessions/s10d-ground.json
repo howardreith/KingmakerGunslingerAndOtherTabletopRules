@@ -1,0 +1,19 @@
+{
+  "name": "s10d-ground",
+  "description": "The save-free scenario of Treacherous Earth (ground rule, patch, combat commands) inside a game-copy session, so that saves, settings and registry are compared before and after. The short name keeps the evidence paths under the Windows limit.",
+  "ownerMods": [],
+  "fixtureSaves": [],
+  "launches": [
+    {
+      "label": "ground",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "product": {
+        "scenario": "disposable-elemental-treacherous-earth",
+        "parameters": {},
+        "timeoutSeconds": 900
+      }
+    }
+  ]
+}

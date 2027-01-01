@@ -114,7 +114,7 @@ namespace KingmakerGunslinger.ElementalRaces
         }
         private void ReconcileGround(MechanicsContext context, AreaEffectEntityData area, UnitEntityData unit)
         {
-            if (!Owned(context) || !ElementalTreacherousGroundRuntime.SamePatchGround(area.Position, unit.Position))
+            if (!Owned(context) || !ElementalTreacherousGroundRuntime.OnPatch(area.Position, unit.Position))
             {
                 OnUnitExit(context, area, unit);
                 return;

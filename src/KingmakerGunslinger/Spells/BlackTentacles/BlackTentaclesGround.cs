@@ -43,25 +43,5 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
             }
             return found;
         }
-
-        /// <summary>
-        /// The floor nearest to this very point, no farther than these distances above and below it. The ray starts only that little
-        /// above: a ray gives one hit for each collider, so a long one would stop at an upper storey that shares its collider with this floor.
-        /// </summary>
-        internal static bool FloorAt(Vector3 point, float above, float below, out Vector3 floor)
-        {
-            floor = point;
-            bool found = false;
-            int count = Physics.RaycastNonAlloc(point + Vector3.up * above, Vector3.down, Hits, above + below, FloorMask);
-            for (int i = 0; i < count; i++)
-            {
-                RaycastHit hit = Hits[i];
-                if (hit.collider == null || hit.collider.GetComponentInParent<UnitEntityView>() != null) continue;
-                if (found && Math.Abs(hit.point.y - point.y) >= Math.Abs(floor.y - point.y)) continue;
-                floor = new Vector3(point.x, hit.point.y, point.z);
-                found = true;
-            }
-            return found;
-        }
     }
 }

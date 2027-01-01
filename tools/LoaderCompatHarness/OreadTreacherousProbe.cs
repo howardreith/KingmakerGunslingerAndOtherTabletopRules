@@ -8,6 +8,7 @@ using Kingmaker.Blueprints;
 using Kingmaker.Blueprints.Classes;
 using Kingmaker.Blueprints.Classes.Prerequisites;
 using Kingmaker.Blueprints.Classes.Selection;
+using Kingmaker.Blueprints.Root;
 using Kingmaker.EntitySystem.Entities;
 using Kingmaker.EntitySystem.Stats;
 using Kingmaker.Items;
@@ -27,8 +28,9 @@ using UnityEngine;
 namespace KmgLoaderCompatHarness
 {
     /// <summary>
-    /// Known issue S10-D: a character retrained into an Oread with Treacherous Earth uses it on the real floor of an authored
-    /// hall, is saved and loaded, and retrains out and back. Retraining is the game's own (Player.RespecCompanion).
+    /// Known issue S10-D: an Oread with Treacherous Earth, once made on the game's own new-character screen and once retrained from
+    /// another race (Player.RespecCompanion), uses it on the real floor of an authored hall. The created one is then saved and
+    /// loaded, and retrains out and back.
     /// </summary>
     internal sealed partial class DeedLifecycleProbe
     {
@@ -38,6 +40,8 @@ namespace KmgLoaderCompatHarness
             OreadSpellKept = "e117e1e0a17a4acec001000000000016", TreacherousChoice = "e117e1e0a17a4acec001000000000031", TreacherousUses = "e118e1e0a17a4acec001000000000008",
             TreacherousAbility = "e118e1e0a17a4acec001000000000009", TreacherousBuff = "e118e1e0a17a4acec001000000000010", TreacherousArea = "e118e1e0a17a4acec001000000000011",
             StoneFistAbility = "991d605c411343308177004ed88aa693", StoneFistUses = "e90357b48674496da461a8f36a1080a3";
+
+        private const string CreatedOread = "Probe Oread";
 
         private static Pick[] OreadPicks(bool treacherous) => new[]
         {
@@ -65,17 +69,47 @@ namespace KmgLoaderCompatHarness
                 ["treacherousAbility"] = granted(TreacherousAbility), ["treacherousUses"] = UsesLeft(unit, TreacherousUses),
                 ["stoneFistAbility"] = granted(StoneFistAbility), ["stoneFistUses"] = UsesLeft(unit, StoneFistUses),
                 ["treacherousChosen"] = d.Progression.Features.Enumerable.Count(fact => fact.Blueprint.AssetGuid == TreacherousChoice),
-                ["retainedChosen"] = d.Progression.Features.Enumerable.Count(fact => fact.Blueprint.AssetGuid == OreadSpellKept)
+                ["retainedChosen"] = d.Progression.Features.Enumerable.Count(fact => fact.Blueprint.AssetGuid == OreadSpellKept),
+                ["areas"] = TreacherousAreas(unit).Count
             };
         }
 
-        private void JudgeOread(string label, JObject state, bool treacherous)
+        /// <summary>Everything that differs from one exact Oread: uses is the pool of the racial ability that this build has.</summary>
+        private static JArray OreadFaults(JObject state, bool treacherous, int uses, int areas)
         {
-            Expect((string)state["raceGuid"] == OreadRace, label + ": the race is " + state["race"]);
-            Expect((int)state["treacherousAbility"] == (treacherous ? 1 : 0) && (int)state["treacherousChosen"] == (treacherous ? 1 : 0) &&
-                (int)state["stoneFistAbility"] == (treacherous ? 0 : 1) && (int)state["retainedChosen"] == (treacherous ? 0 : 1),
-                label + ": the racial ability or its replacement is missing or present twice: " + state.ToString(Newtonsoft.Json.Formatting.None));
-            Expect(state["racialFeatures"].Children<JProperty>().All(entry => (int)entry.Value == 1), label + ": a racial trait was granted twice");
+            var wanted = new Dictionary<string, object>
+            {
+                { "raceGuid", OreadRace }, { "treacherousAbility", treacherous ? 1 : 0 }, { "treacherousChosen", treacherous ? 1 : 0 },
+                { "treacherousUses", treacherous ? uses : -1 }, { "stoneFistAbility", treacherous ? 0 : 1 }, { "retainedChosen", treacherous ? 0 : 1 },
+                { "stoneFistUses", treacherous ? -1 : uses }, { "areas", areas }
+            };
+            var faults = new JArray();
+            foreach (KeyValuePair<string, object> one in wanted)
+                if ((string)state[one.Key] != one.Value.ToString()) faults.Add(one.Key + "=" + state[one.Key] + ", expected " + one.Value);
+            foreach (JProperty trait in state["racialFeatures"].Children<JProperty>().Where(entry => (int)entry.Value != 1)) faults.Add(trait.Name + " is there " + trait.Value + " times");
+            return faults;
+        }
+
+        private void JudgeOread(string label, JObject state, bool treacherous, int uses, int areas)
+        {
+            JArray faults = OreadFaults(state, treacherous, uses, areas);
+            Expect(faults.Count == 0, label + ": " + string.Join("; ", faults.Select(value => (string)value).ToArray()));
+        }
+
+        /// <summary>The comparison itself has to see each single wrong value.</summary>
+        private void JudgeTheJudge(JObject rows, JObject good)
+        {
+            Expect(OreadFaults(good, true, 1, 0).Count == 0, "the comparison refuses the state it was given as good");
+            var seen = new JObject();
+            rows["wrongStatesSeen"] = seen;
+            foreach (KeyValuePair<string, JToken> wrong in new Dictionary<string, JToken> { { "treacherousUses", 0 }, { "stoneFistUses", 1 }, { "stoneFistAbility", 1 },
+                { "treacherousAbility", 2 }, { "retainedChosen", 1 }, { "areas", 1 } })
+            {
+                var copy = (JObject)good.DeepClone();
+                copy[wrong.Key] = wrong.Value;
+                seen[wrong.Key + "=" + wrong.Value] = OreadFaults(copy, true, 1, 0);
+                Expect(((JArray)seen[wrong.Key + "=" + wrong.Value]).Count == 1, "the comparison does not see " + wrong.Key + "=" + wrong.Value);
+            }
         }
 
         /// <summary>Which prerequisites that name a race blueprint accept this character. The shared visual race must not count.</summary>
@@ -89,7 +123,8 @@ namespace KmgLoaderCompatHarness
             return rows;
         }
 
-        private static JArray TreacherousAreas() => new JArray(Game.Instance.State.AreaEffects.All.Where(area => area.Blueprint.AssetGuid == TreacherousArea)
+        private static JArray TreacherousAreas(UnitEntityData caster) => new JArray(Game.Instance.State.AreaEffects.All.Where(area => area.Blueprint.AssetGuid == TreacherousArea &&
+                area.Context.MaybeCaster != null && area.Context.MaybeCaster.UniqueId == caster.UniqueId)
             .Select(area => new JObject { ["id"] = area.UniqueId, ["position"] = area.View == null ? null : area.View.transform.position.ToString("F2") }));
 
         private static JObject Footing(UnitEntityData unit) => new JObject
@@ -100,11 +135,19 @@ namespace KmgLoaderCompatHarness
 
         private const string GroundRuntime = "KingmakerGunslinger.ElementalRaces.ElementalTreacherousGroundRuntime";
 
-        // Whether the product takes this spot for walkable ground, and how far above the nearest walkable ground of the area map it lies.
-        private static JObject GroundAt(Vector3 point)
+        private static bool Ask(string method, Vector3 point, out object answer)
         {
             object[] arguments = { point, null };
-            bool taken = (bool)Product(GroundRuntime).GetMethod("TryGround", Any).Invoke(null, arguments);
+            bool taken = (bool)Product(GroundRuntime).GetMethod(method, Any).Invoke(null, arguments);
+            answer = arguments[1];
+            return taken;
+        }
+
+        // Whether the product takes this place for ground someone stands on, and how far above the nearest walkable ground of the area map it lies.
+        private static JObject GroundAt(Vector3 point)
+        {
+            object ground;
+            bool taken = Ask("TryStanding", point, out ground);
             Pathfinding.NNInfo near = AstarPath.active.GetNearest(point);
             return new JObject { ["taken"] = taken, ["aboveWalkable"] = Math.Round(point.y - near.clampedPosition.y, 3),
                 ["besideWalkable"] = Math.Round(new Vector2(point.x - near.clampedPosition.x, point.z - near.clampedPosition.z).magnitude, 3) };
@@ -113,24 +156,26 @@ namespace KmgLoaderCompatHarness
         // The floor that the rule finds for this place, or nothing.
         private static Vector3? FloorAt(Vector3 point)
         {
-            var arguments = new object[] { point, 0.1f, 0.5f, null };
-            return (bool)Product("KingmakerGunslinger.Spells.BlackTentacles.BlackTentaclesGround").GetMethod("FloorAt", Any).Invoke(null, arguments) ? (Vector3?)arguments[3] : null;
+            object floor;
+            return Ask("TryFloor", point, out floor) ? (Vector3?)floor : null;
         }
 
         // Every condition of the rule that this spot fails, each asked on its own. None means that the rule has to accept it.
+        // Reach and line of effect go from the caster's place to the floor under the aimed place, not to the aimed place itself.
         private static JArray Refusals(UnitEntityData caster, AbilityData ability, Vector3 point)
         {
-            Type ground = Product(GroundRuntime);
-            object[] from = { caster.Position, null }, to = { point, null };
-            bool origin = (bool)ground.GetMethod("TryGround", Any).Invoke(null, from), target = (bool)ground.GetMethod("TryGround", Any).Invoke(null, to);
+            object from, to = null;
+            bool origin = Ask("TryStanding", caster.Position, out from);
+            Vector3? floor = FloorAt(point);
+            bool target = floor != null && Ask("TryWalkable", floor.Value, out to);
             var reasons = new JArray();
             if (!origin) reasons.Add("no walkable ground under the caster");
-            if (!target) reasons.Add("no walkable ground above or below the spot");
-            if (FloorAt(point) == null) reasons.Add("no floor at the spot");
-            point = FloorAt(point) ?? point;
-            if (Vector3.Distance(caster.Position, point) > ability.GetApproachDistance()) reasons.Add("out of reach");
-            if (Kingmaker.Visual.FogOfWar.LineOfSightGeometry.Instance.HasObstacle(caster.Position, point, 0)) reasons.Add("something stands between");
-            if (origin && target && !(bool)ground.GetMethod("ConnectedSurface", Any).Invoke(null, new[] { from[1], to[1] })) reasons.Add("no straight walkable way");
+            if (floor == null) reasons.Add("no floor at the spot");
+            else if (!target) reasons.Add("no walkable ground above or below the floor");
+            Vector3 end = floor ?? point;
+            if (Vector3.Distance(caster.Position, end) > ability.GetApproachDistance()) reasons.Add("out of reach");
+            if (Kingmaker.Visual.FogOfWar.LineOfSightGeometry.Instance.HasObstacle(caster.Position, end, 0)) reasons.Add("something stands between");
+            if (origin && target && !(bool)Product(GroundRuntime).GetMethod("ConnectedSurface", Any).Invoke(null, new[] { from, to })) reasons.Add("no straight walkable way");
             return reasons;
         }
 
@@ -155,13 +200,16 @@ namespace KmgLoaderCompatHarness
                 row["canTarget"] = ability.CanTarget(new TargetWrapper(aim));
                 row["refusedFor"] = Refusals(caster, ability, aim);
                 row["touched"] = body == null ? hit.collider.gameObject.name + ", layer " + hit.collider.gameObject.layer : body.EntityData == caster ? "the caster" : "another creature";
-                row["distance"] = Math.Round(Vector3.Distance(caster.Position, aim), 2);
+                row["aimedAt"] = body == null ? "a place on the floor" : body.EntityData == caster ? "the caster's own place" : "another creature's place";
+                row["distance"] = Math.Round(Vector3.Distance(caster.Position, FloorAt(aim) ?? aim), 2);
                 spots.Add(row);
                 if ((bool)row["canTarget"] && accepted == null && body == null && (aim - caster.Position).magnitude > 0.8f) accepted = aim;
             }
             JObject[] floor = spots.OfType<JObject>().Where(row => (bool)row["floor"]).ToArray();
             return new JObject { ["caster"] = GroundAt(caster.Position), ["reach"] = Math.Round(ability.GetApproachDistance(), 2), ["spots"] = spots.Count, ["withFloor"] = floor.Length,
                 ["targetable"] = floor.Count(row => (bool)row["canTarget"]),
+                ["aimedAt"] = new JObject(floor.GroupBy(row => (string)row["aimedAt"]).OrderBy(group => group.Key, StringComparer.Ordinal).Select(group =>
+                    new JProperty(group.Key, new JObject { ["accepted"] = group.Count(row => (bool)row["canTarget"]), ["all"] = group.Count() }))),
                 ["touched"] = new JObject(floor.GroupBy(row => (string)row["touched"]).OrderBy(group => group.Key, StringComparer.Ordinal).Select(group =>
                     new JProperty(group.Key, group.Count(row => (bool)row["canTarget"]) + " of " + group.Count()))),
                 ["refusals"] = new JObject(floor.Where(row => !(bool)row["canTarget"]).GroupBy(row => string.Join(" + ", row["refusedFor"].Select(value => (string)value).ToArray()))
@@ -169,33 +217,263 @@ namespace KmgLoaderCompatHarness
                 ["unexplained"] = floor.Count(row => (bool)row["canTarget"] != (((JArray)row["refusedFor"]).Count == 0)), ["takenForGround"] = floor.Count(row => (bool)row["taken"]), ["rows"] = spots };
         }
 
+        /// <summary>
+        /// The game's own new-character screen (Player.CreateCustomCompanion, free). Each choice is made on its own page; the Oread's own
+        /// choices are the named ones, everything else is the first that the screen takes. The screen's Commit makes the character, who
+        /// waits outside the party as the game leaves them; they then join and come to this place as Player.CreateImportedCompanion does it.
+        /// </summary>
+        private IEnumerable<object> CreateOread(JObject rows, Pick[] picks)
+        {
+            var row = new JObject();
+            rows["creation"] = row;
+            Game game = Game.Instance;
+            CharacterBuildController screen = game.UI.CharacterBuildController;
+            if (screen == null || screen.IsShow || screen.LevelUpController != null) { findings.Add("the new-character screen is not free"); yield break; }
+            string[] before = game.Player.AllCharacters.Select(unit => unit.UniqueId).ToArray();
+            int created = 0;
+            bool committed = false;
+            game.Player.CreateCustomCompanion(() => created++, null, true);
+            LevelUpController controller = null;
+            using (tentacles.Hold("the new-character screen", () =>
+            {
+                if (committed) return;
+                if (screen.IsShow) screen.Show(false);
+                if (screen.LevelUpController != null) screen.LevelUpController.Cancel();
+            }))
+            {
+                foreach (object w in Frames(60)) yield return w;
+                controller = screen.LevelUpController;
+                if (controller == null || !screen.IsShow) { findings.Add("the new-character screen did not open"); yield break; }
+                row["mode"] = controller.State.Mode.ToString();
+                row["level"] = controller.State.NextLevel;
+                Expect(controller.State.Mode == LevelUpState.CharBuildMode.CharGen && controller.State.NextLevel == 1, "the screen does not make a new character");
+                BlueprintRace oread = BlueprintRoot.Instance.Progression.CharacterRaces.SingleOrDefault(race => race.AssetGuid == OreadRace);
+                row["racesOffered"] = new JArray(BlueprintRoot.Instance.Progression.CharacterRaces.Select(race => (object)race.name).ToArray());
+                if (oread == null) { findings.Add("the game's list of races has no Oread"); yield break; }
+                var pages = new JArray();
+                var chosen = new JArray();
+                row["pages"] = pages;
+                row["choices"] = chosen;
+                var open = picks.ToList();
+                Func<FeatureSelectionState, bool> choose = state =>
+                {
+                    string id = (state.Selection as BlueprintScriptableObject)?.AssetGuid;
+                    Pick named = open.FirstOrDefault(pick => pick.Selection == id);
+                    IFeatureSelectionItem[] offered = state.Selection.ExtractSelectionItems(controller.Unit, controller.Preview)
+                        .Where(item => item.Feature != null && state.Selection.CanSelect(controller.Preview, controller.State, state, item)).ToArray();
+                    IFeatureSelectionItem choice = named == null ? FirstChoice(controller, state) : offered.FirstOrDefault(item => item.Feature.AssetGuid == named.Feature);
+                    if (named != null) open.Remove(named);
+                    var entry = new JObject { ["page"] = screen.CurrentPhase.ToString(), ["selection"] = (state.Selection as BlueprintScriptableObject)?.name, ["named"] = named != null,
+                        ["offered"] = new JArray(offered.Select(item => (object)item.Feature.name).ToArray()), ["chosen"] = choice?.Feature.name };
+                    chosen.Add(entry);
+                    if (choice == null) return false;
+                    screen.SetFeature(state, choice);
+                    entry["taken"] = controller.State.Selections.Any(now => ReferenceEquals(now.Selection, state.Selection) && now.Selected &&
+                        ReferenceEquals(now.SelectedItem.Feature, choice.Feature));
+                    return true;
+                };
+                var order = new[] { StatType.Dexterity, StatType.Constitution, StatType.Strength, StatType.Wisdom, StatType.Intelligence, StatType.Charisma };
+                for (int step = 0; step < 16; step++)
+                {
+                    CharBPhase.Type? page = screen.CurrentPhase;
+                    pages.Add(page.ToString());
+                    if (page == CharBPhase.Type.Portrait) screen.SetPortrait(BlueprintRoot.Instance.CharGen.Portraits.First());
+                    else if (page == CharBPhase.Type.Race)
+                    {
+                        screen.SetGender(Gender.Female);
+                        foreach (object w in Frames(5)) yield return w;
+                        screen.SetRace(oread);
+                        foreach (object w in Frames(10)) yield return w;
+                        if (controller.State.CanSelectRaceStat) screen.SetRacialBonus(StatType.Dexterity);
+                    }
+                    else if (page == CharBPhase.Type.Class || page == CharBPhase.Type.ClassInChargen) screen.SetClass(ClassOf(FighterClass));
+                    else if (page == CharBPhase.Type.Determinator || page == CharBPhase.Type.Skills || page == CharBPhase.Type.Abilities)
+                    {
+                        for (int guard = 0; guard < 200 && !controller.State.StatsDistribution.IsComplete(); guard++)
+                            if (!order.Any(stat => controller.AddStatPoint(stat))) break;
+                        SpendSkills(controller);
+                    }
+                    if (page == CharBPhase.Type.Determinator)
+                        for (int guard = 0; guard < 20; guard++)
+                        {
+                            FeatureSelectionState next = screen.Determinators.FeatureCollections.FirstOrDefault(state => !state.Selected && state.CanSelectAnything(controller.State, controller.Preview));
+                            if (next == null || !choose(next)) break;
+                            foreach (object w in Frames(5)) yield return w;
+                        }
+                    foreach (object w in Frames(15)) yield return w;
+                    if (page == CharBPhase.Type.Abilities) break;
+                    typeof(CharacterBuildController).GetMethod("SetupButton", Any).Invoke(screen, null);
+                    screen.ToNextPhase();
+                    foreach (object w in Frames(18)) yield return w;
+                    if (screen.CurrentPhase == page) { pages.Add("stayed"); break; }
+                }
+                row["raceSelected"] = controller.Preview.Progression.Race?.AssetGuid;
+                for (int guard = 0; guard < 60; guard++)
+                {
+                    FeatureSelectionState next = controller.State.Selections.FirstOrDefault(state => !state.Selected && state.CanSelectAnything(controller.State, controller.Preview));
+                    if (next == null || !choose(next)) break;
+                    foreach (object w in Frames(2)) yield return w;
+                }
+                SpendSkills(controller);
+                foreach (Kingmaker.Enums.Alignment alignment in Enum.GetValues(typeof(Kingmaker.Enums.Alignment)))
+                    if (controller.State.CanSelectAlignment) screen.SelectAlignment(alignment);
+                if (controller.State.CanSelectName) screen.SetName(CreatedOread);
+                if (controller.State.CanSelectVoice) screen.SetVoice(BlueprintRoot.Instance.CharGen.FemaleVoices.First());
+                row["namedChoicesNotOffered"] = new JArray(open.Select(pick => (object)pick.Selection).ToArray());
+                row["complete"] = controller.State.IsComplete();
+                Expect(open.Count == 0 && chosen.Where(one => (bool)one["named"]).All(one => (bool?)one["taken"] == true), "the screen did not offer or take every named Oread choice");
+                if (!controller.State.IsComplete() || findings.Count != 0) { findings.Add("the new character was not finished on the screen"); yield break; }
+                screen.Commit();
+                committed = true;
+                foreach (object w in Frames(60)) yield return w;
+            }
+            UnitEntityData made = game.Player.AllCharacters.SingleOrDefault(unit => !before.Contains(unit.UniqueId));
+            row["callbacks"] = created;
+            row["newCharacters"] = game.Player.AllCharacters.Count(unit => !before.Contains(unit.UniqueId));
+            row["screenClosed"] = !screen.IsShow;
+            row["name"] = made?.CharacterName;
+            row["unit"] = made?.UniqueId;
+            row["classLevel"] = made == null ? 0 : made.Descriptor.Progression.GetClassLevel(ClassOf(FighterClass));
+            row["characterLevel"] = made == null ? 0 : made.Descriptor.Progression.CharacterLevel;
+            Expect(made != null && created == 1 && made.CharacterName == CreatedOread && (int)row["classLevel"] == 1 && (int)row["characterLevel"] == 1,
+                "the screen's Commit did not make exactly one first-level character");
+            if (made == null) yield break;
+            game.Player.AddCompanion(made);
+            made.IsInGame = true;
+            made.Position = OnFloor(game.Player.MainCharacter.Value.Position + Quaternion.Euler(0f, 90f, 0f) * Vector3.forward * 1.5f);
+            foreach (object w in Frames(10)) yield return w;
+            row["inParty"] = game.Player.PartyCharacters.Any(reference => reference.Value == made);
+            row["hasView"] = made.View != null;
+        }
+
+        // The walkable map only follows the floor; a creature stands on the floor itself (the pointer's mask without the creatures' layer).
+        private static Vector3 OnFloor(Vector3 wanted)
+        {
+            wanted = AstarPath.active.GetNearest(wanted).clampedPosition;
+            RaycastHit under;
+            return Physics.Raycast(wanted + Vector3.up * 1.5f, Vector3.down, out under, 3f, 2118913 & ~(1 << 10)) ? under.point : wanted;
+        }
+
+        private UnitEntityData TheCreatedOread()
+        {
+            return Game.Instance.Player.AllCharacters.Single(unit => unit.CharacterName == CreatedOread);
+        }
+
+        /// <summary>What a fault in the middle of the setup has to leave as it was: which creatures act by themselves, and the probe's own.</summary>
+        private static class OreadWatch
+        {
+            internal static string[] Acting, Spawned;
+            internal static int Silenced;
+        }
+
+        private static string[] ActingUnits() => Game.Instance.State.Units.Where(unit => unit != null && unit.IsBrainActive).Select(unit => unit.UniqueId)
+            .OrderBy(id => id, StringComparer.Ordinal).ToArray();
+
         private IEnumerator<object> OreadTreacherousSetup()
         {
             var rows = new JObject();
             Record["oread"] = rows;
+            string fault;
+            ids.TryGetValue("fault", out fault);
             yield return GameSeconds(0.5);
             var races = ResourcesLibrary.GetBlueprints<BlueprintRace>().ToArray();
-            foreach (object wait in RespecInto(rows, "intoAasimar", new Pick[0], null, null, null, races.Single(value => value.name == "AasimarRace"))) yield return wait;
-            if (!RespecCommitted(rows, "intoAasimar")) yield break;
-            UnitEntityData main = Game.Instance.Player.MainCharacter.Value;
-            var aasimar = RacialState(main);
-            rows["aasimar"] = aasimar;
-            rows["aasimarPrerequisites"] = RacePrerequisites(main);
-            Expect((int)aasimar["treacherousAbility"] == 0 && (int)aasimar["stoneFistAbility"] == 0 && !aasimar["racialFeatures"].Any(), "a real Aasimar has Oread traits");
-
+            if (fault == null)
+            {
+                foreach (object wait in RespecInto(rows, "intoAasimar", new Pick[0], null, null, null, races.Single(value => value.name == "AasimarRace"))) yield return wait;
+                if (!RespecCommitted(rows, "intoAasimar")) yield break;
+                UnitEntityData aasimarUnit = Game.Instance.Player.MainCharacter.Value;
+                var aasimar = RacialState(aasimarUnit);
+                rows["aasimar"] = aasimar;
+                rows["aasimarPrerequisites"] = RacePrerequisites(aasimarUnit);
+                Expect((int)aasimar["treacherousAbility"] == 0 && (int)aasimar["stoneFistAbility"] == 0 && !aasimar["racialFeatures"].Any(), "a real Aasimar has Oread traits");
+            }
             foreach (object wait in RespecInto(rows, "intoOread", OreadPicks(true), null, null, null, races.Single(value => value.AssetGuid == OreadRace))) yield return wait;
             if (!RespecCommitted(rows, "intoOread")) yield break;
-            main = Game.Instance.Player.MainCharacter.Value;
+            UnitEntityData main = Game.Instance.Player.MainCharacter.Value;
             rows["oreadState"] = RacialState(main);
-            JudgeOread("retrained into Oread", (JObject)rows["oreadState"], true);
+            JudgeOread("retrained into Oread", (JObject)rows["oreadState"], true, 1, 0);
+            if (fault != null)
+            {
+                foreach (object wait in UseTreacherous(rows, "interrupted", main, fault)) yield return wait;
+                yield break;
+            }
+            JudgeTheJudge(rows, (JObject)rows["oreadState"]);
             rows["oreadPrerequisites"] = RacePrerequisites(main);
-            foreach (JProperty entry in rows["oreadPrerequisites"].Children<JProperty>())
-                Expect((bool)entry.Value == entry.Name.EndsWith("needs " + main.Descriptor.Progression.Race.name, StringComparison.Ordinal), "Oread: " + entry.Name + " = " + entry.Value);
-            foreach (JProperty entry in rows["aasimarPrerequisites"].Children<JProperty>())
-                Expect((bool)entry.Value == entry.Name.EndsWith("needs AasimarRace", StringComparison.Ordinal), "Aasimar: " + entry.Name + " = " + entry.Value);
+            JudgePrerequisites("retrained Oread", (JObject)rows["oreadPrerequisites"], main.Descriptor.Progression.Race.name);
+            JudgePrerequisites("Aasimar", (JObject)rows["aasimarPrerequisites"], "AasimarRace");
 
-            var silenced = SilenceOthers();
-            main.IsBrainActive = false;
+            foreach (object wait in CreateOread(rows, OreadPicks(true))) yield return wait;
+            if (findings.Count != 0) yield break;
+            UnitEntityData made = TheCreatedOread();
+            rows["createdState"] = RacialState(made);
+            JudgeOread("created Oread", (JObject)rows["createdState"], true, 1, 0);
+            rows["createdPrerequisites"] = RacePrerequisites(made);
+            JudgePrerequisites("created Oread", (JObject)rows["createdPrerequisites"], made.Descriptor.Progression.Race.name);
+
+            foreach (object wait in UseTreacherous(rows, "retrained", main, null)) yield return wait;
+            foreach (object wait in UseTreacherous(rows, "created", made, null)) yield return wait;
+            rows["beforeSave"] = RacialState(made);
+            JudgeOread("created Oread before saving", (JObject)rows["beforeSave"], true, 0, 1);
+        }
+
+        private void JudgePrerequisites(string label, JObject rows, string race)
+        {
+            string[] names = rows.Properties().Select(entry => entry.Name).ToArray();
+            Expect(names.Any(name => name.EndsWith("needs AasimarRace", StringComparison.Ordinal)) && names.Any(name => !name.EndsWith("needs AasimarRace", StringComparison.Ordinal)),
+                label + ": not both races are named by a prerequisite");
+            foreach (JProperty entry in rows.Properties())
+                Expect((bool)entry.Value == entry.Name.EndsWith("needs " + race, StringComparison.Ordinal), label + ": " + entry.Name + " = " + entry.Value);
+        }
+
+        /// <summary>Aims from seven places of the hall, then uses the ability once. The creatures around do not act meanwhile.</summary>
+        private IEnumerable<object> UseTreacherous(JObject all, string key, UnitEntityData main, string fault)
+        {
+            var rows = new JObject();
+            all[key] = rows;
+            var silenced = new List<UnitEntityData>();
+            string[] acting = ActingUnits();
+            // Each way back is held before anything changes, so it is used however this ends.
+            using (tentacles.Hold("silenced brains, " + key, () => Restore(silenced)))
+            using (HoldNewUnits("witnesses, " + key))
+            {
+                SilenceOthers(silenced);
+                rows["silenced"] = silenced.Count;
+                rows["actingMeanwhile"] = ActingUnits().Length;
+                if (fault == "silenced")
+                {
+                    OreadWatch.Acting = acting;
+                    OreadWatch.Silenced = silenced.Count;
+                    SpawnFriendly("TerrainInside", OnFloor(main.Position + Vector3.forward * 1.5f));
+                    OreadWatch.Spawned = spawned.Select(unit => unit.UniqueId).ToArray();
+                    yield return GameSeconds(0.3);
+                    throw new InvalidOperationException("injected fault after silencing");
+                }
+                foreach (object wait in AimAndUse(rows, main)) yield return wait;
+            }
+            yield return GameSeconds(0.3);
+        }
+
+        /// <summary>After a setup that failed in its middle: the creatures act by themselves as before, and nothing of the probe is left.</summary>
+        private IEnumerator<object> OreadTreacherousAfterFault()
+        {
+            var rows = new JObject();
+            Record["afterFault"] = rows;
+            for (int frame = 0; frame < 10; frame++) yield return null;
+            string[] now = ActingUnits(), before = OreadWatch.Acting ?? new string[0];
+            string[] present = Game.Instance.State.Units.Where(unit => unit != null).Select(unit => unit.UniqueId).ToArray();
+            rows["silencedAtFault"] = OreadWatch.Silenced;
+            rows["actingBefore"] = before.Length;
+            rows["actingNow"] = now.Length;
+            rows["stillSilent"] = new JArray(before.Where(id => present.Contains(id) && !now.Contains(id)).Cast<object>().ToArray());
+            rows["spawnedAtFault"] = (OreadWatch.Spawned ?? new string[0]).Length;
+            rows["spawnedLeft"] = new JArray((OreadWatch.Spawned ?? new string[0]).Where(present.Contains).Cast<object>().ToArray());
+            Expect(OreadWatch.Silenced > 0 && before.Length > 0 && (int)rows["spawnedAtFault"] == 1, "the fault came before anything was changed");
+            Expect(!rows["stillSilent"].Any(), "creatures stay silent after the fault");
+            Expect(!rows["spawnedLeft"].Any(), "a creature of the probe is left after the fault");
+        }
+
+        private IEnumerable<object> AimAndUse(JObject rows, UnitEntityData main)
+        {
             var aimed = new AbilityData(main.Descriptor.Abilities.GetAbility(ResourcesLibrary.TryGetBlueprint<BlueprintAbility>(TreacherousAbility)));
             // Every creature of the area stands on ground that a character can walk on, so the same rule has to take it.
             rows["standing"] = new JArray(Game.Instance.State.Units.Where(unit => unit != null && unit.IsInGame && unit.View != null).Select(unit =>
@@ -217,13 +495,7 @@ namespace KmgLoaderCompatHarness
             for (int place = 0; place < 7; place++)
             {
                 Vector3 wanted = place == 0 ? home : home + Quaternion.Euler(0f, place * 60f, 0f) * Vector3.forward * 4f;
-                if (place != 0)
-                {
-                    wanted = AstarPath.active.GetNearest(wanted).clampedPosition;
-                    RaycastHit under;
-                    // The walkable map only follows the floor; a creature stands on the floor itself (the pointer's mask without the creatures' layer).
-                    if (Physics.Raycast(wanted + Vector3.up * 1.5f, Vector3.down, out under, 3f, 2118913 & ~(1 << 10))) wanted = under.point;
-                }
+                if (place != 0) wanted = OnFloor(wanted);
                 main.Position = wanted;
                 yield return GameSeconds(0.3);
                 JObject survey = GroundSurvey(main, aimed, out accepted);
@@ -237,7 +509,7 @@ namespace KmgLoaderCompatHarness
             Expect(castAt != null, "no spot within reach can be targeted from any of the seven places");
             main.Position = castFrom ?? home;
             yield return GameSeconds(0.3);
-            if (castAt == null) { Restore(silenced); main.IsBrainActive = true; yield break; }
+            if (castAt == null) yield break;
             Vector3 aim = castAt.Value - main.Position;
             main.ForceLookAt(castAt.Value);
             UnitEntityData inside = SpawnFriendly("TerrainInside", main.Position + aim.normalized * 1.8f);
@@ -283,7 +555,7 @@ namespace KmgLoaderCompatHarness
             cast.Merge(Used(command));
             cast["standardCooldown"] = Math.Round(main.CombatState.Cooldown.StandardAction, 1);
             cast["usesAfter"] = UsesLeft(main, TreacherousUses);
-            cast["areas"] = TreacherousAreas();
+            cast["areas"] = TreacherousAreas(main);
             cast["aimedAt"] = point.ToString("F2");
             cast["insideAfter"] = Footing(inside);
             cast["outsideAfter"] = Footing(outside);
@@ -292,11 +564,6 @@ namespace KmgLoaderCompatHarness
             Expect(((JArray)cast["areas"]).Count == 1 && (bool)cast["insideAfter"]["difficultTerrain"] && !(bool)cast["insideBefore"]["difficultTerrain"] &&
                 !(bool)cast["outsideAfter"]["difficultTerrain"], "the ground is not difficult inside the area only");
             Expect(((JArray)cast["areas"]).All(area => (string)area["position"] == (string)cast["aimedAt"]), "the area does not lie where the floor was touched");
-            Restore(silenced);
-            main.IsBrainActive = true;
-            RemoveSpawned();
-            yield return GameSeconds(0.3);
-            rows["beforeSave"] = RacialState(main);
         }
 
         private IEnumerator<object> OreadTreacherousLoaded()
@@ -304,27 +571,27 @@ namespace KmgLoaderCompatHarness
             var rows = new JObject();
             Record["oreadLoaded"] = rows;
             yield return GameSeconds(0.5);
+            UnitEntityData made = TheCreatedOread();
+            rows["loaded"] = RacialState(made);
+            JudgeOread("created Oread after loading", (JObject)rows["loaded"], true, 0, 1);
+            // The retrained one is compared too; their own patch is the older one and may have run out by now.
             UnitEntityData main = Game.Instance.Player.MainCharacter.Value;
-            rows["loaded"] = RacialState(main);
-            rows["areas"] = TreacherousAreas();
-            JudgeOread("after loading", (JObject)rows["loaded"], true);
-            Expect((int)rows["loaded"]["treacherousUses"] == 0, "loading gave the spent use back");
-            Expect(((JArray)rows["areas"]).Count == 1, "the area did not come back exactly once");
+            rows["retrainedLoaded"] = RacialState(main);
+            JudgeOread("retrained Oread after loading", (JObject)rows["retrainedLoaded"], true, 0, (int)rows["retrainedLoaded"]["areas"]);
             foreach (bool back in new[] { false, true })
             {
                 string key = back ? "retrainedBack" : "retrainedOut";
-                foreach (object wait in RespecInto(rows, key, OreadPicks(back), null)) yield return wait;
+                foreach (object wait in RespecInto(rows, key, OreadPicks(back), null, null, null, null, TheCreatedOread())) yield return wait;
                 if (!RespecCommitted(rows, key)) yield break;
-                main = Game.Instance.Player.MainCharacter.Value;
+                made = TheCreatedOread();
                 yield return GameSeconds(0.3);
-                rows[key + "State"] = RacialState(main);
-                rows[key + "Areas"] = TreacherousAreas();
-                JudgeOread(key, (JObject)rows[key + "State"], back);
-                Expect((int)rows[key + "State"]["treacherousUses"] <= (back ? 1 : -1), key + ": the pool of the replaced trait stayed, or holds more than one use");
+                rows[key + "State"] = RacialState(made);
+                JudgeOread(key, (JObject)rows[key + "State"], back, back ? 0 : 1, (int)rows[key + "State"]["areas"]);
+                Expect((int)rows[key + "State"]["areas"] <= 1, key + ": there are more patches than before");
             }
-            Kingmaker.Controllers.Rest.RestController.ApplyRest(main.Descriptor);
-            rows["afterRest"] = RacialState(main);
-            Expect((int)rows["afterRest"]["treacherousUses"] == 1, "a rest does not leave exactly one use");
+            Kingmaker.Controllers.Rest.RestController.ApplyRest(made.Descriptor);
+            rows["afterRest"] = RacialState(made);
+            JudgeOread("after a rest", (JObject)rows["afterRest"], true, 1, (int)rows["afterRest"]["areas"]);
         }
     }
 }
