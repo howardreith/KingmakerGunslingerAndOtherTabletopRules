@@ -14,6 +14,7 @@ using Kingmaker.UnitLogic.Buffs;
 using Kingmaker.UnitLogic.Commands;
 using Kingmaker.UnitLogic.Commands.Base;
 using KingmakerGunslinger.Bootstrap;
+using KingmakerGunslinger.Development;
 using TurnBased.Controllers;
 
 namespace KingmakerGunslinger.Spells.BlackTentacles
@@ -157,16 +158,19 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
         // changes back with the rider's own hold. Scripted scenes move the pair as before.
         private static void RiderHoldsMount(UnitState __instance, ref bool __result)
         {
+            // The engine asks this for every creature, many times a frame, and usually no field is there.
             if (!__result || !Installed || s_asking) return;
-            s_asking = true;
-            try
-            {
-                var unit = __instance.Owner?.Unit;
-                if (unit != null && BlackTentaclesRuntime.AnyField() && Game.Instance.CurrentMode != GameModeType.Cutscene && RiderIsHeld(Owner(unit)))
-                    __result = false;
-            }
-            catch (Exception ex) { ReportOnce(ex); }
-            finally { s_asking = false; }
+            if (GuardedQuestion.Ask(ref s_asking, __instance, AnyField, HeldByRider, Report)) __result = false;
+        }
+
+        private static readonly Func<bool> AnyField = BlackTentaclesRuntime.AnyField;
+        private static readonly Func<UnitState, bool> HeldByRider = IsHeldByRider;
+        private static readonly Action<Exception> Report = ReportOnce;
+
+        private static bool IsHeldByRider(UnitState state)
+        {
+            var unit = state.Owner?.Unit;
+            return unit != null && Game.Instance.CurrentMode != GameModeType.Cutscene && RiderIsHeld(Owner(unit));
         }
 
         private static bool RiderIsHeld(object owner)
@@ -181,16 +185,16 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
         // real time, where it waits for the release, and every other refusal still replace them.
         private static bool KeepRefusedOrder(object __instance)
         {
-            if (!Installed || !CombatController.IsInTurnBasedCombat() || !BlackTentaclesRuntime.AnyField()) return true;
-            try { return !RefusedByHold(s_relationship.GetValue(s_controller.GetValue(__instance)), __instance); }
+            if (!Installed || !CombatController.IsInTurnBasedCombat()) return true;
+            try { return !BlackTentaclesRuntime.AnyField() || !RefusedByHold(s_relationship.GetValue(s_controller.GetValue(__instance)), __instance); }
             catch (Exception ex) { ReportOnce(ex); return true; }
         }
 
         private static bool KeepRefusedAttack(object __instance, string reason)
         {
-            if (!Installed || reason != MoveRequest || !CombatController.IsInTurnBasedCombat() || !BlackTentaclesRuntime.AnyField()) return true;
+            if (!Installed || reason != MoveRequest || !CombatController.IsInTurnBasedCombat()) return true;
             // The report follows the refusal within the same click, so Mounted Combat's own facts still give the same answer.
-            try { return !RefusedByHold(s_relationship.GetValue(__instance), s_facts.Invoke(new[] { __instance })); }
+            try { return !BlackTentaclesRuntime.AnyField() || !RefusedByHold(s_relationship.GetValue(__instance), s_facts.Invoke(new[] { __instance })); }
             catch (Exception ex) { ReportOnce(ex); return true; }
         }
 

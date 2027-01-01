@@ -31,6 +31,11 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
             internal int Slot;
         }
 
+        /// <summary>Where a nearby creature stands in this frame, from the field's centre.</summary>
+        private struct Body { internal float X, Z, Radius; }
+
+        private static readonly TentacleFrameLoad Load = new TentacleFrameLoad();
+
         private AreaEffectEntityData _area;
         private TentacleShape[] _limbs;
         private Vector3[] _roots;
@@ -38,11 +43,13 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
         // Each searcher's current turn away from a nearby creature, and how far it has sunk to make room.
         private float[] _turn, _sink;
         private readonly List<UnitEntityData> _bodies = new List<UnitEntityData>();
+        private readonly List<Body> _near = new List<Body>();
         private float _nextBodies;
         private TentacleMeshBuilder _builder;
         private int _gripSlots = FirstGripSlots;
         private Material _material;
         private readonly List<Grip> _grips = new List<Grip>();
+        private Grip[] _bySlot = new Grip[FirstGripSlots];
         private readonly TentaclePoint[] _search = new TentaclePoint[TentaclePose.Rings], _wrap = new TentaclePoint[TentaclePose.Rings];
         private float _time, _age, _ending;
         private bool _retreating, _chosen;
@@ -51,6 +58,8 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
         private BlackTentaclesEdge _edge;
         private BlackTentaclesSound _sound;
         private TextMesh _label;
+        private double _labelLeft = -1;
+        private string _labelShare;
 
         internal static int OpenCount { get { return Open.Count; } }
         internal int GripCount { get { return _grips.Count; } }
@@ -189,7 +198,13 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
             if (!chosen || _label == null) return;
             double left = TimeSpan.FromTicks(BlackTentaclesRuntime.FieldOf(_area).Deadline - Game.Instance.TimeController.GameTime.Ticks).TotalSeconds;
             string share = BlackTentaclesPointer.Share;
-            _label.text = "Dismiss\n" + Math.Max(0, Math.Ceiling(left)) + " s left" + (share == null ? "" : "\n" + share + " here");
+            left = Math.Max(0, Math.Ceiling(left));
+            if (left != _labelLeft || share != _labelShare)
+            {
+                _labelLeft = left;
+                _labelShare = share;
+                _label.text = "Dismiss\n" + left + " s left" + (share == null ? "" : "\n" + share + " here");
+            }
             Camera camera = Camera.main;
             if (camera == null) return;
             _label.transform.rotation = camera.transform.rotation;
@@ -221,12 +236,14 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
         internal void Close(UnitEntityData unit, bool settled)
         {
             if (!settled && _sound != null) _sound.PlayCatch();
-            Grip grip = _grips.FirstOrDefault(value => ReferenceEquals(value.Unit, unit));
+            Grip grip = null;
+            foreach (Grip value in _grips) if (ReferenceEquals(value.Unit, unit)) { grip = value; break; }
             if (grip == null)
             {
-                int slot = Enumerable.Range(0, _gripSlots).Where(value => _grips.All(other => other.Slot != value)).DefaultIfEmpty(-1).First();
+                int slot = Array.IndexOf(_bySlot, null);
                 if (slot < 0) { slot = _gripSlots; Grow(); }
                 _grips.Add(grip = new Grip { Unit = unit, Slot = slot });
+                _bySlot[slot] = grip;
             }
             Measure(grip);
             grip.Holding = true;
@@ -237,6 +254,7 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
         private void Grow()
         {
             _gripSlots *= 2;
+            Array.Resize(ref _bySlot, _gripSlots);
             TentacleMeshBuilder old = _builder;
             _builder = new TentacleMeshBuilder("KMG_BlackTentacles_Mesh", _limbs.Length + _gripSlots * LimbsPerGrip);
             GetComponent<MeshFilter>().sharedMesh = _builder.Mesh;
@@ -245,11 +263,21 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
         }
 
         /// <summary>The creatures the rules hold now. Anyone else stops looking held, and a held one without a coil gets one.</summary>
-        internal void Show(IEnumerable<UnitEntityData> held)
+        internal void Show(List<UnitEntityData> held)
         {
-            var now = new HashSet<UnitEntityData>(held);
-            foreach (Grip grip in _grips) if (grip.Holding && !now.Contains(grip.Unit)) grip.Holding = false;
-            foreach (UnitEntityData unit in now) if (!_grips.Any(grip => grip.Holding && ReferenceEquals(grip.Unit, unit))) Close(unit, false);
+            foreach (Grip grip in _grips)
+            {
+                if (!grip.Holding) continue;
+                bool still = false;
+                foreach (UnitEntityData unit in held) if (ReferenceEquals(grip.Unit, unit)) { still = true; break; }
+                grip.Holding = still;
+            }
+            foreach (UnitEntityData unit in held)
+            {
+                bool shown = false;
+                foreach (Grip grip in _grips) if (grip.Holding && ReferenceEquals(grip.Unit, unit)) { shown = true; break; }
+                if (!shown) Close(unit, false);
+            }
         }
 
         internal IEnumerable<string> Shown { get { return _grips.Where(grip => grip.Holding).Select(grip => grip.Unit.UniqueId); } }
@@ -280,19 +308,27 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
                 foreach (UnitEntityData unit in Game.Instance.State.Units)
                     if (unit != null && unit.View != null && unit.IsInGame && (unit.Position - transform.position).sqrMagnitude < reach * reach) _bodies.Add(unit);
             }
+            // Read once for all limbs: asking the engine for a position costs more than the arithmetic below.
+            _near.Clear();
+            Vector3 centre = transform.position;
+            foreach (UnitEntityData unit in _bodies)
+            {
+                var view = unit.View;
+                if (view == null) continue;
+                Vector3 body = view.transform.position - centre;
+                _near.Add(new Body { X = body.x, Z = body.z, Radius = BodyRadius(view) });
+            }
             for (int i = 0; i < _limbs.Length; i++)
             {
                 if (!_planted[i]) continue;
                 float turn = 0, sink = 0, nearest = float.MaxValue;
-                foreach (UnitEntityData unit in _bodies)
+                foreach (Body body in _near)
                 {
-                    if (unit.View == null) continue;
-                    Vector3 body = unit.View.transform.position - transform.position;
-                    float x = _roots[i].x - body.x, z = _roots[i].z - body.z, distance = Mathf.Sqrt(x * x + z * z);
+                    float x = _roots[i].x - body.X, z = _roots[i].z - body.Z, distance = Mathf.Sqrt(x * x + z * z);
                     if (distance >= nearest) continue;
                     nearest = distance;
                     float away;
-                    TentaclePose.GiveWay(distance, BodyRadius(unit.View), _limbs[i].Length, out away, out sink);
+                    TentaclePose.GiveWay(distance, body.Radius, _limbs[i].Length, out away, out sink);
                     turn = away * Mathf.DeltaAngle(_limbs[i].Heading * Mathf.Rad2Deg, Mathf.Atan2(z, x) * Mathf.Rad2Deg) * Mathf.Deg2Rad;
                 }
                 bool settled = _age < delta * 1.5f || _age > 99 && _age < 100 + delta * 1.5f;
@@ -341,18 +377,21 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
                 grip.Emerged = Mathf.MoveTowards(grip.Emerged, grip.Holding || grip.Closed > 0.25f ? 1 : 0, delta / (grip.Holding ? 0.2f : SinkSeconds));
                 grip.Closed = Mathf.MoveTowards(grip.Closed, grip.Holding ? 1 : 0, delta / (grip.Holding ? GrabSeconds : LoosenSeconds));
                 grip.Squeeze = Mathf.MoveTowards(grip.Squeeze, 0, delta / SqueezeSeconds);
-                if (!grip.Holding && grip.Emerged <= 0) _grips.RemoveAt(i);
+                if (grip.Holding || grip.Emerged > 0) continue;
+                _grips.RemoveAt(i);
+                _bySlot[grip.Slot] = null;
             }
             // Nobody sees it: the clocks above run on, and the next visible frame shows where everything has got to.
             if (!_renderer.isVisible) return;
             GiveWay(delta);
             // Above about forty frames a second the searching limbs take turns; what holds a creature moves in every frame.
-            Pose(delta < 0.025f && _age > 2f && !_retreating);
+            Pose(TentacleFrameLoad.TakeTurns(delta, Load.Before(Time.frameCount)) && _age > 2f && !_retreating);
         }
 
         private void Pose(bool half)
         {
             _turnOfFrame ^= 1;
+            long started = half ? 0 : System.Diagnostics.Stopwatch.GetTimestamp();
             for (int i = 0; i < _limbs.Length; i++)
             {
                 if (half && (i & 1) == _turnOfFrame) continue;
@@ -367,9 +406,10 @@ namespace KingmakerGunslinger.Spells.BlackTentacles
                 _builder.Write(i, _roots[i] + Vector3.down * sunk, _search, shape.Radius,
                     new Vector3(Mathf.Cos(shape.Heading), 0, Mathf.Sin(shape.Heading)));
             }
+            if (!half) Load.Add(Time.frameCount, (System.Diagnostics.Stopwatch.GetTimestamp() - started) * 0.5f / System.Diagnostics.Stopwatch.Frequency);
             for (int slot = 0; slot < _gripSlots; slot++)
             {
-                Grip grip = _grips.FirstOrDefault(value => value.Slot == slot);
+                Grip grip = _bySlot[slot];
                 for (int limb = 0; limb < LimbsPerGrip; limb++)
                 {
                     int index = _limbs.Length + slot * LimbsPerGrip + limb;

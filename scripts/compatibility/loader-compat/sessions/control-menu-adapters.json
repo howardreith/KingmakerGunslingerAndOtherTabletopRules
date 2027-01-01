@@ -1,0 +1,32 @@
+{
+  "name": "control-menu-adapters",
+  "description": "Control: the converted summon rows.",
+  "ownerMods": [
+    "CallOfTheWild"
+  ],
+  "fixtureSaves": [],
+  "launches": [
+    {
+      "label": "menu-adapters",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]"
+        ]
+      },
+      "product": {
+        "scenario": "disposable-expanded-summoning-cleanup2-native-review",
+        "parameters": {
+          "reviewPhase": "menu-adapters"
+        },
+        "timeoutSeconds": 900
+      }
+    }
+  ]
+}

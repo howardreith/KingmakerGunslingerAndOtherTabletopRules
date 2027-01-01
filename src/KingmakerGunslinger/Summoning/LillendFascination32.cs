@@ -26,6 +26,7 @@ using Kingmaker.UnitLogic.FactLogic;
 using Kingmaker.UnitLogic.Mechanics;
 using Kingmaker.UnitLogic.Mechanics.Components;
 using Kingmaker.Utility;
+using KingmakerGunslinger.Development;
 using KingmakerGunslinger.ElementalRaces;
 using KingmakerGunslinger.Spells.ProtectionFromAlignment;
 using Newtonsoft.Json;
@@ -62,8 +63,10 @@ namespace KingmakerGunslinger.Summoning
                 !LillendPerformanceSight32.Sees(target, actor, 90)) return false;
             // A nearby witnessed fight distracts even an unengaged listener.
             // Do not suppress combat, change memory or confer an immunity to it.
-            return !Game.Instance.State.Units.All.Any(unit => unit != null && unit.IsInCombat &&
-                (LillendPerformanceSight32.Sees(actor, unit, 90) || LillendPerformanceSight32.Sees(target, unit, 90)));
+            foreach (var unit in Game.Instance.State.Units.All)
+                if (unit != null && unit.IsInCombat && (LillendPerformanceSight32.Sees(actor, unit, 90) ||
+                    LillendPerformanceSight32.Sees(target, unit, 90))) return false;
+            return true;
         }
         internal static bool Immune(UnitEntityData actor, UnitEntityData target, BlueprintBuff effect)
         {
@@ -237,9 +240,10 @@ namespace KingmakerGunslinger.Summoning
         {
             if (!Active || area == null || area.IsEnded || !MatchesActivation(context, area.UniqueId)) return;
             var affected = Game.Instance.State.Units.All.Where(Owns).ToArray();
-            foreach (var helper in Game.Instance.State.Units.All.ToArray())
+            foreach (var helper in LiveUnits.Snapshot())
             {
-                var grants = helper.Buffs.Enumerable.Where(value => ReferenceEquals(value.Blueprint, Assistance) &&
+                var grants = !LiveFacts.Has(helper.Buffs, Assistance) ? Array.Empty<Buff>() :
+                    helper.Buffs.Enumerable.Where(value => ReferenceEquals(value.Blueprint, Assistance) &&
                     OwnsGrant(value)).ToArray();
                 bool useful = helper.IsInGame && !helper.Descriptor.State.IsDead && affected.Any(target => !helper.IsEnemy(target));
                 if (!useful) { foreach (var grant in grants) grant.Remove(); continue; }
@@ -289,8 +293,22 @@ namespace KingmakerGunslinger.Summoning
             foreach (var unit in area.UnitsInside.ToArray())
             {
                 state.Enter(unit, context, area);
-                foreach (var logic in unit.Buffs.Enumerable.Where(value => value.SourceAreaEffectId == area.UniqueId)
-                    .SelectMany(value => value.SelectComponents<LillendFascinated32>()).ToArray()) logic.ObserveThreats();
+                // Listed first: an observer may end its own buff.
+                List<LillendFascinated32> observers = null;
+                var facts = unit.Buffs.RawFacts;
+                for (int index = 0; index < facts.Count; index++)
+                {
+                    var buff = facts[index] as Buff;
+                    if (buff == null || buff.Components == null || buff.SourceAreaEffectId != area.UniqueId) continue;
+                    foreach (var component in buff.Components)
+                    {
+                        var observer = component as LillendFascinated32;
+                        if (observer == null) continue;
+                        if (observers == null) observers = new List<LillendFascinated32>();
+                        observers.Add(observer);
+                    }
+                }
+                if (observers != null) foreach (var observer in observers) observer.ObserveThreats();
             }
             state.RefreshAssistance(context, area);
             if (state.ShouldStop)

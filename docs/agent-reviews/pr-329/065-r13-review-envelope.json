@@ -1,0 +1,133 @@
+{
+  "B": "bfa1090a6518b9b006ddb6ea8ab914bfd60a026f",
+  "H": "ae3a7963c8c4660c31e6e05318c15668453cc47d",
+  "M": "bfa1090a6518b9b006ddb6ea8ab914bfd60a026f",
+  "amendment_revision": 2,
+  "amendment_sha256": "cdff8fbfbfeb0216f87355a282bbcbd5dc86570d3350731fc0068e7b2ccf9a43",
+  "checkpoint_id": "final",
+  "checkpoint_type": "final",
+  "fatal": false,
+  "guidance_revision": null,
+  "guidance_sha256": "none",
+  "invocation": {
+    "completed": true,
+    "duration_s": 404.9,
+    "errors": [],
+    "exit_code": 0,
+    "failed": false,
+    "observed": {
+      "approval_policy": "never",
+      "cli_version": "0.179.0",
+      "network": "restricted",
+      "observed_effort": "max",
+      "observed_model": "gpt-6.3-astra",
+      "plan_type": "pro",
+      "rollout_found": true,
+      "sandbox": "read-only",
+      "source": "Codex session rollout (CLI-recorded thread settings; not model-authored)",
+      "subagent_suspected": false,
+      "turn_efforts": [
+        "max"
+      ],
+      "turn_models": [
+        "gpt-6.3-astra"
+      ],
+      "usage": {
+        "cache_write_input_tokens": 0,
+        "cached_input_tokens": 5888458,
+        "input_tokens": 6147135,
+        "output_tokens": 11733,
+        "reasoning_output_tokens": 2575,
+        "total_tokens": 6158868
+      }
+    },
+    "requested": {
+      "effort": "max",
+      "model": "gpt-6.3-astra",
+      "sandbox": "read-only"
+    },
+    "thread_id": "01a2caa9-5a74-7443-84ae-91aa4c75abd6",
+    "timed_out": false
+  },
+  "mission": {
+    "id": "tabletop-performance-review-3-mission",
+    "sha256": "f4df816228a23fd67be99794d797d14d57aaf7f78a589f24bb00b3e485ca4442"
+  },
+  "ok": true,
+  "path": "C:\\Dev\\KingmakerGunslingerLab\\agent-review-state\\kmg-codex-tabletop-performance-20261229103430-76d3\\rounds\\r13\\envelope-1.json",
+  "pr": 329,
+  "project_sha256": "0ffbd11cde7e42f57e7c1058d223f97a526734cb9f40c76aeef916f9cbdae5ba",
+  "protocol": "agent-review.v1",
+  "publication": "r13-review",
+  "published": [
+    {
+      "comment_id": 8245892921,
+      "of": 1,
+      "part": 1,
+      "url": "https://github.com/howardreith/KingmakerGunslingerAndOtherTabletopRules/pull/329#issuecomment-8245892921"
+    }
+  ],
+  "raw_result_if_rejected": null,
+  "reasons": [],
+  "repository": "howardreith/KingmakerGunslingerAndOtherTabletopRules",
+  "request_id": "kmg-codex-tabletop-performance-20261229103430-76d3-r13-eda4e5",
+  "response_sha256": "183126cb83aef2f312c9cb58493ebfff5ee0617f9360fb917d89dadf771181de",
+  "result": {
+    "candidate_commit": "ae3a7963c8c4660c31e6e05318c15668453cc47d",
+    "checkpoint_id": "final",
+    "checkpoint_type": "final",
+    "decision": "ready_for_owner_review",
+    "decision_rationale": "The candidate meets the amended checkpoint contract. The four DATA transactions have consistent package identities, detailed gameplay observations and completed restoration receipts. The focused gate passed at the exact candidate commit. Only documentation and evidence changed after the approved frozen build. The handoff distinguishes current results from historical measurements and explicitly retains the checks excluded by OWNER AMENDMENT 2. No blocking finding remains.",
+    "evidence_assessment": {
+      "executed_verification": [
+        "Verified the controller's focused gate receipt and matching log hash at ae3a7963c8c4660c31e6e05318c15668453cc47d. Production compilation succeeded and all 16 selected loader-compat tests passed in 3.1 seconds.",
+        "Verified through Git that the approved build source 082af19da1796399941871242cda277e038bd21b and the candidate have identical product, harness, script and test trees. The intervening feature changes comprise four documentation and evidence files.",
+        "Checked the six development filter terms against registered tests. They select 16, 5, 5, 2, 8 and 4 tests, consistent with the recorded 40 passes and zero failures.",
+        "Compared the committed DATA observations with the session recipes and earlier records. All five Fighter steps, four ownership steps, nine cartridge cases and 54 registration cases in each language are supported by detailed observations.",
+        "Checked the four DATA transaction receipts for consistent artifact and provider identities, separate completed leases, registry backup/readback equality, unchanged inventories of 95 saves and 1,070 installation files, and successful cleanup.",
+        "Checked elapsed-time accounting and launch order. The recorded block used 1,490 seconds through the final transaction, with ample room for the subsequent 3.1-second focused gate within the amended 18,000-second allowance."
+      ],
+      "inspected": [
+        "Original mission, both owner amendments, repository instructions, developer report, available transcript, controller gate evidence and prior findings ledger.",
+        "Full feature diff, the four files updated since round 12, merge resolution, validation recipes, loader profiles, historical evidence and the 27-case handoff table.",
+        "Frozen bt-fix-328 package, DLL, MVID and harness identities across the committed observations and receipts. The recorded package SHA-256 is 37bbf6b897d88bb50515924919de5e5870be302839e4dd31ff3f65635bb206af.",
+        "Historical bt-fix-327 ownership, Acadamae, mounted, cartridge and Spellstrike records, including the disclosed time overrun and installation side effects.",
+        "Historical bt-fix-325 timing records and their separation from the current candidate."
+      ],
+      "limitations": [
+        "This review was read-only. I did not compile the project, launch Kingmaker or access DATA's installation, saves, registry or private artifacts.",
+        "The foreground developer transcript was withheld because it contains unrelated work. Native conclusions rely on the committed structured observations and restoration receipts. I could not independently inspect live session coordination, reservation history, retained worktree or private raw logs.",
+        "The focused gate covers production compilation and selected linked test helpers. Separate harness compilation, the 302 loader safety checks and earlier full-suite results are recorded separately.",
+        "The bt-fix-328 observations establish the covered disposable-copy behavior. They do not establish a current performance improvement, visual acceptance, or the gameplay cases explicitly left open."
+      ],
+      "required_gaps": [],
+      "source_inspection_only": [
+        "Reviewed guarded runner admission, preflight refusals, ownership, restoration, pending recovery and installed-profile protection paths.",
+        "Reviewed pistol setup restoration, nested tentacle membership, held-hand decisions, Acadamae conversion handling, mounted interaction, resource cleanup and walking-frame cutoff behavior.",
+        "Reviewed Fighter manifest integration, firearm classification, reload and Snap Shot behavior, localized registration, menu and gamepad paths, and associated test assertions."
+      ]
+    },
+    "findings": [],
+    "prior_finding_assessments": [],
+    "request_id": "kmg-codex-tabletop-performance-20261229103430-76d3-r13-eda4e5",
+    "round": 13,
+    "schema_version": "agent-review.review.v1",
+    "summary": {
+      "delivered_behavior": "The merged v0.0.222 candidate has a frozen development package and matching harness with four successful guarded DATA sessions. Fighter training and combat, ownership and resource cleanup, cartridge switching, and English and Chinese registration are supported by recorded observations. The handoff preserves historical attribution, reports both preparation refusals and identifies the remaining open cases.",
+      "pending_later_phase_work": [],
+      "remaining_owner_review": [
+        "Decide whether to authorize further frozen-build checks for Spellstrike, the held rider, protected spells, elemental scenarios, UI and visual behavior.",
+        "Decide whether to commission matched timing against released v0.0.222 under identical measurement conditions. The current build has no matched performance result.",
+        "Consider the documented historical validation overrun and installation side effects when reviewing the earlier work.",
+        "Retain owner control over visual acceptance, draft disposition, merge and release."
+      ],
+      "scope_reviewed": "Reviewed the complete feature diff with particular attention to the four records added or revised in round 13. Traced adjacent paths through manifest registration and Fighter training, firearm classification and reload, Snap Shot, tentacle membership and hand edits, Acadamae and mounted behavior, visual resource ownership, localized registration, menu and map interactions, timing collection, loader admission, cleanup and recovery. Checked the repaired pistol failure and walking cutoff paths and the applicability of earlier evidence after the master merge.",
+      "unresolved_questions": [
+        "The reason for the lower frame count and slower material passes in one DATA session remains undetermined. The available observations cannot establish a regression or an improvement in the recurring hitch."
+      ]
+    }
+  },
+  "round": 13,
+  "validated_at": "2026-12-31T06:00:32Z",
+  "workflow_fingerprint": "85362faeb520f5135e8b6f164b88ed8ea42aa095f3262576fb94515527ea44b1"
+}

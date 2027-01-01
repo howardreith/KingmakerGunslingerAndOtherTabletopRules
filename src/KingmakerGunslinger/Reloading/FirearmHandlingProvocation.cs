@@ -228,10 +228,11 @@ namespace KingmakerGunslinger.Reloading
         private static void Tick(UnityModManager.ModEntry modEntry, float delta)
         {
             Game game = Game.Instance;
-            var dispatch = new List<Entry>();
+            List<Entry> dispatch;
             lock (Gate)
             {
                 if (Pending.Count == 0) return;
+                dispatch = new List<Entry>();
                 int frame = UnityEngine.Time.frameCount;
                 double now = Now();
                 foreach (Entry item in Pending)

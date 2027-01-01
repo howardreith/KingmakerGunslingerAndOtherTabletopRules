@@ -1,0 +1,54 @@
+{
+  "name": "performance-menus-cotw",
+  "description": "Tabletop performance T16 with Call of the Wild: converted summon rows and the alternate summon menus with the controller interface.",
+  "ownerMods": [
+    "CallOfTheWild"
+  ],
+  "fixtureSaves": [],
+  "launches": [
+    {
+      "label": "menu-adapters",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]"
+        ]
+      },
+      "product": {
+        "scenario": "disposable-expanded-summoning-cleanup2-native-review",
+        "parameters": {
+          "reviewPhase": "menu-adapters"
+        },
+        "timeoutSeconds": 900
+      }
+    },
+    {
+      "label": "alternate-console",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]"
+        ]
+      },
+      "product": {
+        "scenario": "disposable-expanded-summoning-cleanup2-native-review",
+        "parameters": {
+          "reviewPhase": "alternate-console"
+        },
+        "timeoutSeconds": 900
+      }
+    }
+  ]
+}

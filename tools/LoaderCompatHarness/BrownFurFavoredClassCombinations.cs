@@ -14,10 +14,12 @@ using Kingmaker.UnitLogic.Abilities;
 using Kingmaker.UnitLogic.Abilities.Blueprints;
 using Kingmaker.UnitLogic.ActivatableAbilities;
 using Kingmaker.UnitLogic.Buffs;
+using Kingmaker.UnitLogic.Buffs.Blueprints;
 using Kingmaker.UnitLogic.Class.LevelUp;
 using Kingmaker.UnitLogic.Commands;
 using Kingmaker.UnitLogic.Commands.Base;
 using Kingmaker.Utility;
+using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using UnityEngine;
 using static KmgLoaderCompatHarness.BrownFurCombinationIdentity;
@@ -245,10 +247,44 @@ namespace KmgLoaderCompatHarness
                 ownedUnits.Add(target);
                 foreach (object step in ObserveCombinedCasting(caster, target, characterClass, key, row))
                     yield return step;
+                foreach (object step in ObserveToggleRepair(caster, row)) yield return step;
             }
 
             if (!observedKeys.OrderBy(key => key, StringComparer.Ordinal).SequenceEqual(expectedKeys))
                 problems.Add("loaded Brown-Fur combinations differ: " + string.Join(" | ", observedKeys));
+        }
+
+        /// <summary>
+        /// The engine takes the marker away when its owner is downed and leaves the toggle lit. Showing any ability of that owner has to
+        /// put the toggle out before the player relies on it. The marker is removed here directly, and the ability is an unrelated one.
+        /// </summary>
+        private IEnumerable<object> ObserveToggleRepair(UnitEntityData caster, JObject row)
+        {
+            const string magicMissile = "4ac47ddb9fa1eaf43a1b6809980cfbd2";
+            intentRuntime.GetMethod("Clear", Any).Invoke(null, new[] { caster.Descriptor, blueprints });
+            var toggle = (ActivatableAbility)intentRuntime.GetMethod("Find", Any).Invoke(null,
+                new object[] { caster.Descriptor, ((BlueprintActivatableAbility[])B("ScoreActivatables"))[0] });
+            var marker = ((BlueprintBuff[])B("ScoreBuffs"))[0];
+            var spell = ResourcesLibrary.TryGetBlueprint<BlueprintAbility>(magicMissile);
+            if (toggle == null || marker == null || spell == null) { problems.Add("the toggle repair fixture is unavailable"); yield break; }
+            var shown = new AbilityData(spell, caster.Descriptor.Spellbooks.Single(book => book.Blueprint.Spontaneous));
+            toggle.IsOn = true;
+            yield return null;
+            yield return null;
+            var observed = new JObject { ["litWithMarker"] = toggle.IsOn && caster.Descriptor.HasFact(marker) };
+            row["toggleRepair"] = observed;
+            var anchor = shown.TargetAnchor;
+            observed["litAfterShowing"] = toggle.IsOn;
+            caster.Descriptor.RemoveFact(marker);
+            observed["litWithoutMarker"] = toggle.IsOn && !caster.Descriptor.HasFact(marker);
+            yield return null;
+            yield return null;
+            anchor = shown.TargetAnchor;
+            observed["anchor"] = anchor.ToString();
+            observed["litAfterRepair"] = toggle.IsOn;
+            if (!(bool)observed["litWithMarker"] || !(bool)observed["litAfterShowing"] || !(bool)observed["litWithoutMarker"] || toggle.IsOn)
+                problems.Add("a Powerful Change toggle without its marker: " + observed.ToString(Formatting.None));
+            intentRuntime.GetMethod("Clear", Any).Invoke(null, new[] { caster.Descriptor, blueprints });
         }
 
         private bool VerifyCombinationProviders()

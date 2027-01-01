@@ -133,7 +133,7 @@ So the unarmed click does step and full attack at 23 ft edge to edge, and no lon
 
 ## Repaired gaps in the test harness
 
-Three cleanup gaps affected the probe in the sessions below. None affects the product, and none occurred in those sessions. They were repaired later under known issue S08-A.
+Three cleanup gaps affected the probe in the sessions below. None affects the product, and none occurred in those sessions. The second was repaired in v0.0.223 (PR #329), the other two later under known issue S08-A.
 
 - The fixture's units were silenced before the probe's outer `try` began, so an exception in the setup left them without a brain. They are now read before anything changes and restored however the script ends.
 - If a step timed out, the harness did not dispose the probe's iterator, so its `finally` blocks did not run. The temporary sight segment, the turn-based setting and the event subscription stayed until the game process ended. Releasing a probe now disposes its script first. This holds for every script of this probe class.

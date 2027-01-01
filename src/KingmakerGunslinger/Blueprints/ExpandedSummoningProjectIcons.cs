@@ -83,23 +83,29 @@ namespace KingmakerGunslinger.Blueprints
                         manifest.icons.Where(row => row != null).Select(row =>
                             row.key).Distinct(StringComparer.Ordinal).Count()) +
                     ".");
+            // The keys were proven distinct above.
+            var rows = new Dictionary<string, ExpandedSummoningRuntimeIconRow>(
+                manifest.icons.Length, StringComparer.Ordinal);
+            foreach (ExpandedSummoningRuntimeIconRow value in manifest.icons)
+                rows[value.key] = value;
             foreach (SummonProjectIconSpec spec in SummonIconCatalog.All)
             {
-                ExpandedSummoningRuntimeIconRow row = manifest.icons.SingleOrDefault(
-                    value => string.Equals(value.key, spec.Key,
-                        StringComparison.Ordinal));
-                if (row == null || row.file != spec.Key + ".png" ||
+                ExpandedSummoningRuntimeIconRow row;
+                if (!rows.TryGetValue(spec.Key, out row) ||
+                    row.file != spec.Key + ".png" ||
                     row.width != 128 || row.height != 128 ||
                     row.format != "RGBA PNG" || row.sha256 == null ||
                     row.sha256.Length != 64) throw new InvalidDataException(
                         "Expanded Summoning icon manifest row failed: " + spec.Key);
                 string path = Path.Combine(directory, row.file);
-                if (!File.Exists(path) || !string.Equals(Hash(path), row.sha256,
+                // The bytes that are hashed are the bytes that are decoded.
+                byte[] bytes = File.Exists(path) ? File.ReadAllBytes(path) : null;
+                if (bytes == null || !string.Equals(Hash(bytes), row.sha256,
                     StringComparison.Ordinal)) throw new InvalidDataException(
                         "Expanded Summoning icon file failed validation: " +
                         spec.Key);
                 var texture = new Texture2D(2, 2, TextureFormat.ARGB32, false);
-                if (!LoadImage(texture, File.ReadAllBytes(path)) ||
+                if (!LoadImage(texture, bytes) ||
                     texture.width != 128 || texture.height != 128)
                     throw new InvalidDataException(
                         "Expanded Summoning icon could not be decoded: " + spec.Key);
@@ -127,11 +133,10 @@ namespace KingmakerGunslinger.Blueprints
             return result;
         }
 
-        private static string Hash(string path)
+        private static string Hash(byte[] bytes)
         {
             using (SHA256 sha = SHA256.Create())
-            using (FileStream stream = File.OpenRead(path))
-                return string.Concat(sha.ComputeHash(stream).Select(value =>
+                return string.Concat(sha.ComputeHash(bytes).Select(value =>
                     value.ToString("x2")));
         }
 

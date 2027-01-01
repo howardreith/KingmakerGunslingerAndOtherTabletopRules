@@ -439,7 +439,7 @@ namespace KingmakerGunslinger.BrownFur
                     "The installed package directory was unavailable for Brown-Fur manifest registration.");
 
             var registry = new BlueprintRegistry(library,
-                BlueprintManifest.Load(modDirectory), context.Logger);
+                BlueprintManifestGeneration.Shared.For(library, modDirectory), context.Logger);
             try
             {
                 BrownFurBlueprintSet registered = BrownFurBlueprints.Register(

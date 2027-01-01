@@ -130,8 +130,8 @@ namespace KingmakerGunslinger.Firing
         {
             roundLimit = false;
             reason = null;
+            if (HeldFirearm(unit) == null) return false;
             System.Collections.Generic.List<ItemEntityWeapon> held = HeldFirearms(unit);
-            if (held.Count == 0) return false;
             bool mayFire = MayFire(unit);
             var restricted = new System.Collections.Generic.List<bool>(held.Count);
             string first = null;
