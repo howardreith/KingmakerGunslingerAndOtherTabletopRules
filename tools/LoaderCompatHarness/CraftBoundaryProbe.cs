@@ -214,6 +214,11 @@ namespace KmgLoaderCompatHarness
             FieldInfo instant = settings.GetType().GetField("CraftingTakesNoTime", CraftAny);
             bool before = (bool)instant.GetValue(settings);
             instant.SetValue(settings, true);
+            ModifiableValue arcana = caster.Stats.GetStat(StatType.SkillKnowledgeArcana);
+            int skill = arcana.BaseValue;
+            arcana.BaseValue = 60;
+            // With the Gunslinger module off the crafting mod has no list for firearms.
+            string list = off == "gunslinger" ? "ArmsAndArmor" : "KMGMagicFirearms";
             MethodInfo canEnchant = CraftMain().GetMethod("CanEnchant", CraftAny), matches = CraftMain().GetMethod("DoesItemMatchAllEnchantments", CraftAny);
             Func<string, BlueprintItemWeapon> weapon = name => ResourcesLibrary.GetBlueprints<BlueprintItemWeapon>().Single(value => value.name == name);
             var katana = ResourcesLibrary.TryGetBlueprint<BlueprintItemWeapon>("aba40a9e8302b31e4daa2acf6ab48a46");
@@ -229,7 +234,7 @@ namespace KmgLoaderCompatHarness
                 }
                 string[] offered = lists.Properties().Where(value => value.Value is JArray).SelectMany(value => value.Value.Select(name => (string)name)).ToArray();
                 string[] named = NamedWeaponBonuses().Select(value => value.Weapon.name).Concat(new[] { SunderNodachi().name }).ToArray();
-                Expect(offered.Contains(Firearm("Pistol").name) == (off != "gunslinger") && offered.Contains(katana.name) == (off != "eastern") && offered.Contains(ProductItems.FoundationSpear().name) == (off != "spear"), "the lists of new items do not follow the modules: " + lists);
+                Expect(offered.Contains(Firearm("Pistol").name) == (off != "gunslinger") && offered.Contains(katana.name) == (off != "eastern") && offered.Contains(ProductItems.FoundationSpear().name) == (off != "spears"), "the lists of new items do not follow the modules: " + lists);
                 Expect(!offered.Intersect(named).Any() && !offered.Contains(Firearm("AdvancedRevolver").name) && !offered.Contains(Firearm("AdvancedRifle").name), "a named or unavailable weapon is offered as a new item: " + lists);
 
                 // Owned items: what the mod lists for an upgrade, and what its button then does.
@@ -253,7 +258,7 @@ namespace KmgLoaderCompatHarness
                     row["listed"] = (bool)canEnchant.Invoke(null, new object[] { item });
                     BlueprintItemWeapon better = CraftedCopy(start);
                     long purse = Game.Instance.Player.Money;
-                    foreach (object w in PressCraft(row, caster, CraftData("KMGMagicFirearms"), null, better, item)) yield return w;
+                    foreach (object w in PressCraft(row, caster, CraftData(list), null, better, item)) yield return w;
                     row["paid"] = purse - Game.Instance.Player.Money;
                     row["made"] = bag.Count(better);
                     bool allowed = one.Key != "advancedRevolver";
@@ -270,9 +275,6 @@ namespace KmgLoaderCompatHarness
                 BlueprintItemWeapon plainKatana = katana, sword = weapon("StandardLongsword");
                 var tests = new Dictionary<string, KeyValuePair<BlueprintItemWeapon, BlueprintItemWeapon>>
                 {
-                    { "newNamed", new KeyValuePair<BlueprintItemWeapon, BlueprintItemWeapon>(null, CraftedCopy(moonlit)) },
-                    { "newAdvancedRevolver", new KeyValuePair<BlueprintItemWeapon, BlueprintItemWeapon>(null, CraftedCopy(Firearm("AdvancedRevolver"), "Enhancement1")) },
-                    { "newAdvancedRifle", new KeyValuePair<BlueprintItemWeapon, BlueprintItemWeapon>(null, CraftedCopy(Firearm("AdvancedRifle"), "Enhancement1")) },
                     { "plainIntoNamed", new KeyValuePair<BlueprintItemWeapon, BlueprintItemWeapon>(plainKatana, CraftedCopy(moonlit)) },
                     { "namedIntoOtherNamed", new KeyValuePair<BlueprintItemWeapon, BlueprintItemWeapon>(sunder, CraftedCopy(moonlit)) },
                     { "namedIntoPlain", new KeyValuePair<BlueprintItemWeapon, BlueprintItemWeapon>(moonlit, CraftedCopy(plainKatana, "Enhancement1")) },
@@ -283,23 +285,88 @@ namespace KmgLoaderCompatHarness
                 {
                     var row = new JObject();
                     results[one.Key] = row;
-                    ItemEntityWeapon item = one.Value.Key == null ? null : Give(one.Value.Key);
+                    ItemEntityWeapon item = Give(one.Value.Key);
                     Books books = Books.Read(caster);
-                    foreach (object w in PressCraft(row, caster, CraftData("KMGMagicFirearms"), null, one.Value.Value, item)) yield return w;
+                    foreach (object w in PressCraft(row, caster, CraftData(list), null, one.Value.Value, item)) yield return w;
                     CraftMain().GetMethod("CraftItem", CraftAny).Invoke(null, new object[] { new ItemEntityWeapon(one.Value.Value), item });
                     row["different"] = new JArray(books.Differences(Books.Read(caster)));
-                    row["proposed"] = one.Value.Key != null && (bool)matches.Invoke(null, new object[] { one.Value.Value, CraftOps.Enchantment("Enhancement1").AssetGuid, null, one.Value.Key, false });
-                    // A direct call makes a new item without asking; only an existing one is protected there.
-                    if (item == null) foreach (ItemEntity left in bag.Where(value => value.Blueprint == one.Value.Value).ToArray()) bag.Remove(left);
-                    Expect((string)row["button"] == null && ((JArray)row["labels"]).Count > 0 && !(bool)row["proposed"] && (item == null || ((JArray)row["different"]).Count == 0), one.Key + " was possible: " + row);
-                    if (item != null) bag.Remove(item);
+                    row["proposed"] = (bool)matches.Invoke(null, new object[] { one.Value.Value, CraftOps.Enchantment("Enhancement1").AssetGuid, null, one.Value.Key, false });
+                    Expect((string)row["button"] == null && ((JArray)row["labels"]).Count > 0 && !(bool)row["proposed"] && ((JArray)row["different"]).Count == 0, one.Key + " was possible: " + row);
+                    bag.Remove(item);
+                }
+
+                // New items without an original, by all three ways to get one.
+                var created = new JObject();
+                Record["newWeapons"] = created;
+                foreach (var one in new[]
+                {
+                    new { Key = "named", Item = CraftedCopy(moonlit), Allowed = false }, new { Key = "namedSunder", Item = CraftedCopy(sunder), Allowed = false },
+                    new { Key = "advancedRevolver", Item = CraftedCopy(Firearm("AdvancedRevolver"), "Enhancement1"), Allowed = false }, new { Key = "advancedRifle", Item = CraftedCopy(Firearm("AdvancedRifle"), "Enhancement1"), Allowed = false },
+                    new { Key = "pistol", Item = CraftedCopy(Firearm("Pistol"), "Enhancement1"), Allowed = off != "gunslinger" }, new { Key = "katana", Item = CraftedCopy(plainKatana, "Enhancement1"), Allowed = off != "eastern" },
+                    new { Key = "spear", Item = CraftedCopy(ProductItems.FoundationSpear(), "Enhancement1"), Allowed = off != "spears" }
+                })
+                {
+                    var row = new JObject();
+                    created[one.Key] = row;
+                    foreach (object w in NewWeapon(row, caster, one.Item, list, one.Allowed)) yield return w;
                 }
             }
             finally
             {
+                arcana.BaseValue = skill;
                 instant.SetValue(settings, before);
                 Game.Instance.Player.SpendMoney(Game.Instance.Player.Money - money);
             }
+        }
+
+        /// <summary>At the button, by the crafting mod's own delivery, and as the end of a timed order that is already paid for.
+        /// What may not be made leaves everything as it was, and the order can be given back.</summary>
+        private IEnumerable<object> NewWeapon(JObject row, UnitEntityData caster, BlueprintItemWeapon blueprint, string list, bool allowed)
+        {
+            ItemsCollection bag = Game.Instance.Player.Inventory;
+            IList projects = Projects(caster, out object timer), creations = (IList)CraftMain().GetField("ItemCreationProjects", CraftAny).GetValue(null);
+            row["item"] = blueprint.AssetGuid;
+            row["allowed"] = allowed;
+            Action<string, JObject, Books, int> check = (way, step, before, made) =>
+            {
+                step["different"] = new JArray(before.Differences(Books.Read(caster)));
+                step["made"] = made;
+                Expect(made == (allowed ? 1 : 0) && (allowed || ((JArray)step["different"]).Count == 0), blueprint.name + " as a new item, " + way + ": " + step);
+                foreach (ItemEntity left in bag.Where(value => value.Blueprint == blueprint).ToArray()) bag.Remove(left);
+            };
+            var button = new JObject();
+            row["button"] = button;
+            Books books = Books.Read(caster);
+            foreach (object w in PressCraft(button, caster, CraftData(list), null, blueprint, null)) yield return w;
+            button["paid"] = books.Money - Game.Instance.Player.Money;
+            Expect(((string)button["button"] != null) == allowed && (long)button["paid"] > 0 == allowed && (allowed || ((JArray)button["labels"]).Count > 0), blueprint.name + ": the button for a new item: " + button);
+            check("button", button, books, bag.Count(blueprint));
+
+            var direct = new JObject();
+            row["delivery"] = direct;
+            books = Books.Read(caster);
+            CraftCall("CraftItem", new ItemEntityWeapon(blueprint), null);
+            check("delivery", direct, books, bag.Count(blueprint));
+
+            var timed = new JObject();
+            row["timedOrder"] = timed;
+            var result = new ItemEntityWeapon(blueprint);
+            result.Identify();
+            object project = Commission(caster, null, result, 120, 1, list);
+            books = Books.Read(caster);
+            CraftPress.Said.Clear();
+            Work(caster);
+            timed["note"] = (string)Member(project, "LastMessage");
+            timed["said"] = new JArray(CraftPress.Said);
+            timed["kept"] = projects.Contains(project) && creations.Contains(project);
+            bool announced = CraftPress.Said.Any(value => value.Contains("has completed crafting"));
+            check("timed order", timed, books, bag.Count(blueprint));
+            Expect((bool)timed["kept"] != allowed && announced == allowed && (allowed || ((string)timed["note"] ?? "").Contains("The project is kept")), blueprint.name + ": the end of a timed order: " + timed);
+            if (!projects.Contains(project)) yield break;
+            long purse = Game.Instance.Player.Money;
+            CraftCall("CancelCraftingProject", project);
+            timed["refund"] = Game.Instance.Player.Money - purse;
+            Expect((long)timed["refund"] == 120 && !projects.Contains(project) && !creations.Contains(project), blueprint.name + ": the order was not refunded: " + timed);
         }
 
         // ---- attaching to the crafting mod ----

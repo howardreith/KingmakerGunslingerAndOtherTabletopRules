@@ -603,6 +603,7 @@ namespace KmgLoaderCompatHarness
                     case "craftedProviderSwitch": routine = CraftedProviderSwitch(); break;
                     case "craftedFirearmProjects": routine = CraftedFirearmProjects(); break;
                     case "craftedPaidFailures": routine = CraftedPaidFailures(); break;
+                    case "craftedRestoreFailures": routine = CraftedRestoreFailures(); break;
                     case "craftedWorkFailures": routine = CraftedWorkFailures(); break;
                     case "craftedConversionFailures": routine = CraftedConversionFailures(); break;
                     case "craftedProviderOffNextStart": routine = CraftedProviderOffNextStart(); break;
@@ -614,6 +615,13 @@ namespace KmgLoaderCompatHarness
                     case "craftedPublication": routine = CraftedPublication(); break;
                     case "craftedChangedPanel": routine = CraftedChangedPanel(); break;
                     case "craftedMenuTour": routine = CraftedMenuTour(); break;
+                    case "craftedMenuClicks": routine = CraftedMenuClicks(); break;
+                    case "craftedNamedGuns": routine = CraftedNamedGuns(); break;
+                    case "craftedIdentities": routine = CraftedIdentities(); break;
+                    case "craftedMissingMembers": routine = CraftedMissingMembers(); break;
+                    case "craftedKeptSaveSetup": routine = CraftedKeptSaveSetup(); break;
+                    case "craftedKeptSaveCheck": routine = CraftedKeptSaveCheck(); break;
+                    case "craftedNextTurn": routine = CraftedNextTurn(); break;
                     case "craftedPair": routine = CraftedPair(); break;
                     case "craftedPairShots": routine = CraftedPairShots(); break;
                     case "craftedPairSaveSetup": routine = CraftedPairSaveSetup(); break;
@@ -891,7 +899,7 @@ namespace KmgLoaderCompatHarness
             for (int level = 1; level <= levels; level++)
             {
                 LevelUpController controller = LevelUpController.StartWithoutAssigningStaticInstance(unit.Descriptor, false, null, null,
-                    level == 1 ? LevelUpState.CharBuildMode.CharGen : LevelUpState.CharBuildMode.LevelUp);
+                    level == 1 && unit != Game.Instance.Player.MainCharacter.Value ? LevelUpState.CharBuildMode.CharGen : LevelUpState.CharBuildMode.LevelUp);
                 try
                 {
                     if (!controller.SelectClass(characterClass, false)) throw new InvalidOperationException("the level-up controller refused " + characterClass.name + " at level " + level);

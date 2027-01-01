@@ -73,6 +73,21 @@
             "timeoutSeconds": 300,
             "continueOnFailure": true,
             "invariants": {}
+          },
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "craftedRestoreFailures",
+            "match": "craftedRestoreFailures",
+            "timeoutSeconds": 600,
+            "continueOnFailure": true,
+            "invariants": {
+              "class": "abca4797366d4df0831a418eee39069a",
+              "grit": "9876b3e744dd422b9c259d19861ad222",
+              "crossbow": "19a5092244dcf99478dcd73c974828b1",
+              "ability": "984386dce5bf4788b508e9f61c7568e5",
+              "buff": "88ca4220e3944b65b2b9fb3afea35b08",
+              "product": "candidate"
+            }
           }
         ]
       }
@@ -191,6 +206,21 @@
           },
           {
             "op": "kmgDeedLifecycle",
+            "label": "craftedMissingMembers",
+            "match": "craftedMissingMembers",
+            "timeoutSeconds": 600,
+            "continueOnFailure": true,
+            "invariants": {
+              "class": "abca4797366d4df0831a418eee39069a",
+              "grit": "9876b3e744dd422b9c259d19861ad222",
+              "crossbow": "19a5092244dcf99478dcd73c974828b1",
+              "ability": "984386dce5bf4788b508e9f61c7568e5",
+              "buff": "88ca4220e3944b65b2b9fb3afea35b08",
+              "product": "candidate"
+            }
+          },
+          {
+            "op": "kmgDeedLifecycle",
             "label": "craftedProviderOffNextStart",
             "match": "craftedProviderOffNextStart",
             "timeoutSeconds": 60,
@@ -202,7 +232,9 @@
     },
     {
       "label": "provider-off-at-start",
-      "modsOffAtStart": ["CraftMagicItemsSupplement"],
+      "modsOffAtStart": [
+        "CraftMagicItemsSupplement"
+      ],
       "gameArguments": [
         "locale=enGB"
       ],

@@ -447,6 +447,10 @@ namespace KingmakerGunslinger.CraftMagicItemsCompatibility
             ItemSlot.IgnoreLock.Retain();
             try
             {
+                // First of all: the provider answers every change of equipment
+                // by putting what its bond names into the slot. That is still
+                // the result.
+                Bind(scope, source);
                 if (result.Collection != null)
                     Try(() => result.Collection.Remove(result));
                 if (result.Collection != null)

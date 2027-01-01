@@ -425,7 +425,7 @@ namespace KmgLoaderCompatHarness
                     if (kind.Value.ContainsKey(moonlit.Weapon)) foreach (object w in CraftedMoonlitDamage(moonlit, from, to)) yield return w;
                     if (kind.Value.ContainsKey(SunderNodachi())) foreach (object w in CraftedCleave(from, to)) yield return w;
                     foreach (HeldBonus bonus in named.Where(value => kind.Value.ContainsKey(value.Weapon)))
-                        foreach (object w in ThroughForms(new HeldBonus { Key = kind.Key + bonus.Key + "_inForms", Weapon = kind.Value[bonus.Weapon], Grant = bonus.Grant, Read = bonus.Read, Value = bonus.Value, OneHanded = bonus.OneHanded }, forms, false, from, to)) yield return w;
+                        foreach (object w in ThroughForms(bonus.On(kind.Key + bonus.Key + "_inForms", kind.Value[bonus.Weapon]), forms, false, from, to)) yield return w;
                 }
                 copyKind = "";
                 copyOf = null;

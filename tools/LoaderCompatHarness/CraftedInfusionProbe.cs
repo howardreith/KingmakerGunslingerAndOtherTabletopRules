@@ -38,12 +38,12 @@ namespace KmgLoaderCompatHarness
                 ["load"] = LoadedWith(item), ["rounds"] = proof["loadedRounds"], ["condition"] = proof["condition"], ["tokens"] = new JArray(Tokens(item)) };
         }
 
-        private ItemEntityWeapon PaidGun(UnitEntityData chemist, string kind, string cartridge, bool rider, BlueprintAbilityResource pool, IDictionary toggles, JObject row)
+        private ItemEntityWeapon PaidGun(UnitEntityData chemist, string kind, string cartridge, bool rider, BlueprintAbilityResource pool, IDictionary toggles, JObject row, BlueprintItemWeapon model = null)
         {
             // One infused shot in a round: the next gun is for the next round.
             Game.Instance.AdvanceGameTime(TimeSpan.FromSeconds(6.5));
             chemist.Descriptor.Resources.Restore(pool);
-            ItemEntityWeapon gun = Equip(chemist, Firearm(kind));
+            ItemEntityWeapon gun = Equip(chemist, model ?? Firearm(kind));
             SetState(gun, EmptyNormal());
             foreach (DictionaryEntry one in toggles) Owned(chemist, (BlueprintActivatableAbility)one.Value).IsOn = rider && Convert.ToInt32(one.Key) == 5;
             foreach (string use in new[] { "UseFlare", "UseDragonsBreath" })

@@ -281,6 +281,16 @@ namespace KmgLoaderCompatHarness
             }
         }
 
+        private static JObject PairBeforeTheSave(UnitEntityData unit)
+        {
+            HandsEquipmentSet[] sets = unit.Body.HandsEquipmentSets.Take(2).ToArray();
+            // As it reads from a file, so that both sides of a save compare alike.
+            return JObject.Parse(new JObject { ["first set, main hand"] = Held((ItemEntityWeapon)sets[0].PrimaryHand.MaybeItem), ["first set, off hand"] = Held((ItemEntityWeapon)sets[0].SecondaryHand.MaybeItem),
+                ["second set, main hand"] = Held((ItemEntityWeapon)sets[1].PrimaryHand.MaybeItem), ["second set, off hand"] = Held((ItemEntityWeapon)sets[1].SecondaryHand.MaybeItem) }.ToString());
+        }
+
+        private static IEnumerable<string> PairLoads(JObject pair) => pair.Properties().Select(value => (string)value.Value["load"]);
+
         private IEnumerator<object> CraftedPairSaveSetup()
         {
             Game.Instance.IsPaused = true;
@@ -300,7 +310,17 @@ namespace KmgLoaderCompatHarness
             foreach (object w in PressCraft(row, main, CraftData("KMGMagicFirearms"), null, CraftedCopy(a.Blueprint, "Enhancement1"), a)) yield return w;
             IList projects = Projects(main, out object timer);
             Expect(projects.Count == 1 && ReferenceEquals(Member(projects[0], "UpgradeItem"), a) && ReferenceEquals(Hands(main)[1].MaybeItem, a), "the equipped off-hand pistol was not ordered: " + row);
-            row["loads"] = new JArray(LoadedWith(b), LoadedWith(a));
+            ItemEntityWeapon c = Give(Firearm("Pistol")), d = Give(Firearm("Pistol"));
+            LoadRound(c);
+            LoadDragonsBreath(d, "FlareCartridge");
+            HandsEquipmentSet other = main.Body.HandsEquipmentSets[1];
+            other.PrimaryHand.InsertItem(c);
+            other.SecondaryHand.InsertItem(d);
+            foreach (object w in Frames(2)) yield return w;
+            JObject pair = PairBeforeTheSave(main);
+            Record["immediatelyBeforeTheSave"] = pair;
+            Expect(PairLoads(pair).SequenceEqual(new[] { "FlareCartridge", "LooseBasic", "LooseBasic", "FlareCartridge" }) && pair.Properties().All(value => value.Value["tokens"].Count() == 1), "the pistols are not loaded as they should be saved: " + pair);
+            System.IO.File.WriteAllText(StateFile("kmgpair"), pair.ToString(Newtonsoft.Json.Formatting.None));
         }
 
         private IEnumerator<object> CraftedPairSaveCheck()
@@ -319,6 +339,10 @@ namespace KmgLoaderCompatHarness
                 var sibling = (ItemEntityWeapon)hands[0].MaybeItem;
                 var row = new JObject { ["projects"] = projects.Count, ["inputIsTheOneInTheHand"] = projects.Count == 1 && ReferenceEquals(Member(projects[0], "UpgradeItem"), before), ["loads"] = new JArray(LoadedWith(sibling), LoadedWith(before)) };
                 Record["loaded"] = row;
+                JObject saved = JObject.Parse(System.IO.File.ReadAllText(StateFile("kmgpair"))), loaded = PairBeforeTheSave(main);
+                Record["saved"] = saved;
+                Record["afterTheLoad"] = loaded;
+                Expect(JToken.DeepEquals(saved, loaded) && PairLoads(loaded).SequenceEqual(new[] { "FlareCartridge", "LooseBasic", "LooseBasic", "FlareCartridge" }), "a round changed in the save: " + loaded);
                 Expect((bool)row["inputIsTheOneInTheHand"], "after the load the order is not for the pistol in the off hand: " + row);
                 JObject one = Held(before), two = Held(sibling);
                 for (int rest = 0; rest < 6 && projects.Count > 0; rest++) RestDays(main, 5);
@@ -327,6 +351,9 @@ namespace KmgLoaderCompatHarness
                 row["sibling"] = Held((ItemEntityWeapon)hands[0].MaybeItem);
                 Expect(projects.Count == 0 && made != null && ReferenceEquals(made.Blueprint, CraftedCopy(Firearm("Pistol"), "Enhancement1")) && JToken.DeepEquals(one, row["finished"]) && JToken.DeepEquals(two, row["sibling"]) && ReferenceEquals(hands[0].MaybeItem, sibling),
                     "the order did not finish in its own hand after the load: " + row);
+                JObject finished = PairBeforeTheSave(main);
+                Record["afterTheWork"] = finished;
+                Expect(JToken.DeepEquals(saved, finished), "a round changed with the finished work: " + finished);
             }
             finally { arcana.BaseValue = skill; }
             yield return null;

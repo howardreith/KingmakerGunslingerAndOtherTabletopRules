@@ -124,6 +124,23 @@ namespace KmgLoaderCompatHarness
             if (!ReferenceEquals(unit.Body.PrimaryHand.MaybeItem, item)) throw new InvalidOperationException(item.Blueprint.name + " did not stay in the hand");
         }
 
+        /// <summary>The very item to test where one is given, otherwise a new one.</summary>
+        private ItemEntityWeapon TakeUp(UnitEntityData unit, BlueprintItemWeapon blueprint)
+        {
+            if (entityOf == null) return Equip(unit, blueprint);
+            ItemEntityWeapon item = entityOf(blueprint);
+            if (item.HoldingSlot != null) item.HoldingSlot.RemoveItem();
+            Hold(unit, item, false);
+            return item;
+        }
+
+        /// <summary>An item that is tested again must not go with the one who held it.</summary>
+        private void PutDown(UnitEntityData unit)
+        {
+            if (entityOf == null) return;
+            EmptyHands(unit);
+        }
+
         private RuleAttackWithWeapon Strike(UnitEntityData unit, UnitEntityData target, ItemEntityWeapon weapon, int natural, bool opportunity)
         {
             UnityEngine.Random.InitState(Seed(natural));
@@ -311,7 +328,7 @@ namespace KmgLoaderCompatHarness
                 unit.Descriptor.Stats.BaseAttackBonus.BaseValue = 100;
                 unit.Descriptor.AddFact(cleave);
                 if (test.Greater) unit.Descriptor.AddFact(cleave.ComponentsArray.OfType<AbilityCustomCleave>().Single().GreaterFeature);
-                Equip(unit, test.Weapon);
+                TakeUp(unit, test.Weapon);
                 foreach (UnitEntityData foe in foes) Fight(unit, foe);
                 foreach (UnitEntityData one in foes.Concat(new[] { unit })) if (!Game.Instance.State.AwakeUnits.Contains(one)) Game.Instance.State.AwakeUnits.Add(one);
                 foreach (object w in Frames(2)) yield return w;
@@ -335,6 +352,7 @@ namespace KmgLoaderCompatHarness
                 made["hurt"] = hurt;
                 Expect(hurt == test.Reach, "Cleave with the " + test.Name + " weapon hurt " + hurt + " of four, expected " + test.Reach);
                 foreach (UnitEntityData one in foes.Concat(new[] { unit })) one.CombatState.LeaveCombat();
+                PutDown(unit);
                 TakeAway(foes.Concat(new[] { unit }).ToArray());
                 Game.Instance.Player.UpdateIsInCombat();
                 yield return null;
@@ -408,7 +426,7 @@ namespace KmgLoaderCompatHarness
             unit.Descriptor.Stats.BaseAttackBonus.BaseValue = 100;
             unit.Descriptor.AddFact(ResourcesLibrary.GetBlueprints<BlueprintFeature>().Single(value => value.name == "PowerAttackFeature"));
             target.Stats.HitPoints.BaseValue = 100000;
-            ItemEntityWeapon weapon = Equip(unit, copy);
+            ItemEntityWeapon weapon = TakeUp(unit, copy);
             var power = unit.Descriptor.ActivatableAbilities.Enumerable.Single(value => value.Blueprint.name.StartsWith("PowerAttack"));
             // The toggle is on by default.
             power.IsOn = false;
@@ -435,6 +453,7 @@ namespace KmgLoaderCompatHarness
             row["forcePacket"] = new JObject { ["events"] = packets.Length, ["rolled"] = force, ["applied"] = new JArray(packets.Select(value => value["applied"])) };
             Expect(without == 0 && with == 1 && next == 1, "the copy's force damage applied " + without + ", " + with + " and in the next round " + next + " times, expected 0, 1 and 1");
             Expect(packets.Length == 1 && force >= 1 && force <= 6 && (int)packets[0]["applied"] == force, "the force damage is not one packet of 1 to 6: " + row["forcePacket"]);
+            PutDown(unit);
             TakeAway(unit, target);
             yield return null;
         }
@@ -457,7 +476,8 @@ namespace KmgLoaderCompatHarness
             return record;
         }
 
-        private static string[] Tokens(ItemEntityWeapon item) => ((JArray)CraftOps.Describe(item)["stateTokens"]).Select(token => (string)token["guid"]).ToArray();
+        /// <summary>Read from the item's own collection: the list behind Enchantments is refreshed only once in a frame.</summary>
+        private static string[] Tokens(ItemEntityWeapon item) => item.EnchantmentsCollection.RawFacts.Where(value => value.Blueprint.ComponentsArray.Any(part => part != null && part.GetType().Name == "FirearmStateTokenComponent")).Select(value => value.Blueprint.AssetGuid).ToArray();
 
         private static IList Projects(UnitEntityData caster, out object timer)
         {
@@ -608,8 +628,8 @@ namespace KmgLoaderCompatHarness
                     {
                         object weapon = Member(ProductStatic(Bootstrap, "ProductionFirearms"), kind);
                         var blueprint = (BlueprintItemWeapon)Member(weapon, "Item");
-                        string create = (string)refusal.Invoke(null, new object[] { blueprint, null, null });
-                        string upgrade = (string)refusal.Invoke(null, new object[] { blueprint, new ItemEntityWeapon(blueprint), null });
+                        string create = (string)refusal.Invoke(null, new object[] { blueprint, null });
+                        string upgrade = (string)refusal.Invoke(null, new object[] { blueprint, new ItemEntityWeapon(blueprint) });
                         types[kind] = new JObject { ["create"] = create ?? "allowed", ["upgrade"] = upgrade ?? "allowed" };
                         Expect((create == null) == (kind == "Pistol") && (upgrade == null) == (kind != "AdvancedRevolver"), kind + " crafting rules are wrong: " + types[kind]);
                     }
@@ -646,8 +666,7 @@ namespace KmgLoaderCompatHarness
                 BlueprintBuff[] forms = ResourcesLibrary.GetBlueprints<BlueprintBuff>().Where(buff => buff.ComponentsArray.OfType<Kingmaker.UnitLogic.Buffs.Polymorph>().Any())
                     .OrderBy(buff => buff.name, StringComparer.Ordinal).ToArray();
                 foreach (HeldBonus bonus in named)
-                    foreach (object w in ThroughForms(new HeldBonus { Key = bonus.Key + "_copyInForms", Weapon = CraftedCopy(bonus.Weapon), Grant = bonus.Grant, Read = bonus.Read,
-                        Value = bonus.Value, OneHanded = bonus.OneHanded }, forms, false, from, to)) yield return w;
+                    foreach (object w in ThroughForms(bonus.On(bonus.Key + "_copyInForms", CraftedCopy(bonus.Weapon)), forms, false, from, to)) yield return w;
             }
             finally
             {

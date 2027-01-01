@@ -30,7 +30,9 @@ namespace KmgLoaderCompatHarness
 
         /// <summary>"begin": after payment, before anything is made. "removed": the original is gone, the result not yet in.
         /// "restoring": the same, and putting the original back reports an error too. "blocked": the same, and the original
-        /// is not let in at all. "stored": the result is in. "queued": the project is in the timer only. "estimate": the
+        /// is not let in at all. "stored": the result is in. "entered": the result is in the bag and not yet in its slot. "stuck":
+        /// the same, and the result cannot be taken out of the bag again. "unslotted": the same as "entered", and the original's
+        /// slot does not take it back. "queued": the project is in the timer only. "estimate": the
         /// project is complete.</summary>
         internal static string Point;
         internal static readonly HashSet<BlueprintItem> For = new HashSet<BlueprintItem>();
@@ -55,6 +57,7 @@ namespace KmgLoaderCompatHarness
             harmony.Patch(typeof(GUILayout).GetMethod("Button", new[] { typeof(string), typeof(GUILayoutOption[]) }), null, own("OnButton"));
             harmony.Patch(main.Assembly.GetType("CraftMagicItems.UI.UnityModManager.UmmUiRenderer", true).GetMethod("RenderLabelRow", Any), own("OnLabel"), null);
             harmony.Patch(typeof(ItemsCollection).GetMethod("Add", new[] { typeof(ItemEntity), typeof(bool) }), own("BeforeAdd"), own("AfterAdd"));
+            harmony.Patch(typeof(ItemsCollection).GetMethod("Remove", new[] { typeof(ItemEntity), typeof(int) }), own("BeforeRemove"), null);
             harmony.Patch(typeof(ItemSlot).GetMethod("InsertItem", new[] { typeof(ItemEntity) }), own("BeforeInsert"), own("AfterInsert"));
             harmony.Patch(main.GetMethod("AddBattleLogMessage", Any), own("BeforeSay"), null);
             harmony.Patch(main.GetMethod("CalculateProjectEstimate", Any), own("BeforeEstimate"), null);
@@ -106,7 +109,7 @@ namespace KmgLoaderCompatHarness
         private static void Throw(string point)
         {
             Thrown++;
-            if (point != "restoring" && point != "blocked") Point = null;
+            if (!new[] { "restoring", "blocked", "stuck", "unslotted" }.Contains(point)) Point = null;
             throw new InvalidOperationException("harness fault: " + point);
         }
 
@@ -120,10 +123,16 @@ namespace KmgLoaderCompatHarness
 
         private static void BeforeAdd(ItemEntity __0) { if ((Point == "removed" || Point == "restoring" || Point == "blocked") && IsResult(__0) || Point == "blocked" && Originals.Contains(__0)) Throw(Point); }
 
-        private static void AfterAdd(ItemEntity __0) { if (Point == "restoring" && Originals.Contains(__0) || Point == "stored" && !inserting && IsResult(__0)) Throw(Point); }
+        private static void AfterAdd(ItemEntity __0) { if (Point == "restoring" && Originals.Contains(__0) || Point == "stored" && !inserting && IsResult(__0) || (Point == "entered" || Point == "stuck" || Point == "unslotted") && inserting && IsResult(__0)) Throw(Point); }
+
+        private static void BeforeRemove(ItemEntity __0) { if (Point == "stuck" && IsResult(__0)) Throw(Point); }
 
         // An item that goes straight into a hand is only in once the slot holds it.
-        private static void BeforeInsert() { inserting = true; }
+        private static void BeforeInsert(ItemEntity __0)
+        {
+            if (Point == "unslotted" && Originals.Contains(__0)) Throw(Point);
+            inserting = true;
+        }
 
         private static void AfterInsert(ItemEntity __0)
         {
@@ -147,7 +156,7 @@ namespace KmgLoaderCompatHarness
         private sealed class Books
         {
             internal long Money;
-            internal object[] Bag, Stash, Slots, Projects, Creations, Indexed;
+            internal object[] Bag, Stash, Slots, Projects, Creations, Indexed, Bonds;
             internal string[] Items;
 
             internal static Books Read(UnitEntityData caster, params ItemEntityWeapon[] weapons)
@@ -163,8 +172,9 @@ namespace KmgLoaderCompatHarness
                     Projects = DeedLifecycleProbe.Projects(caster, out object timer).Cast<object>().ToArray(),
                     Creations = ((IList)CraftMain().GetField("ItemCreationProjects", CraftAny).GetValue(null)).Cast<object>().ToArray(),
                     Indexed = index.Keys.Cast<object>().SelectMany(key => new[] { key, index[key] }).ToArray(),
+                    Bonds = Kingmaker.UI.Common.UIUtility.GetGroup(true).Select(unit => CraftCall("GetBondedItemComponentForCaster", unit.Descriptor, false)).SelectMany(bond => bond == null ? new object[2] : new[] { BondField(bond, "ownerItem").GetValue(bond), BondField(bond, "everyoneElseItem").GetValue(bond) }).ToArray(),
                     Items = player.Inventory.Concat(player.SharedStash).Select(item => item.Blueprint.AssetGuid + " x" + item.Count + " @" + item.InventorySlotIndex + " t" + item.Time.Ticks)
-                        .Concat(weapons.Select(item => Held(item) + " " + string.Join(",", item.Enchantments.Select(value => value.Blueprint.AssetGuid + "/" + value.EndTime)))).ToArray()
+                        .Concat(weapons.Select(item => Held(item) + " " + string.Join(",", item.EnchantmentsCollection.RawFacts.Cast<ItemEnchantment>().Select(value => value.Blueprint.AssetGuid + "/" + value.EndTime).OrderBy(value => value, StringComparer.Ordinal)))).ToArray()
                 };
             }
 
@@ -178,11 +188,14 @@ namespace KmgLoaderCompatHarness
                 Projects.SequenceEqual(now.Projects) ? null : "projects",
                 Creations.SequenceEqual(now.Creations) ? null : "creation list",
                 Indexed.SequenceEqual(now.Indexed) ? null : "upgrade index",
+                Bonds.SequenceEqual(now.Bonds) ? null : "bonds",
                 Items.SequenceEqual(now.Items) ? null : "item records: " + string.Join(" | ", Items.Except(now.Items).Take(3)) + " -> " + string.Join(" | ", now.Items.Except(Items).Take(3))
             }.Where(value => value != null).ToArray();
         }
 
         private static object CraftData(string name) => ((Array)CraftMain().GetField("ItemCraftingData", CraftAny).GetValue(null)).Cast<object>().Single(value => (string)Member(value, "Name") == name);
+
+        private static FieldInfo BondField(object bond, string name) => bond.GetType().GetField(name, CraftAny);
 
         private static object CraftSettings() => CraftMain().GetField("ModSettings", CraftAny).GetValue(null);
 
@@ -449,7 +462,7 @@ namespace KmgLoaderCompatHarness
                     bool once = fault == "removed";
                     Expect(seen == null && string.Join("", row["left"]) == (once ? "bde" : "bcde") && InBag(results[0]) && !InBag(ordinary) && InBag(results[2]) == once && creations.Contains(c) != once, "the mixed list did not go on after the failure: " + row);
                     Expect(finished(better) == 1 && finished(musket) == (once ? 1 : 0), "a finished item was not announced, or one that does not exist was: " + row);
-                    Expect(InBag(pistol) && !InBag(results[1]) && ReferenceEquals(index[pistol], b) && ReferenceEquals(index[away], d) && message(b).Contains("original is unchanged") && message(d).StartsWith("Waiting for the original") &&
+                    Expect(InBag(pistol) && !InBag(results[1]) && ReferenceEquals(index[pistol], b) && ReferenceEquals(index[away], d) && message(b).Contains("It is unchanged") && message(d).StartsWith("Waiting for the original") &&
                         JToken.DeepEquals(records, Held(pistol)) && Tokens(results[1]).Length == 0 && Infusion(results[1]) == null, "the failed project did not keep its pistol: " + row);
                     Expect(finished(copy) == 0, "a pistol was announced that was never handed over: " + row);
                     Expect((int)row["sourcePlace"][2] == (int)row["sourcePlace"][3], "the pistol moved in the bag: " + row);

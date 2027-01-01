@@ -41,6 +41,15 @@ namespace KmgLoaderCompatHarness
             public bool OneHanded;
             /// <summary>How often the bonus itself is on the wielder's statistic now; null where a hidden fact shows it.</summary>
             public Func<UnitEntityData, int> Applied;
+
+            /// <summary>The same bonus, measured the same way, on another weapon.</summary>
+            public HeldBonus On(string key, BlueprintItemWeapon weapon)
+            {
+                var same = (HeldBonus)MemberwiseClone();
+                same.Key = key;
+                same.Weapon = weapon;
+                return same;
+            }
         }
 
         private static string FormKind(Polymorph form)
@@ -139,6 +148,11 @@ namespace KmgLoaderCompatHarness
             int held = bonus.Read(unit, target);
             row["bonus"] = held - bare;
             Expect(held - bare == bonus.Value, bonus.Key + ": the bonus before any form is " + (held - bare));
+            // Read on the fact or the modifier itself: a changed total could come from the form.
+            if (bonus.Hidden == null && bonus.Applied == null) throw new InvalidOperationException(bonus.Key + ": nothing shows whether the bonus is on");
+            Func<int> present = () => bonus.Hidden != null ? unit.Descriptor.Progression.Features.Enumerable.Count(fact => ReferenceEquals(fact.Blueprint, bonus.Hidden)) : bonus.Applied(unit);
+            var seen = new JObject();
+            row["presentBeforeInAndAfter"] = seen;
             var lost = new JArray();
             var refused = new JArray();
             var tried = new JObject();
@@ -150,21 +164,26 @@ namespace KmgLoaderCompatHarness
             {
                 string kind = FormKind(form.ComponentsArray.OfType<Polymorph>().First());
                 if (!everyForm && tried[kind] != null) continue;
+                int before = present();
                 Buff buff = unit.Descriptor.AddBuff(form, unit, TimeSpan.FromHours(1));
                 bool changed = buff != null && unit.Body.IsPolymorphed;
                 foreach (object w in Frames(2)) yield return w;
                 // In a form that puts the weapon away the bonus has to go with it.
                 bool away = changed && (unit.Body.PrimaryHand.MaybeWeapon == null || !ReferenceEquals(unit.Body.PrimaryHand.MaybeWeapon.Blueprint, bonus.Weapon));
-                bool leaked = changed && (bonus.Hidden != null && unit.Descriptor.HasFact(bonus.Hidden) || away && bonus.Applied != null && bonus.Applied(unit) != 0);
+                int inside = present();
+                bool leaked = changed && inside != 0 && (bonus.Hidden != null || away);
                 if (away) suppressed++;
                 if (buff != null) buff.Remove();
                 foreach (object w in Frames(2)) yield return w;
                 if (!changed) { refused.Add(form.name); continue; }
                 Expect(!unit.Body.IsPolymorphed, bonus.Key + ": " + form.name + " did not end");
                 Expect(!leaked, bonus.Key + ": the bonus stayed on in " + form.name);
+                int back = present();
+                seen[form.name] = new JArray(before, inside, back, away ? "weapon put away" : "weapon kept");
+                Expect(before == 1 && back == 1, bonus.Key + ": the bonus was on " + before + " times before " + form.name + " and " + back + " times after it");
                 tried[kind] = (tried[kind] == null ? 0 : (int)tried[kind]) + 1;
                 // Some forms leave effects of their own behind, so the bonus is measured against another weapon each time.
-                int after = bonus.Read(unit, target), copies = bonus.Hidden == null ? 1 : unit.Descriptor.Progression.Features.Enumerable.Count(fact => ReferenceEquals(fact.Blueprint, bonus.Hidden));
+                int after = bonus.Read(unit, target), copies = back;
                 Equip(unit, other);
                 int without = bonus.Read(unit, target);
                 Wield(unit, bonus);
