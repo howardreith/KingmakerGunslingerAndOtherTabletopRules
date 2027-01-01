@@ -1,0 +1,55 @@
+{
+  "name": "slf-spellstrike",
+  "description": "Ranged Spellstrike with an empty firearm beside both Stolen Lands Fixes magus options; the check needs the same mods as its original session.",
+  "ownerMods": [
+    "CallOfTheWild",
+    "RacesUnleashed",
+    "TweakOrTreat",
+    "ZFavoredClass"
+  ],
+  "stolenLands": {
+    "distribution": "lab-774a7a94",
+    "folder": "AStolenLandsFixes"
+  },
+  "fixtureSaves": [
+    "KMCS_AFTER_NORMAL_012_MODONLY.zks"
+  ],
+  "launches": [
+    {
+      "label": "spellstrike",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]",
+          "TypeInitializationException"
+        ]
+      },
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "expectMods",
+            "match": "KingmakerGunslinger,CallOfTheWild,RacesUnleashed,TweakOrTreat,ZFavoredClass,KmgLoaderCompatHarness"
+          },
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "reporterSpellstrike",
+            "match": "reporterSpellstrike",
+            "invariants": {
+              "class": "abca4797366d4df0831a418eee39069a",
+              "grit": "9876b3e744dd422b9c259d19861ad222",
+              "product": "candidate"
+            },
+            "timeoutSeconds": 900
+          }
+        ]
+      }
+    }
+  ]
+}

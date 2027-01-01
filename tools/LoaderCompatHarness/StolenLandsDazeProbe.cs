@@ -37,7 +37,7 @@ namespace KmgLoaderCompatHarness
     /// is fixed by seeding the native generator as that saving throw starts; the rules themselves are untouched.
     /// "windows" in the step's values names what is expected: shared (both mods), own (Tabletop only), provider (SLF only).
     /// </summary>
-    internal sealed class StolenLandsDazeProbe : ScreenProbe, IOwnedProbe
+    internal sealed partial class StolenLandsDazeProbe : ScreenProbe, IOwnedProbe
     {
         private const string LillendGuid = "71a8adf916b4409680023e853d28583b", WizardGuid = "ba34257984f4c41408ce1dc2004e342e";
         private const string StateFile = "kmg-stolen-lands-persisted.json";
@@ -179,6 +179,9 @@ namespace KmgLoaderCompatHarness
                     case "turnBased": routine = TurnBasedScript(); break;
                     case "persistWrite": routine = PersistWriteScript(); break;
                     case "persistCheck": routine = PersistCheckScript(); break;
+                    case "tables": routine = TablesScript(); break;
+                    case "mechanics": routine = MechanicsScript(); break;
+                    case "animate": routine = AnimateScript(); break;
                     default: return Verdict("unknown script " + script);
                 }
             }
@@ -650,6 +653,12 @@ namespace KmgLoaderCompatHarness
                 rows.Add(row);
                 Watched mark = token["buff"].Type == JTokenType.Null ? null : Watch(target, Find<BlueprintBuff>((string)token["buff"]));
                 marks.Add(mark);
+                if (token["buff"].Type == JTokenType.Null)
+                {
+                    // Without Stolen Lands Fixes the native spell leaves nothing behind.
+                    Expect(Markers(target).Count == 0, row, "a marker appeared that was not saved");
+                    continue;
+                }
                 Expect(mark != null && mark.Marker.EndTime.Ticks == (long)token["endTicks"] && mark.Marker.Context?.MaybeCaster?.UniqueId == (string)token["caster"] && Markers(target).Count == 1, row, "the marker did not come back with its source and end");
                 if (mark == null) continue;
                 row["remaining"] = mark.End - Now();

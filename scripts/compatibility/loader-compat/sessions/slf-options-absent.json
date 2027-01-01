@@ -1,0 +1,58 @@
+{
+  "name": "slf-options-absent",
+  "description": "The same facts with this mod alone, to tell its own values from an interaction.",
+  "ownerMods": [],
+  "fixtureSaves": [
+    "KMCS_AFTER_NORMAL_012_MODONLY.zks"
+  ],
+  "launches": [
+    {
+      "label": "tables",
+      "conditions": {},
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgStolenLandsDaze",
+            "label": "tables",
+            "match": "tables",
+            "timeoutSeconds": 600,
+            "invariants": {
+              "windows": "own"
+            },
+            "continueOnFailure": true
+          },
+          {
+            "op": "kmgStolenLandsDaze",
+            "label": "mechanics",
+            "match": "mechanics",
+            "timeoutSeconds": 600,
+            "invariants": {
+              "windows": "own"
+            },
+            "continueOnFailure": true
+          }
+        ]
+      }
+    },
+    {
+      "label": "animate",
+      "conditions": {},
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgStolenLandsDaze",
+            "label": "animate",
+            "match": "animate",
+            "timeoutSeconds": 600,
+            "invariants": {
+              "windows": "own"
+            },
+            "continueOnFailure": true
+          }
+        ]
+      }
+    }
+  ]
+}

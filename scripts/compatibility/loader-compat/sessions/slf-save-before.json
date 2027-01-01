@@ -1,0 +1,30 @@
+{
+  "name": "slf-save-before",
+  "description": "A save written by the released v0.0.223 without Stolen Lands Fixes, for slf-old-save.",
+  "ownerMods": [],
+  "fixtureSaves": [
+    "KMCS_AFTER_NORMAL_012_MODONLY.zks"
+  ],
+  "launches": [
+    {
+      "label": "persist-write",
+      "conditions": {},
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgStolenLandsDaze",
+            "label": "persistWrite",
+            "match": "persistWrite",
+            "timeoutSeconds": 600,
+            "invariants": {
+              "windows": "own",
+              "save": "KMGSLF"
+            },
+            "continueOnFailure": true
+          }
+        ]
+      }
+    }
+  ]
+}

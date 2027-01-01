@@ -1,0 +1,36 @@
+{
+  "name": "slf-options-amethyst",
+  "description": "The one option that is off by default, switched on.",
+  "ownerMods": [],
+  "stolenLands": {
+    "distribution": "lab-774a7a94",
+    "folder": "AStolenLandsFixes",
+    "settings": {
+      "FixAmethystRingName": true
+    }
+  },
+  "fixtureSaves": [
+    "KMCS_AFTER_NORMAL_012_MODONLY.zks"
+  ],
+  "launches": [
+    {
+      "label": "tables",
+      "conditions": {},
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgStolenLandsDaze",
+            "label": "tables",
+            "match": "tables",
+            "timeoutSeconds": 600,
+            "invariants": {
+              "windows": "shared"
+            },
+            "continueOnFailure": true
+          }
+        ]
+      }
+    }
+  ]
+}
