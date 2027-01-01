@@ -179,10 +179,11 @@ namespace KmgLoaderCompatHarness
                 if (inTurns)
                 {
                     yield return Until("the draw to use the move action", () => actor.CombatState.Cooldown.MoveAction > 0f || Time.realtimeSinceStartup > realChanged + 8d, 20);
+                    yield return ReachRealSeconds(1f);
+                    // Only now, right before the click: the game soon ends a turn that has no action left.
                     if (item.NoStandard) actor.CombatState.Cooldown.StandardAction = 6f;
                     row["moveActionLeft"] = actor.HasMoveAction();
                     row["standardActionLeft"] = actor.HasStandardAction();
-                    yield return ReachRealSeconds(1f);
                 }
                 else if (item.Left != null)
                     yield return Until("the chosen point of the draw", () =>
