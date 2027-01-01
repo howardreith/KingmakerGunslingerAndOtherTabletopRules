@@ -22,8 +22,11 @@ namespace KingmakerGunslinger.ElementalRaces
     // floors. This does not classify material or claim that navigation is earth.
     internal static class ElementalTreacherousGroundRuntime
     {
-        // How far an aimed point may lie from the floor itself. A point in the air is no ground.
+        // How far an aimed point may lie below the floor's surface.
         internal const float ContactToleranceMeters = .1f;
+        // How far it may lie above. A creature can hover a little over the floor after a save is loaded, until it
+        // moves (0.4 m was measured), and a click on it aims at its place. The patch then lies on the floor below it.
+        internal const float HoverMeters = .5f;
         // Creatures, clicks and effects rest on the floor's colliders. The walkable triangles of an
         // authored area only follow that floor: in one hall they lie up to 0.8 m above or below it.
         // Storeys are farther apart than this. The triangle must still be straight above or below.
@@ -31,23 +34,25 @@ namespace KingmakerGunslinger.ElementalRaces
         private const float EndpointToleranceMeters = .005f;
 
         internal static bool TryTarget(UnitEntityData caster, TargetWrapper target,
-            BlueprintAbility ability, out ElementalGroundPoint ground)
+            BlueprintAbility ability, out ElementalGroundPoint ground, out Vector3 floor)
         {
             ground = default(ElementalGroundPoint);
+            floor = default(Vector3);
             if (caster == null || caster.View == null || caster.Descriptor.State.IsDead ||
                 target == null || target.Unit != null || ability == null ||
                 ability.Range != AbilityRange.Touch || ability.Type != AbilityType.Supernatural)
                 return false;
             ElementalGroundPoint origin;
-            if (!TryGround(caster.Position, out origin) || !TryGround(target.Point, out ground) ||
-                !BlackTentaclesGround.OnFloor(target.Point, ContactToleranceMeters)) return false;
+            if (!Finite(target.Point) || !TryGround(caster.Position, out origin) ||
+                !BlackTentaclesGround.FloorAt(target.Point, ContactToleranceMeters, HoverMeters, out floor) ||
+                !TryGround(floor, out ground)) return false;
             // Use the actual native touch command's distance, including the
             // caster's current size. No spell range or metamagic is introduced.
             float reach = new AbilityData(ability, caster.Descriptor).GetApproachDistance();
             return ElementalTreacherousPolicy.Eligible(true, Finite(reach) && reach >= 0 &&
-                Vector3.Distance(caster.Position, target.Point) <= reach,
+                Vector3.Distance(caster.Position, floor) <= reach,
                 LineOfSightGeometry.Instance != null &&
-                !LineOfSightGeometry.Instance.HasObstacle(caster.Position, target.Point, 0),
+                !LineOfSightGeometry.Instance.HasObstacle(caster.Position, floor, 0),
                 ConnectedSurface(origin, ground));
         }
 

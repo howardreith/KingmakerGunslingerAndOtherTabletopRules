@@ -26,7 +26,8 @@ namespace KingmakerGunslinger.ElementalRaces
         public bool CanTarget(UnitEntityData caster, TargetWrapper target)
         {
             ElementalGroundPoint ground;
-            return ElementalTreacherousGroundRuntime.TryTarget(caster, target, Ability, out ground);
+            UnityEngine.Vector3 floor;
+            return ElementalTreacherousGroundRuntime.TryTarget(caster, target, Ability, out ground, out floor);
         }
     }
 
@@ -75,11 +76,12 @@ namespace KingmakerGunslinger.ElementalRaces
             UnitEntityData caster = Context.MaybeCaster;
             if (caster == null || caster.Descriptor.State.IsDead || Area == null) return;
             ElementalGroundPoint ground;
-            if (!ElementalTreacherousGroundRuntime.TryTarget(caster, Target, Ability, out ground)) return;
+            UnityEngine.Vector3 floor;
+            if (!ElementalTreacherousGroundRuntime.TryTarget(caster, Target, Ability, out ground, out floor)) return;
             // Native commitment has already occurred once. Revalidate moving
             // obstacles/ground before spawning; never refund an accepted use.
-            // The patch lies on the floor that was touched, not on the walkable triangles near it.
-            Spawn(Context, Area, new TargetWrapper(Target.Point));
+            // The patch lies on the floor at the aimed place, not on the walkable triangles near it.
+            Spawn(Context, Area, new TargetWrapper(floor));
         }
         internal static AreaEffectEntityData Spawn(MechanicsContext context,
             BlueprintAbilityAreaEffect area, TargetWrapper point)

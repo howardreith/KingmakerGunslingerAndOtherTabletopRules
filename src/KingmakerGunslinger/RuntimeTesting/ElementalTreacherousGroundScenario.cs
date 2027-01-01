@@ -70,18 +70,24 @@ namespace KingmakerGunslinger.RuntimeTesting
                 Check(assertions, rows, "ground-contact-height-and-invalid-controls",
                     ElementalTreacherousGroundRuntime.TryGround(new Vector3(1, .09f, 0), out contact) &&
                     Math.Abs(contact.Position.y) < .001f &&
-                    !can(new Vector3(1, .11f, 0)) && !can(new Vector3(1, -1, 0)) &&
+                    !can(new Vector3(1, .55f, 0)) && !can(new Vector3(1, -.11f, 0)) && !can(new Vector3(1, -1, 0)) &&
                     !can(new Vector3(float.NaN, 0, 0)) && !can(new Vector3(float.PositiveInfinity, 0, 0)) &&
                     !ElementalTreacherousGroundRuntime.TryGround(new Vector3(17, 0, 0), out contact),
                     "contact is a verified 3D triangle point; floating, below-floor, nonfinite and off-mesh points fail closed");
+                // A creature that hovers after loading: a click on it aims at its place, and the patch has to lie on the floor below.
+                ElementalGroundPoint under; Vector3 floor;
+                bool hover = ElementalTreacherousGroundRuntime.TryTarget(caster, new TargetWrapper(new Vector3(1, .4f, 0)), ability, out under, out floor);
+                Check(assertions, rows, "ground-hovering-place-lands-on-the-floor",
+                    hover && can(new Vector3(1, .4f, 0)) && Math.Abs(floor.y) < .001f && Math.Abs(floor.x - 1) < .001f,
+                    "a place .4 m above the floor is accepted, and its patch lies on the floor; floor=" + floor.ToString("F3"));
                 // Under the upper storey, beside it, and with the creature off the aimed point, so each answer has one cause.
                 var others = new List<string>();
                 var far = new[] { new Vector3(6, 0, 10), new Vector3(-6, 0, 10), new Vector3(12, 0, 6), new Vector3(-12, 0, 8), new Vector3(0, 0, 12),
                     new Vector3(6, 0, -10), new Vector3(-6, 0, -10), new Vector3(12, 0, -6), new Vector3(-12, 0, -8), new Vector3(0, 0, -12) };
                 Vector3 place;
-                float raised = ClearOffset(others, new[] { Vector3.zero }, new[] { .6f, .5f, .7f, .4f }, out place);
+                float raised = ClearOffset(others, new[] { Vector3.zero }, new[] { .6f, .7f, .8f }, out place);
                 string above = FloorOffset(caster, subject, can, place, raised), places = "+" + raised + " at " + place;
-                float lowered = ClearOffset(others, far, new[] { -.6f, -.5f, -.7f, -.4f }, out place);
+                float lowered = ClearOffset(others, far, new[] { -.6f, -.7f, -.8f }, out place);
                 string below = FloorOffset(caster, subject, can, place, lowered); places += "|" + lowered + " at " + place;
                 float storey = ClearOffset(others, far, new[] { 1.4f, 1.3f, 1.5f }, out place);
                 string level = FloorOffset(caster, subject, can, place, storey); places += "|+" + storey + " at " + place;
@@ -201,8 +207,8 @@ namespace KingmakerGunslinger.RuntimeTesting
             foreach (float offset in offsets)
                 foreach (Vector3 place in places)
                 {
-                    // The layers of the rule's own ray, and a little more than its tolerance.
-                    string[] found = new[] { 0f, .2f, offset }.SelectMany(height => Physics.RaycastAll(place + new Vector3(1, height + .15f, 0), Vector3.down, .3f, 0x200101))
+                    // The layers of the rule's own ray, and a little more than its reach. At the floor's own height that floor is the nearest anyway.
+                    string[] found = new[] { 0f, .55f, offset }.SelectMany(height => Physics.RaycastAll(place + new Vector3(1, height + .15f, 0), Vector3.down, height == 0 ? .3f : .7f, 0x200101))
                         .Where(hit => hit.collider != null && hit.collider.gameObject.name != "KMG_Runtime_Nereid_Navigation" &&
                             hit.collider.GetComponentInParent<Kingmaker.View.UnitEntityView>() == null)
                         .Select(hit => hit.collider.gameObject.name + " (layer " + hit.collider.gameObject.layer + ") at height " + hit.point.y.ToString("0.00"))
@@ -215,7 +221,7 @@ namespace KingmakerGunslinger.RuntimeTesting
         }
 
         // The graph's own triangles are moved, the floor's collider stays: what an authored hall looks like to this rule.
-        // Lists what was accepted: the floor itself, a point at the triangles' height, a point .2 m up, and whether both creatures share a patch.
+        // Lists what was accepted: the floor itself, a point at the triangles' height, a point .55 m up, and whether both creatures share a patch.
         private static string FloorOffset(UnitEntityData caster, UnitEntityData subject, Func<Vector3, bool> can, Vector3 place, float offset)
         {
             var graph = (NavMeshGraph)AstarPath.active.graphs[0];
@@ -231,7 +237,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                 PlaceTerrainActor(caster, place);
                 PlaceTerrainActor(subject, place + new Vector3(0, 0, 1.2f));
                 return string.Join(",", new[] { can(place + Vector3.right) ? "floor" : null, can(place + new Vector3(1, offset, 0)) ? "triangles" : null,
-                    can(place + new Vector3(1, .2f, 0)) ? "air" : null,
+                    can(place + new Vector3(1, .55f, 0)) ? "air" : null,
                     offset < 1 && ElementalTreacherousGroundRuntime.SamePatchGround(place + Vector3.right, subject.Position) ? "patch" : null }
                     .Where(value => value != null).ToArray());
             }

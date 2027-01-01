@@ -110,8 +110,12 @@ namespace KmgLoaderCompatHarness
                 ["besideWalkable"] = Math.Round(new Vector2(point.x - near.clampedPosition.x, point.z - near.clampedPosition.z).magnitude, 3) };
         }
 
-        private static bool OnFloor(Vector3 point, float tolerance) =>
-            (bool)Product("KingmakerGunslinger.Spells.BlackTentacles.BlackTentaclesGround").GetMethod("OnFloor", Any).Invoke(null, new object[] { point, tolerance });
+        // The floor that the rule finds for this place, or nothing.
+        private static Vector3? FloorAt(Vector3 point)
+        {
+            var arguments = new object[] { point, 0.1f, 0.5f, null };
+            return (bool)Product("KingmakerGunslinger.Spells.BlackTentacles.BlackTentaclesGround").GetMethod("FloorAt", Any).Invoke(null, arguments) ? (Vector3?)arguments[3] : null;
+        }
 
         // Every condition of the rule that this spot fails, each asked on its own. None means that the rule has to accept it.
         private static JArray Refusals(UnitEntityData caster, AbilityData ability, Vector3 point)
@@ -122,7 +126,8 @@ namespace KmgLoaderCompatHarness
             var reasons = new JArray();
             if (!origin) reasons.Add("no walkable ground under the caster");
             if (!target) reasons.Add("no walkable ground above or below the spot");
-            if (!OnFloor(point, 0.1f)) reasons.Add("no floor at the spot");
+            if (FloorAt(point) == null) reasons.Add("no floor at the spot");
+            point = FloorAt(point) ?? point;
             if (Vector3.Distance(caster.Position, point) > ability.GetApproachDistance()) reasons.Add("out of reach");
             if (Kingmaker.Visual.FogOfWar.LineOfSightGeometry.Instance.HasObstacle(caster.Position, point, 0)) reasons.Add("something stands between");
             if (origin && target && !(bool)ground.GetMethod("ConnectedSurface", Any).Invoke(null, new[] { from[1], to[1] })) reasons.Add("no straight walkable way");
@@ -197,7 +202,9 @@ namespace KmgLoaderCompatHarness
             {
                 JObject row = GroundAt(unit.Position);
                 row["unit"] = unit.Blueprint.name;
-                row["onFloor"] = OnFloor(unit.Position, 0.1f);
+                Vector3? floor = FloorAt(unit.Position);
+                row["onFloor"] = floor != null;
+                row["aboveFloor"] = floor == null ? null : (JToken)Math.Round(unit.Position.y - floor.Value.y, 3);
                 return row;
             }));
             Expect(rows["standing"].All(row => (bool)row["taken"] && (bool)row["onFloor"]), "the place of a standing creature is no ground to the rule: " +
@@ -221,8 +228,9 @@ namespace KmgLoaderCompatHarness
                 yield return GameSeconds(0.3);
                 JObject survey = GroundSurvey(main, aimed, out accepted);
                 survey["metersFromHome"] = Math.Round((main.Position - home).magnitude, 1);
-                survey["casterOnFloor"] = OnFloor(main.Position, 0.1f);
+                survey["casterAboveFloor"] = FloorAt(main.Position) == null ? null : (JToken)Math.Round(main.Position.y - FloorAt(main.Position).Value.y, 3);
                 surveys.Add(survey);
+                Expect(survey["refusals"].Children<JProperty>().All(one => one.Name == "out of reach"), "a spot on real ground is refused: " + survey["refusals"].ToString(Newtonsoft.Json.Formatting.None));
                 Expect((int)survey["unexplained"] == 0, survey["unexplained"] + " spots are refused without a reason or accepted against one");
                 if (accepted != null && castAt == null) { castFrom = main.Position; castAt = accepted; }
             }
