@@ -75,12 +75,21 @@ namespace KingmakerGunslinger.RuntimeTesting
                     !ElementalTreacherousGroundRuntime.TryGround(new Vector3(17, 0, 0), out contact),
                     "contact is a verified 3D triangle point; floating, below-floor, nonfinite and off-mesh points fail closed");
                 // Under the upper storey, beside it, and with the creature off the aimed point, so each answer has one cause.
-                string above = FloorOffset(caster, subject, can, Vector3.zero, .6f), below = FloorOffset(caster, subject, can, new Vector3(6, 0, 10), -.6f),
-                    level = FloorOffset(caster, subject, can, new Vector3(6, 0, -10), 1.4f);
+                var others = new List<string>();
+                var far = new[] { new Vector3(6, 0, 10), new Vector3(-6, 0, 10), new Vector3(12, 0, 6), new Vector3(-12, 0, 8), new Vector3(0, 0, 12),
+                    new Vector3(6, 0, -10), new Vector3(-6, 0, -10), new Vector3(12, 0, -6), new Vector3(-12, 0, -8), new Vector3(0, 0, -12) };
+                Vector3 place;
+                float raised = ClearOffset(others, new[] { Vector3.zero }, new[] { .6f, .5f, .7f, .4f }, out place);
+                string above = FloorOffset(caster, subject, can, place, raised), places = "+" + raised + " at " + place;
+                float lowered = ClearOffset(others, far, new[] { -.6f, -.5f, -.7f, -.4f }, out place);
+                string below = FloorOffset(caster, subject, can, place, lowered); places += "|" + lowered + " at " + place;
+                float storey = ClearOffset(others, far, new[] { 1.4f, 1.3f, 1.5f }, out place);
+                string level = FloorOffset(caster, subject, can, place, storey); places += "|+" + storey + " at " + place;
                 Check(assertions, rows, "ground-walkable-triangles-beside-the-floor",
                     above == "floor,patch" && below == "floor,patch" && level == "",
-                    "authored areas: triangles .6 m above or below the floor still make it walkable ground; 1.4 m is another level;" +
-                    "accepted at +.6=" + above + ";at -.6=" + below + ";at +1.4=" + level);
+                    "authored areas: triangles a good half metre above or below the floor still make it walkable ground; 1.4 m is another level;" +
+                    "accepted above=" + above + ";below=" + below + ";another level=" + level + ";triangles moved by " + places +
+                    ";left out for another floor there=" + string.Join("|", others.ToArray()));
                 PlaceTerrainActor(caster, Vector3.zero);
                 float reach = data.GetApproachDistance();
                 Check(assertions, rows, "ground-native-touch-boundary",
@@ -183,6 +192,26 @@ namespace KingmakerGunslinger.RuntimeTesting
         private static void AddMissingProvider(UnitEntityData caster, ElementalAlternateTraitBlueprints trait, BlueprintFeature provider)
         {
             if (!caster.Descriptor.HasFact(trait.Provider)) caster.Descriptor.AddFact(provider);
+        }
+
+        // The main menu has things of its own. A surface among them is a floor to the rule, rightly so. An answer has one cause only where no
+        // such surface lies at a height that is aimed at. Takes the first place and offset without one, and names what lay at the others.
+        private static float ClearOffset(ICollection<string> others, Vector3[] places, float[] offsets, out Vector3 chosen)
+        {
+            foreach (float offset in offsets)
+                foreach (Vector3 place in places)
+                {
+                    // The layers of the rule's own ray, and a little more than its tolerance.
+                    string[] found = new[] { 0f, .2f, offset }.SelectMany(height => Physics.RaycastAll(place + new Vector3(1, height + .15f, 0), Vector3.down, .3f, 0x200101))
+                        .Where(hit => hit.collider != null && hit.collider.gameObject.name != "KMG_Runtime_Nereid_Navigation" &&
+                            hit.collider.GetComponentInParent<Kingmaker.View.UnitEntityView>() == null)
+                        .Select(hit => hit.collider.gameObject.name + " (layer " + hit.collider.gameObject.layer + ") at height " + hit.point.y.ToString("0.00"))
+                        .Distinct().ToArray();
+                    chosen = place;
+                    if (found.Length == 0) return offset;
+                    others.Add(offset + " at " + place + ": " + string.Join(", ", found));
+                }
+            throw new InvalidOperationException("Another floor lies at every aimed height: " + string.Join("|", others.ToArray()));
         }
 
         // The graph's own triangles are moved, the floor's collider stays: what an authored hall looks like to this rule.
