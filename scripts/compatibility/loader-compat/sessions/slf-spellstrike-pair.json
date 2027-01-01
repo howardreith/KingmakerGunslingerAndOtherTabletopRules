@@ -1,12 +1,7 @@
 {
-  "name": "slf-spellstrike",
-  "description": "Ranged Spellstrike with an empty firearm beside both Stolen Lands Fixes magus options; the check needs the same mods as its original session.",
-  "ownerMods": [
-    "CallOfTheWild",
-    "RacesUnleashed",
-    "TweakOrTreat",
-    "ZFavoredClass"
-  ],
+  "name": "slf-spellstrike-pair",
+  "description": "Only the two mods: an Eldritch Archer with a pistol, its ammunition, reloads, damage and refused orders.",
+  "ownerMods": [],
   "stolenLands": {
     "distribution": "nexus-512-1.0.0",
     "folder": "AStolenLandsFixes"
@@ -17,36 +12,38 @@
   "launches": [
     {
       "label": "spellstrike",
+      "conditions": {},
       "gameArguments": [
         "locale=enGB"
       ],
       "expectLog": {
-        "present": [
-          "[blueprints][initialize.complete]"
+        "once": [
+          "[blueprints][initialize.start]",
+          "[blueprints][initialize.complete]",
+          "stolen-lands-daze.settled"
         ],
         "absent": [
-          "[initialize.root-cause]",
-          "[initialize.failed]",
-          "TypeInitializationException"
+          "initialize.failed",
+          "initialize.root-cause",
+          "rollback",
+          "stolen-lands-daze.unavailable",
+          "Error while loading Harmony patches"
         ]
       },
       "harness": {
         "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
         "steps": [
           {
-            "op": "expectMods",
-            "match": "KingmakerGunslinger,CallOfTheWild,RacesUnleashed,TweakOrTreat,ZFavoredClass,KmgLoaderCompatHarness"
-          },
-          {
             "op": "kmgDeedLifecycle",
             "label": "reporterSpellstrike",
             "match": "reporterSpellstrike",
+            "timeoutSeconds": 900,
             "invariants": {
               "class": "abca4797366d4df0831a418eee39069a",
               "grit": "9876b3e744dd422b9c259d19861ad222",
               "product": "candidate"
             },
-            "timeoutSeconds": 900
+            "continueOnFailure": true
           }
         ]
       }

@@ -15,6 +15,7 @@ using Kingmaker.UnitLogic.Abilities.Components.Base;
 using Kingmaker.UnitLogic.Abilities.Components.TargetCheckers;
 using Kingmaker.UnitLogic.Buffs.Blueprints;
 using Kingmaker.UnitLogic.FactLogic;
+using Kingmaker.UnitLogic.Mechanics;
 using Kingmaker.UnitLogic.Mechanics.Actions;
 using Kingmaker.UnitLogic.Mechanics.Conditions;
 using Newtonsoft.Json.Linq;
@@ -110,7 +111,33 @@ namespace KmgLoaderCompatHarness
                 new { Name = "registered only", Change = (Action<Stage>)(stage => Buff(stage, StolenLandsObserver.Marker)), Expected = "unrecognized" },
                 new { Name = "no check when targeting", Change = (Action<Stage>)(stage => Wrap(stage, StolenLandsObserver.Marker, true, true, false)), Expected = "unrecognized" },
                 new { Name = "no check in the effect", Change = (Action<Stage>)(stage => Wrap(stage, StolenLandsObserver.Marker, true, false, true)), Expected = "unrecognized" },
-                new { Name = "no grant", Change = (Action<Stage>)(stage => Wrap(stage, StolenLandsObserver.Marker, false, true, true)), Expected = "unrecognized" }
+                new { Name = "no grant", Change = (Action<Stage>)(stage => Wrap(stage, StolenLandsObserver.Marker, false, true, true)), Expected = "unrecognized" },
+                new { Name = "wrapped the same way", Change = Grants((stage, saved, grant) => { }), Expected = "shared" },
+                new { Name = "granted on a made save", Change = Grants((stage, saved, grant) => { saved.Failed = Without(saved.Failed, grant); saved.Succeed = new ActionList { Actions = new GameAction[] { grant } }; }), Expected = "unrecognized" },
+                new { Name = "granted to the caster", Change = Grants((stage, saved, grant) => grant.ToCaster = true), Expected = "unrecognized" },
+                new { Name = "granted for one round", Change = Grants((stage, saved, grant) => grant.DurationValue = Lasts(DurationRate.Rounds, 1)), Expected = "unrecognized" },
+                new { Name = "granted for ten rounds", Change = Grants((stage, saved, grant) => grant.DurationValue = Lasts(DurationRate.Rounds, 10)), Expected = "shared" },
+                new { Name = "granted for two minutes", Change = Grants((stage, saved, grant) => grant.DurationValue = Lasts(DurationRate.Minutes, 2)), Expected = "unrecognized" },
+                new { Name = "granted as a part of the condition", Change = Grants((stage, saved, grant) => grant.AsChild = true), Expected = "unrecognized" },
+                new { Name = "granted for ever", Change = Grants((stage, saved, grant) => grant.Permanent = true), Expected = "unrecognized" },
+                new { Name = "without the spell's own condition", Change = Grants((stage, saved, grant) => saved.Failed = new ActionList { Actions = new GameAction[] { grant } }), Expected = "unrecognized" },
+                new { Name = "the condition outside the check", Change = (Action<Stage>)(stage =>
+                    {
+                        GameAction condition = null;
+                        Grants((same, saved, grant) => { condition = saved.Failed.Actions[0]; saved.Failed = new ActionList { Actions = new GameAction[] { grant } }; })(stage);
+                        AbilityEffectRunAction run = Effect(stage.Native);
+                        var outside = ScriptableObject.CreateInstance<ContextActionConditionalSaved>();
+                        outside.Succeed = new ActionList { Actions = new GameAction[0] };
+                        outside.Failed = new ActionList { Actions = new[] { condition } };
+                        run.Actions = new ActionList { Actions = run.Actions.Actions.Concat(new GameAction[] { outside }).ToArray() };
+                    }), Expected = "unrecognized" },
+                new { Name = "granted under a condition of its own", Change = Grants((stage, saved, grant) => saved.Failed = new ActionList { Actions = Without(saved.Failed, grant).Actions.Concat(Guard(Buff(stage, "0000000000000000000000000000a004"), new ActionList { Actions = new GameAction[] { grant } }).Actions).ToArray() }), Expected = "unrecognized" },
+                new { Name = "granted twice", Change = Grants((stage, saved, grant) => saved.Failed = new ActionList { Actions = saved.Failed.Actions.Concat(new GameAction[] { UnityEngine.Object.Instantiate(grant) }).ToArray() }), Expected = "unrecognized" },
+                new { Name = "another saving throw", Change = (Action<Stage>)(stage => { ApplyProvider(stage); Effect(stage.Native).SavingThrowType = Kingmaker.EntitySystem.Stats.SavingThrowType.Reflex; }), Expected = "unrecognized" },
+                new { Name = "the marker names another identity", Change = (Action<Stage>)(stage => { ApplyProvider(stage); Identify(stage.Library.BlueprintsByAssetId[StolenLandsObserver.Marker], "0000000000000000000000000000a005"); }), Expected = "unrecognized" },
+                // Half of the link is there already: only the other half may be added.
+                new { Name = "targeting already asks for this mod's marker", Change = (Action<Stage>)(stage => { ApplyProvider(stage); Refuse(stage, stage.OwnMarker); }), Expected = "shared" },
+                new { Name = "the effect already asks for this mod's marker", Change = (Action<Stage>)(stage => { ApplyProvider(stage); AbilityEffectRunAction run = Effect(stage.Native); run.Actions = Guard(stage.OwnMarker, run.Actions); }), Expected = "shared" }
             };
             var binding = new JObject();
             rows["binding"] = binding;
@@ -122,6 +149,7 @@ namespace KmgLoaderCompatHarness
                 one.Change(stage);
                 int nativeChecks = stage.Native.TargetCheckers.Length, ownChecks = stage.Own.TargetCheckers.Length;
                 string nativeBefore = Sha(stage.Native), ownBefore = Sha(stage.Own);
+                bool asked = Checks(stage.Native, stage.OwnMarker);
                 AbilityEffectRunAction donorRun = Effect(stage.Native);
                 string donorRunBefore = Text(donorRun);
                 string detail, disposition = Bind(product, stage, true, true, out detail);
@@ -138,7 +166,10 @@ namespace KmgLoaderCompatHarness
                 expect((bool)row["donorEffectUnchanged"], one.Name + ": the other mod's effect object was edited");
                 expect((disposition == "unrecognized") == (detail != null), one.Name + ": the diagnostic names " + (detail ?? "nothing"));
                 if (!shared) continue;
-                expect(stage.Native.TargetCheckers.Length == nativeChecks + 1 && stage.Own.TargetCheckers.Length == ownChecks, one.Name + ": the warm target caches were not renewed");
+                int nativeAdded = asked ? 0 : 1;
+                row["bothEffectsAsk"] = new JArray(Asks(stage.Native, stage.OwnMarker), Asks(stage.Own, stage.Library.BlueprintsByAssetId[StolenLandsObserver.Marker]));
+                expect((bool)row["bothEffectsAsk"][0] && (bool)row["bothEffectsAsk"][1], one.Name + ": an effect does not ask for the other marker exactly once");
+                expect(stage.Native.TargetCheckers.Length == nativeChecks + nativeAdded && stage.Own.TargetCheckers.Length == ownChecks, one.Name + ": the warm target caches were not renewed");
                 expect(Checks(stage.Native, stage.OwnMarker) && Checks(stage.Own, stage.Library.BlueprintsByAssetId[StolenLandsObserver.Marker]), one.Name + ": targeting does not ask for the other marker");
             }
 
@@ -261,16 +292,36 @@ namespace KmgLoaderCompatHarness
             {
                 var apply = (ContextActionApplyBuff)Foreign(stage);
                 apply.Buff = marker;
+                apply.DurationValue = Lasts(DurationRate.Minutes, 1);
                 Saved(stage).Failed = new ActionList { Actions = Saved(stage).Failed.Actions.Concat(new GameAction[] { apply }).ToArray() };
             }
             AbilityEffectRunAction run = Effect(stage.Native);
             if (guard) run.Actions = Guard(marker, run.Actions);
-            if (!targeting) return;
+            if (targeting) Refuse(stage, marker);
+        }
+
+        private static void Refuse(Stage stage, BlueprintBuff marker)
+        {
             var check = ScriptableObject.CreateInstance<AbilityTargetHasFact>();
             check.CheckedFacts = new BlueprintUnitFact[] { marker };
             check.Inverted = true;
             stage.Native.ComponentsArray = stage.Native.ComponentsArray.Concat(new BlueprintComponent[] { check }).ToArray();
         }
+
+        /// <summary>The same change as the other mod's, with its grant altered before the check goes around it.</summary>
+        private static Action<Stage> Grants(Action<Stage, ContextActionConditionalSaved, ContextActionApplyBuff> change)
+        {
+            return stage =>
+            {
+                ContextActionConditionalSaved saved = Saved(stage);
+                Wrap(stage, StolenLandsObserver.Marker, true, true, true);
+                change(stage, saved, (ContextActionApplyBuff)saved.Failed.Actions.Last());
+            };
+        }
+
+        private static ActionList Without(ActionList list, GameAction one) => new ActionList { Actions = list.Actions.Where(action => !ReferenceEquals(action, one)).ToArray() };
+
+        private static ContextDurationValue Lasts(DurationRate rate, int count) => new ContextDurationValue { Rate = rate, DiceType = Kingmaker.RuleSystem.DiceType.Zero, DiceCountValue = 0, BonusValue = count };
 
         private static GameAction Foreign(Stage stage)
         {
@@ -298,6 +349,20 @@ namespace KmgLoaderCompatHarness
         private static bool Checks(BlueprintAbility spell, BlueprintScriptableObject marker)
         {
             return spell.TargetCheckers.OfType<AbilityTargetHasFact>().Any(check => check.Inverted && check.CheckedFacts.Any(fact => ReferenceEquals(fact, marker)));
+        }
+
+        /// <summary>Whether the whole effect stands behind exactly one check for the marker.</summary>
+        private static bool Asks(BlueprintAbility spell, BlueprintScriptableObject marker)
+        {
+            int asked = 0;
+            ActionList list = Effect(spell).Actions;
+            while (list.Actions.Length == 1 && list.Actions[0] is Conditional)
+            {
+                var guard = (Conditional)list.Actions[0];
+                asked += (guard.ConditionsChecker.Conditions ?? new Condition[0]).OfType<ContextConditionHasBuff>().Count(one => one.Not && ReferenceEquals(one.Buff, marker));
+                list = guard.IfTrue;
+            }
+            return asked == 1;
         }
 
         // ---- the product ----

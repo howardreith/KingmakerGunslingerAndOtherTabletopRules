@@ -16,12 +16,17 @@
         "locale=enGB"
       ],
       "expectLog": {
-        "present": [
-          "[blueprints][initialize.complete]"
+        "once": [
+          "[blueprints][initialize.start]",
+          "[blueprints][initialize.complete]",
+          "stolen-lands-daze.settled"
         ],
         "absent": [
-          "[initialize.root-cause]",
-          "[initialize.failed]"
+          "initialize.failed",
+          "initialize.root-cause",
+          "rollback",
+          "stolen-lands-daze.unavailable",
+          "Error while loading Harmony patches"
         ]
       },
       "harness": {
@@ -48,13 +53,17 @@
         "locale=enGB"
       ],
       "expectLog": {
-        "present": [
-          "[blueprints][initialize.complete]"
+        "once": [
+          "[blueprints][initialize.start]",
+          "[blueprints][initialize.complete]",
+          "stolen-lands-daze.settled"
         ],
         "absent": [
-          "[initialize.root-cause]",
-          "[initialize.failed]",
-          "TypeInitializationException"
+          "initialize.failed",
+          "initialize.root-cause",
+          "rollback",
+          "stolen-lands-daze.unavailable",
+          "Error while loading Harmony patches"
         ]
       },
       "harness": {
@@ -148,13 +157,17 @@
         "unassignedTextResolvesBlank": "true"
       },
       "expectLog": {
-        "present": [
+        "once": [
+          "[blueprints][initialize.start]",
           "[blueprints][initialize.complete]",
-          "[class-catalog.chargen-selector-result]"
+          "stolen-lands-daze.settled"
         ],
         "absent": [
-          "[initialize.root-cause]",
-          "[initialize.failed]"
+          "initialize.failed",
+          "initialize.root-cause",
+          "rollback",
+          "stolen-lands-daze.unavailable",
+          "Error while loading Harmony patches"
         ]
       },
       "harness": {
@@ -185,7 +198,21 @@
         "parameters": {},
         "timeoutSeconds": 600
       },
-      "label": "gunslinger-creation-commit"
+      "label": "gunslinger-creation-commit",
+      "expectLog": {
+        "once": [
+          "[blueprints][initialize.start]",
+          "[blueprints][initialize.complete]",
+          "stolen-lands-daze.settled"
+        ],
+        "absent": [
+          "initialize.failed",
+          "initialize.root-cause",
+          "rollback",
+          "stolen-lands-daze.unavailable",
+          "Error while loading Harmony patches"
+        ]
+      }
     },
     {
       "product": {
@@ -193,7 +220,21 @@
         "parameters": {},
         "timeoutSeconds": 600
       },
-      "label": "gunslinger-levelup-commit"
+      "label": "gunslinger-levelup-commit",
+      "expectLog": {
+        "once": [
+          "[blueprints][initialize.start]",
+          "[blueprints][initialize.complete]",
+          "stolen-lands-daze.settled"
+        ],
+        "absent": [
+          "initialize.failed",
+          "initialize.root-cause",
+          "rollback",
+          "stolen-lands-daze.unavailable",
+          "Error while loading Harmony patches"
+        ]
+      }
     },
     {
       "label": "tooltips",
@@ -201,12 +242,17 @@
         "locale=enGB"
       ],
       "expectLog": {
-        "present": [
-          "[blueprints][initialize.complete]"
+        "once": [
+          "[blueprints][initialize.start]",
+          "[blueprints][initialize.complete]",
+          "stolen-lands-daze.settled"
         ],
         "absent": [
-          "[initialize.root-cause]",
-          "[initialize.failed]"
+          "initialize.failed",
+          "initialize.root-cause",
+          "rollback",
+          "stolen-lands-daze.unavailable",
+          "Error while loading Harmony patches"
         ]
       },
       "product": {

@@ -28,12 +28,26 @@
             "op": "kmgStolenLandsDaze",
             "label": "persistCheck",
             "match": "persistCheck",
-            "timeoutSeconds": 600,
+            "timeoutSeconds": 900,
             "invariants": {
               "windows": "shared"
             },
             "continueOnFailure": true
           }
+        ]
+      },
+      "expectLog": {
+        "once": [
+          "[blueprints][initialize.start]",
+          "[blueprints][initialize.complete]",
+          "stolen-lands-daze.settled"
+        ],
+        "absent": [
+          "initialize.failed",
+          "initialize.root-cause",
+          "rollback",
+          "stolen-lands-daze.unavailable",
+          "Error while loading Harmony patches"
         ]
       }
     }

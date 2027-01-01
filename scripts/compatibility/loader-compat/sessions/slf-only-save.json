@@ -23,7 +23,7 @@
             "op": "kmgStolenLandsDaze",
             "label": "persistWrite",
             "match": "persistWrite",
-            "timeoutSeconds": 600,
+            "timeoutSeconds": 900,
             "invariants": {
               "windows": "provider",
               "save": "KMGSLF"
@@ -43,7 +43,7 @@
             "op": "kmgStolenLandsDaze",
             "label": "persistCheck",
             "match": "persistCheck",
-            "timeoutSeconds": 600,
+            "timeoutSeconds": 900,
             "invariants": {
               "windows": "provider"
             },

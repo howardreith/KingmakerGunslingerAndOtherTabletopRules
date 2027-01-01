@@ -79,7 +79,14 @@ namespace KmgLoaderCompatHarness
                     ["passed"] = evt.IsPassed, ["spell"] = evt.Reason?.Context?.SourceAbility?.AssetGuid, ["caster"] = evt.Reason?.Caster?.UniqueId, ["at"] = Now() });
             }
 
-            public void OnEventAboutToTrigger(RuleSpellResistanceCheck evt) { }
+            /// <summary>Per target, whether its resistance holds against the next spells; one after another.</summary>
+            public readonly Dictionary<UnitEntityData, Queue<bool>> Resists = new Dictionary<UnitEntityData, Queue<bool>>();
+
+            public void OnEventAboutToTrigger(RuleSpellResistanceCheck evt)
+            {
+                Queue<bool> wanted;
+                if (evt.Target != null && Resists.TryGetValue(evt.Target, out wanted) && wanted.Count > 0) evt.IgnoreSpellResistance = !wanted.Dequeue();
+            }
 
             public void OnEventDidTrigger(RuleSpellResistanceCheck evt)
             {
@@ -126,6 +133,7 @@ namespace KmgLoaderCompatHarness
         private BlueprintAbility nativeSpell, ownSpell;
         private BlueprintBuff nativeEffect, ownEffect, marker, ownMarker;
         private int places;
+        private readonly Dictionary<string, bool> optionsBefore = new Dictionary<string, bool>();
 
         public StolenLandsDazeProbe(string directory, string label, string script, Dictionary<string, string> values) : base(directory, label)
         {
@@ -156,6 +164,7 @@ namespace KmgLoaderCompatHarness
                 Record["expectedWindows"] = Windows;
                 Record["cases"] = cases;
                 Record["events"] = trace.Rows;
+                Record["providerAtStart"] = StolenLandsObserver.ProviderState();
                 nativeSpell = Find<BlueprintAbility>(StolenLandsObserver.NativeDaze);
                 nativeEffect = Find<BlueprintBuff>(StolenLandsObserver.NativeBuff);
                 ownSpell = ResourcesLibrary.TryGetBlueprint(StolenLandsObserver.OwnDaze) as BlueprintAbility;
@@ -181,7 +190,10 @@ namespace KmgLoaderCompatHarness
                     case "persistCheck": routine = PersistCheckScript(); break;
                     case "tables": routine = TablesScript(); break;
                     case "mechanics": routine = MechanicsScript(); break;
-                    case "animate": routine = AnimateScript(); break;
+                    case "stance": routine = StanceScript(); break;
+                    case "speed": routine = SpeedScript(); break;
+                    case "compulsion": routine = CompulsionScript(); break;
+                    case "charge": routine = ChargeScript(); break;
                     case "undead": routine = UndeadScript(); break;
                     case "magus": routine = MagusScript(); break;
                     default: return Verdict("unknown script " + script);
@@ -206,6 +218,11 @@ namespace KmgLoaderCompatHarness
                 new KeyValuePair<string, Action>("events", () => { if (subscribed) EventBus.Unsubscribe(trace); subscribed = false; }),
                 new KeyValuePair<string, Action>("pause", () => Game.Instance.IsPaused = true)
             };
+            releases.Add(new KeyValuePair<string, Action>("options", () =>
+            {
+                Record["providerAtEnd"] = StolenLandsObserver.ProviderState();
+                foreach (var option in optionsBefore) StolenLandsObserver.Option(option.Key, option.Value);
+            }));
             if (turnBasedBefore.HasValue) releases.Add(new KeyValuePair<string, Action>("turn-based setting", RestoreTurnBased));
             if (!keepUnits) releases.Add(new KeyValuePair<string, Action>("units", () => UnitRemoval.Remove(spawned, unit => true, Remove, Registrations)));
             releases.Add(new KeyValuePair<string, Action>("quiet units", () => Quieting.Undo(quieted.Where(unit => !unit.Destroyed), unit => unit.IsBrainActive = true)));
@@ -217,6 +234,15 @@ namespace KmgLoaderCompatHarness
 
         private string Windows => values.TryGetValue("windows", out string named) ? named : "shared";
         private bool HasOwn => Windows != "provider";
+        private static bool Provided => StolenLandsObserver.Provider()?.Active == true;
+
+        /// <summary>Sets one of the other mod's options that it reads live, in memory only. The first value comes back at the end.</summary>
+        private void Option(string name, bool value)
+        {
+            if (!Provided) return;
+            bool before = StolenLandsObserver.Option(name, value);
+            if (!optionsBefore.ContainsKey(name)) optionsBefore[name] = before;
+        }
 
         /// <summary>Whether a window opened by one spell must refuse the other at targeting.</summary>
         private bool Refuses(bool firstOwn, bool secondOwn)
@@ -252,8 +278,11 @@ namespace KmgLoaderCompatHarness
                 BlueprintBuff expected = MarkerOf(first.Own);
                 Expect(On(target, first.Own ? ownEffect : nativeEffect) != null, row, "the first cast did not daze its target");
                 Expect(Saves(since, target) == 1, row, "the first cast made " + Saves(since, target) + " saving throws");
+                row["dazedCondition"] = target.Descriptor.State.HasCondition(UnitCondition.Dazed);
+                Expect((bool)row["dazedCondition"], row, "the first cast did not give the Dazed condition");
                 Watched mark = Watch(target, expected);
                 marks.Add(mark);
+                if (mark != null) OneMinute(mark, since, row);
                 Expect(mark != null == (expected != null), row, "the first cast's immunity marker is " + (mark == null ? "missing" : "unexpected"));
                 row["during"] = Refusal(second, target, spare, row, "during the effect", Refuses(first.Own, second.Own));
                 foreach (object wait in Attempt(first, second, target, row, "during")) yield return wait;
@@ -347,7 +376,7 @@ namespace KmgLoaderCompatHarness
             yield return Until("casters", ready, 30);
             Bind(actors);
             var pairs = Pairs(actors);
-            List<UnitEntityData> targets = Targets(pairs.Count * 5, 4, true, out ready);
+            List<UnitEntityData> targets = Targets(pairs.Count * 6, 4, true, out ready);
             yield return Until("targets", ready, 30);
             int next = 0;
             foreach (Actor[] pair in pairs)
@@ -414,8 +443,25 @@ namespace KmgLoaderCompatHarness
                 yield return Until("both casts", () => castOne.ExecutionProcess.IsEnded && castTwo.ExecutionProcess.IsEnded, 20);
                 row["events"] = Since(since, target);
                 row["markers"] = Describe(target);
-                Expect(On(target, second.Own ? ownEffect : nativeEffect) != null, row, "the second cast did not daze after the first was saved against");
-                Expect(Markers(target).Count == (MarkerOf(second.Own) == null ? 0 : 1), row, "there are " + Markers(target).Count + " markers after one successful cast");
+                OnlySecond(second, target, since, row, new[] { true, false });
+
+                // The first one is resisted: no saving throw, nothing left, and again the second is as good as a first.
+                target = targets[next++];
+                row = new JObject { ["pair"] = first.Name + " then " + second.Name, ["as"] = "the first is resisted", ["target"] = target.UniqueId };
+                cases.Add(row);
+                target.Descriptor.Ensure<UnitPartSpellResistance>().AddResistance(1000, null, null);
+                trace.Resists[target] = new Queue<bool>(new[] { true, false });
+                since = trace.Rows.Count;
+                Naturals(target, 2);
+                castOne = Rulebook.Trigger(new RuleCastSpell(first.Spell, new TargetWrapper(target)));
+                castTwo = Rulebook.Trigger(new RuleCastSpell(second.Spell, new TargetWrapper(target)));
+                yield return Until("both casts", () => castOne.ExecutionProcess.IsEnded && castTwo.ExecutionProcess.IsEnded, 20);
+                row["events"] = Since(since, target);
+                row["markers"] = Describe(target);
+                bool[] resisted = trace.Rows.Skip(since).Where(token => (string)token["kind"] == "resistance" && (string)token["unit"] == target.UniqueId).Select(token => (bool)token["resisted"]).ToArray();
+                row["resisted"] = new JArray(resisted.Cast<object>().ToArray());
+                Expect(resisted.SequenceEqual(new[] { true, false }), row, "the resistance did not stop exactly the first cast");
+                OnlySecond(second, target, since, row, new[] { false });
             }
         }
 
@@ -436,6 +482,29 @@ namespace KmgLoaderCompatHarness
             if (saves.HasValue) Expect(Saves(since, target) == saves.Value, row, Saves(since, target) + " saving throws were made");
         }
 
+        /// <summary>After two casts of which only the second could work: its daze and its marker alone, behind the wanted saving throws.</summary>
+        private void OnlySecond(Actor second, UnitEntityData target, int since, JObject row, bool[] passed)
+        {
+            bool[] saves = trace.Rows.Skip(since).Where(token => (string)token["kind"] == "save" && (string)token["unit"] == target.UniqueId).Select(token => (bool)token["passed"]).ToArray();
+            row["savesPassed"] = new JArray(saves.Cast<object>().ToArray());
+            Expect(saves.SequenceEqual(passed), row, "the saving throws were not the wanted ones");
+            row["dazedCondition"] = target.Descriptor.State.HasCondition(UnitCondition.Dazed);
+            Expect((bool)row["dazedCondition"] && On(target, second.Own ? ownEffect : nativeEffect) != null, row, "the second cast did not daze");
+            List<Buff> markers = Markers(target);
+            BlueprintBuff expected = MarkerOf(second.Own);
+            Expect(expected == null ? markers.Count == 0 : markers.Count == 1 && ReferenceEquals(markers[0].Blueprint, expected) && markers[0].Context?.MaybeCaster == second.Unit, row, "the marker is not the second caster's alone");
+            if (expected != null && markers.Count == 1) OneMinute(new Watched { Target = target, Marker = markers[0], End = markers[0].EndTime.TotalSeconds }, since, row);
+        }
+
+        /// <summary>The end of a window against the moment the game applied the marker, as the rule itself reported it.</summary>
+        private void OneMinute(Watched mark, int since, JObject row)
+        {
+            JToken given = trace.Rows.Skip(since).LastOrDefault(token => (string)token["kind"] == "apply" && (string)token["unit"] == mark.Target.UniqueId && (string)token["buff"] == mark.Marker.Blueprint.AssetGuid && !(bool)token["immune"]);
+            row["markerAppliedAt"] = given?["at"];
+            row["markerEndsAt"] = mark.End;
+            Expect(given != null && Math.Abs(mark.End - (double)given["at"] - Window) < 0.1, row, "the window does not last sixty seconds from the moment it was given");
+        }
+
         private static bool IsMarker(string guid) => guid == StolenLandsObserver.Marker || guid == StolenLandsObserver.OwnImmunity;
 
         // ---- D4: who can be dazed, and what a cast that does not daze leaves ----
@@ -449,16 +518,33 @@ namespace KmgLoaderCompatHarness
             {
                 List<UnitEntityData> small = Targets(4, 4, true, out ready);
                 yield return Until("targets", ready, 30);
-                UnitEntityData strong = Targets(1, 5, true, out ready)[0];
-                yield return Until("a target of more than four Hit Dice", ready, 30);
+                // The limit itself: humanoids of exactly four and exactly five Hit Dice.
+                UnitEntityData four = Targets(1, 4, true, out ready, true)[0];
+                yield return Until("a target of four Hit Dice", ready, 30);
+                UnitEntityData strong = Targets(1, 5, true, out ready, true)[0];
+                yield return Until("a target of five Hit Dice", ready, 30);
                 UnitEntityData beast = Targets(1, 4, false, out ready)[0];
                 yield return Until("a target that is no humanoid", ready, 30);
 
-                var legality = new JObject { ["caster"] = actor.Name, ["as"] = "legality", ["fourHitDiceOrLess"] = actor.Spell.CanTarget(new TargetWrapper(small[0])),
-                    ["moreThanFourHitDice"] = actor.Spell.CanTarget(new TargetWrapper(strong)), ["notHumanoid"] = actor.Spell.CanTarget(new TargetWrapper(beast)),
-                    ["strong"] = strong.Blueprint.name + " " + strong.Descriptor.Progression.CharacterLevel, ["beast"] = beast.Blueprint.name + " " + beast.Blueprint.Type?.name };
+                var legality = new JObject { ["caster"] = actor.Name, ["as"] = "legality", ["lowerHitDice"] = actor.Spell.CanTarget(new TargetWrapper(small[0])), ["fourHitDice"] = actor.Spell.CanTarget(new TargetWrapper(four)),
+                    ["fiveHitDice"] = actor.Spell.CanTarget(new TargetWrapper(strong)), ["notHumanoid"] = actor.Spell.CanTarget(new TargetWrapper(beast)),
+                    ["targets"] = new JArray(new[] { small[0], four, strong, beast }.Select(one => (object)(one.Blueprint.name + ", " + one.Descriptor.Progression.CharacterLevel + " HD, humanoid " + Humanoid(one))).ToArray()) };
                 cases.Add(legality);
-                Expect((bool)legality["fourHitDiceOrLess"] && !(bool)legality["moreThanFourHitDice"] && !(bool)legality["notHumanoid"], legality, "the legal targets changed");
+                Expect((bool)legality["lowerHitDice"] && (bool)legality["fourHitDice"] && !(bool)legality["fiveHitDice"] && !(bool)legality["notHumanoid"], legality, "the legal targets changed");
+
+                Expect(four.Descriptor.Progression.CharacterLevel == 4 && Humanoid(four) && strong.Descriptor.Progression.CharacterLevel == 5 && Humanoid(strong) && !Humanoid(beast) && beast.Descriptor.Progression.CharacterLevel <= 4, legality, "the targets are not what the case needs");
+
+                // The limit stands in targeting only, in the game and in both mods: a cast that is made past it still takes hold.
+                // That is recorded, not judged; what must hold is that a daze and its immunity come together.
+                int past = trace.Rows.Count;
+                Naturals(strong, 2);
+                RuleCastSpell forced = Rulebook.Trigger(new RuleCastSpell(actor.Spell, new TargetWrapper(strong)));
+                yield return Until("the cast past targeting", () => forced.ExecutionProcess.IsEnded, 20);
+                trace.Naturals.Remove(strong);
+                bool pastDazed = On(strong, actor.Own ? ownEffect : nativeEffect) != null;
+                var pastRow = new JObject { ["caster"] = actor.Name, ["as"] = "a cast past targeting at five Hit Dice", ["dazed"] = pastDazed, ["markers"] = Describe(strong), ["events"] = Since(past, strong) };
+                cases.Add(pastRow);
+                Expect(Markers(strong).Count == (pastDazed && MarkerOf(actor.Own) != null ? 1 : 0), pastRow, "the daze and its immunity did not come together");
 
                 var parameters = actor.Spell.CalculateParams();
                 legality["casterLevel"] = parameters.CasterLevel;
@@ -483,8 +569,16 @@ namespace KmgLoaderCompatHarness
                     Expect(Saves(since, target) == (kind == "resists" ? 0 : 1), row, Saves(since, target) + " saving throws");
                 }
 
-                foreach (UnitEntityData unit in small.Concat(new[] { strong, beast })) { spawned.Remove(unit); Remove(unit); }
+                foreach (UnitEntityData unit in small.Concat(new[] { four, strong, beast })) { spawned.Remove(unit); Remove(unit); }
             }
+        }
+
+        /// <summary>As the spell itself asks: a creature with none of the other type facts that its target checks name.</summary>
+        private bool Humanoid(UnitEntityData unit)
+        {
+            return !nativeSpell.ComponentsArray.OfType<Kingmaker.UnitLogic.Abilities.Components.TargetCheckers.AbilityTargetHasFact>().Where(check => check.Inverted).SelectMany(check => check.CheckedFacts)
+                .Concat(nativeSpell.ComponentsArray.OfType<Kingmaker.UnitLogic.Abilities.Components.TargetCheckers.AbilityTargetHasNoFactUnless>().SelectMany(check => check.CheckedFacts))
+                .Where(fact => !(fact is BlueprintBuff)).Any(fact => unit.Descriptor.HasFact(fact));
         }
 
         /// <summary>A fact that refuses both daze effects and nothing else. It exists only for this probe.</summary>
@@ -780,20 +874,21 @@ namespace KmgLoaderCompatHarness
         /// Hostile creatures of the game's own data: bandits of at most four, or at least five, Hit Dice, or wolves. Their
         /// Will is set to zero so that the seeded roll decides.
         /// </summary>
-        private List<UnitEntityData> Targets(int count, int hitDice, bool humanoid, out Func<bool> ready)
+        private List<UnitEntityData> Targets(int count, int hitDice, bool humanoid, out Func<bool> ready, bool exact = false)
         {
             UnitEntityData main = Game.Instance.Player.MainCharacter.Value;
             string wanted = humanoid ? "Bandit" : "Wolf";
+            string[] names = exact ? new[] { "Bandit", "Mercenary", "Guard", "Barbarian" } : new[] { wanted };
             var found = new List<UnitEntityData>();
-            foreach (BlueprintUnit blueprint in ResourcesLibrary.GetBlueprints<BlueprintUnit>().Where(unit => unit != null && unit.name.IndexOf(wanted, StringComparison.Ordinal) >= 0 && unit.name.IndexOf("Summon", StringComparison.Ordinal) < 0)
-                .OrderBy(unit => unit.name.Length).ThenBy(unit => unit.AssetGuid, StringComparer.Ordinal))
+            foreach (BlueprintUnit blueprint in ResourcesLibrary.GetBlueprints<BlueprintUnit>().Where(unit => unit != null && names.Any(name => unit.name.IndexOf(name, StringComparison.Ordinal) >= 0) && unit.name.IndexOf("Summon", StringComparison.Ordinal) < 0)
+                .OrderBy(unit => Array.FindIndex(names, name => unit.name.IndexOf(name, StringComparison.Ordinal) >= 0)).ThenBy(unit => unit.name.Length).ThenBy(unit => unit.AssetGuid, StringComparer.Ordinal))
             {
                 while (found.Count < count)
                 {
                     UnitEntityData unit = Game.Instance.EntityCreator.SpawnUnit(blueprint, main.Position + new Vector3(-4f + places % 7 * 1.4f, 0f, 4f + places / 7 % 3 * 1.2f), Quaternion.identity, Game.Instance.State.LoadedAreaState.MainState);
                     if (unit == null) break;
                     int level = unit.Descriptor.Progression.CharacterLevel;
-                    if (!unit.IsEnemy(main) || (hitDice == 4 ? level < 1 || level > 4 : level < 5) || unit.Descriptor.State.Size > Kingmaker.Enums.Size.Large)
+                    if (!unit.IsEnemy(main) || (exact ? level != hitDice || !Humanoid(unit) : hitDice == 4 ? level < 1 || level > 4 : level < 5) || unit.Descriptor.State.Size > Kingmaker.Enums.Size.Large)
                     {
                         Remove(unit);
                         break;

@@ -44,6 +44,7 @@ namespace KmgLoaderCompatHarness
         private string lastSaveLabel;
         private string craftedGuid;
         private ChargenClassScreenProbe chargenProbe;
+        private StolenLandsListsProbe listsProbe;
         private BuffUiProbe buffProbe;
         private OpportunityBuffUiProbe opportunityProbe;
         private TimedBuffProbe timedBuffProbe;
@@ -539,6 +540,19 @@ namespace KmgLoaderCompatHarness
                     string[] wrong = step.Invariants.Where(wanted => facts[wanted.Key] == null || !string.Equals(facts[wanted.Key].ToString(), wanted.Value, StringComparison.OrdinalIgnoreCase))
                         .Select(wanted => wanted.Key + " is " + (facts[wanted.Key] == null ? "unknown" : facts[wanted.Key].ToString()) + ", expected " + wanted.Value).ToArray();
                     return wrong.Length == 0 ? StepStatus.Done : Fail(string.Join("; ", wrong));
+                }
+
+                case "kmgStolenLandsLists":
+                {
+                    // "match" is creation (main menu) or levelUp (loaded save).
+                    if (listsProbe == null) listsProbe = new StolenLandsListsProbe(evidence.Directory, step.Label ?? stepIndex.ToString(), step.Match);
+                    string outcome;
+                    try { outcome = listsProbe.Poll(); }
+                    catch (Exception exception) { outcome = exception.ToString(); }
+                    if (outcome == null) return StepStatus.Running;
+                    result["kmgStolenLandsLists_" + (step.Label ?? stepIndex.ToString())] = listsProbe.Result;
+                    listsProbe = null;
+                    return outcome.Length == 0 ? StepStatus.Done : Fail(outcome);
                 }
 
                 case "kmgStolenLandsConstruction":

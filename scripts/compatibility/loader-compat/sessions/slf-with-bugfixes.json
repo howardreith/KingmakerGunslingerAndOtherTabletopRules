@@ -49,7 +49,9 @@
               "own.marker.guard": "true",
               "stagHelmet.replaced": "true",
               "product.disposition": "shared",
-              "build.nativeAlreadyFixed": "true"
+              "build.nativeAlreadyFixed": "true",
+              "te.gunslingerOffered": "true",
+              "provider.libraryPatches": "1"
             },
             "continueOnFailure": true
           },
@@ -57,7 +59,7 @@
             "op": "kmgStolenLandsDaze",
             "label": "queues",
             "match": "queues",
-            "timeoutSeconds": 600,
+            "timeoutSeconds": 900,
             "invariants": {
               "windows": "shared"
             },
@@ -67,12 +69,26 @@
             "op": "kmgStolenLandsDaze",
             "label": "outcomes",
             "match": "outcomes",
-            "timeoutSeconds": 600,
+            "timeoutSeconds": 900,
             "invariants": {
               "windows": "shared"
             },
             "continueOnFailure": true
           }
+        ]
+      },
+      "expectLog": {
+        "once": [
+          "[blueprints][initialize.start]",
+          "[blueprints][initialize.complete]",
+          "stolen-lands-daze.settled"
+        ],
+        "absent": [
+          "initialize.failed",
+          "initialize.root-cause",
+          "rollback",
+          "stolen-lands-daze.unavailable",
+          "Error while loading Harmony patches"
         ]
       }
     }

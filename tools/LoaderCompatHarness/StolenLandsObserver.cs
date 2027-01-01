@@ -89,6 +89,17 @@ namespace KmgLoaderCompatHarness
             return patch?.GetField("_initialized", Any)?.GetValue(null) is bool value ? (JToken)value : null;
         }
 
+        /// <summary>Changes one option of the running mod in memory and returns what it was.</summary>
+        internal static bool Option(string name, bool value)
+        {
+            object settings = Provider().Assembly.GetType("StolenLandsFixes.Main", true).GetProperty("Settings", Any).GetValue(null, null);
+            FieldInfo field = settings.GetType().GetField(name, BindingFlags.Instance | BindingFlags.Public);
+            if (field == null) throw new InvalidOperationException("Stolen Lands Fixes has no option " + name);
+            bool before = (bool)field.GetValue(settings);
+            field.SetValue(settings, value);
+            return before;
+        }
+
         internal static JObject ProviderState()
         {
             UnityModManager.ModEntry entry = Provider();
@@ -96,7 +107,7 @@ namespace KmgLoaderCompatHarness
             var state = new JObject
             {
                 ["present"] = true, ["enabled"] = entry.Enabled, ["active"] = entry.Active, ["loaded"] = entry.Loaded,
-                ["hasAssembly"] = entry.Assembly != null, ["version"] = entry.Info.Version, ["initialized"] = ProviderInitialized()
+                ["hasAssembly"] = entry.Assembly != null, ["mvid"] = entry.Assembly?.ManifestModule.ModuleVersionId.ToString(), ["version"] = entry.Info.Version, ["initialized"] = ProviderInitialized()
             };
             object settings = entry.Assembly?.GetType("StolenLandsFixes.Main", false)?.GetProperty("Settings", Any)?.GetValue(null, null);
             if (settings != null)
@@ -136,6 +147,14 @@ namespace KmgLoaderCompatHarness
                     SharedObjects(Get(library, OwnBuff), Get(library, NativeBuff)).Count,
                 ["stagHelmet.replaced"] = helmet != null && helmet.ComponentsArray.Any(component => component != null && component.GetType().Name == "StagHelmetInsightAttackBonus"),
                 ["product.disposition"] = Disposition(),
+                ["provider.mvid"] = provider["mvid"],
+                ["provider.libraryPatches"] = LibraryPatches().Count(patch => ((string)patch["owner"]).IndexOf(ProviderId, StringComparison.OrdinalIgnoreCase) >= 0),
+                // Ordinary content of this mod, and where its summons can be chosen.
+                ["te.gunslingerOffered"] = Kingmaker.Blueprints.Root.BlueprintRoot.Instance.Progression.CharacterClasses.Any(one => one != null && one.AssetGuid == "abca4797366d4df0831a418eee39069a"),
+                ["te.lillendOffered"] = library.GetAllBlueprints().OfType<BlueprintAbility>().Count(parent => parent.ComponentsArray != null && parent.ComponentsArray.OfType<AbilityVariants>()
+                    .Any(list => list.Variants != null && list.Variants.Any(variant => variant != null && variant.name.IndexOf("Lillend", StringComparison.Ordinal) >= 0))),
+                ["undead.summoning"] = string.Join(", ", new[] { "4b76d32feb089ad4499c3a1ce8e1ac27", "76a11b460be25e44ca85904d6806e5a3", "9b75cb3bd3108a24c81329a3734f2248", "43a1ea314c59c4a4eb2c193a1e17b805", "4c1556984f24e5c4282c6fcda832b7b2" }
+                    .Select(guid => Get(library, guid) as BlueprintAbility).Select(one => one == null ? "missing" : one.name + " " + ((one.SpellDescriptor & Kingmaker.Blueprints.Classes.Spells.SpellDescriptor.Summoning) != 0)).ToArray()),
                 ["library.identitiesOnce"] = new[] { OwnDaze, OwnBuff, OwnImmunity, OwnAi, OwnEligibility }.Count(guid =>
                     library.GetAllBlueprints().Count(blueprint => blueprint != null && blueprint.AssetGuid == guid) == 1)
             };

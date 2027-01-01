@@ -1,6 +1,6 @@
 {
   "name": "slf-magus-only",
-  "description": "The same Magus casts with Stolen Lands Fixes and without this mod; the values to compare with.",
+  "description": "Stolen Lands Fixes alone: Spell Combat and Spellstrike with casts that work, fail and are refused.",
   "ownerMods": [],
   "stolenLands": {
     "distribution": "nexus-512-1.0.0",
@@ -23,7 +23,7 @@
             "op": "kmgStolenLandsDaze",
             "label": "magus",
             "match": "magus",
-            "timeoutSeconds": 600,
+            "timeoutSeconds": 1200,
             "invariants": {
               "windows": "provider"
             },

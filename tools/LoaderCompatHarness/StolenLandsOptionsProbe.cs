@@ -20,6 +20,7 @@ using Kingmaker.Items;
 using Kingmaker.RuleSystem;
 using Kingmaker.RuleSystem.Rules;
 using Kingmaker.RuleSystem.Rules.Damage;
+using Kingmaker.UI.Common;
 using Kingmaker.UI.LevelUp.Phase;
 using Kingmaker.UnitLogic;
 using Kingmaker.UnitLogic.Abilities;
@@ -136,8 +137,7 @@ namespace KmgLoaderCompatHarness
             // Each part is judged on its own, so an error in one does not hide the others.
             var parts = new Dictionary<string, IEnumerator<object>>
             {
-                { "stalwart defender", StanceScript(unit, foe) }, { "movement", SpeedScript(unit) }, { "weapon training", TrainingScript(unit) },
-                { "stag helmet", HelmetScript(unit, ally, foe) }, { "protection", ProtectionScript(actors, ally, foe) }
+                { "weapon training", TrainingScript(unit, foe) }, { "stag helmet", HelmetScript(unit, ally, foe) }
             };
             foreach (var part in parts)
                 while (true)
@@ -154,86 +154,9 @@ namespace KmgLoaderCompatHarness
                 }
         }
 
-        private IEnumerator<object> StanceScript(UnitEntityData unit, UnitEntityData foe)
+        private IEnumerator<object> TrainingScript(UnitEntityData unit, UnitEntityData foe)
         {
-            // R1: one shared immunity from two sources, left in both orders.
-            foreach (string rage in HasProduct ? new[] { Rage, ControlledRage } : new[] { Rage })
-                foreach (bool stanceLast in new[] { false, true })
-                {
-                    string name = (rage == ControlledRage ? "te." : string.Empty) + "fortitude." + (stanceLast ? "rageEndsFirst." : "stanceEndsFirst.");
-                    Fact first = unit.Descriptor.AddFact(Find<BlueprintUnitFact>(StanceFortitude)), second = unit.Descriptor.AddFact(Find<BlueprintUnitFact>(RageFortitude));
-                    yield return GameSeconds(0.2);
-                    Fact(name + "powersOnly", Sick(unit));
-                    Buff stance = unit.Descriptor.AddBuff(Find<BlueprintBuff>(Stance), unit, null);
-                    yield return GameSeconds(0.2);
-                    Fact(name + "stance", Sick(unit));
-                    Buff raging = unit.Descriptor.AddBuff(Find<BlueprintBuff>(rage), unit, null);
-                    yield return GameSeconds(0.2);
-                    Fact(name + "both", Sick(unit));
-                    (stanceLast ? raging : stance).Remove();
-                    yield return GameSeconds(0.2);
-                    Fact(name + "afterFirstEnd", Sick(unit));
-                    yield return GameSeconds(6.5);
-                    Fact(name + "nextRound", Sick(unit));
-                    (stanceLast ? stance : raging).Remove();
-                    yield return GameSeconds(0.2);
-                    Fact(name + "afterBothEnd", Sick(unit));
-                    foreach (Buff left in unit.Descriptor.Buffs.RawFacts.OfType<Buff>().Where(buff => buff.Blueprint.AssetGuid == FortitudeBuff || buff.Blueprint.AssetGuid == "4b1f3dd0f61946249a654941fc417a89").ToArray()) left.Remove();
-                    unit.Descriptor.RemoveFact(first);
-                    unit.Descriptor.RemoveFact(second);
-                }
-
-            Fact reduction = unit.Descriptor.AddFact(Find<BlueprintUnitFact>(IncreasedReduction));
-            Fact("reduction.noStance", Reduced(unit, foe));
-            Buff again = unit.Descriptor.AddBuff(Find<BlueprintBuff>(Stance), unit, null);
-            yield return GameSeconds(0.2);
-            Fact("reduction.stance", Reduced(unit, foe));
-            again.Remove();
-            yield return GameSeconds(0.2);
-            Fact("reduction.stanceEnded", Reduced(unit, foe));
-            unit.Descriptor.RemoveFact(reduction);
-        }
-
-        private IEnumerator<object> SpeedScript(UnitEntityData unit)
-        {
-            // R9: movement in each armour, with the powers gained before and after it is put on. The fixture's own unit has no race.
-            BlueprintRace race = unit.Descriptor.Progression.Race ?? Find<BlueprintRace>("0a5d473ead98b0646b94495af250fdc4");
-            foreach (BlueprintRace worn in HasProduct ? new[] { race, Find<BlueprintRace>(Oread) } : new[] { race })
-            {
-                string name = worn.AssetGuid == Oread ? "te.speed.oread." : "speed.";
-                unit.Descriptor.Progression.SetRace(worn);
-                Fact(name + "noArmour", unit.Stats.Speed.ModifiedValue);
-                foreach (ArmorProficiencyGroup group in new[] { ArmorProficiencyGroup.Medium, ArmorProficiencyGroup.Heavy })
-                    foreach (bool powersFirst in new[] { false, true })
-                    {
-                        string row = name + group + (powersFirst ? ".powersFirst." : ".armourFirst.");
-                        var suit = new ItemEntityArmor(Armour(group));
-                        Fact swift = null, swifter = null;
-                        if (powersFirst) { swift = unit.Descriptor.AddFact(Find<BlueprintUnitFact>("f95f4f3a10917114c82bcbebc4d0fd36")); swifter = unit.Descriptor.AddFact(Find<BlueprintUnitFact>("0db9a2b013e8fc6409611c2a16ae56bc")); }
-                        unit.Body.Armor.InsertItem(suit);
-                        yield return GameSeconds(0.2);
-                        Fact(row + "worn", unit.Stats.Speed.ModifiedValue);
-                        if (!powersFirst)
-                        {
-                            swift = unit.Descriptor.AddFact(Find<BlueprintUnitFact>("f95f4f3a10917114c82bcbebc4d0fd36"));
-                            Fact(row + "swiftness", unit.Stats.Speed.ModifiedValue);
-                            swifter = unit.Descriptor.AddFact(Find<BlueprintUnitFact>("0db9a2b013e8fc6409611c2a16ae56bc"));
-                            Fact(row + "improved", unit.Stats.Speed.ModifiedValue);
-                        }
-                        unit.Body.Armor.RemoveItem();
-                        yield return GameSeconds(0.2);
-                        Fact(row + "takenOff", unit.Stats.Speed.ModifiedValue);
-                        unit.Descriptor.RemoveFact(swifter);
-                        unit.Descriptor.RemoveFact(swift);
-                        Fact(row + "powersGone", unit.Stats.Speed.ModifiedValue);
-                    }
-            }
-            unit.Descriptor.Progression.SetRace(race);
-        }
-
-        private IEnumerator<object> TrainingScript(UnitEntityData unit)
-        {
-            // R5: a typed bonus from the bracers beside a stronger one, and nothing left on the statistic.
+            // R5: a typed bonus from the bracers beside a stronger one, shown again and again, then really rolled. Nothing may stay behind.
             ModifiableValue attack = unit.Stats.AdditionalAttackBonus;
             int before = attack.Modifiers.Count();
             var weapons = new Dictionary<string, ItemEntityWeapon> { { "bow", Weapon("StandardLongbow") }, { "crossbow", Weapon("StandardHeavyCrossbow") } };
@@ -242,18 +165,67 @@ namespace KmgLoaderCompatHarness
                 weapons["te.pistol"] = new ItemEntityWeapon(Find<BlueprintItemWeapon>(Pistol));
                 weapons["te.nodachi"] = new ItemEntityWeapon(Find<BlueprintItemWeapon>(Nodachi));
             }
-            foreach (string stage in new[] { "bare", "bracers", "bracersAndStronger" })
+            foreach (bool on in Provided ? new[] { true, false } : new[] { true })
             {
-                if (stage == "bracers") unit.Body.Wrist.InsertItem(Find<BlueprintItem>("0e7a0b96f67660c4ca74786c187a02d2").CreateEntity());
-                ModifiableValue.Modifier stronger = stage == "bracersAndStronger" ? attack.AddModifier(5, (Kingmaker.Blueprints.GameLogicComponent)null, ModifierDescriptor.Competence) : null;
-                foreach (var weapon in weapons)
-                    Fact((weapon.Key.StartsWith("te.", StringComparison.Ordinal) ? weapon.Key.Replace("te.", "te.training.") : "training." + weapon.Key) + "." + stage,
-                        string.Join(",", Enumerable.Range(0, 3).Select(one => Rulebook.Trigger(new RuleCalculateAttackBonusWithoutTarget(unit, weapon.Value, 0)).Result.ToString()).ToArray()));
-                stronger?.Remove();
+                Option("FixWeaponGroupAttackBonus", on);
+                foreach (string stage in new[] { "bare", "bracers", "bracersAndStronger" })
+                {
+                    if (stage == "bracers") unit.Body.Wrist.InsertItem(Find<BlueprintItem>("0e7a0b96f67660c4ca74786c187a02d2").CreateEntity());
+                    ModifiableValue.Modifier stronger = stage == "bracersAndStronger" ? attack.AddModifier(5, (Kingmaker.Blueprints.GameLogicComponent)null, ModifierDescriptor.Competence) : null;
+                    foreach (var weapon in weapons)
+                    {
+                        string name = (weapon.Key.StartsWith("te.", StringComparison.Ordinal) ? weapon.Key.Replace("te.", "te.training.") : "training." + weapon.Key) + (on ? "." : ".off.") + stage;
+                        int held = attack.Modifiers.Count();
+                        // The sheet and its tooltip, four times; then the roll they announce, with its log line; then the sheet again.
+                        string[] shown = Enumerable.Range(0, 4).Select(one => Sheet(unit, weapon.Value)).ToArray();
+                        var bonus = Rulebook.Trigger(new RuleCalculateAttackBonus(unit, foe, weapon.Value, 0));
+                        StatModifiersBreakdown.Clear();
+                        StatModifiersBreakdown.AddAttackRule(bonus);
+                        string logged = Lines();
+                        string after = Sheet(unit, weapon.Value);
+                        Fact(name + ".shown", shown[0]);
+                        Fact(name + ".rolled", bonus.Result + " against the target; log: " + logged);
+                        Expect(shown.Concat(new[] { after }).Distinct().Count() == 1, new JObject { ["as"] = "weapon training", ["pair"] = name }, "the sheet changes when it is shown again: " + string.Join(" | ", shown.Concat(new[] { after }).Distinct().ToArray()));
+                        Expect(attack.Modifiers.Count() == held, new JObject { ["as"] = "weapon training", ["pair"] = name }, "showing or rolling left " + (attack.Modifiers.Count() - held) + " modifiers");
+                    }
+                    stronger?.Remove();
+                }
+                unit.Body.Wrist.RemoveItem();
             }
-            unit.Body.Wrist.RemoveItem();
+            Option("FixWeaponGroupAttackBonus", true);
             Fact("training.leftBehind", attack.Modifiers.Count() - before);
+
+            // Two training facts of unequal rank on one weapon that belongs to both groups.
+            Fact blades = unit.Descriptor.AddFact(Find<BlueprintUnitFact>("2a0ce0186af38ed419f47fce16f93c2a")), poles = unit.Descriptor.AddFact(Find<BlueprintUnitFact>("c062c6d16aecddc4ab67d9c783b2ad46"));
+            foreach (string stage in new[] { "blades1Poles1", "blades1Poles3", "blades4Poles3" })
+            {
+                while (poles.GetRank() < (stage == "blades1Poles1" ? 1 : 3)) ((Feature)poles).AddRank();
+                while (blades.GetRank() < (stage == "blades4Poles3" ? 4 : 1)) ((Feature)blades).AddRank();
+                var part = unit.Get<UnitPartWeaponTraining>();
+                var ranked = new Dictionary<string, ItemEntityWeapon> { { "training.ranks.greatsword.", Weapon("StandardGreatsword") }, { "training.ranks.glaive.", Weapon("StandardGlaive") } };
+                if (HasProduct) ranked["te.training.ranks.nodachi."] = weapons["te.nodachi"];
+                foreach (var weapon in ranked) Fact(weapon.Key + stage, "rank " + part.GetWeaponRank(weapon.Value) + ", " + Sheet(unit, weapon.Value));
+                if (HasProduct) Expect(part.GetWeaponRank(weapons["te.nodachi"]) == Math.Max(blades.GetRank(), poles.GetRank()), new JObject { ["as"] = "weapon training", ["pair"] = stage }, "the Nodachi does not use the greater rank");
+            }
+            unit.Descriptor.RemoveFact(blades);
+            unit.Descriptor.RemoveFact(poles);
             yield break;
+        }
+
+        /// <summary>The character sheet's own numbers for a weapon, and the lines of its attack tooltip.</summary>
+        private static string Sheet(UnitEntityData unit, ItemEntityWeapon weapon)
+        {
+            var shown = UIUtilityItem.GetAttackParametersEntity(weapon, unit.Descriptor, true);
+            StatModifiersBreakdown.Clear();
+            StatModifiersBreakdown.AddAttackRule(Rulebook.Trigger(new RuleCalculateAttackBonusWithoutTarget(unit, weapon, 0)));
+            return string.Join("/", shown.Attacks.Select(one => "+" + one).ToArray()) + ", damage " + shown.Damage + ": " + Lines();
+        }
+
+        private static string Lines()
+        {
+            object data = StatModifiersBreakdown.Build();
+            var lines = (System.Collections.IEnumerable)data.GetType().GetField("Bonuses", Any).GetValue(data);
+            return string.Join(", ", lines.Cast<object>().Select(one => string.Join(" ", one.GetType().GetFields(Any).Where(field => !field.IsStatic).Select(field => field.GetValue(one)?.ToString()).Where(text => !string.IsNullOrEmpty(text) && text != "None").ToArray())).OrderBy(text => text, StringComparer.Ordinal).ToArray());
         }
 
         private IEnumerator<object> HelmetScript(UnitEntityData unit, UnitEntityData ally, UnitEntityData foe)
@@ -298,48 +270,45 @@ namespace KmgLoaderCompatHarness
             Fact("helmet.flankedAfter", foe.CombatState.IsFlanked);
             if (HasProduct)
             {
+                // Whole attacks, in the order that matters: another wearer, the performer's shot without Ranged Feint, then the sword.
                 BlueprintBuff feint = Find<BlueprintBuff>(FeintTarget);
-                Fact("te.helmet.beforeFeint", Roll(unit, foe, sword));
+                Func<int> feints = () => foe.Descriptor.Buffs.RawFacts.OfType<Buff>().Count(buff => ReferenceEquals(buff.Blueprint, feint));
+                Func<UnitEntityData, ItemEntityWeapon, string> strike = (attacker, weapon) =>
+                {
+                    var made = Rulebook.Trigger(new RuleAttackWithWeapon(attacker, foe, weapon, 0));
+                    return "bonus " + made.AttackRoll.AttackBonus + ", flat-footed " + made.AttackRoll.IsTargetFlatFooted + ", feints left " + feints();
+                };
+                var ranged = feint.ComponentsArray.Select(one => one.GetType().GetField("RangedFeintFact", Any)?.GetValue(one)).OfType<BlueprintUnitFact>().FirstOrDefault();
+                Fact("te.helmet.rangedFeint", ranged == null ? "no such feat in this game" : ranged.name);
+                Fact otherHelmet = ally.Descriptor.AddFact(Find<BlueprintUnitFact>(HelmetFeature));
+                Fact("te.helmet.beforeFeint", strike(unit, sword));
+                Fact("te.helmet.otherBeforeFeint", strike(ally, sword));
                 foe.Descriptor.AddBuff(feint, unit, TimeSpan.FromSeconds(12));
                 for (int ask = 0; ask < 3; ask++) Rulebook.Trigger(new RuleCheckTargetFlatFooted(unit, foe));
-                Fact("te.helmet.feintedSword", Roll(unit, foe, sword));
-                helmet = Adds(unit, foe, helmet, "te.helmet.feintedSword.", () => sword);
-                helmet = Adds(unit, foe, helmet, "te.helmet.feintedPistol.", LoadedPistol);
-                Fact("te.helmet.feintedOther", Roll(ally, foe, sword));
-                Fact("te.helmet.feintsLeftAfterRolls", foe.Descriptor.Buffs.RawFacts.OfType<Buff>().Count(buff => ReferenceEquals(buff.Blueprint, feint)));
-                Fact("te.helmet.feintedAttack", Rulebook.Trigger(new RuleAttackWithWeapon(unit, foe, sword, 0)).AttackRoll.AttackBonus.ToString());
-                Fact("te.helmet.feintsLeftAfterAttack", foe.Descriptor.Buffs.RawFacts.OfType<Buff>().Count(buff => ReferenceEquals(buff.Blueprint, feint)));
-                Fact("te.helmet.afterFeint", Roll(unit, foe, sword));
-                Expect((int)facts["te.helmet.feintsLeftAfterRolls"] == 1, new JObject { ["as"] = "helmet", ["pair"] = "feint" }, "an attack roll alone used the feint up");
+                Fact("te.helmet.feintedOther", strike(ally, sword));
+                Fact("te.helmet.feintedShot", strike(unit, LoadedPistol()));
+                Expect(feints() == 1, new JObject { ["as"] = "helmet", ["pair"] = "feint" }, "another attacker or a shot without Ranged Feint used the feint up");
+                Fact("te.helmet.feintedSword", strike(unit, sword));
+                Expect(feints() == 0, new JObject { ["as"] = "helmet", ["pair"] = "feint" }, "the performer's blow left the feint");
+                Fact("te.helmet.afterFeint", strike(unit, sword));
+                if (ranged != null)
+                {
+                    Fact owned = unit.Descriptor.AddFact(ranged);
+                    foe.Descriptor.AddBuff(feint, unit, TimeSpan.FromSeconds(12));
+                    Fact("te.helmet.feintedShotWithFeat", strike(unit, LoadedPistol()));
+                    Expect(feints() == 0, new JObject { ["as"] = "helmet", ["pair"] = "feint" }, "a shot with Ranged Feint left the feint");
+                    unit.Descriptor.RemoveFact(owned);
+                }
+                // The same blow without the helmet on a feint of its own shows what the helmet adds.
+                unit.Descriptor.RemoveFact(helmet);
+                foe.Descriptor.AddBuff(feint, unit, TimeSpan.FromSeconds(12));
+                Fact("te.helmet.feintedSwordWithoutHelmet", strike(unit, sword));
+                helmet = unit.Descriptor.AddFact(Find<BlueprintUnitFact>(HelmetFeature));
+                ally.Descriptor.RemoveFact(otherHelmet);
             }
             Fact("helmet.leftBehind", attack.Modifiers.Count() - before);
             unit.Descriptor.RemoveFact(helmet);
             if (grit != null) unit.Descriptor.RemoveFact(grit);
-        }
-
-        private IEnumerator<object> ProtectionScript(List<Actor> actors, UnitEntityData ally, UnitEntityData foe)
-        {
-            // R4: kingdom protection against compulsions, asked for by a friend and by an enemy.
-            foreach (Actor caster in HasProduct ? new[] { actors[0], actors[2] } : new[] { actors[0] })
-                foreach (UnitEntityData target in new[] { ally, foe })
-                {
-                    string name = (caster.Own ? "te.protection.lillend." : "protection.wizard.") + (target == ally ? "friend." : "enemy.");
-                    Buff protection = target.Descriptor.AddBuff(Find<BlueprintBuff>(ArcaneProtection), target, null);
-                    var resistance = target.Descriptor.Get<UnitPartSpellResistance>();
-                    Fact(name + "immune", resistance != null && resistance.IsImmune(caster.Spell.CreateExecutionContext(new TargetWrapper(target))));
-                    BlueprintBuff daze = caster.Own ? ownEffect : nativeEffect;
-                    Buff applied = target.Descriptor.AddBuff(daze, caster.Unit, TimeSpan.FromSeconds(6));
-                    Fact(name + "effect", applied != null && On(target, daze) != null);
-                    foreach (Buff one in target.Descriptor.Buffs.RawFacts.OfType<Buff>().Where(buff => ReferenceEquals(buff.Blueprint, daze) || ReferenceEquals(buff.Blueprint, ownMarker)).ToArray()) one.Remove();
-                    protection?.Remove();
-                }
-            yield break;
-        }
-
-        private static string Sick(UnitEntityData unit)
-        {
-            return "sickened " + unit.Descriptor.State.HasConditionImmunity(UnitCondition.Sickened) + ", nauseated " + unit.Descriptor.State.HasConditionImmunity(UnitCondition.Nauseated) + ", buffs " +
-                unit.Descriptor.Buffs.RawFacts.OfType<Buff>().Count(buff => buff.Blueprint.AssetGuid == FortitudeBuff);
         }
 
         /// <summary>What twenty points of slashing damage do, and what the sheet lists.</summary>
@@ -387,93 +356,6 @@ namespace KmgLoaderCompatHarness
         private static ItemEntityWeapon Weapon(string name)
         {
             return new ItemEntityWeapon(ResourcesLibrary.GetBlueprints<BlueprintItemWeapon>().Where(one => one != null && one.name == name).OrderBy(one => one.AssetGuid, StringComparer.Ordinal).First());
-        }
-
-        // ---- R2: Animate Dead cast on a turn, now that it is a summoning spell ----
-
-        private IEnumerator<object> AnimateScript()
-        {
-            Record["facts"] = facts;
-            UnitEntityData main = Game.Instance.Player.MainCharacter.Value;
-            UnitEntityData wizard = Game.Instance.EntityCreator.SpawnUnit(BlueprintRoot.Instance.DefaultPlayerCharacter, main.Position + new Vector3(-2f, 0f, -2f), Quaternion.identity, Game.Instance.State.LoadedAreaState.MainState);
-            spawned.Add(wizard);
-            wizard.Descriptor.State.Immortality.Retain();
-            if (!wizard.Descriptor.IsTurnedOn) wizard.Descriptor.TurnOn();
-            wizard.Descriptor.Stats.Intelligence.BaseValue = 20;
-            var wizardClass = Find<BlueprintCharacterClass>(WizardGuid);
-            Level(wizard, wizardClass, 7);
-            List<UnitEntityData> foes = Targets(1, 4, true, out Func<bool> ready);
-            yield return Until("the units", () => ready() && wizard.IsInState && wizard.View != null, 30);
-            wizard.IsBrainActive = false;
-            var spell = Find<BlueprintAbility>(AnimateDead);
-            Spellbook book = wizard.Descriptor.DemandSpellbook(wizardClass);
-            int raised = 0;
-            while (book.CasterLevel < 7 && raised++ < 7) book.AddCasterLevel();
-            if (!book.IsKnown(spell)) book.AddKnown(4, spell, true);
-            book.Rest();
-            book.Memorize(new AbilityData(spell, book));
-            book.Rest();
-            SpellSlot slot = book.GetMemorizedSpells(4).FirstOrDefault(one => one.Spell != null && ReferenceEquals(one.Spell.Blueprint, spell) && one.Available);
-            if (slot == null) throw new InvalidOperationException("the wizard has no prepared Animate Dead");
-            Fact("descriptor.summoning", (spell.SpellDescriptor & SpellDescriptor.Summoning) != 0);
-            Fact("school", spell.School.ToString());
-            Fact("fullRound", slot.Spell.RequireFullRoundAction);
-            Fact("action", slot.Spell.ActionType.ToString());
-            Fact("materialComponent", spell.MaterialComponent?.Item == null ? "none" : spell.MaterialComponent.Item.name);
-
-            var mode = Kingmaker.UI.SettingsUI.SettingsRoot.Instance.EnableTurnBasedMode;
-            turnBasedBefore = mode.CurrentValue;
-            mode.CurrentValue = true;
-            foreach (UnitEntityData unit in new[] { wizard, foes[0] })
-            {
-                unit.CombatState.JoinCombat();
-                UnitEntityData other = unit == wizard ? foes[0] : wizard;
-                if (!unit.Memory.Contains(other)) unit.Memory.Add(other);
-            }
-            CombatController controller = Game.Instance.TurnBasedCombatController;
-            yield return Until("turn-based combat", () => CombatController.IsInTurnBasedCombat() && controller.CurrentTurn != null, 30);
-            var turns = new JArray();
-            Record["turns"] = turns;
-            TurnController seen = null;
-            UnitUseAbility command = null;
-            int castRound = -1;
-            double castAt = 0;
-            Func<List<UnitEntityData>> raisedUnits = () => Game.Instance.State.Units.All.Where(one => one.Get<UnitPartSummonedMonster>() != null && one.Get<UnitPartSummonedMonster>().Summoner == wizard).ToList();
-            double deadline = Time.realtimeSinceStartup + 300;
-            while (Time.realtimeSinceStartup < deadline && (castRound < 0 || controller.RoundNumber <= castRound + 2))
-            {
-                TurnController turn = controller.CurrentTurn;
-                if (turn != null && !ReferenceEquals(turn, seen))
-                {
-                    seen = turn;
-                    turns.Add(new JObject { ["round"] = controller.RoundNumber, ["unit"] = turn.Unit == wizard ? "wizard" : turn.Unit == foes[0] ? "foe" : raisedUnits().Contains(turn.Unit) ? "raised " + turn.Unit.UniqueId : "other " + turn.Unit.Blueprint.name });
-                    if (turn.Unit == wizard && command == null)
-                    {
-                        yield return Until("the wizard's turn", () => turn.Status == TurnController.TurnStatus.Acting || turn.Status == TurnController.TurnStatus.Preparing, 20);
-                        castRound = controller.RoundNumber;
-                        castAt = Now();
-                        TargetWrapper place = spell.CanTargetPoint ? new TargetWrapper(wizard.Position + new Vector3(0f, 0f, 1.5f)) : new TargetWrapper(wizard);
-                        command = new UnitUseAbility(slot.Spell, place);
-                        wizard.Commands.Run(command);
-                        yield return Until("the spell", () => Done(command), 30);
-                        Fact("cast", command.Result.ToString());
-                        double until = Time.realtimeSinceStartup + 4;
-                        yield return Until("the raised creatures", () => Time.realtimeSinceStartup >= until, 10);
-                        foreach (UnitEntityData one in raisedUnits()) { one.IsBrainActive = false; spawned.Add(one); }
-                    }
-                }
-                yield return Until("the next turn", () => TurnEnds(seen), 40);
-            }
-            List<UnitEntityData> units = raisedUnits();
-            Record["raised"] = units.Count;
-            Fact("raisedSome", units.Count > 0);
-            for (int offset = 0; offset <= 2; offset++)
-                Fact("turnsEach.round+" + offset, string.Join(",", units.Select(one => turns.Count(turn => (int)turn["round"] == castRound + offset && (string)turn["unit"] == "raised " + one.UniqueId)).Distinct().OrderBy(count => count).Select(count => count.ToString()).ToArray()));
-            BlueprintBuff life = BlueprintRoot.Instance.SystemMechanics.SummonedUnitBuff;
-            Fact("lifetimeRounds", string.Join(",", units.Select(one => Math.Round((On(one, life).EndTime.TotalSeconds - castAt) / 6).ToString()).Distinct().ToArray()));
-            Fact("wizardTired", wizard.Descriptor.State.HasCondition(UnitCondition.Fatigued) || wizard.Descriptor.State.HasCondition(UnitCondition.Exhausted));
-            Expect(units.Count > 0 && units.All(one => Enumerable.Range(0, 3).All(offset => turns.Count(turn => (int)turn["round"] == castRound + offset && (string)turn["unit"] == "raised " + one.UniqueId) <= 1)),
-                new JObject { ["as"] = "turn-based", ["pair"] = "Animate Dead" }, "a skeleton is missing or took two turns in one round");
         }
     }
 }

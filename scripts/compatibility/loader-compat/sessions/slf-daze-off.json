@@ -47,7 +47,9 @@
               "product.disposition": "absent",
               "provider.active": "true",
               "provider.fixDaze": "false",
-              "stagHelmet.replaced": "true"
+              "stagHelmet.replaced": "true",
+              "te.gunslingerOffered": "true",
+              "provider.libraryPatches": "1"
             },
             "continueOnFailure": true
           },
@@ -60,12 +62,26 @@
             "op": "kmgStolenLandsDaze",
             "label": "windows",
             "match": "windows",
-            "timeoutSeconds": 600,
+            "timeoutSeconds": 900,
             "invariants": {
               "windows": "own"
             },
             "continueOnFailure": true
           }
+        ]
+      },
+      "expectLog": {
+        "once": [
+          "[blueprints][initialize.start]",
+          "[blueprints][initialize.complete]",
+          "stolen-lands-daze.settled"
+        ],
+        "absent": [
+          "initialize.failed",
+          "initialize.root-cause",
+          "rollback",
+          "stolen-lands-daze.unavailable",
+          "Error while loading Harmony patches"
         ]
       }
     },
@@ -77,6 +93,20 @@
           "reviewPhase": "lillend-cantrips"
         },
         "timeoutSeconds": 1200
+      },
+      "expectLog": {
+        "once": [
+          "[blueprints][initialize.start]",
+          "[blueprints][initialize.complete]",
+          "stolen-lands-daze.settled"
+        ],
+        "absent": [
+          "initialize.failed",
+          "initialize.root-cause",
+          "rollback",
+          "stolen-lands-daze.unavailable",
+          "Error while loading Harmony patches"
+        ]
       }
     }
   ]

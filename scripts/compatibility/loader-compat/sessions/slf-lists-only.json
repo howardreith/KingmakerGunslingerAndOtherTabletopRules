@@ -1,0 +1,56 @@
+{
+  "name": "slf-lists-only",
+  "description": "Stolen Lands Fixes alone: the race, class and archetype lists in character creation and at level-up.",
+  "ownerMods": [],
+  "stolenLands": {
+    "distribution": "nexus-512-1.0.0",
+    "folder": "AStolenLandsFixes"
+  },
+  "modsOff": [
+    "KingmakerGunslinger"
+  ],
+  "fixtureSaves": [
+    "KMCS_AFTER_NORMAL_012_MODONLY.zks"
+  ],
+  "launches": [
+    {
+      "label": "creation",
+      "conditions": {
+        "unassignedTextResolvesBlank": "true"
+      },
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "harness": {
+        "steps": [
+          {
+            "op": "kmgStolenLandsLists",
+            "label": "creation",
+            "match": "creation",
+            "timeoutSeconds": 420,
+            "continueOnFailure": true
+          }
+        ]
+      }
+    },
+    {
+      "label": "level-up",
+      "conditions": {},
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgStolenLandsLists",
+            "label": "levelUp",
+            "match": "levelUp",
+            "timeoutSeconds": 420,
+            "continueOnFailure": true
+          }
+        ]
+      }
+    }
+  ]
+}

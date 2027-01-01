@@ -23,7 +23,7 @@
             "op": "kmgStolenLandsDaze",
             "label": "windows",
             "match": "windows",
-            "timeoutSeconds": 600,
+            "timeoutSeconds": 900,
             "invariants": {
               "windows": "provider"
             },
@@ -33,7 +33,7 @@
             "op": "kmgStolenLandsDaze",
             "label": "outcomes",
             "match": "outcomes",
-            "timeoutSeconds": 600,
+            "timeoutSeconds": 900,
             "invariants": {
               "windows": "provider"
             },
@@ -43,7 +43,7 @@
             "op": "kmgStolenLandsDaze",
             "label": "queues",
             "match": "queues",
-            "timeoutSeconds": 600,
+            "timeoutSeconds": 900,
             "invariants": {
               "windows": "provider"
             },

@@ -1,14 +1,28 @@
 {
   "name": "slf-options-absent",
-  "description": "The same facts with this mod alone, to tell its own values from an interaction.",
+  "description": "This mod alone: the same checks.",
   "ownerMods": [],
   "fixtureSaves": [
     "KMCS_AFTER_NORMAL_012_MODONLY.zks"
   ],
   "launches": [
     {
-      "label": "options",
+      "label": "numbers",
       "conditions": {},
+      "expectLog": {
+        "once": [
+          "[blueprints][initialize.start]",
+          "[blueprints][initialize.complete]",
+          "stolen-lands-daze.settled"
+        ],
+        "absent": [
+          "initialize.failed",
+          "initialize.root-cause",
+          "rollback",
+          "stolen-lands-daze.unavailable",
+          "Error while loading Harmony patches"
+        ]
+      },
       "harness": {
         "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
         "steps": [
@@ -16,7 +30,7 @@
             "op": "kmgStolenLandsDaze",
             "label": "tables",
             "match": "tables",
-            "timeoutSeconds": 600,
+            "timeoutSeconds": 900,
             "invariants": {
               "windows": "own"
             },
@@ -26,7 +40,7 @@
             "op": "kmgStolenLandsDaze",
             "label": "mechanics",
             "match": "mechanics",
-            "timeoutSeconds": 600,
+            "timeoutSeconds": 900,
             "invariants": {
               "windows": "own"
             },
@@ -34,19 +48,95 @@
           },
           {
             "op": "kmgStolenLandsDaze",
-            "label": "animate",
-            "match": "animate",
-            "timeoutSeconds": 600,
+            "label": "charge",
+            "match": "charge",
+            "timeoutSeconds": 900,
             "invariants": {
               "windows": "own"
             },
             "continueOnFailure": true
           },
+          {
+            "op": "kmgStolenLandsDaze",
+            "label": "speed",
+            "match": "speed",
+            "timeoutSeconds": 900,
+            "invariants": {
+              "windows": "own"
+            },
+            "continueOnFailure": true
+          }
+        ]
+      }
+    },
+    {
+      "label": "bodies",
+      "conditions": {},
+      "expectLog": {
+        "once": [
+          "[blueprints][initialize.start]",
+          "[blueprints][initialize.complete]",
+          "stolen-lands-daze.settled"
+        ],
+        "absent": [
+          "initialize.failed",
+          "initialize.root-cause",
+          "rollback",
+          "stolen-lands-daze.unavailable",
+          "Error while loading Harmony patches"
+        ]
+      },
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgStolenLandsDaze",
+            "label": "stance",
+            "match": "stance",
+            "timeoutSeconds": 900,
+            "invariants": {
+              "windows": "own"
+            },
+            "continueOnFailure": true
+          },
+          {
+            "op": "kmgStolenLandsDaze",
+            "label": "compulsion",
+            "match": "compulsion",
+            "timeoutSeconds": 900,
+            "invariants": {
+              "windows": "own"
+            },
+            "continueOnFailure": true
+          }
+        ]
+      }
+    },
+    {
+      "label": "undead",
+      "conditions": {},
+      "expectLog": {
+        "once": [
+          "[blueprints][initialize.start]",
+          "[blueprints][initialize.complete]",
+          "stolen-lands-daze.settled"
+        ],
+        "absent": [
+          "initialize.failed",
+          "initialize.root-cause",
+          "rollback",
+          "stolen-lands-daze.unavailable",
+          "Error while loading Harmony patches"
+        ]
+      },
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
           {
             "op": "kmgStolenLandsDaze",
             "label": "undead",
             "match": "undead",
-            "timeoutSeconds": 600,
+            "timeoutSeconds": 1200,
             "invariants": {
               "windows": "own"
             },

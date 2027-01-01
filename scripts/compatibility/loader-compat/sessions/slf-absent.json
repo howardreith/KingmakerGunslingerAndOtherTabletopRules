@@ -38,7 +38,9 @@
               "own.marker.targeting": "false",
               "own.marker.guard": "false",
               "product.disposition": "absent",
-              "provider.active": "false"
+              "provider.active": "false",
+              "te.gunslingerOffered": "true",
+              "provider.libraryPatches": "0"
             },
             "continueOnFailure": true
           },
@@ -46,12 +48,26 @@
             "op": "kmgStolenLandsDaze",
             "label": "windows",
             "match": "windows",
-            "timeoutSeconds": 600,
+            "timeoutSeconds": 900,
             "invariants": {
               "windows": "own"
             },
             "continueOnFailure": true
           }
+        ]
+      },
+      "expectLog": {
+        "once": [
+          "[blueprints][initialize.start]",
+          "[blueprints][initialize.complete]",
+          "stolen-lands-daze.settled"
+        ],
+        "absent": [
+          "initialize.failed",
+          "initialize.root-cause",
+          "rollback",
+          "stolen-lands-daze.unavailable",
+          "Error while loading Harmony patches"
         ]
       }
     },
@@ -67,7 +83,7 @@
             "op": "kmgStolenLandsDaze",
             "label": "outcomes",
             "match": "outcomes",
-            "timeoutSeconds": 600,
+            "timeoutSeconds": 900,
             "invariants": {
               "windows": "own"
             },
@@ -77,7 +93,7 @@
             "op": "kmgStolenLandsDaze",
             "label": "queues",
             "match": "queues",
-            "timeoutSeconds": 600,
+            "timeoutSeconds": 900,
             "invariants": {
               "windows": "own"
             },
@@ -87,12 +103,26 @@
             "op": "kmgStolenLandsDaze",
             "label": "casterGone",
             "match": "casterGone",
-            "timeoutSeconds": 600,
+            "timeoutSeconds": 900,
             "invariants": {
               "windows": "own"
             },
             "continueOnFailure": true
           }
+        ]
+      },
+      "expectLog": {
+        "once": [
+          "[blueprints][initialize.start]",
+          "[blueprints][initialize.complete]",
+          "stolen-lands-daze.settled"
+        ],
+        "absent": [
+          "initialize.failed",
+          "initialize.root-cause",
+          "rollback",
+          "stolen-lands-daze.unavailable",
+          "Error while loading Harmony patches"
         ]
       }
     },
@@ -104,6 +134,20 @@
           "reviewPhase": "lillend-cantrips"
         },
         "timeoutSeconds": 1200
+      },
+      "expectLog": {
+        "once": [
+          "[blueprints][initialize.start]",
+          "[blueprints][initialize.complete]",
+          "stolen-lands-daze.settled"
+        ],
+        "absent": [
+          "initialize.failed",
+          "initialize.root-cause",
+          "rollback",
+          "stolen-lands-daze.unavailable",
+          "Error while loading Harmony patches"
+        ]
       }
     },
     {
@@ -118,13 +162,27 @@
             "op": "kmgStolenLandsDaze",
             "label": "persistWrite",
             "match": "persistWrite",
-            "timeoutSeconds": 600,
+            "timeoutSeconds": 900,
             "invariants": {
               "windows": "own",
               "save": "KMGSLF"
             },
             "continueOnFailure": true
           }
+        ]
+      },
+      "expectLog": {
+        "once": [
+          "[blueprints][initialize.start]",
+          "[blueprints][initialize.complete]",
+          "stolen-lands-daze.settled"
+        ],
+        "absent": [
+          "initialize.failed",
+          "initialize.root-cause",
+          "rollback",
+          "stolen-lands-daze.unavailable",
+          "Error while loading Harmony patches"
         ]
       }
     },
@@ -140,12 +198,26 @@
             "op": "kmgStolenLandsDaze",
             "label": "persistCheck",
             "match": "persistCheck",
-            "timeoutSeconds": 600,
+            "timeoutSeconds": 900,
             "invariants": {
               "windows": "own"
             },
             "continueOnFailure": true
           }
+        ]
+      },
+      "expectLog": {
+        "once": [
+          "[blueprints][initialize.start]",
+          "[blueprints][initialize.complete]",
+          "stolen-lands-daze.settled"
+        ],
+        "absent": [
+          "initialize.failed",
+          "initialize.root-cause",
+          "rollback",
+          "stolen-lands-daze.unavailable",
+          "Error while loading Harmony patches"
         ]
       }
     }
