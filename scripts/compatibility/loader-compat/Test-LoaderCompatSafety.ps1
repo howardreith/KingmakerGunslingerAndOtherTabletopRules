@@ -462,7 +462,43 @@ try {
     Assert-That ((Get-Refusal { Read-LcLoadedStolenLands $slfIdentity $slfIntake $stagePaths.ModsDir $false }) -like '*not the recorded file*') 'stolen-lands-loaded-other-file-refused'
     $slfEntry.active = $false
     Assert-That ((Get-Refusal { Read-LcLoadedStolenLands $slfIdentity $slfIntake $stagePaths.ModsDir $false }) -like '*not the recorded file, active*') 'stolen-lands-inactive-refused'
-    Assert-That ((Get-Refusal { Set-LcModsOff $stagePaths @('CallOfTheWild') }) -like '*Only these can be switched off*') 'mods-off-other-mod-refused'
+    # Switching mods off: only the plain controls, only saves that do not need this mod, and nothing after a failed writer.
+    $offSession = { param($mods = @(), $launch = @{ label = 'one' }) ConvertFrom-Json (ConvertTo-Json -Depth 6 @{ ownerMods = @($mods); launches = @($launch) }) }
+    Assert-That ((Get-Refusal { Assert-LcModsOff (& $offSession) @('CallOfTheWild') $slfIntake }) -like '*Only these can be switched off*') 'mods-off-other-mod-refused'
+    Assert-That (-not (Get-Refusal { Assert-LcModsOff (& $offSession) @('KingmakerGunslinger') $slfIntake })) 'mods-off-plain-control-accepted'
+    Assert-That (-not (Get-Refusal { Assert-LcModsOff (& $offSession @('CallOfTheWild')) @('StolenLandsFixes') $slfIntake })) 'mods-off-inactive-provider-accepted'
+    Assert-That ((Get-Refusal { Assert-LcModsOff (& $offSession) @('KingmakerGunslinger') $null }) -like '*only in a session with Stolen Lands Fixes*') 'mods-off-without-provider-refused'
+    Assert-That ((Get-Refusal { Assert-LcModsOff (& $offSession @('CallOfTheWild')) @('KingmakerGunslinger') $slfIntake }) -like '*only other mod*') 'mods-off-with-other-mods-refused'
+    Assert-That ((Get-Refusal { Assert-LcModsOff (& $offSession) @('KingmakerGunslinger', 'StolenLandsFixes') $slfIntake }) -like '*only other mod*') 'mods-off-both-refused'
+    Assert-That ((Get-Refusal { Assert-LcModsOff (& $offSession @() @{ label = 'one'; product = @{ scenario = 'x' } }) @('KingmakerGunslinger') $slfIntake }) -like '*cannot run its scenarios*') 'mods-off-product-scenario-refused'
+    Add-Type -AssemblyName System.IO.Compression, System.IO.Compression.FileSystem
+    $saveRoot = Join-Path $fixture 'slf-saves'
+    New-Item -ItemType Directory -Force -Path $saveRoot | Out-Null
+    $saveManifest = Join-Path $saveRoot 'blueprints.json'
+    [IO.File]::WriteAllText($saveManifest, '[{"guid":"0123456789abcdef0123456789abcdef"}]')
+    $newSave = { param($name, $entries)
+        $path = Join-Path $saveRoot $name
+        $zip = [IO.Compression.ZipFile]::Open($path, 'Create')
+        try { foreach ($key in $entries.Keys) { $writer = New-Object IO.StreamWriter($zip.CreateEntry($key).Open()); $writer.Write($entries[$key]); $writer.Dispose() } } finally { $zip.Dispose() }
+        $path }
+    $plain = @{ 'header.json' = '{"Name":"KMG_TEST"}'; 'player.json' = '{"a":"ffffffffffffffffffffffffffffffff"}'; 'party.json' = '{}' }
+    Assert-That (-not (Get-Refusal { Assert-LcSaveWithoutProduct (& $newSave 'plain.zks' $plain) $saveManifest })) 'save-without-product-accepted'
+    $dependent = $plain.Clone(); $dependent['area.json'] = '{"Blueprint":"0123456789abcdef0123456789abcdef"}'
+    Assert-That ((Get-Refusal { Assert-LcSaveWithoutProduct (& $newSave 'dependent.zks' $dependent) $saveManifest }) -like '*needs this mod*') 'save-with-product-blueprint-refused'
+    $named = $plain.Clone(); $named['party.json'] = '{"$type":"KingmakerGunslinger.Spells.Teleportation.UnitPart"}'
+    Assert-That ((Get-Refusal { Assert-LcSaveWithoutProduct (& $newSave 'named.zks' $named) $saveManifest }) -like '*names this mod*') 'save-with-product-type-refused'
+    Assert-That ((Get-Refusal { Assert-LcSaveWithoutProduct (& $newSave 'partial.zks' @{ 'header.json' = '{}'; 'player.json' = '{}' }) $saveManifest }) -like '*incomplete*') 'save-ambiguous-refused'
+    [IO.File]::WriteAllText((Join-Path $saveRoot 'broken.zks'), 'no archive')
+    Assert-That ((Get-Refusal { Assert-LcSaveWithoutProduct (Join-Path $saveRoot 'broken.zks') $saveManifest }) -like '*cannot be read*') 'save-unreadable-refused'
+    [IO.File]::WriteAllText((Join-Path $saveRoot 'Manual_1_TAG.zks'), 'written')
+    Assert-That ((Resolve-LcWrittenSave $saveRoot 'TAG' @{ 'Manual_1_TAG.zks' = [pscustomobject]@{ label = '01'; verdict = 'PASS' } }) -ceq 'Manual_1_TAG.zks') 'written-save-of-passed-launch-accepted'
+    Assert-That ((Get-Refusal { Resolve-LcWrittenSave $saveRoot 'TAG' @{ 'Manual_1_TAG.zks' = [pscustomobject]@{ label = '01'; verdict = 'FAIL' } } }) -like '*did not pass*') 'written-save-of-failed-launch-refused'
+    Assert-That ((Get-Refusal { Resolve-LcWrittenSave $saveRoot 'TAG' @{} }) -like '*not written by a launch of this session*') 'written-save-of-unknown-origin-refused'
+    $expectedOff = Get-LcExpectedIdentity 'u' 'h2' 'h12' 'product' $slfIntake @('KingmakerGunslinger')
+    $expectedPair = Get-LcExpectedIdentity 'u' 'h2' 'h12' 'product' $slfIntake @()
+    Assert-That ($expectedOff.mods.KingmakerGunslinger -ceq 'off' -and $expectedPair.mods.KingmakerGunslinger -ceq 'product' -and
+        $expectedPair.mods.StolenLandsFixes -ceq $slfIntake.record.files.'StolenLandsFixes.dll' -and
+        (Get-LcExpectedIdentity 'u' 'h2' 'h12' 'product' $null @()).mods.StolenLandsFixes -ceq 'absent') 'expected-identity-names-each-mod'
 
     $proof = Join-Path $PSScriptRoot '../../../docs/evidence/tabletop-followup-s3'
     $namedStep = 'kmgSuggestionEffects_bound-links-and-damage-removal'
@@ -967,6 +1003,10 @@ $requiredCoverage = @(
     'tentacle-mvid-refused-0.3.6', 'tentacle-dll-refused-0.3.6', 'tentacle-extra-refused-0.3.6',
     'suggestion-placed-settings-mismatch-restores-and-cleans',
     'suggestion-old-native-observer-refused', 'suggestion-attributed-native-observer-accepted',
+    'mods-off-other-mod-refused', 'mods-off-plain-control-accepted', 'mods-off-inactive-provider-accepted', 'mods-off-without-provider-refused',
+    'mods-off-with-other-mods-refused', 'mods-off-both-refused', 'mods-off-product-scenario-refused',
+    'save-without-product-accepted', 'save-with-product-blueprint-refused', 'save-with-product-type-refused', 'save-ambiguous-refused', 'save-unreadable-refused',
+    'written-save-of-passed-launch-accepted', 'written-save-of-failed-launch-refused', 'written-save-of-unknown-origin-refused', 'expected-identity-names-each-mod',
     'all-fixture-transactions-released')
 $missing = @($requiredCoverage | Where-Object { -not $ran.Contains($_) })
 if ($checks -eq 0 -or $missing.Count) { throw "Loader-compatibility safety checks did not run the required coverage ($checks checks; missing: $($missing -join ', '))." }

@@ -112,7 +112,15 @@ namespace KmgLoaderCompatHarness
         {
             MainMenu menu = UnityEngine.Object.FindObjectOfType<MainMenu>();
             if (menu == null || LoadingProcess.Instance.IsLoadingInProcess || Now - stageStartedAt < 3.0) return;
-            evidence.WriteJson("loader-identity.json", LoaderIdentity.Capture());
+            JObject identity = LoaderIdentity.Capture();
+            evidence.WriteJson("loader-identity.json", identity);
+            string difference = ExpectedIdentity.Difference(request.ExpectedIdentity, identity);
+            if (difference != null)
+            {
+                request.ExitAfterCompletion = true;
+                Finish(false, "Wrong loaded files: " + difference + ". Stopped before any save was loaded.");
+                return;
+            }
             evidence.Event("mainMenu", new JObject { ["ummWindowOpen"] = UnityModManager.UI.Instance != null && UnityModManager.UI.Instance.Opened });
             UnityModManager.UI.Instance?.ToggleWindow(false);
             if (string.IsNullOrEmpty(request.Save))

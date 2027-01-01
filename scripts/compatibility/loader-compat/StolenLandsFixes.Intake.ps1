@@ -87,9 +87,63 @@ function Read-LcLoadedStolenLands($Identity, $Intake, [string]$ModsRoot, [bool]$
         sha256 = $(if ($assembly) { $assembly.sha256 }); mvid = $(if ($assembly) { $assembly.mvid }); settings = $Intake.settings }
 }
 
+# Which mods a session may switch off. Without this mod only the plain Stolen Lands Fixes control is allowed: nothing else
+# staged, no guarded request of this mod, and only saves that Assert-LcSaveWithoutProduct accepts.
+function Assert-LcModsOff($Session, [string[]]$Ids, $StolenLands) {
+    if (-not $Ids.Count) { return }
+    foreach ($id in $Ids) { if ($id -cnotin @('StolenLandsFixes', 'KingmakerGunslinger')) { throw "Only these can be switched off: StolenLandsFixes, KingmakerGunslinger. Not $id." } }
+    if (@($Ids | Select-Object -Unique).Count -ne $Ids.Count) { throw 'A mod is switched off twice.' }
+    if (-not $StolenLands) { throw 'Mods can be switched off only in a session with Stolen Lands Fixes.' }
+    if ($Ids -cnotcontains 'KingmakerGunslinger') { return }
+    if ($Ids.Count -ne 1 -or @($Session.ownerMods | Where-Object { $_ }).Count -or (Get-LcReportValue $Session 'productFolder')) {
+        throw 'This mod can be switched off only when Stolen Lands Fixes is the only other mod, and active.'
+    }
+    if (@($Session.launches | Where-Object { Get-LcReportValue $_ 'product' }).Count) { throw 'A session without this mod cannot run its scenarios.' }
+}
+
+# A save may be loaded without this mod only if nothing in it came from this mod: no identifier of its manifest and none of
+# its names. Anything that cannot be read is refused.
+function Assert-LcSaveWithoutProduct([string]$Path, [string]$Manifest) {
+    Add-Type -AssemblyName System.IO.Compression.FileSystem
+    $own = New-Object 'Collections.Generic.HashSet[string]' ([StringComparer]::OrdinalIgnoreCase)
+    foreach ($match in [regex]::Matches([IO.File]::ReadAllText($Manifest), '(?<![0-9a-fA-F])[0-9a-fA-F]{32}(?![0-9a-fA-F])')) { [void]$own.Add($match.Value) }
+    if (-not $own.Count) { throw 'The blueprint manifest of this mod names nothing.' }
+    $name = Split-Path -Leaf $Path
+    try { $archive = [IO.Compression.ZipFile]::OpenRead($Path) } catch { throw "The save cannot be read: $name" }
+    try {
+        $state = @($archive.Entries | Where-Object { $_.Name -like '*.json' })
+        if (@($state | Where-Object { $_.Name -ceq 'player.json' }).Count -ne 1 -or @($state | Where-Object { $_.Name -ceq 'party.json' }).Count -ne 1) { throw "The save is incomplete: $name" }
+        foreach ($entry in $state) {
+            $reader = New-Object IO.StreamReader($entry.Open(), [Text.Encoding]::UTF8)
+            try { $text = $reader.ReadToEnd() } finally { $reader.Dispose() }
+            foreach ($match in [regex]::Matches($text, '(?<![0-9a-fA-F])[0-9a-fA-F]{32}(?![0-9a-fA-F])')) {
+                if ($own.Contains($match.Value)) { throw "The save needs this mod and cannot be loaded without it: $name, $($entry.Name), $($match.Value)" }
+            }
+            if ($entry.Name -cne 'header.json' -and $text -cmatch 'KingmakerGunslinger\.|KMG_|KMG\.') { throw "The save names this mod and cannot be loaded without it: $name, $($entry.Name)" }
+        }
+    }
+    finally { $archive.Dispose() }
+}
+
+# The save that an earlier launch of this session wrote. Only a launch that passed can hand one on.
+function Resolve-LcWrittenSave([string]$SaveDir, [string]$Tag, $Writers) {
+    $written = Get-ChildItem -LiteralPath $SaveDir -Filter "*_$Tag.zks" | Sort-Object LastWriteTimeUtc -Descending | Select-Object -First 1
+    if (-not $written) { throw "no written save $Tag" }
+    if (-not $Writers.Contains($written.Name)) { throw "the save $($written.Name) was not written by a launch of this session" }
+    $writer = $Writers[$written.Name]
+    if ($writer.verdict -cne 'PASS') { throw "the launch that wrote $($written.Name) did not pass: $($writer.label) $($writer.verdict)" }
+    return $written.Name
+}
+
+# What the running game must have loaded before it may touch a save; the harness compares it at the main menu.
+function Get-LcExpectedIdentity([string]$Umm, [string]$Harmony2, [string]$Harmony12, [string]$Product, $StolenLands, [string[]]$Off) {
+    $mods = [ordered]@{ KingmakerGunslinger = $(if ($Off -ccontains 'KingmakerGunslinger') { 'off' } else { $Product }) }
+    $mods.StolenLandsFixes = $(if (-not $StolenLands) { 'absent' } elseif ($Off -ccontains 'StolenLandsFixes') { 'off' } else { $StolenLands.record.files.'StolenLandsFixes.dll' })
+    [ordered]@{ unityModManager = $Umm; harmony2 = $Harmony2; harmony12 = $Harmony12; mods = $mods }
+}
+
 # The mod manager's own list of switched-off mods, in the copy's fresh loader folder. Everything else starts switched on.
 function Set-LcModsOff($Paths, [string[]]$Ids) {
-    foreach ($id in $Ids) { if ($id -cnotin @('StolenLandsFixes', 'KingmakerGunslinger')) { throw "Only these can be switched off: StolenLandsFixes, KingmakerGunslinger. Not $id." } }
     $params = Join-Path $Paths.UmmDir 'Params.xml'
     $text = "<?xml version=`"1.0`" encoding=`"utf-8`"?>`n<Param>`n  <ModParams>`n" + (@($Ids | ForEach-Object { "    <Mod Id=`"$_`" Enabled=`"false`" />`n" }) -join '') + "  </ModParams>`n</Param>`n"
     [IO.File]::WriteAllText($params, $text, (New-Object Text.UTF8Encoding($false)))

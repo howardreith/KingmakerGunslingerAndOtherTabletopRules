@@ -2881,6 +2881,8 @@ namespace KingmakerGunslinger.DomainTests
             Case("third-playtest.dodge-one-round-two-ac", ThirdPlaytestDodgeOneRoundTwoAc),
             Case("gunslingers-dodge.one-round-two-ac", GunslingerDodgeExpiryTests.TwoArmorClassForExactlyOneRound),
             Case("gunslingers-dodge.expiry-clocks", GunslingerDodgeExpiryTests.EitherNativeClockEndsIt),
+            Case("loader-compat.expected-identity.accepted", ExpectedIdentityTests.TheStagedFilesAreAccepted),
+            Case("loader-compat.expected-identity.refused", ExpectedIdentityTests.EveryDifferenceStopsBeforeTheSave),
             Case("loader-compat.frame-record.alignment", FrameRecordTests.NamesTheFrameThatWasSlow),
             Case("loader-compat.frame-record.missed", FrameRecordTests.FlagsWhatItMissed),
             Case("loader-compat.long-walk.end-of-window", FrameRecordTests.ATimedWindowKeepsTheFrameThatCrossesItsEnd),

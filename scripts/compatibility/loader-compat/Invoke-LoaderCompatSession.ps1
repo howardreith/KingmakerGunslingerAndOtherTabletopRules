@@ -180,6 +180,10 @@ $paths = Get-LcCopyPaths $copyRoot
 $stolenLands = Resolve-LcStolenLands $paths $session $StolenLandsRoot (Read-LcJSONDocument (Join-Path $PSScriptRoot 'stolen-lands-fixes.json')).value
 if ($stolenLands -and ($suggestionSelected -or $tentacleMode)) { throw 'Stolen Lands Fixes is not for a pinned provider profile.' }
 [string[]]$modsOff = @($(if ($session.PSObject.Properties['modsOff']) { $session.modsOff }) | Where-Object { $_ })
+Assert-LcModsOff $session $modsOff $stolenLands
+$withoutProduct = $modsOff -ccontains 'KingmakerGunslinger'
+$productManifest = Join-Path $repoRoot 'blueprints\blueprints.json'
+if ($withoutProduct) { foreach ($name in @($session.fixtureSaves | Where-Object { $_ })) { Assert-LcSaveWithoutProduct (Join-Path $FixtureDir $name) $productManifest } }
 $sessionId = [DateTime]::UtcNow.ToString('yyyyMMddTHHmmssZ') + '-' + $LoaderProfile + '-' + $session.name
 $evidence = Join-Path $script:LcEvidenceRoot $sessionId
 $profileDir = Join-Path $evidence 'profile'
@@ -273,12 +277,22 @@ try {
     $expectedProduct = [string]$admitted.dllSha256
 
     $index = 0
+    $writers = @{}
+    $identityFailure = $null
     foreach ($launch in @($session.launches)) {
         $index++
         $label = '{0:D2}-{1}' -f $index, $launch.label
         $launchDir = Join-Path $evidence $label
         New-Item -ItemType Directory -Force -Path $launchDir | Out-Null
         $record = [ordered]@{ label = $label; verdict = 'not-run'; problems = @() }
+        # A process that loaded other files than staged says nothing about the next one: nothing more is started.
+        if ($identityFailure) {
+            $record.verdict = 'withheld'; $record.problems += "an earlier launch had a wrong identity: $identityFailure"
+            Write-LcJson (Join-Path $launchDir 'launch-summary.json') $record
+            $summary.launches += $record
+            Write-Host ("{0} WITHHELD {1}" -f $label, $record.problems[0])
+            continue
+        }
         $product = $launch.PSObject.Properties['product']
         $harness = $launch.PSObject.Properties['harness']
 
@@ -294,16 +308,24 @@ try {
             if ($harness.Value.PSObject.Properties['save'] -and $harness.Value.save) {
                 $save = [string]$harness.Value.save
                 if ($save.StartsWith('$written:')) {
-                    $written = Get-ChildItem -LiteralPath (Join-Path $profileDir 'Saved Games') -Filter ('*_' + $save.Substring(9) + '.zks') |
-                        Sort-Object LastWriteTimeUtc -Descending | Select-Object -First 1
-                    if (-not $written) { $record.verdict = 'blocked'; $record.problems += "no written save $save"; $summary.launches += $record; continue }
-                    $save = $written.Name
+                    try {
+                        $save = Resolve-LcWrittenSave (Join-Path $profileDir 'Saved Games') $save.Substring(9) $writers
+                        if ($withoutProduct) { Assert-LcSaveWithoutProduct (Join-Path $profileDir "Saved Games\$save") $productManifest }
+                    }
+                    catch {
+                        $record.verdict = 'blocked'; $record.problems += $_.Exception.Message
+                        Write-LcJson (Join-Path $launchDir 'launch-summary.json') $record
+                        $summary.launches += $record
+                        Write-Host ("{0} BLOCKED {1}" -f $label, $_.Exception.Message)
+                        continue
+                    }
                 }
             }
         }
         if ($product) { $harnessExits = $false }
         $harnessRequest = [ordered]@{ runId = "$sessionId-$label"; evidenceDir = (Join-Path $launchDir 'harness'); profileDir = $profileDir
-            save = $save; timeoutSeconds = $LaunchTimeoutSeconds - 60; exitAfterCompletion = $harnessExits; steps = $steps; conditions = $conditions }
+            save = $save; timeoutSeconds = $LaunchTimeoutSeconds - 60; exitAfterCompletion = $harnessExits; steps = $steps; conditions = $conditions
+            expectedIdentity = (Get-LcExpectedIdentity $expectedUmm $expectedHarmony2 $expectedHarmony12 $expectedProduct $stolenLands $modsOff) }
         $harnessRequestPath = Join-Path $launchDir 'harness-request.json'
         # '$candidateVersion' in a step stands for the staged candidate's own Info.json version.
         [IO.File]::WriteAllText($harnessRequestPath, ($harnessRequest | ConvertTo-Json -Depth 12).Replace('$candidateVersion', $candidateVersion),
@@ -344,6 +366,8 @@ try {
             Write-Host ("{0} WITHHELD {1}" -f $label, $_.Exception.Message)
             break
         }
+        $savesBefore = @{}
+        Get-ChildItem -LiteralPath (Join-Path $profileDir 'Saved Games') -Filter '*.zks' | ForEach-Object { $savesBefore[$_.Name] = $_.LastWriteTimeUtc }
         $started = Get-Date
         $process = Start-LcKingmakerCopy $paths $arguments
         $record.pid = $process.Id
@@ -357,6 +381,7 @@ try {
         }
 
         # In-process identity: the files the process actually loaded.
+        $problemsBefore = @($record.problems).Count
         $identityPath = Join-Path $launchDir 'harness\loader-identity.json'
         if (Test-Path -LiteralPath $identityPath) {
             $identity = Get-Content -LiteralPath $identityPath -Raw | ConvertFrom-Json
@@ -394,6 +419,7 @@ try {
                 catch { $record.problems += $_.Exception.Message }
             }
         } else { $record.problems += 'no in-process loader identity was recorded' }
+        if (@($record.problems).Count -gt $problemsBefore) { $identityFailure = [string]@($record.problems)[$problemsBefore] }
 
         $harnessResultPath = Join-Path $launchDir 'harness\harness-result.json'
         $harnessResult = $null
@@ -470,6 +496,8 @@ try {
             }
         }
         $record.verdict = $(if ($record.problems.Count -eq 0) { 'PASS' } else { 'FAIL' })
+        Get-ChildItem -LiteralPath (Join-Path $profileDir 'Saved Games') -Filter '*.zks' | Where-Object { $savesBefore[$_.Name] -ne $_.LastWriteTimeUtc } |
+            ForEach-Object { $writers[$_.Name] = [pscustomobject]@{ label = $label; verdict = $record.verdict } }
         Write-LcJson (Join-Path $launchDir 'launch-summary.json') $record
         $summary.launches += $record
         Write-Host ("{0} {1} {2}s {3}" -f $label, $record.verdict, $record.seconds, ($record.problems -join '; '))

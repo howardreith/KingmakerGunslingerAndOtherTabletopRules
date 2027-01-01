@@ -6,11 +6,14 @@ using Kingmaker.Blueprints;
 using Kingmaker.Blueprints.Facts;
 using Kingmaker.Designers.EventConditionActionSystem.Actions;
 using Kingmaker.ElementsSystem;
+using Kingmaker.EntitySystem.Stats;
+using Kingmaker.RuleSystem;
 using Kingmaker.UnitLogic.Abilities.Blueprints;
 using Kingmaker.UnitLogic.Abilities.Components;
 using Kingmaker.UnitLogic.Abilities.Components.Base;
 using Kingmaker.UnitLogic.Abilities.Components.TargetCheckers;
 using Kingmaker.UnitLogic.Buffs.Blueprints;
+using Kingmaker.UnitLogic.Mechanics;
 using Kingmaker.UnitLogic.Mechanics.Actions;
 using Kingmaker.UnitLogic.Mechanics.Conditions;
 using KingmakerGunslinger.Blueprints;
@@ -96,36 +99,46 @@ namespace KingmakerGunslinger.Summoning
             var marker = found as BlueprintBuff;
             BlueprintComponent[] components = native.ComponentsArray;
             AbilityEffectRunAction[] runs = components.OfType<AbilityEffectRunAction>().ToArray();
-            var contract = new StolenLandsDazeContract { MarkerExists = found != null, MarkerIsBuff = marker != null, ProviderRuns = providerRuns,
+            var contract = new StolenLandsDazeContract { MarkerExists = found != null, MarkerIsBuff = marker != null && marker.AssetGuid == MarkerGuid, ProviderRuns = providerRuns,
                 Effects = runs.All(value => value.GetType() == typeof(AbilityEffectRunAction)) ? components.OfType<AbilityApplyEffect>().Count() : 0,
+                WillSave = runs.All(value => value.SavingThrowType == SavingThrowType.Will),
                 TargetingRefuses = marker == null ? components.Any(IsMarkerRefusal) : components.Any(value => Refuses(value, marker)) };
-            foreach (var run in runs) CountBuffs(run.Actions, marker, false, contract);
+            foreach (var run in runs) Read(run.Actions, marker, new Place(), contract);
             string disposition = contract.Judge(published, out detail);
             if (disposition != StolenLandsDazeContract.Shared && disposition != StolenLandsDazeContract.LillendOnly) return disposition;
 
             var ownRefusal = own.ComponentsArray.OfType<AbilityTargetHasFact>().Single(value => Refuses(value, ownMarker));
             var ownRun = own.ComponentsArray.OfType<AbilityEffectRunAction>().Single();
-            bool nativeDone = components.Any(value => Refuses(value, ownMarker));
+            // Targeting and the effect are looked at separately: one of them being there already says nothing about the other.
+            bool nativeRefuses = components.Any(value => Refuses(value, ownMarker)), nativeSkips = published && Skips(runs[0].Actions, ownMarker);
             BlueprintUnitFact[] ownFacts = ownRefusal.CheckedFacts; ActionList ownActions = ownRun.Actions;
             try
             {
-                if (!Refuses(ownRefusal, marker))
+                if (!Refuses(ownRefusal, marker) || !Skips(ownActions, marker))
                 {
-                    ownRefusal.CheckedFacts = ownFacts.Concat(new BlueprintUnitFact[] { marker }).ToArray();
-                    ownRun.Actions = Unless(marker, ownActions);
+                    if (!Refuses(ownRefusal, marker)) ownRefusal.CheckedFacts = ownFacts.Concat(new BlueprintUnitFact[] { marker }).ToArray();
+                    if (!Skips(ownActions, marker)) ownRun.Actions = Unless(marker, ownActions);
                     AlternateSummoningAdapterBuilder.ResetComponentCaches(own);
                 }
-                if (published && !nativeDone)
+                if (published && !(nativeRefuses && nativeSkips))
                 {
                     // A new effect component around the same actions, in a new array: no object of the spell or of the
                     // other mod is edited, and putting the old array back undoes it.
-                    var run = ScriptableObject.CreateInstance<AbilityEffectRunAction>();
-                    run.name = runs[0].name; run.SavingThrowType = runs[0].SavingThrowType; run.Actions = Unless(ownMarker, runs[0].Actions);
-                    var refusal = ScriptableObject.CreateInstance<AbilityTargetHasFact>();
-                    refusal.name = "$AbilityTargetHasFact$KMG_LillendDazeImmunity";
-                    refusal.Inverted = true; refusal.CheckedFacts = new BlueprintUnitFact[] { ownMarker };
-                    native.ComponentsArray = components.Select(value => ReferenceEquals(value, runs[0]) ? run : value)
-                        .Concat(new BlueprintComponent[] { refusal }).ToArray();
+                    BlueprintComponent[] joined = components.ToArray();
+                    if (!nativeSkips)
+                    {
+                        var run = ScriptableObject.CreateInstance<AbilityEffectRunAction>();
+                        run.name = runs[0].name; run.SavingThrowType = runs[0].SavingThrowType; run.Actions = Unless(ownMarker, runs[0].Actions);
+                        joined[Array.IndexOf(joined, runs[0])] = run;
+                    }
+                    if (!nativeRefuses)
+                    {
+                        var refusal = ScriptableObject.CreateInstance<AbilityTargetHasFact>();
+                        refusal.name = "$AbilityTargetHasFact$KMG_LillendDazeImmunity";
+                        refusal.Inverted = true; refusal.CheckedFacts = new BlueprintUnitFact[] { ownMarker };
+                        joined = joined.Concat(new BlueprintComponent[] { refusal }).ToArray();
+                    }
+                    native.ComponentsArray = joined;
                     AlternateSummoningAdapterBuilder.ResetComponentCaches(native);
                 }
                 return disposition;
@@ -156,30 +169,96 @@ namespace KingmakerGunslinger.Summoning
             return new ActionList { Actions = new GameAction[] { guard } };
         }
 
+        /// <summary>Whether nothing of these actions happens to a target that has the marker.</summary>
+        private static bool Skips(ActionList actions, BlueprintBuff marker)
+        {
+            var guard = actions?.Actions != null && actions.Actions.Length == 1 ? actions.Actions[0] as Conditional : null;
+            return guard != null && Asks(guard.ConditionsChecker, marker) && (guard.IfFalse?.Actions == null || guard.IfFalse.Actions.Length == 0);
+        }
+
+        private static bool Asks(ConditionsChecker checker, BlueprintBuff marker)
+        {
+            return marker != null && checker?.Conditions != null && checker.Operation == Operation.And &&
+                checker.Conditions.OfType<ContextConditionHasBuff>().Any(value => value.Not && ReferenceEquals(value.Buff, marker));
+        }
+
+        /// <summary>Where in the spell's effect an action stands: what has to be true for it to happen.</summary>
+        private sealed class Place
+        {
+            internal bool Skipped, Failed;
+            internal object[] Conditions = Array.Empty<object>();
+
+            internal Place Under(object condition, bool skipped, bool failed)
+            {
+                return new Place { Skipped = Skipped || skipped, Failed = Failed || failed, Conditions = Conditions.Concat(new[] { condition }).ToArray() };
+            }
+        }
+
         /// <summary>
-        /// How often the actions give the marker, how often only to a target that does not have it yet, and how often they
-        /// give a buff that is neither the marker nor the spell's own condition.
+        /// Counts the buffs that the actions give. The marker and the spell's own condition count as complete only for the
+        /// target of a failed save, behind the marker's check, and under the same conditions as each other.
         /// </summary>
-        private static void CountBuffs(ActionList list, BlueprintBuff marker, bool behindCheck, StolenLandsDazeContract contract)
+        private static void Read(ActionList list, BlueprintBuff marker, Place place, StolenLandsDazeContract contract)
         {
             foreach (GameAction action in list?.Actions ?? Array.Empty<GameAction>())
             {
+                if (action == null) continue;
                 var apply = action as ContextActionApplyBuff; var conditional = action as Conditional; var saved = action as ContextActionConditionalSaved;
-                if (apply != null && marker != null && ReferenceEquals(apply.Buff, marker)) { contract.Grants++; if (behindCheck) contract.GuardedGrants++; }
-                else if (apply != null && apply.Buff != null && apply.Buff.AssetGuid != NativeBuffGuid) contract.OtherBuffs++;
-                if (saved != null)
+                if (apply != null)
                 {
-                    CountBuffs(saved.Succeed, marker, behindCheck, contract);
-                    CountBuffs(saved.Failed, marker, behindCheck, contract);
+                    bool complete = place.Skipped && place.Failed && !apply.ToCaster && apply.GetType() == typeof(ContextActionApplyBuff);
+                    if (marker != null && ReferenceEquals(apply.Buff, marker))
+                    {
+                        contract.Grants++;
+                        if (place.Skipped) contract.GuardedGrants++;
+                        if (complete && IsOneMinute(apply)) contract.CompleteGrants++;
+                        CompareConditions(contract, place);
+                    }
+                    else if (apply.Buff != null && apply.Buff.AssetGuid == NativeBuffGuid)
+                    {
+                        contract.Conditions++;
+                        if (complete) contract.CompleteConditions++;
+                        CompareConditions(contract, place);
+                    }
+                    else if (apply.Buff != null) contract.OtherBuffs++;
                 }
-                if (conditional == null) continue;
-                // The game allows a guard without any conditions; it is always passed.
-                var checker = conditional.ConditionsChecker;
-                bool check = marker != null && checker?.Conditions != null && checker.Operation == Operation.And && checker.Conditions
-                    .OfType<ContextConditionHasBuff>().Any(value => value.Not && ReferenceEquals(value.Buff, marker));
-                CountBuffs(conditional.IfTrue, marker, behindCheck || check, contract);
-                CountBuffs(conditional.IfFalse, marker, behindCheck, contract);
+                else if (saved != null)
+                {
+                    Read(saved.Succeed, marker, place.Under(saved.Succeed, false, false), contract);
+                    Read(saved.Failed, marker, place.Under(saved.Failed, false, true), contract);
+                }
+                else if (conditional != null)
+                {
+                    // The game allows a guard without any conditions; it is always passed.
+                    var checker = conditional.ConditionsChecker;
+                    bool always = checker?.Conditions == null || checker.Conditions.Length == 0;
+                    Read(conditional.IfTrue, marker, always ? place : place.Under(conditional.IfTrue, Asks(checker, marker), false), contract);
+                    Read(conditional.IfFalse, marker, place.Under(conditional.IfFalse, false, false), contract);
+                }
+                else
+                {
+                    // Actions inside an unknown one still count, but never as complete: its rules are not known here.
+                    foreach (FieldInfo field in action.GetType().GetFields(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic).Where(value => value.FieldType == typeof(ActionList)))
+                        Read((ActionList)field.GetValue(action), marker, new Place { Conditions = new object[] { action } }, contract);
+                }
             }
+        }
+
+        private static void CompareConditions(StolenLandsDazeContract contract, Place place)
+        {
+            if (contract.Where == null) contract.Where = place.Conditions;
+            contract.SameConditions &= contract.Where.SequenceEqual(place.Conditions);
+        }
+
+        /// <summary>A buff of its own for exactly one minute, not one that ends with the spell's condition.</summary>
+        private static bool IsOneMinute(ContextActionApplyBuff apply)
+        {
+            if (apply.Permanent || apply.AsChild) return false;
+            if (apply.UseDurationSeconds) return apply.DurationSeconds == 60f;
+            ContextDurationValue length = apply.DurationValue;
+            if (length == null || length.BonusValue == null || length.BonusValue.ValueType != ContextValueType.Simple) return false;
+            bool dice = length.DiceType != DiceType.Zero && !(length.DiceCountValue != null && length.DiceCountValue.ValueType == ContextValueType.Simple && length.DiceCountValue.Value == 0);
+            return !dice && (length.Rate == DurationRate.Minutes && length.BonusValue.Value == 1 || length.Rate == DurationRate.Rounds && length.BonusValue.Value == 10);
         }
     }
 }

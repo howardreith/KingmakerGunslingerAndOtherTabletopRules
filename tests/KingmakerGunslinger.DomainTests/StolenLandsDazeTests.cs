@@ -10,7 +10,7 @@ namespace KingmakerGunslinger.DomainTests
         private static StolenLandsDazeContract Known()
         {
             return new StolenLandsDazeContract { MarkerExists = true, MarkerIsBuff = true, TargetingRefuses = true, ProviderRuns = true,
-                Effects = 1, Grants = 1, GuardedGrants = 1 };
+                WillSave = true, Effects = 1, Grants = 1, GuardedGrants = 1, CompleteGrants = 1, Conditions = 1, CompleteConditions = 1 };
         }
 
         private static string Judge(StolenLandsDazeContract contract, bool published, out string difference) { return contract.Judge(published, out difference); }
@@ -58,6 +58,11 @@ namespace KingmakerGunslinger.DomainTests
                 { "marker given twice", Named("given once", value => value.Grants = value.GuardedGrants = 2) },
                 { "one of two grants unguarded", Named("given once", value => value.Grants = 2) },
                 { "marker given without its check", Named("given once", value => value.GuardedGrants = 0) },
+                { "marker on another branch, target or time", Named("failed Will save for one minute", value => value.CompleteGrants = 0) },
+                { "another saving throw", Named("failed Will save for one minute", value => value.WillSave = false) },
+                { "no condition of its own", Named("together with its immunity", value => value.Conditions = value.CompleteConditions = 0) },
+                { "its own condition outside the check", Named("together with its immunity", value => value.CompleteConditions = 0) },
+                { "its own condition under other conditions", Named("together with its immunity", value => value.SameConditions = false) },
                 { "marker not checked when targeting", Named("when targeting", value => value.TargetingRefuses = false) },
                 { "no effect", Named("one effect", value => { value.Effects = 0; value.Grants = value.GuardedGrants = 0; }) },
                 { "second effect", Named("one effect", value => value.Effects = 2) },
