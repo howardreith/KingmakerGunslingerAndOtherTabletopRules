@@ -630,6 +630,7 @@ namespace KmgLoaderCompatHarness
                     case "craftedReforgedNamed": routine = SupplementNamedWeapons(); break;
                     case "craftedConvertedSaveSetup": routine = SupplementSaveSetup(); break;
                     case "craftedConvertedSaveCheck": routine = SupplementSaveCheck(); break;
+                    case "craftedBulkRemovalEquipped": routine = SupplementBulkRemovalEquipped(); break;
                     case "craftedBulkRemoval": routine = SupplementBulkRemoval(); break;
                     case "weaponBonusNamedInForm": routine = WeaponBonusNamedInForm(); break;
                     case "weaponBonusSavedFormSetup": routine = WeaponBonusSavedFormSetup(); break;

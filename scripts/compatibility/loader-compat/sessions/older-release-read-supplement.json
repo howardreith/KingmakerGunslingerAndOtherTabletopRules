@@ -1,6 +1,6 @@
 {
   "name": "older-release-read-supplement",
-  "description": "A save written by released v0.0.222 with original Craft Magic Items 2.1.0 (older-release-write), read with the Supplement in its place. Disposable copy only; pass its folder with -FixtureDir and name it KMGSWITCH.zks.",
+  "description": "A save written by released v0.0.222 with original Craft Magic Items 2.1.0 (older-release-write), read with the Supplement in its place. Disposable copy only; pass its folder with -FixtureDir and name it KMGSWITCH.zks. Last, the Supplement removes everything it made while crafted weapons are equipped.",
   "ownerMods": [
     "CallOfTheWild",
     "ZFavoredClass"
@@ -40,6 +40,14 @@
             "invariants": {
               "writtenBy": "0.0.222"
             }
+          },
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "craftedBulkRemovalEquipped",
+            "match": "craftedBulkRemovalEquipped",
+            "timeoutSeconds": 120,
+            "continueOnFailure": true,
+            "invariants": {}
           }
         ]
       }

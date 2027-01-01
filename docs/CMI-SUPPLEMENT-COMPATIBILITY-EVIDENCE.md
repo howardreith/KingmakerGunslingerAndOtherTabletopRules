@@ -164,6 +164,9 @@ Changed after `20270101T064610Z` (DATA, `supplement-weapons`, FAIL, 2 of 3, cand
 
 - C14, C17: the saved katana must have its own qualities and Frost. It was upgraded with Frost before it got its look, and the check
   had compared it with a katana without Frost.
+- C20: bulk removal is also run with a crafted weapon in hand, one in another weapon set and a project for the one in hand. In the
+  saved game above nothing crafted was equipped any more. What is left in the slots, the projects and the index is recorded.
+- C10-C12, correction of the table: scrolls of two of this mod's spells are made. A wand was not tried.
 
 ## Results
 

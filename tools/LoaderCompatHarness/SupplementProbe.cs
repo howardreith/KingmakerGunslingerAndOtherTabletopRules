@@ -755,6 +755,46 @@ namespace KmgLoaderCompatHarness
         }
 
         /// <summary>
+        /// The same cheat while crafted weapons are in the active hand and in another weapon set, and the one in hand is being
+        /// upgraded. What it leaves behind is described; only items it did not make are checked.
+        /// </summary>
+        private IEnumerator<object> SupplementBulkRemovalEquipped()
+        {
+            Game.Instance.IsPaused = true;
+            UnitEntityData main = Game.Instance.Player.MainCharacter.Value;
+            ItemsCollection bag = Game.Instance.Player.Inventory, stash = Game.Instance.Player.SharedStash;
+            HandSlot active = main.Body.PrimaryHand, other = main.Body.HandsEquipmentSets.First(value => !ReferenceEquals(value.PrimaryHand, active)).PrimaryHand;
+            ItemEntityWeapon inHand = Give(CraftedCopy(Firearm("Pistol"), "Enhancement1")), inSet = Give(CraftedCopy(SavedNamed())), control = Give(Firearm("Musket"));
+            LoadRound(control);
+            foreach (HandSlot slot in new[] { active, other }) if (slot.HasItem) slot.RemoveItem();
+            active.InsertItem(inHand);
+            other.InsertItem(inSet);
+            Queue(main, inHand, new ItemEntityWeapon(CraftedCopy(inHand.Blueprint)), 100);
+            yield return null;
+            var upgrades = (IDictionary)CraftMain().GetField("ItemUpgradeProjects", CraftAny).GetValue(null);
+            Func<ItemEntity, bool> crafted = value => value.Blueprint.AssetGuid.Contains("#CraftMagicItems");
+            Func<string[]> rest = () => bag.Concat(stash).Where(value => !crafted(value)).Select(value => value.Blueprint.AssetGuid + "x" + value.Count).OrderBy(value => value, StringComparer.Ordinal).ToArray();
+            Func<JObject> state = () => new JObject
+            {
+                ["activeHand"] = ReferenceEquals(active.MaybeItem, inHand) ? "the crafted pistol" : active.HasItem ? active.Item.Blueprint.name : "empty",
+                ["otherSet"] = ReferenceEquals(other.MaybeItem, inSet) ? "the crafted katana" : other.HasItem ? other.Item.Blueprint.name : "empty",
+                ["pistolInBag"] = bag.Contains(inHand), ["katanaInBag"] = bag.Contains(inSet), ["crafted"] = bag.Concat(stash).Count(crafted),
+                ["projects"] = Projects(main, out object timer).Count, ["projectsForThePistol"] = Projects(main, out timer).Cast<object>().Count(value => ReferenceEquals(Member(value, "UpgradeItem"), inHand)),
+                ["indexedForThePistol"] = upgrades.Contains(inHand), ["money"] = Game.Instance.Player.Money
+            };
+            string[] others = rest();
+            Record["before"] = state();
+            CraftCall("RemoveAllModCreatedItems");
+            Record["after"] = state();
+            Expect((string)Record["before"]["activeHand"] == "the crafted pistol" && (string)Record["before"]["otherSet"] == "the crafted katana" && (int)Record["before"]["projectsForThePistol"] == 1, "nothing crafted was equipped: " + Record["before"]);
+            Expect(others.SequenceEqual(rest()) && Tokens(control).Length == 1, "the removal touched items the crafting mod did not make");
+            Game.Instance.IsPaused = false;
+            yield return GameSeconds(2.0);
+            Game.Instance.IsPaused = true;
+            Record["twoSecondsLater"] = state();
+        }
+
+        /// <summary>
         /// The mod's "remove everything I made" cheat, on this disposable save only, after craftedSaveCheck finished the saved
         /// projects. It is described, not judged: what it pays is its author's choice. Only this mod's own promises are checked.
         /// </summary>
