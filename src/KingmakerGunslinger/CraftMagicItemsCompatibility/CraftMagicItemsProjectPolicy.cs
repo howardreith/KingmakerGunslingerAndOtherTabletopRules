@@ -18,6 +18,25 @@ namespace KingmakerGunslinger.CraftMagicItemsCompatibility
         Undo = 2
     }
 
+    /// <summary>What an operation that went wrong left behind.</summary>
+    internal enum CraftMagicItemsRollback
+    {
+        /// <summary>The original is exactly where it was.</summary>
+        Exact = 0,
+        /// <summary>The original is owned again, but not in its old slot.
+        /// </summary>
+        Moved = 1,
+        /// <summary>The original could not be brought back and there is no new
+        /// item either.</summary>
+        Lost = 2,
+        /// <summary>The new item stands in for the original, so the operation
+        /// counts as done.</summary>
+        Kept = 3,
+        /// <summary>Both items are there, or a caster's bond is not clear.
+        /// </summary>
+        Unsettled = 4
+    }
+
     /// <summary>Where a project's stashed input stood when the game was
     /// saved: the same place in the same stash names the live item after a
     /// load.</summary>
@@ -94,6 +113,37 @@ namespace KingmakerGunslinger.CraftMagicItemsCompatibility
                 paid || refused || partlyQueued ?
                 CraftMagicItemsPaymentOutcome.Undo :
                 CraftMagicItemsPaymentOutcome.NothingHappened;
+        }
+
+        /// <summary>Nothing may be refunded or tried again while the new item
+        /// is there, and nothing may be called unchanged that is not.</summary>
+        internal static CraftMagicItemsRollback DecideRollback(
+            bool originalOwned, bool resultOwned, bool originalInPlace)
+        {
+            return resultOwned ? originalOwned ?
+                    CraftMagicItemsRollback.Unsettled :
+                    CraftMagicItemsRollback.Kept :
+                !originalOwned ? CraftMagicItemsRollback.Lost :
+                originalInPlace ? CraftMagicItemsRollback.Exact :
+                CraftMagicItemsRollback.Moved;
+        }
+
+        /// <summary>What the player has to know about the original.</summary>
+        internal static string Describe(CraftMagicItemsRollback rollback)
+        {
+            switch (rollback)
+            {
+                case CraftMagicItemsRollback.Exact:
+                    return " It is unchanged.";
+                case CraftMagicItemsRollback.Moved:
+                    return " It is unchanged, but it is in the inventory now and no longer equipped.";
+                case CraftMagicItemsRollback.Lost:
+                    return " It could not be put back. Load an earlier save to get it back.";
+                case CraftMagicItemsRollback.Unsettled:
+                    return " Nothing was returned. Check your inventory, and load an earlier save if something is wrong.";
+                default:
+                    return string.Empty;
+            }
         }
 
         /// <summary>

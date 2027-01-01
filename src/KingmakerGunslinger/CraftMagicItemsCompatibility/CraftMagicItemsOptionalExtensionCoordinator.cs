@@ -12,7 +12,11 @@ using Harmony12;
 using Kingmaker.Blueprints.Items;
 using Kingmaker.Blueprints.Items.Equipment;
 using Kingmaker;
+using Kingmaker.Controllers.Rest;
+using Kingmaker.Designers.TempMapCode.Capital;
+using Kingmaker.EntitySystem.Entities;
 using Kingmaker.Items;
+using Kingmaker.UI.Common;
 using Kingmaker.UnitLogic;
 using KingmakerGunslinger.Bootstrap;
 using UnityModManagerNet;
@@ -360,22 +364,32 @@ namespace KingmakerGunslinger.CraftMagicItemsCompatibility
                     contract.RenderCraftControl,
                     Callback("CraftControlPrefix"), null, null,
                     Callback("CraftControlFinalizer"));
-                if (CraftMagicItemsTransactionGuard.Missing == null)
+                if (CraftMagicItemsTransactionGuard.WorkOnProjects != null)
                     Apply("timed-projects", harmony, patch, methodConstructor,
                         CraftMagicItemsTransactionGuard.WorkOnProjects,
                         Callback("WorkOnProjectsPrefix"), null, null,
                         Callback("WorkOnProjectsFinalizer"));
-                if (CraftMagicItemsTransactionGuard.Missing == null)
-                {
-                    Apply("stashed-projects-save", harmony, patch,
-                        methodConstructor, typeof(Player).GetMethod("PreSave",
-                            Type.EmptyTypes),
-                        Callback("PlayerPreSavePrefix"), null);
-                    Apply("stashed-projects", harmony, patch,
-                        methodConstructor, typeof(Player).GetMethod("PostLoad",
-                            Type.EmptyTypes), null,
-                        Callback("PlayerPostLoadPostfix"));
-                }
+                else
+                    // The provider's own method is not known. The two places
+                    // where the game gives it time are, so projects of this mod
+                    // are out of its reach there.
+                    foreach (MethodInfo time in new[] {
+                        typeof(RestController).GetMethod("ApplyRest",
+                            new[] { typeof(UnitDescriptor) }),
+                        typeof(CapitalCompanionLogic).GetMethod(
+                            "OnFactActivate", Type.EmptyTypes) })
+                        Apply("timed-projects-" + time.Name, harmony, patch,
+                            methodConstructor, time,
+                            Callback("CraftingTimePrefix"), null, null,
+                            Callback("CraftingTimeFinalizer"));
+                Apply("stashed-projects-save", harmony, patch,
+                    methodConstructor, typeof(Player).GetMethod("PreSave",
+                        Type.EmptyTypes),
+                    Callback("PlayerPreSavePrefix"), null);
+                Apply("stashed-projects", harmony, patch,
+                    methodConstructor, typeof(Player).GetMethod("PostLoad",
+                        Type.EmptyTypes), null,
+                    Callback("PlayerPostLoadPostfix"));
                 if (CraftMagicItemsTransactionGuard.BattleLog != null)
                     Apply("completion-message", harmony, patch,
                         methodConstructor,
@@ -433,16 +447,25 @@ namespace KingmakerGunslinger.CraftMagicItemsCompatibility
                 ";harmony=" +
                 harmonyType.Assembly.GetName().Version + ";mundaneUiSeam=" +
                 contract.MundaneUiAnchor.Identity);
-            if (CraftMagicItemsTransactionGuard.Missing != null)
+            string projects = CraftMagicItemsTransactionGuard.ProjectsOff,
+                upgrades = CraftMagicItemsTransactionGuard.UpgradesOff,
+                reforging = CraftMagicItemsConversionGuard.ReforgeOff,
+                looks = CraftMagicItemsConversionGuard.TransmuteOff;
+            if (upgrades != null)
                 _context.Logger.Warning("craft-magic-items",
-                    "timed-projects.unguarded", "missing=" +
-                    CraftMagicItemsTransactionGuard.Missing + ";" +
-                    AssemblyIdentity(contract.Assembly) +
-                    ";firearmUpgrades=declined;otherCrafting=unchanged");
-            WarnUnguarded("reforging", CraftMagicItemsConversionGuard
-                .ReforgeOff, contract);
-            WarnUnguarded("appearance", CraftMagicItemsConversionGuard
-                .TransmuteOff, contract);
+                    "projects.unguarded", "missing=" + upgrades + ";" +
+                    AssemblyIdentity(contract.Assembly) + ";ownItems=" +
+                    (projects != null ? "allOrdersDeclined" :
+                        "upgradesDeclined") +
+                    ";existingProjects=waitAndCanBeCancelled;otherCrafting=unchanged");
+            WarnUnguarded("reforging", reforging, contract);
+            WarnUnguarded("appearance", looks, contract);
+            CraftMagicItemsCompatibilityStatusRegistry.Limit(new[] {
+                projects != null ? "crafting of this mod's items" :
+                    upgrades != null ? "upgrades of this mod's items" : null,
+                reforging != null ? "reforging them" : null,
+                looks != null ? "changing their look" : null }.Where(value =>
+                    value != null));
         }
 
         private static void WarnUnguarded(string operation, string reason,
@@ -550,6 +573,10 @@ namespace KingmakerGunslinger.CraftMagicItemsCompatibility
             {
                 object prefixValue = prefix == null ? null :
                     harmonyMethodConstructor.Invoke(new object[] { prefix });
+                // The provider's own work starts in a prefix too.
+                if (prefix != null && prefix.Name == "CraftingTimePrefix")
+                    harmonyMethodConstructor.DeclaringType.GetField("priority")
+                        .SetValue(prefixValue, Priority.First);
                 object postfixValue = postfix == null ? null :
                     harmonyMethodConstructor.Invoke(new object[] { postfix });
                 object transpilerValue = transpiler == null ? null :
@@ -758,6 +785,28 @@ namespace KingmakerGunslinger.CraftMagicItemsCompatibility
         private static void WorkOnProjectsPrefix(UnitDescriptor __0,
             out CraftMagicItemsTransactionGuard.ProjectScope __state)
         { CraftMagicItemsTransactionGuard.BeforeWork(__0, out __state); }
+
+        private static void CraftingTimePrefix(
+            out List<CraftMagicItemsTransactionGuard.ProjectScope> __state)
+        {
+            __state = new List<CraftMagicItemsTransactionGuard.ProjectScope>();
+            if (!IsProviderLive()) return;
+            // Any crafter may be given time here, not only the one who rests.
+            foreach (UnitEntityData unit in UIUtility.GetGroup(true))
+            {
+                CraftMagicItemsTransactionGuard.ProjectScope scope;
+                CraftMagicItemsTransactionGuard.BeforeWork(unit.Descriptor,
+                    out scope);
+                if (scope != null) __state.Add(scope);
+            }
+        }
+
+        private static void CraftingTimeFinalizer(
+            List<CraftMagicItemsTransactionGuard.ProjectScope> __state)
+        {
+            foreach (CraftMagicItemsTransactionGuard.ProjectScope scope in
+                __state) CraftMagicItemsTransactionGuard.AfterWork(scope);
+        }
 
         private static void PlayerPreSavePrefix()
         {

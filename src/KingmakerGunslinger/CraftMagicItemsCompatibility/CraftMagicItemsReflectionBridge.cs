@@ -897,7 +897,7 @@ namespace KingmakerGunslinger.CraftMagicItemsCompatibility
         /// <summary>Why this craft must be declined before payment, or null.
         /// </summary>
         internal static string CraftRefusal(BlueprintItemWeapon result,
-            ItemEntityWeapon upgrade, string missingGuardMember)
+            ItemEntityWeapon upgrade)
         {
             CraftMagicItemsRegistrationCatalog catalog;
             lock (Gate) catalog = _catalog;
@@ -908,8 +908,6 @@ namespace KingmakerGunslinger.CraftMagicItemsCompatibility
                 !IsFirearm(upgrade.Blueprint)) return refusal;
             if (!catalog.IsUpgradeableFirearm(upgrade.Blueprint))
                 return upgrade.Name + " cannot be upgraded.";
-            if (missingGuardMember != null)
-                return "Firearm upgrades are off with this version of Craft Magic Items, because their cost could be lost. The log names the reason.";
             return TransferRefusal(upgrade);
         }
 
@@ -1045,7 +1043,7 @@ namespace KingmakerGunslinger.CraftMagicItemsCompatibility
         /// <summary>One firearm that cannot be replaced is that firearm's
         /// problem: the rest of the crafting integration stays on.</summary>
         internal static void ReportTransferFailure(Exception exception,
-            bool restored)
+            CraftMagicItemsRollback rollback)
         {
             ModContext context;
             bool log;
@@ -1057,7 +1055,7 @@ namespace KingmakerGunslinger.CraftMagicItemsCompatibility
             }
             if (log && context != null) context.Logger.Failure(
                 "craft-magic-items", "owned-firearm-state-transfer.failed",
-                "originalRestored=" + restored + ";bridgeActive=true",
+                "outcome=" + rollback + ";bridgeActive=true",
                 exception);
         }
 

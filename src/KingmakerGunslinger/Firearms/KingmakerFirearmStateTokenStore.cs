@@ -139,7 +139,18 @@ namespace KingmakerGunslinger.Firearms
             RequireReferenceItem(itemInstance);
             object collection;
             string resolvedMember;
-            if (!ReflectionAccess.TryGetFirstNonNullMember(
+            ItemEntity item = itemInstance as ItemEntity;
+            if (item != null)
+            {
+                // ItemEntity.Enchantments is a copy that the game renews only when
+                // the frame has changed. A token the game removed in the frame it
+                // was added still shows there, so the live facts are read.
+                resolvedMember = "EnchantmentsCollection";
+                collection = item.EnchantmentsCollection == null
+                    ? (object)Array.Empty<object>()
+                    : item.EnchantmentsCollection.RawFacts;
+            }
+            else if (!ReflectionAccess.TryGetFirstNonNullMember(
                 itemInstance,
                 EnchantmentCollectionMembers,
                 out collection,

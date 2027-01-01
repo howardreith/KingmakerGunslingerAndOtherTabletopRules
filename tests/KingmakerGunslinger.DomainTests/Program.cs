@@ -618,6 +618,7 @@ namespace KingmakerGunslinger.DomainTests
             Case("craft-magic-items.paid-infusion-transfer", GunChemistOrdnanceTests.PaidLayerFollowsAReplacedFirearm),
             Case("craft-magic-items.crafted-identity-format", CraftMagicItemsCompatibilityTests.CraftedIdentityIsReadWhole),
             Case("craft-magic-items.result-eligibility", CraftMagicItemsCompatibilityTests.CraftedResultStaysWithinItsSource),
+            Case("craft-magic-items.failure-outcome", CraftMagicItemsCompatibilityTests.FailureIsReportedAsItReallyEnded),
             Case("craft-magic-items.payment-settlement", CraftMagicItemsCompatibilityTests.PaymentFollowsWhatIsReallyThere),
             Case("craft-magic-items.firearm-record-transfer", CraftMagicItemsCompatibilityTests.UnclearFirearmRecordsAreNotMoved),
             Case("craft-magic-items.publication-journal", CraftMagicItemsCompatibilityTests.FailedPublicationLeavesNoTrace),

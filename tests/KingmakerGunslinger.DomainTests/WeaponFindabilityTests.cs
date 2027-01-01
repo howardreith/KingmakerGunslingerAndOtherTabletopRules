@@ -109,7 +109,7 @@ namespace KingmakerGunslinger.DomainTests
         {
             const string guid = "0d31f794ba294c1e834af44f918f6721";
             Assertions.True(CampaignWeaponRecoveryPolicy.IsOwnedIdentity(guid, guid), "Canonical copy must refuse recovery.");
-            Assertions.True(CampaignWeaponRecoveryPolicy.IsOwnedIdentity(guid, guid + "#CraftMagicItems(enchantments=(abc))"), "Supported upgraded form retains its canonical root identity.");
+            Assertions.True(CampaignWeaponRecoveryPolicy.IsOwnedIdentity(guid, guid + "#CraftMagicItems(enchantments=(421e54078b7719d40915ce0672511d0b))"), "Supported upgraded form retains its canonical root identity.");
             Assertions.False(CampaignWeaponRecoveryPolicy.IsOwnedIdentity(guid, "other#CraftMagicItems"), "Unrelated upgraded weapon is not this selected weapon.");
             Assertions.False(CampaignWeaponRecoveryPolicy.IsOwnedIdentity(guid, guid + "other"), "A GUID prefix alone cannot identify a weapon.");
             Assertions.False(CampaignWeaponRecoveryPolicy.IsOwnedIdentity(null, guid), "Unknown identity must not be matched.");

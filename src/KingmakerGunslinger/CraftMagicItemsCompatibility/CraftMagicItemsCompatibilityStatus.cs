@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 
 namespace KingmakerGunslinger.CraftMagicItemsCompatibility
 {
@@ -33,12 +35,17 @@ namespace KingmakerGunslinger.CraftMagicItemsCompatibility
         internal int CreationBases { get; private set; }
         internal int Recipes { get; private set; }
 
+        /// <summary>What is off although the rest works, or null.</summary>
+        internal string Limits { get; set; }
+
         internal string Display
         {
             get
             {
                 return Availability == CraftMagicItemsCompatibilityAvailability
-                    .Active ? "active" :
+                    .Active ? Limits == null ? "active" :
+                        "active, but off with this version: " + Limits +
+                        " (see log)" :
                     Availability == CraftMagicItemsCompatibilityAvailability
                     .NotInstalled ? "not installed" :
                     Availability == CraftMagicItemsCompatibilityAvailability
@@ -57,6 +64,7 @@ namespace KingmakerGunslinger.CraftMagicItemsCompatibility
     internal static class CraftMagicItemsCompatibilityStatusRegistry
     {
         private static readonly object Gate = new object();
+        private static string _limits;
         private static CraftMagicItemsCompatibilityStatus _current =
             new CraftMagicItemsCompatibilityStatus(
                 CraftMagicItemsCompatibilityAvailability.NotInstalled,
@@ -68,7 +76,20 @@ namespace KingmakerGunslinger.CraftMagicItemsCompatibility
         internal static void Update(CraftMagicItemsCompatibilityStatus value)
         {
             if (value == null) throw new ArgumentNullException("value");
-            lock (Gate) _current = value;
+            lock (Gate)
+            {
+                value.Limits = _limits;
+                _current = value;
+            }
+        }
+
+        /// <summary>Known once the crafting mod has been looked at, and true
+        /// for every later state of this session.</summary>
+        internal static void Limit(IEnumerable<string> operations)
+        {
+            string limits = string.Join(", ", operations.ToArray());
+            lock (Gate)
+                _current.Limits = _limits = limits.Length == 0 ? null : limits;
         }
     }
 }

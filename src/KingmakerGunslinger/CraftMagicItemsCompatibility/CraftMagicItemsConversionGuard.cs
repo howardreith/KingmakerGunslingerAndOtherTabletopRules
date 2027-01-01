@@ -113,7 +113,8 @@ namespace KingmakerGunslinger.CraftMagicItemsCompatibility
                     typeof(BlueprintItemEquipment));
             string shared = Button == null ? "RenderButton" :
                 CraftMagicItemsTransactionGuard.BattleLog == null ?
-                    "AddBattleLogMessage" : null;
+                    "AddBattleLogMessage" :
+                CraftMagicItemsTransactionGuard.BondsOff;
             ReforgeOff = Reforge == null ? "ReforgeItem"
                 : RenderReforge == null ? "RenderReforgeSection"
                 : FindSourceRecipe == null ? "FindSourceRecipe"
@@ -286,7 +287,7 @@ namespace KingmakerGunslinger.CraftMagicItemsCompatibility
                     .IsOwnType(item),
                 Payment = CraftMagicItemsTransactionGuard.BeginPayment(
                     new CraftMagicItemsTransactionGuard.PaymentScope(),
-                    item.Name + " could not be reforged safely. It is unchanged and the cost was returned.") };
+                    item.Name + " could not be reforged safely.") };
             _reforge = scope;
             return true;
         }
@@ -312,7 +313,7 @@ namespace KingmakerGunslinger.CraftMagicItemsCompatibility
             if (CraftMagicItemsReflectionBridge.Concerns(item, null))
                 scope = CraftMagicItemsTransactionGuard.BeginPayment(
                     new CraftMagicItemsTransactionGuard.PaymentScope(),
-                    item.Name + " could not change its look safely. It is unchanged.");
+                    item.Name + " could not change its look safely.");
             return true;
         }
 

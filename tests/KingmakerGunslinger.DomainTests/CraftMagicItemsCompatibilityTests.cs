@@ -44,6 +44,13 @@ namespace KingmakerGunslinger.DomainTests
                     CraftMagicItemsCompatibilityAvailability.BridgeFaulted,
                     "render-fault", 0, 0, 0).Display,
                 "A KMG UI fault must not be mislabeled as an incompatible CMI contract.");
+            Assertions.Equal(
+                "active, but off with this version: reforging them (see log)",
+                new CraftMagicItemsCompatibilityStatus(
+                    CraftMagicItemsCompatibilityAvailability.Active,
+                    "finalized", 1, 1, 1) { Limits = "reforging them" }
+                    .Display,
+                "A switched-off operation must not read as plainly active.");
             AssertNoStaticDependency();
         }
 
@@ -171,6 +178,32 @@ namespace KingmakerGunslinger.DomainTests
                         CraftMagicItemsPaymentOutcome.NothingHappened,
                     settle(delivered, queued, partly, paid, refused),
                     "Item, project and payment do not agree: " + bits);
+            }
+        }
+
+        internal static void FailureIsReportedAsItReallyEnded()
+        {
+            for (int bits = 0; bits < 8; bits++)
+            {
+                bool original = (bits & 1) != 0, result = (bits & 2) != 0,
+                    place = (bits & 4) != 0;
+                CraftMagicItemsRollback found = CraftMagicItemsProjectPolicy
+                    .DecideRollback(original, result, place);
+                string told = CraftMagicItemsProjectPolicy.Describe(found);
+                Assertions.Equal(result ? original ?
+                        CraftMagicItemsRollback.Unsettled :
+                        CraftMagicItemsRollback.Kept : !original ?
+                        CraftMagicItemsRollback.Lost : place ?
+                        CraftMagicItemsRollback.Exact :
+                        CraftMagicItemsRollback.Moved, found,
+                    "The items and the outcome do not agree: " + bits);
+                Assertions.Equal(original && !result, told.Contains(
+                        "It is unchanged"),
+                    "A changed or missing original was called unchanged: " +
+                    bits);
+                Assertions.Equal(original && result, told.Contains(
+                        "Nothing was returned"),
+                    "A kept cost was not named: " + bits);
             }
         }
 
@@ -479,28 +512,43 @@ namespace KingmakerGunslinger.DomainTests
             const string named = "0123456789abcdef0123456789abcdef";
             const string other = "fedcba9876543210fedcba9876543210";
             const string sword = "6fd0a849531617844b195f452661b2cd";
-            const string start = sword + "#CraftMagicItems(enchantments=(aa;bb)";
+            const string start = sword + "#CraftMagicItems(enchantments=(d42fc23b92c640846ac137dc26e000d4;c777f06ec91be851794518fcdcc9c596)";
             string key = ",descriptionId=" + ReforgedWeaponIdentity.KeyFor(
                 named);
             Func<string, bool> owned = guid => CampaignWeaponRecoveryPolicy
                 .IsOwnedIdentity(named, guid, "KMG.Named.Description");
-            foreach (string guid in new[] { start + key + ")",
-                start + ",name=Oath\u2714" + key + ")",
+            const string name = ",name=Oath\u2714";
+            const string one = "#CraftMagicItems(enchantments=(421e54078b7719d40915ce0672511d0b)";
+            foreach (string guid in new[] { start + name + key + ")",
                 start + ",name=Oath\u2714,visual=" + other + key + ")",
                 start + ",name=A, (b)\u2714" + key + ",secondEnd=" + other + ")",
-                start + ",descriptionId=KMG.Named.Description)",
-                named, named + "#CraftMagicItems(enchantments=(aa))" })
+                start + name + ",descriptionId=KMG.Named.Description)",
+                named, named + one + ")" })
                 Assertions.True(owned(guid),
                     "An owned named weapon was not recognized: " + guid);
+            // Every variant but the last differs from a good one in a single
+            // place.
             foreach (string guid in new[] { sword, start + ")", null, "",
+                start + key + ")",
+                start + ",descriptionId=KMG.Named.Description)",
+                start + name + ",CL=bad" + key + ")",
+                start + name + ",charges=99999999999" + key + ")",
+                start + name + ",visual=pistol" + key + ")",
+                start + name + ",remove=" + key + ")",
+                start.Replace("d42fc23b92c640846ac137dc26e000d4", "zz") +
+                    name + key + ")",
+                start.Replace(";", ";;") + name + key + ")",
+                named + "#CraftMagicItems(enchantments=(zz))",
+                named + "#CraftMagicItems(enchantments=(aa;bb))",
+                named + one + ",CL=-1)", named + one + ",material=Gold)",
                 start + ",name=x" + key + "\u2714)",
                 start + ",name=x" + key + ")",
                 start + ",descriptionId=" + ReforgedWeaponIdentity.KeyFor(
                     other) + ")",
-                start + key + "0)", start + key,
+                start + name + key + "0)", start + name + key,
                 start + ",visual=" + named + ")",
                 start + ",descriptionId=)",
-                "x" + start + key + ")", other + key + ")" })
+                "x" + start + name + key + ")", other + name + key + ")" })
                 Assertions.False(owned(guid),
                     "An unrelated identity counted as the named weapon: " +
                     guid);
@@ -510,14 +558,14 @@ namespace KingmakerGunslinger.DomainTests
                 new KeyValuePair<string, string>(named, "KMG.Named"),
                 new KeyValuePair<string, string>(other, "KMG.Other"),
                 new KeyValuePair<string, string>(sword, null) };
-            string otherKey = ",descriptionId=" + ReforgedWeaponIdentity
-                .KeyFor(other);
+            string otherKey = name + ",descriptionId=" +
+                ReforgedWeaponIdentity.KeyFor(other);
             Assertions.Equal(other, ReforgedWeaponIdentity.Ancestor(other +
-                "#CraftMagicItems(enchantments=(aa)" + otherKey + ")", all),
+                one + otherKey + ")", all),
                 "Two signs of one weapon were not joined.");
-            foreach (string guid in new[] { start + key + ")",
-                named + "#CraftMagicItems(enchantments=(aa)" + otherKey + ")",
-                other + "#CraftMagicItems(enchantments=(aa)" + ",descriptionId=" +
+            foreach (string guid in new[] { start + name + key + ")",
+                named + one + otherKey + ")",
+                other + one + name + ",descriptionId=" +
                     ReforgedWeaponIdentity.KeyPrefix + new string('0', 32) +
                     ")" })
                 Assertions.True(ReforgedWeaponIdentity.Ancestor(guid, all) ==
@@ -528,25 +576,48 @@ namespace KingmakerGunslinger.DomainTests
         {
             const string root = "0123456789abcdef0123456789abcdef";
             const string start = root + "#CraftMagicItems(enchantments=";
+            const string a = "d42fc23b92c640846ac137dc26e000d4";
+            const string b = "1264cc0bf069541d8c2191d05fc40c5d";
             string found, key;
-            foreach (string text in new[] { "()", "(aa;bb)",
-                "(aa(CL=5);bb),name=Oath (a), b\u2714,ability=null",
-                "(aa),CL=7,SL=2,perDay=1,secondEnd=" + root +
-                    "#CraftMagicItems(enchantments=(cc),name=Two\u2714)" })
+            foreach (string guid in new[] {
+                // Written by the crafting mod in the recorded game runs.
+                "f28f6031c2908d84d945865a80f67177#CraftMagicItems(enchantments=(d42fc23b92c640846ac137dc26e000d4;c777f06ec91be851794518fcdcc9c596;421e54078b7719d40915ce0672511d0b),name=Boughkeeper\u2714,descriptionId=KMG.CraftMagicItems.Reforged.4a084b0226e077b58d79e33184018002)",
+                "457e6f3694405f27999cf46047fafa52#CraftMagicItems(enchantments=(421e54078b7719d40915ce0672511d0b),visual=87b3d851726a4a9abd0baec6beca957c)",
+                // Shipped with it.
+                "a85d51d0fb905f940b951eec60388bac#CraftMagicItems(enchantments=(),visual=5f7e85634b80177428370151feb2116b,nameId=7aa87bff-84b7-4337-9ad2-c1f6268fae0e,secondEnd=b12650bdb547d7e499cdc29e913088cb#CraftMagicItems(enchantments=()))",
+                "254755ca73eb52a4d8ab1a663106659b#CraftMagicItems(enchantments=(8eb9d1c94b1e4894a88c228aa71b79e5#CraftMagicItems(sustenanceEnchantment)),remove=9205b68509ff1db41915bb4f3aba3a04,ability=null,activatableAbility=null,visual=60b987c6fc96c264c8b0521036b5e975,nameId=craftMagicItems-item-ring-sustenance-name,descriptionId=craftMagicItems-enchantment-sustenance-description)" })
+                Assertions.True(ReforgedWeaponIdentity.TryRead(guid, out found,
+                        out key) && found == guid.Substring(0, 32),
+                    "A real identity was refused: " + guid);
+            foreach (string text in new[] { "()", "(" + a + ";" + b + ")",
+                "(" + a + "#CraftMagicItems(CL=5,SL=2,spellId=(" + b + "));" +
+                    b + "),name=Oath (a), b\u2714,ability=null",
+                "(" + a + "#CraftMagicItems(Component[0]bonus=3,nameId=x))",
+                "(" + a + "),animation=Bow,priceAdjust=-50",
+                "(" + a + "),CL=7,SL=2,perDay=1,secondEnd=" + root +
+                    "#CraftMagicItems(enchantments=(" + b +
+                    "),name=Two\u2714)" })
                 Assertions.True(ReforgedWeaponIdentity.TryRead(start + text +
                         ")", out found, out key) && found == root && key ==
                         null, "A complete identity was refused: " + text);
             // The key of the second end is not the key of the whole item.
             Assertions.True(ReforgedWeaponIdentity.TryRead(start +
-                "(aa),secondEnd=" + root + "#CraftMagicItems(enchantments=" +
-                "(cc),descriptionId=inner))", out found, out key) && key ==
+                "(" + a + "),secondEnd=" + root + "#CraftMagicItems(" +
+                "enchantments=(" + b + "),descriptionId=inner))", out found,
+                out key) && key ==
                 null, "The other end's description key was taken.");
-            foreach (string text in new[] { "abc", "(aa", "(aa),", "(aa),x=1",
-                "(aa),CL=7,CL=8", "(aa),SL=2,CL=7", "(aa),CL=",
-                "(aa),name=Oath", "(aa)x", "(aa))" })
-                Assertions.False(ReforgedWeaponIdentity.TryRead(start + text +
-                    ")", out found, out key), "A broken identity was read: " +
-                    text);
+            foreach (string text in new[] { "abc", "(@", "(@),", "(@),x=1",
+                "(@),CL=7,CL=8", "(@),SL=2,CL=7", "(@),CL=", "(@),CL=bad",
+                "(@),CL=7.5", "(@),weight=-1", "(@),priceAdjust=-",
+                "(@),visual=bow", "(@),animation=Hop", "(@),ability=fly",
+                "(@),remove=zz", "(@),material=Gold", "(@),secondEnd=null",
+                "(@),name=Oath", "(@)x", "(@))", "(aa)", "(@;)", "(;@)",
+                "(@;zz)", "(@#CraftMagicItems())",
+                "(@#CraftMagicItems(CL=bad))",
+                "(@#CraftMagicItems(Component[x]bonus=3))" })
+                Assertions.False(ReforgedWeaponIdentity.TryRead(start +
+                    text.Replace("@", a) + ")", out found, out key),
+                    "A broken identity was read: " + text);
         }
 
         internal static void ContractProbeAcceptsExactShape()

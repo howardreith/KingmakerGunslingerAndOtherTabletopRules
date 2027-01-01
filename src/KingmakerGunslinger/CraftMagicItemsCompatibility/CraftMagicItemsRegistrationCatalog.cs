@@ -217,14 +217,6 @@ namespace KingmakerGunslinger.CraftMagicItemsCompatibility
         internal bool IsUpgradeableFirearm(BlueprintItemWeapon weapon)
         { return IsFirearmOf(weapon, FirearmRecognitionBases); }
 
-        /// <summary>A firearm that may come from crafting as a new item.
-        /// </summary>
-        internal bool IsCreatableFirearm(BlueprintItemWeapon weapon)
-        {
-            return IsFirearmOf(weapon, FirearmCreationBases) &&
-                !IsNamedUpgradeOnly(weapon);
-        }
-
         private static bool IsFirearmOf(BlueprintItemWeapon weapon,
             IEnumerable<BlueprintItemWeapon> bases)
         {
@@ -261,10 +253,13 @@ namespace KingmakerGunslinger.CraftMagicItemsCompatibility
 
         /// <summary>Not a type of this mod, or one that may come from
         /// crafting as a new item: its module is on and it has a creation
-        /// base.</summary>
+        /// base. This is about the type alone. Whose history the item carries
+        /// is a separate question, because a reforged weapon keeps its own.
+        /// </summary>
         internal bool IsCreatableType(BlueprintItemWeapon weapon)
         {
-            return IsFirearm(weapon) ? IsCreatableFirearm(weapon) :
+            return IsFirearm(weapon) ?
+                IsFirearmOf(weapon, FirearmCreationBases) :
                 !IsOwnType(weapon) || MartialCreationBases.Concat(
                     ExoticCreationBases).Any(value => ReferenceEquals(
                         value.Type, weapon.Type));

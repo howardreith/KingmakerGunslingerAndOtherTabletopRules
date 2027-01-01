@@ -52,7 +52,7 @@ namespace KingmakerGunslinger.Acquisition
             result.Recorded = part != null && part.HasRecord(spec.Item.AssetGuid);
             KeyValuePair<string, string>[] named = CampaignWeaponRegistry.Read().Select(value =>
                 new KeyValuePair<string, string>(value.Item.AssetGuid, BlueprintItemAccess.DescriptionKey(value.Item))).ToArray();
-            Func<ItemEntity, bool> owns = item => CampaignWeaponRecoveryPolicy.IsOwnedIdentity(spec.Item.AssetGuid,
+            Func<ItemEntity, bool> owns = item => item is ItemEntityWeapon && CampaignWeaponRecoveryPolicy.IsOwnedIdentity(spec.Item.AssetGuid,
                 item.Blueprint.AssetGuid, named);
             Action<ItemsCollection, string> scan = (collection, where) =>
             {
