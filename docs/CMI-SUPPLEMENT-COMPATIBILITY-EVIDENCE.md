@@ -3,9 +3,7 @@
 Mission: [CMI-SUPPLEMENT-COMPATIBILITY-MISSION.md](missions/CMI-SUPPLEMENT-COMPATIBILITY-MISSION.md).
 Base: `bfa1090a6518b9b006ddb6ea8ab914bfd60a026f` (v0.0.222). v0.0.223 (`2b7528ee5`) is merged in; it changes nothing in the crafting support.
 
-Status, 2027-01-01: **open**. The findings R1-F1 to R1-F17 of independent review round 1 (candidate `1ffe92869`) are repaired. All final
-sessions with the Supplement have passed; one with the original mod (O6) is still to run, and until
-it has the "O / T" column below is provisional.
+Status, 2027-01-01: **final sessions done, second independent review pending**.
 
 Profiles: **S** Supplement 2.0 with Call of the Wild. **O** original Craft Magic
 Items 2.1.0. **T** neither. **X** Supplement 1.2.1 Test Copy.
@@ -198,7 +196,7 @@ Game 2.1.7b in the isolated game copy, Unity Mod Manager 0.31.1, Harmony 2.3.1.1
 | OW | `20270101T063739Z-umm-0.31.1-older-release-write`: released v0.0.222 writes a save | O with Call of the Wild | FAIL as expected: v0.0.222 dropped the paid infusion. The save is the input of OR and SR |
 | OR | `20270101T071832Z-umm-0.31.1-older-release-read`: this version reads that save | O with Call of the Wild | PASS, 1 launch, 149 s |
 | SR | `20270101T072122Z-umm-0.31.1-older-release-read-supplement`: this version reads that save | S | PASS, 1 launch, 150 s |
-| O6 | `cmi-bugfixes` | O with Kingmaker Bugfixes 1.3.3 | waiting for a place on DATA |
+| O6 | `20270101T143531Z-umm-0.31.1-cmi-bugfixes` | O with Kingmaker Bugfixes 1.3.3 | PASS, 4 launches, 402 s |
 
 ### Sessions on the laptop
 
@@ -248,6 +246,7 @@ extracts have them in full, with the sources' own hashes. The order is the order
 | `20270101T071832Z-umm-0.31.1-older-release-read` | PASS, 1 of 1 | UMM 0.31.1, Harmony 2.3.1.1 | CallOfTheWild > CraftMagicItems > KingmakerGunslinger > ZFavoredClass | `6fcf462739ba` | `ef9d0ce3c9ea` | restored, verified, lease completed |
 | `20270101T072122Z-umm-0.31.1-older-release-read-supplement` | PASS, 1 of 1 | UMM 0.31.1, Harmony 2.3.1.1 | CallOfTheWild > CraftMagicItemsSupplement > KingmakerGunslinger > ZFavoredClass | `6fcf462739ba` | `ef9d0ce3c9ea` | restored, verified, lease completed |
 | `20270101T063023Z-umm-0.31.1-supplement-baseline` | FAIL, 0 of 4 | UMM 0.31.1, Harmony 2.3.1.1 | CallOfTheWild > CraftMagicItemsSupplement > KingmakerGunslinger > ZFavoredClass | `eaae583afab2` | `3a6861802e2f` | restored, verified, lease completed |
+| `20270101T143531Z-umm-0.31.1-cmi-bugfixes` | PASS, 4 of 4 | UMM 0.31.1, Harmony 2.3.1.1 | CraftMagicItems > KingmakerBugfixes > KingmakerGunslinger | `6fcf462739ba` | `ef9d0ce3c9ea` | restored, verified, lease completed |
 | `20270101T055144Z-umm-0.32.4-crafted-operations` | PASS, 5 of 5 | UMM 0.32.4, Harmony 2.3.6 | CallOfTheWild > CraftMagicItems > KingmakerGunslinger > ZFavoredClass | `0e906ed746b5` | `6654e664dce8` | restored, verified, lease completed |
 | `20270101T074002Z-umm-0.32.4-crafted-failures` | PASS, 5 of 5 | UMM 0.32.4, Harmony 2.3.6 | CallOfTheWild > CraftMagicItems > KingmakerGunslinger > ZFavoredClass; then CallOfTheWild > CraftMagicItems (off) > KingmakerGunslinger > ZFavoredClass | `533c5412d64e` | `aa8b5ef7a1c2` | restored, verified, lease completed |
 | `20270101T082241Z-umm-0.32.4-crafted-weapons-neighbors` | PASS, 4 of 4 | UMM 0.32.4, Harmony 2.3.6 | CallOfTheWild > CraftMagicItems > KingmakerGunslinger > ZFavoredClass | `533c5412d64e` | `aa8b5ef7a1c2` | restored, verified, lease completed |
@@ -276,7 +275,7 @@ extracts have them in full, with the sources' own hashes. The order is the order
 | --- | --- | --- | --- | --- | --- |
 | C01 | One active, error-free provider: folder, version, file hash, module version ID and the entry method that ran. The staged Supplement is the complete recorded distribution | N: all S and O sessions | PASS | PASS | |
 | C02 | Provider accepted; same catalog as with O; support returns after the mod is switched off and on, twice. v0.0.222 had none of it | N: S2, baseline | PASS | not applicable | |
-| C03 | O crafts, saves and reloads. T: named weapons work, no crafting support exists and nothing of it is logged | N: O1-O6, T1, T2 | not applicable | OPEN | O6 is still to run |
+| C03 | O crafts, saves and reloads. T: named weapons work, no crafting support exists and nothing of it is logged | N: O1-O6, T1, T2 | not applicable | PASS | Two older failures of T, below |
 | C04 | One graph after repeated finalization. A foreign entry under one of this mod's weapon types stops the support, stays, and nothing of this mod is left behind; without it the next attempt is complete. A provider off at the start, reported as failed, or with a changed window | N: S2, S5, O2; D | PASS | PASS | |
 | C05 | +2 initiative for original, copy and second copy, each with its own wielder; after a restart, a new look and as a longsword | N: S1, S3, T1, O3-O5 | PASS | PASS | |
 | C06 | Nothing from a miss or an ordinary hit; +1 AC after a critical hit; over after its round; the same with a new look and as a longsword | N: S1, S3, T1, O3-O5 | PASS | PASS | |
@@ -326,7 +325,7 @@ Nothing here is a result for the final code. The records stay in the evidence fo
 | `20261231T223955Z-umm-0.31.1-supplement-failures` | `2f49abfd6` | One defect in the product, repaired: when putting the original back failed as well, it was gone although the message said "unchanged". The rest were mistakes in the test |
 | `20261231T225047Z-umm-0.31.1-supplement-operations`, `20261231T230745Z-umm-0.31.1-no-crafting-mod`, `20261231T230957Z-umm-0.31.1-supplement-neighbors`, `20261231T233353Z-umm-0.31.1-supplement-modules` | `2f49abfd6` | Mistakes in the tests, listed above |
 | Laptop 53044149081 `crafted-failures`, 53049064447 `no-crafting-mod` (both kmtest `unknown`, recovered FAIL) | `2f49abfd6` | The same mistakes. In the second, game time did not advance on the laptop; on DATA the session passes |
-| Laptop 53125636442 `cmi-bugfixes` (kmtest `infrastructure-failed`) | `6250669e5` | Nothing was started, 0 of 4 launches: the laptop's game copy does not have Kingmaker Bugfixes. The session belongs to DATA |
+| Laptop 53125636442 `cmi-bugfixes` (kmtest `infrastructure-failed`) | `6250669e5` | Nothing was started, 0 of 4 launches: the laptop's game copy does not have Kingmaker Bugfixes. It ran on DATA instead (O6) |
 | Laptop 53086957849 `crafted-operations` (kmtest `test-failed`) | `7af94fca6` | Mistakes in the infusion test, 4 of 5 passed |
 | `20270101T044012Z-umm-0.31.1-supplement-operations` | `7af94fca6` | The same and one more, 5 of 6 passed |
 | `20270101T050154Z-umm-0.31.1-supplement-failures` | `7af94fca6` | Two mistakes in the test, 3 of 5 passed |
