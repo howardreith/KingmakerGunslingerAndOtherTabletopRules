@@ -142,6 +142,12 @@ FAIL, 5 of 6), both candidate `7af94fca6`, before the next ones:
 - The target fails every save. A Flare round dazzled it beside one gun and blinded it beside the other only because of the save.
 - The new look is asked for pistols only. The Supplement answers that a musket and a blunderbuss have no other appearance.
 
+Changed after `20270101T050154Z` (DATA, `supplement-failures`, FAIL, 3 of 5, candidate `7af94fca6`), before the next one:
+
+- The other owner of a battered pistol is a unit made for the check. The save has only one party member, so that row had not run.
+- The foreign entry that must survive a failed registration is prepared before the crafting mod is switched on. The old code looked
+  for the crafting mod in the middle of that and failed itself, so the conflict never took place.
+
 ## Results
 
 Final product code: `f562201c1`; later commits change records only. "D" is the domain suite and the named gates.

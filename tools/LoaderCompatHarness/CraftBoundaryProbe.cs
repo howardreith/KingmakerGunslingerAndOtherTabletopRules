@@ -132,7 +132,8 @@ namespace KmgLoaderCompatHarness
         private IEnumerator<object> CraftedUnclearRecords()
         {
             Game.Instance.IsPaused = true;
-            UnitEntityData caster = Game.Instance.Player.MainCharacter.Value, other = Game.Instance.Player.PartyCharacters.Select(value => value.Value).FirstOrDefault(value => value != caster && !value.Descriptor.IsPet);
+            UnitEntityData caster = Game.Instance.Player.MainCharacter.Value, other = SpawnFriendly("CraftedOtherOwner", Game.Instance.Player.MainCharacter.Value.Position + Vector3.right * 2f);
+            yield return Until("the other owner", () => other.IsInState, 10);
             ItemsCollection bag = Game.Instance.Player.Inventory;
             BlueprintItemWeapon plain = Firearm("Pistol"), copy = CraftedCopy(plain, "Enhancement1");
             var layerBlueprint = (BlueprintWeaponEnchantment)Member(ProductStatic(GunChemistRuntimeType, "Blueprints"), "Infusion");
@@ -174,7 +175,6 @@ namespace KmgLoaderCompatHarness
             // Records that are already on the result and are not the original's.
             foreach (string kind in new[] { "otherRound", "otherInfusion", "otherOwner", "ownerOnlyOnResult", "sameRecords" })
             {
-                if (other == null && kind == "otherOwner") { findings.Add("the save has no second party member"); continue; }
                 var row = new JObject();
                 Record["result/" + kind] = row;
                 ItemEntityWeapon gun = kind == "otherRound" ? Give(plain) : paid(), result = new ItemEntityWeapon(copy);
@@ -195,6 +195,7 @@ namespace KmgLoaderCompatHarness
                 else Expect(!InBag(result) && InBag(gun) && ((JArray)row["different"]).Count == 0 && result.Enchantments.Count == layers, kind + ": a result with other records was used: " + row);
                 foreach (ItemEntity left in new ItemEntity[] { gun, result }) if (InBag(left)) bag.Remove(left);
             }
+            TakeAway(new[] { other });
         }
 
         // ---- what may be crafted and upgraded ----
@@ -355,9 +356,11 @@ namespace KmgLoaderCompatHarness
             BlueprintItemWeapon last = ((IEnumerable)Member(bridge.GetProperty("Catalog", CraftAny).GetValue(null, null), "CustomFamilyRecognitionBases")).Cast<BlueprintItemWeapon>().Last();
             BlueprintItemWeapon foreign = ResourcesLibrary.GetBlueprints<BlueprintItemWeapon>().Single(value => value.name == "StandardLongsword");
             object recipe = ((IEnumerable)Member(CraftData("ArmsAndArmor"), "Recipes")).Cast<object>().First();
-            foreach (object w in Toggle(entry, false)) yield return w;
             HarmonyInstance harmony = HarmonyInstance.Create("KmgLoaderCompatHarness.Seed");
-            seeds = () => { types[last.Type.AssetGuid] = foreign; var list = (IList)Activator.CreateInstance(CraftMain().GetField("EnchantmentIdToRecipe", CraftAny).FieldType.GetGenericArguments()[1]); list.Add(recipe); recipes[ReliableGuid] = list; };
+            // Read now: while the crafting mod is being switched on, the mod manager does not count it as active yet.
+            Type recipeList = CraftMain().GetField("EnchantmentIdToRecipe", CraftAny).FieldType.GetGenericArguments()[1];
+            foreach (object w in Toggle(entry, false)) yield return w;
+            seeds = () => { types[last.Type.AssetGuid] = foreign; var list = (IList)Activator.CreateInstance(recipeList); list.Add(recipe); recipes[ReliableGuid] = list; };
             // The first index call is where this mod joins in; the seed has to be there just before.
             harmony.Patch(bridge.GetMethod("BeforeEquipmentIndexes", CraftAny), new HarmonyMethod(typeof(DeedLifecycleProbe).GetMethod("SeedOnce", CraftAny)) { prioritiy = Priority.First }, null);
             foreach (object w in Toggle(entry, true)) yield return w;
