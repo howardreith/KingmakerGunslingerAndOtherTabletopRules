@@ -37,6 +37,45 @@
         "SortRaceListAlphabetically",
         "EnableDebugLogging"
       ]
+    },
+    {
+      "name": "nexus-512-1.0.0",
+      "origin": "Nexus mod 512, main file 1.0.0 of 2026-12-31, ZIP sha256 55adb4cf98339a87f7fefb06db4f48e50fcc5d14974a1b92bccfe55a657a9884. Its IL is identical to lab-774a7a94; only assembly attributes differ.",
+      "version": "1.0.0",
+      "files": {
+        "Info.json": "b0768772afbf5af02958cb451ffd660c5cd67adda33d488d64903c17537b4348",
+        "README.md": "b230565477a544328b93f7a78fe096fac449c3ebf497cf94b6a5ba8370c5d4cc",
+        "StolenLandsFixes.dll": "307a30e6e6dd62b6d465461a0f84389eed922fdf0c48abb1cc71e9a32423fd79"
+      },
+      "options": [
+        "FixBloodthirst",
+        "FixStalwartDefenderInternalFortitude",
+        "FixCreateUndeadSummoningDescriptor",
+        "FixAnimateDeadSummoningDescriptor",
+        "FixTacticalLeaderTacticianDuration",
+        "FixArcaneProtectionCompulsions",
+        "FixArtificeDomainAuraDR",
+        "FixArtificeDomainEcclesitheurgeSpells",
+        "FixSunDomainNimbusDC",
+        "FixArmoredHulkSwiftness",
+        "FixDarknessDomainMoonfireLycanthropes",
+        "FixAsmodeusFavoredWeapon",
+        "FixBlackSaltAbilityDamage",
+        "FixDivineInterventionReach",
+        "FixDazeImmunity",
+        "FixStagHelmetInsightBonus",
+        "FixAmethystRingName",
+        "FixBracersOfArcheryDescriptions",
+        "FixDuranceEnchantmentName",
+        "FixStalwartDefenderIncreasedDR",
+        "FixWeaponGroupAttackBonus",
+        "FixMagusSpellCombatActionType",
+        "FixMagusSpellstrikeOnFailedCast",
+        "FixChargeTooltipRange",
+        "SortClassListAlphabetically",
+        "SortRaceListAlphabetically",
+        "EnableDebugLogging"
+      ]
     }
   ]
 }

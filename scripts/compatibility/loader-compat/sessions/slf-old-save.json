@@ -3,7 +3,7 @@
   "description": "The save of slf-save-before, loaded with the repaired version beside Stolen Lands Fixes.",
   "ownerMods": [],
   "stolenLands": {
-    "distribution": "lab-774a7a94",
+    "distribution": "nexus-512-1.0.0",
     "folder": "AStolenLandsFixes"
   },
   "fixtureSaves": [

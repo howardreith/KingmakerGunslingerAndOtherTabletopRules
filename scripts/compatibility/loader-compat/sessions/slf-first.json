@@ -3,7 +3,7 @@
   "description": "Stolen Lands Fixes changes Daze before this mod builds: startup, one shared window in every order, queued casts, outcomes, a departing Lillend, turn-based combat, and a save.",
   "ownerMods": [],
   "stolenLands": {
-    "distribution": "lab-774a7a94",
+    "distribution": "nexus-512-1.0.0",
     "folder": "AStolenLandsFixes"
   },
   "fixtureSaves": [

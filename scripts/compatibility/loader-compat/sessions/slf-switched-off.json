@@ -3,7 +3,7 @@
   "description": "Stolen Lands Fixes is installed and switched off in the mod manager: both Daze spells as released.",
   "ownerMods": [],
   "stolenLands": {
-    "distribution": "lab-774a7a94",
+    "distribution": "nexus-512-1.0.0",
     "folder": "AStolenLandsFixes"
   },
   "modsOff": [

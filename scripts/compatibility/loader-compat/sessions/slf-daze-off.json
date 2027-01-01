@@ -3,7 +3,7 @@
   "description": "Stolen Lands Fixes runs with only its Daze option off: both Daze spells as released, and the builder and the binding on private copies of the native spell.",
   "ownerMods": [],
   "stolenLands": {
-    "distribution": "lab-774a7a94",
+    "distribution": "nexus-512-1.0.0",
     "folder": "AStolenLandsFixes",
     "settings": {
       "FixDazeImmunity": false

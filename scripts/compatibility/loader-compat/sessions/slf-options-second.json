@@ -3,7 +3,7 @@
   "description": "The other Stolen Lands Fixes options beside this mod, this mod loading first.",
   "ownerMods": [],
   "stolenLands": {
-    "distribution": "lab-774a7a94",
+    "distribution": "nexus-512-1.0.0",
     "folder": "StolenLandsFixes"
   },
   "fixtureSaves": [
