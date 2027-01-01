@@ -491,15 +491,25 @@ namespace KingmakerGunslinger.RuntimeTesting
                 // An unrelated active modal blocks even the direct Greater
                 // Teleport action: no cast, no expenditure, the rows beneath
                 // are withdrawn, and the modal's own callback is undisturbed.
+                // The destination window itself stays, and the same destination can be chosen again afterwards.
+                foreach (TeleportSpellKind blockedSpell in new[] { TeleportSpellKind.GreaterTeleport, TeleportSpellKind.Teleport })
                 {
+                    string name = blockedSpell == TeleportSpellKind.Teleport ? "confirmed" : "direct";
+                    Func<object> window = () => new { shown = panel.gameObject.activeInHierarchy,
+                        ((CanvasGroup)WorldMapPointSpellActionPatches.DialogField.GetValue(panel)).alpha,
+                        rows = panel.GetComponentsInChildren<TeleportDestinationRows>(true).Length, otherDialog = DialogMessageBox.Instance.IsShown,
+                        pending = TeleportContextConfirmationPresenter.Pending, slots = slots() };
+                    Func<bool> windowStays = () => panel.gameObject.activeInHierarchy &&
+                        ((CanvasGroup)WorldMapPointSpellActionPatches.DialogField.GetValue(panel)).alpha > 0.99f;
                     rules.SetCurrentPosition(new MapPosition(origin.Blueprint)); rules.UpdatePawnPosition();
                     SelectTeleportationCastingPoint(panel, target);
                     foreach (int tick in WaitTeleportInteractionPanel(panel)) yield return tick;
                     var blockedRows = panel.GetComponentInChildren<TeleportDestinationRows>(true);
-                    var blockedAction = blockedRows == null ? null : blockedRows.Actions.SingleOrDefault(value =>
-                        value.Source.Spell == TeleportSpellKind.GreaterTeleport && value.Source.Kind == TeleportCastSourceKind.Spontaneous);
-                    if (blockedAction == null) throw new InvalidOperationException("The modal-block probe found no Greater Teleport row.");
+                    var blockedAction = blockedRows == null ? null : blockedRows.Actions.FirstOrDefault(value => value.Source.Spell == blockedSpell &&
+                        value.Source.Kind == (blockedSpell == TeleportSpellKind.Teleport ? TeleportCastSourceKind.Prepared : TeleportCastSourceKind.Spontaneous));
+                    if (blockedAction == null) throw new InvalidOperationException("The modal-block probe found no row for " + blockedSpell + ".");
                     string blockedSlots = slots();
+                    object atStart = window();
                     DialogMessageBoxBase.BoxButton blockedResult = DialogMessageBoxBase.BoxButton.Close;
                     EventBus.RaiseEvent<IDialogMessageBoxUIHandler>(handler => handler.HandleOpen("KMG blocking fixture message",
                         DialogMessageBoxBase.BoxType.Dialog, value => blockedResult = value, "Yes", "No", null, null));
@@ -508,18 +518,47 @@ namespace KingmakerGunslinger.RuntimeTesting
                     blockedRows.QualificationRolls = new TeleportationFixtureRolls(new int[0]);
                     TeleportContextConfirmationPresenter.ResetDirectCastDiagnostics();
                     blockedRows.Buttons[blockedRows.Actions.ToList().FindIndex(value => value.Key == blockedAction.Key)].onClick.Invoke();
+                    object atClick = window();
                     for (int frame = 0; frame < 8; frame++) yield return 0;
-                    bool modalStillShown = DialogMessageBox.Instance.IsShown;
+                    bool modalStillShown = DialogMessageBox.Instance.IsShown, pendingUnderModal = TeleportContextConfirmationPresenter.Pending;
+                    bool stayedUnderModal = windowStays();
+                    object underDialog = window();
                     TeleportationFixtureDialogButton("m_ButtonNo").onClick.Invoke();
                     for (int frame = 0; frame < 4; frame++) yield return 0;
-                    TeleportInteractionAssert("direct-blocked-by-unrelated-modal",
-                        "with an unrelated modal shown, the Greater Teleport row neither casts nor spends, the rows are withdrawn, and the modal's callback is undisturbed",
+                    bool stayedAfterModal = windowStays();
+                    object afterDialog = window();
+                    TeleportInteractionAssert(name + "-blocked-by-unrelated-modal",
+                        "with an unrelated modal shown, the " + blockedSpell + " row neither casts nor spends, the rows are withdrawn, and the modal's callback is undisturbed",
                         "cast=" + (TeleportContextConfirmationPresenter.LastDirectCast != null) + ";blockedResult=" + blockedResult +
                             ";rowsRemaining=" + panel.GetComponentsInChildren<TeleportDestinationRows>(true).Length,
-                        TeleportContextConfirmationPresenter.LastDirectCast == null && blockedSlots == slots() &&
+                        TeleportContextConfirmationPresenter.LastDirectCast == null && blockedSlots == slots() && !pendingUnderModal &&
                         map.PartyLocation == origin.Blueprint && map.TravelData == null && modalStillShown &&
                         blockedResult == DialogMessageBoxBase.BoxButton.No &&
                         panel.GetComponentsInChildren<TeleportDestinationRows>(true).Length == 0);
+                    TeleportInteractionAssert(name + "-window-stays-under-unrelated-modal",
+                        "a refused click leaves the destination window open, under the other dialog and after it",
+                        "underDialog=" + stayedUnderModal + ";afterDialog=" + stayedAfterModal, stayedUnderModal && stayedAfterModal);
+                    SelectTeleportationCastingPoint(panel, target);
+                    foreach (int tick in WaitTeleportInteractionPanel(panel)) yield return tick;
+                    var againRows = panel.GetComponentInChildren<TeleportDestinationRows>(true);
+                    int again = againRows == null ? -1 : againRows.Actions.ToList().FindIndex(value => value.Key == blockedAction.Key);
+                    bool offeredAgain = again >= 0 && againRows.Buttons[again].IsInteractable(), confirmationAgain = false;
+                    if (offeredAgain && blockedSpell == TeleportSpellKind.Teleport)
+                    {
+                        againRows.Buttons[again].onClick.Invoke();
+                        for (int frame = 0; frame < 4; frame++) yield return 0;
+                        confirmationAgain = TeleportContextConfirmationPresenter.Pending && DialogMessageBox.Instance.IsShown && !panel.gameObject.activeInHierarchy;
+                        TeleportationFixtureDialogButton("m_ButtonNo").onClick.Invoke();
+                        for (int frame = 0; frame < 4; frame++) yield return 0;
+                    }
+                    CaptureTeleportInteraction(name + "-click-under-unrelated-modal", new { spell = blockedSpell.ToString(), atStart, atClick, underDialog, afterDialog,
+                        offeredAgain, confirmationAgain, slotsBefore = blockedSlots, slotsAfter = slots() });
+                    TeleportInteractionAssert(name + "-selection-resumes-after-unrelated-modal",
+                        "choosing the destination again offers the same row, a confirmed spell asks again, and nothing was spent",
+                        "offered=" + offeredAgain + ";confirmation=" + confirmationAgain,
+                        offeredAgain && (confirmationAgain || blockedSpell != TeleportSpellKind.Teleport) && !TeleportContextConfirmationPresenter.Pending &&
+                        blockedSlots == slots() && map.PartyLocation == origin.Blueprint && map.TravelData == null);
+                    panel.Hide();
                 }
 
                 panel.OnLocationSelect(target.Blueprint, false);
