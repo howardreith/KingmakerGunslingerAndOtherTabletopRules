@@ -181,7 +181,7 @@ sessions: `supplement-saved` and `crafted-saved`.
 | C10, C12 | `craftedEligibility` | Direct construction of a new named weapon, Advanced Rifle or Advanced Revolver delivers nothing and changes no gold, bag, slot or project, at once and by finished work. A new pistol and the upgrade of an owned Advanced Rifle still work. With a module off, its weapons are neither offered nor made (S: each module; O: Eastern Weapons). |
 | C05, C18 | `craftedIdentities` | A valid generated ID of a named weapon, also with the crafting mod's own Impact quality, keeps its ability and counts as owned. Damaged IDs (numbers, qualities, unrelated root) get neither, and the weapon in hand does not attach the ability. |
 | C04, C16 | `craftedMissingMembers` | With one member of the crafting mod missing or present twice, paid gun projects are not finished wrongly and can be cancelled for the price, new gun orders are refused before payment, and an ordinary longsword is still made. The same when the party arrives in the capital, the other event that gives time. |
-| C10, C11 | `craftedMenuClicks` | With real mouse-down and mouse-up events: ammunition, a timed order, and back to ordinary recipes. Each order costs its price once and arrives once, the pricing settings are as before after success, cancellation and failure. Pressing during the painting pass, as the earlier checks did, makes the recorded layout error also with an ordinary longsword; clicking does not. |
+| C10, C11 | `craftedMenuClicks` (sessions `supplement-clicks`, `crafted-clicks`) | With real mouse-down and mouse-up events: ammunition, a timed order, and back to ordinary recipes. Each order costs its price once and arrives once, the pricing settings are as before after success, cancellation and failure. Pressing during the painting pass, as the earlier checks did, makes the recorded layout error also with an ordinary longsword; clicking does not. |
 | C15, C18 | `craftedNamedGuns` | A named weapon reforged into a pistol, a musket and a blunderbuss in the Supplement's window costs the previewed price once, is delivered once, keeps its name, note and ability, fires and reloads, and counts as owned. Reforging into a named weapon is refused without any change. |
 | C13, C17, C24 | `craftedPairSaveSetup`, `craftedPairSaveCheck` | Both loads are recorded immediately before the save: Flare in the main hand and lead in the off hand, and a second pair the other way round that nobody works on. They are the same after the restart and after the order finishes in the off hand. |
 | C17, C25, C26 | `craftedKeptSaveSetup`, `craftedKeptSaveCheck` | An infusion the Gun Chemist paid for keeps every field, its deadline, the uses and the round's allowance through a change of wielder and gear, an upgrade, a save and a restart. The chemist fires one gun, a Gunslinger who paid for nothing the other, each once and with the dice and bonuses that were paid for; a second shot delivers nothing. The order for one of two identical changed katanas finishes once, with the item that waited in it. |
@@ -205,6 +205,11 @@ Changed after `20270101T195204Z` and `20270101T202738Z` (DATA, `supplement-saved
 - C05, C18: six of the damaged IDs are read by this mod only. The crafting mod's own pattern practically never ends on them: outside the game, both
   versions ran into a limit of three seconds on each of the six. In the game the first launch hung on one. The crafting mod does not write such IDs itself.
 - C18: the ownership report names one item in the bag twice, for a canonical named weapon as well. The checks compare with the original instead of one.
+
+Changed after `20270101T203745Z` (DATA, `supplement-operations`, FAIL, 5 of 6), before the next one:
+
+- C10, C11: `craftedMenuClicks` stopped before its first click, on a mistake in how it saved the window's earlier choices. It now has the short
+  sessions `supplement-clicks` and `crafted-clicks`. The other checks of that session passed and did not change.
 
 ## Results
 

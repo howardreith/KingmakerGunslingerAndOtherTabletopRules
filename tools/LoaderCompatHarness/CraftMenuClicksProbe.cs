@@ -267,7 +267,7 @@ namespace KmgLoaderCompatHarness
             // As when the window is opened for the first time: the first section, and the first entry of every grid.
             section.SetValue(null, Enum.Parse(section.FieldType, "CraftMagicItemsSection"));
             var selected = (IDictionary)CraftMain().GetField("SelectedIndex", CraftAny).GetValue(null);
-            DictionaryEntry[] selectedBefore = selected.Cast<DictionaryEntry>().ToArray();
+            KeyValuePair<object, object>[] selectedBefore = selected.Keys.Cast<object>().Select(key => new KeyValuePair<object, object>(key, selected[key])).ToArray();
             selected.Clear();
             int crafter = Kingmaker.UI.Common.UIUtility.GetGroup(false).ToList().IndexOf(main);
             selected["Crafter: "] = Math.Max(0, crafter);
@@ -381,7 +381,7 @@ namespace KmgLoaderCompatHarness
                 CraftPress.Point = null;
                 section.SetValue(null, sectionBefore);
                 selected.Clear();
-                foreach (DictionaryEntry one in selectedBefore) selected[one.Key] = one.Value;
+                foreach (KeyValuePair<object, object> one in selectedBefore) selected[one.Key] = one.Value;
                 foreach (object project in projects.Cast<object>().ToArray()) CraftCall("CancelCraftingProject", project);
                 Setting("CraftingCostsNoGold", freeBefore);
                 Setting("CraftingTakesNoTime", instantBefore);
