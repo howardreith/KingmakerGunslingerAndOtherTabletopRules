@@ -170,6 +170,27 @@ Changed after `20270101T064610Z` (DATA, `supplement-weapons`, FAIL, 2 of 3, cand
   saved game above nothing crafted was equipped any more. What is left in the slots, the projects and the index is recorded.
 - C10-C12, correction of the table: scrolls of two of this mod's spells are made. A wand was not tried.
 
+### After review round 2, written before the sessions that first ran them
+
+Product changed after round 2 (`3cdfd01da`, `9bf786055`), so the sessions below and the affected older ones run on a new candidate. New
+sessions: `supplement-saved` and `crafted-saved`.
+
+| Rows | Check | Expected |
+| --- | --- | --- |
+| C16 | `craftedRestoreFailures` | Paid work fails and putting the source back fails too, for a gun in hand and for a bonded gun, also after the result was already in the bag. The message says where the source is now, or that it could not be put back. The price is returned or the project is kept, never both and never neither. Gold, slot, bond, project and index are read before, after the failure and after a retry or a cancellation. |
+| C10, C12 | `craftedEligibility` | Direct construction of a new named weapon, Advanced Rifle or Advanced Revolver delivers nothing and changes no gold, bag, slot or project, at once and by finished work. A new pistol and the upgrade of an owned Advanced Rifle still work. With a module off, its weapons are neither offered nor made. |
+| C05, C18 | `craftedIdentities` | A valid generated ID of a named weapon keeps its ability and counts as owned. Damaged IDs (numbers, qualities, unrelated root) get neither, and the weapon in hand does not attach the ability. |
+| C04, C16 | `craftedMissingMembers` | With one member of the crafting mod missing or present twice, paid gun projects are not finished wrongly and can be cancelled for the price, new gun orders are refused before payment, and an ordinary longsword is still made. |
+| C10, C11 | `craftedMenuClicks` | With real mouse-down and mouse-up events: ammunition, a timed order, and back to ordinary recipes. Each order costs its price once and arrives once, the pricing settings are as before after success, cancellation and failure. Pressing during the painting pass, as the earlier checks did, makes the recorded layout error also with an ordinary longsword; clicking does not. |
+| C15, C18 | `craftedNamedGuns` | A named weapon reforged into a pistol and a musket in the Supplement's window costs the previewed price once, is delivered once, keeps its name, note and ability, fires and reloads, and counts as owned. Reforging into a named weapon is refused without any change. |
+| C13, C17, C24 | `craftedPairSaveSetup`, `craftedPairSaveCheck` | Both loads are recorded immediately before the save: Flare in the main hand and lead in the off hand, and a second pair the other way round that nobody works on. They are the same after the restart and after the order finishes in the off hand. |
+| C17, C25, C26 | `craftedKeptSaveSetup`, `craftedKeptSaveCheck` | An infusion the Gun Chemist paid for keeps every field, its deadline, the uses and the round's allowance through a change of wielder and gear, an upgrade, a save and a restart. It is then delivered once; a second shot delivers nothing. The order for one of two identical changed katanas finishes once, with the item that waited in it. |
+| C08, C17 | `craftedKeptSaveCheck` | The saved Mountain-Sunder itself reaches three neighbors with Cleave and deals one packet of force damage a round. |
+| C14, C17 | `craftedKeptSaveSetup`, `craftedKeptSaveCheck` (S) | The slot of the saved pistol and of the saved katana in the open inventory shows the donor's picture before the save and after the restart. |
+| C23 | `craftedNextTurn` | In turn-based mode Boughkeeper's bonus lasts through the turns of others and is gone when the wielder's own next turn starts, for the original and its copies alike. |
+| C09 | `craftedNamedWeapons` (forms) | The bonus of each copy is present before a form that puts the weapon away, 0 in it, and present again after it. |
+| C27 | `fighterFirearmOrdnance` with changed guns | Trained and untrained damage of a modified gun with an infusion or a special cartridge differ as they do for an ordinary gun. |
+
 ## Results
 
 Product code: `7af94fca6`. Later commits change tests, sessions and records only. Earlier sessions on `f562201c1` and `2f49abfd6` tested
