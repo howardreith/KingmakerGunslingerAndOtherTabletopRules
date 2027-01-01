@@ -89,6 +89,25 @@ namespace KmgLoaderCompatHarness
             done(order.Made);
         }
 
+        /// <summary>Dragon's Breath is a cone, not an attack. Fixed dice, so the crafted gun and the untouched one roll the same.</summary>
+        private static void FireCone(UnitEntityData shooter, UnitEntityData target, JObject shots, string label)
+        {
+            ItemEntityWeapon weapon = shooter.Body.PrimaryHand.MaybeWeapon;
+            var row = new JObject { ["item"] = ItemProof(weapon) };
+            shots[label] = row;
+            row["refusal"] = (string)Product(ResolutionRuntimeType).GetMethod("DragonsBreathOrderRefusal", Any).Invoke(null, new object[] { shooter.Descriptor });
+            long live = Counter(GunChemistRuntimeType, "LiveDischarges"), cones = Counter(ResolutionRuntimeType, "DragonsBreathCones");
+            int damage = target.Descriptor.Damage;
+            UnityEngine.Random.InitState(SeedD6Pair(3, 5));
+            try { Product(ResolutionRuntimeType).GetMethod("Execute", Any).Invoke(null, new object[] { shooter, target.Position }); }
+            catch (TargetInvocationException exception) { row["error"] = (exception.InnerException ?? exception).Message; }
+            row["targetDamage"] = target.Descriptor.Damage - damage;
+            row["deliveriesDelta"] = Counter(ResolutionRuntimeType, "DragonsBreathCones") - cones;
+            row["liveDischargesDelta"] = Counter(GunChemistRuntimeType, "LiveDischarges") - live;
+            row["lastDelivery"] = (string)ProductStatic(ResolutionRuntimeType, "LastResolution");
+            row["itemAfter"] = ItemProof(weapon);
+        }
+
         private IEnumerator<object> CraftedPaidInfusion()
         {
             Game.Instance.IsPaused = true;
@@ -107,6 +126,9 @@ namespace KmgLoaderCompatHarness
             var ammunition = new AmmunitionScope();
             ammunition.Exactly(80, 80, 0);
             UnitEntityData chemist = SpawnFriendly("CraftedChemist", from), mark = null, dodger = null;
+            // The same die for every save, and a mark that fails them: a lucky save is no difference between two guns.
+            var saves = new CartridgeSaves();
+            Kingmaker.PubSubSystem.EventBus.Subscribe(saves);
             try
             {
                 object set = ProductStatic(GunChemistRuntimeType, "Blueprints");
@@ -121,6 +143,10 @@ namespace KmgLoaderCompatHarness
                 observer.Shooters.Add(chemist);
                 mark = Dummy(chemist, from + (to - from).normalized * 4f);
                 dodger = Dummy(chemist, from + (to - from).normalized * 6f);
+                foreach (ModifiableValue save in new ModifiableValue[] { mark.Stats.SaveFortitude, mark.Stats.SaveReflex, mark.Stats.SaveWill })
+                    save.AddModifier(-100, (GameLogicComponent)null, ModifierDescriptor.UntypedStackable);
+                saves.Tracked.Add(mark);
+                saves.Tracked.Add(dodger);
                 dodger.Descriptor.Stats.AC.AddModifier(500, (GameLogicComponent)null, ModifierDescriptor.UntypedStackable);
                 yield return Until("the Gun Chemist", () => chemist.IsInState && mark.IsInState && dodger.IsInState, 10);
                 CraftFixture supplies = Crafting();
@@ -175,7 +201,9 @@ namespace KmgLoaderCompatHarness
                             UnitEntityData target = shot == "miss" ? dodger : mark;
                             Fight(chemist, target);
                             Game.Instance.IsPaused = false;
-                            foreach (object w in FireHeld(chemist, target, row, shot, shot == "misfire" ? 1 : 10)) yield return w;
+                            bool cone = kind.Cartridge == "DragonsBreath";
+                            if (cone) { foreach (object w in Frames(6)) yield return w; FireCone(chemist, target, row, shot); yield return GameSeconds(2.0); }
+                            else foreach (object w in FireHeld(chemist, target, row, shot, shot == "misfire" ? 1 : 10)) yield return w;
                             Game.Instance.IsPaused = true;
                             string rider = Conditions(target);
                             foreach (UnitEntityData one in new[] { chemist, target }) { one.Commands.InterruptAll(true); one.CombatState.LeaveCombat(); }
@@ -185,9 +213,9 @@ namespace KmgLoaderCompatHarness
                             string delivery = (string)fired["lastDelivery"] ?? "";
                             var gear = System.Text.RegularExpressions.Regex.Match(delivery, ";gear=(\\d+)");
                             string outcome = "discharges " + fired["liveDischargesDelta"] + ", deliveries " + fired["deliveriesDelta"] + ", hurt " + ((int)fired["targetDamage"] > 0) + ", rounds " + fired["itemAfter"]["loadedRounds"] +
-                                ", condition " + fired["itemAfter"]["condition"] + ", layer " + fired["itemAfter"]["layerStatus"] + ", effect " + rider + (shot == "hit" ? ", gear " + gear.Groups[1].Value : "");
+                                ", condition " + fired["itemAfter"]["condition"] + ", layer " + fired["itemAfter"]["layerStatus"] + ", effect " + rider + (cone ? ", refused " + ((string)fired["refusal"] != null) + ", " + delivery : shot == "hit" ? ", gear " + gear.Groups[1].Value : "");
                             rows[route + " " + shot] = outcome;
-                            Expect((long)fired["liveDischargesDelta"] == 1 && (int)fired["itemAfter"]["loadedRounds"] == 0 && (string)fired["itemAfter"]["layerStatus"] == "Absent" && (shot != "misfire" || (string)fired["itemAfter"]["condition"] == "Broken"),
+                            Expect((long)fired["liveDischargesDelta"] == 1 && (!cone || (string)fired["refusal"] == null && delivery.Contains("infused=True")) && (int)fired["itemAfter"]["loadedRounds"] == 0 && (string)fired["itemAfter"]["layerStatus"] == "Absent" && (shot != "misfire" || (string)fired["itemAfter"]["condition"] == "Broken"),
                                 name + ", " + route + ", " + shot + ": the round and its infusion were not spent once: " + outcome);
                             if (route == "untouched") { if (shot == "hit") untouched = outcome; }
                             // A reforged gun keeps its record; the new gun's own shot may scatter, so only its spending is compared.
@@ -264,6 +292,7 @@ namespace KmgLoaderCompatHarness
                 Setting("CraftingTakesNoTime", instantBefore);
                 Setting("CraftingCostsNoGold", freeBefore);
                 arcana.BaseValue = skill;
+                Kingmaker.PubSubSystem.EventBus.Unsubscribe(saves);
                 observer.Shooters.Remove(chemist);
                 EmptyHands(chemist);
                 if (chemist.Body.Ring1.HasItem) chemist.Body.Ring1.RemoveItem();

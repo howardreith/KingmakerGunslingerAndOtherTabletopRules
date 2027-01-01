@@ -134,6 +134,12 @@ Changed after the first run of these sessions (candidate `2f49abfd6`, all FAIL),
 A balance point for the owner: the Supplement lets a gun become any other weapon and back for
 the plain price of the new type. This change keeps that rule.
 
+Changed after the laptop run `53086957849` of `crafted-operations` (candidate `7af94fca6`, test-failed, 4 of 5), before the next one:
+
+- The paid infusion check fires Dragon's Breath as its cone. It had ordered an attack, which a gun with that round never makes, so the
+  untouched gun did not fire either.
+- The target fails every save. A Flare round dazzled it beside one gun and blinded it beside the other only because of the save.
+
 ## Results
 
 Final product code: `f562201c1`; later commits change records only. "D" is the domain suite and the named gates.
