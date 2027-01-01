@@ -996,7 +996,7 @@ namespace KmgLoaderCompatHarness
         }
 
         /// <summary>One loaded lead ball in a sound firearm, set through the product's own item-state service.</summary>
-        private static void LoadRound(ItemEntityWeapon weapon)
+        internal static void LoadRound(ItemEntityWeapon weapon)
         {
             Type stateType = Product("KingmakerGunslinger.Firearms.FirearmState");
             object lead = ProductStatic("KingmakerGunslinger.Firearms.FirearmStateTokenCatalog", "DiagnosticLeadBall");

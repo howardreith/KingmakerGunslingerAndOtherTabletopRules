@@ -182,6 +182,7 @@ namespace KmgLoaderCompatHarness
                     case "tables": routine = TablesScript(); break;
                     case "mechanics": routine = MechanicsScript(); break;
                     case "animate": routine = AnimateScript(); break;
+                    case "undead": routine = UndeadScript(); break;
                     default: return Verdict("unknown script " + script);
                 }
             }
@@ -345,31 +346,47 @@ namespace KmgLoaderCompatHarness
             yield return Until("casters", ready, 30);
             Bind(actors);
             var pairs = Pairs(actors);
-            List<UnitEntityData> targets = Targets(pairs.Count * 3, 4, true, out ready);
+            List<UnitEntityData> targets = Targets(pairs.Count * 5, 4, true, out ready);
             yield return Until("targets", ready, 30);
             int next = 0;
             foreach (Actor[] pair in pairs)
             {
-                // As commands. Both are legal when given, and the second is on its way before the first one's effect.
+                // As commands. Both are legal when given, and the second is on its way before either effect. A Lillend casts
+                // faster than the wizard, so the later command can land first; whichever lands first owns the window. The
+                // delay grows until the pair's own order has been seen too, or the first effect comes before the second command.
                 Actor first = pair[0], second = pair[1];
-                UnitEntityData target = targets[next++];
-                var row = new JObject { ["pair"] = first.Name + " then " + second.Name, ["as"] = "two commands", ["target"] = target.UniqueId };
+                UnitEntityData target;
+                bool inOrder = false, overlapped = false;
+                foreach (double delay in new[] { 0.3, 0.6, 0.9 })
+                {
+                    target = targets[next++];
+                    var tried = new JObject { ["pair"] = first.Name + " then " + second.Name, ["as"] = "two commands", ["delay"] = delay, ["target"] = target.UniqueId };
+                    cases.Add(tried);
+                    int from = trace.Rows.Count;
+                    Naturals(target, 2, 2);
+                    tried["firstLegalWhenGiven"] = first.Spell.CanTarget(new TargetWrapper(target));
+                    UnitUseAbility one = Order(first, target);
+                    yield return Until("the first command to start", () => one.IsStarted || one.IsFinished, 20);
+                    yield return GameSeconds(delay);
+                    tried["secondLegalWhenGiven"] = second.Spell.CanTarget(new TargetWrapper(target));
+                    UnitUseAbility two = Order(second, target);
+                    yield return Until("the second command to start", () => two.IsStarted || two.IsFinished, 20);
+                    bool both = two.IsStarted && Applied(from, target, null) == 0;
+                    tried["secondStartedBeforeEitherEffect"] = both;
+                    yield return Until("both commands", () => Done(one) && Done(two), 40);
+                    tried["first"] = Outcome(one);
+                    tried["second"] = Outcome(two);
+                    bool swapped = (string)tried["first"]["result"] != "Success" && (string)tried["second"]["result"] == "Success";
+                    tried["landedFirst"] = swapped ? second.Name : first.Name;
+                    OneWindow(swapped ? new[] { second, first } : pair, target, from, tried, 1);
+                    overlapped |= both;
+                    inOrder |= both && !swapped;
+                    if (inOrder || !both) break;
+                }
+                var row = new JObject { ["pair"] = first.Name + " then " + second.Name, ["as"] = "two commands, summary", ["overlapped"] = overlapped, ["seenInOrder"] = inOrder };
                 cases.Add(row);
-                int since = trace.Rows.Count;
-                Naturals(target, 2, 2);
-                row["firstLegalWhenGiven"] = first.Spell.CanTarget(new TargetWrapper(target));
-                UnitUseAbility one = Order(first, target);
-                yield return Until("the first command to start", () => one.IsStarted || one.IsFinished, 20);
-                yield return GameSeconds(0.3);
-                row["secondLegalWhenGiven"] = second.Spell.CanTarget(new TargetWrapper(target));
-                UnitUseAbility two = Order(second, target);
-                yield return Until("the second command to start", () => two.IsStarted || two.IsFinished, 20);
-                row["secondStartedBeforeTheFirstEffect"] = two.IsStarted && Applied(since, target, null) == 0;
-                yield return Until("both commands", () => Done(one) && Done(two), 40);
-                row["first"] = Outcome(one);
-                row["second"] = Outcome(two);
-                OneWindow(pair, target, since, row, 1);
-                Expect((bool)row["secondStartedBeforeTheFirstEffect"], row, "the second command did not overlap the first");
+                Expect(overlapped, row, "no pair of commands overlapped");
+                int since;
 
                 // Past the command: both casts are made in one frame, so targeting passed for both and only the spell's own
                 // effect can still refuse. An integration check of that guard, not an order a player can give.
@@ -409,8 +426,11 @@ namespace KmgLoaderCompatHarness
             Expect(Applied(since, target, null) == 1, row, Applied(since, target, null) + " daze effects were applied");
             List<Buff> markers = Markers(target);
             Expect(markers.Count == 1 && ReferenceEquals(markers[0].Blueprint, MarkerOf(pair[0].Own)), row, "the target does not carry exactly the first spell's marker");
-            Expect(trace.Rows.Skip(since).Count(token => (string)token["kind"] == "added" && (string)token["unit"] == target.UniqueId && IsMarker((string)token["buff"])) == 1, row, "a marker was given more than once");
-            Expect(markers.Count != 1 || Math.Abs(markers[0].EndTime.TotalSeconds - ((double?)Since(since, target).First(token => (string)token["kind"] == "added" && IsMarker((string)token["buff"]))["at"] ?? 0) - Window) < 0.1,
+            // The rule, not the "added" event: the Stolen Lands Fixes marker has no effect links, so the game throws after
+            // adding it and before telling anyone.
+            JToken[] given = trace.Rows.Skip(since).Where(token => (string)token["kind"] == "apply" && (string)token["unit"] == target.UniqueId && IsMarker((string)token["buff"]) && !(bool)token["immune"]).ToArray();
+            Expect(given.Length == 1, row, "a marker was given " + given.Length + " times");
+            Expect(markers.Count != 1 || given.Length == 0 || Math.Abs(markers[0].EndTime.TotalSeconds - (double)given[0]["at"] - Window) < 0.1,
                 row, "the window does not end sixty seconds after the first effect");
             if (saves.HasValue) Expect(Saves(since, target) == saves.Value, row, Saves(since, target) + " saving throws were made");
         }
@@ -519,6 +539,15 @@ namespace KmgLoaderCompatHarness
 
         // ---- D6: in turn-based combat ----
 
+        /// <summary>Asks for the end of the turn until it has ended; the game drops the request while the turn is still opening.</summary>
+        private static bool TurnEnds(TurnController turn)
+        {
+            CombatController combat = Game.Instance.TurnBasedCombatController;
+            if (turn == null || !ReferenceEquals(combat.CurrentTurn, turn)) return combat.CurrentTurn != null;
+            if (!combat.WaitingForUI.Value && (turn.Status == TurnController.TurnStatus.Acting || turn.Status == TurnController.TurnStatus.Preparing)) turn.ForceToEnd(true);
+            return false;
+        }
+
         private IEnumerator<object> TurnBasedScript()
         {
             List<Actor> actors = Casters(out Func<bool> ready);
@@ -570,8 +599,7 @@ namespace KmgLoaderCompatHarness
                     }
                 }
                 TurnController current = Game.Instance.TurnBasedCombatController.CurrentTurn;
-                if (current != null && (current.Status == TurnController.TurnStatus.Acting || current.Status == TurnController.TurnStatus.Preparing)) current.ForceToEnd(true);
-                yield return Until("the next turn", () => !ReferenceEquals(Game.Instance.TurnBasedCombatController.CurrentTurn, current) || current == null, 30);
+                yield return Until("the next turn", () => TurnEnds(current), 30);
             }
             row["events"] = Since(since, target);
             Expect(acted == 3, row, "only " + acted + " later turns were taken");
@@ -602,7 +630,8 @@ namespace KmgLoaderCompatHarness
             var state = new JObject { ["spare"] = targets[targets.Count - 1].UniqueId, ["actors"] = new JArray(actors.Select(actor => (object)new JObject { ["name"] = actor.Name, ["own"] = actor.Own, ["unit"] = actor.Unit.UniqueId }).ToArray()) };
             var written = new JArray();
             state["marks"] = written;
-            foreach (Actor first in HasOwn ? new[] { actors[0], actors[2] } : new[] { actors[0] })
+            // "marks": "own" saves only the Lillend's marker. A creature with the Stolen Lands Fixes marker cannot be loaded.
+            foreach (Actor first in !HasOwn ? new[] { actors[0] } : values.ContainsKey("marks") && values["marks"] == "own" ? new[] { actors[2] } : new[] { actors[0], actors[2] })
             {
                 UnitEntityData target = targets[written.Count];
                 var row = new JObject { ["as"] = "before the save", ["caster"] = first.Name };
@@ -670,7 +699,7 @@ namespace KmgLoaderCompatHarness
                 if (mark == null) continue;
                 yield return Until("the natural end of the window", () => mark.FirstAbsent >= 0, 150);
                 NaturalEnd(mark, rows[index]);
-                Actor second = actors[index == 0 && HasOwn ? 2 : 0];
+                Actor second = actors[HasOwn && !(bool)((JArray)state["marks"])[index]["own"] ? 2 : 0];
                 foreach (object wait in Cast(second, mark.Target, 2, rows[index], "recast")) yield return wait;
                 Expect(On(mark.Target, second.Own ? ownEffect : nativeEffect) != null, rows[index], "the cast after the window did not daze");
             }

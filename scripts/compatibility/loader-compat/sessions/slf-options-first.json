@@ -11,7 +11,7 @@
   ],
   "launches": [
     {
-      "label": "tables",
+      "label": "options",
       "conditions": {},
       "harness": {
         "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
@@ -35,16 +35,7 @@
               "windows": "shared"
             },
             "continueOnFailure": true
-          }
-        ]
-      }
-    },
-    {
-      "label": "animate",
-      "conditions": {},
-      "harness": {
-        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
-        "steps": [
+          },
           {
             "op": "kmgStolenLandsDaze",
             "label": "animate",

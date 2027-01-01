@@ -7,7 +7,7 @@
   ],
   "launches": [
     {
-      "label": "tables",
+      "label": "options",
       "conditions": {},
       "harness": {
         "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
@@ -31,20 +31,21 @@
               "windows": "own"
             },
             "continueOnFailure": true
-          }
-        ]
-      }
-    },
-    {
-      "label": "animate",
-      "conditions": {},
-      "harness": {
-        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
-        "steps": [
+          },
           {
             "op": "kmgStolenLandsDaze",
             "label": "animate",
             "match": "animate",
+            "timeoutSeconds": 600,
+            "invariants": {
+              "windows": "own"
+            },
+            "continueOnFailure": true
+          },
+          {
+            "op": "kmgStolenLandsDaze",
+            "label": "undead",
+            "match": "undead",
             "timeoutSeconds": 600,
             "invariants": {
               "windows": "own"

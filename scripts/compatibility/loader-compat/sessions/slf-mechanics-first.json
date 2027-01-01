@@ -1,0 +1,43 @@
+{
+  "name": "slf-mechanics-first",
+  "description": "Only the live part of the option checks: The other Stolen Lands Fixes options beside this mod, Stolen Lands Fixes loading first.",
+  "ownerMods": [],
+  "stolenLands": {
+    "distribution": "nexus-512-1.0.0",
+    "folder": "AStolenLandsFixes"
+  },
+  "fixtureSaves": [
+    "KMCS_AFTER_NORMAL_012_MODONLY.zks"
+  ],
+  "launches": [
+    {
+      "label": "mechanics",
+      "conditions": {},
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgStolenLandsDaze",
+            "label": "mechanics",
+            "match": "mechanics",
+            "timeoutSeconds": 600,
+            "invariants": {
+              "windows": "shared"
+            },
+            "continueOnFailure": true
+          },
+          {
+            "op": "kmgStolenLandsDaze",
+            "label": "undead",
+            "match": "undead",
+            "timeoutSeconds": 600,
+            "invariants": {
+              "windows": "shared"
+            },
+            "continueOnFailure": true
+          }
+        ]
+      }
+    }
+  ]
+}

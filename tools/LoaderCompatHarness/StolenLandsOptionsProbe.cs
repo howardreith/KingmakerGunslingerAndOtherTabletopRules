@@ -133,7 +133,29 @@ namespace KmgLoaderCompatHarness
             List<UnitEntityData> foes = Targets(2, 4, true, out ready);
             yield return Until("the targets", ready, 30);
             UnitEntityData unit = actors[0].Unit, ally = actors[1].Unit, foe = foes[0];
+            // Each part is judged on its own, so an error in one does not hide the others.
+            var parts = new Dictionary<string, IEnumerator<object>>
+            {
+                { "stalwart defender", StanceScript(unit, foe) }, { "movement", SpeedScript(unit) }, { "weapon training", TrainingScript(unit) },
+                { "stag helmet", HelmetScript(unit, ally, foe) }, { "protection", ProtectionScript(actors, ally, foe) }
+            };
+            foreach (var part in parts)
+                while (true)
+                {
+                    bool more;
+                    try { more = part.Value.MoveNext(); }
+                    catch (Exception error)
+                    {
+                        findings.Add(part.Key + ": " + error);
+                        break;
+                    }
+                    if (!more) break;
+                    yield return part.Value.Current;
+                }
+        }
 
+        private IEnumerator<object> StanceScript(UnitEntityData unit, UnitEntityData foe)
+        {
             // R1: one shared immunity from two sources, left in both orders.
             foreach (string rage in HasProduct ? new[] { Rage, ControlledRage } : new[] { Rage })
                 foreach (bool stanceLast in new[] { false, true })
@@ -170,9 +192,12 @@ namespace KmgLoaderCompatHarness
             yield return GameSeconds(0.2);
             Fact("reduction.stanceEnded", Reduced(unit, foe));
             unit.Descriptor.RemoveFact(reduction);
+        }
 
-            // R9: movement in each armour, with the powers gained before and after it is put on.
-            var race = unit.Descriptor.Progression.Race;
+        private IEnumerator<object> SpeedScript(UnitEntityData unit)
+        {
+            // R9: movement in each armour, with the powers gained before and after it is put on. The fixture's own unit has no race.
+            BlueprintRace race = unit.Descriptor.Progression.Race ?? Find<BlueprintRace>("0a5d473ead98b0646b94495af250fdc4");
             foreach (BlueprintRace worn in HasProduct ? new[] { race, Find<BlueprintRace>(Oread) } : new[] { race })
             {
                 string name = worn.AssetGuid == Oread ? "te.speed.oread." : "speed.";
@@ -204,7 +229,10 @@ namespace KmgLoaderCompatHarness
                     }
             }
             unit.Descriptor.Progression.SetRace(race);
+        }
 
+        private IEnumerator<object> TrainingScript(UnitEntityData unit)
+        {
             // R5: a typed bonus from the bracers beside a stronger one, and nothing left on the statistic.
             ModifiableValue attack = unit.Stats.AdditionalAttackBonus;
             int before = attack.Modifiers.Count();
@@ -225,30 +253,72 @@ namespace KmgLoaderCompatHarness
             }
             unit.Body.Wrist.RemoveItem();
             Fact("training.leftBehind", attack.Modifiers.Count() - before);
+            yield break;
+        }
 
+        private IEnumerator<object> HelmetScript(UnitEntityData unit, UnitEntityData ally, UnitEntityData foe)
+        {
+            ModifiableValue attack = unit.Stats.AdditionalAttackBonus;
+            int before = attack.Modifiers.Count();
             // R6: the helmet beside a feint. Asking whether the target is flat-footed must not use the feint up.
             Fact helmet = unit.Descriptor.AddFact(Find<BlueprintUnitFact>(HelmetFeature));
             foreach (UnitEntityData attacker in new[] { unit, ally }) yield return Until("the attackers to be seen", () => foe.IsInState, 5);
+            // A pistol only fires for a creature that has Grit.
+            Fact grit = HasProduct ? unit.Descriptor.AddFact(Find<BlueprintUnitFact>("4c5aa9c4bc2843229b83eb57a80f9f1f")) : null;
             ItemEntityWeapon sword = Weapon("StandardLongsword");
             Fact("helmet.sword", Roll(unit, foe, sword));
             Fact("helmet.withoutHelmet", Roll(ally, foe, sword));
             ModifiableValue.Modifier insight = attack.AddModifier(4, (Kingmaker.Blueprints.GameLogicComponent)null, ModifierDescriptor.Insight);
             Fact("helmet.strongerInsight", Roll(unit, foe, sword));
+            // A target that has lost its Dexterity bonus: the case the helmet is for.
+            foe.Descriptor.State.AddCondition(UnitCondition.LoseDexterityToAC);
+            Fact("helmet.open.strongerInsight", Roll(unit, foe, sword));
             insight.Remove();
+            Fact("helmet.open.sword", Roll(unit, foe, sword));
+            helmet = Adds(unit, foe, helmet, "helmet.open.", () => sword);
+            helmet = Adds(unit, foe, helmet, "helmet.open.bow.", () => Weapon("StandardLongbow"));
+            Fact("helmet.open.withoutHelmet", Roll(ally, foe, sword));
+            if (HasProduct) helmet = Adds(unit, foe, helmet, "te.helmet.open.pistol.", LoadedPistol);
+            foe.Descriptor.State.RemoveCondition(UnitCondition.LoseDexterityToAC);
+            Fact("helmet.closedAgain", Roll(unit, foe, sword));
+            // Two engaged attackers with orders against the same target flank it. The orders are taken back before they act.
+            foreach (UnitEntityData attacker in new[] { unit, ally })
+            {
+                attacker.CombatState.Engage(foe);
+                attacker.Commands.Run(new UnitAttack(foe));
+            }
+            Fact("helmet.flanked", foe.CombatState.IsFlanked);
+            helmet = Adds(unit, foe, helmet, "helmet.flanked.", () => sword);
+            if (HasProduct) helmet = Adds(unit, foe, helmet, "te.helmet.flanked.pistol.", LoadedPistol);
+            foreach (UnitEntityData attacker in new[] { unit, ally })
+            {
+                attacker.Commands.InterruptAll(true);
+                attacker.CombatState.Disengage(foe);
+            }
+            Fact("helmet.flankedAfter", foe.CombatState.IsFlanked);
             if (HasProduct)
             {
                 BlueprintBuff feint = Find<BlueprintBuff>(FeintTarget);
                 Fact("te.helmet.beforeFeint", Roll(unit, foe, sword));
                 foe.Descriptor.AddBuff(feint, unit, TimeSpan.FromSeconds(12));
+                for (int ask = 0; ask < 3; ask++) Rulebook.Trigger(new RuleCheckTargetFlatFooted(unit, foe));
                 Fact("te.helmet.feintedSword", Roll(unit, foe, sword));
-                Fact("te.helmet.feintedPistol", Roll(unit, foe, weapons["te.pistol"]));
+                helmet = Adds(unit, foe, helmet, "te.helmet.feintedSword.", () => sword);
+                helmet = Adds(unit, foe, helmet, "te.helmet.feintedPistol.", LoadedPistol);
                 Fact("te.helmet.feintedOther", Roll(ally, foe, sword));
                 Fact("te.helmet.feintsLeftAfterRolls", foe.Descriptor.Buffs.RawFacts.OfType<Buff>().Count(buff => ReferenceEquals(buff.Blueprint, feint)));
+                Fact("te.helmet.feintedAttack", Rulebook.Trigger(new RuleAttackWithWeapon(unit, foe, sword, 0)).AttackRoll.AttackBonus.ToString());
+                Fact("te.helmet.feintsLeftAfterAttack", foe.Descriptor.Buffs.RawFacts.OfType<Buff>().Count(buff => ReferenceEquals(buff.Blueprint, feint)));
+                Fact("te.helmet.afterFeint", Roll(unit, foe, sword));
                 Expect((int)facts["te.helmet.feintsLeftAfterRolls"] == 1, new JObject { ["as"] = "helmet", ["pair"] = "feint" }, "an attack roll alone used the feint up");
             }
             Fact("helmet.leftBehind", attack.Modifiers.Count() - before);
             unit.Descriptor.RemoveFact(helmet);
+            if (grit != null) unit.Descriptor.RemoveFact(grit);
+        }
 
+        private IEnumerator<object> ProtectionScript(List<Actor> actors, UnitEntityData ally, UnitEntityData foe)
+        {
             // R4: kingdom protection against compulsions, asked for by a friend and by an enemy.
             foreach (Actor caster in HasProduct ? new[] { actors[0], actors[2] } : new[] { actors[0] })
                 foreach (UnitEntityData target in new[] { ally, foe })
@@ -263,6 +333,7 @@ namespace KmgLoaderCompatHarness
                     foreach (Buff one in target.Descriptor.Buffs.RawFacts.OfType<Buff>().Where(buff => ReferenceEquals(buff.Blueprint, daze) || ReferenceEquals(buff.Blueprint, ownMarker)).ToArray()) one.Remove();
                     protection?.Remove();
                 }
+            yield break;
         }
 
         private static string Sick(UnitEntityData unit)
@@ -286,8 +357,25 @@ namespace KmgLoaderCompatHarness
 
         private static string Roll(UnitEntityData attacker, UnitEntityData target, ItemEntityWeapon weapon)
         {
-            var roll = Rulebook.Trigger(new RuleAttackRoll(attacker, target, weapon, 0) { AutoHit = true });
+            var roll = Rulebook.Trigger(new RuleAttackRoll(attacker, target, weapon, 0));
             return "bonus " + roll.AttackBonus + ", flat-footed " + roll.IsTargetFlatFooted;
+        }
+
+        /// <summary>The same roll with and without the helmet, in one frame, so that distance and bystanders are the same.</summary>
+        private Fact Adds(UnitEntityData unit, UnitEntityData foe, Fact helmet, string name, Func<ItemEntityWeapon> weapon)
+        {
+            var with = Rulebook.Trigger(new RuleAttackRoll(unit, foe, weapon(), 0));
+            unit.Descriptor.RemoveFact(helmet);
+            var without = Rulebook.Trigger(new RuleAttackRoll(unit, foe, weapon(), 0));
+            Fact(name + "adds", (with.ACRule == null || without.ACRule == null ? "not rolled, " : string.Empty) + (with.AttackBonus - without.AttackBonus) + ", flat-footed " + with.IsTargetFlatFooted);
+            return unit.Descriptor.AddFact(Find<BlueprintUnitFact>(HelmetFeature));
+        }
+
+        private static ItemEntityWeapon LoadedPistol()
+        {
+            var pistol = new ItemEntityWeapon(Find<BlueprintItemWeapon>(Pistol));
+            DeedLifecycleProbe.LoadRound(pistol);
+            return pistol;
         }
 
         private static BlueprintItemArmor Armour(ArmorProficiencyGroup group)
@@ -369,14 +457,12 @@ namespace KmgLoaderCompatHarness
                         wizard.Commands.Run(command);
                         yield return Until("the spell", () => Done(command), 30);
                         Fact("cast", command.Result.ToString());
-                        yield return GameSeconds(0.5);
+                        double until = Time.realtimeSinceStartup + 4;
+                        yield return Until("the raised creatures", () => Time.realtimeSinceStartup >= until, 10);
                         foreach (UnitEntityData one in raisedUnits()) { one.IsBrainActive = false; spawned.Add(one); }
                     }
-                    else yield return GameSeconds(0.1);
                 }
-                TurnController current = controller.CurrentTurn;
-                if (current != null && ReferenceEquals(current, seen) && (current.Status == TurnController.TurnStatus.Acting || current.Status == TurnController.TurnStatus.Preparing)) current.ForceToEnd(true);
-                yield return Until("the next turn", () => controller.CurrentTurn != null && !ReferenceEquals(controller.CurrentTurn, seen), 40);
+                yield return Until("the next turn", () => TurnEnds(seen), 40);
             }
             List<UnitEntityData> units = raisedUnits();
             Record["raised"] = units.Count;

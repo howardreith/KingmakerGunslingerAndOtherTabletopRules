@@ -151,7 +151,8 @@
             "timeoutSeconds": 600,
             "invariants": {
               "windows": "shared",
-              "save": "KMGSLF"
+              "save": "KMGSLF",
+              "marks": "own"
             },
             "continueOnFailure": true
           }
