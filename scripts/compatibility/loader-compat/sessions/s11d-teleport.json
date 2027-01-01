@@ -1,7 +1,15 @@
 {
   "name": "s11d-teleport",
   "description": "The teleportation interaction scenario on the working automation save, inside a game-copy session, so that saves, settings and registry are compared before and after. The short name keeps the evidence paths under the Windows limit.",
-  "ownerMods": [],
+  "ownerMods": [
+    "BagOfTricks",
+    "CallOfTheWild",
+    "CheatMenu",
+    "CraftMagicItems",
+    "RacesUnleashed",
+    "TweakOrTreat",
+    "ZFavoredClass"
+  ],
   "fixtureSaves": [
     "Manual_298_KMG_AUTOMATION_BASELINE.zks",
     "Manual_299_KMG_AUTOMATION_WORKING.zks"
