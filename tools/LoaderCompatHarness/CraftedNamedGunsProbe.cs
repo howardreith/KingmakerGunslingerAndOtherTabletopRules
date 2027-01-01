@@ -197,6 +197,10 @@ namespace KmgLoaderCompatHarness
                         { "no end", real.Substring(0, real.Length - 1) }, { "key cut short", real.Substring(0, real.Length - 9) + ")" }, { "key twice", real.Replace(key, key + key) }, { "key of no weapon", real.Replace(named.AssetGuid, new string('0', 32)) },
                         { "key typed as a name", plain.AssetGuid + "#CraftMagicItems(enchantments=(" + CraftOps.Enchantment("Frost").AssetGuid + "),name=" + key + ")\u2714)" }
                     };
+                    // The crafting mod's own pattern practically never ends on these, with or without this mod, so the game would stop.
+                    // Only this mod's reading is asked.
+                    var endless = new HashSet<string> { "number that is none", "price that is none", "unknown material", "open enchantment", "no end", "key twice" };
+                    Expect(endless.All(bad.ContainsKey), "the list of unreadable identities does not fit");
                     bag.Remove(source);
                     int owned = OwnedCopies(named);
                     foreach (KeyValuePair<string, string> one in good.Concat(bad))
@@ -206,7 +210,8 @@ namespace KmgLoaderCompatHarness
                         rows[one.Key] = row;
                         BlueprintScriptableObject built = null;
                         // Twice: a first failure must not leave half an item behind for the second reading.
-                        for (int time = 0; time < 2; time++)
+                        row["askedOfTheCraftingMod"] = !endless.Contains(one.Key);
+                        for (int time = 0; time < 2 && !endless.Contains(one.Key); time++)
                             try { built = ResourcesLibrary.TryGetBlueprint(one.Value); }
                             catch (Exception exception) { row["error" + time] = exception.GetType().Name + ": " + exception.Message; }
                         var weapon = built as BlueprintItemWeapon;

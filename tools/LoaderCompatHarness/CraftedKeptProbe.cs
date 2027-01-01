@@ -149,7 +149,8 @@ namespace KmgLoaderCompatHarness
                 {
                     ItemEntityWeapon item = Give(one.Value);
                     var before = new HashSet<ItemEntity>(bag);
-                    BlueprintItemEquipment donor = Looks(item.Blueprint).First(value => ModelOf(value).name != ModelOf(item.Blueprint).name);
+                    // One with a picture of its own, where there is one: all pistols have the same picture.
+                    BlueprintItemEquipment donor = Looks(item.Blueprint).Where(value => ModelOf(value).name != ModelOf(item.Blueprint).name).OrderBy(value => ReferenceEquals(value.Icon, item.Blueprint.Icon)).First();
                     CraftCall("TransmuteItemAppearance", item, donor);
                     ItemEntityWeapon made = bag.OfType<ItemEntityWeapon>().Single(value => !before.Contains(value));
                     made.Identify();
@@ -195,7 +196,7 @@ namespace KmgLoaderCompatHarness
                     row["plain"] = plain.Icon.name;
                     row["visible"] = slot.ItemImage.isActiveAndEnabled;
                     row["model"] = ModelOf(item.Blueprint).name;
-                    Expect((bool)row["visible"] && ReferenceEquals(slot.ItemImage.sprite, donor.Icon) && !ReferenceEquals(donor.Icon, plain.Icon) && DonorOf(item.Blueprint) == donor.AssetGuid && (string)row["model"] == (string)one.Value["model"], "the " + one.Name + " " + when + " does not show its donor's picture: " + row);
+                    Expect((bool)row["visible"] && ReferenceEquals(slot.ItemImage.sprite, donor.Icon) && ReferenceEquals(donor.Icon, plain.Icon) == (one.Name == "pistol") && (string)row["model"] != ModelOf(plain).name && DonorOf(item.Blueprint) == donor.AssetGuid && (string)row["model"] == (string)one.Value["model"], "the " + one.Name + " " + when + " does not show its donor's picture: " + row);
                     var tip = slot.GetComponentInChildren<Kingmaker.UI.Tooltip.TooltipTrigger>(true) ?? slot.GetComponentInParent<Kingmaker.UI.Tooltip.TooltipTrigger>();
                     if (tip != null) tip.ShowTooltipManual(true);
                     foreach (object w in Frames(24)) yield return w;
