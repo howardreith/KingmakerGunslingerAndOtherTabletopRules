@@ -87,8 +87,9 @@ namespace KmgLoaderCompatHarness
         }
 
         /// <summary>
-        /// Shows the tooltip of one control and then, as a right click does, its description window. Both must be this
-        /// character's and this ability's, and both are read from the texts on the screen.
+        /// Shows the tooltip of one control and, if the control offers one, opens its description window as a right click does.
+        /// The action bar offers none: there a right click only switches automatic use. Everything must be this character's and
+        /// this ability's, and is read from the texts on the screen.
         /// </summary>
         private IEnumerable<object> ReadControl(TooltipTrigger trigger, UnitEntityData actor, BlueprintAbility ability, ActionWords words,
             JObject row, JArray photos, string photo)
@@ -111,6 +112,8 @@ namespace KmgLoaderCompatHarness
                     .Distinct().ToArray();
                 Texts(labels, words, row, "tooltip");
                 if (photo != null) foreach (object wait in CaptureGc(photos, photo)) yield return wait;
+                row["windowOffered"] = trigger.DescriptionWindowActive;
+                if (!trigger.DescriptionWindowActive) yield break;
                 trigger.OnRightClick();
                 yield return ReachRealSeconds(0.4f);
                 row["windowOpen"] = windows.DescWindow.gameObject.activeInHierarchy;
@@ -122,7 +125,6 @@ namespace KmgLoaderCompatHarness
                 trigger.ShowTooltipManual(false);
                 trigger.OnPointerExit(null);
             }
-            yield return ReachRealSeconds(0.2f);
         }
 
         private static void Texts(TextMeshProUGUI[] labels, ActionWords words, JObject row, string place)
@@ -138,13 +140,15 @@ namespace KmgLoaderCompatHarness
             if (!hands.HasValues) row[place + "Texts"] = all.Length > 900 ? all.Substring(0, 900) : all;
         }
 
-        private void JudgeControl(string name, JObject row, string price, bool hands)
+        private void JudgeControl(string name, JObject row, string price, bool hands, bool window)
         {
-            Expect((bool)row["thisCharacter"] && (bool)row["thisAbility"] && (bool)row["tooltipIsTheControls"] && (bool)row["windowOpen"],
-                name + ": the control did not open this character's own ability");
-            Expect((string)row["tooltipPrice"] == price && (string)row["windowPrice"] == price && !(bool)row["tooltipPriceCutOff"] && !(bool)row["windowPriceCutOff"],
-                name + ": the tooltip says " + row["tooltipPrice"] + ", the window " + row["windowPrice"] + ", expected " + price);
-            if (hands) Expect(row["tooltipHands"].HasValues && row["windowHands"].HasValues, name + ": the lines of the hands are not on the screen");
+            Expect((bool)row["thisCharacter"] && (bool)row["thisAbility"] && (bool)row["tooltipIsTheControls"] && (bool?)row["windowOffered"] == window &&
+                (!window || (bool)row["windowOpen"]), name + ": the control did not open this character's own ability");
+            foreach (string place in window ? new[] { "tooltip", "window" } : new[] { "tooltip" })
+            {
+                Expect((string)row[place + "Price"] == price && !(bool)row[place + "PriceCutOff"], name + ": the " + place + " says " + row[place + "Price"] + ", expected " + price);
+                if (hands) Expect(row[place + "Hands"].HasValues, name + ": the lines of the hands are not in the " + place);
+            }
         }
 
         /// <summary>The entry on the character sheet: the sheet is opened, its second page chosen and the entry's own tooltip shown.</summary>
@@ -320,7 +324,7 @@ namespace KmgLoaderCompatHarness
                     var sheet = new JObject();
                     row["sheet"] = sheet;
                     foreach (object wait in ReadSheet(actor, reload, words, sheet, photos, item.Name == "pistol" ? "price-sheet" : null)) yield return wait;
-                    JudgeControl(item.Name + ", sheet", sheet, item.Text, true);
+                    JudgeControl(item.Name + ", sheet", sheet, item.Text, true, true);
                 }
                 Fight(actor, hostile);
                 yield return HandsAtRest(actor);
@@ -334,7 +338,9 @@ namespace KmgLoaderCompatHarness
                 var bar = new JObject();
                 row["bar"] = bar;
                 foreach (object wait in ReadControl(slot.Tooltip, actor, reload, words, bar, photos, null)) yield return wait;
-                JudgeControl(item.Name + ", action bar", bar, item.Text, true);
+                JudgeControl(item.Name + ", action bar", bar, item.Text, true, false);
+                // Reading the tooltip took some of that time; the click meets the whole of it.
+                if (item.Busy) budget.StandardAction = 2f;
                 row["standardSecondsRunningAtTheClick"] = Math.Round(budget.StandardAction, 2);
                 foreach (object wait in ClickReload(slot, actor, reload, main, off, ammunition, row)) yield return wait;
                 if (item.Loads == null) JudgeRefusal(item.Name, row["order"]);
@@ -344,7 +350,7 @@ namespace KmgLoaderCompatHarness
                     Expect(wrong == null, item.Name + ": " + wrong);
                     // An order may wait for an action that still runs; it is accepted, keeps its price and starts afterwards.
                     if (item.Busy) Expect((bool)row["order"]["buttonLit"] && (double)row["standardSecondsRunningAtTheClick"] == 2d &&
-                        (double)row["order"]["secondsToAct"] >= 1.8d, item.Name + ": the order did not wait for the running action");
+                        (double)row["order"]["secondsToAct"] >= 3d, item.Name + ": the order did not wait for the running action");
                 }
                 // A wrecked pistol beside one that can be loaded: only its own line says so.
                 if (item.MainState == 'W' || item.OffState == 'W')
@@ -399,6 +405,7 @@ namespace KmgLoaderCompatHarness
                         yield return ReachRealSeconds(2f);
                     }
                     starts++;
+                    CloseTurnTutorial();
                     SettingsRoot.Instance.EnableTurnBasedMode.CurrentValue = true;
                     controller.Activate();
                     float asked = Time.realtimeSinceStartup;
@@ -409,6 +416,8 @@ namespace KmgLoaderCompatHarness
                 row["turnModeStarts"] = starts;
                 foreach (object wait in WaitWitnessTurn(actor, controller, row, "turns")) yield return wait;
                 TurnController turn = controller.CurrentTurn;
+                CloseTurnTutorial();
+                yield return ReachRealSeconds(0.5f);
                 yield return Until("the character may act", () => actor.CombatState.CanActInCombat && turn.CanEndTurnAndNoActing(), 10);
 
                 string first = firearm == "Musket" ? words.Full : words.Standard;
@@ -437,7 +446,7 @@ namespace KmgLoaderCompatHarness
                     one["bar"] = bar;
                     foreach (object wait in ReadControl(slot.Tooltip, actor, reload, words, bar, photos,
                         "price-turn-" + firearm.ToLowerInvariant() + "-" + row.Count)) yield return wait;
-                    JudgeControl(name, bar, expected, true);
+                    JudgeControl(name, bar, expected, true, false);
                     foreach (object wait in ClickReload(slot, actor, reload, weapon, null, ammunition, one)) yield return wait;
                     game.IsPaused = false;
                     yield return Until("the character to be idle", () => actor.Commands.Empty && turn.CanEndTurnAndNoActing(), 15);
@@ -456,7 +465,7 @@ namespace KmgLoaderCompatHarness
                 var sheet = new JObject();
                 row["sheet, action spent"] = sheet;
                 foreach (object wait in ReadSheet(actor, reload, words, sheet, photos, null)) yield return wait;
-                JudgeControl(firearm + " in a turn, sheet", sheet, (firearm == "Musket" ? words.Full : words.Move) + " · " + NotNow, true);
+                JudgeControl(firearm + " in a turn, sheet", sheet, (firearm == "Musket" ? words.Full : words.Move) + " · " + NotNow, true, true);
             }
             finally
             {
@@ -592,9 +601,9 @@ namespace KmgLoaderCompatHarness
             ActionBarGroupSlot slot = null;
             foreach (object wait in BarButton(actor, ability, value => slot = value)) yield return wait;
             foreach (object wait in ReadControl(slot.Tooltip, actor, ability, words, (JObject)row["bar"], photos, null)) yield return wait;
-            JudgeControl("Deadeye, action bar", (JObject)row["bar"], words.Free, false);
+            JudgeControl("Deadeye, action bar", (JObject)row["bar"], words.Free, false, false);
             foreach (object wait in ReadSheet(actor, ability, words, (JObject)row["sheet"], photos, null)) yield return wait;
-            JudgeControl("Deadeye, sheet", (JObject)row["sheet"], words.Free, false);
+            JudgeControl("Deadeye, sheet", (JObject)row["sheet"], words.Free, false, true);
         }
     }
 }
