@@ -397,6 +397,22 @@ namespace KmgLoaderCompatHarness
                 game.Player.UpdateIsInCombat();
                 SettingsRoot.Instance.EnableTurnBasedMode.CurrentValue = true;
                 controller.Activate();
+                // A fight that changes to turns keeps the time each unit still had to wait, and that wait shifts all its later turns.
+                // The engine ends an effect of 6 s by that clock, so here everybody starts at the same moment, as in a fight begun in turns.
+                Action together = () =>
+                {
+                    foreach (UnitEntityData unit in game.State.Units.Where(value => value.IsInCombat))
+                    {
+                        unit.CombatState.Cooldown.Initiative = 0f;
+                        unit.CombatState.Cooldown.StandardAction = 0f;
+                        unit.CombatState.Cooldown.MoveAction = 0f;
+                    }
+                };
+                together();
+                // An effect of the game itself, given for the same 6 s at the same moment: it must end in the same turn.
+                BlueprintBuff native = ResourcesLibrary.GetBlueprints<BlueprintBuff>().First(value => value.name == "GuidanceBuff");
+                var nativeEnded = new Dictionary<string, bool>();
+                var firstRound = new Dictionary<string, double>();
                 game.IsPaused = false;
                 // The bonus is earned in the target's turn. From then on every start of a turn is read, until each wielder had one.
                 var trace = new JArray();
@@ -411,15 +427,19 @@ namespace KmgLoaderCompatHarness
                 while (ended.Count < wielders.Count && trace.Count < 24 && Time.realtimeSinceStartup < began + 200f)
                 {
                     TurnController turn = controller.CurrentTurn;
+                    if (turn == null && trace.Count == 0) together();
                     if (turn == null || ReferenceEquals(turn, last) || turn.Status != TurnController.TurnStatus.Acting && turn.Status != TurnController.TurnStatus.Preparing) { yield return null; continue; }
                     last = turn;
                     string who = wielders.Where(value => value.Value == turn.Unit).Select(value => value.Key).SingleOrDefault();
-                    var entry = new JObject { ["turnOf"] = who ?? (turn.Unit == target ? "target" : turn.Unit == main ? "main character" : turn.Unit.CharacterName), ["round"] = R7Round(controller) };
+                    var entry = new JObject { ["turnOf"] = who ?? (turn.Unit == target ? "target" : turn.Unit == main ? "main character" : turn.Unit.CharacterName), ["round"] = R7Round(controller), ["startedAt"] = controller.TurnStartTime.TotalSeconds };
                     trace.Add(entry);
+                    if (!earned && (who != null || turn.Unit == target)) firstRound[who ?? "target"] = controller.TurnStartTime.TotalSeconds;
                     if (earned)
                     {
                         entry["bonus"] = new JObject(wielders.Keys.Select(key => new JProperty(key, gain(key))));
                         entry["buff"] = new JObject(wielders.Keys.Select(key => new JProperty(key, OnUnit(wielders[key], buff) != null)));
+                        entry["native"] = new JObject(wielders.Keys.Select(key => new JProperty(key, OnUnit(wielders[key], native) != null)));
+                        if (who != null && !ended.ContainsKey(who)) nativeEnded[who] = OnUnit(wielders[who], native) == null;
                         foreach (string key in wielders.Keys.Where(value => !ended.ContainsKey(value)))
                             if (key == who) ended[key] = gain(key); else turnsBefore[key].Add(gain(key));
                     }
@@ -427,6 +447,8 @@ namespace KmgLoaderCompatHarness
                     {
                         foreach (UnitEntityData unit in wielders.Values) Strike(unit, target, unit.Body.PrimaryHand.MaybeWeapon, 10, true);
                         entry["earned"] = new JObject(wielders.Keys.Select(key => new JProperty(key, gain(key))));
+                        foreach (UnitEntityData unit in wielders.Values) unit.Descriptor.Buffs.AddBuff(native, unit, TimeSpan.FromSeconds(6d));
+                        entry["endsAt"] = new JObject(wielders.Select(one => new JProperty(one.Key, new JArray(OnUnit(one.Value, buff).EndTime.TotalSeconds, OnUnit(one.Value, native).EndTime.TotalSeconds))));
                         earned = true;
                         Expect(wielders.Keys.All(key => gain(key) == bonus.Value), "an opportunity attack in the target's turn did not earn the bonus: " + entry);
                     }
@@ -435,6 +457,9 @@ namespace KmgLoaderCompatHarness
                 }
                 Record["inTheTurnsBefore"] = new JObject(turnsBefore.Select(value => new JProperty(value.Key, value.Value)));
                 Record["atTheOwnNextTurn"] = new JObject(ended.Select(value => new JProperty(value.Key, value.Value)));
+                Record["nativeEndedAtTheOwnNextTurn"] = new JObject(nativeEnded.Select(value => new JProperty(value.Key, value.Value)));
+                Expect(firstRound.Count == wielders.Count + 1 && firstRound.Values.Distinct().Count() == 1, "the turns of the first round do not start at the same moment: " + trace);
+                Expect(nativeEnded.Count == wielders.Count && nativeEnded.Values.All(value => value), "the game's own 6 s effect does not end at the wielder's next turn: " + trace);
                 Expect(earned && ended.Count == wielders.Count && ended.Values.All(value => value == 0) && turnsBefore.Values.All(values => values.All(value => (int)value == bonus.Value)) && turnsBefore.Values.Sum(values => values.Count) > 0,
                     "the bonus does not last exactly until the wielder's next turn: " + Record["inTheTurnsBefore"] + Record["atTheOwnNextTurn"]);
             }
