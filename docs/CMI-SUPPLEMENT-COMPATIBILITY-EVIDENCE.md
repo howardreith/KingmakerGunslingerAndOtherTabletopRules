@@ -191,6 +191,21 @@ sessions: `supplement-saved` and `crafted-saved`.
 | C09 | `craftedNamedWeapons` (forms) | The bonus of each copy is present before a form that puts the weapon away, 0 in it, and present again after it. |
 | C27 | `fighterFirearmOrdnance` with changed guns | Trained and untrained damage of a modified gun with an infusion, a Flare cartridge or both differ as they do for an ordinary gun. |
 
+Changed after laptop 53162223485 (`crafted-saved`, `9bf786055`, 1 of 2) and 53172562331 and 53182093803 (`crafted-failures`, `fe2e47635` and
+`f061d2a3b`, 2 and 4 of 5), before the next ones. All are mistakes in the tests:
+
+- The sibling of the ordered katana was compared with a description that contains the number of items in the bag.
+- A weapon that was just made has no list of qualities yet, and the check read that list.
+- The crafting mod finishes one project in a day of work. The check had expected several.
+
+Changed after `20270101T195204Z` and `20270101T202738Z` (DATA, `supplement-saved`, both FAIL), before the next one:
+
+- C14: all pistols share one picture, so a pistol with a new look is told from an ordinary one by its model. The katana now takes a look
+  that has a picture of its own.
+- C05, C18: six of the damaged IDs are read by this mod only. The crafting mod's own pattern practically never ends on them: outside the game, both
+  versions ran into a limit of three seconds on each of the six. In the game the first launch hung on one. The crafting mod does not write such IDs itself.
+- C18: the ownership report names one item in the bag twice, for a canonical named weapon as well. The checks compare with the original instead of one.
+
 ## Results
 
 Product code: `7af94fca6`. Later commits change tests, sessions and records only. Earlier sessions on `f562201c1` and `2f49abfd6` tested
@@ -241,7 +256,8 @@ HOWARD-LAPTOP, its own build of the named commit, whose product code is the same
 `8c575edd92e46fd3c73a6b17d6257ddc8626543d790ee054c343402e03401468`) with Supplement 2.0. All 4 launches FAIL, as a baseline should:
 
 - v0.0.222 reports the crafting mod as `NotInstalled`, with 0 item types, 0 bases and 0 recipes, also after switching it off and on.
-- The crafting mod's own window has no firearm entry. The first failed check is the first grid of the menu.
+- The crafting mod has no firearm recipes. The menu launch stopped on that, before it opened the window: the test looked for the
+  entry `CraftMundaneKMGFirearms` in the crafting mod's recipe data and it was not there. So this run shows missing data, not a screen.
 - The game and the Supplement themselves start and run normally.
 
 This is the request for compatibility, reproduced on the unchanged release: with the Supplement, none of this mod's crafting was there. It was
@@ -306,7 +322,7 @@ extracts have them in full, with the sources' own hashes. The order is the order
 | C07 | +1 AC in one hand, gone in two; +2 damage in two hands from its own feature, 0 in one; also beside a wakizashi. A longsword has no one-handed katana penalty | N: S1, S3, T1, O3-O5 | OPEN | OPEN | |
 | C08 | Cleave reaches one more neighbor with original and copy; with Greater Cleave every neighbor and no more. Force damage is one packet of 1 to 6, once a round | N: S1, T1, O3-O5 | OPEN | OPEN | |
 | C09 | Definitions and an untouched twin do not change. Bonus off in another weapon set and while a form puts the weapon away, back after it. Unfixed Form, the Heirloom traits and an upgraded longspear behave like their originals | N: S1, T1, O3-O5 | OPEN | OPEN | |
-| C10 | Pistol, Musket and Blunderbuss are made from the window, at once and by ordinary days and rests, for the shown price. An owned Advanced Rifle can be upgraded, neither it nor the Advanced Revolver made. Named weapons can only be upgraded | N: S2, S4, O1, O6; D | OPEN | OPEN | |
+| C10 | The window lists Pistol, Musket and Blunderbuss as new firearms. A Pistol was ordered there, worked on by ordinary days and rests, and delivered for the shown price. A new Musket or Blunderbuss was only listed, not ordered. An owned Advanced Rifle can be upgraded, neither it nor the Advanced Revolver made. Named weapons can only be upgraded | N: S2, S4, O1, O6; D | OPEN | OPEN | |
 | C11 | Ammunition batches from the window, at once and timed; a cancelled one refunded; an older project moved to target 5 once | N: S2, S4, O1, O6; D | OPEN | OPEN | |
 | C12 | Reliable costs what the window says, and a natural 1 does not break the copy. Refused on a non-firearm. None of the three internal marks in the tooltip | N: S1, S4, O1, O6 | OPEN | OPEN | |
 | C13 | Battered owner and scrap price kept through two upgrades; one condition worse in other hands. Misfire breaks the copy, an upgrade leaves it Broken, reload and repair work, it fires | N: S1, S4, O1, O3-O5 | OPEN | OPEN | |
@@ -368,6 +384,7 @@ Nothing here is a result for the final code. The records stay in the evidence fo
 
 ### Known limits
 
+- A damaged ID of a crafted item can hang the game inside the crafting mod's own pattern, in both mods, with or without this mod. Neither writes one itself.
 - A firearm that was dropped, saved, reloaded and picked up again may not be recognized by its project. Cancel the project for a refund.
 - The Supplement can turn a gun into any other weapon and back for the plain price of the new type. This change keeps that rule; it is the owner's decision.
 - v0.0.222 itself dropped a paid infusion during an upgrade. This version cannot bring back one that is already gone.
