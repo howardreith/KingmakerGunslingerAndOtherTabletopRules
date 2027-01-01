@@ -1,0 +1,1762 @@
+{
+ "session": "20270101T051201Z-umm-0.31.1-crafted-weapons-cotw",
+ "status": "FAIL",
+ "machine": "DATA",
+ "sourceSha256": "fd5594be68a6c8f2ba098b0410dcbd3b5ab8e44a6e596860cd15a431d24b4a8f",
+ "kmtest": null,
+ "candidate": {
+  "mode": "development",
+  "version": "0.0.223",
+  "producerCommit": "7af94fca6fcba4221a07cd17f3fa8c3cdb5bc22e",
+  "packageSha256": "196c252941f2772476877dd55588804ed050fb7e4170e5ca4d3c9549ca59e633",
+  "dllSha256": "6fcf462739ba4875242ebb5bfbf0fbcc328f4d1f9ad640e397e3f8a1c7c0987d",
+  "dllMvid": "7547a947-ee9d-4ad6-b7bf-cd3387c80450"
+ },
+ "stagedMods": {
+  "CallOfTheWild": {
+   "version": "1.14.4c-2.1",
+   "dllSha256": "4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915"
+  },
+  "ZFavoredClass": {
+   "version": "1.3.1",
+   "dllSha256": "dcd3adf98d1a04c30d772381e7c56ce4beff35a98bcea165aff206a2f0aac26c"
+  },
+  "CraftMagicItems": {
+   "version": "2.1.0",
+   "dllSha256": "f7c06f32f18932e67bd8e36fa380bf593ec1e88a262c9f9ddb0812bc1d8b209a"
+  },
+  "KingmakerGunslinger": {
+   "dllSha256": "6fcf462739ba4875242ebb5bfbf0fbcc328f4d1f9ad640e397e3f8a1c7c0987d"
+  },
+  "KmgLoaderCompatHarness": {
+   "dllSha256": "3a6861802e2fc27465a24286cf0a6aa288927d7e98938f0b2befe4bf152c8b39"
+  }
+ },
+ "loader": {
+  "unityModManager": "0.31.1",
+  "harmony": "2.3.1.1",
+  "files": {
+   "0Harmony-1.2.dll": "e6bf807993cace95c4c45d126fe2f85a10346bec4f3ee589cb7e63138072312d",
+   "0Harmony.dll": "5f7ad0df1eb08e81f66d4006d3a9e5cb40fc05e381f36d7bd0513f334f6a251f",
+   "0Harmony12.dll": "aa1cd48317254985d8b700cc74953477d1b40c3022ce9aa4c95ed2b8327e1292",
+   "Config.xml": "12d1609e57ac027e1635df01b3af41318b9c8685e2f7a262cb504542288466a1",
+   "dnlib.dll": "54c7968cfbdda0e9fddfa0f844d2dbef3bb3a5a4d2d7462d5413eac3fd0614ca",
+   "UnityModManager.dll": "2e038ff23ab01d538dfef792096e1f5c04802d1edac3660db20d0d54c167c2c4",
+   "UnityModManager.xml": "ba4af8d434406d027ff8c4b6abce6898a0dba2f86b668bd242471880e3545d16",
+   "winhttp.dll": "7e90398dd7154b41f76e0524aedb795a7bcbe2ed9a14e4ceee214235aa04e442",
+   "doorstop_config.ini": "ba2b102a596ac7da571bbf5f22af49abdaac517b35d67a7da759371be309c9f4"
+  }
+ },
+ "restoration": {
+  "runtimeLease": "runtime-20270101T051212Z-103d012dcbf445a8a8329cad2e9c69c8",
+  "transactionId": "4a936bd52eb44501bf5420a0d63bbd08",
+  "ownership": "completed",
+  "registryRestored": true,
+  "ownerIntegrity": "verified",
+  "ownerSavesUnchanged": true,
+  "ownerInstallUnchanged": true,
+  "transactionSucceeded": true,
+  "hostConflict": null
+ },
+ "launches": [
+  {
+   "launch": "01-craft",
+   "verdict": "FAIL",
+   "seconds": 246,
+   "problems": [
+    "harness: kmgDeedLifecycle[craftedControls](craftedControls): spear:Boughkeeper: an owned copy is not recognized: {\r\n  \"bag\": 2,\r\n  \"stash\": 1,\r\n  \"weaponSet\": 3,\r\n  \"refusal\": \"Owned canonical or supported upgraded copy found: party shared inventory;item=4a084b0226e077b58d79e33184018002#CraftMagicItems(enchantments=(421e54078b7719d40915ce0672511d0b));count=1\"\r\n}; spear:Boughkeeper: an owned copy is not recognized: {\r\n  \"bag\": 2,\r\n  \"stash\": 1,\r\n  \"weaponSet\": 3,\r\n  \"refusal\": \"Owned canonical or supported upgraded copy found: party shared inventory;item=4a084b0226e077b58d79e33184018002#CraftMagicItems(enchantments=(421e54078b7719d40915ce0672511d0b));count=1\"\r\n}; eastern:WayfarersOath: an owned copy is not recognized: {\r\n  \"bag\": 2,\r\n  \"stash\": 1,\r\n  \"weaponSet\": 3,\r\n  \"refusal\": \"Owned canonical or supported upgraded copy found: party shared inventory;item=9ac64342cca85f72b0fe81cb6b9c53c0#CraftMagicItems(enchantments=(421e54078b7719d40915ce0672511d0b));count=1\"\r\n}; eastern:WayfarersOath: an owned copy is not recognized: {\r\n  \"bag\": 2,\r\n  \"stash\": 1,\r\n  \"weaponSet\": 3,\r\n  \"refusal\": \"Owned canonical or supported upgraded copy found: party shared inventory;item=9ac64342cca85f72b0fe81 ... (2525 characters)"
+   ],
+   "loader": {
+    "unityModManager": "0.31.1.0",
+    "harmony12": "1.2.0.1",
+    "harmony2": [
+     "2.3.1.1"
+    ]
+   },
+   "modsInLoadOrder": [
+    {
+     "id": "CallOfTheWild",
+     "version": "1.14.4c-2.1",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "CallOfTheWild.Main.Load",
+     "mvid": "8caab254-aacf-4811-8093-44b9184e6e53",
+     "sha256": "4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915"
+    },
+    {
+     "id": "CraftMagicItems",
+     "version": "2.1.0",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "CraftMagicItems.Main.Load",
+     "mvid": "7037fb10-06b7-47b8-8334-2127f6eccdb0",
+     "sha256": "f7c06f32f18932e67bd8e36fa380bf593ec1e88a262c9f9ddb0812bc1d8b209a"
+    },
+    {
+     "id": "KingmakerGunslinger",
+     "version": "0.0.223",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "KingmakerGunslinger.Main.Load",
+     "mvid": "7547a947-ee9d-4ad6-b7bf-cd3387c80450",
+     "sha256": "6fcf462739ba4875242ebb5bfbf0fbcc328f4d1f9ad640e397e3f8a1c7c0987d"
+    },
+    {
+     "id": "KmgLoaderCompatHarness",
+     "version": "0.1.0",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "KmgLoaderCompatHarness.HarnessMain.Load",
+     "mvid": "37cf637e-f65e-4e86-a48e-3b2ccff88dc8",
+     "sha256": "3a6861802e2fc27465a24286cf0a6aa288927d7e98938f0b2befe4bf152c8b39"
+    },
+    {
+     "id": "ZFavoredClass",
+     "version": "1.3.1",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "ZFavoredClass.Main.Load",
+     "mvid": "3efd38e7-8682-4b4d-8d53-e368a3664919",
+     "sha256": "dcd3adf98d1a04c30d772381e7c56ce4beff35a98bcea165aff206a2f0aac26c"
+    }
+   ],
+   "steps": [
+    {
+     "step": "kmgDeedLifecycle[craftedRepair](craftedRepair)",
+     "status": "Done",
+     "failure": null
+    },
+    {
+     "step": "kmgDeedLifecycle[craftedFirearmProjects](craftedFirearmProjects)",
+     "status": "Done",
+     "failure": null
+    },
+    {
+     "step": "kmgDeedLifecycle[craftedSaveSetup](craftedSaveSetup)",
+     "status": "Done",
+     "failure": null
+    },
+    {
+     "step": "saveGame[kmgcrafted]",
+     "status": "Done",
+     "failure": null
+    },
+    {
+     "step": "kmgDeedLifecycle[craftedNamedWeapons](craftedNamedWeapons)",
+     "status": "Done",
+     "failure": null
+    },
+    {
+     "step": "kmgDeedLifecycle[craftedControls](craftedControls)",
+     "status": "Failed",
+     "failure": "spear:Boughkeeper: an owned copy is not recognized: {\r\n  \"bag\": 2,\r\n  \"stash\": 1,\r\n  \"weaponSet\": 3,\r\n  \"refusal\": \"Owned canonical or supported upgraded copy found: party shared inventory;item=4a084b0226e077b58d79e33184018002#CraftMagicItems(enchantments=(421e54078b7719d40915ce0672511d0b));count=1\"\r\n}; spear:Boughkeeper: an owned copy is not recognized: {\r\n  \"bag\": 2,\r\n  \"stash\": 1,\r\n  \"weaponSet\": 3,\r\n  \"refusal\": \"Owned canonical or supported upgraded copy found: party shared inventory;item=4a084b0226e077b58d79e33184018002#CraftMagicItems(enchantments=(421e54078b7719d40915ce0672511d0b));count=1\"\r\n}; eastern:WayfarersOath: an owned copy is not recognized: {\r\n  \"bag\": 2,\r\n  \"stash\": 1,\r\n  \"weaponSet\": 3,\r\n  \"refusal\": \"Owned canonical or supported upgraded copy found: party shared inventory;item=9ac64342cca85f72b0fe81cb6b9c53c0#CraftMagicItems(enchantments=(421e54078b7719d40915ce0672511d0b));count=1\"\r\n}; eastern:WayfarersOath: an owned copy is not recognized: {\r\n  \"bag\": 2,\r\n  \"stash\": 1,\r\n  \"weaponSet\": 3,\r\n  \"refusal\": \"Owned canonical or supported upgraded copy found: party shared inventory;item=9ac64342cca85f72b0fe81cb6b9c53c0#CraftMagicItems(enchantments=(421e54078b7719d40915 ... (2464 characters)"
+    },
+    {
+     "step": "kmgDeedLifecycle[craftedLifecycle](craftedLifecycle)",
+     "status": "Done",
+     "failure": null
+    }
+   ],
+   "observations": {
+    "kmgDeedLifecycle_craftedRepair": {
+     "script": "craftedRepair",
+     "gameMode": "Default",
+     "turnBasedSetting": false,
+     "silencedUnits": 25,
+     "ordinary": {
+      "before": "Broken",
+      "RepairTestMusketAbility": {
+       "partyInCombatBefore": false,
+       "availableBeforeUse": true,
+       "use": {
+        "commandResult": "Success",
+        "commandFinished": true,
+        "deliveryEnded": true
+       },
+       "partyInCombatAfter": false
+      },
+      "after": "Normal"
+     },
+     "copy": {
+      "before": "Broken",
+      "RepairTestMusketAbility": {
+       "partyInCombatBefore": false,
+       "availableBeforeUse": true,
+       "use": {
+        "commandResult": "Success",
+        "commandFinished": true,
+        "deliveryEnded": true
+       },
+       "partyInCombatAfter": false
+      },
+      "after": "Normal"
+     },
+     "keptForTheSave": {
+      "blueprint": "KMG_EarlyPistol_Item(Clone)",
+      "guid": "a303d71d244640959827e9464df5a867#CraftMagicItems(enchantments=(421e54078b7719d40915ce0672511d0b))",
+      "weaponType": "KMG_EarlyPistol_WeaponType",
+      "enchantmentValue": 1,
+      "enchantments": [
+       "Frost 421e54078b7719d40915ce0672511d0b"
+      ],
+      "stateTokens": [],
+      "inventoryCount": 1
+     },
+     "pausesLifted": 1,
+     "gameModeAtEnd": "Pause",
+     "findings": [],
+     "turnBasedCombat": false
+    },
+    "kmgDeedLifecycle_craftedFirearmProjects": {
+     "script": "craftedFirearmProjects",
+     "gameMode": "Pause",
+     "turnBasedSetting": false,
+     "finished": {
+      "sourceTokens": [
+       "c11a8965dbdd43f08080f4dc51a29113"
+      ],
+      "resultTokens": [
+       "c11a8965dbdd43f08080f4dc51a29113"
+      ],
+      "resultInfusion": "creator=535ba77c-6fe4-4e1d-a12c-8bd6abb402ae;level=8;int=4;dice=4d6;dc=18;modifier=0;riders=0;applied=43245;minimumEnd=43257;expiry=43269",
+      "sameRecord": true,
+      "projectsLeft": 0,
+      "resultInBag": true,
+      "sourceInBag": false,
+      "twinInBag": true
+     },
+     "movedBetweenSets": {
+      "projectsLeft": 0,
+      "first": null,
+      "last": "a303d71d244640959827e9464df5a867#CraftMagicItems(enchantments=(d42fc23b92c640846ac137dc26e000d4))",
+      "resultTokens": 1,
+      "twinInBag": true
+     },
+     "missingOriginal": {
+      "message": "Waiting for the original Pistol. Another firearm of the same kind is not used in its place. Bring it back, or cancel the project for a refund.",
+      "kept": true,
+      "sameInput": true,
+      "twinInBag": true,
+      "resultInBag": false,
+      "clockBehindSeconds": 0.0,
+      "afterReturn": {
+       "projectsLeft": 0,
+       "resultTokens": 1,
+       "twinInBag": true
+      }
+     },
+     "unclearState": {
+      "message": "Pistol cannot be changed. Its loading or ownership record is unclear, so it was left alone.",
+      "kept": true,
+      "sourceInBag": true,
+      "resultInBag": false,
+      "refund": 100,
+      "projectsLeft": 0
+     },
+     "failedTransfer": {
+      "message": "The finished item could not replace the original safely. The original is unchanged and the project is kept; you can cancel it for a refund.",
+      "kept": true,
+      "sourceInBag": true,
+      "resultInBag": false,
+      "indexed": true
+     },
+     "expired": {
+      "infusion": null,
+      "tokens": 1,
+      "inBag": true
+     },
+     "typeRules": {
+      "Pistol": {
+       "create": "allowed",
+       "upgrade": "allowed"
+      },
+      "AdvancedRifle": {
+       "create": "Advanced Rifle cannot be crafted.",
+       "upgrade": "allowed"
+      },
+      "AdvancedRevolver": {
+       "create": "Advanced Revolver cannot be crafted.",
+       "upgrade": "Advanced Revolver cannot be upgraded."
+      }
+     },
+     "pausesLifted": 0,
+     "gameModeAtEnd": "Pause",
+     "findings": [],
+     "turnBasedCombat": false
+    },
+    "kmgDeedLifecycle_craftedSaveSetup": {
+     "script": "craftedSaveSetup",
+     "gameMode": "Pause",
+     "turnBasedSetting": false,
+     "pistol": {
+      "blueprint": "KMG_EarlyPistol_Item(Clone)",
+      "guid": "a303d71d244640959827e9464df5a867#CraftMagicItems(enchantments=(d42fc23b92c640846ac137dc26e000d4))",
+      "weaponType": "KMG_EarlyPistol_WeaponType",
+      "enchantmentValue": 1,
+      "enchantments": [
+       "Enhancement1 d42fc23b92c640846ac137dc26e000d4",
+       "KMG_StateToken_LoadedNormal_LeadBall c11a8965dbdd43f08080f4dc51a29113",
+       "KMG_GunChemist_Infusion e085abdc336043de84de0fadc825b208"
+      ],
+      "stateTokens": [
+       {
+        "name": "KMG_StateToken_LoadedNormal_LeadBall",
+        "guid": "c11a8965dbdd43f08080f4dc51a29113"
+       }
+      ],
+      "inventoryCount": 1
+     },
+     "stashedPlace": 1,
+     "pausesLifted": 0,
+     "gameModeAtEnd": "Pause",
+     "findings": [],
+     "turnBasedCombat": false
+    },
+    "kmgDeedLifecycle_craftedNamedWeapons": {
+     "script": "craftedNamedWeapons",
+     "gameMode": "Pause",
+     "turnBasedSetting": false,
+     "silencedUnits": 23,
+     "KMG_Boughkeeper_AC_Buff": {
+      "copy": {
+       "earnedBy": {
+        "missed opportunity attack": false,
+        "ordinary hit": false,
+        "opportunity attack that hits": true
+       },
+       "bonus": {
+        "held": 1,
+        "another weapon": 0,
+        "held again": 1,
+        "other weapon set": 0,
+        "first weapon set": 1,
+        "after four seconds": 1,
+        "after seven seconds": 0
+       }
+      },
+      "original": {
+       "earnedBy": {
+        "missed opportunity attack": false,
+        "ordinary hit": false,
+        "opportunity attack that hits": true
+       },
+       "bonus": {
+        "held": 1,
+        "another weapon": 0,
+        "held again": 1,
+        "other weapon set": 0,
+        "first weapon set": 1,
+        "after four seconds": 1,
+        "after seven seconds": 0
+       }
+      },
+      "anotherCopy": {
+       "earnedBy": {
+        "missed opportunity attack": false,
+        "ordinary hit": false,
+        "opportunity attack that hits": true
+       },
+       "bonus": {
+        "held": 1,
+        "another weapon": 0,
+        "held again": 1,
+        "other weapon set": 0,
+        "first weapon set": 1,
+        "after four seconds": 1,
+        "after seven seconds": 0
+       }
+      },
+      "untouched": {
+       "definition": true,
+       "copyDefinition": true,
+       "siblingEnchantments": true,
+       "copiesDiffer": true
+      }
+     },
+     "KMG_WayfarersOath_Equipped_Feature": {
+      "copy": {
+       "bonus": {
+        "held": 2,
+        "another weapon": 0,
+        "held again": 2,
+        "other weapon set": 0,
+        "first weapon set": 2
+       }
+      },
+      "original": {
+       "bonus": {
+        "held": 2,
+        "another weapon": 0,
+        "held again": 2,
+        "other weapon set": 0,
+        "first weapon set": 2
+       }
+      },
+      "anotherCopy": {
+       "bonus": {
+        "held": 2,
+        "another weapon": 0,
+        "held again": 2,
+        "other weapon set": 0,
+        "first weapon set": 2
+       }
+      },
+      "untouched": {
+       "definition": true,
+       "copyDefinition": true,
+       "siblingEnchantments": true,
+       "copiesDiffer": true
+      }
+     },
+     "KMG_FallingPetal_AC_Buff": {
+      "copy": {
+       "earnedBy": {
+        "miss": false,
+        "ordinary hit": false,
+        "confirmed critical hit": true
+       },
+       "bonus": {
+        "held": 1,
+        "another weapon": 0,
+        "held again": 1,
+        "other weapon set": 0,
+        "first weapon set": 1,
+        "after four seconds": 1,
+        "after seven seconds": 0
+       }
+      },
+      "original": {
+       "earnedBy": {
+        "miss": false,
+        "ordinary hit": false,
+        "confirmed critical hit": true
+       },
+       "bonus": {
+        "held": 1,
+        "another weapon": 0,
+        "held again": 1,
+        "other weapon set": 0,
+        "first weapon set": 1,
+        "after four seconds": 1,
+        "after seven seconds": 0
+       }
+      },
+      "anotherCopy": {
+       "earnedBy": {
+        "miss": false,
+        "ordinary hit": false,
+        "confirmed critical hit": true
+       },
+       "bonus": {
+        "held": 1,
+        "another weapon": 0,
+        "held again": 1,
+        "other weapon set": 0,
+        "first weapon set": 1,
+        "after four seconds": 1,
+        "after seven seconds": 0
+       }
+      },
+      "untouched": {
+       "definition": true,
+       "copyDefinition": true,
+       "siblingEnchantments": true,
+       "copiesDiffer": true
+      }
+     },
+     "KMG_MoonlitCrossing_Equipped_Feature": {
+      "copy": {
+       "bonus": {
+        "held": 1,
+        "another weapon": 0,
+        "held again": 1,
+        "other weapon set": 0,
+        "first weapon set": 1,
+        "in two hands": 0,
+        "with a wakizashi": 1
+       }
+      },
+      "original": {
+       "bonus": {
+        "held": 1,
+        "another weapon": 0,
+        "held again": 1,
+        "other weapon set": 0,
+        "first weapon set": 1,
+        "in two hands": 0,
+        "with a wakizashi": 1
+       }
+      },
+      "anotherCopy": {
+       "bonus": {
+        "held": 1,
+        "another weapon": 0,
+        "held again": 1,
+        "other weapon set": 0,
+        "first weapon set": 1,
+        "in two hands": 0,
+        "with a wakizashi": 1
+       }
+      },
+      "untouched": {
+       "definition": true,
+       "copyDefinition": true,
+       "siblingEnchantments": true,
+       "copiesDiffer": true
+      }
+     },
+     "moonlitDamage": {
+      "twoHands": {
+       "original: damage bonus, applications, attack bonus": [
+        6,
+        1,
+        5
+       ],
+       "copy": [
+        6,
+        1,
+        5
+       ]
+      },
+      "oneHand": {
+       "original: damage bonus, applications, attack bonus": [
+        4,
+        0,
+        1
+       ],
+       "copy": [
+        4,
+        0,
+        1
+       ]
+      },
+      "ownDamageInTwoHands": 2,
+      "ownDamageInOneHand": 0
+     },
+     "mightyCleaving": {
+      "ability": "CleaveAction 6447d104a2222c14d9c9b8a36e4eb242",
+      "ordinary": {
+       "bodilessEnemiesRemembered": 0,
+       "availableBeforeUse": true,
+       "command": {
+        "commandResult": "Success",
+        "commandFinished": true,
+        "deliveryEnded": true
+       },
+       "started": true,
+       "reachable": 4,
+       "hurt": 2
+      },
+      "original": {
+       "bodilessEnemiesRemembered": 0,
+       "availableBeforeUse": true,
+       "command": {
+        "commandResult": "Success",
+        "commandFinished": true,
+        "deliveryEnded": true
+       },
+       "started": true,
+       "reachable": 4,
+       "hurt": 3
+      },
+      "copy": {
+       "bodilessEnemiesRemembered": 0,
+       "availableBeforeUse": true,
+       "command": {
+        "commandResult": "Success",
+        "commandFinished": true,
+        "deliveryEnded": true
+       },
+       "started": true,
+       "reachable": 4,
+       "hurt": 3
+      },
+      "ordinaryWithGreaterCleave": {
+       "bodilessEnemiesRemembered": 0,
+       "availableBeforeUse": true,
+       "command": {
+        "commandResult": "Success",
+        "commandFinished": true,
+        "deliveryEnded": true
+       },
+       "started": true,
+       "reachable": 4,
+       "hurt": 4
+      },
+      "copyWithGreaterCleave": {
+       "bodilessEnemiesRemembered": 0,
+       "availableBeforeUse": true,
+       "command": {
+        "commandResult": "Success",
+        "commandFinished": true,
+        "deliveryEnded": true
+       },
+       "started": true,
+       "reachable": 4,
+       "hurt": 4
+      },
+      "copyForceWithoutAndWithPowerAttack": [
+       0,
+       1,
+       1
+      ],
+      "forcePacket": {
+       "events": 1,
+       "rolled": 3,
+       "applied": [
+        3
+       ]
+      }
+     },
+     "namedControls": {
+      "unfixedForm": {
+       "usual": "1d10",
+       "large": "3d8",
+       "applications": [
+        0,
+        1
+       ]
+      },
+      "unfixedFormCopy": {
+       "usual": "1d10",
+       "large": "3d8",
+       "applications": [
+        0,
+        1
+       ]
+      },
+      "heirloomKatana": [
+       2,
+       2
+      ],
+      "heirloomSpear": [
+       2,
+       2
+      ],
+      "heirloomNodachi": [
+       2,
+       2
+      ],
+      "ordinarySpearEarnsTheBonus": false
+     },
+     "pausesLifted": 14,
+     "gameModeAtEnd": "Default",
+     "findings": [],
+     "turnBasedCombat": false
+    },
+    "kmgDeedLifecycle_craftedControls": {
+     "script": "craftedControls",
+     "gameMode": "Pause",
+     "turnBasedSetting": false,
+     "silencedUnits": 15,
+     "recovery": {
+      "spear:Boughkeeper": {
+       "before": 2,
+       "upgradedTwice": "4a084b0226e077b58d79e33184018002#CraftMagicItems(enchantments=(30f90becaaac51f41bf56641966c4121;421e54078b7719d40915ce0672511d0b))",
+       "once": {
+        "bag": 2,
+        "stash": 1,
+        "weaponSet": 3,
+        "refusal": "Owned canonical or supported upgraded copy found: party shared inventory;item=4a084b0226e077b58d79e33184018002#CraftMagicItems(enchantments=(421e54078b7719d40915ce0672511d0b));count=1"
+       },
+       "twice": {
+        "bag": 2,
+        "stash": 1,
+        "weaponSet": 3,
+        "refusal": "Owned canonical or supported upgraded copy found: party shared inventory;item=4a084b0226e077b58d79e33184018002#CraftMagicItems(enchantments=(421e54078b7719d40915ce0672511d0b));count=1"
+       },
+       "unrelated": 0,
+       "after": 0
+      },
+      "eastern:WayfarersOath": {
+       "before": 2,
+       "upgradedTwice": "9ac64342cca85f72b0fe81cb6b9c53c0#CraftMagicItems(enchantments=(30f90becaaac51f41bf56641966c4121;421e54078b7719d40915ce0672511d0b))",
+       "once": {
+        "bag": 2,
+        "stash": 1,
+        "weaponSet": 3,
+        "refusal": "Owned canonical or supported upgraded copy found: party shared inventory;item=9ac64342cca85f72b0fe81cb6b9c53c0#CraftMagicItems(enchantments=(421e54078b7719d40915ce0672511d0b));count=1"
+       },
+       "twice": {
+        "bag": 2,
+        "stash": 1,
+        "weaponSet": 3,
+        "refusal": "Owned canonical or supported upgraded copy found: party shared inventory;item=9ac64342cca85f72b0fe81cb6b9c53c0#CraftMagicItems(enchantments=(421e54078b7719d40915ce0672511d0b));count=1"
+       },
+       "unrelated": 0,
+       "after": 0
+      },
+      "eastern:FallingPetal": {
+       "before": 2,
+       "upgradedTwice": "c56dd11c12355a83b1cd9d833b2e5321#CraftMagicItems(enchantments=(30f90becaaac51f41bf56641966c4121;421e54078b7719d40915ce0672511d0b))",
+       "once": {
+        "bag": 2,
+        "stash": 1,
+        "weaponSet": 3,
+        "refusal": "Owned canonical or supported upgraded copy found: party shared inventory;item=c56dd11c12355a83b1cd9d833b2e5321#CraftMagicItems(enchantments=(421e54078b7719d40915ce0672511d0b));count=1"
+       },
+       "twice": {
+        "bag": 2,
+        "stash": 1,
+        "weaponSet": 3,
+        "refusal": "Owned canonical or supported upgraded copy found: party shared inventory;item=c56dd11c12355a83b1cd9d833b2e5321#CraftMagicItems(enchantments=(421e54078b7719d40915ce0672511d0b));count=1"
+       },
+       "unrelated": 0,
+       "after": 0
+      },
+      "eastern:MoonlitCrossing": {
+       "before": 14,
+       "upgradedTwice": "457e6f3694405f27999cf46047fafa52#CraftMagicItems(enchantments=(30f90becaaac51f41bf56641966c4121;421e54078b7719d40915ce0672511d0b))",
+       "once": {
+        "bag": 2,
+        "stash": 1,
+        "weaponSet": 3,
+        "refusal": "Owned canonical or supported upgraded copy found: party shared inventory;item=457e6f3694405f27999cf46047fafa52#CraftMagicItems(enchantments=(421e54078b7719d40915ce0672511d0b));count=1"
+       },
+       "twice": {
+        "bag": 2,
+        "stash": 1,
+        "weaponSet": 3,
+        "refusal": "Owned canonical or supported upgraded copy found: party shared inventory;item=457e6f3694405f27999cf46047fafa52#CraftMagicItems(enchantments=(421e54078b7719d40915ce0672511d0b));count=1"
+       },
+       "unrelated": 0,
+       "after": 0
+      }
+     },
+     "recoveryWeapons": 4,
+     "firedCopy": {
+      "shots": {
+       "copy": {
+        "actorId": "6b2c1108-2b6f-4b3c-96c9-d17eb5a3d710",
+        "targetId": "2e3df562-d93e-487c-aee3-13fe34125549",
+        "item": {
+         "blueprint": "KMG_EarlyPistol_Item(Clone)",
+         "loadedRounds": 1,
+         "loadedAmmunition": "kmg.debug.lead-ball",
+         "condition": "Normal",
+         "layerStatus": "Present",
+         "layerReason": "",
+         "record": "creator=6b2c1108-2b6f-4b3c-96c9-d17eb5a3d710;level=8;int=4;dice=4d6;dc=18;modifier=0;riders=0;applied=43302;minimumEnd=43314;expiry=43326",
+         "remainingSeconds": 24,
+         "observedTicks": 433022490000,
+         "applied": 43302.0,
+         "expires": 43326.0,
+         "schema": 2,
+         "deadlineTicks": 433260000000,
+         "nativeDeadlines": [
+          433260000000
+         ],
+         "enchantments": [
+          "Enhancement1",
+          "KMG_StateToken_LoadedNormal_LeadBall",
+          "KMG_GunChemist_Infusion@43326"
+         ],
+         "instanceHash": -1371186176
+        },
+        "attempts": [
+         {
+          "result": "Success",
+          "finished": true,
+          "commandId": -426786304,
+          "actorId": "6b2c1108-2b6f-4b3c-96c9-d17eb5a3d710",
+          "targetId": "2e3df562-d93e-487c-aee3-13fe34125549",
+          "itemBefore": {
+           "blueprint": "KMG_EarlyPistol_Item(Clone)",
+           "loadedRounds": 1,
+           "loadedAmmunition": "kmg.debug.lead-ball",
+           "condition": "Normal",
+           "layerStatus": "Present",
+           "layerReason": "",
+           "record": "creator=6b2c1108-2b6f-4b3c-96c9-d17eb5a3d710;level=8;int=4;dice=4d6;dc=18;modifier=0;riders=0;applied=43302;minimumEnd=43314;expiry=43326",
+           "remainingSeconds": 24,
+           "observedTicks": 433022490000,
+           "applied": 43302.0,
+           "expires": 43326.0,
+           "schema": 2,
+           "deadlineTicks": 433260000000,
+           "nativeDeadlines": [
+            433260000000
+           ],
+           "enchantments": [
+            "Enhancement1",
+            "KMG_StateToken_LoadedNormal_LeadBall",
+            "KMG_GunChemist_Infusion@43326"
+           ],
+           "instanceHash": -1371186176
+          },
+          "loadedRoundsAfter": 0
+         }
+        ],
+        "commandResult": "Success",
+        "targetDamage": 28,
+        "deliveriesDelta": 1,
+        "liveDischargesDelta": 1,
+        "lastDelivery": "creator=6b2c1108-2b6f-4b3c-96c9-d17eb5a3d710;target=2e3df562-d93e-487c-aee3-13fe34125549;dice=4;bonus=4;rolled=16;total=20;applied=20;gear=0;conversion=alchemical-ordnance;damage=Fire;alignment=Other;rider=none;dispel=none",
+        "combatLog": "-unit name not set-'s alchemical ordnance from Pistol burns -unit name not set- for 20 fire damage (4d6+4).",
+        "itemAfter": {
+         "blueprint": "KMG_EarlyPistol_Item(Clone)",
+         "loadedRounds": 0,
+         "loadedAmmunition": null,
+         "condition": "Normal",
+         "layerStatus": "Absent",
+         "layerReason": "",
+         "record": null,
+         "observedTicks": 433063760000,
+         "enchantments": [
+          "Enhancement1"
+         ],
+         "instanceHash": -1371186176
+        },
+        "infusedBefore": true,
+        "infusedAfter": false
+       },
+       "ordinary": {
+        "actorId": "6b2c1108-2b6f-4b3c-96c9-d17eb5a3d710",
+        "targetId": "2e3df562-d93e-487c-aee3-13fe34125549",
+        "item": {
+         "blueprint": "KMG_EarlyPistol_Item",
+         "loadedRounds": 1,
+         "loadedAmmunition": "kmg.debug.lead-ball",
+         "condition": "Normal",
+         "layerStatus": "Present",
+         "layerReason": "",
+         "record": "creator=6b2c1108-2b6f-4b3c-96c9-d17eb5a3d710;level=8;int=4;dice=4d6;dc=18;modifier=0;riders=0;applied=43302;minimumEnd=43314;expiry=43326",
+         "remainingSeconds": 20,
+         "observedTicks": 433063760000,
+         "applied": 43302.0,
+         "expires": 43326.0,
+         "schema": 2,
+         "deadlineTicks": 433260000000,
+         "nativeDeadlines": [
+          433260000000
+         ],
+         "enchantments": [
+          "KMG_GunChemist_Infusion@43326",
+          "KMG_StateToken_LoadedNormal_LeadBall"
+         ],
+         "instanceHash": -1661599744
+        },
+        "attempts": [
+         {
+          "result": "Interrupt",
+          "finished": true,
+          "commandId": -1007613440,
+          "actorId": "6b2c1108-2b6f-4b3c-96c9-d17eb5a3d710",
+          "targetId": "2e3df562-d93e-487c-aee3-13fe34125549",
+          "itemBefore": {
+           "blueprint": "KMG_EarlyPistol_Item",
+           "loadedRounds": 1,
+           "loadedAmmunition": "kmg.debug.lead-ball",
+           "condition": "Normal",
+           "layerStatus": "Present",
+           "layerReason": "",
+           "record": "creator=6b2c1108-2b6f-4b3c-96c9-d17eb5a3d710;level=8;int=4;dice=4d6;dc=18;modifier=0;riders=0;applied=43302;minimumEnd=43314;expiry=43326",
+           "remainingSeconds": 20,
+           "observedTicks": 433063760000,
+           "applied": 43302.0,
+           "expires": 43326.0,
+           "schema": 2,
+           "deadlineTicks": 433260000000,
+           "nativeDeadlines": [
+            433260000000
+           ],
+           "enchantments": [
+            "KMG_GunChemist_Infusion@43326",
+            "KMG_StateToken_LoadedNormal_LeadBall"
+           ],
+           "instanceHash": -1661599744
+          },
+          "loadedRoundsAfter": 1
+         },
+         {
+          "result": "Interrupt",
+          "finished": true,
+          "commandId": -1152820224,
+          "actorId": "6b2c1108-2b6f-4b3c-96c9-d17eb5a3d710",
+          "targetId": "2e3df562-d93e-487c-aee3-13fe34125549",
+          "itemBefore": {
+           "blueprint": "KMG_EarlyPistol_Item",
+           "loadedRounds": 1,
+           "loadedAmmunition": "kmg.debug.lead-ball",
+           "condition": "Normal",
+           "layerStatus": "Present",
+           "layerReason": "",
+           "record": "creator=6b2c1108-2b6f-4b3c-96c9-d17eb5a3d710;level=8;int=4;dice=4d6;dc=18;modifier=0;riders=0;applied=43302;minimumEnd=43314;expiry=43326",
+           "remainingSeconds": 20,
+           "observedTicks": 433063760000,
+           "applied": 43302.0,
+           "expires": 43326.0,
+           "schema": 2,
+           "deadlineTicks": 433260000000,
+           "nativeDeadlines": [
+            433260000000
+           ],
+           "enchantments": [
+            "KMG_GunChemist_Infusion@43326",
+            "KMG_StateToken_LoadedNormal_LeadBall"
+           ],
+           "instanceHash": -1661599744
+          },
+          "loadedRoundsAfter": 1
+         },
+         {
+          "result": "Success",
+          "finished": true,
+          "commandId": -1298027008,
+          "actorId": "6b2c1108-2b6f-4b3c-96c9-d17eb5a3d710",
+          "targetId": "2e3df562-d93e-487c-aee3-13fe34125549",
+          "itemBefore": {
+           "blueprint": "KMG_EarlyPistol_Item",
+           "loadedRounds": 1,
+           "loadedAmmunition": "kmg.debug.lead-ball",
+           "condition": "Normal",
+           "layerStatus": "Present",
+           "layerReason": "",
+           "record": "creator=6b2c1108-2b6f-4b3c-96c9-d17eb5a3d710;level=8;int=4;dice=4d6;dc=18;modifier=0;riders=0;applied=43302;minimumEnd=43314;expiry=43326",
+           "remainingSeconds": 20,
+           "observedTicks": 433063760000,
+           "applied": 43302.0,
+           "expires": 43326.0,
+           "schema": 2,
+           "deadlineTicks": 433260000000,
+           "nativeDeadlines": [
+            433260000000
+           ],
+           "enchantments": [
+            "KMG_GunChemist_Infusion@43326",
+            "KMG_StateToken_LoadedNormal_LeadBall"
+           ],
+           "instanceHash": -1661599744
+          },
+          "loadedRoundsAfter": 0
+         }
+        ],
+        "commandResult": "Success",
+        "targetDamage": 16,
+        "deliveriesDelta": 1,
+        "liveDischargesDelta": 1,
+        "lastDelivery": "creator=6b2c1108-2b6f-4b3c-96c9-d17eb5a3d710;target=2e3df562-d93e-487c-aee3-13fe34125549;dice=4;bonus=4;rolled=10;total=14;applied=14;gear=0;conversion=alchemical-ordnance;damage=Fire;alignment=Other;rider=none;dispel=none",
+        "combatLog": "-unit name not set-'s alchemical ordnance from Pistol burns -unit name not set- for 14 fire damage (4d6+4).",
+        "itemAfter": {
+         "blueprint": "KMG_EarlyPistol_Item",
+         "loadedRounds": 0,
+         "loadedAmmunition": null,
+         "condition": "Normal",
+         "layerStatus": "Absent",
+         "layerReason": "",
+         "record": null,
+         "observedTicks": 433159310000,
+         "enchantments": [],
+         "instanceHash": -1661599744
+        },
+        "infusedBefore": true,
+        "infusedAfter": false
+       }
+      }
+     },
+     "fighterTraining": {
+      "pistol": [
+       1,
+       1
+      ],
+      "pistolCopy": [
+       1,
+       1
+      ],
+      "crossbowCopy": [
+       0,
+       0
+      ]
+     },
+     "KMG_Boughkeeper_AC_Buff_controls": {
+      "sheathed": {
+       "inSecondSet": true,
+       "bonus": 0
+      },
+      "lookAlike": {
+       "item": "KMG_MasterworkElvenBranchedSpear_Item",
+       "bonus": 0
+      },
+      "bothHands": "the weapon needs both hands"
+     },
+     "KMG_WayfarersOath_Equipped_Feature_controls": {
+      "sheathed": {
+       "inSecondSet": true,
+       "bonus": 0
+      },
+      "lookAlike": {
+       "item": "KMG_EasternWeapons_Katana_Masterwork_Item",
+       "bonus": 0
+      },
+      "bothHands": 2
+     },
+     "KMG_FallingPetal_AC_Buff_controls": {
+      "sheathed": {
+       "inSecondSet": true,
+       "bonus": 0
+      },
+      "lookAlike": {
+       "item": "KMG_EasternWeapons_Wakizashi_Masterwork_Item",
+       "bonus": 0
+      },
+      "bothHands": "the weapon needs both hands"
+     },
+     "KMG_MoonlitCrossing_Equipped_Feature_controls": {
+      "sheathed": {
+       "inSecondSet": true,
+       "bonus": 0
+      },
+      "lookAlike": {
+       "item": "KMG_EasternWeapons_Katana_Masterwork_Item",
+       "bonus": 0
+      },
+      "bothHands": 1
+     },
+     "KMG_Boughkeeper_AC_Buff_copyInForms": {
+      "bonus": 1,
+      "triedByKind": {
+       "hands only": 1,
+       "hands and limbs": 1,
+       "no attacks": 1,
+       "limbs only": 1
+      },
+      "lostAfter": [],
+      "notApplied": [],
+      "drift": 0,
+      "formsThatPutTheWeaponAway": 3
+     },
+     "KMG_WayfarersOath_Equipped_Feature_copyInForms": {
+      "bonus": 2,
+      "triedByKind": {
+       "hands only": 1,
+       "hands and limbs": 1,
+       "no attacks": 1,
+       "limbs only": 1
+      },
+      "lostAfter": [],
+      "notApplied": [],
+      "drift": 0,
+      "formsThatPutTheWeaponAway": 3
+     },
+     "KMG_FallingPetal_AC_Buff_copyInForms": {
+      "bonus": 1,
+      "triedByKind": {
+       "hands only": 1,
+       "hands and limbs": 1,
+       "no attacks": 1,
+       "limbs only": 1
+      },
+      "lostAfter": [],
+      "notApplied": [],
+      "drift": 0,
+      "formsThatPutTheWeaponAway": 3
+     },
+     "KMG_MoonlitCrossing_Equipped_Feature_copyInForms": {
+      "bonus": 1,
+      "triedByKind": {
+       "hands only": 1,
+       "hands and limbs": 1,
+       "no attacks": 1,
+       "limbs only": 1
+      },
+      "lostAfter": [],
+      "notApplied": [],
+      "drift": 0,
+      "formsThatPutTheWeaponAway": 3
+     },
+     "pausesLifted": 2,
+     "gameModeAtEnd": "Default",
+     "findings": [
+      "spear:Boughkeeper: an owned copy is not recognized: {\r\n  \"bag\": 2,\r\n  \"stash\": 1,\r\n  \"weaponSet\": 3,\r\n  \"refusal\": \"Owned canonical or supported upgraded copy found: party shared inventory;item=4a084b0226e077b58d79e33184018002#CraftMagicItems(enchantments=(421e54078b7719d40915ce0672511d0b));count=1\"\r\n}",
+      "spear:Boughkeeper: an owned copy is not recognized: {\r\n  \"bag\": 2,\r\n  \"stash\": 1,\r\n  \"weaponSet\": 3,\r\n  \"refusal\": \"Owned canonical or supported upgraded copy found: party shared inventory;item=4a084b0226e077b58d79e33184018002#CraftMagicItems(enchantments=(421e54078b7719d40915ce0672511d0b));count=1\"\r\n}",
+      "eastern:WayfarersOath: an owned copy is not recognized: {\r\n  \"bag\": 2,\r\n  \"stash\": 1,\r\n  \"weaponSet\": 3,\r\n  \"refusal\": \"Owned canonical or supported upgraded copy found: party shared inventory;item=9ac64342cca85f72b0fe81cb6b9c53c0#CraftMagicItems(enchantments=(421e54078b7719d40915ce0672511d0b));count=1\"\r\n}",
+      "eastern:WayfarersOath: an owned copy is not recognized: {\r\n  \"bag\": 2,\r\n  \"stash\": 1,\r\n  \"weaponSet\": 3,\r\n  \"refusal\": \"Owned canonical or supported upgraded copy found: party shared inventory;item=9ac64342cca85f72b0fe81cb6b9c53c0#CraftMagicItems(enchantments=(421e54078b7719d40915ce0672511d0b));count=1\"\r\n}",
+      "eastern:FallingPetal: an owned copy is not recognized: {\r\n  \"bag\": 2,\r\n  \"stash\": 1,\r\n  \"weaponSet\": 3,\r\n  \"refusal\": \"Owned canonical or supported upgraded copy found: party shared inventory;item=c56dd11c12355a83b1cd9d833b2e5321#CraftMagicItems(enchantments=(421e54078b7719d40915ce0672511d0b));count=1\"\r\n}",
+      "eastern:FallingPetal: an owned copy is not recognized: {\r\n  \"bag\": 2,\r\n  \"stash\": 1,\r\n  \"weaponSet\": 3,\r\n  \"refusal\": \"Owned canonical or supported upgraded copy found: party shared inventory;item=c56dd11c12355a83b1cd9d833b2e5321#CraftMagicItems(enchantments=(421e54078b7719d40915ce0672511d0b));count=1\"\r\n}",
+      "eastern:MoonlitCrossing: an owned copy is not recognized: {\r\n  \"bag\": 2,\r\n  \"stash\": 1,\r\n  \"weaponSet\": 3,\r\n  \"refusal\": \"Owned canonical or supported upgraded copy found: party shared inventory;item=457e6f3694405f27999cf46047fafa52#CraftMagicItems(enchantments=(421e54078b7719d40915ce0672511d0b));count=1\"\r\n}",
+      "eastern:MoonlitCrossing: an owned copy is not recognized: {\r\n  \"bag\": 2,\r\n  \"stash\": 1,\r\n  \"weaponSet\": 3,\r\n  \"refusal\": \"Owned canonical or supported upgraded copy found: party shared inventory;item=457e6f3694405f27999cf46047fafa52#CraftMagicItems(enchantments=(421e54078b7719d40915ce0672511d0b));count=1\"\r\n}"
+     ],
+     "turnBasedCombat": false
+    },
+    "kmgDeedLifecycle_craftedLifecycle": {
+     "script": "craftedLifecycle",
+     "gameMode": "Pause",
+     "turnBasedSetting": false,
+     "silencedUnits": 13,
+     "specialCartridges": {
+      "Pistol": {
+       "before": "FlareCartridge",
+       "after": "FlareCartridge",
+       "sameInfusion": true,
+       "condition": "Normal"
+      },
+      "Blunderbuss": {
+       "before": "DragonsBreathCartridge",
+       "after": "DragonsBreathCartridge",
+       "sameInfusion": true,
+       "condition": "Normal"
+      }
+     },
+     "ordinaryCrafts": {
+      "StandardLongsword": {
+       "copy": "6fd0a849531617844b195f452661b2cd#CraftMagicItems(enchantments=(d42fc23b92c640846ac137dc26e000d4))",
+       "built": true,
+       "resultInBag": true,
+       "sourceInBag": false,
+       "enchantments": [
+        "Enhancement1 d42fc23b92c640846ac137dc26e000d4"
+       ]
+      },
+      "BandedStandard": {
+       "copy": "1638fa11f5af1814191cf6c05cdcf2b6#CraftMagicItems(enchantments=(a9ea95c5e02f9b7468447bc1010fe152))",
+       "built": true,
+       "resultInBag": true,
+       "sourceInBag": false,
+       "enchantments": [
+        "ArmorEnhancementBonus1 a9ea95c5e02f9b7468447bc1010fe152"
+       ]
+      },
+      "Buckler": {
+       "copy": "78aef04821150bd479314bc974ea73e2#CraftMagicItems(enchantments=(e90c252e08035294eba39bafce76c119))",
+       "built": true,
+       "resultInBag": true,
+       "sourceInBag": false,
+       "enchantments": [
+        "ShieldEnhancementBonus1 e90c252e08035294eba39bafce76c119",
+        "ShieldEnhancementBonus1 e90c252e08035294eba39bafce76c119"
+       ]
+      },
+      "ownSpellScroll": {
+       "scroll": "KMG_Spells_BlackTentacles_Scroll",
+       "spell": "KMG_Spells_BlackTentacles_Spell",
+       "copy": "cad292b3a4c245c086209c0fc68b4467#CraftMagicItems(CL=9)",
+       "casterLevels": [
+        7,
+        9
+       ],
+       "offeredByCraftingMod": 2,
+       "made": 1
+      },
+      "ordinarySpellScroll": {
+       "scroll": "ScrollOfMagicMissile",
+       "spell": "MagicMissile",
+       "copy": "63caf94a780472b448f50d0bc183c38f#CraftMagicItems(CL=3)",
+       "casterLevels": [
+        1,
+        3
+       ],
+       "offeredByCraftingMod": 2,
+       "made": 1
+      }
+     },
+     "lifecycle": {
+      "shots": {
+       "misfire": {
+        "actorId": "50c9a886-c165-427f-9248-7ea79561c9a7",
+        "targetId": "6a0951cc-0311-4d4f-8119-03bcf770c088",
+        "item": {
+         "blueprint": "KMG_EarlyPistol_Item(Clone)",
+         "loadedRounds": 1,
+         "loadedAmmunition": "kmg.debug.lead-ball",
+         "condition": "Normal",
+         "layerStatus": "Absent",
+         "layerReason": "",
+         "record": null,
+         "observedTicks": 433187190000,
+         "enchantments": [
+          "Enhancement1",
+          "KMG_StateToken_LoadedNormal_LeadBall",
+          "KMG_BatteredFirearm_Origin"
+         ],
+         "instanceHash": -1837384448
+        },
+        "attempts": [
+         {
+          "result": "Success",
+          "finished": true,
+          "commandId": 1731548928,
+          "actorId": "50c9a886-c165-427f-9248-7ea79561c9a7",
+          "targetId": "6a0951cc-0311-4d4f-8119-03bcf770c088",
+          "itemBefore": {
+           "blueprint": "KMG_EarlyPistol_Item(Clone)",
+           "loadedRounds": 1,
+           "loadedAmmunition": "kmg.debug.lead-ball",
+           "condition": "Normal",
+           "layerStatus": "Absent",
+           "layerReason": "",
+           "record": null,
+           "observedTicks": 433187190000,
+           "enchantments": [
+            "Enhancement1",
+            "KMG_StateToken_LoadedNormal_LeadBall",
+            "KMG_BatteredFirearm_Origin"
+           ],
+           "instanceHash": -1837384448
+          },
+          "loadedRoundsAfter": 0
+         }
+        ],
+        "commandResult": "Success",
+        "targetDamage": 0,
+        "deliveriesDelta": 0,
+        "liveDischargesDelta": 0,
+        "lastDelivery": "creator=6b2c1108-2b6f-4b3c-96c9-d17eb5a3d710;target=2e3df562-d93e-487c-aee3-13fe34125549;dice=4;bonus=4;rolled=10;total=14;applied=14;gear=0;conversion=alchemical-ordnance;damage=Fire;alignment=Other;rider=none;dispel=none",
+        "combatLog": "Pistol: Broken (misfire).",
+        "itemAfter": {
+         "blueprint": "KMG_EarlyPistol_Item(Clone)",
+         "loadedRounds": 0,
+         "loadedAmmunition": null,
+         "condition": "Broken",
+         "layerStatus": "Absent",
+         "layerReason": "",
+         "record": null,
+         "observedTicks": 433227970000,
+         "enchantments": [
+          "Enhancement1",
+          "KMG_BatteredFirearm_Origin",
+          "KMG_StateToken_BrokenEmpty"
+         ],
+         "instanceHash": -1837384448
+        }
+       },
+       "reloaded": {
+        "actorId": "50c9a886-c165-427f-9248-7ea79561c9a7",
+        "targetId": "6a0951cc-0311-4d4f-8119-03bcf770c088",
+        "item": {
+         "blueprint": "KMG_EarlyPistol_Item(Clone)",
+         "loadedRounds": 1,
+         "loadedAmmunition": "kmg.debug.lead-ball",
+         "condition": "Broken",
+         "layerStatus": "Absent",
+         "layerReason": "",
+         "record": null,
+         "observedTicks": 433261000000,
+         "enchantments": [
+          "Flaming",
+          "Enhancement1",
+          "KMG_BatteredFirearm_Origin",
+          "KMG_StateToken_BrokenLoaded_LeadBall"
+         ],
+         "instanceHash": -254110720
+        },
+        "attempts": [
+         {
+          "result": "Success",
+          "finished": true,
+          "commandId": -1125351424,
+          "actorId": "50c9a886-c165-427f-9248-7ea79561c9a7",
+          "targetId": "6a0951cc-0311-4d4f-8119-03bcf770c088",
+          "itemBefore": {
+           "blueprint": "KMG_EarlyPistol_Item(Clone)",
+           "loadedRounds": 1,
+           "loadedAmmunition": "kmg.debug.lead-ball",
+           "condition": "Broken",
+           "layerStatus": "Absent",
+           "layerReason": "",
+           "record": null,
+           "observedTicks": 433261000000,
+           "enchantments": [
+            "Flaming",
+            "Enhancement1",
+            "KMG_BatteredFirearm_Origin",
+            "KMG_StateToken_BrokenLoaded_LeadBall"
+           ],
+           "instanceHash": -254110720
+          },
+          "loadedRoundsAfter": 0
+         }
+        ],
+        "commandResult": "Success",
+        "targetDamage": 4,
+        "deliveriesDelta": 0,
+        "liveDischargesDelta": 0,
+        "lastDelivery": "creator=6b2c1108-2b6f-4b3c-96c9-d17eb5a3d710;target=2e3df562-d93e-487c-aee3-13fe34125549;dice=4;bonus=4;rolled=10;total=14;applied=14;gear=0;conversion=alchemical-ordnance;damage=Fire;alignment=Other;rider=none;dispel=none",
+        "combatLog": "Firearm: Touch AC (5.9 ft.).",
+        "itemAfter": {
+         "blueprint": "KMG_EarlyPistol_Item(Clone)",
+         "loadedRounds": 0,
+         "loadedAmmunition": null,
+         "condition": "Broken",
+         "layerStatus": "Absent",
+         "layerReason": "",
+         "record": null,
+         "observedTicks": 433295010000,
+         "enchantments": [
+          "Flaming",
+          "Enhancement1",
+          "KMG_BatteredFirearm_Origin",
+          "KMG_StateToken_BrokenEmpty"
+         ],
+         "instanceHash": -254110720
+        }
+       },
+       "reliable": {
+        "actorId": "50c9a886-c165-427f-9248-7ea79561c9a7",
+        "targetId": "6a0951cc-0311-4d4f-8119-03bcf770c088",
+        "item": {
+         "blueprint": "KMG_EarlyPistol_Item(Clone)",
+         "loadedRounds": 1,
+         "loadedAmmunition": "kmg.debug.lead-ball",
+         "condition": "Normal",
+         "layerStatus": "Absent",
+         "layerReason": "",
+         "record": null,
+         "observedTicks": 433295010000,
+         "enchantments": [
+          "KMG_Reliable_WeaponEnchantment",
+          "Enhancement1",
+          "KMG_StateToken_LoadedNormal_LeadBall"
+         ],
+         "instanceHash": -221781760
+        },
+        "attempts": [
+         {
+          "result": "Success",
+          "finished": true,
+          "commandId": -774519040,
+          "actorId": "50c9a886-c165-427f-9248-7ea79561c9a7",
+          "targetId": "6a0951cc-0311-4d4f-8119-03bcf770c088",
+          "itemBefore": {
+           "blueprint": "KMG_EarlyPistol_Item(Clone)",
+           "loadedRounds": 1,
+           "loadedAmmunition": "kmg.debug.lead-ball",
+           "condition": "Normal",
+           "layerStatus": "Absent",
+           "layerReason": "",
+           "record": null,
+           "observedTicks": 433295010000,
+           "enchantments": [
+            "KMG_Reliable_WeaponEnchantment",
+            "Enhancement1",
+            "KMG_StateToken_LoadedNormal_LeadBall"
+           ],
+           "instanceHash": -221781760
+          },
+          "loadedRoundsAfter": 0
+         }
+        ],
+        "commandResult": "Success",
+        "targetDamage": 0,
+        "deliveriesDelta": 0,
+        "liveDischargesDelta": 0,
+        "lastDelivery": "creator=6b2c1108-2b6f-4b3c-96c9-d17eb5a3d710;target=2e3df562-d93e-487c-aee3-13fe34125549;dice=4;bonus=4;rolled=10;total=14;applied=14;gear=0;conversion=alchemical-ordnance;damage=Fire;alignment=Other;rider=none;dispel=none",
+        "combatLog": "Firearm: Touch AC (5.9 ft.).",
+        "itemAfter": {
+         "blueprint": "KMG_EarlyPistol_Item(Clone)",
+         "loadedRounds": 0,
+         "loadedAmmunition": null,
+         "condition": "Normal",
+         "layerStatus": "Absent",
+         "layerReason": "",
+         "record": null,
+         "observedTicks": 433346000000,
+         "enchantments": [
+          "KMG_Reliable_WeaponEnchantment",
+          "Enhancement1"
+         ],
+         "instanceHash": -221781760
+        }
+       }
+      },
+      "plain": {
+       "blueprint": "a303d71d244640959827e9464df5a867",
+       "condition": "Normal",
+       "rounds": 1,
+       "owner": "50c9a886-c165-427f-9248-7ea79561c9a7",
+       "sellPrice": 22
+      },
+      "upgraded": {
+       "blueprint": "a303d71d244640959827e9464df5a867#CraftMagicItems(enchantments=(d42fc23b92c640846ac137dc26e000d4))",
+       "condition": "Normal",
+       "rounds": 1,
+       "owner": "50c9a886-c165-427f-9248-7ea79561c9a7",
+       "sellPrice": 22
+      },
+      "soundCopySellPrice": 825,
+      "afterMisfire": {
+       "blueprint": "a303d71d244640959827e9464df5a867#CraftMagicItems(enchantments=(d42fc23b92c640846ac137dc26e000d4))",
+       "condition": "Broken",
+       "rounds": 0,
+       "owner": "50c9a886-c165-427f-9248-7ea79561c9a7",
+       "sellPrice": 22
+      },
+      "upgradedBroken": {
+       "blueprint": "a303d71d244640959827e9464df5a867#CraftMagicItems(enchantments=(30f90becaaac51f41bf56641966c4121;d42fc23b92c640846ac137dc26e000d4))",
+       "condition": "Broken",
+       "rounds": 0,
+       "owner": "50c9a886-c165-427f-9248-7ea79561c9a7",
+       "sellPrice": 22
+      },
+      "ReloadTestMusketAbility": {
+       "partyInCombatBefore": true,
+       "availableBeforeUse": true,
+       "use": {
+        "commandResult": "Success",
+        "commandFinished": true,
+        "deliveryEnded": true
+       },
+       "partyInCombatAfter": true
+      },
+      "afterReload": {
+       "blueprint": "a303d71d244640959827e9464df5a867#CraftMagicItems(enchantments=(30f90becaaac51f41bf56641966c4121;d42fc23b92c640846ac137dc26e000d4))",
+       "condition": "Broken",
+       "rounds": 1,
+       "owner": "50c9a886-c165-427f-9248-7ea79561c9a7",
+       "sellPrice": 22
+      },
+      "supplies": {
+       "blackPowder": 2,
+       "leadBalls": 2,
+       "paperCartridges": 0
+      },
+      "blurredTarget": {
+       "plainCopy": {
+        "checked": true,
+        "result": "Concealment"
+       },
+       "seekingCopy": {
+        "checked": true,
+        "result": "Hit"
+       }
+      }
+     },
+     "pausesLifted": 1,
+     "gameModeAtEnd": "Pause",
+     "findings": [],
+     "turnBasedCombat": false
+    }
+   },
+   "sources": {
+    "launch-summary.json": "f8795fd37346d60825e6abe9561dc0606255d73d36343612d84288b3ad8b1602",
+    "harness/loader-identity.json": "edb25b5c1c1ca605cbb33ae3655e00daf2b63956e5027035162a94eacfee817f",
+    "harness/harness-result.json": "9c5542fc1b3a1c552fb37a29a7cf06bf7aab21e37fe5a7a4f0c5280b1c7a7eac"
+   }
+  },
+  {
+   "launch": "02-fresh-load",
+   "verdict": "PASS",
+   "seconds": 152,
+   "problems": [],
+   "loader": {
+    "unityModManager": "0.31.1.0",
+    "harmony12": "1.2.0.1",
+    "harmony2": [
+     "2.3.1.1"
+    ]
+   },
+   "modsInLoadOrder": [
+    {
+     "id": "CallOfTheWild",
+     "version": "1.14.4c-2.1",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "CallOfTheWild.Main.Load",
+     "mvid": "8caab254-aacf-4811-8093-44b9184e6e53",
+     "sha256": "4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915"
+    },
+    {
+     "id": "CraftMagicItems",
+     "version": "2.1.0",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "CraftMagicItems.Main.Load",
+     "mvid": "7037fb10-06b7-47b8-8334-2127f6eccdb0",
+     "sha256": "f7c06f32f18932e67bd8e36fa380bf593ec1e88a262c9f9ddb0812bc1d8b209a"
+    },
+    {
+     "id": "KingmakerGunslinger",
+     "version": "0.0.223",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "KingmakerGunslinger.Main.Load",
+     "mvid": "7547a947-ee9d-4ad6-b7bf-cd3387c80450",
+     "sha256": "6fcf462739ba4875242ebb5bfbf0fbcc328f4d1f9ad640e397e3f8a1c7c0987d"
+    },
+    {
+     "id": "KmgLoaderCompatHarness",
+     "version": "0.1.0",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "KmgLoaderCompatHarness.HarnessMain.Load",
+     "mvid": "37cf637e-f65e-4e86-a48e-3b2ccff88dc8",
+     "sha256": "3a6861802e2fc27465a24286cf0a6aa288927d7e98938f0b2befe4bf152c8b39"
+    },
+    {
+     "id": "ZFavoredClass",
+     "version": "1.3.1",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "ZFavoredClass.Main.Load",
+     "mvid": "3efd38e7-8682-4b4d-8d53-e368a3664919",
+     "sha256": "dcd3adf98d1a04c30d772381e7c56ce4beff35a98bcea165aff206a2f0aac26c"
+    }
+   ],
+   "steps": [
+    {
+     "step": "expectLoadedFrom[loaded-from-kmgcrafted](kmgcrafted)",
+     "status": "Done",
+     "failure": null
+    },
+    {
+     "step": "kmgDeedLifecycle[craftedSaveCheck](craftedSaveCheck)",
+     "status": "Done",
+     "failure": null
+    }
+   ],
+   "observations": {
+    "kmgDeedLifecycle_craftedSaveCheck": {
+     "script": "craftedSaveCheck",
+     "gameMode": "Default",
+     "turnBasedSetting": false,
+     "pistol": {
+      "blueprint": "KMG_EarlyPistol_Item(Clone)",
+      "guid": "a303d71d244640959827e9464df5a867#CraftMagicItems(enchantments=(d42fc23b92c640846ac137dc26e000d4))",
+      "weaponType": "KMG_EarlyPistol_WeaponType",
+      "enchantmentValue": 1,
+      "enchantments": [
+       "Enhancement1 d42fc23b92c640846ac137dc26e000d4",
+       "KMG_StateToken_LoadedNormal_LeadBall c11a8965dbdd43f08080f4dc51a29113",
+       "KMG_GunChemist_Infusion e085abdc336043de84de0fadc825b208"
+      ],
+      "stateTokens": [
+       {
+        "name": "KMG_StateToken_LoadedNormal_LeadBall",
+        "guid": "c11a8965dbdd43f08080f4dc51a29113"
+       }
+      ],
+      "inventoryCount": 1
+     },
+     "infusion": "creator=535ba77c-6fe4-4e1d-a12c-8bd6abb402ae;level=8;int=4;dice=4d6;dc=18;modifier=0;riders=0;applied=43245;minimumEnd=43257;expiry=43269",
+     "repairedPistol": {
+      "blueprint": "KMG_EarlyPistol_Item(Clone)",
+      "guid": "a303d71d244640959827e9464df5a867#CraftMagicItems(enchantments=(421e54078b7719d40915ce0672511d0b))",
+      "weaponType": "KMG_EarlyPistol_WeaponType",
+      "enchantmentValue": 1,
+      "enchantments": [
+       "Frost 421e54078b7719d40915ce0672511d0b"
+      ],
+      "stateTokens": [],
+      "inventoryCount": 1
+     },
+     "repairedCondition": null,
+     "stashedProject": {
+      "pistolsInStash": 2,
+      "inputIsLive": true,
+      "inputTokens": 1,
+      "sameObjectAfterMove": true,
+      "projectsLeft": 0,
+      "message": null
+     },
+     "silencedUnits": 23,
+     "KMG_Boughkeeper_AC_Buff": {
+      "copy": {
+       "earnedBy": {
+        "missed opportunity attack": false,
+        "ordinary hit": false,
+        "opportunity attack that hits": true
+       },
+       "bonus": {
+        "held": 1,
+        "another weapon": 0,
+        "held again": 1,
+        "other weapon set": 0,
+        "first weapon set": 1,
+        "after four seconds": 1,
+        "after seven seconds": 0
+       }
+      },
+      "original": {
+       "earnedBy": {
+        "missed opportunity attack": false,
+        "ordinary hit": false,
+        "opportunity attack that hits": true
+       },
+       "bonus": {
+        "held": 1,
+        "another weapon": 0,
+        "held again": 1,
+        "other weapon set": 0,
+        "first weapon set": 1,
+        "after four seconds": 1,
+        "after seven seconds": 0
+       }
+      },
+      "anotherCopy": {
+       "earnedBy": {
+        "missed opportunity attack": false,
+        "ordinary hit": false,
+        "opportunity attack that hits": true
+       },
+       "bonus": {
+        "held": 1,
+        "another weapon": 0,
+        "held again": 1,
+        "other weapon set": 0,
+        "first weapon set": 1,
+        "after four seconds": 1,
+        "after seven seconds": 0
+       }
+      },
+      "untouched": {
+       "definition": true,
+       "copyDefinition": true,
+       "siblingEnchantments": true,
+       "copiesDiffer": true
+      }
+     },
+     "KMG_WayfarersOath_Equipped_Feature": {
+      "copy": {
+       "bonus": {
+        "held": 2,
+        "another weapon": 0,
+        "held again": 2,
+        "other weapon set": 0,
+        "first weapon set": 2
+       }
+      },
+      "original": {
+       "bonus": {
+        "held": 2,
+        "another weapon": 0,
+        "held again": 2,
+        "other weapon set": 0,
+        "first weapon set": 2
+       }
+      },
+      "anotherCopy": {
+       "bonus": {
+        "held": 2,
+        "another weapon": 0,
+        "held again": 2,
+        "other weapon set": 0,
+        "first weapon set": 2
+       }
+      },
+      "untouched": {
+       "definition": true,
+       "copyDefinition": true,
+       "siblingEnchantments": true,
+       "copiesDiffer": true
+      }
+     },
+     "KMG_FallingPetal_AC_Buff": {
+      "copy": {
+       "earnedBy": {
+        "miss": false,
+        "ordinary hit": false,
+        "confirmed critical hit": true
+       },
+       "bonus": {
+        "held": 1,
+        "another weapon": 0,
+        "held again": 1,
+        "other weapon set": 0,
+        "first weapon set": 1,
+        "after four seconds": 1,
+        "after seven seconds": 0
+       }
+      },
+      "original": {
+       "earnedBy": {
+        "miss": false,
+        "ordinary hit": false,
+        "confirmed critical hit": true
+       },
+       "bonus": {
+        "held": 1,
+        "another weapon": 0,
+        "held again": 1,
+        "other weapon set": 0,
+        "first weapon set": 1,
+        "after four seconds": 1,
+        "after seven seconds": 0
+       }
+      },
+      "anotherCopy": {
+       "earnedBy": {
+        "miss": false,
+        "ordinary hit": false,
+        "confirmed critical hit": true
+       },
+       "bonus": {
+        "held": 1,
+        "another weapon": 0,
+        "held again": 1,
+        "other weapon set": 0,
+        "first weapon set": 1,
+        "after four seconds": 1,
+        "after seven seconds": 0
+       }
+      },
+      "untouched": {
+       "definition": true,
+       "copyDefinition": true,
+       "siblingEnchantments": true,
+       "copiesDiffer": true
+      }
+     },
+     "KMG_MoonlitCrossing_Equipped_Feature": {
+      "copy": {
+       "bonus": {
+        "held": 1,
+        "another weapon": 0,
+        "held again": 1,
+        "other weapon set": 0,
+        "first weapon set": 1,
+        "in two hands": 0,
+        "with a wakizashi": 1
+       }
+      },
+      "original": {
+       "bonus": {
+        "held": 1,
+        "another weapon": 0,
+        "held again": 1,
+        "other weapon set": 0,
+        "first weapon set": 1,
+        "in two hands": 0,
+        "with a wakizashi": 1
+       }
+      },
+      "anotherCopy": {
+       "bonus": {
+        "held": 1,
+        "another weapon": 0,
+        "held again": 1,
+        "other weapon set": 0,
+        "first weapon set": 1,
+        "in two hands": 0,
+        "with a wakizashi": 1
+       }
+      },
+      "untouched": {
+       "definition": true,
+       "copyDefinition": true,
+       "siblingEnchantments": true,
+       "copiesDiffer": true
+      }
+     },
+     "pausesLifted": 8,
+     "gameModeAtEnd": "Default",
+     "findings": [],
+     "turnBasedCombat": false
+    }
+   },
+   "sources": {
+    "launch-summary.json": "603f544bd658ecf6b83d1b1741ad965df8ac6058a362d33d386940c2a8abcd63",
+    "harness/loader-identity.json": "4f8c8988cda5274685df9d1c3a72621e94792c4bcc21b85f7b0e71b09ec5ab51",
+    "harness/harness-result.json": "0ed02547128ef83df3473bd185627c54865a4c8f88dddd469d688fd8bb83e97f"
+   }
+  }
+ ]
+}

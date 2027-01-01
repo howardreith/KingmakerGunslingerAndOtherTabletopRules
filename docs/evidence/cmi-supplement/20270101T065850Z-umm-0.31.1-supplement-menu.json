@@ -1,0 +1,332 @@
+{
+ "session": "20270101T065850Z-umm-0.31.1-supplement-menu",
+ "status": "PASS",
+ "machine": "DATA",
+ "sourceSha256": "31afb1fef94cec0fbb48e58313121855cfad662d407f1eaf2a45e06d1308bdba",
+ "kmtest": null,
+ "candidate": {
+  "mode": "development",
+  "version": "0.0.223",
+  "producerCommit": "7af94fca6fcba4221a07cd17f3fa8c3cdb5bc22e",
+  "packageSha256": "196c252941f2772476877dd55588804ed050fb7e4170e5ca4d3c9549ca59e633",
+  "dllSha256": "6fcf462739ba4875242ebb5bfbf0fbcc328f4d1f9ad640e397e3f8a1c7c0987d",
+  "dllMvid": "7547a947-ee9d-4ad6-b7bf-cd3387c80450"
+ },
+ "stagedMods": {
+  "CallOfTheWild": {
+   "version": "1.14.4c-2.1",
+   "dllSha256": "4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915"
+  },
+  "ZFavoredClass": {
+   "version": "1.3.1",
+   "dllSha256": "dcd3adf98d1a04c30d772381e7c56ce4beff35a98bcea165aff206a2f0aac26c"
+  },
+  "CraftMagicItemsSupplement": {
+   "version": "1.2.0",
+   "dllSha256": "9e11c57215ea2cd027b6983e00ff6506b4f135b8699f1e08a548f2e110f01d9f"
+  },
+  "KingmakerGunslinger": {
+   "dllSha256": "6fcf462739ba4875242ebb5bfbf0fbcc328f4d1f9ad640e397e3f8a1c7c0987d"
+  },
+  "KmgLoaderCompatHarness": {
+   "dllSha256": "abdf8f881050f8ac4008922b98e209a8d96df34769bff95d57812c8883168dce"
+  }
+ },
+ "loader": {
+  "unityModManager": "0.31.1",
+  "harmony": "2.3.1.1",
+  "files": {
+   "0Harmony-1.2.dll": "e6bf807993cace95c4c45d126fe2f85a10346bec4f3ee589cb7e63138072312d",
+   "0Harmony.dll": "5f7ad0df1eb08e81f66d4006d3a9e5cb40fc05e381f36d7bd0513f334f6a251f",
+   "0Harmony12.dll": "aa1cd48317254985d8b700cc74953477d1b40c3022ce9aa4c95ed2b8327e1292",
+   "Config.xml": "12d1609e57ac027e1635df01b3af41318b9c8685e2f7a262cb504542288466a1",
+   "dnlib.dll": "54c7968cfbdda0e9fddfa0f844d2dbef3bb3a5a4d2d7462d5413eac3fd0614ca",
+   "UnityModManager.dll": "2e038ff23ab01d538dfef792096e1f5c04802d1edac3660db20d0d54c167c2c4",
+   "UnityModManager.xml": "ba4af8d434406d027ff8c4b6abce6898a0dba2f86b668bd242471880e3545d16",
+   "winhttp.dll": "7e90398dd7154b41f76e0524aedb795a7bcbe2ed9a14e4ceee214235aa04e442",
+   "doorstop_config.ini": "ba2b102a596ac7da571bbf5f22af49abdaac517b35d67a7da759371be309c9f4"
+  }
+ },
+ "restoration": {
+  "runtimeLease": "runtime-20270101T065901Z-daf26d49bf914590b01b1be8944ca509",
+  "transactionId": "5cfc4bf69a4448df9678bbd408d4d390",
+  "ownership": "completed",
+  "registryRestored": true,
+  "ownerIntegrity": "verified",
+  "ownerSavesUnchanged": true,
+  "ownerInstallUnchanged": true,
+  "transactionSucceeded": true,
+  "hostConflict": null
+ },
+ "launches": [
+  {
+   "launch": "01-observe-cmi-compatibility",
+   "verdict": "PASS",
+   "seconds": 101,
+   "problems": [],
+   "loader": {
+    "unityModManager": "0.31.1.0",
+    "harmony12": "1.2.0.1",
+    "harmony2": [
+     "2.3.1.1"
+    ]
+   },
+   "modsInLoadOrder": [
+    {
+     "id": "CallOfTheWild",
+     "version": "1.14.4c-2.1",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "CallOfTheWild.Main.Load",
+     "mvid": "8caab254-aacf-4811-8093-44b9184e6e53",
+     "sha256": "4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915"
+    },
+    {
+     "id": "CraftMagicItemsSupplement",
+     "version": "1.2.0",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "CraftMagicItems.Main.Load",
+     "mvid": "5d7629a9-8a07-4052-8201-4144da35dd0c",
+     "sha256": "9e11c57215ea2cd027b6983e00ff6506b4f135b8699f1e08a548f2e110f01d9f"
+    },
+    {
+     "id": "KingmakerGunslinger",
+     "version": "0.0.223",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "KingmakerGunslinger.Main.Load",
+     "mvid": "7547a947-ee9d-4ad6-b7bf-cd3387c80450",
+     "sha256": "6fcf462739ba4875242ebb5bfbf0fbcc328f4d1f9ad640e397e3f8a1c7c0987d"
+    },
+    {
+     "id": "KmgLoaderCompatHarness",
+     "version": "0.1.0",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "KmgLoaderCompatHarness.HarnessMain.Load",
+     "mvid": "3aa79d5a-a6f6-425a-97ce-78ae82e30a1c",
+     "sha256": "abdf8f881050f8ac4008922b98e209a8d96df34769bff95d57812c8883168dce"
+    },
+    {
+     "id": "ZFavoredClass",
+     "version": "1.3.1",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "ZFavoredClass.Main.Load",
+     "mvid": "3efd38e7-8682-4b4d-8d53-e368a3664919",
+     "sha256": "dcd3adf98d1a04c30d772381e7c56ce4beff35a98bcea165aff206a2f0aac26c"
+    }
+   ],
+   "sources": {
+    "launch-summary.json": "866a993ebbd3fa049fb9565d8f9185f62d8d2a3041ff89602e51306b3f489f1b",
+    "harness/loader-identity.json": "b03dbefaa878bd771fef448e58767c541ef930e52918afb4a181290a91a6972d"
+   }
+  },
+  {
+   "launch": "02-observe-cmi-ammunition-ui",
+   "verdict": "PASS",
+   "seconds": 118,
+   "problems": [],
+   "loader": {
+    "unityModManager": "0.31.1.0",
+    "harmony12": "1.2.0.1",
+    "harmony2": [
+     "2.3.1.1"
+    ]
+   },
+   "modsInLoadOrder": [
+    {
+     "id": "CallOfTheWild",
+     "version": "1.14.4c-2.1",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "CallOfTheWild.Main.Load",
+     "mvid": "8caab254-aacf-4811-8093-44b9184e6e53",
+     "sha256": "4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915"
+    },
+    {
+     "id": "CraftMagicItemsSupplement",
+     "version": "1.2.0",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "CraftMagicItems.Main.Load",
+     "mvid": "5d7629a9-8a07-4052-8201-4144da35dd0c",
+     "sha256": "9e11c57215ea2cd027b6983e00ff6506b4f135b8699f1e08a548f2e110f01d9f"
+    },
+    {
+     "id": "KingmakerGunslinger",
+     "version": "0.0.223",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "KingmakerGunslinger.Main.Load",
+     "mvid": "7547a947-ee9d-4ad6-b7bf-cd3387c80450",
+     "sha256": "6fcf462739ba4875242ebb5bfbf0fbcc328f4d1f9ad640e397e3f8a1c7c0987d"
+    },
+    {
+     "id": "KmgLoaderCompatHarness",
+     "version": "0.1.0",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "KmgLoaderCompatHarness.HarnessMain.Load",
+     "mvid": "3aa79d5a-a6f6-425a-97ce-78ae82e30a1c",
+     "sha256": "abdf8f881050f8ac4008922b98e209a8d96df34769bff95d57812c8883168dce"
+    },
+    {
+     "id": "ZFavoredClass",
+     "version": "1.3.1",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "ZFavoredClass.Main.Load",
+     "mvid": "3efd38e7-8682-4b4d-8d53-e368a3664919",
+     "sha256": "dcd3adf98d1a04c30d772381e7c56ce4beff35a98bcea165aff206a2f0aac26c"
+    }
+   ],
+   "steps": [],
+   "observations": {},
+   "sources": {
+    "launch-summary.json": "1c4389a56d26b1b36c7107207da1bfd421a2611af4cfe2f6fa8344298c9038e6",
+    "harness/loader-identity.json": "82051dfd01b774afbe7265d5e4ec2d36bb8e2a91fdfd02c16e220fed3b3883fd",
+    "harness/harness-result.json": "caca980d939adbf1f91f7f510aa88bf130f418ceaa2cfe36011f0ca612587a46"
+   }
+  },
+  {
+   "launch": "03-switched-off-and-on",
+   "verdict": "PASS",
+   "seconds": 140,
+   "problems": [],
+   "loader": {
+    "unityModManager": "0.31.1.0",
+    "harmony12": "1.2.0.1",
+    "harmony2": [
+     "2.3.1.1"
+    ]
+   },
+   "modsInLoadOrder": [
+    {
+     "id": "CallOfTheWild",
+     "version": "1.14.4c-2.1",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "CallOfTheWild.Main.Load",
+     "mvid": "8caab254-aacf-4811-8093-44b9184e6e53",
+     "sha256": "4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915"
+    },
+    {
+     "id": "CraftMagicItemsSupplement",
+     "version": "1.2.0",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "CraftMagicItems.Main.Load",
+     "mvid": "5d7629a9-8a07-4052-8201-4144da35dd0c",
+     "sha256": "9e11c57215ea2cd027b6983e00ff6506b4f135b8699f1e08a548f2e110f01d9f"
+    },
+    {
+     "id": "KingmakerGunslinger",
+     "version": "0.0.223",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "KingmakerGunslinger.Main.Load",
+     "mvid": "7547a947-ee9d-4ad6-b7bf-cd3387c80450",
+     "sha256": "6fcf462739ba4875242ebb5bfbf0fbcc328f4d1f9ad640e397e3f8a1c7c0987d"
+    },
+    {
+     "id": "KmgLoaderCompatHarness",
+     "version": "0.1.0",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "KmgLoaderCompatHarness.HarnessMain.Load",
+     "mvid": "3aa79d5a-a6f6-425a-97ce-78ae82e30a1c",
+     "sha256": "abdf8f881050f8ac4008922b98e209a8d96df34769bff95d57812c8883168dce"
+    },
+    {
+     "id": "ZFavoredClass",
+     "version": "1.3.1",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "ZFavoredClass.Main.Load",
+     "mvid": "3efd38e7-8682-4b4d-8d53-e368a3664919",
+     "sha256": "dcd3adf98d1a04c30d772381e7c56ce4beff35a98bcea165aff206a2f0aac26c"
+    }
+   ],
+   "steps": [
+    {
+     "step": "kmgDeedLifecycle[craftedProviderSwitch](craftedProviderSwitch)",
+     "status": "Done",
+     "failure": null
+    }
+   ],
+   "observations": {
+    "kmgDeedLifecycle_craftedProviderSwitch": {
+     "script": "craftedProviderSwitch",
+     "gameMode": "Default",
+     "turnBasedSetting": false,
+     "providerSwitch": {
+      "provider": "CraftMagicItemsSupplement 1.2.0",
+      "before": {
+       "state": "Active",
+       "types": 3,
+       "bases": 7,
+       "recipes": 83
+      },
+      "off1": {
+       "state": "InstalledDisabled",
+       "types": 0,
+       "bases": 0,
+       "recipes": 0
+      },
+      "on1": {
+       "state": "Active",
+       "types": 3,
+       "bases": 7,
+       "recipes": 83
+      },
+      "off2": {
+       "state": "InstalledDisabled",
+       "types": 0,
+       "bases": 0,
+       "recipes": 0
+      },
+      "on2": {
+       "state": "Active",
+       "types": 3,
+       "bases": 7,
+       "recipes": 83
+      },
+      "offeredByModule": {
+       "gunslinger": true,
+       "eastern": true,
+       "spears": true
+      },
+      "katanaOffered": true,
+      "ownedKatana": "aba40a9e8302b31e4daa2acf6ab48a46#CraftMagicItems(enchantments=(d42fc23b92c640846ac137dc26e000d4))"
+     },
+     "pausesLifted": 0,
+     "gameModeAtEnd": "Default",
+     "findings": [],
+     "turnBasedCombat": false
+    }
+   },
+   "sources": {
+    "launch-summary.json": "50230c4aa1e753236ea91bca74ffde345cb5db45486c6f874dd2f8b29c244b58",
+    "harness/loader-identity.json": "a0aabb7aadbffdafcf779e9ca7ff9a7dbb720e8153fd73c95a233bb5d4dc9466",
+    "harness/harness-result.json": "235ae81500456adea93a94eaa159053d883f274f4206deca3b9d81bd676830de"
+   }
+  }
+ ]
+}

@@ -59,8 +59,12 @@ def launch(folder, summary):
 def session(folder):
     summary, digest = read(os.path.join(folder, "session-summary.json"))
     admission = summary.get("admission") or {}
+    # A session from the test laptop comes with the record of the job that ran it.
+    job_path = os.path.join(folder, "kmtest-summary.json")
+    job = read(job_path)[0] if os.path.exists(job_path) else None
     return {
-        "session": summary["sessionId"], "status": summary["status"], "machine": "DATA", "sourceSha256": digest,
+        "session": summary["sessionId"], "status": summary["status"], "machine": job["machine"] if job else "DATA", "sourceSha256": digest,
+        "kmtest": {key: job.get(key) for key in ("runId", "status", "reason", "commit", "restoration")} if job else None,
         "candidate": {key: admission.get(key) for key in ("mode", "version", "producerCommit", "packageSha256", "dllSha256", "dllMvid")},
         "stagedMods": {name: {key: one.get(key) for key in ("version", "dllSha256") if one.get(key)} for name, one in summary["stagedMods"].items()},
         "loader": {"unityModManager": summary["loaderInstall"]["ummVersion"], "harmony": summary["loaderInstall"]["harmonyVersion"], "files": summary["loaderInstall"]["files"]},

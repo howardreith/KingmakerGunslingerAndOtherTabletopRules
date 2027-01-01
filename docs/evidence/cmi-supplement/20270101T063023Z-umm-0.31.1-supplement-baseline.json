@@ -1,0 +1,437 @@
+{
+ "session": "20270101T063023Z-umm-0.31.1-supplement-baseline",
+ "status": "FAIL",
+ "machine": "DATA",
+ "sourceSha256": "6b50b8a402af8fd88bb242ab54b7c36778244f30725d5186b0e99b31a136de85",
+ "kmtest": null,
+ "candidate": {
+  "mode": "historical-release",
+  "version": "0.0.222",
+  "producerCommit": "bfa1090a6518b9b006ddb6ea8ab914bfd60a026f",
+  "packageSha256": "8c575edd92e46fd3c73a6b17d6257ddc8626543d790ee054c343402e03401468",
+  "dllSha256": "eaae583afab2f779f40cdca20229c2ed963e8e7408d45793ab16e50accd8d332",
+  "dllMvid": "1b7ee630-8952-42dc-a4d1-1fae141900b0"
+ },
+ "stagedMods": {
+  "CallOfTheWild": {
+   "version": "1.14.4c-2.1",
+   "dllSha256": "4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915"
+  },
+  "ZFavoredClass": {
+   "version": "1.3.1",
+   "dllSha256": "dcd3adf98d1a04c30d772381e7c56ce4beff35a98bcea165aff206a2f0aac26c"
+  },
+  "CraftMagicItemsSupplement": {
+   "version": "1.2.0",
+   "dllSha256": "9e11c57215ea2cd027b6983e00ff6506b4f135b8699f1e08a548f2e110f01d9f"
+  },
+  "KingmakerGunslinger": {
+   "dllSha256": "eaae583afab2f779f40cdca20229c2ed963e8e7408d45793ab16e50accd8d332"
+  },
+  "KmgLoaderCompatHarness": {
+   "dllSha256": "3a6861802e2fc27465a24286cf0a6aa288927d7e98938f0b2befe4bf152c8b39"
+  }
+ },
+ "loader": {
+  "unityModManager": "0.31.1",
+  "harmony": "2.3.1.1",
+  "files": {
+   "0Harmony-1.2.dll": "e6bf807993cace95c4c45d126fe2f85a10346bec4f3ee589cb7e63138072312d",
+   "0Harmony.dll": "5f7ad0df1eb08e81f66d4006d3a9e5cb40fc05e381f36d7bd0513f334f6a251f",
+   "0Harmony12.dll": "aa1cd48317254985d8b700cc74953477d1b40c3022ce9aa4c95ed2b8327e1292",
+   "Config.xml": "12d1609e57ac027e1635df01b3af41318b9c8685e2f7a262cb504542288466a1",
+   "dnlib.dll": "54c7968cfbdda0e9fddfa0f844d2dbef3bb3a5a4d2d7462d5413eac3fd0614ca",
+   "UnityModManager.dll": "2e038ff23ab01d538dfef792096e1f5c04802d1edac3660db20d0d54c167c2c4",
+   "UnityModManager.xml": "ba4af8d434406d027ff8c4b6abce6898a0dba2f86b668bd242471880e3545d16",
+   "winhttp.dll": "7e90398dd7154b41f76e0524aedb795a7bcbe2ed9a14e4ceee214235aa04e442",
+   "doorstop_config.ini": "ba2b102a596ac7da571bbf5f22af49abdaac517b35d67a7da759371be309c9f4"
+  }
+ },
+ "restoration": {
+  "runtimeLease": "runtime-20270101T063030Z-47b82dbdda424d0984a6ad3411a757e2",
+  "transactionId": "aecadaa287504fa4aa094fa2451b6216",
+  "ownership": "completed",
+  "registryRestored": true,
+  "ownerIntegrity": "verified",
+  "ownerSavesUnchanged": true,
+  "ownerInstallUnchanged": true,
+  "transactionSucceeded": true,
+  "hostConflict": null
+ },
+ "launches": [
+  {
+   "launch": "01-observe-cmi-compatibility",
+   "verdict": "FAIL",
+   "seconds": 99,
+   "problems": [
+    "product observe-craft-magic-items-compatibility: FAIL"
+   ],
+   "loader": {
+    "unityModManager": "0.31.1.0",
+    "harmony12": "1.2.0.1",
+    "harmony2": [
+     "2.3.1.1"
+    ]
+   },
+   "modsInLoadOrder": [
+    {
+     "id": "CallOfTheWild",
+     "version": "1.14.4c-2.1",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "CallOfTheWild.Main.Load",
+     "mvid": "8caab254-aacf-4811-8093-44b9184e6e53",
+     "sha256": "4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915"
+    },
+    {
+     "id": "CraftMagicItemsSupplement",
+     "version": "1.2.0",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "CraftMagicItems.Main.Load",
+     "mvid": "5d7629a9-8a07-4052-8201-4144da35dd0c",
+     "sha256": "9e11c57215ea2cd027b6983e00ff6506b4f135b8699f1e08a548f2e110f01d9f"
+    },
+    {
+     "id": "KingmakerGunslinger",
+     "version": "0.0.222",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "KingmakerGunslinger.Main.Load",
+     "mvid": "1b7ee630-8952-42dc-a4d1-1fae141900b0",
+     "sha256": "eaae583afab2f779f40cdca20229c2ed963e8e7408d45793ab16e50accd8d332"
+    },
+    {
+     "id": "KmgLoaderCompatHarness",
+     "version": "0.1.0",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "KmgLoaderCompatHarness.HarnessMain.Load",
+     "mvid": "37cf637e-f65e-4e86-a48e-3b2ccff88dc8",
+     "sha256": "3a6861802e2fc27465a24286cf0a6aa288927d7e98938f0b2befe4bf152c8b39"
+    },
+    {
+     "id": "ZFavoredClass",
+     "version": "1.3.1",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "ZFavoredClass.Main.Load",
+     "mvid": "3efd38e7-8682-4b4d-8d53-e368a3664919",
+     "sha256": "dcd3adf98d1a04c30d772381e7c56ce4beff35a98bcea165aff206a2f0aac26c"
+    }
+   ],
+   "sources": {
+    "launch-summary.json": "eb747b0e61947a2233468cc718ca02a172683fe8fe68f5ad841d456006c67c91",
+    "harness/loader-identity.json": "08a714fea9d63294ad8d4ed66898b66a48970545b23f00eecde30d126007caa6"
+   }
+  },
+  {
+   "launch": "02-observe-cmi-ammunition-ui",
+   "verdict": "FAIL",
+   "seconds": 97,
+   "problems": [
+    "product observe-craft-magic-items-ammunition-ui: ERROR"
+   ],
+   "loader": {
+    "unityModManager": "0.31.1.0",
+    "harmony12": "1.2.0.1",
+    "harmony2": [
+     "2.3.1.1"
+    ]
+   },
+   "modsInLoadOrder": [
+    {
+     "id": "CallOfTheWild",
+     "version": "1.14.4c-2.1",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "CallOfTheWild.Main.Load",
+     "mvid": "8caab254-aacf-4811-8093-44b9184e6e53",
+     "sha256": "4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915"
+    },
+    {
+     "id": "CraftMagicItemsSupplement",
+     "version": "1.2.0",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "CraftMagicItems.Main.Load",
+     "mvid": "5d7629a9-8a07-4052-8201-4144da35dd0c",
+     "sha256": "9e11c57215ea2cd027b6983e00ff6506b4f135b8699f1e08a548f2e110f01d9f"
+    },
+    {
+     "id": "KingmakerGunslinger",
+     "version": "0.0.222",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "KingmakerGunslinger.Main.Load",
+     "mvid": "1b7ee630-8952-42dc-a4d1-1fae141900b0",
+     "sha256": "eaae583afab2f779f40cdca20229c2ed963e8e7408d45793ab16e50accd8d332"
+    },
+    {
+     "id": "KmgLoaderCompatHarness",
+     "version": "0.1.0",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "KmgLoaderCompatHarness.HarnessMain.Load",
+     "mvid": "37cf637e-f65e-4e86-a48e-3b2ccff88dc8",
+     "sha256": "3a6861802e2fc27465a24286cf0a6aa288927d7e98938f0b2befe4bf152c8b39"
+    },
+    {
+     "id": "ZFavoredClass",
+     "version": "1.3.1",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "ZFavoredClass.Main.Load",
+     "mvid": "3efd38e7-8682-4b4d-8d53-e368a3664919",
+     "sha256": "dcd3adf98d1a04c30d772381e7c56ce4beff35a98bcea165aff206a2f0aac26c"
+    }
+   ],
+   "sources": {
+    "launch-summary.json": "55a46972f2d6bb765aa940fbd527f073702ed8e9f589898eb683525934024602",
+    "harness/loader-identity.json": "ae775174bab8e6e1f38fb8ee060e67d9aec0355586992e02034054e395c67b2f"
+   }
+  },
+  {
+   "launch": "03-switched-off-and-on",
+   "verdict": "FAIL",
+   "seconds": 111,
+   "problems": [
+    "harness: kmgDeedLifecycle[craftedProviderSwitch](craftedProviderSwitch): switching the crafting mod off and on: {\r\n  \"provider\": \"CraftMagicItemsSupplement 1.2.0\",\r\n  \"before\": {\r\n    \"state\": \"NotInstalled\",\r\n    \"types\": 0,\r\n    \"bases\": 0,\r\n    \"recipes\": 0\r\n  },\r\n  \"off1\": {\r\n    \"state\": \"NotInstalled\",\r\n    \"types\": 0,\r\n    \"bases\": 0,\r\n    \"recipes\": 0\r\n  },\r\n  \"on1\": {\r\n    \"state\": \"NotInstalled\",\r\n    \"types\": 0,\r\n    \"bases\": 0,\r\n    \"recipes\": 0\r\n  }\r\n}; switching the crafting mod off and on: {\r\n  \"provider\": \"CraftMagicItemsSupplement 1.2.0\",\r\n  \"before\": {\r\n    \"state\": \"NotInstalled\",\r\n    \"types\": 0,\r\n    \"bases\": 0,\r\n    \"recipes\": 0\r\n  },\r\n  \"off1\": {\r\n    \"state\": \"NotInstalled\",\r\n    \"types\": 0,\r\n    \"bases\": 0,\r\n    \"recipes\": 0\r\n  },\r\n  \"on1\": {\r\n    \"state\": \"NotInstalled\",\r\n    \"types\": 0,\r\n    \"bases\": 0,\r\n    \"recipes\": 0\r\n  },\r\n  \"off2\": {\r\n    \"state\": \"NotInstalled\",\r\n    \"types\": 0,\r\n    \"bases\": 0,\r\n    \"recipes\": 0\r\n  },\r\n  \"on2\": {\r\n    \"state\": \"NotInstalled\",\r\n    \"types\": 0,\r\n    \"bases\": 0,\r\n    \"recipes\": 0\r\n  }\r\n}; the crafting support was not active: {\r\n  \"state\": \"NotInstalled\",\r\n  \"types\": 0,\r\n  \"bases\": 0,\r\n  \"recipes\": 0\r\n}; System.NullRe ... (1671 characters)"
+   ],
+   "loader": {
+    "unityModManager": "0.31.1.0",
+    "harmony12": "1.2.0.1",
+    "harmony2": [
+     "2.3.1.1"
+    ]
+   },
+   "modsInLoadOrder": [
+    {
+     "id": "CallOfTheWild",
+     "version": "1.14.4c-2.1",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "CallOfTheWild.Main.Load",
+     "mvid": "8caab254-aacf-4811-8093-44b9184e6e53",
+     "sha256": "4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915"
+    },
+    {
+     "id": "CraftMagicItemsSupplement",
+     "version": "1.2.0",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "CraftMagicItems.Main.Load",
+     "mvid": "5d7629a9-8a07-4052-8201-4144da35dd0c",
+     "sha256": "9e11c57215ea2cd027b6983e00ff6506b4f135b8699f1e08a548f2e110f01d9f"
+    },
+    {
+     "id": "KingmakerGunslinger",
+     "version": "0.0.222",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "KingmakerGunslinger.Main.Load",
+     "mvid": "1b7ee630-8952-42dc-a4d1-1fae141900b0",
+     "sha256": "eaae583afab2f779f40cdca20229c2ed963e8e7408d45793ab16e50accd8d332"
+    },
+    {
+     "id": "KmgLoaderCompatHarness",
+     "version": "0.1.0",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "KmgLoaderCompatHarness.HarnessMain.Load",
+     "mvid": "37cf637e-f65e-4e86-a48e-3b2ccff88dc8",
+     "sha256": "3a6861802e2fc27465a24286cf0a6aa288927d7e98938f0b2befe4bf152c8b39"
+    },
+    {
+     "id": "ZFavoredClass",
+     "version": "1.3.1",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "ZFavoredClass.Main.Load",
+     "mvid": "3efd38e7-8682-4b4d-8d53-e368a3664919",
+     "sha256": "dcd3adf98d1a04c30d772381e7c56ce4beff35a98bcea165aff206a2f0aac26c"
+    }
+   ],
+   "steps": [
+    {
+     "step": "kmgDeedLifecycle[craftedProviderSwitch](craftedProviderSwitch)",
+     "status": "Failed",
+     "failure": "switching the crafting mod off and on: {\r\n  \"provider\": \"CraftMagicItemsSupplement 1.2.0\",\r\n  \"before\": {\r\n    \"state\": \"NotInstalled\",\r\n    \"types\": 0,\r\n    \"bases\": 0,\r\n    \"recipes\": 0\r\n  },\r\n  \"off1\": {\r\n    \"state\": \"NotInstalled\",\r\n    \"types\": 0,\r\n    \"bases\": 0,\r\n    \"recipes\": 0\r\n  },\r\n  \"on1\": {\r\n    \"state\": \"NotInstalled\",\r\n    \"types\": 0,\r\n    \"bases\": 0,\r\n    \"recipes\": 0\r\n  }\r\n}; switching the crafting mod off and on: {\r\n  \"provider\": \"CraftMagicItemsSupplement 1.2.0\",\r\n  \"before\": {\r\n    \"state\": \"NotInstalled\",\r\n    \"types\": 0,\r\n    \"bases\": 0,\r\n    \"recipes\": 0\r\n  },\r\n  \"off1\": {\r\n    \"state\": \"NotInstalled\",\r\n    \"types\": 0,\r\n    \"bases\": 0,\r\n    \"recipes\": 0\r\n  },\r\n  \"on1\": {\r\n    \"state\": \"NotInstalled\",\r\n    \"types\": 0,\r\n    \"bases\": 0,\r\n    \"recipes\": 0\r\n  },\r\n  \"off2\": {\r\n    \"state\": \"NotInstalled\",\r\n    \"types\": 0,\r\n    \"bases\": 0,\r\n    \"recipes\": 0\r\n  },\r\n  \"on2\": {\r\n    \"state\": \"NotInstalled\",\r\n    \"types\": 0,\r\n    \"bases\": 0,\r\n    \"recipes\": 0\r\n  }\r\n}; the crafting support was not active: {\r\n  \"state\": \"NotInstalled\",\r\n  \"types\": 0,\r\n  \"bases\": 0,\r\n  \"recipes\": 0\r\n}; System.NullReferenceException: Object reference not set to an instance of an object\r\n  ... (1598 characters)"
+    }
+   ],
+   "observations": {
+    "kmgDeedLifecycle_craftedProviderSwitch": {
+     "script": "craftedProviderSwitch",
+     "gameMode": "Default",
+     "turnBasedSetting": false,
+     "providerSwitch": {
+      "provider": "CraftMagicItemsSupplement 1.2.0",
+      "before": {
+       "state": "NotInstalled",
+       "types": 0,
+       "bases": 0,
+       "recipes": 0
+      },
+      "off1": {
+       "state": "NotInstalled",
+       "types": 0,
+       "bases": 0,
+       "recipes": 0
+      },
+      "on1": {
+       "state": "NotInstalled",
+       "types": 0,
+       "bases": 0,
+       "recipes": 0
+      },
+      "off2": {
+       "state": "NotInstalled",
+       "types": 0,
+       "bases": 0,
+       "recipes": 0
+      },
+      "on2": {
+       "state": "NotInstalled",
+       "types": 0,
+       "bases": 0,
+       "recipes": 0
+      }
+     },
+     "pausesLifted": 0,
+     "gameModeAtEnd": "Default",
+     "findings": [
+      "switching the crafting mod off and on: {\r\n  \"provider\": \"CraftMagicItemsSupplement 1.2.0\",\r\n  \"before\": {\r\n    \"state\": \"NotInstalled\",\r\n    \"types\": 0,\r\n    \"bases\": 0,\r\n    \"recipes\": 0\r\n  },\r\n  \"off1\": {\r\n    \"state\": \"NotInstalled\",\r\n    \"types\": 0,\r\n    \"bases\": 0,\r\n    \"recipes\": 0\r\n  },\r\n  \"on1\": {\r\n    \"state\": \"NotInstalled\",\r\n    \"types\": 0,\r\n    \"bases\": 0,\r\n    \"recipes\": 0\r\n  }\r\n}",
+      "switching the crafting mod off and on: {\r\n  \"provider\": \"CraftMagicItemsSupplement 1.2.0\",\r\n  \"before\": {\r\n    \"state\": \"NotInstalled\",\r\n    \"types\": 0,\r\n    \"bases\": 0,\r\n    \"recipes\": 0\r\n  },\r\n  \"off1\": {\r\n    \"state\": \"NotInstalled\",\r\n    \"types\": 0,\r\n    \"bases\": 0,\r\n    \"recipes\": 0\r\n  },\r\n  \"on1\": {\r\n    \"state\": \"NotInstalled\",\r\n    \"types\": 0,\r\n    \"bases\": 0,\r\n    \"recipes\": 0\r\n  },\r\n  \"off2\": {\r\n    \"state\": \"NotInstalled\",\r\n    \"types\": 0,\r\n    \"bases\": 0,\r\n    \"recipes\": 0\r\n  },\r\n  \"on2\": {\r\n    \"state\": \"NotInstalled\",\r\n    \"types\": 0,\r\n    \"bases\": 0,\r\n    \"recipes\": 0\r\n  }\r\n}",
+      "the crafting support was not active: {\r\n  \"state\": \"NotInstalled\",\r\n  \"types\": 0,\r\n  \"bases\": 0,\r\n  \"recipes\": 0\r\n}"
+     ],
+     "turnBasedCombat": false
+    }
+   },
+   "sources": {
+    "launch-summary.json": "48ce70b1491e43fcff8d1181eb0b83dafeda3bcab184acb6d058a87b438ce184",
+    "harness/loader-identity.json": "866a886562ee20270af17eca0c9f044d06fee9b78c36737e60f33028dc188ce2",
+    "harness/harness-result.json": "c1e89a41d085bb295c8e6ae7fb9b81b6aed175f855213c113953d237fd2aa661"
+   }
+  },
+  {
+   "launch": "04-menu",
+   "verdict": "FAIL",
+   "seconds": 108,
+   "problems": [
+    "harness: kmgDeedLifecycle[craftedMenuTour](craftedMenuTour): System.InvalidOperationException: Sequence contains no matching element\r\n  at System.Linq.Enumerable.Single[TSource] (System.Collections.Generic.IEnumerable`1[T] source, System.Func`2[T,TResult] predicate) [0x00070] in <fbb5ed17eb6e46c680000f8910ebb50c>:0 \r\n  at KmgLoaderCompatHarness.DeedLifecycleProbe.CraftData (System.String name) [0x0002e] in <37cf637ef65e4e86a48e3b2ccff88dc8>:0 \r\n  at KmgLoaderCompatHarness.DeedLifecycleProbe+<TourPistol>d__360.MoveNext () [0x0006b] in <37cf637ef65e4e86a48e3b2ccff88dc8>:0 \r\n  at KmgLoaderCompatHarness.DeedLifecycleProbe+<CraftedMenuTour>d__359.MoveNext () [0x00321] in <37cf637ef65e4e86a48e3b2ccff88dc8>:0 \r\n  at KmgLoaderCompatHarness.DeedLifecycleProbe.Step () [0x03577] in <37cf637ef65e4e86a48e3b2ccff88dc8>:0 "
+   ],
+   "loader": {
+    "unityModManager": "0.31.1.0",
+    "harmony12": "1.2.0.1",
+    "harmony2": [
+     "2.3.1.1"
+    ]
+   },
+   "modsInLoadOrder": [
+    {
+     "id": "CallOfTheWild",
+     "version": "1.14.4c-2.1",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "CallOfTheWild.Main.Load",
+     "mvid": "8caab254-aacf-4811-8093-44b9184e6e53",
+     "sha256": "4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915"
+    },
+    {
+     "id": "CraftMagicItemsSupplement",
+     "version": "1.2.0",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "CraftMagicItems.Main.Load",
+     "mvid": "5d7629a9-8a07-4052-8201-4144da35dd0c",
+     "sha256": "9e11c57215ea2cd027b6983e00ff6506b4f135b8699f1e08a548f2e110f01d9f"
+    },
+    {
+     "id": "KingmakerGunslinger",
+     "version": "0.0.222",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "KingmakerGunslinger.Main.Load",
+     "mvid": "1b7ee630-8952-42dc-a4d1-1fae141900b0",
+     "sha256": "eaae583afab2f779f40cdca20229c2ed963e8e7408d45793ab16e50accd8d332"
+    },
+    {
+     "id": "KmgLoaderCompatHarness",
+     "version": "0.1.0",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "KmgLoaderCompatHarness.HarnessMain.Load",
+     "mvid": "37cf637e-f65e-4e86-a48e-3b2ccff88dc8",
+     "sha256": "3a6861802e2fc27465a24286cf0a6aa288927d7e98938f0b2befe4bf152c8b39"
+    },
+    {
+     "id": "ZFavoredClass",
+     "version": "1.3.1",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "ZFavoredClass.Main.Load",
+     "mvid": "3efd38e7-8682-4b4d-8d53-e368a3664919",
+     "sha256": "dcd3adf98d1a04c30d772381e7c56ce4beff35a98bcea165aff206a2f0aac26c"
+    }
+   ],
+   "steps": [
+    {
+     "step": "kmgDeedLifecycle[craftedMenuTour](craftedMenuTour)",
+     "status": "Failed",
+     "failure": "System.InvalidOperationException: Sequence contains no matching element\r\n  at System.Linq.Enumerable.Single[TSource] (System.Collections.Generic.IEnumerable`1[T] source, System.Func`2[T,TResult] predicate) [0x00070] in <fbb5ed17eb6e46c680000f8910ebb50c>:0 \r\n  at KmgLoaderCompatHarness.DeedLifecycleProbe.CraftData (System.String name) [0x0002e] in <37cf637ef65e4e86a48e3b2ccff88dc8>:0 \r\n  at KmgLoaderCompatHarness.DeedLifecycleProbe+<TourPistol>d__360.MoveNext () [0x0006b] in <37cf637ef65e4e86a48e3b2ccff88dc8>:0 \r\n  at KmgLoaderCompatHarness.DeedLifecycleProbe+<CraftedMenuTour>d__359.MoveNext () [0x00321] in <37cf637ef65e4e86a48e3b2ccff88dc8>:0 \r\n  at KmgLoaderCompatHarness.DeedLifecycleProbe.Step () [0x03577] in <37cf637ef65e4e86a48e3b2ccff88dc8>:0 "
+    }
+   ],
+   "observations": {
+    "kmgDeedLifecycle_craftedMenuTour": {
+     "script": "craftedMenuTour",
+     "gameMode": "Default",
+     "turnBasedSetting": false,
+     "settings": {
+      "CasterLevelIsSinglePrerequisite": "False",
+      "CraftAtFullSpeedWhileAdventuring": "False",
+      "CraftingCostsNoGold": "False",
+      "CraftingPriceScale": "1",
+      "CraftingTakesNoTime": "False",
+      "CustomCraftRate": "False",
+      "IgnoreCraftingFeats": "False",
+      "IgnoreFeatCasterLevelRestriction": "False",
+      "IgnorePlusTenItemMaximum": "False",
+      "MagicCraftingRate": "500",
+      "MundaneCraftingRate": "5"
+     },
+     "resting": "RestController.ApplyRest after AdvanceGameTime",
+     "newPistol": {},
+     "pausesLifted": 0,
+     "gameModeAtEnd": "Pause",
+     "findings": [],
+     "turnBasedCombat": false
+    }
+   },
+   "sources": {
+    "launch-summary.json": "83779a9be7b52f8bf47fbab94509d7e20ab3052fc3accb74be71a5d91bd29b2f",
+    "harness/loader-identity.json": "60a364345bb062d6449b6ba7356ae3e4467e1d2b352923c5e3b16e5d4d9618d4",
+    "harness/harness-result.json": "5a47cf2cde980f5e37fa1bc75c629d478b32272d448d9ba8b74efc970ed689ec"
+   }
+  }
+ ]
+}

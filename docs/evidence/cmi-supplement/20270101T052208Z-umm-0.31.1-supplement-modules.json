@@ -1,0 +1,1221 @@
+{
+ "session": "20270101T052208Z-umm-0.31.1-supplement-modules",
+ "status": "PASS",
+ "machine": "DATA",
+ "sourceSha256": "81cfa4b4cad6cb53ee26f6a1b5d92a1b21f3880542ca8fc2066eaf5276d25052",
+ "kmtest": null,
+ "candidate": {
+  "mode": "development",
+  "version": "0.0.223",
+  "producerCommit": "7af94fca6fcba4221a07cd17f3fa8c3cdb5bc22e",
+  "packageSha256": "196c252941f2772476877dd55588804ed050fb7e4170e5ca4d3c9549ca59e633",
+  "dllSha256": "6fcf462739ba4875242ebb5bfbf0fbcc328f4d1f9ad640e397e3f8a1c7c0987d",
+  "dllMvid": "7547a947-ee9d-4ad6-b7bf-cd3387c80450"
+ },
+ "stagedMods": {
+  "CallOfTheWild": {
+   "version": "1.14.4c-2.1",
+   "dllSha256": "4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915"
+  },
+  "ZFavoredClass": {
+   "version": "1.3.1",
+   "dllSha256": "dcd3adf98d1a04c30d772381e7c56ce4beff35a98bcea165aff206a2f0aac26c"
+  },
+  "CraftMagicItemsSupplement": {
+   "version": "1.2.0",
+   "dllSha256": "9e11c57215ea2cd027b6983e00ff6506b4f135b8699f1e08a548f2e110f01d9f"
+  },
+  "KingmakerGunslinger": {
+   "dllSha256": "6fcf462739ba4875242ebb5bfbf0fbcc328f4d1f9ad640e397e3f8a1c7c0987d"
+  },
+  "KmgLoaderCompatHarness": {
+   "dllSha256": "3a6861802e2fc27465a24286cf0a6aa288927d7e98938f0b2befe4bf152c8b39"
+  }
+ },
+ "loader": {
+  "unityModManager": "0.31.1",
+  "harmony": "2.3.1.1",
+  "files": {
+   "0Harmony-1.2.dll": "e6bf807993cace95c4c45d126fe2f85a10346bec4f3ee589cb7e63138072312d",
+   "0Harmony.dll": "5f7ad0df1eb08e81f66d4006d3a9e5cb40fc05e381f36d7bd0513f334f6a251f",
+   "0Harmony12.dll": "aa1cd48317254985d8b700cc74953477d1b40c3022ce9aa4c95ed2b8327e1292",
+   "Config.xml": "12d1609e57ac027e1635df01b3af41318b9c8685e2f7a262cb504542288466a1",
+   "dnlib.dll": "54c7968cfbdda0e9fddfa0f844d2dbef3bb3a5a4d2d7462d5413eac3fd0614ca",
+   "UnityModManager.dll": "2e038ff23ab01d538dfef792096e1f5c04802d1edac3660db20d0d54c167c2c4",
+   "UnityModManager.xml": "ba4af8d434406d027ff8c4b6abce6898a0dba2f86b668bd242471880e3545d16",
+   "winhttp.dll": "7e90398dd7154b41f76e0524aedb795a7bcbe2ed9a14e4ceee214235aa04e442",
+   "doorstop_config.ini": "ba2b102a596ac7da571bbf5f22af49abdaac517b35d67a7da759371be309c9f4"
+  }
+ },
+ "restoration": {
+  "runtimeLease": "runtime-20270101T052220Z-436fd213dee34d2b9a28a73df12e9694",
+  "transactionId": "2e6c9e506bf9477882d16e71c6ffe8d4",
+  "ownership": "completed",
+  "registryRestored": true,
+  "ownerIntegrity": "verified",
+  "ownerSavesUnchanged": true,
+  "ownerInstallUnchanged": true,
+  "transactionSucceeded": true,
+  "hostConflict": null
+ },
+ "launches": [
+  {
+   "launch": "01-gunslinger-off",
+   "verdict": "PASS",
+   "seconds": 131,
+   "problems": [],
+   "loader": {
+    "unityModManager": "0.31.1.0",
+    "harmony12": "1.2.0.1",
+    "harmony2": [
+     "2.3.1.1"
+    ]
+   },
+   "modsInLoadOrder": [
+    {
+     "id": "CallOfTheWild",
+     "version": "1.14.4c-2.1",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "CallOfTheWild.Main.Load",
+     "mvid": "8caab254-aacf-4811-8093-44b9184e6e53",
+     "sha256": "4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915"
+    },
+    {
+     "id": "CraftMagicItemsSupplement",
+     "version": "1.2.0",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "CraftMagicItems.Main.Load",
+     "mvid": "5d7629a9-8a07-4052-8201-4144da35dd0c",
+     "sha256": "9e11c57215ea2cd027b6983e00ff6506b4f135b8699f1e08a548f2e110f01d9f"
+    },
+    {
+     "id": "KingmakerGunslinger",
+     "version": "0.0.223",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "KingmakerGunslinger.Main.Load",
+     "mvid": "7547a947-ee9d-4ad6-b7bf-cd3387c80450",
+     "sha256": "6fcf462739ba4875242ebb5bfbf0fbcc328f4d1f9ad640e397e3f8a1c7c0987d"
+    },
+    {
+     "id": "KmgLoaderCompatHarness",
+     "version": "0.1.0",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "KmgLoaderCompatHarness.HarnessMain.Load",
+     "mvid": "37cf637e-f65e-4e86-a48e-3b2ccff88dc8",
+     "sha256": "3a6861802e2fc27465a24286cf0a6aa288927d7e98938f0b2befe4bf152c8b39"
+    },
+    {
+     "id": "ZFavoredClass",
+     "version": "1.3.1",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "ZFavoredClass.Main.Load",
+     "mvid": "3efd38e7-8682-4b4d-8d53-e368a3664919",
+     "sha256": "dcd3adf98d1a04c30d772381e7c56ce4beff35a98bcea165aff206a2f0aac26c"
+    }
+   ],
+   "steps": [
+    {
+     "step": "ummPanel[gunslinger-off](KingmakerGunslinger)",
+     "status": "Done",
+     "failure": null
+    },
+    {
+     "step": "kmgModules[after-save]()",
+     "status": "Done",
+     "failure": null
+    }
+   ],
+   "observations": {
+    "kmgModules_after-save": {
+     "active": {
+      "Gunslinger": true,
+      "AcadamaeGraduate": true,
+      "ShieldOther": true,
+      "ExpandedSummoning": true,
+      "ElvenBranchedSpears": true,
+      "EasternWeapons": true,
+      "BrownFurTransmuter": true,
+      "UrbanBarbarian": true,
+      "BodyguardFeats": true,
+      "ProtectionFromAlignmentControlImmunity": true,
+      "ElementalRaces": true,
+      "MagicCircleSpells": true,
+      "TeleportationSpells": true
+     },
+     "pending": {
+      "Gunslinger": false,
+      "AcadamaeGraduate": true,
+      "ShieldOther": true,
+      "ExpandedSummoning": true,
+      "ElvenBranchedSpears": true,
+      "EasternWeapons": true,
+      "BrownFurTransmuter": true,
+      "UrbanBarbarian": true,
+      "BodyguardFeats": true,
+      "ProtectionFromAlignmentControlImmunity": true,
+      "ElementalRaces": true,
+      "MagicCircleSpells": true,
+      "TeleportationSpells": true
+     },
+     "restartRequired": true,
+     "file": {
+      "schemaVersion": 12,
+      "gunslinger": false,
+      "acadamae-graduate": true,
+      "shield-other": true,
+      "expanded-summoning": true,
+      "elven-branched-spears": true,
+      "eastern-weapons": true,
+      "brown-fur-transmuter": true,
+      "urban-barbarian": true,
+      "bodyguard-feats": true,
+      "protection-from-alignment-control-immunity": true,
+      "elemental-races": true,
+      "teleportation-spells": true,
+      "magic-circle-spells": true,
+      "show-original-summon-elemental": false,
+      "turn-undead": true,
+      "black-tentacles": true
+     },
+     "fileSha256": "c2c4969e9ef11585fc171a34540325433f6c127b15c249596b09247e6dc2a8a0"
+    }
+   },
+   "sources": {
+    "launch-summary.json": "1cf69c1bc658dbe4e6e4119b3c6cdc8d86f77b3a885c981d3fe788760cc350da",
+    "harness/loader-identity.json": "7408627300a9d9b774d9648a8ad9c259b1931e5003e30ff4dce0548f806c1c66",
+    "harness/harness-result.json": "c207f64890e7245f540a9e12f061bcddb412d20fbc8782c833a30db093cf1c8d"
+   }
+  },
+  {
+   "launch": "02-gunslinger-off-restarted",
+   "verdict": "PASS",
+   "seconds": 146,
+   "problems": [],
+   "loader": {
+    "unityModManager": "0.31.1.0",
+    "harmony12": "1.2.0.1",
+    "harmony2": [
+     "2.3.1.1"
+    ]
+   },
+   "modsInLoadOrder": [
+    {
+     "id": "CallOfTheWild",
+     "version": "1.14.4c-2.1",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "CallOfTheWild.Main.Load",
+     "mvid": "8caab254-aacf-4811-8093-44b9184e6e53",
+     "sha256": "4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915"
+    },
+    {
+     "id": "CraftMagicItemsSupplement",
+     "version": "1.2.0",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "CraftMagicItems.Main.Load",
+     "mvid": "5d7629a9-8a07-4052-8201-4144da35dd0c",
+     "sha256": "9e11c57215ea2cd027b6983e00ff6506b4f135b8699f1e08a548f2e110f01d9f"
+    },
+    {
+     "id": "KingmakerGunslinger",
+     "version": "0.0.223",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "KingmakerGunslinger.Main.Load",
+     "mvid": "7547a947-ee9d-4ad6-b7bf-cd3387c80450",
+     "sha256": "6fcf462739ba4875242ebb5bfbf0fbcc328f4d1f9ad640e397e3f8a1c7c0987d"
+    },
+    {
+     "id": "KmgLoaderCompatHarness",
+     "version": "0.1.0",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "KmgLoaderCompatHarness.HarnessMain.Load",
+     "mvid": "37cf637e-f65e-4e86-a48e-3b2ccff88dc8",
+     "sha256": "3a6861802e2fc27465a24286cf0a6aa288927d7e98938f0b2befe4bf152c8b39"
+    },
+    {
+     "id": "ZFavoredClass",
+     "version": "1.3.1",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "ZFavoredClass.Main.Load",
+     "mvid": "3efd38e7-8682-4b4d-8d53-e368a3664919",
+     "sha256": "dcd3adf98d1a04c30d772381e7c56ce4beff35a98bcea165aff206a2f0aac26c"
+    }
+   ],
+   "steps": [
+    {
+     "step": "kmgModules[restarted](Gunslinger=false)",
+     "status": "Done",
+     "failure": null
+    },
+    {
+     "step": "kmgDeedLifecycle[craftedProviderSwitch](craftedProviderSwitch)",
+     "status": "Done",
+     "failure": null
+    },
+    {
+     "step": "ummPanel[gunslinger-on](KingmakerGunslinger)",
+     "status": "Done",
+     "failure": null
+    },
+    {
+     "step": "kmgModules[after-second-save](Gunslinger=false)",
+     "status": "Done",
+     "failure": null
+    }
+   ],
+   "observations": {
+    "kmgModules_restarted": {
+     "active": {
+      "Gunslinger": false,
+      "AcadamaeGraduate": true,
+      "ShieldOther": true,
+      "ExpandedSummoning": true,
+      "ElvenBranchedSpears": true,
+      "EasternWeapons": true,
+      "BrownFurTransmuter": true,
+      "UrbanBarbarian": true,
+      "BodyguardFeats": true,
+      "ProtectionFromAlignmentControlImmunity": true,
+      "ElementalRaces": true,
+      "MagicCircleSpells": true,
+      "TeleportationSpells": true
+     },
+     "pending": {
+      "Gunslinger": false,
+      "AcadamaeGraduate": true,
+      "ShieldOther": true,
+      "ExpandedSummoning": true,
+      "ElvenBranchedSpears": true,
+      "EasternWeapons": true,
+      "BrownFurTransmuter": true,
+      "UrbanBarbarian": true,
+      "BodyguardFeats": true,
+      "ProtectionFromAlignmentControlImmunity": true,
+      "ElementalRaces": true,
+      "MagicCircleSpells": true,
+      "TeleportationSpells": true
+     },
+     "restartRequired": false,
+     "file": {
+      "schemaVersion": 12,
+      "gunslinger": false,
+      "acadamae-graduate": true,
+      "shield-other": true,
+      "expanded-summoning": true,
+      "elven-branched-spears": true,
+      "eastern-weapons": true,
+      "brown-fur-transmuter": true,
+      "urban-barbarian": true,
+      "bodyguard-feats": true,
+      "protection-from-alignment-control-immunity": true,
+      "elemental-races": true,
+      "teleportation-spells": true,
+      "magic-circle-spells": true,
+      "show-original-summon-elemental": false,
+      "turn-undead": true,
+      "black-tentacles": true
+     },
+     "fileSha256": "c2c4969e9ef11585fc171a34540325433f6c127b15c249596b09247e6dc2a8a0"
+    },
+    "kmgDeedLifecycle_craftedProviderSwitch": {
+     "script": "craftedProviderSwitch",
+     "gameMode": "Default",
+     "turnBasedSetting": false,
+     "providerSwitch": {
+      "provider": "CraftMagicItemsSupplement 1.2.0",
+      "before": {
+       "state": "Active",
+       "types": 1,
+       "bases": 4,
+       "recipes": 80
+      },
+      "off1": {
+       "state": "InstalledDisabled",
+       "types": 0,
+       "bases": 0,
+       "recipes": 0
+      },
+      "on1": {
+       "state": "Active",
+       "types": 1,
+       "bases": 4,
+       "recipes": 80
+      },
+      "off2": {
+       "state": "InstalledDisabled",
+       "types": 0,
+       "bases": 0,
+       "recipes": 0
+      },
+      "on2": {
+       "state": "Active",
+       "types": 1,
+       "bases": 4,
+       "recipes": 80
+      },
+      "offeredByModule": {
+       "gunslinger": false,
+       "eastern": true,
+       "spears": true
+      },
+      "katanaOffered": true,
+      "ownedKatana": "aba40a9e8302b31e4daa2acf6ab48a46#CraftMagicItems(enchantments=(d42fc23b92c640846ac137dc26e000d4))"
+     },
+     "pausesLifted": 0,
+     "gameModeAtEnd": "Default",
+     "findings": [],
+     "turnBasedCombat": false
+    },
+    "kmgModules_after-second-save": {
+     "active": {
+      "Gunslinger": false,
+      "AcadamaeGraduate": true,
+      "ShieldOther": true,
+      "ExpandedSummoning": true,
+      "ElvenBranchedSpears": true,
+      "EasternWeapons": true,
+      "BrownFurTransmuter": true,
+      "UrbanBarbarian": true,
+      "BodyguardFeats": true,
+      "ProtectionFromAlignmentControlImmunity": true,
+      "ElementalRaces": true,
+      "MagicCircleSpells": true,
+      "TeleportationSpells": true
+     },
+     "pending": {
+      "Gunslinger": true,
+      "AcadamaeGraduate": true,
+      "ShieldOther": true,
+      "ExpandedSummoning": true,
+      "ElvenBranchedSpears": true,
+      "EasternWeapons": true,
+      "BrownFurTransmuter": true,
+      "UrbanBarbarian": true,
+      "BodyguardFeats": true,
+      "ProtectionFromAlignmentControlImmunity": true,
+      "ElementalRaces": true,
+      "MagicCircleSpells": true,
+      "TeleportationSpells": true
+     },
+     "restartRequired": true,
+     "file": {
+      "schemaVersion": 12,
+      "gunslinger": true,
+      "acadamae-graduate": true,
+      "shield-other": true,
+      "expanded-summoning": true,
+      "elven-branched-spears": true,
+      "eastern-weapons": true,
+      "brown-fur-transmuter": true,
+      "urban-barbarian": true,
+      "bodyguard-feats": true,
+      "protection-from-alignment-control-immunity": true,
+      "elemental-races": true,
+      "teleportation-spells": true,
+      "magic-circle-spells": true,
+      "show-original-summon-elemental": false,
+      "turn-undead": true,
+      "black-tentacles": true
+     },
+     "fileSha256": "1d6fd777fec6d0a851a8424f10ed19657b585eee8a3d2e69ffe8ee568a87d7bc"
+    }
+   },
+   "sources": {
+    "launch-summary.json": "3d006abf4b86db60c052f1e6210130e87e32b105e11f14e0be8de5dda90570c2",
+    "harness/loader-identity.json": "7a40e8a71a2aa42ab1513d45973652445ba47d67dd74b74d3f968bd1e1c1b776",
+    "harness/harness-result.json": "58744acf31a2493df385a228d23ddb23fc649aa81d7c0f5e7866c6e72d3615c8"
+   }
+  },
+  {
+   "launch": "03-eastern-off",
+   "verdict": "PASS",
+   "seconds": 131,
+   "problems": [],
+   "loader": {
+    "unityModManager": "0.31.1.0",
+    "harmony12": "1.2.0.1",
+    "harmony2": [
+     "2.3.1.1"
+    ]
+   },
+   "modsInLoadOrder": [
+    {
+     "id": "CallOfTheWild",
+     "version": "1.14.4c-2.1",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "CallOfTheWild.Main.Load",
+     "mvid": "8caab254-aacf-4811-8093-44b9184e6e53",
+     "sha256": "4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915"
+    },
+    {
+     "id": "CraftMagicItemsSupplement",
+     "version": "1.2.0",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "CraftMagicItems.Main.Load",
+     "mvid": "5d7629a9-8a07-4052-8201-4144da35dd0c",
+     "sha256": "9e11c57215ea2cd027b6983e00ff6506b4f135b8699f1e08a548f2e110f01d9f"
+    },
+    {
+     "id": "KingmakerGunslinger",
+     "version": "0.0.223",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "KingmakerGunslinger.Main.Load",
+     "mvid": "7547a947-ee9d-4ad6-b7bf-cd3387c80450",
+     "sha256": "6fcf462739ba4875242ebb5bfbf0fbcc328f4d1f9ad640e397e3f8a1c7c0987d"
+    },
+    {
+     "id": "KmgLoaderCompatHarness",
+     "version": "0.1.0",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "KmgLoaderCompatHarness.HarnessMain.Load",
+     "mvid": "37cf637e-f65e-4e86-a48e-3b2ccff88dc8",
+     "sha256": "3a6861802e2fc27465a24286cf0a6aa288927d7e98938f0b2befe4bf152c8b39"
+    },
+    {
+     "id": "ZFavoredClass",
+     "version": "1.3.1",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "ZFavoredClass.Main.Load",
+     "mvid": "3efd38e7-8682-4b4d-8d53-e368a3664919",
+     "sha256": "dcd3adf98d1a04c30d772381e7c56ce4beff35a98bcea165aff206a2f0aac26c"
+    }
+   ],
+   "steps": [
+    {
+     "step": "ummPanel[eastern-off](KingmakerGunslinger)",
+     "status": "Done",
+     "failure": null
+    },
+    {
+     "step": "kmgModules[after-save]()",
+     "status": "Done",
+     "failure": null
+    }
+   ],
+   "observations": {
+    "kmgModules_after-save": {
+     "active": {
+      "Gunslinger": true,
+      "AcadamaeGraduate": true,
+      "ShieldOther": true,
+      "ExpandedSummoning": true,
+      "ElvenBranchedSpears": true,
+      "EasternWeapons": true,
+      "BrownFurTransmuter": true,
+      "UrbanBarbarian": true,
+      "BodyguardFeats": true,
+      "ProtectionFromAlignmentControlImmunity": true,
+      "ElementalRaces": true,
+      "MagicCircleSpells": true,
+      "TeleportationSpells": true
+     },
+     "pending": {
+      "Gunslinger": true,
+      "AcadamaeGraduate": true,
+      "ShieldOther": true,
+      "ExpandedSummoning": true,
+      "ElvenBranchedSpears": true,
+      "EasternWeapons": false,
+      "BrownFurTransmuter": true,
+      "UrbanBarbarian": true,
+      "BodyguardFeats": true,
+      "ProtectionFromAlignmentControlImmunity": true,
+      "ElementalRaces": true,
+      "MagicCircleSpells": true,
+      "TeleportationSpells": true
+     },
+     "restartRequired": true,
+     "file": {
+      "schemaVersion": 12,
+      "gunslinger": true,
+      "acadamae-graduate": true,
+      "shield-other": true,
+      "expanded-summoning": true,
+      "elven-branched-spears": true,
+      "eastern-weapons": false,
+      "brown-fur-transmuter": true,
+      "urban-barbarian": true,
+      "bodyguard-feats": true,
+      "protection-from-alignment-control-immunity": true,
+      "elemental-races": true,
+      "teleportation-spells": true,
+      "magic-circle-spells": true,
+      "show-original-summon-elemental": false,
+      "turn-undead": true,
+      "black-tentacles": true
+     },
+     "fileSha256": "8ed6a9035a99536b2177cd00bdfaafdf5bc4cce5261b3e5bd63927cfb1e4870e"
+    }
+   },
+   "sources": {
+    "launch-summary.json": "17353513d90cc4a9ce39a6991adcdfb0875871285314c5e009656533ee15c6f5",
+    "harness/loader-identity.json": "775bce95af5367d35b6018e18ce6c65c79cbe3241600ff4432bcd2aeeb3cf8c6",
+    "harness/harness-result.json": "b4f39737f32374ec50eee9ce583d41117e32ff59c4ee7a1de3b7133c3a545e03"
+   }
+  },
+  {
+   "launch": "04-eastern-off-restarted",
+   "verdict": "PASS",
+   "seconds": 144,
+   "problems": [],
+   "loader": {
+    "unityModManager": "0.31.1.0",
+    "harmony12": "1.2.0.1",
+    "harmony2": [
+     "2.3.1.1"
+    ]
+   },
+   "modsInLoadOrder": [
+    {
+     "id": "CallOfTheWild",
+     "version": "1.14.4c-2.1",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "CallOfTheWild.Main.Load",
+     "mvid": "8caab254-aacf-4811-8093-44b9184e6e53",
+     "sha256": "4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915"
+    },
+    {
+     "id": "CraftMagicItemsSupplement",
+     "version": "1.2.0",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "CraftMagicItems.Main.Load",
+     "mvid": "5d7629a9-8a07-4052-8201-4144da35dd0c",
+     "sha256": "9e11c57215ea2cd027b6983e00ff6506b4f135b8699f1e08a548f2e110f01d9f"
+    },
+    {
+     "id": "KingmakerGunslinger",
+     "version": "0.0.223",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "KingmakerGunslinger.Main.Load",
+     "mvid": "7547a947-ee9d-4ad6-b7bf-cd3387c80450",
+     "sha256": "6fcf462739ba4875242ebb5bfbf0fbcc328f4d1f9ad640e397e3f8a1c7c0987d"
+    },
+    {
+     "id": "KmgLoaderCompatHarness",
+     "version": "0.1.0",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "KmgLoaderCompatHarness.HarnessMain.Load",
+     "mvid": "37cf637e-f65e-4e86-a48e-3b2ccff88dc8",
+     "sha256": "3a6861802e2fc27465a24286cf0a6aa288927d7e98938f0b2befe4bf152c8b39"
+    },
+    {
+     "id": "ZFavoredClass",
+     "version": "1.3.1",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "ZFavoredClass.Main.Load",
+     "mvid": "3efd38e7-8682-4b4d-8d53-e368a3664919",
+     "sha256": "dcd3adf98d1a04c30d772381e7c56ce4beff35a98bcea165aff206a2f0aac26c"
+    }
+   ],
+   "steps": [
+    {
+     "step": "kmgModules[restarted](EasternWeapons=false)",
+     "status": "Done",
+     "failure": null
+    },
+    {
+     "step": "kmgDeedLifecycle[craftedProviderSwitch](craftedProviderSwitch)",
+     "status": "Done",
+     "failure": null
+    },
+    {
+     "step": "ummPanel[eastern-on](KingmakerGunslinger)",
+     "status": "Done",
+     "failure": null
+    },
+    {
+     "step": "kmgModules[after-second-save](EasternWeapons=false)",
+     "status": "Done",
+     "failure": null
+    }
+   ],
+   "observations": {
+    "kmgModules_restarted": {
+     "active": {
+      "Gunslinger": true,
+      "AcadamaeGraduate": true,
+      "ShieldOther": true,
+      "ExpandedSummoning": true,
+      "ElvenBranchedSpears": true,
+      "EasternWeapons": false,
+      "BrownFurTransmuter": true,
+      "UrbanBarbarian": true,
+      "BodyguardFeats": true,
+      "ProtectionFromAlignmentControlImmunity": true,
+      "ElementalRaces": true,
+      "MagicCircleSpells": true,
+      "TeleportationSpells": true
+     },
+     "pending": {
+      "Gunslinger": true,
+      "AcadamaeGraduate": true,
+      "ShieldOther": true,
+      "ExpandedSummoning": true,
+      "ElvenBranchedSpears": true,
+      "EasternWeapons": false,
+      "BrownFurTransmuter": true,
+      "UrbanBarbarian": true,
+      "BodyguardFeats": true,
+      "ProtectionFromAlignmentControlImmunity": true,
+      "ElementalRaces": true,
+      "MagicCircleSpells": true,
+      "TeleportationSpells": true
+     },
+     "restartRequired": false,
+     "file": {
+      "schemaVersion": 12,
+      "gunslinger": true,
+      "acadamae-graduate": true,
+      "shield-other": true,
+      "expanded-summoning": true,
+      "elven-branched-spears": true,
+      "eastern-weapons": false,
+      "brown-fur-transmuter": true,
+      "urban-barbarian": true,
+      "bodyguard-feats": true,
+      "protection-from-alignment-control-immunity": true,
+      "elemental-races": true,
+      "teleportation-spells": true,
+      "magic-circle-spells": true,
+      "show-original-summon-elemental": false,
+      "turn-undead": true,
+      "black-tentacles": true
+     },
+     "fileSha256": "8ed6a9035a99536b2177cd00bdfaafdf5bc4cce5261b3e5bd63927cfb1e4870e"
+    },
+    "kmgDeedLifecycle_craftedProviderSwitch": {
+     "script": "craftedProviderSwitch",
+     "gameMode": "Default",
+     "turnBasedSetting": false,
+     "providerSwitch": {
+      "provider": "CraftMagicItemsSupplement 1.2.0",
+      "before": {
+       "state": "Active",
+       "types": 3,
+       "bases": 4,
+       "recipes": 83
+      },
+      "off1": {
+       "state": "InstalledDisabled",
+       "types": 0,
+       "bases": 0,
+       "recipes": 0
+      },
+      "on1": {
+       "state": "Active",
+       "types": 3,
+       "bases": 4,
+       "recipes": 83
+      },
+      "off2": {
+       "state": "InstalledDisabled",
+       "types": 0,
+       "bases": 0,
+       "recipes": 0
+      },
+      "on2": {
+       "state": "Active",
+       "types": 3,
+       "bases": 4,
+       "recipes": 83
+      },
+      "offeredByModule": {
+       "gunslinger": true,
+       "eastern": false,
+       "spears": true
+      },
+      "katanaOffered": false,
+      "ownedKatana": "aba40a9e8302b31e4daa2acf6ab48a46#CraftMagicItems(enchantments=(d42fc23b92c640846ac137dc26e000d4))"
+     },
+     "pausesLifted": 0,
+     "gameModeAtEnd": "Default",
+     "findings": [],
+     "turnBasedCombat": false
+    },
+    "kmgModules_after-second-save": {
+     "active": {
+      "Gunslinger": true,
+      "AcadamaeGraduate": true,
+      "ShieldOther": true,
+      "ExpandedSummoning": true,
+      "ElvenBranchedSpears": true,
+      "EasternWeapons": false,
+      "BrownFurTransmuter": true,
+      "UrbanBarbarian": true,
+      "BodyguardFeats": true,
+      "ProtectionFromAlignmentControlImmunity": true,
+      "ElementalRaces": true,
+      "MagicCircleSpells": true,
+      "TeleportationSpells": true
+     },
+     "pending": {
+      "Gunslinger": true,
+      "AcadamaeGraduate": true,
+      "ShieldOther": true,
+      "ExpandedSummoning": true,
+      "ElvenBranchedSpears": true,
+      "EasternWeapons": true,
+      "BrownFurTransmuter": true,
+      "UrbanBarbarian": true,
+      "BodyguardFeats": true,
+      "ProtectionFromAlignmentControlImmunity": true,
+      "ElementalRaces": true,
+      "MagicCircleSpells": true,
+      "TeleportationSpells": true
+     },
+     "restartRequired": true,
+     "file": {
+      "schemaVersion": 12,
+      "gunslinger": true,
+      "acadamae-graduate": true,
+      "shield-other": true,
+      "expanded-summoning": true,
+      "elven-branched-spears": true,
+      "eastern-weapons": true,
+      "brown-fur-transmuter": true,
+      "urban-barbarian": true,
+      "bodyguard-feats": true,
+      "protection-from-alignment-control-immunity": true,
+      "elemental-races": true,
+      "teleportation-spells": true,
+      "magic-circle-spells": true,
+      "show-original-summon-elemental": false,
+      "turn-undead": true,
+      "black-tentacles": true
+     },
+     "fileSha256": "1d6fd777fec6d0a851a8424f10ed19657b585eee8a3d2e69ffe8ee568a87d7bc"
+    }
+   },
+   "sources": {
+    "launch-summary.json": "49aada7f32c18fbc14fb3c8a8ed181120e35233c771822b00e9b0bc294dc4c32",
+    "harness/loader-identity.json": "072cd944482c66563f7c649d734012633086f0b034bea9a7b6ae6675a165c5f9",
+    "harness/harness-result.json": "629f3cf807ffde82065d06f53bc2f37eb98d4f45696c07154aed7588c24a9c56"
+   }
+  },
+  {
+   "launch": "05-spears-off",
+   "verdict": "PASS",
+   "seconds": 126,
+   "problems": [],
+   "loader": {
+    "unityModManager": "0.31.1.0",
+    "harmony12": "1.2.0.1",
+    "harmony2": [
+     "2.3.1.1"
+    ]
+   },
+   "modsInLoadOrder": [
+    {
+     "id": "CallOfTheWild",
+     "version": "1.14.4c-2.1",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "CallOfTheWild.Main.Load",
+     "mvid": "8caab254-aacf-4811-8093-44b9184e6e53",
+     "sha256": "4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915"
+    },
+    {
+     "id": "CraftMagicItemsSupplement",
+     "version": "1.2.0",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "CraftMagicItems.Main.Load",
+     "mvid": "5d7629a9-8a07-4052-8201-4144da35dd0c",
+     "sha256": "9e11c57215ea2cd027b6983e00ff6506b4f135b8699f1e08a548f2e110f01d9f"
+    },
+    {
+     "id": "KingmakerGunslinger",
+     "version": "0.0.223",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "KingmakerGunslinger.Main.Load",
+     "mvid": "7547a947-ee9d-4ad6-b7bf-cd3387c80450",
+     "sha256": "6fcf462739ba4875242ebb5bfbf0fbcc328f4d1f9ad640e397e3f8a1c7c0987d"
+    },
+    {
+     "id": "KmgLoaderCompatHarness",
+     "version": "0.1.0",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "KmgLoaderCompatHarness.HarnessMain.Load",
+     "mvid": "37cf637e-f65e-4e86-a48e-3b2ccff88dc8",
+     "sha256": "3a6861802e2fc27465a24286cf0a6aa288927d7e98938f0b2befe4bf152c8b39"
+    },
+    {
+     "id": "ZFavoredClass",
+     "version": "1.3.1",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "ZFavoredClass.Main.Load",
+     "mvid": "3efd38e7-8682-4b4d-8d53-e368a3664919",
+     "sha256": "dcd3adf98d1a04c30d772381e7c56ce4beff35a98bcea165aff206a2f0aac26c"
+    }
+   ],
+   "steps": [
+    {
+     "step": "ummPanel[spears-off](KingmakerGunslinger)",
+     "status": "Done",
+     "failure": null
+    },
+    {
+     "step": "kmgModules[after-save]()",
+     "status": "Done",
+     "failure": null
+    }
+   ],
+   "observations": {
+    "kmgModules_after-save": {
+     "active": {
+      "Gunslinger": true,
+      "AcadamaeGraduate": true,
+      "ShieldOther": true,
+      "ExpandedSummoning": true,
+      "ElvenBranchedSpears": true,
+      "EasternWeapons": true,
+      "BrownFurTransmuter": true,
+      "UrbanBarbarian": true,
+      "BodyguardFeats": true,
+      "ProtectionFromAlignmentControlImmunity": true,
+      "ElementalRaces": true,
+      "MagicCircleSpells": true,
+      "TeleportationSpells": true
+     },
+     "pending": {
+      "Gunslinger": true,
+      "AcadamaeGraduate": true,
+      "ShieldOther": true,
+      "ExpandedSummoning": true,
+      "ElvenBranchedSpears": false,
+      "EasternWeapons": true,
+      "BrownFurTransmuter": true,
+      "UrbanBarbarian": true,
+      "BodyguardFeats": true,
+      "ProtectionFromAlignmentControlImmunity": true,
+      "ElementalRaces": true,
+      "MagicCircleSpells": true,
+      "TeleportationSpells": true
+     },
+     "restartRequired": true,
+     "file": {
+      "schemaVersion": 12,
+      "gunslinger": true,
+      "acadamae-graduate": true,
+      "shield-other": true,
+      "expanded-summoning": true,
+      "elven-branched-spears": false,
+      "eastern-weapons": true,
+      "brown-fur-transmuter": true,
+      "urban-barbarian": true,
+      "bodyguard-feats": true,
+      "protection-from-alignment-control-immunity": true,
+      "elemental-races": true,
+      "teleportation-spells": true,
+      "magic-circle-spells": true,
+      "show-original-summon-elemental": false,
+      "turn-undead": true,
+      "black-tentacles": true
+     },
+     "fileSha256": "cd612e89205ce70ae266f25f745f0f96e2522a0099ffddb12ba4fe79b16e2f50"
+    }
+   },
+   "sources": {
+    "launch-summary.json": "2cbd62b00e51b5189571f075199aecf6b92c9b54a2d5d609ad657f6c8580164a",
+    "harness/loader-identity.json": "fe7e2451b284621b6d95a2afe36acb0fcd5f0dc16e24fdce0f56cd2cb43e1337",
+    "harness/harness-result.json": "de247eee80b5a35b4deb17a522877449769be7dea122c1d09125d5133f729b2b"
+   }
+  },
+  {
+   "launch": "06-spears-off-restarted",
+   "verdict": "PASS",
+   "seconds": 153,
+   "problems": [],
+   "loader": {
+    "unityModManager": "0.31.1.0",
+    "harmony12": "1.2.0.1",
+    "harmony2": [
+     "2.3.1.1"
+    ]
+   },
+   "modsInLoadOrder": [
+    {
+     "id": "CallOfTheWild",
+     "version": "1.14.4c-2.1",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "CallOfTheWild.Main.Load",
+     "mvid": "8caab254-aacf-4811-8093-44b9184e6e53",
+     "sha256": "4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915"
+    },
+    {
+     "id": "CraftMagicItemsSupplement",
+     "version": "1.2.0",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "CraftMagicItems.Main.Load",
+     "mvid": "5d7629a9-8a07-4052-8201-4144da35dd0c",
+     "sha256": "9e11c57215ea2cd027b6983e00ff6506b4f135b8699f1e08a548f2e110f01d9f"
+    },
+    {
+     "id": "KingmakerGunslinger",
+     "version": "0.0.223",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "KingmakerGunslinger.Main.Load",
+     "mvid": "7547a947-ee9d-4ad6-b7bf-cd3387c80450",
+     "sha256": "6fcf462739ba4875242ebb5bfbf0fbcc328f4d1f9ad640e397e3f8a1c7c0987d"
+    },
+    {
+     "id": "KmgLoaderCompatHarness",
+     "version": "0.1.0",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "KmgLoaderCompatHarness.HarnessMain.Load",
+     "mvid": "37cf637e-f65e-4e86-a48e-3b2ccff88dc8",
+     "sha256": "3a6861802e2fc27465a24286cf0a6aa288927d7e98938f0b2befe4bf152c8b39"
+    },
+    {
+     "id": "ZFavoredClass",
+     "version": "1.3.1",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "ZFavoredClass.Main.Load",
+     "mvid": "3efd38e7-8682-4b4d-8d53-e368a3664919",
+     "sha256": "dcd3adf98d1a04c30d772381e7c56ce4beff35a98bcea165aff206a2f0aac26c"
+    }
+   ],
+   "steps": [
+    {
+     "step": "kmgModules[restarted](ElvenBranchedSpears=false)",
+     "status": "Done",
+     "failure": null
+    },
+    {
+     "step": "kmgDeedLifecycle[craftedProviderSwitch](craftedProviderSwitch)",
+     "status": "Done",
+     "failure": null
+    },
+    {
+     "step": "ummPanel[spears-on](KingmakerGunslinger)",
+     "status": "Done",
+     "failure": null
+    },
+    {
+     "step": "kmgModules[after-second-save](ElvenBranchedSpears=false)",
+     "status": "Done",
+     "failure": null
+    }
+   ],
+   "observations": {
+    "kmgModules_restarted": {
+     "active": {
+      "Gunslinger": true,
+      "AcadamaeGraduate": true,
+      "ShieldOther": true,
+      "ExpandedSummoning": true,
+      "ElvenBranchedSpears": false,
+      "EasternWeapons": true,
+      "BrownFurTransmuter": true,
+      "UrbanBarbarian": true,
+      "BodyguardFeats": true,
+      "ProtectionFromAlignmentControlImmunity": true,
+      "ElementalRaces": true,
+      "MagicCircleSpells": true,
+      "TeleportationSpells": true
+     },
+     "pending": {
+      "Gunslinger": true,
+      "AcadamaeGraduate": true,
+      "ShieldOther": true,
+      "ExpandedSummoning": true,
+      "ElvenBranchedSpears": false,
+      "EasternWeapons": true,
+      "BrownFurTransmuter": true,
+      "UrbanBarbarian": true,
+      "BodyguardFeats": true,
+      "ProtectionFromAlignmentControlImmunity": true,
+      "ElementalRaces": true,
+      "MagicCircleSpells": true,
+      "TeleportationSpells": true
+     },
+     "restartRequired": false,
+     "file": {
+      "schemaVersion": 12,
+      "gunslinger": true,
+      "acadamae-graduate": true,
+      "shield-other": true,
+      "expanded-summoning": true,
+      "elven-branched-spears": false,
+      "eastern-weapons": true,
+      "brown-fur-transmuter": true,
+      "urban-barbarian": true,
+      "bodyguard-feats": true,
+      "protection-from-alignment-control-immunity": true,
+      "elemental-races": true,
+      "teleportation-spells": true,
+      "magic-circle-spells": true,
+      "show-original-summon-elemental": false,
+      "turn-undead": true,
+      "black-tentacles": true
+     },
+     "fileSha256": "cd612e89205ce70ae266f25f745f0f96e2522a0099ffddb12ba4fe79b16e2f50"
+    },
+    "kmgDeedLifecycle_craftedProviderSwitch": {
+     "script": "craftedProviderSwitch",
+     "gameMode": "Default",
+     "turnBasedSetting": false,
+     "providerSwitch": {
+      "provider": "CraftMagicItemsSupplement 1.2.0",
+      "before": {
+       "state": "Active",
+       "types": 3,
+       "bases": 6,
+       "recipes": 83
+      },
+      "off1": {
+       "state": "InstalledDisabled",
+       "types": 0,
+       "bases": 0,
+       "recipes": 0
+      },
+      "on1": {
+       "state": "Active",
+       "types": 3,
+       "bases": 6,
+       "recipes": 83
+      },
+      "off2": {
+       "state": "InstalledDisabled",
+       "types": 0,
+       "bases": 0,
+       "recipes": 0
+      },
+      "on2": {
+       "state": "Active",
+       "types": 3,
+       "bases": 6,
+       "recipes": 83
+      },
+      "offeredByModule": {
+       "gunslinger": true,
+       "eastern": true,
+       "spears": false
+      },
+      "katanaOffered": true,
+      "ownedKatana": "aba40a9e8302b31e4daa2acf6ab48a46#CraftMagicItems(enchantments=(d42fc23b92c640846ac137dc26e000d4))"
+     },
+     "pausesLifted": 0,
+     "gameModeAtEnd": "Default",
+     "findings": [],
+     "turnBasedCombat": false
+    },
+    "kmgModules_after-second-save": {
+     "active": {
+      "Gunslinger": true,
+      "AcadamaeGraduate": true,
+      "ShieldOther": true,
+      "ExpandedSummoning": true,
+      "ElvenBranchedSpears": false,
+      "EasternWeapons": true,
+      "BrownFurTransmuter": true,
+      "UrbanBarbarian": true,
+      "BodyguardFeats": true,
+      "ProtectionFromAlignmentControlImmunity": true,
+      "ElementalRaces": true,
+      "MagicCircleSpells": true,
+      "TeleportationSpells": true
+     },
+     "pending": {
+      "Gunslinger": true,
+      "AcadamaeGraduate": true,
+      "ShieldOther": true,
+      "ExpandedSummoning": true,
+      "ElvenBranchedSpears": true,
+      "EasternWeapons": true,
+      "BrownFurTransmuter": true,
+      "UrbanBarbarian": true,
+      "BodyguardFeats": true,
+      "ProtectionFromAlignmentControlImmunity": true,
+      "ElementalRaces": true,
+      "MagicCircleSpells": true,
+      "TeleportationSpells": true
+     },
+     "restartRequired": true,
+     "file": {
+      "schemaVersion": 12,
+      "gunslinger": true,
+      "acadamae-graduate": true,
+      "shield-other": true,
+      "expanded-summoning": true,
+      "elven-branched-spears": true,
+      "eastern-weapons": true,
+      "brown-fur-transmuter": true,
+      "urban-barbarian": true,
+      "bodyguard-feats": true,
+      "protection-from-alignment-control-immunity": true,
+      "elemental-races": true,
+      "teleportation-spells": true,
+      "magic-circle-spells": true,
+      "show-original-summon-elemental": false,
+      "turn-undead": true,
+      "black-tentacles": true
+     },
+     "fileSha256": "1d6fd777fec6d0a851a8424f10ed19657b585eee8a3d2e69ffe8ee568a87d7bc"
+    }
+   },
+   "sources": {
+    "launch-summary.json": "e3a0ee38dc41053b6b8db4423da6bbeb06ddcb6d7daa65cd200bc3392bfa2b4b",
+    "harness/loader-identity.json": "dd3a4e56e9fecc04737673d2fc2231ba7f7fed7ed4a3e78d41ddb2ba390f2be6",
+    "harness/harness-result.json": "6b64d37dcff24884416de8efa6606473d757c48818559e2c4a16ed97db03ef06"
+   }
+  }
+ ]
+}
