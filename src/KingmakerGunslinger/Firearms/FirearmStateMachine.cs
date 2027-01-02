@@ -43,7 +43,7 @@ namespace KingmakerGunslinger.Firearms
                     "The selected ammunition is not compatible with this firearm.");
             }
 
-            if (!state.IsEmpty && state.LoadedAmmunition != ammunition)
+            if (!rules.SeparateBarrels && !state.IsEmpty && state.LoadedAmmunition != ammunition)
             {
                 throw Rejected(
                     FirearmStateTransitionError.MixedAmmunition,
@@ -73,6 +73,14 @@ namespace KingmakerGunslinger.Firearms
                         rules.Capacity));
             }
 
+            if (rules.SeparateBarrels)
+            {
+                FirearmBarrels barrels = state.Barrels;
+                for (int round = 0; round < rounds; round++)
+                    barrels = barrels == null ? new FirearmBarrels(ammunition, null, 0) : barrels.Load(ammunition);
+                return FirearmState.WithBarrels(barrels, state.Condition);
+            }
+
             return new FirearmState(
                 FirearmState.CurrentSchemaVersion,
                 total,
@@ -93,6 +101,8 @@ namespace KingmakerGunslinger.Firearms
                 throw Rejected(FirearmStateTransitionError.Empty, "An empty firearm cannot fire.");
             }
 
+            if (state.Barrels != null) return FirearmState.WithBarrels(state.Barrels.AfterShot(), state.Condition);
+
             int remaining = state.LoadedRounds - 1;
             return new FirearmState(
                 FirearmState.CurrentSchemaVersion,
@@ -106,11 +116,7 @@ namespace KingmakerGunslinger.Firearms
             RequireState(state);
             if (state.Condition == FirearmCondition.Normal)
             {
-                return new FirearmState(
-                    FirearmState.CurrentSchemaVersion,
-                    state.LoadedRounds,
-                    state.LoadedAmmunition,
-                    FirearmCondition.Broken);
+                return state.WithCondition(FirearmCondition.Broken);
             }
 
             if (state.Condition == FirearmCondition.Broken)
@@ -142,11 +148,16 @@ namespace KingmakerGunslinger.Firearms
                     "Only a Broken or Wrecked firearm can be repaired.");
             }
 
-            return new FirearmState(
-                FirearmState.CurrentSchemaVersion,
-                state.LoadedRounds,
-                state.LoadedAmmunition,
-                FirearmCondition.Normal);
+            return state.WithCondition(FirearmCondition.Normal);
+        }
+
+        /// <summary>Makes the other loaded barrel fire next. No round moves or changes.</summary>
+        internal static FirearmState SelectBarrel(FirearmState state, int barrel)
+        {
+            RequireState(state);
+            if (state.Barrels == null || !state.Barrels.HasChoice)
+                throw new InvalidOperationException("There is only a choice while both barrels are loaded.");
+            return FirearmState.WithBarrels(state.Barrels.Select(barrel), state.Condition);
         }
 
         internal static FirearmState Wreck(FirearmState state)
@@ -186,6 +197,21 @@ namespace KingmakerGunslinger.Firearms
             {
                 throw new ArgumentException(
                     "The supplied state already exceeds the supplied firearm capacity.",
+                    "state");
+            }
+
+            if (!state.IsEmpty && (state.Barrels != null) != rules.SeparateBarrels)
+            {
+                throw new ArgumentException(
+                    "The supplied state does not have the barrels of this firearm.",
+                    "state");
+            }
+
+            if (state.Barrels != null && ((state.Barrels.First != null && !rules.IsCompatible(state.Barrels.First)) ||
+                (state.Barrels.Second != null && !rules.IsCompatible(state.Barrels.Second))))
+            {
+                throw new ArgumentException(
+                    "A barrel holds ammunition that is incompatible with this firearm.",
                     "state");
             }
 

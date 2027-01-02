@@ -23,6 +23,9 @@ namespace KingmakerGunslinger.Firearms
         internal static bool IsRepresentable(FirearmDefinition definition)
         {
             if (definition == null) throw new ArgumentNullException("definition");
+            // A double-barreled firearm saves each barrel in its own token family (FirearmStateTokenCatalog.DoubleBarreled).
+            if (definition.HasTwoBarrels)
+                return definition.Capacity == FirearmBarrels.Count && definition.Reload.RoundsPerAction == 1;
             return definition.Capacity <= FirearmStateTokenCatalog.DurableLeadBallCapacity &&
                 definition.Reload.RoundsPerAction <= FirearmStateTokenCatalog.DurableLeadBallCapacity;
         }

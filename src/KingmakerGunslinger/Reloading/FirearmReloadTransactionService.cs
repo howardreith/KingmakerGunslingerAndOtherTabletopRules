@@ -318,7 +318,7 @@ namespace KingmakerGunslinger.Reloading
                     "The selected ammunition is incompatible with this firearm.");
             }
 
-            if (!state.IsEmpty && state.LoadedAmmunition != profile.LoadedAmmunition)
+            if (!rules.SeparateBarrels && !state.IsEmpty && state.LoadedAmmunition != profile.LoadedAmmunition)
             {
                 throw new FirearmStateTransitionException(
                     FirearmStateTransitionError.MixedAmmunition,

@@ -26,7 +26,7 @@ namespace KingmakerGunslinger.Reloading
             if (state.LoadedRounds >= definition.Capacity) return Rejected(
                 FirearmReloadPlanStatus.AlreadyLoaded, "The equipped firearm is already full.",
                 unit, exactItem, definition, state, profile, inventory, action);
-            if (!state.IsEmpty && state.LoadedAmmunition != profile.LoadedAmmunition) return Rejected(
+            if (!definition.HasTwoBarrels && !state.IsEmpty && state.LoadedAmmunition != profile.LoadedAmmunition) return Rejected(
                 FirearmReloadPlanStatus.MixedAmmunition, "A partially loaded firearm cannot mix ammunition identities.",
                 unit, exactItem, definition, state, profile, inventory, action);
             if (roundsRequested <= 0) throw new ArgumentOutOfRangeException("roundsRequested");

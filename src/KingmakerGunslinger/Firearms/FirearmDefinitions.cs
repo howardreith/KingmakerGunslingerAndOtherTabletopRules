@@ -45,6 +45,18 @@ namespace KingmakerGunslinger.Firearms
                 true);
         }
 
+        internal static FirearmDefinition CreateDoubleBarreledPistol()
+        {
+            return new FirearmDefinition(FirearmEra.Early, FirearmKind.DoubleBarreledPistol,
+                FirearmBarrels.Count, 20, 2, 5, new ReloadProfile(ReloadActionType.Standard, true, 1), false);
+        }
+
+        internal static FirearmDefinition CreateDoubleBarreledMusket()
+        {
+            return new FirearmDefinition(FirearmEra.Early, FirearmKind.DoubleBarreledMusket,
+                FirearmBarrels.Count, 40, 3, 5, new ReloadProfile(ReloadActionType.FullRound, true, 1), false);
+        }
+
         internal static FirearmDefinition CreateAdvancedRifle()
         {
             return new FirearmDefinition(FirearmEra.Advanced, FirearmKind.Rifle,

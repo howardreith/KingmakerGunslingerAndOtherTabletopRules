@@ -1165,6 +1165,9 @@
     <Compile Include="Firearms\FirearmItemStateSnapshot.cs" />
     <Compile Include="Firearms\FirearmRuntimeState.cs" />
     <Compile Include="Firearms\FirearmState.cs" />
+    <Compile Include="Firearms\FirearmBarrels.cs" />
+    <Compile Include="Firearms\FirearmBarrelPresentation.cs" />
+    <Compile Include="Firearms\DoubleBarreledFirearms.cs" />
     <Compile Include="Firearms\FirearmStateRepositorySnapshot.cs" />
     <Compile Include="Firearms\FirearmStateCodec.cs" />
     <Compile Include="Firearms\FirearmStateData.cs" />

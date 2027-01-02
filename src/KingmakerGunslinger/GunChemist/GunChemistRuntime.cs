@@ -193,12 +193,15 @@ namespace KingmakerGunslinger.GunChemist
         /// cannot describe a round that is no longer there). Returns the participant to pass to the reload transaction, or
         /// null for an ordinary reload.
         /// </summary>
-        internal static GunChemistReloadPlan PrepareReload(UnitDescriptor caster, ItemEntityWeapon weapon, bool itemIsEmpty,
+        internal static GunChemistReloadPlan PrepareReload(UnitDescriptor caster, ItemEntityWeapon weapon, Firearms.FirearmState before,
             ReloadOccasion occasion, Firing.AttackReload demand)
         {
             GunChemistBlueprintSet set = _set;
             if (set == null || caster == null || weapon == null) return GunChemistReloadPlan.Ordinary;
-            if (OrdnanceInfusionService.DropStaleLayerBeforeLoad(Carrier.Instance, weapon, itemIsEmpty))
+            bool dropped = false;
+            foreach (Carrier barrel in Carrier.All)
+                dropped |= OrdnanceInfusionService.DropStaleLayerBeforeLoad(barrel, weapon, before.IsBarrelEmpty(barrel.Barrel));
+            if (dropped)
                 Log("reload.stale-layer-dropped", "item=" + weapon.Blueprint.name +
                     ";a leftover infusion layer on an empty firearm was dropped before loading");
             if (demand != null && !demand.Valid(caster.Unit, weapon))
@@ -224,7 +227,7 @@ namespace KingmakerGunslinger.GunChemist
             OrdnanceInfusionRecord record = OrdnanceInfusionRecord.Create(caster.Unit.UniqueId, AlchemistLevel(caster),
                 IntelligenceModifier(caster), ArmedModifier(caster), RiderFlagsOf(caster), GameSeconds(),
                 OrdnanceBombBonusRuntime.Capture(caster));
-            return new GunChemistReloadPlan(choice, new OrdnanceInfusionAttachment(Carrier.Instance, weapon, record,
+            return new GunChemistReloadPlan(choice, new OrdnanceInfusionAttachment(Carrier.Of(before.BarrelToLoad), weapon, record,
                 new Uses(caster), caster.Unit), caster, viaFullAttack ? fullAttack : null);
         }
 
@@ -361,7 +364,7 @@ namespace KingmakerGunslinger.GunChemist
         {
             if (_set == null || wielder == null || weapon == null) return null;
             DropRespeccedCreatorLayer(weapon);
-            OrdnanceDischargeEvaluation evaluation = OrdnanceInfusionService.Evaluate(Carrier.Instance, weapon,
+            OrdnanceDischargeEvaluation evaluation = OrdnanceInfusionService.Evaluate(Carrier.Next(weapon), weapon,
                 GameSeconds(), UsedAllowance(wielder), false);
             if (evaluation.InvalidMetadata && !InvalidReported.TryGetValue(weapon, out _))
             {
@@ -394,12 +397,17 @@ namespace KingmakerGunslinger.GunChemist
         /// </summary>
         private static void DropRespeccedCreatorLayer(ItemEntityWeapon weapon)
         {
-            OrdnanceCarrierRead read = Carrier.Instance.Read(weapon);
+            foreach (Carrier barrel in Carrier.All) DropRespeccedCreatorLayer(weapon, barrel);
+        }
+
+        private static void DropRespeccedCreatorLayer(ItemEntityWeapon weapon, Carrier carrier)
+        {
+            OrdnanceCarrierRead read = carrier.Read(weapon);
             if (read.Status != OrdnanceCarrierStatus.Present || read.Record == null) return;
             UnitEntityData creator = FindCreator(read.Record.CreatorId);
             if (OrdnanceCreatorPolicy.LayerStaysValid(creator != null, creator != null && IsGunChemist(creator.Descriptor)))
                 return;
-            Carrier.Instance.Remove(weapon);
+            carrier.Remove(weapon);
             System.Threading.Interlocked.Increment(ref _respecInvalidations);
             Log("infusion.creator-respecced", "item=" + weapon.Blueprint.name + ";creator=" + read.Record.CreatorId +
                 ";the creator is no longer a Gun Chemist: the layer is dropped, the base load stays");
@@ -416,11 +424,12 @@ namespace KingmakerGunslinger.GunChemist
             if (player == null || player.Inventory == null) return 0;
             int dropped = 0;
             foreach (ItemEntityWeapon weapon in player.Inventory.Items.OfType<ItemEntityWeapon>().ToArray())
+            foreach (Carrier barrel in Carrier.All)
             {
-                OrdnanceCarrierRead read = Carrier.Instance.Read(weapon);
+                OrdnanceCarrierRead read = barrel.Read(weapon);
                 if (read.Status != OrdnanceCarrierStatus.Present || read.Record == null ||
                     !string.Equals(read.Record.CreatorId, unit.UniqueId, StringComparison.Ordinal)) continue;
-                Carrier.Instance.Remove(weapon);
+                barrel.Remove(weapon);
                 dropped++;
             }
             if (dropped > 0)
@@ -430,6 +439,13 @@ namespace KingmakerGunslinger.GunChemist
                     ";respecced out of Gun Chemist: its infusion layers were dropped, base loads stay");
             }
             return dropped;
+        }
+
+        /// <summary>A wrecked firearm holds no round, so no infusion either.</summary>
+        internal static void DropLostInfusions(ItemEntityWeapon weapon)
+        {
+            if (_set == null || weapon == null) return;
+            foreach (Carrier barrel in Carrier.All) barrel.Remove(weapon);
         }
 
         internal static void Withheld(UnitEntityData wielder, ItemEntityWeapon weapon)
@@ -444,7 +460,7 @@ namespace KingmakerGunslinger.GunChemist
             OrdnanceDischargeEvaluation evaluation)
         {
             if (evaluation == null || attackRoll == null || weapon == null) return null;
-            OrdnanceInfusionRecord record = OrdnanceInfusionService.CommitFiredShot(Carrier.Instance, weapon, evaluation);
+            OrdnanceInfusionRecord record = OrdnanceInfusionService.CommitFiredShot(evaluation.Carrier, weapon, evaluation);
             if (evaluation.Decision == OrdnanceDischargeDecision.ExpiredLayerDropped)
                 Log("discharge.expired-layer-dropped", "item=" + weapon.Blueprint.name + ";no refund");
             if (record == null) return null;
@@ -473,7 +489,7 @@ namespace KingmakerGunslinger.GunChemist
         internal static bool HasExpiredLayer(ItemEntityWeapon weapon)
         {
             if (_set == null || weapon == null) return false;
-            var read = Carrier.Instance.Read(weapon);
+            var read = Carrier.Next(weapon).Read(weapon);
             return read.Status == OrdnanceCarrierStatus.Present && read.Record != null &&
                 read.Record.IsExpiredAt(GameSeconds());
         }
@@ -481,7 +497,7 @@ namespace KingmakerGunslinger.GunChemist
         internal static OrdnanceInfusionRecord PreviewLayer(ItemEntityWeapon weapon)
         {
             if (_set == null || weapon == null) return null;
-            var read = Carrier.Instance.Read(weapon);
+            var read = Carrier.Next(weapon).Read(weapon);
             if (read.Status != OrdnanceCarrierStatus.Present || read.Record == null ||
                 read.Record.IsExpiredAt(GameSeconds())) return null;
             var creator = FindCreator(read.Record.CreatorId);
@@ -569,19 +585,20 @@ namespace KingmakerGunslinger.GunChemist
             if (evaluation == null) return;
             if (evaluation.Decision != OrdnanceDischargeDecision.LiveDischarge)
             {
-                OrdnanceInfusionService.CommitFiredShot(Carrier.Instance, weapon, evaluation);
+                OrdnanceInfusionService.CommitFiredShot(evaluation.Carrier, weapon, evaluation);
                 return;
             }
             if (UsedAllowance(wielder))
                 throw new InvalidOperationException("The Dead Shot allowance changed while preparing delivery.");
             // The existing context also works for a transferred layer whose creator is away.
             // Never charge the creator again, change the saved encoding or restart its clock.
-            var layer = weapon.Enchantments.Single(e => e != null && ReferenceEquals(e.Blueprint, _set.Infusion));
+            var infusion = ((Carrier)evaluation.Carrier).Blueprint;
+            var layer = weapon.Enchantments.Single(e => e != null && ReferenceEquals(e.Blueprint, infusion));
             var context = layer.ParentContext;
             var deadline = layer.EndTime;
-            OrdnanceInfusionService.CommitPaidLayer(Carrier.Instance, weapon, evaluation,
+            OrdnanceInfusionService.CommitPaidLayer(evaluation.Carrier, weapon, evaluation,
                 () => {
-                    var restored = weapon.AddEnchantment(_set.Infusion, context, null);
+                    var restored = weapon.AddEnchantment(infusion, context, null);
                     if (restored == null) throw new InvalidOperationException("The original layer could not be restored.");
                     restored.EndTime = deadline;
                 },
@@ -609,7 +626,7 @@ namespace KingmakerGunslinger.GunChemist
             OrdnanceDischargeEvaluation evaluation)
         {
             if (evaluation == null || wielder == null || weapon == null) return null;
-            OrdnanceInfusionRecord record = OrdnanceInfusionService.CommitFiredShot(Carrier.Instance, weapon, evaluation);
+            OrdnanceInfusionRecord record = OrdnanceInfusionService.CommitFiredShot(evaluation.Carrier, weapon, evaluation);
             if (record == null) return null;
             System.Threading.Interlocked.Increment(ref _liveDischarges);
             UseAllowance(wielder);
@@ -841,7 +858,7 @@ namespace KingmakerGunslinger.GunChemist
             DropRespeccedCreatorLayer(weapon);
             var command = FullAttackOf(roll);
             var sequence = command == null ? null : ActiveSequence(command, roll.Target);
-            OrdnanceDischargeEvaluation evaluation = OrdnanceInfusionService.Evaluate(Carrier.Instance, weapon,
+            OrdnanceDischargeEvaluation evaluation = OrdnanceInfusionService.Evaluate(Carrier.Next(weapon), weapon,
                 GameSeconds(), UsedAllowance(wielder), MayRepeat(command, sequence));
             if (evaluation.InvalidMetadata && !InvalidReported.TryGetValue(weapon, out _))
             {
@@ -994,7 +1011,34 @@ namespace KingmakerGunslinger.GunChemist
         /// </summary>
         internal sealed class Carrier : IOrdnanceInfusionCarrier
         {
-            internal static readonly Carrier Instance = new Carrier();
+            /// <summary>The only barrel of a single-barreled firearm, and the first of a double-barreled one.</summary>
+            internal static readonly Carrier Instance = new Carrier(0);
+            /// <summary>The second barrel has an enchantment of its own, so neither layer can describe the other round.</summary>
+            internal static readonly Carrier Second = new Carrier(1);
+            private static readonly Carrier[] Both = { Instance, Second };
+            private static readonly Carrier[] Single = { Instance };
+
+            private Carrier(int barrel) { Barrel = barrel; }
+
+            internal int Barrel { get; private set; }
+
+            internal static Carrier[] All { get { return Firearms.DoubleBarreledFirearms.SecondBarrelInfusion == null ? Single : Both; } }
+
+            internal static Carrier Of(int barrel) { return barrel == 1 ? Second : Instance; }
+
+            /// <summary>The barrel that fires next. An item without any layer needs no look at its loads.</summary>
+            internal static Carrier Next(ItemEntityWeapon weapon)
+            {
+                return weapon == null || _set == null || Firearms.DoubleBarreledFirearms.SecondBarrelInfusion == null ||
+                    Instance.Layers(weapon).Length == 0 && Second.Layers(weapon).Length == 0
+                    ? Instance : Of(Firearms.FirearmRuntimeState.NextBarrel(weapon));
+            }
+
+            internal BlueprintWeaponEnchantment Blueprint
+            {
+                get { return Barrel == 0 ? _set.Infusion : Firearms.DoubleBarreledFirearms.SecondBarrelInfusion; }
+            }
+
             private static readonly AbilityRankType[] Ranks = {
                 AbilityRankType.Default, AbilityRankType.DamageDice, AbilityRankType.DamageBonus,
                 AbilityRankType.ProjectilesCount, AbilityRankType.DamageDiceAlternative, AbilityRankType.StatBonus,
@@ -1032,12 +1076,12 @@ namespace KingmakerGunslinger.GunChemist
                 UnitEntityData creator = creatorUnit as UnitEntityData;
                 if (creator == null || !string.Equals(creator.UniqueId, record.CreatorId, StringComparison.Ordinal))
                     throw new InvalidOperationException("The infusion's creator is not the exact reloading character.");
-                var context = new MechanicsContext(creator, creator.Descriptor, _set.Infusion, null,
+                var context = new MechanicsContext(creator, creator.Descriptor, Blueprint, null,
                     new TargetWrapper(creator));
                 int[] slots = OrdnanceInfusionRecordCodec.Encode(record);
                 for (int index = 0; index < Ranks.Length; index++) context[Ranks[index]] = slots[index];
                 for (int index = 0; index < Shared.Length; index++) context[Shared[index]] = slots[Ranks.Length + index];
-                ItemEnchantment added = entity.AddEnchantment(_set.Infusion, context, null);
+                ItemEnchantment added = entity.AddEnchantment(Blueprint, context, null);
                 if (added == null) throw new InvalidOperationException("Kingmaker refused the infusion layer.");
                 added.EndTime = record.Deadline;
             }
@@ -1049,9 +1093,10 @@ namespace KingmakerGunslinger.GunChemist
                 foreach (ItemEnchantment layer in Layers(entity)) entity.RemoveEnchantment(layer);
             }
 
-            private static ItemEnchantment[] Layers(ItemEntity entity)
+            private ItemEnchantment[] Layers(ItemEntity entity)
             {
-                BlueprintItemEnchantment blueprint = _set.Infusion;
+                BlueprintItemEnchantment blueprint = Blueprint;
+                if (blueprint == null) return new ItemEnchantment[0];
                 return entity.Enchantments.Where(value => value != null && ReferenceEquals(value.Blueprint, blueprint))
                     .ToArray();
             }

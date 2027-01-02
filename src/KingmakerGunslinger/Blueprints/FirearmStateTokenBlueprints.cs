@@ -166,6 +166,27 @@ namespace KingmakerGunslinger.Blueprints
             }
         }
 
+        internal static string DoubleBarreledSymbol(FirearmStateTokenDefinition definition)
+        {
+            // kmg.state.v2.normal.ball-paper.next-2 -> KMG.Firearms.DoubleBarrelState.NormalBallPaperNext2
+            return "KMG.Firearms.DoubleBarrelState." + string.Concat(definition.TokenId.Substring("kmg.state.v2.".Length)
+                .Split('.', '-').Select(part => char.ToUpperInvariant(part[0]) + part.Substring(1)).ToArray());
+        }
+
+        /// <summary>The released tokens plus the double-barreled ones, registered in the caller's own registry.</summary>
+        internal static FirearmStateTokenBlueprintSet RegisterDoubleBarreled(BlueprintRegistry registry, FirearmStateTokenBlueprintSet released)
+        {
+            if (registry == null) throw new ArgumentNullException("registry");
+            if (released == null) throw new ArgumentNullException("released");
+            FirearmStateTokenDefinition[] added = FirearmStateTokenCatalog.DoubleBarreled();
+            var byToken = released.Catalog.Definitions.ToDictionary(value => value.TokenId, value => released.RequireBlueprint(value.TokenId),
+                StringComparer.Ordinal);
+            foreach (FirearmStateTokenDefinition definition in added)
+                RegisterOne(registry, byToken, DoubleBarreledSymbol(definition),
+                    "KMG_StateToken_" + DoubleBarreledSymbol(definition).Substring("KMG.Firearms.".Length).Replace('.', '_'), definition);
+            return new FirearmStateTokenBlueprintSet(new FirearmStateTokenCatalog(released.Catalog.Definitions.Concat(added)), byToken);
+        }
+
         private static void RegisterOne(
             BlueprintRegistry registry,
             IDictionary<string, BlueprintWeaponEnchantment> byToken,

@@ -63,12 +63,20 @@ namespace KingmakerGunslinger.Reloading
         {
             bool prefersOff = primary != null && primary.Weapon != null && primary.Weapon.Wielder != null &&
                 DualPistolSelection.PrefersOffHand(primary.Weapon.Wielder);
-            bool primaryNeeds = primary.Firearm.Repository.State.IsEmpty &&
+            bool primaryNeeds = NeedsRound(primary.Firearm) &&
                 primary.EffectiveCondition != FirearmCondition.Wrecked;
-            bool secondaryNeeds = secondary.Firearm.Repository.State.IsEmpty &&
+            bool secondaryNeeds = NeedsRound(secondary.Firearm) &&
                 secondary.EffectiveCondition != FirearmCondition.Wrecked;
             return DualReloadTargetPolicy.Choose(prefersOff, primaryNeeds, secondaryNeeds, AutomaticReloadScope.Active) ==
                 DualReloadHand.Primary ? primary : secondary;
+        }
+
+        /// <summary>The player may fill every empty barrel. A reload the game generates itself waits until no round is left.</summary>
+        internal static bool NeedsRound(FirearmItemStateSnapshot firearm)
+        {
+            FirearmState state = firearm.Repository.State;
+            return firearm.Definition.HasTwoBarrels && !AutomaticReloadScope.Active
+                ? state.LoadedRounds < firearm.Definition.Capacity : state.IsEmpty;
         }
 
         /// <summary>
@@ -152,10 +160,9 @@ namespace KingmakerGunslinger.Reloading
             FirearmState actualState = firearm.Repository.State;
             FirearmState state = assumeEmpty
                 ? new FirearmState(actualState.SchemaVersion, 0, null, context.EffectiveCondition)
-                : actualState.Condition == context.EffectiveCondition ? actualState : new FirearmState(
-                    actualState.SchemaVersion, actualState.LoadedRounds,
-                    actualState.LoadedAmmunition,
-                    context.EffectiveCondition);
+                : context.EffectiveCondition == FirearmCondition.Wrecked && !actualState.IsEmpty
+                    ? new FirearmState(actualState.SchemaVersion, 0, null, FirearmCondition.Wrecked)
+                    : actualState.WithCondition(context.EffectiveCondition);
             // The selected supply (Paper, Flare, Dragon's Breath or loose) for this future reload; a missing cartridge
             // never switches supply, and an ambiguous selection refuses rather than guessing.
             ReloadAmmunitionProfile profile = GunChemist.AlchemicalCartridgeRuntime.SelectedProfile(caster);
@@ -260,7 +267,7 @@ namespace KingmakerGunslinger.Reloading
         {
             if (availability == null || availability.Firearm == null) return false;
             FirearmDefinition definition = availability.Firearm.Definition;
-            return definition.Era == FirearmEra.Early && definition.Kind == FirearmKind.Pistol;
+            return definition.IsEarlyPistol;
         }
 
         /// <summary>
@@ -352,7 +359,7 @@ namespace KingmakerGunslinger.Reloading
             FirearmStateRules rules = FirearmStateRules.CreateForDefinition(
                 availability.Firearm.Definition);
             GunChemist.GunChemistReloadPlan ordnance = GunChemist.GunChemistRuntime.PrepareReload(
-                caster, availability.Weapon, stateStore.Read().IsEmpty,
+                caster, availability.Weapon, stateStore.Read(),
                 demand == null ? purpose : demand.Step.Occasion, demand);
             FirearmReloadResult result = null;
             try

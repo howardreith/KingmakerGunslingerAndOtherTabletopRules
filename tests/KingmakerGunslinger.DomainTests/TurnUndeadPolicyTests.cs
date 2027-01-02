@@ -72,7 +72,8 @@ namespace KingmakerGunslinger.DomainTests
             int stacking = SummoningCurrentSurface.GunChemistStackingLedgerIdentityCount;
             int fighter = SummoningCurrentSurface.FighterFirearmsLedgerIdentityCount;
             int laterAppends = dualPistols + gunChemist + blackTentacles + heirloom + stacking + fighter +
-                SummoningCurrentSurface.StartingFirearmChoiceLedgerIdentityCount;
+                SummoningCurrentSurface.StartingFirearmChoiceLedgerIdentityCount +
+                SummoningCurrentSurface.DoubleBarreledFirearmLedgerIdentityCount;
             Assertions.True(manifest.Skip(manifest.Length - laterAppends - symbols.Length).Take(symbols.Length)
                     .Select(value => (string)value["symbol"]).SequenceEqual(symbols) &&
                 manifest.Skip(manifest.Length - laterAppends).Take(dualPistols)

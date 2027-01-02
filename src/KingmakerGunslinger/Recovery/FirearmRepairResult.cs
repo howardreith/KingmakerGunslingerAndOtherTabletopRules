@@ -38,6 +38,7 @@ namespace KingmakerGunslinger.Recovery
                     AfterState.Condition != FirearmCondition.Normal ||
                     AfterState.LoadedRounds != BeforeState.LoadedRounds ||
                     AfterState.LoadedAmmunition != BeforeState.LoadedAmmunition ||
+                    !Equals(AfterState.Barrels, BeforeState.Barrels) ||
                     AfterInventory.RepairKits != BeforeInventory.RepairKits)
                 {
                     throw new ArgumentException(

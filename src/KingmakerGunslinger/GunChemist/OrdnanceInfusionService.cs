@@ -145,14 +145,18 @@ namespace KingmakerGunslinger.GunChemist
     /// <summary>What the discharge seam learned and must do for one shot from one exact item.</summary>
     internal sealed class OrdnanceDischargeEvaluation
     {
-        internal OrdnanceDischargeEvaluation(OrdnanceDischargeDecision decision, OrdnanceCarrierRead read)
+        internal OrdnanceDischargeEvaluation(OrdnanceDischargeDecision decision, OrdnanceCarrierRead read, IOrdnanceInfusionCarrier carrier = null)
         {
+            Carrier = carrier;
             Decision = decision;
             Read = read ?? throw new ArgumentNullException("read");
         }
 
         internal OrdnanceDischargeDecision Decision { get; private set; }
         internal OrdnanceCarrierRead Read { get; private set; }
+
+        /// <summary>The carrier of the barrel this shot fires, fixed before the shot changes which barrel is next.</summary>
+        internal IOrdnanceInfusionCarrier Carrier { get; private set; }
 
         internal bool InvalidMetadata { get { return Read.Status == OrdnanceCarrierStatus.Invalid; } }
     }
@@ -173,7 +177,7 @@ namespace KingmakerGunslinger.GunChemist
             OrdnanceDischargeDecision decision = OrdnanceDischargePolicy.Decide(present,
                 present && read.Record.IsExpiredAt(nowSeconds), wielderUsedAllowanceThisRound,
                 fastOrdnanceSequenceAllowsRepeat);
-            return new OrdnanceDischargeEvaluation(decision, read);
+            return new OrdnanceDischargeEvaluation(decision, read, carrier);
         }
 
         // Dead Shot has already reserved grit and the chamber. Until the delivery callback starts

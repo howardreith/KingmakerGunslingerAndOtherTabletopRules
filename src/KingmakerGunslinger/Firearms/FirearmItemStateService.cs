@@ -37,7 +37,22 @@ namespace KingmakerGunslinger.Firearms
                 return false;
             }
 
-            snapshot = Join(firearm, _repository.GetOrCreate(firearm.ItemInstance));
+            snapshot = null;
+            FirearmStateRepositorySnapshot state;
+            try { state = _repository.GetOrCreate(firearm.ItemInstance); }
+            catch (Exception exception)
+            {
+                if (!Unreadable(exception)) throw;
+                rejectionReason = Unreadable(exception.Message);
+                return false;
+            }
+            string mismatch = FirearmStateShape.Mismatch(firearm.Definition, state.State);
+            if (mismatch != null)
+            {
+                rejectionReason = Unreadable(mismatch);
+                return false;
+            }
+            snapshot = Join(firearm, state);
             rejectionReason = null;
             return true;
         }
@@ -55,7 +70,23 @@ namespace KingmakerGunslinger.Firearms
             }
 
             FirearmStateRepositorySnapshot repositorySnapshot;
-            if (!_repository.TryGet(firearm.ItemInstance, out repositorySnapshot))
+            bool exists;
+            try { exists = _repository.TryGet(firearm.ItemInstance, out repositorySnapshot); }
+            catch (Exception exception)
+            {
+                if (!Unreadable(exception)) throw;
+                snapshot = null;
+                rejectionReason = Unreadable(exception.Message);
+                return false;
+            }
+            string mismatch = exists ? FirearmStateShape.Mismatch(firearm.Definition, repositorySnapshot.State) : null;
+            if (mismatch != null)
+            {
+                snapshot = null;
+                rejectionReason = Unreadable(mismatch);
+                return false;
+            }
+            if (!exists)
             {
                 snapshot = null;
                 rejectionReason = "The exact firearm item has no existing firearm-state entry.";
@@ -89,7 +120,8 @@ namespace KingmakerGunslinger.Firearms
             }
 
             ResolvedFirearmItem firearm = ResolveRequired(candidate);
-            return Join(firearm, _repository.Set(firearm.ItemInstance, state));
+            RequireShape(firearm, _repository.GetOrCreate(firearm.ItemInstance).State);
+            return Join(firearm, _repository.Set(firearm.ItemInstance, RequireShape(firearm, state)));
         }
 
         internal FirearmItemStateSnapshot Transition(
@@ -104,7 +136,34 @@ namespace KingmakerGunslinger.Firearms
             ResolvedFirearmItem firearm = ResolveRequired(candidate);
             return Join(
                 firearm,
-                _repository.Transition(firearm.ItemInstance, transition));
+                _repository.Transition(firearm.ItemInstance,
+                    current => RequireShape(firearm, transition(RequireShape(firearm, current)))));
+        }
+
+        /// <summary>Why this firearm's own saved record cannot be used, or null. The record itself is never changed here.</summary>
+        internal string UnreadableReason(object candidate)
+        {
+            ResolvedFirearmItem firearm;
+            FirearmItemStateSnapshot ignored;
+            string reason;
+            return !_resolver.TryResolve(candidate, out firearm, out reason) || TryGetOrCreate(candidate, out ignored, out reason) ? null : reason;
+        }
+
+        private static bool Unreadable(Exception exception)
+        {
+            return exception is System.IO.InvalidDataException || exception is NotSupportedException;
+        }
+
+        private static string Unreadable(string detail)
+        {
+            return "The firearm's saved load record cannot be read, so it can be neither fired nor reloaded: " + detail;
+        }
+
+        private static FirearmState RequireShape(ResolvedFirearmItem firearm, FirearmState state)
+        {
+            string mismatch = state == null ? null : FirearmStateShape.Mismatch(firearm.Definition, state);
+            if (mismatch != null) throw new InvalidOperationException(Unreadable(mismatch));
+            return state;
         }
 
         internal bool Forget(object candidate)

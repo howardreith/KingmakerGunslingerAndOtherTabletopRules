@@ -59,7 +59,7 @@ namespace KingmakerGunslinger.Deeds
             bool exact = item != null
                 ? ExactEquippedFirearmResolver.TryResolveItem(caster, item, out firearm, out reason)
                 : ExactEquippedFirearmResolver.TryResolveActionTarget(caster,
-                    candidate => (assumeEmpty || candidate.Firearm.Repository.State.IsEmpty) &&
+                    candidate => (assumeEmpty || ReloadTestMusketRuntime.NeedsRound(candidate.Firearm)) &&
                         candidate.EffectiveCondition != FirearmCondition.Wrecked,
                     out firearm, out reason);
             FirearmState state = !exact ? FirearmState.CreateEmpty() : assumeEmpty
@@ -149,7 +149,7 @@ namespace KingmakerGunslinger.Deeds
                 FirearmStateRules rules = FirearmStateRules.CreateForDefinition(
                     availability.Firearm.Firearm.Definition);
                 GunChemist.GunChemistReloadPlan ordnance = GunChemist.GunChemistRuntime.PrepareReload(
-                    caster, availability.Firearm.Weapon, stateStore.Read().IsEmpty,
+                    caster, availability.Firearm.Weapon, stateStore.Read(),
                     occasion, demand);
                 FirearmReloadResult result = null;
                 try

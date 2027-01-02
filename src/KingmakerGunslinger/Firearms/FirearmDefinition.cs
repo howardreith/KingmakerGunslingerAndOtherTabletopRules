@@ -81,6 +81,13 @@ namespace KingmakerGunslinger.Firearms
             ValidateScatter(kind, isScatter);
             ValidateReloadAction(kind, era, reload.BaseAction);
 
+            if (OfficialFirearmSupport.IsDoubleBarreled(kind) && (capacity != FirearmBarrels.Count || reload.RoundsPerAction != 1))
+            {
+                throw new ArgumentException(
+                    "A double-barreled firearm holds two rounds and loads one barrel per reload action.",
+                    "capacity");
+            }
+
             if (kind == FirearmKind.Revolver && capacity < 2)
             {
                 throw new ArgumentException(
@@ -111,6 +118,18 @@ namespace KingmakerGunslinger.Firearms
         internal int Capacity
         {
             get { return _capacity; }
+        }
+
+        /// <summary>A one-handed early firearm, with one barrel or two.</summary>
+        internal bool IsEarlyPistol
+        {
+            get { return _era == FirearmEra.Early && (_kind == FirearmKind.Pistol || _kind == FirearmKind.DoubleBarreledPistol); }
+        }
+
+        /// <summary>Two barrels that are loaded and fired one by one.</summary>
+        internal bool HasTwoBarrels
+        {
+            get { return OfficialFirearmSupport.IsDoubleBarreled(_kind); }
         }
 
         internal int RangeIncrementFeet
@@ -340,6 +359,9 @@ namespace KingmakerGunslinger.Firearms
 
         private static void ValidateKindEra(FirearmKind kind, FirearmEra era)
         {
+            if (OfficialFirearmSupport.IsDoubleBarreled(kind) && era != FirearmEra.Early)
+                throw new ArgumentException("Double-barreled definitions are early firearms.", "era");
+
             if ((kind == FirearmKind.Musket || kind == FirearmKind.Blunderbuss) &&
                 era != FirearmEra.Early)
             {
@@ -378,7 +400,7 @@ namespace KingmakerGunslinger.Firearms
             {
                 requiredAction = ReloadActionType.Move;
             }
-            else if (kind == FirearmKind.Pistol)
+            else if (kind == FirearmKind.Pistol || kind == FirearmKind.DoubleBarreledPistol)
             {
                 requiredAction = ReloadActionType.Standard;
             }

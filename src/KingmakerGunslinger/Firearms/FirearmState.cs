@@ -15,6 +15,7 @@ namespace KingmakerGunslinger.Firearms
         private readonly int _loadedRounds;
         private readonly AmmunitionId _loadedAmmunition;
         private readonly FirearmCondition _condition;
+        private readonly FirearmBarrels _barrels;
 
         internal FirearmState(
             int schemaVersion,
@@ -80,6 +81,54 @@ namespace KingmakerGunslinger.Firearms
             _condition = condition;
         }
 
+        private FirearmState(FirearmBarrels barrels, FirearmCondition condition)
+        {
+            if (barrels == null) throw new ArgumentNullException("barrels");
+            if (condition != FirearmCondition.Normal && condition != FirearmCondition.Broken)
+                throw new ArgumentOutOfRangeException("condition", condition, "Loaded barrels need a Normal or Broken firearm.");
+            _schemaVersion = CurrentSchemaVersion;
+            _loadedRounds = barrels.Rounds;
+            _loadedAmmunition = barrels[barrels.Next];
+            _condition = condition;
+            _barrels = barrels;
+        }
+
+        /// <summary>A double-barreled firearm's state. Without barrels it is the ordinary empty state.</summary>
+        internal static FirearmState WithBarrels(FirearmBarrels barrels, FirearmCondition condition)
+        {
+            return barrels == null ? new FirearmState(CurrentSchemaVersion, 0, null, condition) : new FirearmState(barrels, condition);
+        }
+
+        /// <summary>The same loads with another condition (Wrecked only when empty).</summary>
+        internal FirearmState WithCondition(FirearmCondition condition)
+        {
+            return condition == _condition ? this : _barrels != null ? new FirearmState(_barrels, condition)
+                : new FirearmState(_schemaVersion, _loadedRounds, _loadedAmmunition, condition);
+        }
+
+        /// <summary>The loads of a double-barreled firearm; null for every other firearm and for an empty one.</summary>
+        internal FirearmBarrels Barrels
+        {
+            get { return _barrels; }
+        }
+
+        /// <summary>The barrel that fires next: 0 unless the second barrel of a double-barreled firearm is next.</summary>
+        internal int NextBarrel
+        {
+            get { return _barrels == null ? 0 : _barrels.Next; }
+        }
+
+        /// <summary>The barrel the next reload fills.</summary>
+        internal int BarrelToLoad
+        {
+            get { return _barrels != null && _barrels.First != null ? 1 : 0; }
+        }
+
+        internal bool IsBarrelEmpty(int barrel)
+        {
+            return _barrels == null ? barrel != 0 || IsEmpty : _barrels[barrel] == null;
+        }
+
         internal int SchemaVersion
         {
             get { return _schemaVersion; }
@@ -90,6 +139,7 @@ namespace KingmakerGunslinger.Firearms
             get { return _loadedRounds; }
         }
 
+        /// <summary>The ammunition of the round that fires next.</summary>
         internal AmmunitionId LoadedAmmunition
         {
             get { return _loadedAmmunition; }
@@ -120,7 +170,7 @@ namespace KingmakerGunslinger.Firearms
                 _schemaVersion == other._schemaVersion &&
                 _loadedRounds == other._loadedRounds &&
                 Equals(_loadedAmmunition, other._loadedAmmunition) &&
-                _condition == other._condition;
+                _condition == other._condition && Equals(_barrels, other._barrels);
         }
 
         public override bool Equals(object obj)
@@ -137,6 +187,7 @@ namespace KingmakerGunslinger.Firearms
                 hash = (hash * 31) + _loadedRounds;
                 hash = (hash * 31) + (_loadedAmmunition == null ? 0 : _loadedAmmunition.GetHashCode());
                 hash = (hash * 31) + (int)_condition;
+                hash = (hash * 31) + (_barrels == null ? 0 : _barrels.GetHashCode());
                 return hash;
             }
         }
@@ -149,7 +200,7 @@ namespace KingmakerGunslinger.Firearms
                 _schemaVersion,
                 _loadedRounds,
                 _loadedAmmunition == null ? "<none>" : _loadedAmmunition.Value,
-                _condition);
+                _condition) + (_barrels == null ? string.Empty : "; barrels=" + _barrels);
         }
 
         public static bool operator ==(FirearmState left, FirearmState right)

@@ -11,7 +11,9 @@ namespace KingmakerGunslinger.Firearms
         Musket = 2,
         Blunderbuss = 3,
         Rifle = 4,
-        Revolver = 5
+        Revolver = 5,
+        DoubleBarreledPistol = 6,
+        DoubleBarreledMusket = 7
     }
 
     /// <summary>
@@ -57,6 +59,12 @@ namespace KingmakerGunslinger.Firearms
         internal static bool IsSupportedEarly(FirearmDefinition definition)
         {
             return definition != null && definition.Era == FirearmEra.Early && IsOfficial(definition.Kind);
+        }
+
+        /// <summary>Two barrels, one shared condition; see <see cref="FirearmBarrels"/>.</summary>
+        internal static bool IsDoubleBarreled(FirearmKind kind)
+        {
+            return kind == FirearmKind.DoubleBarreledPistol || kind == FirearmKind.DoubleBarreledMusket;
         }
 
         internal static bool IsLegacy(FirearmKind kind)

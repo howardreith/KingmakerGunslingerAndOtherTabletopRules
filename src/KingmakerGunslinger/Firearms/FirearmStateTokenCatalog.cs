@@ -162,6 +162,33 @@ namespace KingmakerGunslinger.Firearms
             return new FirearmStateTokenCatalog(definitions);
         }
 
+        /// <summary>
+        /// Every state of a double-barreled firearm that the released tokens cannot hold: each barrel empty or loaded, which
+        /// of two rounds fires next, Normal or Broken. An empty firearm uses the released forms (no token, Broken, Wrecked).
+        /// Dragon's Breath is a blunderbuss load and has none. A later ammunition adds its own tokens and changes none of these.
+        /// </summary>
+        internal static FirearmStateTokenDefinition[] DoubleBarreled()
+        {
+            var loads = new[] {
+                new KeyValuePair<string, AmmunitionId>("empty", null),
+                new KeyValuePair<string, AmmunitionId>("ball", DiagnosticLeadBall),
+                new KeyValuePair<string, AmmunitionId>("paper", ReloadAmmunitionProfileCatalog.PaperCartridge.LoadedAmmunition),
+                new KeyValuePair<string, AmmunitionId>("flare", ReloadAmmunitionProfileCatalog.FlareCartridge.LoadedAmmunition) };
+            var result = new List<FirearmStateTokenDefinition>();
+            foreach (FirearmCondition condition in new[] { FirearmCondition.Normal, FirearmCondition.Broken })
+                foreach (var first in loads)
+                    foreach (var second in loads)
+                        for (int next = 0; next < FirearmBarrels.Count; next++)
+                        {
+                            if ((next == 0 ? first : second).Value == null) continue;
+                            result.Add(new FirearmStateTokenDefinition("kmg.state.v2." +
+                                (condition == FirearmCondition.Normal ? "normal" : "broken") + "." + first.Key + "-" + second.Key +
+                                ".next-" + (next + 1).ToString(CultureInfo.InvariantCulture),
+                                FirearmState.WithBarrels(new FirearmBarrels(first.Value, second.Value, next), condition)));
+                        }
+            return result.ToArray();
+        }
+
         private static FirearmState State(
             int rounds,
             AmmunitionId ammunition,
