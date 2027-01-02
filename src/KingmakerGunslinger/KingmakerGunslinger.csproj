@@ -764,6 +764,7 @@
     <Compile Include="Audio\FirearmSoundStateMachine.cs" />
     <Compile Include="Assets\FirearmProjectileVisualPatch.cs" />
     <Compile Include="Assets\FirearmMuzzleDischargeCue.cs" />
+    <Compile Include="Assets\DoubleBarreledModels.cs" />
     <Compile Include="Assets\DualPistolAnimationStylePatch.cs" />
     <Compile Include="Assets\KatanaGripStylePatch.cs" />
     <Compile Include="Assets\PistolAttackStylePolicy.cs" />
@@ -1168,6 +1169,12 @@
     <Compile Include="Firearms\FirearmBarrels.cs" />
     <Compile Include="Firearms\FirearmBarrelPresentation.cs" />
     <Compile Include="Firearms\DoubleBarreledFirearms.cs" />
+    <Compile Include="Firearms\DoubleBarreledFamilies.cs" />
+    <Compile Include="Firearms\DoubleBarreledCatalog.cs" />
+    <Compile Include="Firearms\FirearmLastBarrel.cs" />
+    <Compile Include="Feats\DoubleBarreledFeats.cs" />
+    <Compile Include="Classes\GunTrainingMakeUp.cs" />
+    <Compile Include="Classes\GunTrainingMakeUpPolicy.cs" />
     <Compile Include="Firearms\FirearmStateRepositorySnapshot.cs" />
     <Compile Include="Firearms\FirearmStateCodec.cs" />
     <Compile Include="Firearms\FirearmStateData.cs" />

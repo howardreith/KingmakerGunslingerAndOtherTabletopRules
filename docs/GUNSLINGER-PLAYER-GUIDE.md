@@ -47,11 +47,43 @@ A misfire on a sound gun breaks it. You can keep firing a Broken gun, at a price
 - Extra damage that does not come from the bullet, such as alchemical ordnance, is not reduced.
 - Your other weapons are not affected, also not a sound pistol in your other hand.
 
+## Double-barreled firearms
+
+| | Double-barreled pistol | Double-barreled musket |
+| --- | --- | --- |
+| Hands | one | two |
+| Damage (Small / Medium) | 1d6 / 1d8 | 1d10 / 1d12 |
+| Critical hits | 20, ×4 | 20, ×4 |
+| Range increment | 20 feet | 40 feet |
+| Misfire | 1-2 | 1-3 |
+| Weight, price | 5 lb, 1,750 gp | 11 lb, 2,500 gp |
+
+- **Two rounds, one gun.** Each barrel holds its own round, and the two can be different. An attack fires one round. A second loaded barrel gives
+  you no extra attack; it saves a reload.
+- **Which barrel fires.** The round you loaded first. Switch Barrel, a free action, chooses the other loaded barrel instead.
+- **Reloading** fills one barrel and costs as much as for a single-barreled gun: a standard action for the pistol, a full-round action for the musket.
+  Rapid Reload and paper cartridges help in the same way. You can fill a half-empty gun yourself; automatic reloading waits until both barrels are
+  empty.
+- **If it breaks,** the whole gun is Broken. If it explodes, both rounds are lost.
+- **Dragon's Breath cartridges** do not fit.
+
+**Example.** You load paper, then powder and ball. Your first attack fires the paper cartridge. Use Switch Barrel first if you want the ball to go first.
+
+## Gun Training and feats with five gun types
+
+Gun Training, Weapon Focus (and the feats after it) and Rapid Reload count for one exact type: a pistol choice does not cover the double-barreled
+pistol. What counts for one-handed or two-handed firearms, such as Pistol Training, Musket Training or Firearm Proficiency, covers both.
+
+**Missed Gun Training.** Before this version there were only three types, so a Gunslinger with four Gun Training choices got nothing from the last
+one. If that happened to your character, the ability Missed Gun Training appears. Use it outside combat, choose one of the two new types and confirm.
+It works once. You can also leave it for later.
+
 ## Differences from the tabletop rules
 
 | Rule | Tabletop | Kingmaker | Reason | Example |
 | --- | --- | --- | --- | --- |
 | Broken | −2 on attack and damage, critical only on 20 at ×2, misfire +4 | The same, for every gun you can get | No difference | A Broken musket with +7 to hit attacks at +5 and does 1d12−2 |
 | Repair | An hour of work with a kit | Repair Firearm is one full-round action outside combat; a full rest repairs everything | Design choice: no waiting | Break your pistol in a fight, win, repair it, walk on |
+| Two barrels | Each barrel is loaded and fired on its own | The same; the round loaded first fires first unless you use Switch Barrel | Kingmaker has no choice of barrel in its attack order | Load paper, then a ball: the paper cartridge fires first |
 | Starting firearm | One battered firearm of your choice | Choice of pistol, musket or blunderbuss, once per character | The other types are not in the game | Retrain into Gunslinger a second time: no second gun |
 | A battered starter in other hands | Counts as Broken for everyone but its owner | The same | No difference | Your companion fires your starter at −2 |

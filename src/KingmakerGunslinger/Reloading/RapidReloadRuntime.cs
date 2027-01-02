@@ -25,6 +25,8 @@ namespace KingmakerGunslinger.Reloading
         internal static bool HasMatchingChoice(UnitDescriptor unit, FirearmKind kind)
         {
             if (unit == null) return false;
+            DoubleBarreledFamily family = DoubleBarreledFamilies.Of(kind);
+            if (family != null) return unit.HasFact(family.RapidReload);
             lock (Gate)
             {
                 if (_kinds == null || _choices == null) return false;

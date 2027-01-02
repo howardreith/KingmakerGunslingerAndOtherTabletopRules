@@ -8,6 +8,7 @@ using Kingmaker.ResourceLinks;
 using Kingmaker.Utility;
 using Kingmaker.Visual.Particles;
 using KingmakerGunslinger.Bootstrap;
+using KingmakerGunslinger.Firearms;
 using UnityEngine;
 
 namespace KingmakerGunslinger.Assets
@@ -39,20 +40,24 @@ namespace KingmakerGunslinger.Assets
                 launcher.View.HandsEquipment == null) return null;
             offHand = ReferenceEquals(launcher.Body.SecondaryHand.MaybeWeapon, weapon);
             if (!offHand && !ReferenceEquals(launcher.Body.PrimaryHand.MaybeWeapon, weapon)) return null;
-            return MuzzleOf(launcher.View.HandsEquipment.GetWeaponModel(offHand));
+            GameObject model = launcher.View.HandsEquipment.GetWeaponModel(offHand);
+            int barrel = FirearmLastBarrel.Of(weapon);
+            return (barrel < 0 ? null : Part(model, DoubleBarreledModels.MuzzleMarkers[barrel])) ?? MuzzleOf(model);
         }
 
         // Reused for the search and empty outside it.
         private static readonly List<Transform> Parts = new List<Transform>();
 
-        internal static Transform MuzzleOf(GameObject model)
+        internal static Transform MuzzleOf(GameObject model) { return Part(model, "Muzzle"); }
+
+        private static Transform Part(GameObject model, string name)
         {
             if (model == null) return null;
             try
             {
                 model.GetComponentsInChildren(true, Parts);
                 for (int index = 0; index < Parts.Count; index++)
-                    if (Parts[index].name == "Muzzle") return Parts[index];
+                    if (Parts[index].name == name) return Parts[index];
                 return null;
             }
             finally { Parts.Clear(); }

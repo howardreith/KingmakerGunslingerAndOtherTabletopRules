@@ -43,10 +43,18 @@ namespace KingmakerGunslinger.Assets
                     FirearmHolsterPolicy.Hidden,
                     WeaponAnimationStyle.PiercingOneHanded, false) },
 
+                { FirearmKind.DoubleBarreledPistol, new FirearmPresentationProfile(
+                    FirearmKind.DoubleBarreledPistol, FirearmPresentationReadiness.AutonomousCandidate,
+                    FirearmHolsterPolicy.Hidden,
+                    WeaponAnimationStyle.PiercingOneHanded, false) },
+
                 // All long guns use canonical project meshes with independent
                 // Heavy-Crossbow-donor-calibrated back frames.
                 { FirearmKind.Musket, new FirearmPresentationProfile(
                     FirearmKind.Musket, FirearmPresentationReadiness.AutonomousCandidate,
+                    FirearmHolsterPolicy.Custom, null, false) },
+                { FirearmKind.DoubleBarreledMusket, new FirearmPresentationProfile(
+                    FirearmKind.DoubleBarreledMusket, FirearmPresentationReadiness.AutonomousCandidate,
                     FirearmHolsterPolicy.Custom, null, false) },
                 { FirearmKind.Blunderbuss, new FirearmPresentationProfile(
                     FirearmKind.Blunderbuss, FirearmPresentationReadiness.AutonomousCandidate,
@@ -113,8 +121,7 @@ namespace KingmakerGunslinger.Assets
 
         internal bool IsLongGun
         {
-            get { return Kind == FirearmKind.Musket ||
-                Kind == FirearmKind.Blunderbuss || Kind == FirearmKind.Rifle; }
+            get { return FirearmHandednessPolicy.Matches(Kind, FirearmHandedness.TwoHanded); }
         }
 
         /// <summary>

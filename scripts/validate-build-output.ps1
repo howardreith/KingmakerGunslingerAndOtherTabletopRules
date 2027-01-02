@@ -102,6 +102,10 @@ $requiredFiles = @(
     'assets\sprint39-nalfeshnee\nalfeshnee-albedo.png',
     'assets\sprint40-ice-devil\ice-devil-mesh.json',
     'assets\sprint40-ice-devil\ice-devil-albedo.png',
+    'assets\double-barreled-firearms\double-barreled-pistol-model.json',
+    'assets\double-barreled-firearms\double-barreled-pistol-albedo.png',
+    'assets\double-barreled-firearms\double-barreled-musket-model.json',
+    'assets\double-barreled-firearms\double-barreled-musket-albedo.png',
     'assets\sprint32-support\lillend-mesh.json',
     'assets\sprint32-support\lillend-albedo.png',
     'assets\sprint18-primates\ape-mesh.json',
@@ -244,6 +248,10 @@ $allowedRelativePaths = @{
     'assets\sprint39-nalfeshnee\nalfeshnee-albedo.png' = $true
     'assets\sprint40-ice-devil\ice-devil-mesh.json' = $true
     'assets\sprint40-ice-devil\ice-devil-albedo.png' = $true
+    'assets\double-barreled-firearms\double-barreled-pistol-model.json' = $true
+    'assets\double-barreled-firearms\double-barreled-pistol-albedo.png' = $true
+    'assets\double-barreled-firearms\double-barreled-musket-model.json' = $true
+    'assets\double-barreled-firearms\double-barreled-musket-albedo.png' = $true
     'assets\sprint32-support\lillend-mesh.json' = $true
     'assets\sprint32-support\lillend-albedo.png' = $true
     'assets\sprint18-primates\ape-mesh.json' = $true

@@ -1598,6 +1598,23 @@ namespace KingmakerGunslinger.Assets
             }
         }
 
+        /// <summary>A PNG of the mod folder as a texture for a model; throws when it cannot be read.</summary>
+        internal static Texture2D LoadPainting(string path, string name)
+        {
+            var texture = new Texture2D(2, 2, TextureFormat.ARGB32, true);
+            if (!LoadImage(texture, File.ReadAllBytes(path)))
+            {
+                UnityEngine.Object.Destroy(texture);
+                throw new InvalidDataException("The image could not be read: " + Path.GetFileName(path));
+            }
+            texture.name = name;
+            texture.filterMode = FilterMode.Trilinear;
+            texture.wrapMode = TextureWrapMode.Clamp;
+            texture.anisoLevel = 4;
+            texture.hideFlags = HideFlags.DontUnloadUnusedAsset;
+            return texture;
+        }
+
         private static bool LoadImage(Texture2D texture, byte[] bytes)
         {
             Type type = Type.GetType(

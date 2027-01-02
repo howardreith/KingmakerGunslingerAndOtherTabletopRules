@@ -9,13 +9,13 @@ namespace KingmakerGunslinger.Feats
     internal static class FirearmWeaponGroupPolicy
     {
         /// <summary>
-        /// A real shot from one of the three supported kinds. A firearm swung as a club is no firearm attack, and the
+        /// A real shot from one of the supported kinds. A firearm swung as a club is no firearm attack, and the
         /// development Test Musket, although a firearm in every other way, is no weapon of the group.
         /// </summary>
         internal static bool Covers(bool exactMarker, bool developmentItem, FirearmKind kind, bool ranged, bool meleeStandIn)
         {
             return exactMarker && !developmentItem && ranged && !meleeStandIn &&
-                (kind == FirearmKind.Pistol || kind == FirearmKind.Musket || kind == FirearmKind.Blunderbuss);
+                EarlyFirearmFamily.IsPlayable(kind);
         }
 
         /// <summary>

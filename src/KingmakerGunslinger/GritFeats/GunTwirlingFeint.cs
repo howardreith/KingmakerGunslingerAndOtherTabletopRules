@@ -61,7 +61,7 @@ namespace KingmakerGunslinger.GritFeats
                 {
                     FirearmKind focusKind;
                     return ReferenceEquals(feature.Blueprint, weaponFocus) && feature.Param != null &&
-                        NativeFirearmFeatIntegration.TryKind(feature.Param, out focusKind) && focusKind == kind;
+                        DoubleBarreledFeats.TryKind(feature.Param, out focusKind) && focusKind == kind;
                 });
                 if (focused) return weapon;
             }

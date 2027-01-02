@@ -120,7 +120,7 @@ namespace KingmakerGunslinger.Feats
             BlueprintUnitFactAccess.Resolve().Configure(feature,
                 LocalizationService.Create("KMG.Feat.FighterWeaponTrainingFirearms.Name", "Weapon Training (Firearms)"),
                 LocalizationService.Create("KMG.Feat.FighterWeaponTrainingFirearms.Description",
-                    "You gain your weapon training bonus on attack and damage rolls with pistols, muskets and blunderbusses. " +
+                    "You gain your weapon training bonus on attack and damage rolls with pistols, muskets, blunderbusses and both double-barreled firearms. " +
                     "This training grants no proficiency. Firing still requires class grit or Alchemical Ordnance."), icon);
             return feature;
         }

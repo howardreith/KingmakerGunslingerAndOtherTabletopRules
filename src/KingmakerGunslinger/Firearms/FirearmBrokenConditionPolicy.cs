@@ -5,7 +5,31 @@ namespace KingmakerGunslinger.Firearms
     {
         internal static bool IsSupported(FirearmDefinition definition)
         {
-            return definition != null && definition.Era == FirearmEra.Early && OfficialFirearmSupport.IsOfficial(definition.Kind);
+            return definition != null && definition.Era == FirearmEra.Early && IsPlayable(definition.Kind);
+        }
+
+        /// <summary>The five kinds a player can use, in the order every list shows them. Each list names its kinds; none takes
+        /// the first few entries of a longer one, where the two retired kinds stand between old and new.</summary>
+        internal static FirearmKind[] Playable
+        {
+            get { return new[] { FirearmKind.Pistol, FirearmKind.Musket, FirearmKind.Blunderbuss, FirearmKind.DoubleBarreledPistol, FirearmKind.DoubleBarreledMusket }; }
+        }
+
+        internal static bool IsPlayable(FirearmKind kind)
+        {
+            return OfficialFirearmSupport.IsOfficial(kind) || IsDoubleBarreled(kind);
+        }
+
+        /// <summary>The name a player reads, such as "Double-Barreled Pistol".</summary>
+        internal static string DisplayName(FirearmKind kind)
+        {
+            return kind == FirearmKind.DoubleBarreledPistol ? "Double-Barreled Pistol"
+                : kind == FirearmKind.DoubleBarreledMusket ? "Double-Barreled Musket" : kind.ToString();
+        }
+
+        internal static string Plural(FirearmKind kind)
+        {
+            return kind == FirearmKind.Blunderbuss ? "blunderbusses" : DisplayName(kind).ToLowerInvariant() + "s";
         }
 
         /// <summary>Two barrels, one shared condition; see <see cref="FirearmBarrels"/>.</summary>

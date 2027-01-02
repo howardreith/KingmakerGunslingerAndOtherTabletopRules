@@ -263,7 +263,7 @@ namespace KingmakerGunslinger.Development
 
         internal static bool IsAllowedAnimation(FirearmKind kind, WeaponAnimationStyle value)
         {
-            if (kind == FirearmKind.Musket || kind == FirearmKind.Blunderbuss || kind == FirearmKind.Rifle)
+            if (kind == FirearmKind.Musket || kind == FirearmKind.Blunderbuss || kind == FirearmKind.Rifle || kind == FirearmKind.DoubleBarreledMusket)
                 return value == WeaponAnimationStyle.Crossbow;
             return value == WeaponAnimationStyle.PiercingOneHanded ||
                 value == WeaponAnimationStyle.Fencing || value == WeaponAnimationStyle.Dagger ||

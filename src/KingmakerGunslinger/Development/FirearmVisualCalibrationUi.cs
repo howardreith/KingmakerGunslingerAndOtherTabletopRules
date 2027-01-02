@@ -28,7 +28,7 @@ namespace KingmakerGunslinger.Development
             state.VisualScale = ScalarControl("Visual scale", state.VisualScale, _step);
             state.MuzzlePosition = VectorControl("Muzzle position", state.MuzzlePosition, _step);
             state.MuzzleEuler = VectorControl("Muzzle rotation", state.MuzzleEuler, _step * 100f);
-            if (kind == FirearmKind.Musket || kind == FirearmKind.Blunderbuss || kind == FirearmKind.Rifle)
+            if (kind == FirearmKind.Musket || kind == FirearmKind.Blunderbuss || kind == FirearmKind.Rifle || kind == FirearmKind.DoubleBarreledMusket)
             {
                 state.SupportPosition = VectorControl("Support position", state.SupportPosition, _step);
                 state.SupportEuler = VectorControl("Support rotation", state.SupportEuler, _step * 100f);
@@ -37,7 +37,7 @@ namespace KingmakerGunslinger.Development
                 state.BackEuler = VectorControl("Back rotation", state.BackEuler, _step * 100f);
                 state.BackScale = ScalarControl("Back scale", state.BackScale, _step);
             }
-            if (kind == FirearmKind.Pistol || kind == FirearmKind.Revolver)
+            if (kind == FirearmKind.Pistol || kind == FirearmKind.Revolver || kind == FirearmKind.DoubleBarreledPistol)
             {
                 if (ImmediateModeGui.Button("Animation: PiercingOneHanded")) state.Animation = WeaponAnimationStyle.PiercingOneHanded;
                 if (ImmediateModeGui.Button("Animation: Fencing")) state.Animation = WeaponAnimationStyle.Fencing;

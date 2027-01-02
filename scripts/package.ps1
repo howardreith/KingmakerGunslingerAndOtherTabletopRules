@@ -236,6 +236,12 @@ $iceDevil40Files = @('ice-devil-mesh.json','ice-devil-albedo.png')
 foreach ($file in $iceDevil40Files) {
     Copy-Item -LiteralPath (Join-Path $outputDirectory ('assets\sprint40-ice-devil\'+$file)) -Destination $iceDevil40Destination
 }
+$doubleBarreledDestination = Join-Path $modDirectory 'assets\double-barreled-firearms'
+New-Item -ItemType Directory -Path $doubleBarreledDestination -Force | Out-Null
+$doubleBarreledFiles = @('double-barreled-pistol-model.json','double-barreled-pistol-albedo.png','double-barreled-musket-model.json','double-barreled-musket-albedo.png')
+foreach ($file in $doubleBarreledFiles) {
+    Copy-Item -LiteralPath (Join-Path $outputDirectory ('assets\double-barreled-firearms\'+$file)) -Destination $doubleBarreledDestination
+}
 $shadowOutsiderDestination = Join-Path $modDirectory 'assets\sprint33-shadow-outsiders'
 New-Item -ItemType Directory -Path $shadowOutsiderDestination -Force | Out-Null
 $shadowOutsiderFiles = @('invisible-stalker-mesh.json','invisible-stalker-albedo.png','shadow-demon-mesh.json','shadow-demon-albedo.png')
@@ -346,7 +352,7 @@ $basePackageFileCount = 129 + $iconKeys.Count + @($summonManifest.icons).Count +
     $s3031OriginalBodyParts.Count + $shadowOutsiderFiles.Count +
     $infernalFiles.Count + $infernal35Files.Count + $infernal36Files.Count +
     $vrock37Files.Count + $glabrezu38Files.Count + $nalfeshnee39Files.Count +
-    $iceDevil40Files.Count
+    $iceDevil40Files.Count + $doubleBarreledFiles.Count
 $expectedPackageFileCount = if ($hasFirearmSoundBank) {
     $basePackageFileCount + 2
 } else {

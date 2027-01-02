@@ -163,6 +163,27 @@ namespace KingmakerGunslinger.Blueprints
             return result;
         }
 
+        /// <summary>One double-barreled firearm, built like the released early firearms from the same native crossbow sources.</summary>
+        internal static ProductionFirearmBlueprintEntry RegisterDoubleBarreled(BlueprintRegistry registry, LibraryScriptableObject library,
+            ProductionFirearmWeaponSpec spec, string weaponTypeSymbol, string itemSymbol)
+        {
+            BlueprintWeaponType type = BlueprintLibraryLookup.RequireExact<BlueprintWeaponType>(library, spec.IsTwoHanded
+                ? TestMusketBlueprints.NativeHeavyCrossbowWeaponTypeGuid : NativeLightCrossbowWeaponTypeGuid, "native crossbow weapon type");
+            BlueprintItemWeapon item = BlueprintLibraryLookup.RequireExact<BlueprintItemWeapon>(library, spec.IsTwoHanded
+                ? TestMusketBlueprints.NativeStandardHeavyCrossbowItemGuid : NativeStandardLightCrossbowItemGuid, "native standard crossbow");
+            WeaponBlueprintAccess typeAccess = WeaponBlueprintAccess.Resolve();
+            WeaponTypeMechanicalAccess mechanics = WeaponTypeMechanicalAccess.Resolve();
+            RequireSourceRelation(item, type, typeAccess, "crossbow");
+            FirearmCapacityContainment.Validate(new[] { spec });
+            ProductionFirearmBlueprintEntry released = BlueprintBootstrap.ProductionFirearms.Pistol;
+            ProductionFirearmBlueprintEntry entry = RegisterOne(registry, released.FirearmProficiency,
+                new FirearmScopedProficiencyBlueprintSet(released.OneHandedProficiency, released.TwoHandedProficiency),
+                FirearmProjectileBlueprints.Projectile, typeAccess, mechanics, BlueprintItemAccess.Resolve(), type, item, spec,
+                weaponTypeSymbol, itemSymbol, "KMG_" + spec.Definition.Kind + "_WeaponType", "KMG_" + spec.Definition.Kind + "_Item");
+            ValidateOne(entry, typeAccess, mechanics);
+            return entry;
+        }
+
         internal static void Validate(
             ProductionFirearmBlueprintCatalog catalog,
             WeaponBlueprintAccess itemTypeAccess,
@@ -203,6 +224,9 @@ namespace KingmakerGunslinger.Blueprints
             string localizationStem = "KMG.Item." + spec.DisplayName.Replace(" ", string.Empty);
             string descriptionText = spec.Definition.IsScatter
                 ? "A blunderbuss fires a single lead ball or sprays pellets in a 15-foot cone with Scatter Shot. Like other early firearms, it can misfire. Reloading normally takes a full-round action."
+                : spec.Definition.HasTwoBarrels ? "This " + (spec.IsTwoHanded ? "musket" : "pistol") +
+                    " has two barrels, each loaded with its own round. The round loaded first fires first unless you switch barrels. If the firearm breaks, both barrels are affected. Reloading one barrel normally takes a " +
+                    (spec.IsTwoHanded ? "full-round" : "standard") + " action."
                 : spec.Definition.Kind == FirearmKind.Pistol ? "This single-shot pistol fires a lead ball driven by black powder. Reloading normally takes a standard action."
                 : spec.Definition.Kind == FirearmKind.Musket
                     ? "This single-shot musket fires a lead ball driven by black powder. Reloading normally takes a full-round action."

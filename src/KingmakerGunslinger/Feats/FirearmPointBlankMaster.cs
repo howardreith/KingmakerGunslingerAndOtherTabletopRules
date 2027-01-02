@@ -96,10 +96,11 @@ namespace KingmakerGunslinger.Feats
             if (focus == null) return source;
             FeatureUIData[] existing = (source ?? Enumerable.Empty<FeatureUIData>()).ToArray();
             var result = new List<FeatureUIData>(existing);
-            foreach (FeatureUIData choice in NativeFirearmFeatIntegration.Append(focus, null, unit))
+            foreach (FeatureUIData choice in DoubleBarreledFeats.Append(focus,
+                NativeFirearmFeatIntegration.Append(focus, null, unit), unit))
             {
                 FirearmKind kind;
-                if (!NativeFirearmFeatIntegration.TryKind(choice.Param, out kind) || existing.Any(value => value != null &&
+                if (!DoubleBarreledFeats.TryKind(choice.Param, out kind) || existing.Any(value => value != null &&
                         !ReferenceEquals(value.Param, null) && ReferenceEquals(value.Param.Blueprint, choice.Param.Blueprint))) continue;
                 result.Add(new FeatureUIData(feature, new FeatureParam(choice.Param.Blueprint), choice.Name, Description(kind), null,
                     choice.NameForAcronim));
@@ -109,7 +110,7 @@ namespace KingmakerGunslinger.Feats
 
         private static string Description(FirearmKind kind)
         {
-            return "Firing " + FirearmFeatBlueprints.Plural(kind) +
+            return "Firing " + EarlyFirearmFamily.Plural(kind) +
                 " does not provoke attacks of opportunity. Reloading and holstering still provoke as usual.";
         }
     }
@@ -139,7 +140,7 @@ namespace KingmakerGunslinger.Feats
         {
             FirearmKind selected, actual;
             if (evt == null || (evt.AttackType != AttackType.Ranged && evt.AttackType != AttackType.RangedTouch) ||
-                ReferenceEquals(Param, null) || !NativeFirearmFeatIntegration.TryKind(Param, out selected) ||
+                ReferenceEquals(Param, null) || !DoubleBarreledFeats.TryKind(Param, out selected) ||
                 !NativeFirearmFeatIntegration.TryWeaponKind(evt.Weapon, out actual) || selected != actual) return;
             evt.DoNotProvokeAttacksOfOpportunity = true;
         }

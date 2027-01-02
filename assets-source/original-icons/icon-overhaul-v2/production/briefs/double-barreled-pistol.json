@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "key": "double-barreled-pistol",
+  "behavior": "Double-Barreled Pistol: an early firearm with two barrels, each with its own round.",
+  "implementationReferences": [
+    "src/KingmakerGunslinger/Firearms/DoubleBarreledFamilies.cs"
+  ],
+  "source": "assets-source/original-icons/icon-overhaul-v2/production/sources/double-barreled-pistol.png",
+  "sourceSha256": "bd97f06af5154c0ae66a599a5533feaa16b43c8c3f7578b0b1f10ccdfd50bca7",
+  "tool": "Blender 4.5.10, assets-source/original-models/double-barreled-firearms/render_item_icons.py (render of the project-owned model; no image model)",
+  "referenceImages": [
+    {
+      "path": "assets/game/icons/early-pistol.png",
+      "role": "Pose and light of the released item icon; no copied pixels."
+    }
+  ],
+  "prompt": "Render of the project-owned model at the same angle as the released pistol icon, seen a little from above so that both barrels show; warm key light, cool rim light, dark outline.",
+  "visualStatus": "awaiting-owner-production-review",
+  "subjectAndSilhouette": "A two-barreled flintlock pistol, grip low left, both muzzles high right, two locks, brass bands.",
+  "artFamily": "painted-magical",
+  "reviewGroup": "double-barreled-firearms",
+  "confusedWith": [
+    "double-barreled-musket",
+    "flare-cartridge"
+  ],
+  "uiSurfaces": [
+    "inventory, equipment slot and trade item / tooltip"
+  ],
+  "exportProfile": "project-painted-128",
+  "forbiddenInterpretations": [
+    "No baked active, selected, disabled or count overlay.",
+    "No assertion of owner visual approval."
+  ]
+}

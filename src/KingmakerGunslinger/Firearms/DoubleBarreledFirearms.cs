@@ -71,8 +71,13 @@ namespace KingmakerGunslinger.Firearms
                         () => GunChemistBlueprints.CreateInfusionEnchantment("KMG_GunChemist_InfusionSecondBarrel"));
                     BlueprintAbility change = registry.Register(SwitchSymbol, CreateSwitch);
                     FirearmRuntimeState.Extend(released => FirearmStateTokenBlueprints.RegisterDoubleBarreled(registry, released));
+                    DoubleBarreledFamily[] families = DoubleBarreledFamilies.Register(registry, library);
+                    BlueprintAbility makeUp = Classes.GunTrainingMakeUp.Register(registry);
+                    OwnedIconAssignments.ApplyLate(registry, DoubleBarreledCatalog.Kinds.Select(DoubleBarreledCatalog.ItemSymbol).Concat(new[] { SwitchSymbol }).ToArray());
                     SecondBarrelInfusion = infusion;
                     SwitchBarrel = change;
+                    DoubleBarreledFamilies.Publish(families, _context.FeatureModules.Active.Gunslinger);
+                    if (_context.FeatureModules.Active.Gunslinger) Classes.GunTrainingMakeUp.Publish(makeUp);
                 }
                 catch
                 {
@@ -174,7 +179,16 @@ namespace KingmakerGunslinger.Firearms
             }
         }
 
-        private sealed class Handler : IUnitEquipmentHandler, IUnitActiveEquipmentSetHandler, IUnitBuffHandler, IAreaLoadingStagesHandler
+        private static void RefreshMakeUp(UnitDescriptor unit)
+        {
+            try { Classes.GunTrainingMakeUp.Refresh(unit); }
+            catch (Exception exception)
+            {
+                _context.Logger.Failure(Phase, "make-up.refresh-failed", "The missed Gun Training choice could not be checked for this unit.", exception);
+            }
+        }
+
+        private sealed class Handler : ILevelUpCompleteUIHandler, IUnitEquipmentHandler, IUnitActiveEquipmentSetHandler, IUnitBuffHandler, IAreaLoadingStagesHandler
         {
             public void HandleEquipmentSlotUpdated(ItemSlot slot, ItemEntity previousItem)
             {
@@ -196,7 +210,16 @@ namespace KingmakerGunslinger.Firearms
             public void OnAreaLoadingComplete()
             {
                 if (Game.Instance == null || Game.Instance.Player == null) return;
-                foreach (UnitEntityData unit in Game.Instance.Player.AllCharacters) Refresh(unit.Descriptor);
+                foreach (UnitEntityData unit in Game.Instance.Player.AllCharacters)
+                {
+                    Refresh(unit.Descriptor);
+                    RefreshMakeUp(unit.Descriptor);
+                }
+            }
+
+            public void HandleLevelUpComplete(UnitEntityData unit, bool isChargen)
+            {
+                if (unit != null) RefreshMakeUp(unit.Descriptor);
             }
         }
     }

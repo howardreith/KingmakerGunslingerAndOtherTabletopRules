@@ -32,14 +32,20 @@ namespace KingmakerGunslinger.Classes
                 return new FirearmTrainingEntitlement(false, 0, false);
             GunslingerClassBlueprintSet gunslinger = BlueprintBootstrap.GunslingerClass;
             bool exact = gunslinger != null && gunslinger.GunTraining != null &&
-                GunTrainingPolicy.IsRecognizedKind(kind) && owner.Descriptor.HasFact(
-                    gunslinger.GunTraining.ChoiceFor(kind));
+                GunTrainingPolicy.IsRecognizedKind(kind) && HasExactTraining(owner, gunslinger, kind);
             int pistolRank = _pistolTraining == null ? 0 :
                 owner.Descriptor.Progression.Features.GetRank(_pistolTraining);
             int musketRank = _musketTraining == null ? 0 :
                 owner.Descriptor.Progression.Features.GetRank(_musketTraining);
             return FirearmTrainingPolicy.Evaluate(kind,
                 owner.Stats.Dexterity.Bonus, exact, pistolRank, musketRank);
+        }
+
+        private static bool HasExactTraining(UnitEntityData owner, GunslingerClassBlueprintSet gunslinger, FirearmKind kind)
+        {
+            if (!EarlyFirearmFamily.IsDoubleBarreled(kind)) return owner.Descriptor.HasFact(gunslinger.GunTraining.ChoiceFor(kind));
+            DoubleBarreledFamily family = DoubleBarreledFamilies.Of(kind);
+            return family != null && owner.Descriptor.HasFact(family.Training);
         }
 
         internal static void ApplyDamageOnce(RuleCalculateWeaponStats evt)

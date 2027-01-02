@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "key": "switch-barrel",
+  "behavior": "As a free action, the other loaded barrel of a double-barreled firearm fires next.",
+  "implementationReferences": [
+    "src/KingmakerGunslinger/Firearms/DoubleBarreledFirearms.cs"
+  ],
+  "source": "assets-source/original-icons/icon-overhaul-v2/production/sources/switch-barrel.png",
+  "sourceSha256": "1dca3726a663b66c794db352107c836b861c610dca3d37832686732148a15512",
+  "tool": "tools/icon-art/New-SwitchBarrelEmblem.ps1 (System.Drawing vector drawing; no image model)",
+  "referenceImages": [
+    {
+      "path": "assets/game/icons/rapid-reload.png",
+      "role": "Ring geometry, weight and ink; no copied pixels."
+    }
+  ],
+  "prompt": "Vector drawing: two muzzles side by side, the next one filled, a curved arrow between them.",
+  "visualStatus": "awaiting-owner-production-review",
+  "subjectAndSilhouette": "Two muzzles seen from the front, one empty and one with its ball, and an arrow from the first to the second. Single #A6533F ink inside the approved Rapid Reload ring geometry.",
+  "artFamily": "combat-emblem",
+  "reviewGroup": "double-barreled-firearms",
+  "confusedWith": [
+    "rapid-reload",
+    "use-off-hand-pistol"
+  ],
+  "uiSurfaces": [
+    "action bar / tooltip"
+  ],
+  "exportProfile": "combat-emblem-64",
+  "forbiddenInterpretations": [
+    "No baked active, selected, disabled or count overlay.",
+    "No assertion of owner visual approval."
+  ]
+}

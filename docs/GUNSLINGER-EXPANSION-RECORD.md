@@ -73,3 +73,39 @@ Branch `codex/gs03-double-barrel-state`, on top of GS02. No double-barreled fire
 | Case | State | Evidence |
 | --- | --- | --- |
 | GS03-A to GS03-F | Implemented | Domain checks. In-game tests need the firearms of GS04. |
+
+## GS04: two gun families, and the Gun Training choice older characters missed
+
+Branch `codex/gs04-double-barrel-families`, on top of GS03. Both firearms are complete as weapons, but nothing sells, crafts or drops them until GS05.
+
+| | Double-barreled pistol | Double-barreled musket |
+| --- | --- | --- |
+| Hands | one | two |
+| Damage, Small / Medium | 1d6 / 1d8 | 1d10 / 1d12 |
+| Critical, range, misfire | ×4, 20 ft, 1-2 | ×4, 40 ft, 1-3 |
+| Weight, price | 5 lb, 1,750 gp | 11 lb, 2,500 gp |
+
+- **Exact kinds.** Each has its own kind (6 and 7), item, weapon type, Gun Training, Weapon Focus value and Rapid Reload. They join the released lists
+  by kind. The positional lists of three are not widened, so the Rifle and the Revolver of old saves still appear in no new choice.
+- **Shared by family.** Pistol Training, Musket Training, Twin Shot Knockdown, Steady Aim, Fast Musket, proficiency and the Fighter's firearms
+  training go by hand or family and cover the new firearms. Weapon Focus and the feats after it, Rapid Reload and Gun Training need the exact type.
+- **Gun Training.** Five types for four choices. A character who reached the last choice with all three older types trained got nothing. Such a character
+  now has the ability Missed Gun Training until it is used: outside combat, one of the two new types, after a confirmation. The choice is written at the
+  level that lost it, as a level-up would write it. If the record does not add up exactly, nothing is offered and nothing is changed.
+- **Models.** Both are built by this project's own script, with two barrels, two locks and a muzzle point for each barrel. Smoke and flash come from
+  the barrel that fired. Hold, hands and animations are those of the single-barreled firearms.
+- **Icons.** Two item icons rendered from the same models, and an emblem for Switch Barrel. Missed Gun Training uses the Gun Training icon.
+- The families register with the barrel states of GS03. If that fails, they are not offered and everything else works.
+- 13 new permanent identities.
+
+**For the owner.**
+
+- The look of the two models and the three icons has not been reviewed.
+- `ModelDVendorTests` pins `ProductionFirearmBlueprints.cs`. It was refreshed for one added method and one added description (24 lines, none removed).
+- `Test-IconPolishRound2Assets.ps1` pins `FirearmKind.cs`. It was refreshed in GS03 for the two new kinds.
+- Two optional integrations have no entry for the new types yet: the Martial Performance choice of Call of the Wild, and the favored class bonus that
+  lowers the misfire value of one type. GS11 takes them up with the other class options.
+
+| Case | State | Evidence |
+| --- | --- | --- |
+| GS04-A to GS04-E | Implemented | Domain checks. The in-game session for GS03 and GS04 is not written yet. |
