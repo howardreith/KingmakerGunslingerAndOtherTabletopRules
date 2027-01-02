@@ -293,13 +293,15 @@ namespace KmgLoaderCompatHarness
                 musket = new ItemEntityWeapon(Firearm("Musket"));
                 main.Body.PrimaryHand.InsertItem(musket);
                 main.View.HandsEquipment.UpdateAll();
-                Game.Instance.UI.SelectionManager.SelectUnit(main.View, true, false, false);
+                // With the selection event, or the game clears the bar and fades it out.
+                SelectAsPlayer(main);
                 foreach (bool trained in new[] { false, true })
                 {
                     if (trained) given = main.Descriptor.Progression.Features.AddFeature(training);
                     foreach (object wait in Frames(30)) yield return wait;
                     string name = trained ? "trained" : "untrained";
                     var bar = ActionBarManager.Instance;
+                    Expect(bar.Slots.gameObject.activeInHierarchy, name + ": the action bar is hidden");
                     var row = new JObject { ["inputMode"] = Game.Instance.ControllerMode.ToString(), ["musketProficiency"] = main.Descriptor.Proficiencies.Contains(musket.Blueprint.Category) };
                     bars[name] = row;
                     row["mouse"] = new JArray(bar.GetComponentsInChildren<ActionBarIndexSlot>(false).OrderBy(slot => slot.transform.position.y).ThenBy(slot => slot.transform.position.x).Select(MouseSlot).ToArray());
