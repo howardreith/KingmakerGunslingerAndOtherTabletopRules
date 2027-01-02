@@ -28,3 +28,26 @@ The two advanced firearms that exist only for old saves keep their behavior.
 | Case | State | Evidence |
 | --- | --- | --- |
 | GS01-A to GS01-E | Implemented | Domain checks. The in-game session `gs01-broken` is written and has not run yet. |
+
+## GS02: choose a starting firearm once
+
+Branch `codex/gs02-starting-gun-choice`, on top of GS01.
+
+- **Choice.** A level 1 selection with three features. They state the intent; the existing starter transaction still makes the one grant, with its
+  supplies, owner and receipt. Pistolero and Musket Master remove the selection, like their other level 1 replacements.
+- **Once.** Each choice requires that the character has no receipt and no starter bound to it. The game leaves out a page on which nothing can be
+  chosen, so nobody is blocked or asked twice. Loading a save asks nothing and grants nothing.
+- **Delivery.** The game hands out the class's fixed list of starting items. A Gunslinger who chose another firearm gets a copy of that list with the
+  chosen firearm in the pistol's place. The class's own list never changes, and no pistol is granted and taken away.
+- **Failure.** If the grant fails, the firearm, supplies, receipt and the chosen feature are all taken back. The level itself stays, because the
+  game has already applied it.
+- **Automatic creation** makes no choice and keeps the default pistol.
+- The choice registers after the main content, in a registry of its own. If that fails, new Gunslingers get the default firearm and the rest works.
+- Four new permanent identities (`KMG.Classes.StartingFirearm...`). The icons are those of the three firearms and of Gunsmithing; no new art.
+
+**For the owner's acceptance.** `ModelDVendorTests` pins the text of the starter transaction. It was refreshed for this sprint, with the reason beside
+it: two read-only questions were added, and a failed grant takes the choice back.
+
+| Case | State | Evidence |
+| --- | --- | --- |
+| GS02-A to GS02-E | Implemented | Domain checks. The in-game session `gs02-starter` is written and has not run yet. Graveslinger (GS02-C) waits for GS11. |

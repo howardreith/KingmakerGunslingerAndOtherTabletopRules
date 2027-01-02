@@ -58,9 +58,12 @@ namespace KingmakerGunslinger.Gunsmithing
                 _musketMaster != null && archetypes.Any(value =>
                     ReferenceEquals(value, _musketMaster)),
                 _pistolero != null && archetypes.Any(value =>
-                    ReferenceEquals(value, _pistolero)), false);
-            BlueprintItemWeapon item = StartingFirearmPolicy.ExpectsMusket(profile)
-                ? _musket : _pistol;
+                    ReferenceEquals(value, _pistolero)),
+                StartingFirearmChoice.ChosenBy(unit));
+            Firearms.FirearmKind kind = StartingFirearmPolicy.KindOf(profile);
+            BlueprintItemWeapon item = kind == Firearms.FirearmKind.Musket ? _musket :
+                kind == Firearms.FirearmKind.Pistol ? _pistol :
+                StartingFirearmChoice.ItemFor(kind);
             return new ExpectedStartingFirearm(item,
                 profile.ToString().ToLowerInvariant());
         }

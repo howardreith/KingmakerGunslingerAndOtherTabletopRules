@@ -13746,7 +13746,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                 archetype.RemoveFeatures.Length == 6 &&
                 ExactLevelEntry(archetype.RemoveFeatures, 1,
                     gunslinger.Proficiencies, gunslinger.Dodge.Feature,
-                    gunslinger.DeedTiers[0]) &&
+                    gunslinger.DeedTiers[0], StartingFirearmChoice.Selection) &&
                 ExactLevelEntry(archetype.RemoveFeatures, 3,
                     gunslinger.UtilityShot.Feature) &&
                 new[] { 5, 9, 13, 17 }.All(level => ExactLevelEntry(
@@ -13844,7 +13844,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                 archetype.RemoveFeatures.Length == 7 &&
                 ExactLevelEntry(archetype.RemoveFeatures, 1,
                     gunslinger.Proficiencies, gunslinger.Deadeye.Feature,
-                    gunslinger.DeedTiers[0]) &&
+                    gunslinger.DeedTiers[0], StartingFirearmChoice.Selection) &&
                 ExactLevelEntry(archetype.RemoveFeatures, 7,
                     gunslinger.StartlingShot.Feature, gunslinger.DeedTiers[1]) &&
                 ExactLevelEntry(archetype.RemoveFeatures, 11,

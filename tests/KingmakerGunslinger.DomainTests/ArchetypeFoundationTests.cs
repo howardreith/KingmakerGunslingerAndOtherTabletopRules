@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using KingmakerGunslinger.Firearms;
 using KingmakerGunslinger.Gunsmithing;
 using KingmakerGunslinger.Classes;
@@ -130,37 +132,54 @@ namespace KingmakerGunslinger.DomainTests
 
         internal static void StartingFirearmPrecedence()
         {
-            Assertions.Equal(StartingFirearmProfile.BaseDefault,
-                StartingFirearmPolicy.Resolve(false, false, false),
-                "Base Gunslinger default no longer resolves to Pistol.");
-            Assertions.Equal(StartingFirearmProfile.Pistolero,
-                StartingFirearmPolicy.Resolve(false, true, true),
-                "Pistolero did not override an explicit base Musket signal.");
-            Assertions.Equal(StartingFirearmProfile.MusketMaster,
-                StartingFirearmPolicy.Resolve(true, false, false),
-                "Musket Master did not resolve to its mandatory profile.");
-            Assertions.Equal(StartingFirearmProfile.MusketMaster,
-                StartingFirearmPolicy.Resolve(true, true, true),
-                "Musket Master lost highest starter precedence.");
-            Assertions.Equal(StartingFirearmProfile.ExplicitMusket,
-                StartingFirearmPolicy.Resolve(false, false, true),
-                "Safe explicit base choice did not resolve to Musket.");
+            Assertions.Equal(StartingFirearmProfile.BaseDefault, StartingFirearmPolicy.Resolve(false, false, null),
+                "A Gunslinger without a choice, as after an automatic creation, does not keep the default.");
+            foreach (FirearmKind? chosen in new FirearmKind?[] { null, FirearmKind.Pistol, FirearmKind.Musket, FirearmKind.Blunderbuss })
+            {
+                Assertions.Equal(StartingFirearmProfile.Pistolero, StartingFirearmPolicy.Resolve(false, true, chosen),
+                    "Pistolero did not override the choice " + chosen);
+                foreach (bool pistolero in new[] { false, true })
+                    Assertions.Equal(StartingFirearmProfile.MusketMaster, StartingFirearmPolicy.Resolve(true, pistolero, chosen),
+                        "Musket Master did not override the choice " + chosen);
+            }
+            Assertions.Equal(StartingFirearmProfile.ExplicitPistol, StartingFirearmPolicy.Resolve(false, false, FirearmKind.Pistol), "chosen pistol");
+            Assertions.Equal(StartingFirearmProfile.ExplicitMusket, StartingFirearmPolicy.Resolve(false, false, FirearmKind.Musket), "chosen musket");
+            Assertions.Equal(StartingFirearmProfile.ExplicitBlunderbuss, StartingFirearmPolicy.Resolve(false, false, FirearmKind.Blunderbuss), "chosen blunderbuss");
+            foreach (FirearmKind other in Enum.GetValues(typeof(FirearmKind)).Cast<FirearmKind>()
+                .Except(new[] { FirearmKind.Pistol, FirearmKind.Musket, FirearmKind.Blunderbuss }))
+                Assertions.Equal(StartingFirearmProfile.BaseDefault, StartingFirearmPolicy.Resolve(false, false, other), other + " is no starter");
         }
 
         internal static void StartingFirearmExactKind()
         {
-            Assertions.False(StartingFirearmPolicy.ExpectsMusket(
-                StartingFirearmProfile.BaseDefault),
-                "Base default unexpectedly selected Musket.");
-            Assertions.False(StartingFirearmPolicy.ExpectsMusket(
-                StartingFirearmProfile.Pistolero),
-                "Pistolero unexpectedly selected Musket.");
-            Assertions.True(StartingFirearmPolicy.ExpectsMusket(
-                StartingFirearmProfile.MusketMaster),
-                "Musket Master did not select Musket.");
-            Assertions.True(StartingFirearmPolicy.ExpectsMusket(
-                StartingFirearmProfile.ExplicitMusket),
-                "Explicit Musket choice did not select Musket.");
+            foreach (StartingFirearmProfile profile in Enum.GetValues(typeof(StartingFirearmProfile)))
+            {
+                FirearmKind expected = profile == StartingFirearmProfile.MusketMaster || profile == StartingFirearmProfile.ExplicitMusket
+                    ? FirearmKind.Musket : profile == StartingFirearmProfile.ExplicitBlunderbuss ? FirearmKind.Blunderbuss : FirearmKind.Pistol;
+                Assertions.Equal(expected, StartingFirearmPolicy.KindOf(profile), "firearm of " + profile);
+            }
+        }
+
+        private sealed class FullList : System.Collections.ObjectModel.Collection<string>
+        {
+            protected override void InsertItem(int index, string item) { throw new NotSupportedException("fault"); }
+        }
+
+        internal static void StartingFirearmPublication()
+        {
+            var level = new List<string> { "grit", "deeds" };
+            var pistolero = new List<string> { "proficiencies" };
+            var musketMaster = new List<string> { "dodge" };
+            bool refused = false;
+            try { StartingFirearmPolicy.Publish(new IList<string>[] { level, pistolero, new FullList() }, "choice"); }
+            catch (NotSupportedException) { refused = true; }
+            Assertions.True(refused && level.Count == 2 && pistolero.Count == 1, "a failed publication left the choice in one of the lists");
+            StartingFirearmPolicy.Publish(new IList<string>[] { level, pistolero, musketMaster }, "choice");
+            Assertions.True(level.SequenceEqual(new[] { "grit", "deeds", "choice" }) && pistolero.Last() == "choice" && musketMaster.Last() == "choice",
+                "the choice is not last in the class and in both archetypes that replace it");
+            Assertions.Throws<InvalidOperationException>(() => StartingFirearmPolicy.Publish(new IList<string>[] { level, new List<string>() }, "choice"),
+                "a second publication was accepted");
+            Assertions.Equal(1, level.Count(value => value == "choice"), "published once");
         }
 
         internal static void TrainingThresholdsAndFamilies()

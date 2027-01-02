@@ -103,12 +103,15 @@ namespace KingmakerGunslinger.DomainTests
 
         // The Fighter's Weapon Training (Firearms).
         internal const int FighterFirearmsLedgerIdentityCount = 1;
+        // The Gunslinger's starting firearm: the selection and its three choices.
+        internal const int StartingFirearmChoiceLedgerIdentityCount = 4;
         internal const int AppendedLedgerIdentityCount =
             AppendedCatalogIdentityCount +
             Sprint36ReservedIdentityCount + SpiderSummonerLedgerIdentityCount +
             TurnUndeadLedgerIdentityCount + DualPistolsLedgerIdentityCount + GunChemistLedgerIdentityCount +
             BlackTentaclesLedgerIdentityCount + HeirloomWeaponLedgerIdentityCount +
-            GunChemistStackingLedgerIdentityCount + FighterFirearmsLedgerIdentityCount;
+            GunChemistStackingLedgerIdentityCount + FighterFirearmsLedgerIdentityCount +
+            StartingFirearmChoiceLedgerIdentityCount;
         internal static int RegisteredCreatureCount => ExpandedSummoningCatalog.All.Count;
         internal static int RegisteredMonsterCreatureCount => ExpandedSummoningCatalog.All.Count(value => value.MonsterTier.HasValue);
         internal static int RegisteredNatureAllyCreatureCount => ExpandedSummoningCatalog.All.Count(value => value.NaturesAllyTier.HasValue);

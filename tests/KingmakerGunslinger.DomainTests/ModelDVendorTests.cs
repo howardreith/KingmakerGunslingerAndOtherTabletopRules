@@ -265,7 +265,11 @@ namespace KingmakerGunslinger.DomainTests
             // inventory, ownership and receipt implementation is unchanged. Behavioral regression:
             // gun-chemist.starter-shared-once, gun-chemist.starter-first-qualifying-transition and the
             // gun-chemist-class-features native starter checks.
-            AssertHash(Source("Gunsmithing/GunslingerStartingFirearmGrantTransaction.cs"), "315bbacc93658d05aca14362ac2ffbd77d154ae4d6bd93e08441f0b302ec8b94", "Gunsmithing/GunslingerStartingFirearmGrantTransaction.cs");
+            // Refreshed 2027-01-01 for the choice of a starting firearm. The owner's Gunslinger expansion brief (sprint GS02)
+            // names this transaction as the place to change. Two read-only questions were added (has this character had the
+            // starter; is it being handed out now), and a failed grant also takes the chosen feature back. Inventory, ownership
+            // and receipt code is unchanged. Listed for the owner's acceptance in the review record.
+            AssertHash(Source("Gunsmithing/GunslingerStartingFirearmGrantTransaction.cs"), "aaa0ac1ab6304b9eb036816ed18974d39a3c9f159641a48223ea3dfce9161076", "Gunsmithing/GunslingerStartingFirearmGrantTransaction.cs");
         }
         internal static void ItemIdentityEconomicsEnchantmentsAndCraftingUnchanged()
         {

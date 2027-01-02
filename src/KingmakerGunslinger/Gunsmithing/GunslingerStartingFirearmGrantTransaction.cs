@@ -166,6 +166,25 @@ namespace KingmakerGunslinger.Gunsmithing
             return true;
         }
 
+        /// <summary>Whether this character has had the one shared starter: a receipt, or a starter still bound to the
+        /// character from before receipts existed. Reads only.</summary>
+        internal static bool HasReceivedStarter(UnitDescriptor receiver)
+        {
+            RequireStableReceiver(receiver);
+            UnitPartBatteredFirearmOwnership part;
+            return OwnershipParts.TryGetExisting(receiver.Unit, out part) &&
+                    part.HasReceipt(OwnerId(receiver)) ||
+                FindOwnerBoundProductionFirearms(RequireInventory(),
+                    receiver.Unit).Length != 0;
+        }
+
+        /// <summary>The game is handing starting items to a level 1 Gunslinger who has had no starter.</summary>
+        internal static bool GrantsNow(UnitDescriptor receiver)
+        {
+            return IsModuleEnabled() && receiver.Progression != null &&
+                ExactGunslingerLevel(receiver) == 1 && !HasReceivedStarter(receiver);
+        }
+
         internal static bool RemoveReceiptForRuntimeTest(
             ItemEntityWeapon firearm, UnitEntityData owner)
         {
@@ -420,6 +439,8 @@ namespace KingmakerGunslinger.Gunsmithing
             RollbackCount(snapshot.Inventory,
                 BlueprintBootstrap.GunsmithingSupplies.GunsmithKit,
                 snapshot.GunsmithKitCount, failures);
+            try { StartingFirearmChoice.Withdraw(snapshot.Receiver); }
+            catch (Exception exception) { failures.Add(exception); }
             return failures.Count == 0 ? null : new AggregateException(failures);
         }
 

@@ -10,6 +10,25 @@ Other guides: [two pistols](DUAL-PISTOLS.md), [Gun Chemist](GUN-CHEMIST-PLAYER-G
 You need class grit (Gunslinger levels) or the Gun Chemist's Alchemical Ordnance. Proficiency alone lets a companion hold and reload a gun, not fire
 it. An empty grit pool does not stop ordinary shots.
 
+## Your starting firearm
+
+At your first Gunslinger level you choose one battered firearm. It comes with 20 Black Powder, 20 Lead Balls and a Gunsmith's Kit.
+
+| Class | Starting firearm |
+| --- | --- |
+| Gunslinger, Mysterious Stranger | your choice of pistol, musket or blunderbuss |
+| Pistolero | pistol |
+| Musket Master | musket |
+| Gun Chemist | pistol |
+
+- **Once per character.** A Gunslinger who later becomes a Gun Chemist, or the other way round, gets no second firearm. Retraining gives none
+  either, also if you sold the first one.
+- **It is yours.** In anyone else's hands it counts as Broken, see below.
+- **Later levels.** If you take your first Gunslinger level later in the game, you choose then, and the firearm goes to the party's inventory.
+- **Characters from older saves** keep what they have. They are not asked.
+- **Automatic level-up** makes no choice, so the character receives a pistol.
+- A double-barreled firearm is never a starting firearm.
+
 ## When your gun breaks
 
 A misfire on a sound gun breaks it. You can keep firing a Broken gun, at a price. This holds for the pistol, the musket and the blunderbuss alike.
@@ -34,4 +53,5 @@ A misfire on a sound gun breaks it. You can keep firing a Broken gun, at a price
 | --- | --- | --- | --- | --- |
 | Broken | −2 on attack and damage, critical only on 20 at ×2, misfire +4 | The same, for every gun you can get | No difference | A Broken musket with +7 to hit attacks at +5 and does 1d12−2 |
 | Repair | An hour of work with a kit | Repair Firearm is one full-round action outside combat; a full rest repairs everything | Design choice: no waiting | Break your pistol in a fight, win, repair it, walk on |
+| Starting firearm | One battered firearm of your choice | Choice of pistol, musket or blunderbuss, once per character | The other types are not in the game | Retrain into Gunslinger a second time: no second gun |
 | A battered starter in other hands | Counts as Broken for everyone but its owner | The same | No difference | Your companion fires your starter at −2 |

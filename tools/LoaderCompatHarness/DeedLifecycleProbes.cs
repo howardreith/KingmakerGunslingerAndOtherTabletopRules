@@ -589,6 +589,11 @@ namespace KmgLoaderCompatHarness
                     case "brokenFirearmLife": routine = BrokenFirearmLife(); break;
                     case "brokenStarterSave": routine = BrokenStarterSave(); break;
                     case "brokenStarterLoad": routine = BrokenStarterLoad(); break;
+                    case "starterChoiceCreation": routine = StarterChoiceCreation(); break;
+                    case "starterChoiceChanges": routine = StarterChoiceChanges(); break;
+                    case "starterChoiceOrders": routine = StarterChoiceOrders(); break;
+                    case "starterChoiceRespec": routine = StarterChoiceRespec(); break;
+                    case "starterChoiceLoaded": routine = StarterChoiceLoaded(); break;
                     case "blackTentaclesFirstProof": routine = BlackTentaclesFirstProof(); break;
                     case "blackTentaclesCombat": routine = BlackTentaclesCombat(); break;
                     case "blackTentaclesResidue": routine = BlackTentaclesResidue(); break;
