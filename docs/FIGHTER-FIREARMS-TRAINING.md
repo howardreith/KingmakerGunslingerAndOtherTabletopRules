@@ -2,6 +2,9 @@
 
 **Status:** released in v0.0.222. Mission: [missions/FIGHTER-FIREARMS-TRAINING-MISSION.md](missions/FIGHTER-FIREARMS-TRAINING-MISSION.md).
 
+For the rules of all firearms, start with the [Gunslinger player guide](GUNSLINGER-PLAYER-GUIDE.md). On the Gunslinger expansion's review branch this
+training covers the double-barreled pistol and musket as well.
+
 ## For players
 
 A Fighter can choose Firearms wherever the game offers a new weapon group: at levels 5, 9, 13 and 17. From level 9 on, the

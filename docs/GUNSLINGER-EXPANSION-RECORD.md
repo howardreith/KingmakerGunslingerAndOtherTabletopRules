@@ -104,7 +104,7 @@ Branch `codex/gs04-double-barrel-families`, on top of GS03. Both firearms are co
 - `ModelDVendorTests` pins `ProductionFirearmBlueprints.cs`. It was refreshed for one added method and one added description (24 lines, none removed).
 - `Test-IconPolishRound2Assets.ps1` pins `FirearmKind.cs`. It was refreshed in GS03 for the two new kinds.
 - Two optional integrations have no entry for the new types yet: the Martial Performance choice of Call of the Wild, and the favored class bonus that
-  lowers the misfire value of one type. GS12 takes them up.
+  lowers the misfire value of one type. Added in GS12.
 
 | Case | State | Evidence |
 | --- | --- | --- |
@@ -307,3 +307,36 @@ Branch `codex/gs10-graveslinger`, on top of GS09. One delivery: the bullets have
 | --- | --- | --- |
 | GS10-A to GS10-E | Implemented | Domain checks. The in-game session `gs10-ghostbane` is written and has not run yet. |
 | GS11-A to GS11-F | Implemented | Domain checks. The in-game sessions `gs11-graveslinger` (this mod alone) and `gs11-provider` (with Call of the Wild) are written and have not run yet. |
+
+## GS12: the combined build and the player guide
+
+Branch `codex/gs12-guide-and-integration`, on top of GS10 and GS11. It contains every step of the expansion.
+
+- **Two lists of other mods** that GS04 left open now name both double-barreled firearms.
+  - Martial Performance (Call of the Wild): one choice for each, and it helps only that type.
+  - The favored class bonus to the misfire value (Favored Class): a counter of its own for each type, as for the three older types.
+  - Each list is added on its own after everything else. If one can't be added, the log says so and the rest stays.
+- 6 new permanent identities. The whole expansion adds 133 to the 8,035 of v0.0.223.
+- **Guide.** [GUNSLINGER-PLAYER-GUIDE.md](GUNSLINGER-PLAYER-GUIDE.md) is the one place to start. The README and the older guides link to it. Two older texts said that only Gunslingers can
+  fire; they now name the Gun Chemist as well. The live game texts were already right.
+- **Draft texts** for a changelog, for updating and for Nexus are in [GUNSLINGER-EXPANSION-RELEASE-DRAFT.md](GUNSLINGER-EXPANSION-RELEASE-DRAFT.md). Nothing is published.
+
+**Game sessions**, all written and compiled, none run yet:
+
+| Session | What it does |
+| --- | --- |
+| `gs12-journey` | No other mods. One character chooses a blunderbuss, buys both double-barreled firearms at Oleg's, fires, breaks and repairs them, takes every new choice up to level 20, shoots at 130 feet with and without Deadeye, and is loaded in a new process |
+| `gs12-older-setup`, then `gs12-older-check` | The first runs on the released v0.0.223 and saves: three trained types, a Broken starter with a round in it, a paid Deadeye, the named firearms, a shortcut, two visited shops. The second loads that save in the new build, twice |
+| `gs12-optional-lists` | Both lists of other mods, and that each choice helps only its own firearm |
+| The sessions of GS01 to GS11 | Run again on this build instead of on one build for each step |
+| `reporter-repairs-spellstrike-candidate`, `firearm-followup-reactions-candidate`, `firearm-followup-snap-bounds-candidate` | Released behavior with Call of the Wild: spells through a firearm, and reactions |
+| `work-cost` | The cost of an attack-heavy fight and a walk, on v0.0.223 and on this build |
+
+**Limits of these sessions.** The test harness can't start a new campaign, so the "fresh" character is created by the game's own level-up inside an existing save.
+Scripts give the orders through the game's own commands. They show that the rules work, not that a person finds every button.
+
+| Case | State | Evidence |
+| --- | --- | --- |
+| GS12-A, B, D, E | Implemented | Domain checks. The sessions above have not run yet. |
+| GS12-C | Implemented | The character with both classes is in `gs10-ghostbane` (`graveBesideOrdnance`), which has not run yet. |
+| GS12-F | Open | Needs the results of the sessions. |

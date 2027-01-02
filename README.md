@@ -974,13 +974,16 @@ outside the current qualified build.
 
 ## Gunslinger player guide
 
-[docs/GUNSLINGER-PLAYER-GUIDE.md](docs/GUNSLINGER-PLAYER-GUIDE.md) is the draft guide to the Gunslinger expansion, which is not released yet.
+Start here if you want to play with firearms: [docs/GUNSLINGER-PLAYER-GUIDE.md](docs/GUNSLINGER-PLAYER-GUIDE.md). It covers who can fire, the
+starting firearm, Broken guns, double-barreled firearms, range, Deadeye, the feats and the Graveslinger, and it links to the guides for
+[two pistols](docs/DUAL-PISTOLS.md), the [Gun Chemist](docs/GUN-CHEMIST-PLAYER-GUIDE.md) and the
+[Fighter's firearms training](docs/FIGHTER-FIREARMS-TRAINING.md). It is a draft: it describes the Gunslinger expansion, which is not released yet.
 
 ## Dual pistols
 
 Fighting with an early pistol in each hand, a general Quick Draw that defers to
 Proper Flanking 2 when it is installed, Gun Twirling and Extra Grit; firing
-needs the grit class feature, and Amateur Gunslinger is retired: see [docs/DUAL-PISTOLS.md](docs/DUAL-PISTOLS.md) for build
+needs class grit or the Gun Chemist's Alchemical Ordnance, and Amateur Gunslinger is retired: see [docs/DUAL-PISTOLS.md](docs/DUAL-PISTOLS.md) for build
 requirements and rules, and
 [docs/DUAL-PISTOLS-ACCEPTANCE-LEDGER.md](docs/DUAL-PISTOLS-ACCEPTANCE-LEDGER.md)
 for what has been verified in the game.
