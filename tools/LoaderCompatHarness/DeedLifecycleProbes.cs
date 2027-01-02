@@ -347,7 +347,7 @@ namespace KmgLoaderCompatHarness
                 // These scripts wait for real time. The machine's own setting decides otherwise. A script about turns sets it
                 // again itself, and the session puts the player's settings back.
                 if (script.StartsWith("gunChemist", StringComparison.Ordinal) && turnBased.CurrentValue) turnBased.CurrentValue = false;
-                if (script.StartsWith("brokenFirearm", StringComparison.Ordinal) && turnBased.CurrentValue) turnBased.CurrentValue = false;
+                if ((script.StartsWith("brokenFirearm", StringComparison.Ordinal) || script.StartsWith("doubleBarrel", StringComparison.Ordinal)) && turnBased.CurrentValue) turnBased.CurrentValue = false;
                 finishCallOfTheWildCreation = script.StartsWith("gunChemist", StringComparison.Ordinal) &&
                     AppDomain.CurrentDomain.GetAssemblies().Any(value => value.GetName().Name == "CallOfTheWild");
                 EventBus.Subscribe(observer);
@@ -594,6 +594,14 @@ namespace KmgLoaderCompatHarness
                     case "starterChoiceOrders": routine = StarterChoiceOrders(); break;
                     case "starterChoiceRespec": routine = StarterChoiceRespec(); break;
                     case "starterChoiceLoaded": routine = StarterChoiceLoaded(); break;
+                    case "doubleBarrelFamilies": routine = DoubleBarrelFamilies(); break;
+                    case "doubleBarrelRounds": routine = DoubleBarrelRounds(); break;
+                    case "doubleBarrelProgression": routine = DoubleBarrelProgression(); break;
+                    case "doubleBarrelMakeUp": routine = DoubleBarrelMakeUp(); break;
+                    case "doubleBarrelFeats": routine = DoubleBarrelFeats(); break;
+                    case "doubleBarrelModels": routine = DoubleBarrelModels(); break;
+                    case "doubleBarrelSave": routine = DoubleBarrelSave(); break;
+                    case "doubleBarrelLoad": routine = DoubleBarrelLoad(); break;
                     case "blackTentaclesFirstProof": routine = BlackTentaclesFirstProof(); break;
                     case "blackTentaclesCombat": routine = BlackTentaclesCombat(); break;
                     case "blackTentaclesResidue": routine = BlackTentaclesResidue(); break;
