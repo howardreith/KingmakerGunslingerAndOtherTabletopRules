@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "key": "fire-both-barrels",
+  "behavior": "As a standard action, both rounds of a double-barreled firearm are fired at one enemy.",
+  "implementationReferences": [
+    "src/KingmakerGunslinger/Firearms/DoubleBarreledFirearms.cs",
+    "src/KingmakerGunslinger/Firing/FireBothRuntime.cs"
+  ],
+  "source": "assets-source/original-icons/icon-overhaul-v2/production/sources/fire-both-barrels.png",
+  "sourceSha256": "31d99fa898584d0d8b84ed7aa537756906cf5e808302ce7b297e4c6e2bee48cb",
+  "tool": "tools/icon-art/New-FireBothBarrelsEmblem.ps1 (System.Drawing vector drawing; no image model)",
+  "referenceImages": [
+    {
+      "path": "assets/game/icons/rapid-reload.png",
+      "role": "Ring geometry, weight and ink; no copied pixels."
+    }
+  ],
+  "prompt": "Vector drawing: two barrels side by side seen from the side, and two balls leaving them together.",
+  "visualStatus": "awaiting-owner-production-review",
+  "subjectAndSilhouette": "Two barrels pointing right, and the two balls that have just left them. Single #A6533F ink inside the approved Rapid Reload ring geometry.",
+  "artFamily": "combat-emblem",
+  "reviewGroup": "double-barreled-firearms",
+  "confusedWith": [
+    "switch-barrel",
+    "rapid-reload"
+  ],
+  "uiSurfaces": [
+    "action bar / tooltip"
+  ],
+  "exportProfile": "combat-emblem-64",
+  "forbiddenInterpretations": [
+    "No baked active, selected, disabled or count overlay.",
+    "No assertion of owner visual approval."
+  ]
+}

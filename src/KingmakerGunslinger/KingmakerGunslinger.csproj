@@ -1172,6 +1172,7 @@
     <Compile Include="Firearms\DoubleBarreledFamilies.cs" />
     <Compile Include="Firearms\DoubleBarreledCatalog.cs" />
     <Compile Include="Firearms\FirearmLastBarrel.cs" />
+    <Compile Include="Firearms\DoubleBarreledStock.cs" />
     <Compile Include="Feats\DoubleBarreledFeats.cs" />
     <Compile Include="Classes\GunTrainingMakeUp.cs" />
     <Compile Include="Classes\GunTrainingMakeUpPolicy.cs" />
@@ -1208,6 +1209,8 @@
     <Compile Include="Firearms\FirearmStateTokenReconciliationRuntime.cs" />
     <Compile Include="Firearms\FirearmStateTokenReconciliationService.cs" />
     <Compile Include="Firing\FirearmDischargeResult.cs" />
+    <Compile Include="Firing\FireBothPolicy.cs" />
+    <Compile Include="Firing\FireBothRuntime.cs" />
     <Compile Include="Firing\FirearmDischargeRuntime.cs" />
     <Compile Include="Firing\EmptyFirearmAttackPolicy.cs" />
     <Compile Include="Firing\FirearmShotWithholding.cs" />

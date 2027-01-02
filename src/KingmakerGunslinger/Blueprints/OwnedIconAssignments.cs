@@ -42,7 +42,7 @@ namespace KingmakerGunslinger.Blueprints
                 Symbol == "KMG.Feats.GunTwirling" || Symbol.StartsWith("KMG.Feats.GunTwirling.", StringComparison.Ordinal) ||
                 Symbol.StartsWith("KMG.DualPistols.", StringComparison.Ordinal);
             // Registered on the first UMM update by DoubleBarreledFirearms, which applies these itself through ApplyLate.
-            internal bool IsLateDoubleBarreled => Symbol == "KMG.Firearms.SwitchBarrel" || Symbol.StartsWith("KMG.Firearms.DoubleBarreled", StringComparison.Ordinal);
+            internal bool IsLateDoubleBarreled => Symbol == "KMG.Firearms.SwitchBarrel" || Symbol == "KMG.Firearms.FireBothBarrels" || Symbol.StartsWith("KMG.Firearms.DoubleBarreled", StringComparison.Ordinal);
 
             internal BlueprintScriptableObject Resolve(LibraryScriptableObject library,
                 BlueprintManifest manifest)
@@ -280,6 +280,7 @@ namespace KingmakerGunslinger.Blueprints
             new Binding("KMG.Firearms.DoubleBarreledPistolItem", "double-barreled-pistol", typeof(BlueprintItemWeapon)),
             new Binding("KMG.Firearms.DoubleBarreledMusketItem", "double-barreled-musket", typeof(BlueprintItemWeapon)),
             new Binding("KMG.Firearms.SwitchBarrel", "switch-barrel", typeof(BlueprintAbility)),
+            new Binding("KMG.Firearms.FireBothBarrels", "fire-both-barrels", typeof(BlueprintAbility)),
             new Binding("KMG.Spells.BlackTentacles.Spell", "black-tentacles", typeof(BlueprintAbility)),
             new Binding("KMG.Spells.BlackTentacles.Control", "black-tentacles", typeof(BlueprintBuff)),
             new Binding("KMG.Spells.BlackTentacles.Terrain", "black-tentacles", typeof(BlueprintBuff)),

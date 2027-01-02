@@ -51,6 +51,9 @@ namespace KingmakerGunslinger.Firing
                 return;
             }
 
+            // Both rounds of Fire Both Barrels are spent before its first roll.
+            if (FireBothRuntime.TryDischarge(attackRoll)) return;
+
             bool recognizedFirearm = false;
             try
             {
@@ -214,7 +217,7 @@ namespace KingmakerGunslinger.Firing
             }
         }
 
-        private static void ForceMiss(RuleAttackRoll attackRoll)
+        internal static void ForceMiss(RuleAttackRoll attackRoll)
         {
             if (attackRoll == null)
             {

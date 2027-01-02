@@ -344,6 +344,15 @@ namespace KingmakerGunslinger.Firing
                 ReloadTestMusketAvailability availability = assessment.Availability;
                 EffectiveReloadAction action = assessment.Action;
 
+                // The round left in the second barrel can be an infused one past this round's limit: it stays in its barrel.
+                if (decision == FullAttackReloadDecision.ContinueLoaded &&
+                    !GunChemist.GunChemistRuntime.CanFirePlanned(__instance, firearm.Weapon))
+                {
+                    EndRemainingAttacks(__instance, ref __result, "full-attack.ended-before-infused-repeat",
+                        "weapon=" + firearm.Firearm.ItemDisplayName);
+                    return false;
+                }
+
                 if (decision == FullAttackReloadDecision.None ||
                     decision == FullAttackReloadDecision.ContinueLoaded)
                     return true;

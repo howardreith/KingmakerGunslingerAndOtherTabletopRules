@@ -122,8 +122,8 @@ namespace KingmakerGunslinger.DomainTests
                         StringComparison.Ordinal) ||
                     value.Key == "KMG.Test.TestMusketItem").ToArray();
             // 16 authored firearm items, the two double-barreled ones, and the 27 Better Vendors progression
-            // variants, which reuse their family's existing Service visual.
-            Assertions.Equal(16 + 2 + 27, firearms.Length,
+            // variants and 20 double-barreled ones, which reuse their family's existing Service visual.
+            Assertions.Equal(16 + 2 + 27 + 20, firearms.Length,
                 "Every equipped firearm item must have one exact runtime mapping.");
             // Seven reviewed variants, and the double-barreled pistol and musket.
             Assertions.Equal(7 + 2, firearms.Select(value => value.Value)

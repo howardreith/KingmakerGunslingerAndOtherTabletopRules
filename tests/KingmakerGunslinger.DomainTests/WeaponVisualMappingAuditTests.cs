@@ -42,13 +42,14 @@ namespace KingmakerGunslinger.DomainTests
             // a Large wielder and because its poison gates on the sting's own
             // weapon type; Sprint 23's gore and spiked tail; Sprint 24's
             // talon and powerful bite; plus 43 Better Vendors variants.
-            // The two double-barreled firearms.
+            // The two double-barreled firearms, and their ordinary and Reliable +1 to +5.
             Assertions.Equal(91 + KingmakerGunslinger.Acquisition
                     .ProgressionWeaponCatalog.NewBlueprintCount +
                     TheropodRulesPolicy.AppendedWeaponIdentityCount +
                     GiantBodyRulesPolicy.AppendedWeaponIdentityCount +
                     Sprint26MagicalBeastRules.AppendedWeaponIdentityCount +
-                    GiantHumanoidRulesPolicy.AppendedWeaponIdentityCount + 10,
+                    GiantHumanoidRulesPolicy.AppendedWeaponIdentityCount + 10 +
+                    KingmakerGunslinger.Acquisition.ProgressionWeaponCatalog.DoubleBarreled.Length,
                 expected.Count(value => !((string)value["symbol"]).StartsWith("KMG.Summoning.Natural.Griffon.", StringComparison.Ordinal) &&
                 !((string)value["symbol"]).StartsWith("KMG.Summoning.OutsiderCelestial.", StringComparison.Ordinal) &&
                 !Sprint32Weapons.ContainsKey((string)value["symbol"]) &&
@@ -113,7 +114,8 @@ namespace KingmakerGunslinger.DomainTests
                         " lacks required audit field " + field + ".");
 
             Assertions.Equal(60 + KingmakerGunslinger.Acquisition
-                    .ProgressionWeaponCatalog.NewBlueprintCount, audit["items"].Count(value =>
+                    .ProgressionWeaponCatalog.NewBlueprintCount +
+                    KingmakerGunslinger.Acquisition.ProgressionWeaponCatalog.DoubleBarreled.Length, audit["items"].Count(value =>
                 (string)value["mappingScope"] == "equipped project weapon"),
                 "Equipped custom-weapon audit scope changed.");
             Assertions.Equal(2, audit["items"].Count(value =>
@@ -164,6 +166,7 @@ namespace KingmakerGunslinger.DomainTests
                 // variants (firearms +9 each, melee +4 each).
                 { "Pistol", 5 + 9 }, { "Musket", 6 + 9 }, { "Blunderbuss", 3 + 9 },
                 { "Rifle", 1 }, { "Revolver", 1 },
+                { "DoubleBarreledPistol", 1 + 10 }, { "DoubleBarreledMusket", 1 + 10 },
                 { "Elven Branched Spear", 12 + 4 }, { "Wakizashi", 10 + 4 },
                 { "Katana", 10 + 4 }, { "Nodachi", 10 + 4 }
             };
@@ -180,7 +183,9 @@ namespace KingmakerGunslinger.DomainTests
                 Assertions.True(variants <= 5,
                     family.Key + " exceeds the bounded five-variant vocabulary.");
                 bool isHumanGatedLongGun = family.Key == "Musket" ||
-                    family.Key == "Blunderbuss";
+                    family.Key == "Blunderbuss" ||
+                    // Generic firearms only, without a named one that would need a look of its own.
+                    family.Key.StartsWith("DoubleBarreled", StringComparison.Ordinal);
                 if (family.Count() >= 3 && !isHumanGatedLongGun)
                     Assertions.True(variants >= 2,
                         family.Key + " lacks meaningful proposed variety.");

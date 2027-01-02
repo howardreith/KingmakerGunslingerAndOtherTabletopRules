@@ -106,8 +106,9 @@ namespace KingmakerGunslinger.DomainTests
         // The Gunslinger's starting firearm: the selection and its three choices.
         internal const int StartingFirearmChoiceLedgerIdentityCount = 4;
         // Double-barreled firearms: 48 saved states, the second barrel's infusion, the barrel switch, five identities for each of
-        // the two firearms, and the make-up Gun Training choice with its two entries.
-        internal const int DoubleBarreledFirearmLedgerIdentityCount = 63;
+        // the two firearms, the make-up Gun Training choice with its two entries, Fire Both Barrels, and ordinary and
+        // Reliable +1 to +5 of each.
+        internal const int DoubleBarreledFirearmLedgerIdentityCount = 84;
         internal const int AppendedLedgerIdentityCount =
             AppendedCatalogIdentityCount +
             Sprint36ReservedIdentityCount + SpiderSummonerLedgerIdentityCount +

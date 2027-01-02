@@ -153,8 +153,10 @@ namespace KingmakerGunslinger.DomainTests
                 Assertions.Equal(50, all.Select(key).Distinct(
                     StringComparer.Ordinal).Count(),
                     "Progression identities collide.");
+            // The double-barreled firearms have a list of their own (DoubleBarrelShopTests).
             foreach (ProgressionWeaponFamily family in Enum.GetValues(
-                typeof(ProgressionWeaponFamily)))
+                typeof(ProgressionWeaponFamily)).Cast<ProgressionWeaponFamily>()
+                .Where(value => !ProgressionWeaponCatalog.IsDoubleBarreled(value)))
             {
                 int[] ordinary = all.Where(value => value.Family == family &&
                         !value.Reliable).Select(value => value.ActualEnhancement)

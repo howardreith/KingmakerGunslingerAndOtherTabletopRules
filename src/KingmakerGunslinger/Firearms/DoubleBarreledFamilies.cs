@@ -27,11 +27,15 @@ namespace KingmakerGunslinger.Firearms
         internal BlueprintFeature Training;
         internal BlueprintFeature Focus;
         internal BlueprintFeature RapidReload;
+        /// <summary>Ordinary and Reliable +1 to +5.</summary>
+        internal ProgressionWeaponBlueprintEntry[] Magic;
+        internal BlueprintItemWeapon PlusOne { get { return Magic.Single(value => value.Spec.ActualEnhancement == 1 && !value.Spec.Reliable).Item; } }
     }
 
     internal static class DoubleBarreledFamilies
     {
         private static DoubleBarreledFamily[] _families = new DoubleBarreledFamily[0];
+        private static bool _offered;
 
         internal static DoubleBarreledFamily[] All { get { return _families; } }
 
@@ -59,6 +63,7 @@ namespace KingmakerGunslinger.Firearms
             FirearmFeatBlueprintSet feats = BlueprintBootstrap.FirearmFeats;
             BlueprintFeature[] rapid = families.Select(value => value.RapidReload).ToArray();
             _families = families;
+            _offered = offered;
             DoubleBarreledFeats.Configure(offered);
             if (!offered) return;
             Append(training.Selection, families.Select(value => value.Training).ToArray());
@@ -66,8 +71,17 @@ namespace KingmakerGunslinger.Firearms
             access.SetDescription(training.Selection, LocalizationService.Create("KMG.GunTraining.Selection.Description.FiveKinds", DoubleBarreledCatalog.TrainingText));
             Append(feats.RapidReload, rapid);
             access.SetDescription(feats.RapidReload, LocalizationService.Create("KMG.Feats.Rapid Reload.Description.FiveKinds", DoubleBarreledCatalog.RapidReloadText));
-            GunChemistBlueprintSet chemist = GunChemistRuntime.Blueprints;
-            if (chemist == null) return;
+            OfferRepeatFire(GunChemistRuntime.Blueprints);
+        }
+
+        /// <summary>Repeat Fire offers the same firearms as Rapid Reload. The Gun Chemist registers after these firearms and asks
+        /// again then, so the order of the two does not matter.</summary>
+        internal static void OfferRepeatFire(GunChemistBlueprintSet chemist)
+        {
+            if (chemist == null || _families.Length == 0 || !_offered) return;
+            BlueprintFeature[] rapid = _families.Select(value => value.RapidReload)
+                .Where(value => !chemist.RepeatFire.AllFeatures.Contains(value)).ToArray();
+            if (rapid.Length == 0) return;
             // Before the alternative combat feat, which stays last.
             chemist.RepeatFire.Features = InsertBefore(chemist.RepeatFire.Features, chemist.RepeatFireCombatFeat, rapid);
             chemist.RepeatFire.AllFeatures = InsertBefore(chemist.RepeatFire.AllFeatures, chemist.RepeatFireCombatFeat, rapid);

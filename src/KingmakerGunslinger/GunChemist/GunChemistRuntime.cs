@@ -151,7 +151,34 @@ namespace KingmakerGunslinger.GunChemist
             if (_set == null) return default(Firing.OrdnanceBudget);
             return new Firing.OrdnanceBudget(PreviewLayer(main) != null, PreviewLayer(off) != null,
                 UsedAllowance(actor), HasFastOrdnance(actor.Descriptor), false, Preference(actor.Descriptor),
-                UsesRemaining(actor.Descriptor), Purchased(actor.Descriptor));
+                UsesRemaining(actor.Descriptor), Purchased(actor.Descriptor))
+            {
+                PrimarySecondPaid = SecondRoundInfused(main), SecondarySecondPaid = SecondRoundInfused(off)
+            };
+        }
+
+        /// <summary>Whether the round that stays in a double-barreled firearm after its next shot is infused.</summary>
+        private static bool SecondRoundInfused(ItemEntityWeapon weapon)
+        {
+            return LiveInfusions(weapon) > (PreviewLayer(weapon) != null ? 1 : 0);
+        }
+
+        /// <summary>The live infusions of this firearm's loaded rounds. Reads only.</summary>
+        internal static int LiveInfusions(ItemEntityWeapon weapon)
+        {
+            if (_set == null || weapon == null) return 0;
+            return Carrier.All.Count(barrel => barrel.Layers(weapon).Length != 0 &&
+                !Firearms.FirearmRuntimeState.IsBarrelEmpty(weapon, barrel.Barrel) && Preview(barrel, weapon) != null);
+        }
+
+        internal static bool InfusedShotSpent(UnitEntityData wielder) { return _set != null && UsedAllowance(wielder); }
+
+        /// <summary>The infusion of one named barrel, decided before its shot (Fire Both Barrels).</summary>
+        internal static OrdnanceDischargeEvaluation EvaluateBarrel(UnitEntityData wielder, ItemEntityWeapon weapon, int barrel)
+        {
+            if (_set == null || wielder == null || weapon == null) return null;
+            DropRespeccedCreatorLayer(weapon);
+            return OrdnanceInfusionService.Evaluate(Carrier.Of(barrel), weapon, GameSeconds(), UsedAllowance(wielder), false);
         }
 
         // Tooltip forecast for an explicit reload of an empty firearm. It reads the
@@ -496,8 +523,12 @@ namespace KingmakerGunslinger.GunChemist
 
         internal static OrdnanceInfusionRecord PreviewLayer(ItemEntityWeapon weapon)
         {
-            if (_set == null || weapon == null) return null;
-            var read = Carrier.Next(weapon).Read(weapon);
+            return _set == null || weapon == null ? null : Preview(Carrier.Next(weapon), weapon);
+        }
+
+        private static OrdnanceInfusionRecord Preview(Carrier barrel, ItemEntityWeapon weapon)
+        {
+            var read = barrel.Read(weapon);
             if (read.Status != OrdnanceCarrierStatus.Present || read.Record == null ||
                 read.Record.IsExpiredAt(GameSeconds())) return null;
             var creator = FindCreator(read.Record.CreatorId);
@@ -1093,7 +1124,7 @@ namespace KingmakerGunslinger.GunChemist
                 foreach (ItemEnchantment layer in Layers(entity)) entity.RemoveEnchantment(layer);
             }
 
-            private ItemEnchantment[] Layers(ItemEntity entity)
+            internal ItemEnchantment[] Layers(ItemEntity entity)
             {
                 BlueprintItemEnchantment blueprint = Blueprint;
                 if (blueprint == null) return new ItemEnchantment[0];

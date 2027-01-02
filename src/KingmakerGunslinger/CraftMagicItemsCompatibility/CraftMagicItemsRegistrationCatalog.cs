@@ -110,7 +110,12 @@ namespace KingmakerGunslinger.CraftMagicItemsCompatibility
             var modules = new CraftMagicItemsModuleState(active.Gunslinger,
                 active.EasternWeapons, active.ElvenBranchedSpears);
             var registrations = new List<CraftMagicItemsWeaponRegistration>();
-            foreach (ProductionFirearmBlueprintEntry value in firearms.Entries)
+            // The double-barreled firearms are crafted like the other early ones.
+            DoubleBarreledFirearms.EnsureRegistered();
+            DoubleBarreledFamily[] doubles = DoubleBarreledFirearms.Ready ?
+                DoubleBarreledFamilies.All : new DoubleBarreledFamily[0];
+            foreach (ProductionFirearmBlueprintEntry value in firearms.Entries
+                .Concat(doubles.Select(family => family.Weapon)))
             {
                 int markerCount = MarkerCount(value.Item);
                 bool unavailable = value.Item.ComponentsArray.OfType<
@@ -133,6 +138,11 @@ namespace KingmakerGunslinger.CraftMagicItemsCompatibility
             }
             foreach (MagicFirearmBlueprintEntry value in magic.GenericEntries)
                 Add(registrations, value.Item,
+                    CraftMagicItemsCatalogFamily.Firearm,
+                    CraftMagicItemsCatalogRole.AuthoredGenericTarget,
+                    CraftMagicItemsOwningModule.Gunslinger, true, false);
+            foreach (DoubleBarreledFamily value in doubles)
+                Add(registrations, value.PlusOne,
                     CraftMagicItemsCatalogFamily.Firearm,
                     CraftMagicItemsCatalogRole.AuthoredGenericTarget,
                     CraftMagicItemsOwningModule.Gunslinger, true, false);

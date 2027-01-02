@@ -20,7 +20,9 @@ namespace KingmakerGunslinger.Acquisition
         ElvenBranchedSpear = 3,
         Wakizashi = 4,
         Katana = 5,
-        Nodachi = 6
+        Nodachi = 6,
+        DoubleBarreledPistol = 7,
+        DoubleBarreledMusket = 8
     }
 
     /// <summary>The feature module that owns an entry's content.</summary>
@@ -82,6 +84,18 @@ namespace KingmakerGunslinger.Acquisition
         internal int ActualEnhancement { get; private set; }
 
         internal bool Reliable { get; private set; }
+
+        /// <summary>The item text before the line every early firearm has.</summary>
+        internal string Description
+        {
+            get
+            {
+                string barrels = ProgressionWeaponCatalog.IsDoubleBarreled(Family) ?
+                    ProgressionWeaponCatalog.TwoBarrelsItemDescription : string.Empty;
+                return !Reliable ? barrels : ProgressionWeaponCatalog.ReliableItemDescription +
+                    (barrels.Length == 0 ? string.Empty : " " + barrels);
+            }
+        }
 
         /// <summary>Complete package bonus used only for pricing.</summary>
         internal int EquivalentBonus { get; private set; }
@@ -156,6 +170,9 @@ namespace KingmakerGunslinger.Acquisition
         internal const string ReliableItemDescription =
             FirearmEnchantmentItemText.Reliable;
 
+        internal const string TwoBarrelsItemDescription =
+            "This firearm has two barrels, each loaded with its own round.";
+
         internal const string PistolPlus1Symbol = "KMG.Firearms.PistolPlus1Item";
         internal const string MusketPlus1Symbol = "KMG.Firearms.MusketPlus1Item";
         internal const string BlunderbussPlus1Symbol =
@@ -228,7 +245,53 @@ namespace KingmakerGunslinger.Acquisition
                 { "KMG.EasternWeapons.Nodachi.Plus5Item", "6502156bda38474a871062a2cbefd8cb" }
             };
 
+        // Ordinary and Reliable +1..+5 of the two double-barreled firearms.
+        private static readonly Dictionary<string, string> DoubleBarreledIdentities =
+            new Dictionary<string, string>(StringComparer.Ordinal)
+            {
+                { "KMG.Firearms.DoubleBarreledPistolPlus1Item", "2fe31d440bdc41a78aef6e190fa7df49" },
+                { "KMG.Firearms.DoubleBarreledPistolPlus2Item", "ac62cb5d7db44f2ab08efd2e3a42fa66" },
+                { "KMG.Firearms.DoubleBarreledPistolPlus3Item", "1b94afcd0ffc4f89b483f6c91eb53398" },
+                { "KMG.Firearms.DoubleBarreledPistolPlus4Item", "05937bfd74df45c395e27c2827740c7b" },
+                { "KMG.Firearms.DoubleBarreledPistolPlus5Item", "702c8f7975794716bfca24adb6b9cb18" },
+                { "KMG.Firearms.ReliableDoubleBarreledPistolPlus1Item", "2a9c87ddf9e84ed1a0f0f9936fb3026b" },
+                { "KMG.Firearms.ReliableDoubleBarreledPistolPlus2Item", "10a212b3b9fc406a96c19c6a19edb371" },
+                { "KMG.Firearms.ReliableDoubleBarreledPistolPlus3Item", "5b14aec511444e26a92c71533dfe2e64" },
+                { "KMG.Firearms.ReliableDoubleBarreledPistolPlus4Item", "054e65569199424da74a1238c36ef246" },
+                { "KMG.Firearms.ReliableDoubleBarreledPistolPlus5Item", "5a9d9a20c3c245d9bfc0feed1592c7e7" },
+                { "KMG.Firearms.DoubleBarreledMusketPlus1Item", "e967568a69b24a10b113afaee3920c04" },
+                { "KMG.Firearms.DoubleBarreledMusketPlus2Item", "2f2c352a68464d1190370fb88e5b22e7" },
+                { "KMG.Firearms.DoubleBarreledMusketPlus3Item", "14dfaf34a86647f18178be6b9da6e0b7" },
+                { "KMG.Firearms.DoubleBarreledMusketPlus4Item", "de06fe601b5f42d280be56079577ed43" },
+                { "KMG.Firearms.DoubleBarreledMusketPlus5Item", "a2c2e2eef7f2488a8e68764f6279b8e2" },
+                { "KMG.Firearms.ReliableDoubleBarreledMusketPlus1Item", "18cdfb91637344c18736364349565025" },
+                { "KMG.Firearms.ReliableDoubleBarreledMusketPlus2Item", "df5d0ada5eb3457aa3f15916451fbd5d" },
+                { "KMG.Firearms.ReliableDoubleBarreledMusketPlus3Item", "3844ae6cb3ef4c1bb75a2ddc0c0fd3a1" },
+                { "KMG.Firearms.ReliableDoubleBarreledMusketPlus4Item", "ba568529fafd44828378996a20d80ed4" },
+                { "KMG.Firearms.ReliableDoubleBarreledMusketPlus5Item", "a4bc42a0013f4d5a9d46865ccfefea9b" }
+            };
+
         private static readonly ProgressionWeaponSpec[] Entries = Build();
+        private static readonly ProgressionWeaponSpec[] DoubleBarreledEntries = BuildDoubleBarreled();
+
+        /// <summary>
+        /// The double-barreled firearms: the same ten steps as every other early firearm. They are registered with their
+        /// weapons, after the released 50, and join the merchant progression only when that succeeded.
+        /// </summary>
+        internal static ProgressionWeaponSpec[] DoubleBarreled
+        {
+            get { return (ProgressionWeaponSpec[])DoubleBarreledEntries.Clone(); }
+        }
+
+        internal static ProgressionWeaponFamily FamilyOf(FirearmKind doubleBarreled)
+        {
+            switch (doubleBarreled)
+            {
+                case FirearmKind.DoubleBarreledPistol: return ProgressionWeaponFamily.DoubleBarreledPistol;
+                case FirearmKind.DoubleBarreledMusket: return ProgressionWeaponFamily.DoubleBarreledMusket;
+                default: throw new ArgumentOutOfRangeException("doubleBarreled");
+            }
+        }
 
         /// <summary>All 50 entries in stable catalog order.</summary>
         internal static ProgressionWeaponSpec[] All
@@ -255,8 +318,8 @@ namespace KingmakerGunslinger.Acquisition
         internal static bool TryGetByGuid(string guid,
             out ProgressionWeaponSpec spec)
         {
-            spec = Entries.SingleOrDefault(value => string.Equals(value.Guid,
-                guid, StringComparison.Ordinal));
+            spec = Entries.Concat(DoubleBarreledEntries).SingleOrDefault(value =>
+                string.Equals(value.Guid, guid, StringComparison.Ordinal));
             return spec != null;
         }
 
@@ -264,7 +327,14 @@ namespace KingmakerGunslinger.Acquisition
         {
             return family == ProgressionWeaponFamily.Pistol ||
                 family == ProgressionWeaponFamily.Musket ||
-                family == ProgressionWeaponFamily.Blunderbuss;
+                family == ProgressionWeaponFamily.Blunderbuss ||
+                IsDoubleBarreled(family);
+        }
+
+        internal static bool IsDoubleBarreled(ProgressionWeaponFamily family)
+        {
+            return family == ProgressionWeaponFamily.DoubleBarreledPistol ||
+                family == ProgressionWeaponFamily.DoubleBarreledMusket;
         }
 
         /// <summary>
@@ -302,6 +372,8 @@ namespace KingmakerGunslinger.Acquisition
                 case ProgressionWeaponFamily.Pistol:
                 case ProgressionWeaponFamily.Musket:
                 case ProgressionWeaponFamily.Blunderbuss:
+                case ProgressionWeaponFamily.DoubleBarreledPistol:
+                case ProgressionWeaponFamily.DoubleBarreledMusket:
                     return ProgressionContentModule.Gunslinger;
                 case ProgressionWeaponFamily.ElvenBranchedSpear:
                     return ProgressionContentModule.ElvenBranchedSpears;
@@ -322,9 +394,13 @@ namespace KingmakerGunslinger.Acquisition
                 case ProgressionWeaponFamily.Musket: return FirearmKind.Musket;
                 case ProgressionWeaponFamily.Blunderbuss:
                     return FirearmKind.Blunderbuss;
+                case ProgressionWeaponFamily.DoubleBarreledPistol:
+                    return FirearmKind.DoubleBarreledPistol;
+                case ProgressionWeaponFamily.DoubleBarreledMusket:
+                    return FirearmKind.DoubleBarreledMusket;
                 default:
                     throw new ArgumentOutOfRangeException("family",
-                        "Only Pistol, Musket and Blunderbuss are progression firearms.");
+                        "Only early firearms are progression firearms.");
             }
         }
 
@@ -364,6 +440,25 @@ namespace KingmakerGunslinger.Acquisition
             ProgressionWeaponSpec[] entries = result.ToArray();
             Validate(entries);
             return entries;
+        }
+
+        private static ProgressionWeaponSpec[] BuildDoubleBarreled()
+        {
+            var result = new List<ProgressionWeaponSpec>();
+            foreach (FirearmKind kind in DoubleBarreledCatalog.Kinds)
+            {
+                ProductionFirearmWeaponSpec mundane = DoubleBarreledCatalog.Spec(kind);
+                foreach (bool reliable in new[] { false, true })
+                    for (int bonus = 1; bonus <= MaximumEnhancement; bonus++)
+                    {
+                        string name = (reliable ? "Reliable" : "") + kind + "Plus" + bonus;
+                        string symbol = "KMG.Firearms." + name + "Item";
+                        result.Add(new ProgressionWeaponSpec(symbol, DoubleBarreledIdentities[symbol], "KMG_" + name + "_Item",
+                            (reliable ? "Reliable " : "") + mundane.DisplayName + " +" + bonus, FamilyOf(kind), bonus, reliable,
+                            mundane.CostGold, false));
+                    }
+            }
+            return result.ToArray();
         }
 
         private static void AddFirearm(List<ProgressionWeaponSpec> result,
@@ -472,7 +567,8 @@ namespace KingmakerGunslinger.Acquisition
                 throw new InvalidOperationException(
                     "The authorized progression weapon catalog is malformed.");
             foreach (ProgressionWeaponFamily family in Enum.GetValues(
-                typeof(ProgressionWeaponFamily)))
+                typeof(ProgressionWeaponFamily)).Cast<ProgressionWeaponFamily>()
+                .Where(value => !IsDoubleBarreled(value)))
             {
                 foreach (bool reliable in new[] { false, true })
                 {
