@@ -128,7 +128,8 @@ $protected = [ordered]@{
     'assets-source/original-models/eastern-weapons/heavens-measure-icon-source.png' = 'c5a285ef03454eb5a64dd2dbdd2894951fd0d7702702b8238bcbd8f7b837a2bf'
     'assets-source/original-models/eastern-weapons/world-tree-severer-icon-source.png' = 'cff3b5db26c709d15d47cd8af6cfe9da62c0c7c9ae7a681ce028a0efe85e3e33'
     'assets-source/original-models/elven-branched-spear/elven-branched-spear-icon.png' = 'ece96570240e97ec009914f42a569415b622282689276b8beeee258e95846960'
-    'src/KingmakerGunslinger/Firearms/FirearmKind.cs' = 'e3a94f162f9b62cdbb4b1b5274d1a6d4aa43d4477d1099a1d5f709c45aaee911'
+    # GS03 (2027-01-01) added only the two double-barreled enum values; every earlier value and method is unchanged.
+    'src/KingmakerGunslinger/Firearms/FirearmKind.cs' = '12d6bb3fb090c97081f30c291cf5c6b98d85d72f4e9fd6b4493bdf18431eca23'
     # PR #295 updates feat and Gun Training descriptions. The icon catalog also
     # reverses the exact edits and checks both original v0.0.213 source hashes.
     'src/KingmakerGunslinger/Blueprints/FirearmFeatBlueprints.cs' = '778ea51c0284f0e525763d4b059340a570b0d95636d38589d04c78748f451042'

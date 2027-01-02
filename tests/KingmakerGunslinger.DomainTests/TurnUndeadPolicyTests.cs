@@ -89,8 +89,11 @@ namespace KingmakerGunslinger.DomainTests
                 manifest.Skip(manifest.Length - laterAppends + dualPistols + gunChemist + blackTentacles + heirloom + stacking).Take(fighter)
                     .All(value => (string)value["milestone"] == "Fighter firearms training") &&
                 manifest.Skip(manifest.Length - laterAppends + dualPistols + gunChemist + blackTentacles + heirloom + stacking + fighter)
-                    .All(value => (string)value["milestone"] == "Starting firearm choice"),
-                "Turn Undead identities are the exact append-only block before the later dual-pistols, Gun Chemist, Black Tentacles, Heirloom Weapon, Gun Chemist stacking, Fighter firearms training and starting firearm appends.");
+                    .Take(SummoningCurrentSurface.StartingFirearmChoiceLedgerIdentityCount)
+                    .All(value => (string)value["milestone"] == "Starting firearm choice") &&
+                manifest.Skip(manifest.Length - SummoningCurrentSurface.DoubleBarreledFirearmLedgerIdentityCount)
+                    .All(value => (string)value["milestone"] == "Double-barreled firearms"),
+                "Turn Undead identities are the exact append-only block before the later dual-pistols, Gun Chemist, Black Tentacles, Heirloom Weapon, Gun Chemist stacking, Fighter firearms training, starting firearm and double-barreled firearm appends.");
             Assertions.Equal(11, symbols.Distinct(StringComparer.Ordinal).Count(),
                 "Source-specific child identities never share a symbol.");
         }

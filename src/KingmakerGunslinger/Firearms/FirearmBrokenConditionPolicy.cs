@@ -1,5 +1,20 @@
 namespace KingmakerGunslinger.Firearms
 {
+    /// <summary>The early firearms the player can use. Rules for the whole family ask this, never one kind.</summary>
+    internal static class EarlyFirearmFamily
+    {
+        internal static bool IsSupported(FirearmDefinition definition)
+        {
+            return definition != null && definition.Era == FirearmEra.Early && OfficialFirearmSupport.IsOfficial(definition.Kind);
+        }
+
+        /// <summary>Two barrels, one shared condition; see <see cref="FirearmBarrels"/>.</summary>
+        internal static bool IsDoubleBarreled(FirearmKind kind)
+        {
+            return kind == FirearmKind.DoubleBarreledPistol || kind == FirearmKind.DoubleBarreledMusket;
+        }
+    }
+
     /// <summary>
     /// The broken condition (core rules): a broken weapon takes a −2 penalty on attack and damage rolls and threatens a critical only on a natural 20, dealing ×2; a broken
     /// firearm's misfire value also increases by 4 (applied elsewhere). Broken is not Wrecked: a broken firearm still
@@ -24,7 +39,7 @@ namespace KingmakerGunslinger.Firearms
         /// <summary>Whether the penalties apply: a supported early firearm whose condition for its user is Broken.</summary>
         internal static bool Applies(FirearmDefinition definition, FirearmCondition condition)
         {
-            return condition == FirearmCondition.Broken && OfficialFirearmSupport.IsSupportedEarly(definition);
+            return condition == FirearmCondition.Broken && EarlyFirearmFamily.IsSupported(definition);
         }
 
         internal static int AttackAndDamagePenalty(FirearmDefinition definition, FirearmCondition condition)

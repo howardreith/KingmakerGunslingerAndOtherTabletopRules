@@ -81,7 +81,7 @@ namespace KingmakerGunslinger.Firearms
             ValidateScatter(kind, isScatter);
             ValidateReloadAction(kind, era, reload.BaseAction);
 
-            if (OfficialFirearmSupport.IsDoubleBarreled(kind) && (capacity != FirearmBarrels.Count || reload.RoundsPerAction != 1))
+            if (EarlyFirearmFamily.IsDoubleBarreled(kind) && (capacity != FirearmBarrels.Count || reload.RoundsPerAction != 1))
             {
                 throw new ArgumentException(
                     "A double-barreled firearm holds two rounds and loads one barrel per reload action.",
@@ -129,7 +129,7 @@ namespace KingmakerGunslinger.Firearms
         /// <summary>Two barrels that are loaded and fired one by one.</summary>
         internal bool HasTwoBarrels
         {
-            get { return OfficialFirearmSupport.IsDoubleBarreled(_kind); }
+            get { return EarlyFirearmFamily.IsDoubleBarreled(_kind); }
         }
 
         internal int RangeIncrementFeet
@@ -359,7 +359,7 @@ namespace KingmakerGunslinger.Firearms
 
         private static void ValidateKindEra(FirearmKind kind, FirearmEra era)
         {
-            if (OfficialFirearmSupport.IsDoubleBarreled(kind) && era != FirearmEra.Early)
+            if (EarlyFirearmFamily.IsDoubleBarreled(kind) && era != FirearmEra.Early)
                 throw new ArgumentException("Double-barreled definitions are early firearms.", "era");
 
             if ((kind == FirearmKind.Musket || kind == FirearmKind.Blunderbuss) &&

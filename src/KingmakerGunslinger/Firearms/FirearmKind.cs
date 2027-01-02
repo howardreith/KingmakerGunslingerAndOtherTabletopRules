@@ -55,18 +55,6 @@ namespace KingmakerGunslinger.Firearms
                 kind == FirearmKind.Blunderbuss;
         }
 
-        /// <summary>An early firearm the player can use. Rules for the whole family ask this, never one kind.</summary>
-        internal static bool IsSupportedEarly(FirearmDefinition definition)
-        {
-            return definition != null && definition.Era == FirearmEra.Early && IsOfficial(definition.Kind);
-        }
-
-        /// <summary>Two barrels, one shared condition; see <see cref="FirearmBarrels"/>.</summary>
-        internal static bool IsDoubleBarreled(FirearmKind kind)
-        {
-            return kind == FirearmKind.DoubleBarreledPistol || kind == FirearmKind.DoubleBarreledMusket;
-        }
-
         internal static bool IsLegacy(FirearmKind kind)
         {
             return kind == FirearmKind.Rifle || kind == FirearmKind.Revolver;
