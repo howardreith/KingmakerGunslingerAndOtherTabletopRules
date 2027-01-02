@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "key": "sword-and-pistol",
+  "behavior": "Shots made while fighting with a melee weapon and a firearm or crossbow do not provoke from foes the melee weapon threatens.",
+  "implementationReferences": [
+    "src/KingmakerGunslinger/Feats/SwordAndPistol.cs",
+    "src/KingmakerGunslinger/Feats/SwordAndPistolPolicy.cs"
+  ],
+  "source": "assets-source/original-icons/icon-overhaul-v2/production/sources/sword-and-pistol.png",
+  "sourceSha256": "108cbcdbba93e06a71fa54175b369833b4fda8bfac37aded2cf56e8e272d9900",
+  "tool": "tools/icon-art/New-SwordAndPistolEmblem.ps1 (System.Drawing vector drawing; no image model)",
+  "referenceImages": [
+    {
+      "path": "assets/game/icons/rapid-reload.png",
+      "role": "Ring geometry, weight and ink; no copied pixels."
+    }
+  ],
+  "prompt": "Vector drawing: a sword beside a flintlock pistol.",
+  "visualStatus": "awaiting-owner-production-review",
+  "subjectAndSilhouette": "An upright sword on the left and a pistol with its muzzle up on the right. Single #A6533F ink inside the approved Rapid Reload ring geometry.",
+  "artFamily": "combat-emblem",
+  "reviewGroup": "sword-and-pistol",
+  "confusedWith": [
+    "gun-twirling"
+  ],
+  "uiSurfaces": [
+    "level-up feat list / character sheet"
+  ],
+  "exportProfile": "combat-emblem-64",
+  "forbiddenInterpretations": [
+    "No baked active, selected, disabled or count overlay.",
+    "No assertion of owner visual approval."
+  ]
+}

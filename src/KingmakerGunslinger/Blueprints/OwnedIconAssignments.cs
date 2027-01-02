@@ -39,7 +39,7 @@ namespace KingmakerGunslinger.Blueprints
             // ApplyGunChemist once every Gun Chemist identity is registered and validated.
             internal bool IsLateGunChemist => Symbol.StartsWith("KMG.GunChemist.", StringComparison.Ordinal);
             internal bool IsLateDualPistols => Symbol == "KMG.Feats.QuickDraw" || Symbol == "KMG.Feats.ExtraGrit" ||
-                Symbol == "KMG.Feats.GunTwirling" || Symbol == "KMG.Feats.SignatureDeed" || Symbol == "KMG.Feats.SnapShot" ||
+                Symbol == "KMG.Feats.GunTwirling" || Symbol == "KMG.Feats.SignatureDeed" || Symbol == "KMG.Feats.SnapShot" || Symbol == "KMG.Feats.SwordAndPistol" ||
                 Symbol.StartsWith("KMG.Feats.SignatureDeed.", StringComparison.Ordinal) || Symbol.StartsWith("KMG.Feats.GunTwirling.", StringComparison.Ordinal) ||
                 Symbol.StartsWith("KMG.DualPistols.", StringComparison.Ordinal);
             // Registered on the first UMM update by DoubleBarreledFirearms, which applies these itself through ApplyLate.
@@ -303,6 +303,7 @@ namespace KingmakerGunslinger.Blueprints
             new Binding("KMG.Feats.SignatureDeed.FocusedAim", "signature-deed", typeof(BlueprintFeature)),
             new Binding("KMG.Feats.SignatureDeed.TwinShotKnockdown", "signature-deed", typeof(BlueprintFeature)),
             new Binding("KMG.Feats.SnapShot", "snap-shot", typeof(BlueprintFeature)),
+            new Binding("KMG.Feats.SwordAndPistol", "sword-and-pistol", typeof(BlueprintFeature)),
             new Binding("KMG.Spells.BlackTentacles.Spell", "black-tentacles", typeof(BlueprintAbility)),
             new Binding("KMG.Spells.BlackTentacles.Control", "black-tentacles", typeof(BlueprintBuff)),
             new Binding("KMG.Spells.BlackTentacles.Terrain", "black-tentacles", typeof(BlueprintBuff)),

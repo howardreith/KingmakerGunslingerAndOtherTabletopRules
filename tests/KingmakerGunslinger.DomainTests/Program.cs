@@ -2677,6 +2677,8 @@ namespace KingmakerGunslinger.DomainTests
             Case("deadeye-cost.preview-names-defense-and-price", DeadeyeCostPolicyTests.PreviewNamesDefenseAndPrice),
             Case("sword-and-pistol.one-snap-shot", SwordAndPistolTests.OneSnapShot),
             Case("sword-and-pistol.one-reaction", SwordAndPistolTests.OneReaction),
+            Case("sword-and-pistol.covered-shots", SwordAndPistolTests.CoveredShots),
+            Case("sword-and-pistol.foe-by-foe", SwordAndPistolTests.FoeByFoe),
             Case("signature-deed.catalog-holds-the-paid-deeds", SignatureDeedTests.CatalogHoldsThePaidDeeds),
             Case("signature-deed.one-point-buys-two-uses", SignatureDeedTests.OnePointBuysTwoUses),
             Case("signature-deed.true-grit-first", SignatureDeedTests.TrueGritFirst),

@@ -2269,6 +2269,25 @@
       "approvedHash": null
     },
     {
+      "key": "sword-and-pistol",
+      "source": "assets-source/original-icons/icon-overhaul-v2/production/sources/sword-and-pistol.png",
+      "sourceSha256": "108cbcdbba93e06a71fa54175b369833b4fda8bfac37aded2cf56e8e272d9900",
+      "sourceSize": [
+        512,
+        512
+      ],
+      "export": "assets-source/original-icons/icon-overhaul-v2/production/exports/sword-and-pistol.png",
+      "exportSha256": "001a498b8e9b632cb91f5898b895db68051f6b7729ced74d71ed2ad522f65721",
+      "exportSize": [
+        64,
+        64
+      ],
+      "brief": "assets-source/original-icons/icon-overhaul-v2/production/briefs/sword-and-pistol.json",
+      "technicalStatus": "candidate-export",
+      "visualStatus": "awaiting-owner-production-review",
+      "approvedHash": null
+    },
+    {
       "key": "sylph-elemental-affinity-selection",
       "source": "assets-source/original-icons/icon-overhaul-v2/production/sources/sylph-elemental-affinity-selection.png",
       "sourceSha256": "3476123dd6a6afee6fac97abe3328073ecbffe29177f201550caa2ff2fd502d3",

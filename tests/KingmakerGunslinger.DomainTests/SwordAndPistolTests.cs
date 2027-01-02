@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using KingmakerGunslinger.Feats;
 
 namespace KingmakerGunslinger.DomainTests
 {
@@ -48,6 +49,42 @@ namespace KingmakerGunslinger.DomainTests
                 "The game is told about the ranged hand for one reaction only.");
             Assertions.True(Source("Feats", "SnapShotFeat.cs").Contains("attack.IsAttackOfOpportunity && evt.Weapon != null && evt.Weapon.Blueprint.IsRanged"),
                 "Only reaction shots are kept from provoking.");
+        }
+
+        /// <summary>GS09-B and GS09-C.</summary>
+        internal static void CoveredShots()
+        {
+            const SwordAndPistolHand gun = SwordAndPistolHand.Shooting, blade = SwordAndPistolHand.MeleeWeapon, none = SwordAndPistolHand.Other;
+            Assertions.True(SwordAndPistolPolicy.Covers(true, true, false, gun, blade, false), "A full attack with sword and pistol.");
+            Assertions.False(SwordAndPistolPolicy.Covers(false, true, false, gun, blade, false), "Without the feat.");
+            Assertions.False(SwordAndPistolPolicy.Covers(true, false, false, gun, blade, false), "A single shot.");
+            Assertions.False(SwordAndPistolPolicy.Covers(true, true, true, gun, blade, false), "A reaction shot.");
+            Assertions.False(SwordAndPistolPolicy.Covers(true, true, false, gun, gun, false), "Two pistols.");
+            Assertions.False(SwordAndPistolPolicy.Covers(true, true, false, gun, none, false), "The sword is put away, or the hand is empty.");
+            Assertions.False(SwordAndPistolPolicy.Covers(true, true, false, none, blade, false), "A thrown weapon.");
+            Assertions.False(SwordAndPistolPolicy.Covers(true, true, false, gun, blade, true), "A weapon held in both hands.");
+            Assertions.True(SwordAndPistolPolicy.Threatens(true, true, false), "In reach.");
+            Assertions.False(SwordAndPistolPolicy.Threatens(false, true, false) || SwordAndPistolPolicy.Threatens(true, false, false) ||
+                SwordAndPistolPolicy.Threatens(true, true, true), "Unable to act, out of reach, or unseen.");
+        }
+
+        /// <summary>GS09-A, GS09-B and GS09-D.</summary>
+        internal static void FoeByFoe()
+        {
+            string source = Source("Feats", "SwordAndPistol.cs");
+            Assertions.False(source.Contains("DoNotProvokeAttacksOfOpportunity ="), "No blanket protection.");
+            Assertions.True(source.Contains("if (__0 == null || __0.DoNotProvokeAttacksOfOpportunity ||"), "A shot that does not provoke stays that way.");
+            Assertions.True(source.Contains("foreach (UnitEntityData foe in foes.Except(spared))") &&
+                source.Contains("__instance.ForceAttackOfOpportunity(foe, shooter)"), "Every other foe gets the game's own opportunity.");
+            Assertions.True(source.Contains("shooter.IsReach(foe, blade)"), "The melee weapon's own reach decides, not another threat.");
+            foreach (string needed in new[] { "Stat(StatType.Dexterity, 13)", "PointBlankShotGuid", "RapidShotGuid", "Requires(snapShot)", "TwoWeaponFightingGuid",
+                "Stat(StatType.BaseAttackBonus, 6)" })
+                Assertions.True(source.Contains(needed), "Requirement: " + needed);
+            Assertions.True(source.Contains("BlueprintFeature snapShot = SnapShotFeat.Canonical;") && source.Contains("if (snapShot == null) return"),
+                "Without a Snap Shot the feat is not offered.");
+            string main = Source("Main.cs");
+            Assertions.True(main.IndexOf("Feats.SnapShotFeat.Install(context);", StringComparison.Ordinal) <
+                main.IndexOf("Feats.SwordAndPistol.Install(context);", StringComparison.Ordinal), "Snap Shot is settled first.");
         }
     }
 }

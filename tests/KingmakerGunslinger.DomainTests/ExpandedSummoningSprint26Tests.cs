@@ -115,6 +115,8 @@ namespace KingmakerGunslinger.DomainTests
         internal const int SignatureDeedLedgerIdentityCount = 16;
         // Snap Shot: the feat.
         internal const int SnapShotLedgerIdentityCount = 1;
+        // Sword and Pistol: the feat.
+        internal const int SwordAndPistolLedgerIdentityCount = 1;
         internal const int AppendedLedgerIdentityCount =
             AppendedCatalogIdentityCount +
             Sprint36ReservedIdentityCount + SpiderSummonerLedgerIdentityCount +
@@ -122,7 +124,7 @@ namespace KingmakerGunslinger.DomainTests
             BlackTentaclesLedgerIdentityCount + HeirloomWeaponLedgerIdentityCount +
             GunChemistStackingLedgerIdentityCount + FighterFirearmsLedgerIdentityCount +
             StartingFirearmChoiceLedgerIdentityCount + DoubleBarreledFirearmLedgerIdentityCount +
-            DeadeyeIntentLedgerIdentityCount + SignatureDeedLedgerIdentityCount + SnapShotLedgerIdentityCount;
+            DeadeyeIntentLedgerIdentityCount + SignatureDeedLedgerIdentityCount + SnapShotLedgerIdentityCount + SwordAndPistolLedgerIdentityCount;
         internal static int RegisteredCreatureCount => ExpandedSummoningCatalog.All.Count;
         internal static int RegisteredMonsterCreatureCount => ExpandedSummoningCatalog.All.Count(value => value.MonsterTier.HasValue);
         internal static int RegisteredNatureAllyCreatureCount => ExpandedSummoningCatalog.All.Count(value => value.NaturesAllyTier.HasValue);
