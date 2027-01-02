@@ -14,7 +14,7 @@ namespace KingmakerGunslinger.Misfires
             FirearmMisfireDecision misfire,
             FirearmState postDischargeState)
         {
-            if (postDischargeState != null && !postDischargeState.IsEmpty)
+            if (postDischargeState != null && !postDischargeState.IsEmpty && postDischargeState.Barrels == null)
                 throw new ArgumentException(
                     "The capacity-one compatibility path requires an empty post-discharge state.",
                     "postDischargeState");

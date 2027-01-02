@@ -831,8 +831,13 @@ namespace KingmakerGunslinger.GunChemist
 
         private static BlueprintWeaponEnchantment CreateInfusionEnchantment()
         {
+            return CreateInfusionEnchantment("KMG_GunChemist_Infusion");
+        }
+
+        internal static BlueprintWeaponEnchantment CreateInfusionEnchantment(string name)
+        {
             var blueprint = ScriptableObject.CreateInstance<BlueprintWeaponEnchantment>();
-            blueprint.name = "KMG_GunChemist_Infusion";
+            blueprint.name = name;
             var marker = ScriptableObject.CreateInstance<OrdnanceInfusionMarkerComponent>();
             marker.name = "$KMG_GunChemist_Infusion";
             blueprint.ComponentsArray = new BlueprintComponent[] { marker };

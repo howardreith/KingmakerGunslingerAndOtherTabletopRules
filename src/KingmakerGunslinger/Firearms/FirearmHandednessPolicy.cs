@@ -14,10 +14,12 @@ namespace KingmakerGunslinger.Firearms
             switch (kind)
             {
                 case FirearmKind.Pistol:
+                case FirearmKind.DoubleBarreledPistol:
                 case FirearmKind.Revolver:
                     handedness = FirearmHandedness.OneHanded;
                     return true;
                 case FirearmKind.Musket:
+                case FirearmKind.DoubleBarreledMusket:
                 case FirearmKind.Blunderbuss:
                 case FirearmKind.Rifle:
                     handedness = FirearmHandedness.TwoHanded;

@@ -105,13 +105,15 @@ namespace KingmakerGunslinger.DomainTests
         internal const int FighterFirearmsLedgerIdentityCount = 1;
         // The Gunslinger's starting firearm: the selection and its three choices.
         internal const int StartingFirearmChoiceLedgerIdentityCount = 4;
+        // Double-barreled firearms: 48 saved states, the second barrel's infusion and the barrel switch.
+        internal const int DoubleBarreledFirearmLedgerIdentityCount = 50;
         internal const int AppendedLedgerIdentityCount =
             AppendedCatalogIdentityCount +
             Sprint36ReservedIdentityCount + SpiderSummonerLedgerIdentityCount +
             TurnUndeadLedgerIdentityCount + DualPistolsLedgerIdentityCount + GunChemistLedgerIdentityCount +
             BlackTentaclesLedgerIdentityCount + HeirloomWeaponLedgerIdentityCount +
             GunChemistStackingLedgerIdentityCount + FighterFirearmsLedgerIdentityCount +
-            StartingFirearmChoiceLedgerIdentityCount;
+            StartingFirearmChoiceLedgerIdentityCount + DoubleBarreledFirearmLedgerIdentityCount;
         internal static int RegisteredCreatureCount => ExpandedSummoningCatalog.All.Count;
         internal static int RegisteredMonsterCreatureCount => ExpandedSummoningCatalog.All.Count(value => value.MonsterTier.HasValue);
         internal static int RegisteredNatureAllyCreatureCount => ExpandedSummoningCatalog.All.Count(value => value.NaturesAllyTier.HasValue);

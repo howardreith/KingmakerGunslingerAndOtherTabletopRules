@@ -177,6 +177,7 @@ namespace KingmakerGunslinger
                 QuickDraw.QuickDrawModule.Install(context);
                 Feats.FighterFirearmTraining.Install(context);
                 Gunsmithing.StartingFirearmChoice.Install(context);
+                Firearms.DoubleBarreledFirearms.Install(context);
                 GritFeats.GritFeatsModule.Install(context);
                 Reloading.FirearmHandlingProvocation.Install(context);
                 Actions.DualPistolSelection.Install(context);

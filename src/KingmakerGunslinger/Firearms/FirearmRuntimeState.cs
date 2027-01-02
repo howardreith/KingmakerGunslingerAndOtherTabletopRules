@@ -18,6 +18,7 @@ namespace KingmakerGunslinger.Firearms
         private static FirearmItemStateService _service;
         private static IFirearmStateTokenStore _tokenStore;
         private static FirearmStateTokenCatalog _catalog;
+        private static FirearmStateTokenBlueprintSet _tokens;
 
         internal static bool IsConfigured
         {
@@ -167,13 +168,43 @@ namespace KingmakerGunslinger.Firearms
                 }
 
                 _resolver = new KingmakerFirearmRuntimeItemResolver();
-                _catalog = tokenBlueprints.Catalog;
-                _tokenStore = new KingmakerFirearmStateTokenStore(tokenBlueprints);
-                _repository = new TokenBackedFirearmStateRepository(
-                    _tokenStore,
-                    _catalog);
-                _service = new FirearmItemStateService(_resolver, _repository);
+                Use(tokenBlueprints);
             }
+        }
+
+        private static void Use(FirearmStateTokenBlueprintSet tokens)
+        {
+            _tokens = tokens;
+            _catalog = tokens.Catalog;
+            _tokenStore = new KingmakerFirearmStateTokenStore(tokens);
+            _repository = new TokenBackedFirearmStateRepository(
+                _tokenStore,
+                _catalog);
+            _service = new FirearmItemStateService(_resolver, _repository);
+        }
+
+        /// <summary>Adds further state tokens once at startup, before any save is loaded. Every token known before stays.</summary>
+        internal static void Extend(Func<FirearmStateTokenBlueprintSet, FirearmStateTokenBlueprintSet> add)
+        {
+            if (add == null) throw new ArgumentNullException("add");
+            lock (Gate)
+            {
+                RequireConfigured();
+                FirearmStateTokenBlueprintSet extended = add(_tokens);
+                foreach (FirearmStateTokenDefinition known in _catalog.Definitions)
+                    if (!known.Equals(extended.Catalog.RequireDefinition(known.TokenId)) ||
+                        !ReferenceEquals(_tokens.RequireBlueprint(known.TokenId), extended.RequireBlueprint(known.TokenId)))
+                        throw new InvalidOperationException("An existing firearm-state token changed: " + known.TokenId);
+                Use(extended);
+            }
+        }
+
+        /// <summary>The barrel of this exact firearm that fires next; 0 when it has one barrel, is empty or cannot be read.</summary>
+        internal static int NextBarrel(object firearm)
+        {
+            FirearmItemStateSnapshot snapshot;
+            string ignored;
+            return IsConfigured && Service.TryGetOrCreate(firearm, out snapshot, out ignored) ? snapshot.Repository.State.NextBarrel : 0;
         }
 
         /// <summary>

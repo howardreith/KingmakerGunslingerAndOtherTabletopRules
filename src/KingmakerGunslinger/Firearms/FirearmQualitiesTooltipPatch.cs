@@ -48,7 +48,11 @@ namespace KingmakerGunslinger.Firearms
             string ignored;
             if (!FirearmRuntimeState.Service.TryGetOrCreate(
                 data.Item, out firearm, out ignored))
+            {
+                string unreadable = FirearmRuntimeState.Service.UnreadableReason(data.Item);
+                if (unreadable != null) box.Add(DescriptionTemplatesBase.Bricks.SimpleTextBold).SetText(FirearmBarrelPresentation.Unreadable);
                 return true;
+            }
 
             box.Add(DescriptionTemplatesBase.Bricks.TitleH2)
                 .SetText("Qualities");
@@ -56,13 +60,29 @@ namespace KingmakerGunslinger.Firearms
             box.Add(DescriptionTemplatesBase.Bricks.SimpleTextBold).SetText(
                 Describe(data.Item as Kingmaker.Items.ItemEntityWeapon, firearm));
             var state = firearm.Repository.State;
+            if (state.Barrels != null)
+            {
+                for (int barrel = 0; barrel < FirearmBarrels.Count; barrel++)
+                {
+                    box.Add(DescriptionTemplatesBase.Bricks.SimpleTextBold).SetText(FirearmBarrelPresentation.Line(state.Barrels, barrel));
+                    AddInfusion(box, GunChemistRuntime.Carrier.Of(barrel).Read(data.Item));
+                }
+                __result = true;
+                return false;
+            }
             ReloadAmmunitionProfile profile;
             if (ReloadAmmunitionProfileCatalog.TryResolve(state.LoadedAmmunition, out profile))
                 box.Add(DescriptionTemplatesBase.Bricks.SimpleTextBold).SetText("Loaded: " + profile.DisplayName);
             else if (state.LoadedRounds == 0)
                 box.Add(DescriptionTemplatesBase.Bricks.SimpleTextBold).SetText("Unloaded");
 
-            var layer = GunChemistRuntime.Carrier.Instance.Read(data.Item);
+            AddInfusion(box, GunChemistRuntime.Carrier.Instance.Read(data.Item));
+            __result = true;
+            return false;
+        }
+
+        private static void AddInfusion(DescriptionBricksBox box, OrdnanceCarrierRead layer)
+        {
             if (layer.Status == OrdnanceCarrierStatus.Present)
             {
                 long seconds = layer.Record.RemainingSecondsAt(GunChemistRuntime.GameSeconds());
@@ -70,8 +90,6 @@ namespace KingmakerGunslinger.Firearms
                     box.Add(DescriptionTemplatesBase.Bricks.CursiveText).SetText(
                         string.Format("Alchemical ordnance ({0} {1} remaining)", seconds, seconds == 1 ? "second" : "seconds"));
             }
-            __result = true;
-            return false;
         }
     }
 }

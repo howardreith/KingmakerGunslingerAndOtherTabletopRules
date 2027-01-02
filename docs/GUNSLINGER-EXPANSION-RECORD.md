@@ -51,3 +51,25 @@ it: two read-only questions were added, and a failed grant takes the choice back
 | Case | State | Evidence |
 | --- | --- | --- |
 | GS02-A to GS02-E | Implemented | Domain checks. The in-game session `gs02-starter` is written and has not run yet. Graveslinger (GS02-C) waits for GS11. |
+
+## GS03: two rounds on one firearm
+
+Branch `codex/gs03-double-barrel-state`, on top of GS02. No double-barreled firearm exists for players yet; GS04 adds them.
+
+- **Saved state.** Every state of two barrels has one token of its own: what each barrel holds (empty, powder and ball, paper, flare), which round
+  fires next, and Normal or Broken. That is 48 new tokens. An empty double-barreled firearm uses the released forms (no token, Broken, Wrecked). The
+  ten released tokens keep their identity and meaning.
+- **Order.** The oldest round fires first. A reload fills the one empty barrel and leaves the other alone. Switch Barrel, a free action shown while
+  such a firearm is held, makes the other loaded barrel fire next; no round moves.
+- **Infusion.** The second barrel has an infusion enchantment of its own, with the same record as the first: creator, values, riders and expiry. A
+  shot, an expiry or a respec touches only the layer of its own round. An explosion loses both rounds and both layers.
+- **Reloading.** Each barrel costs what a single-barreled firearm of the same hand costs. The player may fill a half-empty firearm. Automatic reloads
+  still wait until no round is left.
+- **Unreadable records.** Two tokens, an unknown token or the record of the other kind of firearm make that one item unusable: it can be neither
+  fired nor reloaded, the item text says so, the log gives the reason and the record is not changed.
+- **Later ammunition** (Ghostbane, GS08) adds tokens of its own and changes none of these.
+- The tokens register after the main content, before any save can load. If that fails, double-barreled firearms are not offered.
+
+| Case | State | Evidence |
+| --- | --- | --- |
+| GS03-A to GS03-F | Implemented | Domain checks. In-game tests need the firearms of GS04. |

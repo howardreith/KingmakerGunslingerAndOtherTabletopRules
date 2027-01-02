@@ -433,7 +433,7 @@ namespace KingmakerGunslinger.Actions
                     GunChemist.GunChemistRuntime.IsClearMisfire(blueprint))
                     item = DualPistolActionBinding.ActionTarget(__1.Caster, c => c.Firearm.Repository.State.Condition == FirearmCondition.Broken);
                 else if (ReferenceEquals(blueprint, gunslinger.LightningReload.Ability))
-                    item = DualPistolActionBinding.ActionTarget(__1.Caster, c => c.Firearm.Repository.State.IsEmpty &&
+                    item = DualPistolActionBinding.ActionTarget(__1.Caster, c => Reloading.ReloadTestMusketRuntime.NeedsRound(c.Firearm) &&
                         c.EffectiveCondition != FirearmCondition.Wrecked);
                 else if ((BlueprintBootstrap.RepairTestMusketAbility != null && ReferenceEquals(blueprint, BlueprintBootstrap.RepairTestMusketAbility)) ||
                     (BlueprintBootstrap.OverhaulTestMusketAbility != null && ReferenceEquals(blueprint, BlueprintBootstrap.OverhaulTestMusketAbility)))

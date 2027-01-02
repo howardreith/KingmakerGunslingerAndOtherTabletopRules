@@ -7,6 +7,12 @@ namespace KingmakerGunslinger.Firearms
         {
             return definition != null && definition.Era == FirearmEra.Early && OfficialFirearmSupport.IsOfficial(definition.Kind);
         }
+
+        /// <summary>Two barrels, one shared condition; see <see cref="FirearmBarrels"/>.</summary>
+        internal static bool IsDoubleBarreled(FirearmKind kind)
+        {
+            return kind == FirearmKind.DoubleBarreledPistol || kind == FirearmKind.DoubleBarreledMusket;
+        }
     }
 
     /// <summary>

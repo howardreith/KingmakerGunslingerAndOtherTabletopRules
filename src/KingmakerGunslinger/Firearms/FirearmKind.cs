@@ -11,7 +11,9 @@ namespace KingmakerGunslinger.Firearms
         Musket = 2,
         Blunderbuss = 3,
         Rifle = 4,
-        Revolver = 5
+        Revolver = 5,
+        DoubleBarreledPistol = 6,
+        DoubleBarreledMusket = 7
     }
 
     /// <summary>

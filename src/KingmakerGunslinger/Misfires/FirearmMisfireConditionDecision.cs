@@ -102,7 +102,7 @@ namespace KingmakerGunslinger.Misfires
                         before.Condition != FirearmCondition.Normal ||
                         after.Condition != FirearmCondition.Broken ||
                         before.LoadedRounds != after.LoadedRounds ||
-                        before.LoadedAmmunition != after.LoadedAmmunition)
+                        before.LoadedAmmunition != after.LoadedAmmunition || !Equals(before.Barrels, after.Barrels))
                     {
                         throw new ArgumentException(
                             "NormalToBroken requires an empty Normal state followed by an empty Broken state.");

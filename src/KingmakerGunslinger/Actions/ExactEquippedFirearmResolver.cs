@@ -199,7 +199,7 @@ namespace KingmakerGunslinger.Actions
         {
             FirearmDefinition definition;
             return TryReadDefinition(weapon, out definition) &&
-                definition.Era == FirearmEra.Early && definition.Kind == FirearmKind.Pistol;
+                definition.IsEarlyPistol;
         }
 
         /// <summary>The weapon type's single firearm definition, read-only.</summary>

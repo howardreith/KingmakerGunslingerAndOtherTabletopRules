@@ -27,6 +27,16 @@ namespace KingmakerGunslinger.Firearms
         [SerializeField]
         private FirearmCondition m_Condition;
 
+        // Double-barreled states only; the next barrel is 1 or 2, and 0 for every other state.
+        [SerializeField]
+        private string m_FirstBarrelAmmunitionId;
+
+        [SerializeField]
+        private string m_SecondBarrelAmmunitionId;
+
+        [SerializeField]
+        private int m_NextBarrel;
+
         internal string TokenId
         {
             get { return m_TokenId; }
@@ -36,9 +46,10 @@ namespace KingmakerGunslinger.Firearms
         {
             get
             {
-                AmmunitionId ammunition = string.IsNullOrWhiteSpace(m_LoadedAmmunitionId)
-                    ? null
-                    : new AmmunitionId(m_LoadedAmmunitionId);
+                AmmunitionId ammunition = Ammunition(m_LoadedAmmunitionId);
+                if (m_NextBarrel != 0)
+                    return new FirearmStateTokenDefinition(m_TokenId, FirearmState.WithBarrels(new FirearmBarrels(
+                        Ammunition(m_FirstBarrelAmmunitionId), Ammunition(m_SecondBarrelAmmunitionId), m_NextBarrel - 1), m_Condition));
                 return new FirearmStateTokenDefinition(
                     m_TokenId,
                     new FirearmState(
@@ -47,6 +58,11 @@ namespace KingmakerGunslinger.Firearms
                         ammunition,
                         m_Condition));
             }
+        }
+
+        private static AmmunitionId Ammunition(string value)
+        {
+            return string.IsNullOrWhiteSpace(value) ? null : new AmmunitionId(value);
         }
 
         internal static FirearmStateTokenComponent Create(
@@ -66,6 +82,13 @@ namespace KingmakerGunslinger.Firearms
                 ? null
                 : definition.State.LoadedAmmunition.Value;
             component.m_Condition = definition.State.Condition;
+            FirearmBarrels barrels = definition.State.Barrels;
+            if (barrels != null)
+            {
+                component.m_FirstBarrelAmmunitionId = barrels.First == null ? null : barrels.First.Value;
+                component.m_SecondBarrelAmmunitionId = barrels.Second == null ? null : barrels.Second.Value;
+                component.m_NextBarrel = barrels.Next + 1;
+            }
             if (!definition.Equals(component.Definition))
             {
                 throw new InvalidOperationException(

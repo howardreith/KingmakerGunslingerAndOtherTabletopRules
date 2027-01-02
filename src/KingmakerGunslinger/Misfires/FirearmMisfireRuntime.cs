@@ -95,7 +95,7 @@ namespace KingmakerGunslinger.Misfires
                 }
 
                 FirearmState postDischargeState = postDischarge.Repository.State;
-                if (!postDischargeState.IsEmpty)
+                if (!postDischargeState.IsEmpty && postDischargeState.Barrels == null)
                 {
                     throw new ArgumentException(
                         "An eligible misfire context requires the exact firearm's loaded round to have been discharged.",
@@ -321,6 +321,8 @@ namespace KingmakerGunslinger.Misfires
                 if (condition.ChangesCondition)
                 {
                     CommitConditionTransition(context, condition);
+                    if (condition.After.Condition == FirearmCondition.Wrecked)
+                        GunChemist.GunChemistRuntime.DropLostInfusions(context.FirearmItem as ItemEntityWeapon);
                     RecordCommittedDegradation(attackRoll, context.FirearmItem);
                     Firing.BrokenSequenceSuppressionRuntime.OnCommittedDegradation(
                         context.Wielder,
@@ -662,7 +664,7 @@ namespace KingmakerGunslinger.Misfires
                     throw new ArgumentNullException("postDischargeState");
                 }
 
-                if (!postDischargeState.IsEmpty ||
+                if (!postDischargeState.IsEmpty && postDischargeState.Barrels == null ||
                     effectiveCondition == FirearmCondition.Wrecked)
                 {
                     throw new ArgumentException(

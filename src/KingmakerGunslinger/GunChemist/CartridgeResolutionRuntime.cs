@@ -263,7 +263,7 @@ namespace KingmakerGunslinger.GunChemist
                 return;
             }
             FirearmState before = firearm.Firearm.Repository.State;
-            var after = new FirearmState(before.SchemaVersion, 0, null, before.Condition);
+            FirearmState after = FirearmStateMachine.Fire(before);
             Transition(weapon, before, after);
             OrdnanceInfusionRecord infusion = ordnance == null ? null : GunChemistRuntime.CommitConeShot(caster, weapon, ordnance);
             System.Threading.Interlocked.Increment(ref _dragonsBreathCones);

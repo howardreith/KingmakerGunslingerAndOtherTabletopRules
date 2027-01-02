@@ -16,6 +16,9 @@ namespace KingmakerGunslinger.Firearms
         private readonly AmmunitionId[] _compatibleAmmunition;
         private readonly HashSet<string> _compatibleValues;
 
+        /// <summary>Two barrels that are loaded and fired one by one, each with its own ammunition.</summary>
+        internal bool SeparateBarrels { get; private set; }
+
         internal FirearmStateRules(int capacity, IEnumerable<AmmunitionId> compatibleAmmunition)
         {
             if (capacity < FirearmDefinition.MinimumCapacity ||
@@ -88,7 +91,7 @@ namespace KingmakerGunslinger.Firearms
                 ReloadAmmunitionProfileCatalog.DragonsBreathCartridge })
                 if (cartridge.IsCompatible(definition))
                     compatible.Add(cartridge.LoadedAmmunition);
-            return new FirearmStateRules(definition.Capacity, compatible);
+            return new FirearmStateRules(definition.Capacity, compatible) { SeparateBarrels = definition.HasTwoBarrels };
         }
 
         internal int CompatibleAmmunitionCount
