@@ -1,0 +1,2501 @@
+{
+ "session": "20270101T220623Z-umm-0.31.1-supplement-modules",
+ "status": "PASS",
+ "machine": "DATA",
+ "sourceSha256": "943519e0ba1bae38a29af97cc704f13b2d14e5ae3fb0317897ae1a53b8cd93fc",
+ "kmtest": null,
+ "candidate": {
+  "mode": "development",
+  "version": "0.0.223",
+  "producerCommit": "edcae03f4b6b95801b4e950cb00c9c71e7124dd7",
+  "packageSha256": "60b0dd358cedb3396ef1003783d73cd4cbe57457a8ac24dc5efbcc6d768c0b69",
+  "dllSha256": "35f534f359e64b76cafa6eb4a62d27c64fc9e27a6aedf830e1f2ce2f5497ee8d",
+  "dllMvid": "cdf5f524-5bbb-4412-a7a6-4c52d62fb798"
+ },
+ "stagedMods": {
+  "CallOfTheWild": {
+   "version": "1.14.4c-2.1",
+   "dllSha256": "4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915"
+  },
+  "ZFavoredClass": {
+   "version": "1.3.1",
+   "dllSha256": "dcd3adf98d1a04c30d772381e7c56ce4beff35a98bcea165aff206a2f0aac26c"
+  },
+  "CraftMagicItemsSupplement": {
+   "version": "1.2.0",
+   "dllSha256": "9e11c57215ea2cd027b6983e00ff6506b4f135b8699f1e08a548f2e110f01d9f"
+  },
+  "KingmakerGunslinger": {
+   "dllSha256": "35f534f359e64b76cafa6eb4a62d27c64fc9e27a6aedf830e1f2ce2f5497ee8d"
+  },
+  "KmgLoaderCompatHarness": {
+   "dllSha256": "eb2e7c55ff36e11233c9e6712acfc7b02aee07926c2651f20ce888acbe3922c9"
+  }
+ },
+ "loader": {
+  "unityModManager": "0.31.1",
+  "harmony": "2.3.1.1",
+  "files": {
+   "0Harmony-1.2.dll": "e6bf807993cace95c4c45d126fe2f85a10346bec4f3ee589cb7e63138072312d",
+   "0Harmony.dll": "5f7ad0df1eb08e81f66d4006d3a9e5cb40fc05e381f36d7bd0513f334f6a251f",
+   "0Harmony12.dll": "aa1cd48317254985d8b700cc74953477d1b40c3022ce9aa4c95ed2b8327e1292",
+   "Config.xml": "12d1609e57ac027e1635df01b3af41318b9c8685e2f7a262cb504542288466a1",
+   "dnlib.dll": "54c7968cfbdda0e9fddfa0f844d2dbef3bb3a5a4d2d7462d5413eac3fd0614ca",
+   "UnityModManager.dll": "2e038ff23ab01d538dfef792096e1f5c04802d1edac3660db20d0d54c167c2c4",
+   "UnityModManager.xml": "ba4af8d434406d027ff8c4b6abce6898a0dba2f86b668bd242471880e3545d16",
+   "winhttp.dll": "7e90398dd7154b41f76e0524aedb795a7bcbe2ed9a14e4ceee214235aa04e442",
+   "doorstop_config.ini": "ba2b102a596ac7da571bbf5f22af49abdaac517b35d67a7da759371be309c9f4"
+  }
+ },
+ "restoration": {
+  "runtimeLease": "runtime-20270101T220636Z-f49fbd24bd404730ac34d8f5f9211382",
+  "transactionId": "a738e3e52e3e4b99b582ab01f8150665",
+  "ownership": "completed",
+  "registryRestored": true,
+  "ownerIntegrity": "verified",
+  "ownerSavesUnchanged": true,
+  "ownerInstallUnchanged": true,
+  "transactionSucceeded": true,
+  "hostConflict": null
+ },
+ "launches": [
+  {
+   "launch": "01-gunslinger-off",
+   "verdict": "PASS",
+   "seconds": 125,
+   "problems": [],
+   "loader": {
+    "unityModManager": "0.31.1.0",
+    "harmony12": "1.2.0.1",
+    "harmony2": [
+     "2.3.1.1"
+    ]
+   },
+   "modsInLoadOrder": [
+    {
+     "id": "CallOfTheWild",
+     "version": "1.14.4c-2.1",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "CallOfTheWild.Main.Load",
+     "mvid": "8caab254-aacf-4811-8093-44b9184e6e53",
+     "sha256": "4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915"
+    },
+    {
+     "id": "CraftMagicItemsSupplement",
+     "version": "1.2.0",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "CraftMagicItems.Main.Load",
+     "mvid": "5d7629a9-8a07-4052-8201-4144da35dd0c",
+     "sha256": "9e11c57215ea2cd027b6983e00ff6506b4f135b8699f1e08a548f2e110f01d9f"
+    },
+    {
+     "id": "KingmakerGunslinger",
+     "version": "0.0.223",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "KingmakerGunslinger.Main.Load",
+     "mvid": "cdf5f524-5bbb-4412-a7a6-4c52d62fb798",
+     "sha256": "35f534f359e64b76cafa6eb4a62d27c64fc9e27a6aedf830e1f2ce2f5497ee8d"
+    },
+    {
+     "id": "KmgLoaderCompatHarness",
+     "version": "0.1.0",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "KmgLoaderCompatHarness.HarnessMain.Load",
+     "mvid": "0cf202f9-b2af-408f-8a49-d7ac280185ce",
+     "sha256": "eb2e7c55ff36e11233c9e6712acfc7b02aee07926c2651f20ce888acbe3922c9"
+    },
+    {
+     "id": "ZFavoredClass",
+     "version": "1.3.1",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "ZFavoredClass.Main.Load",
+     "mvid": "3efd38e7-8682-4b4d-8d53-e368a3664919",
+     "sha256": "dcd3adf98d1a04c30d772381e7c56ce4beff35a98bcea165aff206a2f0aac26c"
+    }
+   ],
+   "steps": [
+    {
+     "step": "ummPanel[gunslinger-off](KingmakerGunslinger)",
+     "status": "Done",
+     "failure": null
+    },
+    {
+     "step": "kmgModules[after-save]()",
+     "status": "Done",
+     "failure": null
+    }
+   ],
+   "observations": {
+    "kmgModules_after-save": {
+     "active": {
+      "Gunslinger": true,
+      "AcadamaeGraduate": true,
+      "ShieldOther": true,
+      "ExpandedSummoning": true,
+      "ElvenBranchedSpears": true,
+      "EasternWeapons": true,
+      "BrownFurTransmuter": true,
+      "UrbanBarbarian": true,
+      "BodyguardFeats": true,
+      "ProtectionFromAlignmentControlImmunity": true,
+      "ElementalRaces": true,
+      "MagicCircleSpells": true,
+      "TeleportationSpells": true
+     },
+     "pending": {
+      "Gunslinger": false,
+      "AcadamaeGraduate": true,
+      "ShieldOther": true,
+      "ExpandedSummoning": true,
+      "ElvenBranchedSpears": true,
+      "EasternWeapons": true,
+      "BrownFurTransmuter": true,
+      "UrbanBarbarian": true,
+      "BodyguardFeats": true,
+      "ProtectionFromAlignmentControlImmunity": true,
+      "ElementalRaces": true,
+      "MagicCircleSpells": true,
+      "TeleportationSpells": true
+     },
+     "restartRequired": true,
+     "file": {
+      "schemaVersion": 12,
+      "gunslinger": false,
+      "acadamae-graduate": true,
+      "shield-other": true,
+      "expanded-summoning": true,
+      "elven-branched-spears": true,
+      "eastern-weapons": true,
+      "brown-fur-transmuter": true,
+      "urban-barbarian": true,
+      "bodyguard-feats": true,
+      "protection-from-alignment-control-immunity": true,
+      "elemental-races": true,
+      "teleportation-spells": true,
+      "magic-circle-spells": true,
+      "show-original-summon-elemental": false,
+      "turn-undead": true,
+      "black-tentacles": true
+     },
+     "fileSha256": "c2c4969e9ef11585fc171a34540325433f6c127b15c249596b09247e6dc2a8a0"
+    }
+   },
+   "sources": {
+    "launch-summary.json": "47e515b321185117ce02fe1e5106e9b2dbb7a8a6de79f7d603a56b2e5ffbd23b",
+    "harness/loader-identity.json": "a21c492c6e0e404ec9f2a4a0e77d00d2cada0c975453a123f876f180a9d131ae",
+    "harness/harness-result.json": "3200a78511da554b4a5f9267046bd0127b256b0237a94b8c005b1ddb44e07c81"
+   }
+  },
+  {
+   "launch": "02-gunslinger-off-restarted",
+   "verdict": "PASS",
+   "seconds": 138,
+   "problems": [],
+   "loader": {
+    "unityModManager": "0.31.1.0",
+    "harmony12": "1.2.0.1",
+    "harmony2": [
+     "2.3.1.1"
+    ]
+   },
+   "modsInLoadOrder": [
+    {
+     "id": "CallOfTheWild",
+     "version": "1.14.4c-2.1",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "CallOfTheWild.Main.Load",
+     "mvid": "8caab254-aacf-4811-8093-44b9184e6e53",
+     "sha256": "4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915"
+    },
+    {
+     "id": "CraftMagicItemsSupplement",
+     "version": "1.2.0",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "CraftMagicItems.Main.Load",
+     "mvid": "5d7629a9-8a07-4052-8201-4144da35dd0c",
+     "sha256": "9e11c57215ea2cd027b6983e00ff6506b4f135b8699f1e08a548f2e110f01d9f"
+    },
+    {
+     "id": "KingmakerGunslinger",
+     "version": "0.0.223",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "KingmakerGunslinger.Main.Load",
+     "mvid": "cdf5f524-5bbb-4412-a7a6-4c52d62fb798",
+     "sha256": "35f534f359e64b76cafa6eb4a62d27c64fc9e27a6aedf830e1f2ce2f5497ee8d"
+    },
+    {
+     "id": "KmgLoaderCompatHarness",
+     "version": "0.1.0",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "KmgLoaderCompatHarness.HarnessMain.Load",
+     "mvid": "0cf202f9-b2af-408f-8a49-d7ac280185ce",
+     "sha256": "eb2e7c55ff36e11233c9e6712acfc7b02aee07926c2651f20ce888acbe3922c9"
+    },
+    {
+     "id": "ZFavoredClass",
+     "version": "1.3.1",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "ZFavoredClass.Main.Load",
+     "mvid": "3efd38e7-8682-4b4d-8d53-e368a3664919",
+     "sha256": "dcd3adf98d1a04c30d772381e7c56ce4beff35a98bcea165aff206a2f0aac26c"
+    }
+   ],
+   "steps": [
+    {
+     "step": "kmgModules[restarted](Gunslinger=false)",
+     "status": "Done",
+     "failure": null
+    },
+    {
+     "step": "kmgDeedLifecycle[craftedEligibility](craftedEligibility)",
+     "status": "Done",
+     "failure": null
+    },
+    {
+     "step": "kmgDeedLifecycle[craftedProviderSwitch](craftedProviderSwitch)",
+     "status": "Done",
+     "failure": null
+    },
+    {
+     "step": "ummPanel[gunslinger-on](KingmakerGunslinger)",
+     "status": "Done",
+     "failure": null
+    },
+    {
+     "step": "kmgModules[after-second-save](Gunslinger=false)",
+     "status": "Done",
+     "failure": null
+    }
+   ],
+   "observations": {
+    "kmgModules_restarted": {
+     "active": {
+      "Gunslinger": false,
+      "AcadamaeGraduate": true,
+      "ShieldOther": true,
+      "ExpandedSummoning": true,
+      "ElvenBranchedSpears": true,
+      "EasternWeapons": true,
+      "BrownFurTransmuter": true,
+      "UrbanBarbarian": true,
+      "BodyguardFeats": true,
+      "ProtectionFromAlignmentControlImmunity": true,
+      "ElementalRaces": true,
+      "MagicCircleSpells": true,
+      "TeleportationSpells": true
+     },
+     "pending": {
+      "Gunslinger": false,
+      "AcadamaeGraduate": true,
+      "ShieldOther": true,
+      "ExpandedSummoning": true,
+      "ElvenBranchedSpears": true,
+      "EasternWeapons": true,
+      "BrownFurTransmuter": true,
+      "UrbanBarbarian": true,
+      "BodyguardFeats": true,
+      "ProtectionFromAlignmentControlImmunity": true,
+      "ElementalRaces": true,
+      "MagicCircleSpells": true,
+      "TeleportationSpells": true
+     },
+     "restartRequired": false,
+     "file": {
+      "schemaVersion": 12,
+      "gunslinger": false,
+      "acadamae-graduate": true,
+      "shield-other": true,
+      "expanded-summoning": true,
+      "elven-branched-spears": true,
+      "eastern-weapons": true,
+      "brown-fur-transmuter": true,
+      "urban-barbarian": true,
+      "bodyguard-feats": true,
+      "protection-from-alignment-control-immunity": true,
+      "elemental-races": true,
+      "teleportation-spells": true,
+      "magic-circle-spells": true,
+      "show-original-summon-elemental": false,
+      "turn-undead": true,
+      "black-tentacles": true
+     },
+     "fileSha256": "c2c4969e9ef11585fc171a34540325433f6c127b15c249596b09247e6dc2a8a0"
+    },
+    "kmgDeedLifecycle_craftedEligibility": {
+     "script": "craftedEligibility",
+     "gameMode": "Default",
+     "turnBasedSetting": false,
+     "off": "gunslinger",
+     "newItems": {
+      "KMGMagicFirearms": null,
+      "CraftMundaneKMGFirearms": null,
+      "CraftMundaneMartialWeapons": [
+       "KMG_EasternWeapons_Nodachi_Item"
+      ],
+      "CraftMundaneExoticWeapons": [
+       "KMG_EasternWeapons_Wakizashi_Item",
+       "KMG_EasternWeapons_Katana_Item",
+       "KMG_ElvenBranchedSpear_Item"
+      ]
+     },
+     "ownedItems": {
+      "pistol": {
+       "plainListed": false,
+       "listed": true,
+       "button": "Upgrade Pistol to (custom) Pistol for 1500 gold",
+       "labels": [],
+       "thrown": 0,
+       "seenByCraftingMod": null,
+       "said": [
+        "Spent 1500 gold to begin crafting <b>Pistol</b>.",
+        "Lost item: <b>Pistol</b>.",
+        "Received item: <b>Pistol</b>."
+       ],
+       "paid": 1500,
+       "made": 1
+      },
+      "advancedRifle": {
+       "plainListed": false,
+       "listed": true,
+       "button": "Upgrade Advanced Rifle to (custom) Advanced Rifle for 1500 gold",
+       "labels": [],
+       "thrown": 0,
+       "seenByCraftingMod": null,
+       "said": [
+        "Spent 1500 gold to begin crafting <b>Advanced Rifle</b>.",
+        "Lost item: <b>Advanced Rifle</b>.",
+        "Received item: <b>Advanced Rifle</b>."
+       ],
+       "paid": 1500,
+       "made": 1
+      },
+      "advancedRevolver": {
+       "plainListed": false,
+       "listed": false,
+       "button": null,
+       "labels": [
+        "Advanced Revolver cannot be upgraded."
+       ],
+       "thrown": 0,
+       "seenByCraftingMod": null,
+       "said": [],
+       "paid": 0,
+       "made": 0
+      },
+      "katana": {
+       "listed": true,
+       "button": "Upgrade Katana to (custom) Katana for 575 gold",
+       "labels": [],
+       "thrown": 0,
+       "seenByCraftingMod": null,
+       "said": [
+        "Spent 575 gold to begin crafting <b>Katana</b>.",
+        "Lost item: <b>Katana</b>.",
+        "Received item: <b>Katana</b>."
+       ],
+       "paid": 575,
+       "made": 1
+      },
+      "spear": {
+       "listed": true,
+       "button": "Upgrade Elven Branched Spear to (custom) Elven Branched Spear for 575 gold",
+       "labels": [],
+       "thrown": 0,
+       "seenByCraftingMod": null,
+       "said": [
+        "Spent 575 gold to begin crafting <b>Elven Branched Spear</b>.",
+        "Lost item: <b>Elven Branched Spear</b>.",
+        "Received item: <b>Elven Branched Spear</b>."
+       ],
+       "paid": 575,
+       "made": 1
+      },
+      "namedKatana": {
+       "listed": true,
+       "button": "Upgrade Moonlit Crossing to (custom) Moonlit Crossing for 7500 gold",
+       "labels": [],
+       "thrown": 0,
+       "seenByCraftingMod": null,
+       "said": [
+        "Spent 7500 gold to begin crafting <b>Moonlit Crossing</b>.",
+        "Lost item: <b>Moonlit Crossing</b>.",
+        "Received item: <b>Moonlit Crossing</b>."
+       ],
+       "paid": 7500,
+       "made": 1
+      }
+     },
+     "wrongResults": {
+      "plainIntoNamed": {
+       "button": null,
+       "labels": [
+        "Moonlit Crossing is a named weapon. It can only be upgraded after you find it."
+       ],
+       "thrown": 0,
+       "seenByCraftingMod": null,
+       "said": [],
+       "different": [],
+       "proposed": false
+      },
+      "namedIntoOtherNamed": {
+       "button": null,
+       "labels": [
+        "Moonlit Crossing is a named weapon. It can only be upgraded after you find it."
+       ],
+       "thrown": 0,
+       "seenByCraftingMod": null,
+       "said": [],
+       "different": [],
+       "proposed": false
+      },
+      "namedIntoPlain": {
+       "button": null,
+       "labels": [
+        "Moonlit Crossing would lose its own history, so this is not possible."
+       ],
+       "thrown": 0,
+       "seenByCraftingMod": null,
+       "said": [],
+       "different": [],
+       "proposed": false
+      },
+      "pistolIntoMusket": {
+       "button": null,
+       "labels": [
+        "Pistol cannot become another type of weapon by an upgrade."
+       ],
+       "thrown": 0,
+       "seenByCraftingMod": null,
+       "said": [],
+       "different": [],
+       "proposed": false
+      },
+      "swordIntoPistol": {
+       "button": null,
+       "labels": [
+        "Longsword cannot become another type of weapon by an upgrade."
+       ],
+       "thrown": 0,
+       "seenByCraftingMod": null,
+       "said": [],
+       "different": [],
+       "proposed": false
+      }
+     },
+     "newWeapons": {
+      "named": {
+       "item": "457e6f3694405f27999cf46047fafa52#CraftMagicItems(enchantments=(421e54078b7719d40915ce0672511d0b))",
+       "allowed": false,
+       "button": {
+        "button": null,
+        "labels": [
+         "Moonlit Crossing is a named weapon. It can only be upgraded after you find it."
+        ],
+        "thrown": 0,
+        "seenByCraftingMod": null,
+        "said": [],
+        "paid": 0,
+        "different": [],
+        "made": 0
+       },
+       "delivery": {
+        "different": [],
+        "made": 0
+       },
+       "timedOrder": {
+        "note": "Moonlit Crossing is a named weapon. It can only be upgraded after you find it. The project is kept; you can cancel it for a refund.",
+        "said": [
+         "<b><color=#800501>Hedwirg</color></b> is below caster level 1, raising the crafting DC by 5.",
+         "<b><color=#800501>Hedwirg</color></b> made 1625 progress of 1 remaining towards completing <b>Moonlit Crossing</b>.",
+         "Moonlit Crossing is a named weapon. It can only be upgraded after you find it. The project is kept; you can cancel it for a refund."
+        ],
+        "kept": true,
+        "different": [],
+        "made": 0,
+        "refund": 120
+       }
+      },
+      "namedSunder": {
+       "item": "5867c9be30e15d3a8a22e0f442959d03#CraftMagicItems(enchantments=(421e54078b7719d40915ce0672511d0b))",
+       "allowed": false,
+       "button": {
+        "button": null,
+        "labels": [
+         "Mountain-Sunder is a named weapon. It can only be upgraded after you find it."
+        ],
+        "thrown": 0,
+        "seenByCraftingMod": null,
+        "said": [],
+        "paid": 0,
+        "different": [],
+        "made": 0
+       },
+       "delivery": {
+        "different": [],
+        "made": 0
+       },
+       "timedOrder": {
+        "note": "Mountain-Sunder is a named weapon. It can only be upgraded after you find it. The project is kept; you can cancel it for a refund.",
+        "said": [
+         "<b><color=#800501>Hedwirg</color></b> is below caster level 1, raising the crafting DC by 5.",
+         "<b><color=#800501>Hedwirg</color></b> made 1625 progress of 1 remaining towards completing <b>Mountain-Sunder</b>.",
+         "Mountain-Sunder is a named weapon. It can only be upgraded after you find it. The project is kept; you can cancel it for a refund."
+        ],
+        "kept": true,
+        "different": [],
+        "made": 0,
+        "refund": 120
+       }
+      },
+      "advancedRevolver": {
+       "item": "8ed461fbcc154c51b07e5549211e9f5e#CraftMagicItems(enchantments=(d42fc23b92c640846ac137dc26e000d4))",
+       "allowed": false,
+       "button": {
+        "button": null,
+        "labels": [
+         "Advanced Revolver cannot be crafted."
+        ],
+        "thrown": 0,
+        "seenByCraftingMod": null,
+        "said": [],
+        "paid": 0,
+        "different": [],
+        "made": 0
+       },
+       "delivery": {
+        "different": [],
+        "made": 0
+       },
+       "timedOrder": {
+        "note": "Advanced Revolver cannot be crafted. The project is kept; you can cancel it for a refund.",
+        "said": [
+         "<b><color=#800501>Hedwirg</color></b> is below caster level 1, raising the crafting DC by 5.",
+         "<b><color=#800501>Hedwirg</color></b> made 1625 progress of 1 remaining towards completing <b>Advanced Revolver</b>.",
+         "Advanced Revolver cannot be crafted. The project is kept; you can cancel it for a refund."
+        ],
+        "kept": true,
+        "different": [],
+        "made": 0,
+        "refund": 120
+       }
+      },
+      "advancedRifle": {
+       "item": "a267e7bbc10e425f8adb87844d572b29#CraftMagicItems(enchantments=(d42fc23b92c640846ac137dc26e000d4))",
+       "allowed": false,
+       "button": {
+        "button": null,
+        "labels": [
+         "Advanced Rifle cannot be crafted."
+        ],
+        "thrown": 0,
+        "seenByCraftingMod": null,
+        "said": [],
+        "paid": 0,
+        "different": [],
+        "made": 0
+       },
+       "delivery": {
+        "different": [],
+        "made": 0
+       },
+       "timedOrder": {
+        "note": "Advanced Rifle cannot be crafted. The project is kept; you can cancel it for a refund.",
+        "said": [
+         "<b><color=#800501>Hedwirg</color></b> is below caster level 1, raising the crafting DC by 5.",
+         "<b><color=#800501>Hedwirg</color></b> made 1625 progress of 1 remaining towards completing <b>Advanced Rifle</b>.",
+         "Advanced Rifle cannot be crafted. The project is kept; you can cancel it for a refund."
+        ],
+        "kept": true,
+        "different": [],
+        "made": 0,
+        "refund": 120
+       }
+      },
+      "pistol": {
+       "item": "a303d71d244640959827e9464df5a867#CraftMagicItems(enchantments=(d42fc23b92c640846ac137dc26e000d4))",
+       "allowed": false,
+       "button": {
+        "button": null,
+        "labels": [
+         "Pistol cannot be crafted."
+        ],
+        "thrown": 0,
+        "seenByCraftingMod": null,
+        "said": [],
+        "paid": 0,
+        "different": [],
+        "made": 0
+       },
+       "delivery": {
+        "different": [],
+        "made": 0
+       },
+       "timedOrder": {
+        "note": "Pistol cannot be crafted. The project is kept; you can cancel it for a refund.",
+        "said": [
+         "<b><color=#800501>Hedwirg</color></b> is below caster level 1, raising the crafting DC by 5.",
+         "<b><color=#800501>Hedwirg</color></b> made 1625 progress of 1 remaining towards completing <b>Pistol</b>.",
+         "Pistol cannot be crafted. The project is kept; you can cancel it for a refund."
+        ],
+        "kept": true,
+        "different": [],
+        "made": 0,
+        "refund": 120
+       }
+      },
+      "katana": {
+       "item": "aba40a9e8302b31e4daa2acf6ab48a46#CraftMagicItems(enchantments=(d42fc23b92c640846ac137dc26e000d4))",
+       "allowed": true,
+       "button": {
+        "button": "Craft (custom) Katana for 587 gold",
+        "labels": [],
+        "thrown": 0,
+        "seenByCraftingMod": null,
+        "said": [
+         "Spent 587 gold to begin crafting <b>Katana</b>.",
+         "Received item: <b>Katana</b>."
+        ],
+        "paid": 587,
+        "different": [
+         "money -587",
+         "bag or its order",
+         "item records:  -> aba40a9e8302b31e4daa2acf6ab48a46#CraftMagicItems(enchantments=(d42fc23b92c640846ac137dc26e000d4)) x1 @2 t432331070000"
+        ],
+        "made": 1
+       },
+       "delivery": {
+        "different": [
+         "bag or its order",
+         "item records:  -> aba40a9e8302b31e4daa2acf6ab48a46#CraftMagicItems(enchantments=(d42fc23b92c640846ac137dc26e000d4)) x1 @2 t432331070000"
+        ],
+        "made": 1
+       },
+       "timedOrder": {
+        "note": null,
+        "said": [
+         "<b><color=#800501>Hedwirg</color></b> is below caster level 1, raising the crafting DC by 5.",
+         "<b><color=#800501>Hedwirg</color></b> made 1625 progress of 1 remaining towards completing <b>Katana</b>.",
+         "Received item: <b>Katana</b>.",
+         "<b><color=#800501>Hedwirg</color></b> has completed crafting <b>Katana</b>!"
+        ],
+        "kept": false,
+        "different": [
+         "bag or its order",
+         "projects",
+         "creation list",
+         "item records:  -> aba40a9e8302b31e4daa2acf6ab48a46#CraftMagicItems(enchantments=(d42fc23b92c640846ac137dc26e000d4)) x1 @2 t432331070000"
+        ],
+        "made": 1
+       }
+      },
+      "spear": {
+       "item": "6edc216d68810960f85417237748b042#CraftMagicItems(enchantments=(d42fc23b92c640846ac137dc26e000d4))",
+       "allowed": true,
+       "button": {
+        "button": "Craft (custom) Elven Branched Spear for 580 gold",
+        "labels": [],
+        "thrown": 0,
+        "seenByCraftingMod": null,
+        "said": [
+         "Spent 580 gold to begin crafting <b>Elven Branched Spear</b>.",
+         "Received item: <b>Elven Branched Spear</b>."
+        ],
+        "paid": 580,
+        "different": [
+         "money -580",
+         "bag or its order",
+         "item records:  -> 6edc216d68810960f85417237748b042#CraftMagicItems(enchantments=(d42fc23b92c640846ac137dc26e000d4)) x1 @2 t432331450000"
+        ],
+        "made": 1
+       },
+       "delivery": {
+        "different": [
+         "bag or its order",
+         "item records:  -> 6edc216d68810960f85417237748b042#CraftMagicItems(enchantments=(d42fc23b92c640846ac137dc26e000d4)) x1 @2 t432331450000"
+        ],
+        "made": 1
+       },
+       "timedOrder": {
+        "note": null,
+        "said": [
+         "<b><color=#800501>Hedwirg</color></b> is below caster level 1, raising the crafting DC by 5.",
+         "<b><color=#800501>Hedwirg</color></b> made 1625 progress of 1 remaining towards completing <b>Elven Branched Spear</b>.",
+         "Received item: <b>Elven Branched Spear</b>.",
+         "<b><color=#800501>Hedwirg</color></b> has completed crafting <b>Elven Branched Spear</b>!"
+        ],
+        "kept": false,
+        "different": [
+         "bag or its order",
+         "projects",
+         "creation list",
+         "item records:  -> 6edc216d68810960f85417237748b042#CraftMagicItems(enchantments=(d42fc23b92c640846ac137dc26e000d4)) x1 @2 t432331450000"
+        ],
+        "made": 1
+       }
+      }
+     },
+     "pausesLifted": 1,
+     "gameModeAtEnd": "Default",
+     "findings": [],
+     "turnBasedCombat": false
+    },
+    "kmgDeedLifecycle_craftedProviderSwitch": {
+     "script": "craftedProviderSwitch",
+     "gameMode": "Pause",
+     "turnBasedSetting": false,
+     "providerSwitch": {
+      "provider": "CraftMagicItemsSupplement 1.2.0",
+      "before": {
+       "state": "Active",
+       "types": 1,
+       "bases": 4,
+       "recipes": 80
+      },
+      "off1": {
+       "state": "InstalledDisabled",
+       "types": 0,
+       "bases": 0,
+       "recipes": 0
+      },
+      "on1": {
+       "state": "Active",
+       "types": 1,
+       "bases": 4,
+       "recipes": 80
+      },
+      "off2": {
+       "state": "InstalledDisabled",
+       "types": 0,
+       "bases": 0,
+       "recipes": 0
+      },
+      "on2": {
+       "state": "Active",
+       "types": 1,
+       "bases": 4,
+       "recipes": 80
+      },
+      "offeredByModule": {
+       "gunslinger": false,
+       "eastern": true,
+       "spears": true
+      },
+      "katanaOffered": true,
+      "ownedKatana": "aba40a9e8302b31e4daa2acf6ab48a46#CraftMagicItems(enchantments=(d42fc23b92c640846ac137dc26e000d4))"
+     },
+     "pausesLifted": 0,
+     "gameModeAtEnd": "Pause",
+     "findings": [],
+     "turnBasedCombat": false
+    },
+    "kmgModules_after-second-save": {
+     "active": {
+      "Gunslinger": false,
+      "AcadamaeGraduate": true,
+      "ShieldOther": true,
+      "ExpandedSummoning": true,
+      "ElvenBranchedSpears": true,
+      "EasternWeapons": true,
+      "BrownFurTransmuter": true,
+      "UrbanBarbarian": true,
+      "BodyguardFeats": true,
+      "ProtectionFromAlignmentControlImmunity": true,
+      "ElementalRaces": true,
+      "MagicCircleSpells": true,
+      "TeleportationSpells": true
+     },
+     "pending": {
+      "Gunslinger": true,
+      "AcadamaeGraduate": true,
+      "ShieldOther": true,
+      "ExpandedSummoning": true,
+      "ElvenBranchedSpears": true,
+      "EasternWeapons": true,
+      "BrownFurTransmuter": true,
+      "UrbanBarbarian": true,
+      "BodyguardFeats": true,
+      "ProtectionFromAlignmentControlImmunity": true,
+      "ElementalRaces": true,
+      "MagicCircleSpells": true,
+      "TeleportationSpells": true
+     },
+     "restartRequired": true,
+     "file": {
+      "schemaVersion": 12,
+      "gunslinger": true,
+      "acadamae-graduate": true,
+      "shield-other": true,
+      "expanded-summoning": true,
+      "elven-branched-spears": true,
+      "eastern-weapons": true,
+      "brown-fur-transmuter": true,
+      "urban-barbarian": true,
+      "bodyguard-feats": true,
+      "protection-from-alignment-control-immunity": true,
+      "elemental-races": true,
+      "teleportation-spells": true,
+      "magic-circle-spells": true,
+      "show-original-summon-elemental": false,
+      "turn-undead": true,
+      "black-tentacles": true
+     },
+     "fileSha256": "1d6fd777fec6d0a851a8424f10ed19657b585eee8a3d2e69ffe8ee568a87d7bc"
+    }
+   },
+   "sources": {
+    "launch-summary.json": "1df84ecdce420abff8a7b69ea2b26dec74c34543b84986b4e8ce7480d3b1d568",
+    "harness/loader-identity.json": "f30e3fcd25b2b85eb46401c018af1bf2c06d3639bc2c555fb7d96194f1725a4c",
+    "harness/harness-result.json": "e16b04fac04bb9b3c8637f39102d412bc4527cb8cf5c54f233b0937ec204411c"
+   }
+  },
+  {
+   "launch": "03-eastern-off",
+   "verdict": "PASS",
+   "seconds": 135,
+   "problems": [],
+   "loader": {
+    "unityModManager": "0.31.1.0",
+    "harmony12": "1.2.0.1",
+    "harmony2": [
+     "2.3.1.1"
+    ]
+   },
+   "modsInLoadOrder": [
+    {
+     "id": "CallOfTheWild",
+     "version": "1.14.4c-2.1",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "CallOfTheWild.Main.Load",
+     "mvid": "8caab254-aacf-4811-8093-44b9184e6e53",
+     "sha256": "4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915"
+    },
+    {
+     "id": "CraftMagicItemsSupplement",
+     "version": "1.2.0",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "CraftMagicItems.Main.Load",
+     "mvid": "5d7629a9-8a07-4052-8201-4144da35dd0c",
+     "sha256": "9e11c57215ea2cd027b6983e00ff6506b4f135b8699f1e08a548f2e110f01d9f"
+    },
+    {
+     "id": "KingmakerGunslinger",
+     "version": "0.0.223",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "KingmakerGunslinger.Main.Load",
+     "mvid": "cdf5f524-5bbb-4412-a7a6-4c52d62fb798",
+     "sha256": "35f534f359e64b76cafa6eb4a62d27c64fc9e27a6aedf830e1f2ce2f5497ee8d"
+    },
+    {
+     "id": "KmgLoaderCompatHarness",
+     "version": "0.1.0",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "KmgLoaderCompatHarness.HarnessMain.Load",
+     "mvid": "0cf202f9-b2af-408f-8a49-d7ac280185ce",
+     "sha256": "eb2e7c55ff36e11233c9e6712acfc7b02aee07926c2651f20ce888acbe3922c9"
+    },
+    {
+     "id": "ZFavoredClass",
+     "version": "1.3.1",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "ZFavoredClass.Main.Load",
+     "mvid": "3efd38e7-8682-4b4d-8d53-e368a3664919",
+     "sha256": "dcd3adf98d1a04c30d772381e7c56ce4beff35a98bcea165aff206a2f0aac26c"
+    }
+   ],
+   "steps": [
+    {
+     "step": "ummPanel[eastern-off](KingmakerGunslinger)",
+     "status": "Done",
+     "failure": null
+    },
+    {
+     "step": "kmgModules[after-save]()",
+     "status": "Done",
+     "failure": null
+    }
+   ],
+   "observations": {
+    "kmgModules_after-save": {
+     "active": {
+      "Gunslinger": true,
+      "AcadamaeGraduate": true,
+      "ShieldOther": true,
+      "ExpandedSummoning": true,
+      "ElvenBranchedSpears": true,
+      "EasternWeapons": true,
+      "BrownFurTransmuter": true,
+      "UrbanBarbarian": true,
+      "BodyguardFeats": true,
+      "ProtectionFromAlignmentControlImmunity": true,
+      "ElementalRaces": true,
+      "MagicCircleSpells": true,
+      "TeleportationSpells": true
+     },
+     "pending": {
+      "Gunslinger": true,
+      "AcadamaeGraduate": true,
+      "ShieldOther": true,
+      "ExpandedSummoning": true,
+      "ElvenBranchedSpears": true,
+      "EasternWeapons": false,
+      "BrownFurTransmuter": true,
+      "UrbanBarbarian": true,
+      "BodyguardFeats": true,
+      "ProtectionFromAlignmentControlImmunity": true,
+      "ElementalRaces": true,
+      "MagicCircleSpells": true,
+      "TeleportationSpells": true
+     },
+     "restartRequired": true,
+     "file": {
+      "schemaVersion": 12,
+      "gunslinger": true,
+      "acadamae-graduate": true,
+      "shield-other": true,
+      "expanded-summoning": true,
+      "elven-branched-spears": true,
+      "eastern-weapons": false,
+      "brown-fur-transmuter": true,
+      "urban-barbarian": true,
+      "bodyguard-feats": true,
+      "protection-from-alignment-control-immunity": true,
+      "elemental-races": true,
+      "teleportation-spells": true,
+      "magic-circle-spells": true,
+      "show-original-summon-elemental": false,
+      "turn-undead": true,
+      "black-tentacles": true
+     },
+     "fileSha256": "8ed6a9035a99536b2177cd00bdfaafdf5bc4cce5261b3e5bd63927cfb1e4870e"
+    }
+   },
+   "sources": {
+    "launch-summary.json": "45c6cf46e26acb43aa59075c907d308973f945cb2034a6a2af1f769de56dd11a",
+    "harness/loader-identity.json": "6ece38cd149097acab82765bd6c33b7314928f3b70f8cb1d6f345c5b236085a1",
+    "harness/harness-result.json": "e1c054b29af6c084b4d4c49e248110bba111de0cd7f5c7a6e22b38661c8567db"
+   }
+  },
+  {
+   "launch": "04-eastern-off-restarted",
+   "verdict": "PASS",
+   "seconds": 171,
+   "problems": [],
+   "loader": {
+    "unityModManager": "0.31.1.0",
+    "harmony12": "1.2.0.1",
+    "harmony2": [
+     "2.3.1.1"
+    ]
+   },
+   "modsInLoadOrder": [
+    {
+     "id": "CallOfTheWild",
+     "version": "1.14.4c-2.1",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "CallOfTheWild.Main.Load",
+     "mvid": "8caab254-aacf-4811-8093-44b9184e6e53",
+     "sha256": "4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915"
+    },
+    {
+     "id": "CraftMagicItemsSupplement",
+     "version": "1.2.0",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "CraftMagicItems.Main.Load",
+     "mvid": "5d7629a9-8a07-4052-8201-4144da35dd0c",
+     "sha256": "9e11c57215ea2cd027b6983e00ff6506b4f135b8699f1e08a548f2e110f01d9f"
+    },
+    {
+     "id": "KingmakerGunslinger",
+     "version": "0.0.223",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "KingmakerGunslinger.Main.Load",
+     "mvid": "cdf5f524-5bbb-4412-a7a6-4c52d62fb798",
+     "sha256": "35f534f359e64b76cafa6eb4a62d27c64fc9e27a6aedf830e1f2ce2f5497ee8d"
+    },
+    {
+     "id": "KmgLoaderCompatHarness",
+     "version": "0.1.0",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "KmgLoaderCompatHarness.HarnessMain.Load",
+     "mvid": "0cf202f9-b2af-408f-8a49-d7ac280185ce",
+     "sha256": "eb2e7c55ff36e11233c9e6712acfc7b02aee07926c2651f20ce888acbe3922c9"
+    },
+    {
+     "id": "ZFavoredClass",
+     "version": "1.3.1",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "ZFavoredClass.Main.Load",
+     "mvid": "3efd38e7-8682-4b4d-8d53-e368a3664919",
+     "sha256": "dcd3adf98d1a04c30d772381e7c56ce4beff35a98bcea165aff206a2f0aac26c"
+    }
+   ],
+   "steps": [
+    {
+     "step": "kmgModules[restarted](EasternWeapons=false)",
+     "status": "Done",
+     "failure": null
+    },
+    {
+     "step": "kmgDeedLifecycle[craftedEligibility](craftedEligibility)",
+     "status": "Done",
+     "failure": null
+    },
+    {
+     "step": "kmgDeedLifecycle[craftedProviderSwitch](craftedProviderSwitch)",
+     "status": "Done",
+     "failure": null
+    },
+    {
+     "step": "ummPanel[eastern-on](KingmakerGunslinger)",
+     "status": "Done",
+     "failure": null
+    },
+    {
+     "step": "kmgModules[after-second-save](EasternWeapons=false)",
+     "status": "Done",
+     "failure": null
+    }
+   ],
+   "observations": {
+    "kmgModules_restarted": {
+     "active": {
+      "Gunslinger": true,
+      "AcadamaeGraduate": true,
+      "ShieldOther": true,
+      "ExpandedSummoning": true,
+      "ElvenBranchedSpears": true,
+      "EasternWeapons": false,
+      "BrownFurTransmuter": true,
+      "UrbanBarbarian": true,
+      "BodyguardFeats": true,
+      "ProtectionFromAlignmentControlImmunity": true,
+      "ElementalRaces": true,
+      "MagicCircleSpells": true,
+      "TeleportationSpells": true
+     },
+     "pending": {
+      "Gunslinger": true,
+      "AcadamaeGraduate": true,
+      "ShieldOther": true,
+      "ExpandedSummoning": true,
+      "ElvenBranchedSpears": true,
+      "EasternWeapons": false,
+      "BrownFurTransmuter": true,
+      "UrbanBarbarian": true,
+      "BodyguardFeats": true,
+      "ProtectionFromAlignmentControlImmunity": true,
+      "ElementalRaces": true,
+      "MagicCircleSpells": true,
+      "TeleportationSpells": true
+     },
+     "restartRequired": false,
+     "file": {
+      "schemaVersion": 12,
+      "gunslinger": true,
+      "acadamae-graduate": true,
+      "shield-other": true,
+      "expanded-summoning": true,
+      "elven-branched-spears": true,
+      "eastern-weapons": false,
+      "brown-fur-transmuter": true,
+      "urban-barbarian": true,
+      "bodyguard-feats": true,
+      "protection-from-alignment-control-immunity": true,
+      "elemental-races": true,
+      "teleportation-spells": true,
+      "magic-circle-spells": true,
+      "show-original-summon-elemental": false,
+      "turn-undead": true,
+      "black-tentacles": true
+     },
+     "fileSha256": "8ed6a9035a99536b2177cd00bdfaafdf5bc4cce5261b3e5bd63927cfb1e4870e"
+    },
+    "kmgDeedLifecycle_craftedEligibility": {
+     "script": "craftedEligibility",
+     "gameMode": "Default",
+     "turnBasedSetting": false,
+     "off": "eastern",
+     "newItems": {
+      "KMGMagicFirearms": [
+       "KMG_EarlyPistol_Item",
+       "KMG_EarlyMusket_Item",
+       "KMG_EarlyBlunderbuss_Item"
+      ],
+      "CraftMundaneKMGFirearms": [
+       "KMG_EarlyPistol_Item",
+       "KMG_EarlyMusket_Item",
+       "KMG_EarlyBlunderbuss_Item"
+      ],
+      "CraftMundaneMartialWeapons": [],
+      "CraftMundaneExoticWeapons": [
+       "KMG_ElvenBranchedSpear_Item"
+      ]
+     },
+     "ownedItems": {
+      "pistol": {
+       "plainListed": false,
+       "listed": true,
+       "button": "Upgrade Pistol to (custom) Pistol for 1500 gold",
+       "labels": [],
+       "thrown": 0,
+       "seenByCraftingMod": null,
+       "said": [
+        "Spent 1500 gold to begin crafting <b>Pistol</b>.",
+        "Lost item: <b>Pistol</b>.",
+        "Received item: <b>Pistol</b>."
+       ],
+       "paid": 1500,
+       "made": 1
+      },
+      "advancedRifle": {
+       "plainListed": false,
+       "listed": true,
+       "button": "Upgrade Advanced Rifle to (custom) Advanced Rifle for 1500 gold",
+       "labels": [],
+       "thrown": 0,
+       "seenByCraftingMod": null,
+       "said": [
+        "Spent 1500 gold to begin crafting <b>Advanced Rifle</b>.",
+        "Lost item: <b>Advanced Rifle</b>.",
+        "Received item: <b>Advanced Rifle</b>."
+       ],
+       "paid": 1500,
+       "made": 1
+      },
+      "advancedRevolver": {
+       "plainListed": false,
+       "listed": false,
+       "button": null,
+       "labels": [
+        "Advanced Revolver cannot be upgraded."
+       ],
+       "thrown": 0,
+       "seenByCraftingMod": null,
+       "said": [],
+       "paid": 0,
+       "made": 0
+      },
+      "katana": {
+       "listed": true,
+       "button": "Upgrade Katana to (custom) Katana for 575 gold",
+       "labels": [],
+       "thrown": 0,
+       "seenByCraftingMod": null,
+       "said": [
+        "Spent 575 gold to begin crafting <b>Katana</b>.",
+        "Lost item: <b>Katana</b>.",
+        "Received item: <b>Katana</b>."
+       ],
+       "paid": 575,
+       "made": 1
+      },
+      "spear": {
+       "listed": true,
+       "button": "Upgrade Elven Branched Spear to (custom) Elven Branched Spear for 575 gold",
+       "labels": [],
+       "thrown": 0,
+       "seenByCraftingMod": null,
+       "said": [
+        "Spent 575 gold to begin crafting <b>Elven Branched Spear</b>.",
+        "Lost item: <b>Elven Branched Spear</b>.",
+        "Received item: <b>Elven Branched Spear</b>."
+       ],
+       "paid": 575,
+       "made": 1
+      },
+      "namedKatana": {
+       "listed": true,
+       "button": "Upgrade Moonlit Crossing to (custom) Moonlit Crossing for 7500 gold",
+       "labels": [],
+       "thrown": 0,
+       "seenByCraftingMod": null,
+       "said": [
+        "Spent 7500 gold to begin crafting <b>Moonlit Crossing</b>.",
+        "Lost item: <b>Moonlit Crossing</b>.",
+        "Received item: <b>Moonlit Crossing</b>."
+       ],
+       "paid": 7500,
+       "made": 1
+      }
+     },
+     "wrongResults": {
+      "plainIntoNamed": {
+       "button": null,
+       "labels": [
+        "Moonlit Crossing is a named weapon. It can only be upgraded after you find it."
+       ],
+       "thrown": 0,
+       "seenByCraftingMod": null,
+       "said": [],
+       "different": [],
+       "proposed": false
+      },
+      "namedIntoOtherNamed": {
+       "button": null,
+       "labels": [
+        "Moonlit Crossing is a named weapon. It can only be upgraded after you find it."
+       ],
+       "thrown": 0,
+       "seenByCraftingMod": null,
+       "said": [],
+       "different": [],
+       "proposed": false
+      },
+      "namedIntoPlain": {
+       "button": null,
+       "labels": [
+        "Moonlit Crossing would lose its own history, so this is not possible."
+       ],
+       "thrown": 0,
+       "seenByCraftingMod": null,
+       "said": [],
+       "different": [],
+       "proposed": false
+      },
+      "pistolIntoMusket": {
+       "button": null,
+       "labels": [
+        "Pistol cannot become another type of weapon by an upgrade."
+       ],
+       "thrown": 0,
+       "seenByCraftingMod": null,
+       "said": [],
+       "different": [],
+       "proposed": false
+      },
+      "swordIntoPistol": {
+       "button": null,
+       "labels": [
+        "Longsword cannot become another type of weapon by an upgrade."
+       ],
+       "thrown": 0,
+       "seenByCraftingMod": null,
+       "said": [],
+       "different": [],
+       "proposed": false
+      }
+     },
+     "newWeapons": {
+      "named": {
+       "item": "457e6f3694405f27999cf46047fafa52#CraftMagicItems(enchantments=(421e54078b7719d40915ce0672511d0b))",
+       "allowed": false,
+       "button": {
+        "button": null,
+        "labels": [
+         "Moonlit Crossing is a named weapon. It can only be upgraded after you find it."
+        ],
+        "thrown": 0,
+        "seenByCraftingMod": null,
+        "said": [],
+        "paid": 0,
+        "different": [],
+        "made": 0
+       },
+       "delivery": {
+        "different": [],
+        "made": 0
+       },
+       "timedOrder": {
+        "note": "Moonlit Crossing is a named weapon. It can only be upgraded after you find it. The project is kept; you can cancel it for a refund.",
+        "said": [
+         "<b><color=#800501>Hedwirg</color></b> is below caster level 1, raising the crafting DC by 5.",
+         "<b><color=#800501>Hedwirg</color></b> made 1625 progress of 1 remaining towards completing <b>Moonlit Crossing</b>.",
+         "Moonlit Crossing is a named weapon. It can only be upgraded after you find it. The project is kept; you can cancel it for a refund."
+        ],
+        "kept": true,
+        "different": [],
+        "made": 0,
+        "refund": 120
+       }
+      },
+      "namedSunder": {
+       "item": "5867c9be30e15d3a8a22e0f442959d03#CraftMagicItems(enchantments=(421e54078b7719d40915ce0672511d0b))",
+       "allowed": false,
+       "button": {
+        "button": null,
+        "labels": [
+         "Mountain-Sunder is a named weapon. It can only be upgraded after you find it."
+        ],
+        "thrown": 0,
+        "seenByCraftingMod": null,
+        "said": [],
+        "paid": 0,
+        "different": [],
+        "made": 0
+       },
+       "delivery": {
+        "different": [],
+        "made": 0
+       },
+       "timedOrder": {
+        "note": "Mountain-Sunder is a named weapon. It can only be upgraded after you find it. The project is kept; you can cancel it for a refund.",
+        "said": [
+         "<b><color=#800501>Hedwirg</color></b> is below caster level 1, raising the crafting DC by 5.",
+         "<b><color=#800501>Hedwirg</color></b> made 1625 progress of 1 remaining towards completing <b>Mountain-Sunder</b>.",
+         "Mountain-Sunder is a named weapon. It can only be upgraded after you find it. The project is kept; you can cancel it for a refund."
+        ],
+        "kept": true,
+        "different": [],
+        "made": 0,
+        "refund": 120
+       }
+      },
+      "advancedRevolver": {
+       "item": "8ed461fbcc154c51b07e5549211e9f5e#CraftMagicItems(enchantments=(d42fc23b92c640846ac137dc26e000d4))",
+       "allowed": false,
+       "button": {
+        "button": null,
+        "labels": [
+         "Advanced Revolver cannot be crafted."
+        ],
+        "thrown": 0,
+        "seenByCraftingMod": null,
+        "said": [],
+        "paid": 0,
+        "different": [],
+        "made": 0
+       },
+       "delivery": {
+        "different": [],
+        "made": 0
+       },
+       "timedOrder": {
+        "note": "Advanced Revolver cannot be crafted. The project is kept; you can cancel it for a refund.",
+        "said": [
+         "<b><color=#800501>Hedwirg</color></b> is below caster level 1, raising the crafting DC by 5.",
+         "<b><color=#800501>Hedwirg</color></b> made 1625 progress of 1 remaining towards completing <b>Advanced Revolver</b>.",
+         "Advanced Revolver cannot be crafted. The project is kept; you can cancel it for a refund."
+        ],
+        "kept": true,
+        "different": [],
+        "made": 0,
+        "refund": 120
+       }
+      },
+      "advancedRifle": {
+       "item": "a267e7bbc10e425f8adb87844d572b29#CraftMagicItems(enchantments=(d42fc23b92c640846ac137dc26e000d4))",
+       "allowed": false,
+       "button": {
+        "button": null,
+        "labels": [
+         "Advanced Rifle cannot be crafted."
+        ],
+        "thrown": 0,
+        "seenByCraftingMod": null,
+        "said": [],
+        "paid": 0,
+        "different": [],
+        "made": 0
+       },
+       "delivery": {
+        "different": [],
+        "made": 0
+       },
+       "timedOrder": {
+        "note": "Advanced Rifle cannot be crafted. The project is kept; you can cancel it for a refund.",
+        "said": [
+         "<b><color=#800501>Hedwirg</color></b> is below caster level 1, raising the crafting DC by 5.",
+         "<b><color=#800501>Hedwirg</color></b> made 1625 progress of 1 remaining towards completing <b>Advanced Rifle</b>.",
+         "Advanced Rifle cannot be crafted. The project is kept; you can cancel it for a refund."
+        ],
+        "kept": true,
+        "different": [],
+        "made": 0,
+        "refund": 120
+       }
+      },
+      "pistol": {
+       "item": "a303d71d244640959827e9464df5a867#CraftMagicItems(enchantments=(d42fc23b92c640846ac137dc26e000d4))",
+       "allowed": true,
+       "button": {
+        "button": "Craft (custom) Pistol for 825 gold",
+        "labels": [],
+        "thrown": 0,
+        "seenByCraftingMod": null,
+        "said": [
+         "Spent 825 gold to begin crafting <b>Pistol</b>.",
+         "Received item: <b>Pistol</b>."
+        ],
+        "paid": 825,
+        "different": [
+         "money -825",
+         "bag or its order",
+         "item records:  -> a303d71d244640959827e9464df5a867#CraftMagicItems(enchantments=(d42fc23b92c640846ac137dc26e000d4)) x1 @2 t432328650000"
+        ],
+        "made": 1
+       },
+       "delivery": {
+        "different": [
+         "bag or its order",
+         "item records:  -> a303d71d244640959827e9464df5a867#CraftMagicItems(enchantments=(d42fc23b92c640846ac137dc26e000d4)) x1 @2 t432328650000"
+        ],
+        "made": 1
+       },
+       "timedOrder": {
+        "note": null,
+        "said": [
+         "<b><color=#800501>Hedwirg</color></b> is below caster level 1, raising the crafting DC by 5.",
+         "<b><color=#800501>Hedwirg</color></b> made 1625 progress of 1 remaining towards completing <b>Pistol</b>.",
+         "Received item: <b>Pistol</b>.",
+         "<b><color=#800501>Hedwirg</color></b> has completed crafting <b>Pistol</b>!"
+        ],
+        "kept": false,
+        "different": [
+         "bag or its order",
+         "projects",
+         "creation list",
+         "item records:  -> a303d71d244640959827e9464df5a867#CraftMagicItems(enchantments=(d42fc23b92c640846ac137dc26e000d4)) x1 @2 t432328650000"
+        ],
+        "made": 1
+       }
+      },
+      "katana": {
+       "item": "aba40a9e8302b31e4daa2acf6ab48a46#CraftMagicItems(enchantments=(d42fc23b92c640846ac137dc26e000d4))",
+       "allowed": false,
+       "button": {
+        "button": null,
+        "labels": [
+         "Katana cannot be crafted."
+        ],
+        "thrown": 0,
+        "seenByCraftingMod": null,
+        "said": [],
+        "paid": 0,
+        "different": [],
+        "made": 0
+       },
+       "delivery": {
+        "different": [],
+        "made": 0
+       },
+       "timedOrder": {
+        "note": "Katana cannot be crafted. The project is kept; you can cancel it for a refund.",
+        "said": [
+         "<b><color=#800501>Hedwirg</color></b> is below caster level 1, raising the crafting DC by 5.",
+         "<b><color=#800501>Hedwirg</color></b> made 1625 progress of 1 remaining towards completing <b>Katana</b>.",
+         "Katana cannot be crafted. The project is kept; you can cancel it for a refund."
+        ],
+        "kept": true,
+        "different": [],
+        "made": 0,
+        "refund": 120
+       }
+      },
+      "spear": {
+       "item": "6edc216d68810960f85417237748b042#CraftMagicItems(enchantments=(d42fc23b92c640846ac137dc26e000d4))",
+       "allowed": true,
+       "button": {
+        "button": "Craft (custom) Elven Branched Spear for 580 gold",
+        "labels": [],
+        "thrown": 0,
+        "seenByCraftingMod": null,
+        "said": [
+         "Spent 580 gold to begin crafting <b>Elven Branched Spear</b>.",
+         "Received item: <b>Elven Branched Spear</b>."
+        ],
+        "paid": 580,
+        "different": [
+         "money -580",
+         "bag or its order",
+         "item records:  -> 6edc216d68810960f85417237748b042#CraftMagicItems(enchantments=(d42fc23b92c640846ac137dc26e000d4)) x1 @2 t432331000000"
+        ],
+        "made": 1
+       },
+       "delivery": {
+        "different": [
+         "bag or its order",
+         "item records:  -> 6edc216d68810960f85417237748b042#CraftMagicItems(enchantments=(d42fc23b92c640846ac137dc26e000d4)) x1 @2 t432331000000"
+        ],
+        "made": 1
+       },
+       "timedOrder": {
+        "note": null,
+        "said": [
+         "<b><color=#800501>Hedwirg</color></b> is below caster level 1, raising the crafting DC by 5.",
+         "<b><color=#800501>Hedwirg</color></b> made 1625 progress of 1 remaining towards completing <b>Elven Branched Spear</b>.",
+         "Received item: <b>Elven Branched Spear</b>.",
+         "<b><color=#800501>Hedwirg</color></b> has completed crafting <b>Elven Branched Spear</b>!"
+        ],
+        "kept": false,
+        "different": [
+         "bag or its order",
+         "projects",
+         "creation list",
+         "item records:  -> 6edc216d68810960f85417237748b042#CraftMagicItems(enchantments=(d42fc23b92c640846ac137dc26e000d4)) x1 @2 t432331000000"
+        ],
+        "made": 1
+       }
+      }
+     },
+     "pausesLifted": 1,
+     "gameModeAtEnd": "Default",
+     "findings": [],
+     "turnBasedCombat": false
+    },
+    "kmgDeedLifecycle_craftedProviderSwitch": {
+     "script": "craftedProviderSwitch",
+     "gameMode": "Pause",
+     "turnBasedSetting": false,
+     "providerSwitch": {
+      "provider": "CraftMagicItemsSupplement 1.2.0",
+      "before": {
+       "state": "Active",
+       "types": 3,
+       "bases": 4,
+       "recipes": 83
+      },
+      "off1": {
+       "state": "InstalledDisabled",
+       "types": 0,
+       "bases": 0,
+       "recipes": 0
+      },
+      "on1": {
+       "state": "Active",
+       "types": 3,
+       "bases": 4,
+       "recipes": 83
+      },
+      "off2": {
+       "state": "InstalledDisabled",
+       "types": 0,
+       "bases": 0,
+       "recipes": 0
+      },
+      "on2": {
+       "state": "Active",
+       "types": 3,
+       "bases": 4,
+       "recipes": 83
+      },
+      "offeredByModule": {
+       "gunslinger": true,
+       "eastern": false,
+       "spears": true
+      },
+      "katanaOffered": false,
+      "ownedKatana": "aba40a9e8302b31e4daa2acf6ab48a46#CraftMagicItems(enchantments=(d42fc23b92c640846ac137dc26e000d4))"
+     },
+     "pausesLifted": 0,
+     "gameModeAtEnd": "Pause",
+     "findings": [],
+     "turnBasedCombat": false
+    },
+    "kmgModules_after-second-save": {
+     "active": {
+      "Gunslinger": true,
+      "AcadamaeGraduate": true,
+      "ShieldOther": true,
+      "ExpandedSummoning": true,
+      "ElvenBranchedSpears": true,
+      "EasternWeapons": false,
+      "BrownFurTransmuter": true,
+      "UrbanBarbarian": true,
+      "BodyguardFeats": true,
+      "ProtectionFromAlignmentControlImmunity": true,
+      "ElementalRaces": true,
+      "MagicCircleSpells": true,
+      "TeleportationSpells": true
+     },
+     "pending": {
+      "Gunslinger": true,
+      "AcadamaeGraduate": true,
+      "ShieldOther": true,
+      "ExpandedSummoning": true,
+      "ElvenBranchedSpears": true,
+      "EasternWeapons": true,
+      "BrownFurTransmuter": true,
+      "UrbanBarbarian": true,
+      "BodyguardFeats": true,
+      "ProtectionFromAlignmentControlImmunity": true,
+      "ElementalRaces": true,
+      "MagicCircleSpells": true,
+      "TeleportationSpells": true
+     },
+     "restartRequired": true,
+     "file": {
+      "schemaVersion": 12,
+      "gunslinger": true,
+      "acadamae-graduate": true,
+      "shield-other": true,
+      "expanded-summoning": true,
+      "elven-branched-spears": true,
+      "eastern-weapons": true,
+      "brown-fur-transmuter": true,
+      "urban-barbarian": true,
+      "bodyguard-feats": true,
+      "protection-from-alignment-control-immunity": true,
+      "elemental-races": true,
+      "teleportation-spells": true,
+      "magic-circle-spells": true,
+      "show-original-summon-elemental": false,
+      "turn-undead": true,
+      "black-tentacles": true
+     },
+     "fileSha256": "1d6fd777fec6d0a851a8424f10ed19657b585eee8a3d2e69ffe8ee568a87d7bc"
+    }
+   },
+   "sources": {
+    "launch-summary.json": "4ad50f2ac6d9ac9129236dfad3d35c4a1c559781964479e63330ba1f9c59910a",
+    "harness/loader-identity.json": "7907683bb2622661f51ed37216619f1b84b8fb7c80e0bd8e0f76bfdae9b397cc",
+    "harness/harness-result.json": "c9a1e705db7e2d3af0488101ccabc1e6a89f75fea67a8fb694402a5fa9c9648f"
+   }
+  },
+  {
+   "launch": "05-spears-off",
+   "verdict": "PASS",
+   "seconds": 130,
+   "problems": [],
+   "loader": {
+    "unityModManager": "0.31.1.0",
+    "harmony12": "1.2.0.1",
+    "harmony2": [
+     "2.3.1.1"
+    ]
+   },
+   "modsInLoadOrder": [
+    {
+     "id": "CallOfTheWild",
+     "version": "1.14.4c-2.1",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "CallOfTheWild.Main.Load",
+     "mvid": "8caab254-aacf-4811-8093-44b9184e6e53",
+     "sha256": "4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915"
+    },
+    {
+     "id": "CraftMagicItemsSupplement",
+     "version": "1.2.0",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "CraftMagicItems.Main.Load",
+     "mvid": "5d7629a9-8a07-4052-8201-4144da35dd0c",
+     "sha256": "9e11c57215ea2cd027b6983e00ff6506b4f135b8699f1e08a548f2e110f01d9f"
+    },
+    {
+     "id": "KingmakerGunslinger",
+     "version": "0.0.223",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "KingmakerGunslinger.Main.Load",
+     "mvid": "cdf5f524-5bbb-4412-a7a6-4c52d62fb798",
+     "sha256": "35f534f359e64b76cafa6eb4a62d27c64fc9e27a6aedf830e1f2ce2f5497ee8d"
+    },
+    {
+     "id": "KmgLoaderCompatHarness",
+     "version": "0.1.0",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "KmgLoaderCompatHarness.HarnessMain.Load",
+     "mvid": "0cf202f9-b2af-408f-8a49-d7ac280185ce",
+     "sha256": "eb2e7c55ff36e11233c9e6712acfc7b02aee07926c2651f20ce888acbe3922c9"
+    },
+    {
+     "id": "ZFavoredClass",
+     "version": "1.3.1",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "ZFavoredClass.Main.Load",
+     "mvid": "3efd38e7-8682-4b4d-8d53-e368a3664919",
+     "sha256": "dcd3adf98d1a04c30d772381e7c56ce4beff35a98bcea165aff206a2f0aac26c"
+    }
+   ],
+   "steps": [
+    {
+     "step": "ummPanel[spears-off](KingmakerGunslinger)",
+     "status": "Done",
+     "failure": null
+    },
+    {
+     "step": "kmgModules[after-save]()",
+     "status": "Done",
+     "failure": null
+    }
+   ],
+   "observations": {
+    "kmgModules_after-save": {
+     "active": {
+      "Gunslinger": true,
+      "AcadamaeGraduate": true,
+      "ShieldOther": true,
+      "ExpandedSummoning": true,
+      "ElvenBranchedSpears": true,
+      "EasternWeapons": true,
+      "BrownFurTransmuter": true,
+      "UrbanBarbarian": true,
+      "BodyguardFeats": true,
+      "ProtectionFromAlignmentControlImmunity": true,
+      "ElementalRaces": true,
+      "MagicCircleSpells": true,
+      "TeleportationSpells": true
+     },
+     "pending": {
+      "Gunslinger": true,
+      "AcadamaeGraduate": true,
+      "ShieldOther": true,
+      "ExpandedSummoning": true,
+      "ElvenBranchedSpears": false,
+      "EasternWeapons": true,
+      "BrownFurTransmuter": true,
+      "UrbanBarbarian": true,
+      "BodyguardFeats": true,
+      "ProtectionFromAlignmentControlImmunity": true,
+      "ElementalRaces": true,
+      "MagicCircleSpells": true,
+      "TeleportationSpells": true
+     },
+     "restartRequired": true,
+     "file": {
+      "schemaVersion": 12,
+      "gunslinger": true,
+      "acadamae-graduate": true,
+      "shield-other": true,
+      "expanded-summoning": true,
+      "elven-branched-spears": false,
+      "eastern-weapons": true,
+      "brown-fur-transmuter": true,
+      "urban-barbarian": true,
+      "bodyguard-feats": true,
+      "protection-from-alignment-control-immunity": true,
+      "elemental-races": true,
+      "teleportation-spells": true,
+      "magic-circle-spells": true,
+      "show-original-summon-elemental": false,
+      "turn-undead": true,
+      "black-tentacles": true
+     },
+     "fileSha256": "cd612e89205ce70ae266f25f745f0f96e2522a0099ffddb12ba4fe79b16e2f50"
+    }
+   },
+   "sources": {
+    "launch-summary.json": "ccc2515ed17c4c41e15bed25e1931a857a17cbbfdb617e38cab6625b8e2d7474",
+    "harness/loader-identity.json": "76fd02cedffc0ca8d5f00bc4089ad3e209ec86d7694c9d696380e601c217d823",
+    "harness/harness-result.json": "d2adbdfb5e94b5a2735cb220f5b9fd86a74846e6da98a6d97d0f82badecd574e"
+   }
+  },
+  {
+   "launch": "06-spears-off-restarted",
+   "verdict": "PASS",
+   "seconds": 163,
+   "problems": [],
+   "loader": {
+    "unityModManager": "0.31.1.0",
+    "harmony12": "1.2.0.1",
+    "harmony2": [
+     "2.3.1.1"
+    ]
+   },
+   "modsInLoadOrder": [
+    {
+     "id": "CallOfTheWild",
+     "version": "1.14.4c-2.1",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "CallOfTheWild.Main.Load",
+     "mvid": "8caab254-aacf-4811-8093-44b9184e6e53",
+     "sha256": "4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915"
+    },
+    {
+     "id": "CraftMagicItemsSupplement",
+     "version": "1.2.0",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "CraftMagicItems.Main.Load",
+     "mvid": "5d7629a9-8a07-4052-8201-4144da35dd0c",
+     "sha256": "9e11c57215ea2cd027b6983e00ff6506b4f135b8699f1e08a548f2e110f01d9f"
+    },
+    {
+     "id": "KingmakerGunslinger",
+     "version": "0.0.223",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "KingmakerGunslinger.Main.Load",
+     "mvid": "cdf5f524-5bbb-4412-a7a6-4c52d62fb798",
+     "sha256": "35f534f359e64b76cafa6eb4a62d27c64fc9e27a6aedf830e1f2ce2f5497ee8d"
+    },
+    {
+     "id": "KmgLoaderCompatHarness",
+     "version": "0.1.0",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "KmgLoaderCompatHarness.HarnessMain.Load",
+     "mvid": "0cf202f9-b2af-408f-8a49-d7ac280185ce",
+     "sha256": "eb2e7c55ff36e11233c9e6712acfc7b02aee07926c2651f20ce888acbe3922c9"
+    },
+    {
+     "id": "ZFavoredClass",
+     "version": "1.3.1",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "ZFavoredClass.Main.Load",
+     "mvid": "3efd38e7-8682-4b4d-8d53-e368a3664919",
+     "sha256": "dcd3adf98d1a04c30d772381e7c56ce4beff35a98bcea165aff206a2f0aac26c"
+    }
+   ],
+   "steps": [
+    {
+     "step": "kmgModules[restarted](ElvenBranchedSpears=false)",
+     "status": "Done",
+     "failure": null
+    },
+    {
+     "step": "kmgDeedLifecycle[craftedEligibility](craftedEligibility)",
+     "status": "Done",
+     "failure": null
+    },
+    {
+     "step": "kmgDeedLifecycle[craftedProviderSwitch](craftedProviderSwitch)",
+     "status": "Done",
+     "failure": null
+    },
+    {
+     "step": "ummPanel[spears-on](KingmakerGunslinger)",
+     "status": "Done",
+     "failure": null
+    },
+    {
+     "step": "kmgModules[after-second-save](ElvenBranchedSpears=false)",
+     "status": "Done",
+     "failure": null
+    }
+   ],
+   "observations": {
+    "kmgModules_restarted": {
+     "active": {
+      "Gunslinger": true,
+      "AcadamaeGraduate": true,
+      "ShieldOther": true,
+      "ExpandedSummoning": true,
+      "ElvenBranchedSpears": false,
+      "EasternWeapons": true,
+      "BrownFurTransmuter": true,
+      "UrbanBarbarian": true,
+      "BodyguardFeats": true,
+      "ProtectionFromAlignmentControlImmunity": true,
+      "ElementalRaces": true,
+      "MagicCircleSpells": true,
+      "TeleportationSpells": true
+     },
+     "pending": {
+      "Gunslinger": true,
+      "AcadamaeGraduate": true,
+      "ShieldOther": true,
+      "ExpandedSummoning": true,
+      "ElvenBranchedSpears": false,
+      "EasternWeapons": true,
+      "BrownFurTransmuter": true,
+      "UrbanBarbarian": true,
+      "BodyguardFeats": true,
+      "ProtectionFromAlignmentControlImmunity": true,
+      "ElementalRaces": true,
+      "MagicCircleSpells": true,
+      "TeleportationSpells": true
+     },
+     "restartRequired": false,
+     "file": {
+      "schemaVersion": 12,
+      "gunslinger": true,
+      "acadamae-graduate": true,
+      "shield-other": true,
+      "expanded-summoning": true,
+      "elven-branched-spears": false,
+      "eastern-weapons": true,
+      "brown-fur-transmuter": true,
+      "urban-barbarian": true,
+      "bodyguard-feats": true,
+      "protection-from-alignment-control-immunity": true,
+      "elemental-races": true,
+      "teleportation-spells": true,
+      "magic-circle-spells": true,
+      "show-original-summon-elemental": false,
+      "turn-undead": true,
+      "black-tentacles": true
+     },
+     "fileSha256": "cd612e89205ce70ae266f25f745f0f96e2522a0099ffddb12ba4fe79b16e2f50"
+    },
+    "kmgDeedLifecycle_craftedEligibility": {
+     "script": "craftedEligibility",
+     "gameMode": "Default",
+     "turnBasedSetting": false,
+     "off": "spears",
+     "newItems": {
+      "KMGMagicFirearms": [
+       "KMG_EarlyPistol_Item",
+       "KMG_EarlyMusket_Item",
+       "KMG_EarlyBlunderbuss_Item"
+      ],
+      "CraftMundaneKMGFirearms": [
+       "KMG_EarlyPistol_Item",
+       "KMG_EarlyMusket_Item",
+       "KMG_EarlyBlunderbuss_Item"
+      ],
+      "CraftMundaneMartialWeapons": [
+       "KMG_EasternWeapons_Nodachi_Item"
+      ],
+      "CraftMundaneExoticWeapons": [
+       "KMG_EasternWeapons_Wakizashi_Item",
+       "KMG_EasternWeapons_Katana_Item"
+      ]
+     },
+     "ownedItems": {
+      "pistol": {
+       "plainListed": false,
+       "listed": true,
+       "button": "Upgrade Pistol to (custom) Pistol for 1500 gold",
+       "labels": [],
+       "thrown": 0,
+       "seenByCraftingMod": null,
+       "said": [
+        "Spent 1500 gold to begin crafting <b>Pistol</b>.",
+        "Lost item: <b>Pistol</b>.",
+        "Received item: <b>Pistol</b>."
+       ],
+       "paid": 1500,
+       "made": 1
+      },
+      "advancedRifle": {
+       "plainListed": false,
+       "listed": true,
+       "button": "Upgrade Advanced Rifle to (custom) Advanced Rifle for 1500 gold",
+       "labels": [],
+       "thrown": 0,
+       "seenByCraftingMod": null,
+       "said": [
+        "Spent 1500 gold to begin crafting <b>Advanced Rifle</b>.",
+        "Lost item: <b>Advanced Rifle</b>.",
+        "Received item: <b>Advanced Rifle</b>."
+       ],
+       "paid": 1500,
+       "made": 1
+      },
+      "advancedRevolver": {
+       "plainListed": false,
+       "listed": false,
+       "button": null,
+       "labels": [
+        "Advanced Revolver cannot be upgraded."
+       ],
+       "thrown": 0,
+       "seenByCraftingMod": null,
+       "said": [],
+       "paid": 0,
+       "made": 0
+      },
+      "katana": {
+       "listed": true,
+       "button": "Upgrade Katana to (custom) Katana for 575 gold",
+       "labels": [],
+       "thrown": 0,
+       "seenByCraftingMod": null,
+       "said": [
+        "Spent 575 gold to begin crafting <b>Katana</b>.",
+        "Lost item: <b>Katana</b>.",
+        "Received item: <b>Katana</b>."
+       ],
+       "paid": 575,
+       "made": 1
+      },
+      "spear": {
+       "listed": true,
+       "button": "Upgrade Elven Branched Spear to (custom) Elven Branched Spear for 575 gold",
+       "labels": [],
+       "thrown": 0,
+       "seenByCraftingMod": null,
+       "said": [
+        "Spent 575 gold to begin crafting <b>Elven Branched Spear</b>.",
+        "Lost item: <b>Elven Branched Spear</b>.",
+        "Received item: <b>Elven Branched Spear</b>."
+       ],
+       "paid": 575,
+       "made": 1
+      },
+      "namedKatana": {
+       "listed": true,
+       "button": "Upgrade Moonlit Crossing to (custom) Moonlit Crossing for 7500 gold",
+       "labels": [],
+       "thrown": 0,
+       "seenByCraftingMod": null,
+       "said": [
+        "Spent 7500 gold to begin crafting <b>Moonlit Crossing</b>.",
+        "Lost item: <b>Moonlit Crossing</b>.",
+        "Received item: <b>Moonlit Crossing</b>."
+       ],
+       "paid": 7500,
+       "made": 1
+      }
+     },
+     "wrongResults": {
+      "plainIntoNamed": {
+       "button": null,
+       "labels": [
+        "Moonlit Crossing is a named weapon. It can only be upgraded after you find it."
+       ],
+       "thrown": 0,
+       "seenByCraftingMod": null,
+       "said": [],
+       "different": [],
+       "proposed": false
+      },
+      "namedIntoOtherNamed": {
+       "button": null,
+       "labels": [
+        "Moonlit Crossing is a named weapon. It can only be upgraded after you find it."
+       ],
+       "thrown": 0,
+       "seenByCraftingMod": null,
+       "said": [],
+       "different": [],
+       "proposed": false
+      },
+      "namedIntoPlain": {
+       "button": null,
+       "labels": [
+        "Moonlit Crossing would lose its own history, so this is not possible."
+       ],
+       "thrown": 0,
+       "seenByCraftingMod": null,
+       "said": [],
+       "different": [],
+       "proposed": false
+      },
+      "pistolIntoMusket": {
+       "button": null,
+       "labels": [
+        "Pistol cannot become another type of weapon by an upgrade."
+       ],
+       "thrown": 0,
+       "seenByCraftingMod": null,
+       "said": [],
+       "different": [],
+       "proposed": false
+      },
+      "swordIntoPistol": {
+       "button": null,
+       "labels": [
+        "Longsword cannot become another type of weapon by an upgrade."
+       ],
+       "thrown": 0,
+       "seenByCraftingMod": null,
+       "said": [],
+       "different": [],
+       "proposed": false
+      }
+     },
+     "newWeapons": {
+      "named": {
+       "item": "457e6f3694405f27999cf46047fafa52#CraftMagicItems(enchantments=(421e54078b7719d40915ce0672511d0b))",
+       "allowed": false,
+       "button": {
+        "button": null,
+        "labels": [
+         "Moonlit Crossing is a named weapon. It can only be upgraded after you find it."
+        ],
+        "thrown": 0,
+        "seenByCraftingMod": null,
+        "said": [],
+        "paid": 0,
+        "different": [],
+        "made": 0
+       },
+       "delivery": {
+        "different": [],
+        "made": 0
+       },
+       "timedOrder": {
+        "note": "Moonlit Crossing is a named weapon. It can only be upgraded after you find it. The project is kept; you can cancel it for a refund.",
+        "said": [
+         "<b><color=#800501>Hedwirg</color></b> is below caster level 1, raising the crafting DC by 5.",
+         "<b><color=#800501>Hedwirg</color></b> made 1625 progress of 1 remaining towards completing <b>Moonlit Crossing</b>.",
+         "Moonlit Crossing is a named weapon. It can only be upgraded after you find it. The project is kept; you can cancel it for a refund."
+        ],
+        "kept": true,
+        "different": [],
+        "made": 0,
+        "refund": 120
+       }
+      },
+      "namedSunder": {
+       "item": "5867c9be30e15d3a8a22e0f442959d03#CraftMagicItems(enchantments=(421e54078b7719d40915ce0672511d0b))",
+       "allowed": false,
+       "button": {
+        "button": null,
+        "labels": [
+         "Mountain-Sunder is a named weapon. It can only be upgraded after you find it."
+        ],
+        "thrown": 0,
+        "seenByCraftingMod": null,
+        "said": [],
+        "paid": 0,
+        "different": [],
+        "made": 0
+       },
+       "delivery": {
+        "different": [],
+        "made": 0
+       },
+       "timedOrder": {
+        "note": "Mountain-Sunder is a named weapon. It can only be upgraded after you find it. The project is kept; you can cancel it for a refund.",
+        "said": [
+         "<b><color=#800501>Hedwirg</color></b> is below caster level 1, raising the crafting DC by 5.",
+         "<b><color=#800501>Hedwirg</color></b> made 1625 progress of 1 remaining towards completing <b>Mountain-Sunder</b>.",
+         "Mountain-Sunder is a named weapon. It can only be upgraded after you find it. The project is kept; you can cancel it for a refund."
+        ],
+        "kept": true,
+        "different": [],
+        "made": 0,
+        "refund": 120
+       }
+      },
+      "advancedRevolver": {
+       "item": "8ed461fbcc154c51b07e5549211e9f5e#CraftMagicItems(enchantments=(d42fc23b92c640846ac137dc26e000d4))",
+       "allowed": false,
+       "button": {
+        "button": null,
+        "labels": [
+         "Advanced Revolver cannot be crafted."
+        ],
+        "thrown": 0,
+        "seenByCraftingMod": null,
+        "said": [],
+        "paid": 0,
+        "different": [],
+        "made": 0
+       },
+       "delivery": {
+        "different": [],
+        "made": 0
+       },
+       "timedOrder": {
+        "note": "Advanced Revolver cannot be crafted. The project is kept; you can cancel it for a refund.",
+        "said": [
+         "<b><color=#800501>Hedwirg</color></b> is below caster level 1, raising the crafting DC by 5.",
+         "<b><color=#800501>Hedwirg</color></b> made 1625 progress of 1 remaining towards completing <b>Advanced Revolver</b>.",
+         "Advanced Revolver cannot be crafted. The project is kept; you can cancel it for a refund."
+        ],
+        "kept": true,
+        "different": [],
+        "made": 0,
+        "refund": 120
+       }
+      },
+      "advancedRifle": {
+       "item": "a267e7bbc10e425f8adb87844d572b29#CraftMagicItems(enchantments=(d42fc23b92c640846ac137dc26e000d4))",
+       "allowed": false,
+       "button": {
+        "button": null,
+        "labels": [
+         "Advanced Rifle cannot be crafted."
+        ],
+        "thrown": 0,
+        "seenByCraftingMod": null,
+        "said": [],
+        "paid": 0,
+        "different": [],
+        "made": 0
+       },
+       "delivery": {
+        "different": [],
+        "made": 0
+       },
+       "timedOrder": {
+        "note": "Advanced Rifle cannot be crafted. The project is kept; you can cancel it for a refund.",
+        "said": [
+         "<b><color=#800501>Hedwirg</color></b> is below caster level 1, raising the crafting DC by 5.",
+         "<b><color=#800501>Hedwirg</color></b> made 1625 progress of 1 remaining towards completing <b>Advanced Rifle</b>.",
+         "Advanced Rifle cannot be crafted. The project is kept; you can cancel it for a refund."
+        ],
+        "kept": true,
+        "different": [],
+        "made": 0,
+        "refund": 120
+       }
+      },
+      "pistol": {
+       "item": "a303d71d244640959827e9464df5a867#CraftMagicItems(enchantments=(d42fc23b92c640846ac137dc26e000d4))",
+       "allowed": true,
+       "button": {
+        "button": "Craft (custom) Pistol for 825 gold",
+        "labels": [],
+        "thrown": 0,
+        "seenByCraftingMod": null,
+        "said": [
+         "Spent 825 gold to begin crafting <b>Pistol</b>.",
+         "Received item: <b>Pistol</b>."
+        ],
+        "paid": 825,
+        "different": [
+         "money -825",
+         "bag or its order",
+         "item records:  -> a303d71d244640959827e9464df5a867#CraftMagicItems(enchantments=(d42fc23b92c640846ac137dc26e000d4)) x1 @2 t432328790000"
+        ],
+        "made": 1
+       },
+       "delivery": {
+        "different": [
+         "bag or its order",
+         "item records:  -> a303d71d244640959827e9464df5a867#CraftMagicItems(enchantments=(d42fc23b92c640846ac137dc26e000d4)) x1 @2 t432328790000"
+        ],
+        "made": 1
+       },
+       "timedOrder": {
+        "note": null,
+        "said": [
+         "<b><color=#800501>Hedwirg</color></b> is below caster level 1, raising the crafting DC by 5.",
+         "<b><color=#800501>Hedwirg</color></b> made 1625 progress of 1 remaining towards completing <b>Pistol</b>.",
+         "Received item: <b>Pistol</b>.",
+         "<b><color=#800501>Hedwirg</color></b> has completed crafting <b>Pistol</b>!"
+        ],
+        "kept": false,
+        "different": [
+         "bag or its order",
+         "projects",
+         "creation list",
+         "item records:  -> a303d71d244640959827e9464df5a867#CraftMagicItems(enchantments=(d42fc23b92c640846ac137dc26e000d4)) x1 @2 t432328790000"
+        ],
+        "made": 1
+       }
+      },
+      "katana": {
+       "item": "aba40a9e8302b31e4daa2acf6ab48a46#CraftMagicItems(enchantments=(d42fc23b92c640846ac137dc26e000d4))",
+       "allowed": true,
+       "button": {
+        "button": "Craft (custom) Katana for 587 gold",
+        "labels": [],
+        "thrown": 0,
+        "seenByCraftingMod": null,
+        "said": [
+         "Spent 587 gold to begin crafting <b>Katana</b>.",
+         "Received item: <b>Katana</b>."
+        ],
+        "paid": 587,
+        "different": [
+         "money -587",
+         "bag or its order",
+         "item records:  -> aba40a9e8302b31e4daa2acf6ab48a46#CraftMagicItems(enchantments=(d42fc23b92c640846ac137dc26e000d4)) x1 @2 t432329130000"
+        ],
+        "made": 1
+       },
+       "delivery": {
+        "different": [
+         "bag or its order",
+         "item records:  -> aba40a9e8302b31e4daa2acf6ab48a46#CraftMagicItems(enchantments=(d42fc23b92c640846ac137dc26e000d4)) x1 @2 t432329130000"
+        ],
+        "made": 1
+       },
+       "timedOrder": {
+        "note": null,
+        "said": [
+         "<b><color=#800501>Hedwirg</color></b> is below caster level 1, raising the crafting DC by 5.",
+         "<b><color=#800501>Hedwirg</color></b> made 1625 progress of 1 remaining towards completing <b>Katana</b>.",
+         "Received item: <b>Katana</b>.",
+         "<b><color=#800501>Hedwirg</color></b> has completed crafting <b>Katana</b>!"
+        ],
+        "kept": false,
+        "different": [
+         "bag or its order",
+         "projects",
+         "creation list",
+         "item records:  -> aba40a9e8302b31e4daa2acf6ab48a46#CraftMagicItems(enchantments=(d42fc23b92c640846ac137dc26e000d4)) x1 @2 t432329130000"
+        ],
+        "made": 1
+       }
+      },
+      "spear": {
+       "item": "6edc216d68810960f85417237748b042#CraftMagicItems(enchantments=(d42fc23b92c640846ac137dc26e000d4))",
+       "allowed": false,
+       "button": {
+        "button": null,
+        "labels": [
+         "Elven Branched Spear cannot be crafted."
+        ],
+        "thrown": 0,
+        "seenByCraftingMod": null,
+        "said": [],
+        "paid": 0,
+        "different": [],
+        "made": 0
+       },
+       "delivery": {
+        "different": [],
+        "made": 0
+       },
+       "timedOrder": {
+        "note": "Elven Branched Spear cannot be crafted. The project is kept; you can cancel it for a refund.",
+        "said": [
+         "<b><color=#800501>Hedwirg</color></b> is below caster level 1, raising the crafting DC by 5.",
+         "<b><color=#800501>Hedwirg</color></b> made 1625 progress of 1 remaining towards completing <b>Elven Branched Spear</b>.",
+         "Elven Branched Spear cannot be crafted. The project is kept; you can cancel it for a refund."
+        ],
+        "kept": true,
+        "different": [],
+        "made": 0,
+        "refund": 120
+       }
+      }
+     },
+     "pausesLifted": 1,
+     "gameModeAtEnd": "Default",
+     "findings": [],
+     "turnBasedCombat": false
+    },
+    "kmgDeedLifecycle_craftedProviderSwitch": {
+     "script": "craftedProviderSwitch",
+     "gameMode": "Pause",
+     "turnBasedSetting": false,
+     "providerSwitch": {
+      "provider": "CraftMagicItemsSupplement 1.2.0",
+      "before": {
+       "state": "Active",
+       "types": 3,
+       "bases": 6,
+       "recipes": 83
+      },
+      "off1": {
+       "state": "InstalledDisabled",
+       "types": 0,
+       "bases": 0,
+       "recipes": 0
+      },
+      "on1": {
+       "state": "Active",
+       "types": 3,
+       "bases": 6,
+       "recipes": 83
+      },
+      "off2": {
+       "state": "InstalledDisabled",
+       "types": 0,
+       "bases": 0,
+       "recipes": 0
+      },
+      "on2": {
+       "state": "Active",
+       "types": 3,
+       "bases": 6,
+       "recipes": 83
+      },
+      "offeredByModule": {
+       "gunslinger": true,
+       "eastern": true,
+       "spears": false
+      },
+      "katanaOffered": true,
+      "ownedKatana": "aba40a9e8302b31e4daa2acf6ab48a46#CraftMagicItems(enchantments=(d42fc23b92c640846ac137dc26e000d4))"
+     },
+     "pausesLifted": 0,
+     "gameModeAtEnd": "Pause",
+     "findings": [],
+     "turnBasedCombat": false
+    },
+    "kmgModules_after-second-save": {
+     "active": {
+      "Gunslinger": true,
+      "AcadamaeGraduate": true,
+      "ShieldOther": true,
+      "ExpandedSummoning": true,
+      "ElvenBranchedSpears": false,
+      "EasternWeapons": true,
+      "BrownFurTransmuter": true,
+      "UrbanBarbarian": true,
+      "BodyguardFeats": true,
+      "ProtectionFromAlignmentControlImmunity": true,
+      "ElementalRaces": true,
+      "MagicCircleSpells": true,
+      "TeleportationSpells": true
+     },
+     "pending": {
+      "Gunslinger": true,
+      "AcadamaeGraduate": true,
+      "ShieldOther": true,
+      "ExpandedSummoning": true,
+      "ElvenBranchedSpears": true,
+      "EasternWeapons": true,
+      "BrownFurTransmuter": true,
+      "UrbanBarbarian": true,
+      "BodyguardFeats": true,
+      "ProtectionFromAlignmentControlImmunity": true,
+      "ElementalRaces": true,
+      "MagicCircleSpells": true,
+      "TeleportationSpells": true
+     },
+     "restartRequired": true,
+     "file": {
+      "schemaVersion": 12,
+      "gunslinger": true,
+      "acadamae-graduate": true,
+      "shield-other": true,
+      "expanded-summoning": true,
+      "elven-branched-spears": true,
+      "eastern-weapons": true,
+      "brown-fur-transmuter": true,
+      "urban-barbarian": true,
+      "bodyguard-feats": true,
+      "protection-from-alignment-control-immunity": true,
+      "elemental-races": true,
+      "teleportation-spells": true,
+      "magic-circle-spells": true,
+      "show-original-summon-elemental": false,
+      "turn-undead": true,
+      "black-tentacles": true
+     },
+     "fileSha256": "1d6fd777fec6d0a851a8424f10ed19657b585eee8a3d2e69ffe8ee568a87d7bc"
+    }
+   },
+   "sources": {
+    "launch-summary.json": "1bc66c188cf5dff89a11e986e6fee19da80dfa57ce84d119b48a5d728fc79a51",
+    "harness/loader-identity.json": "559bc06854af11bc830f7b52a4d28c25d6a5a88720b6b85dd2685f46a2ea125f",
+    "harness/harness-result.json": "ed8be01829244c51cf9740237173abb3adbd3ba22c412dbef31b2b7732028e70"
+   }
+  }
+ ]
+}

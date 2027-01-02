@@ -1,0 +1,2176 @@
+{
+ "session": "20270101T202738Z-umm-0.31.1-supplement-saved",
+ "status": "FAIL",
+ "machine": "DATA",
+ "sourceSha256": "fccf83ef709853bf89545275b2d98ee4647beba707318ff96cfcaccb6d160fec",
+ "kmtest": null,
+ "candidate": {
+  "mode": "development",
+  "version": "0.0.223",
+  "producerCommit": "3e5641c3b53625450339502700bfb67168326fc7",
+  "packageSha256": "5ec4ba39821e77907493e7d7599e2b3b53c338922bad5ac1d029a41bc1eea4dc",
+  "dllSha256": "53787f65fb7e7b612903d92186cd7ce4fb79b5644db387560bc8d4f3536837fb",
+  "dllMvid": "9c58c9cd-eced-412d-92b1-fad7cfc96c51"
+ },
+ "stagedMods": {
+  "CallOfTheWild": {
+   "version": "1.14.4c-2.1",
+   "dllSha256": "4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915"
+  },
+  "ZFavoredClass": {
+   "version": "1.3.1",
+   "dllSha256": "dcd3adf98d1a04c30d772381e7c56ce4beff35a98bcea165aff206a2f0aac26c"
+  },
+  "CraftMagicItemsSupplement": {
+   "version": "1.2.0",
+   "dllSha256": "9e11c57215ea2cd027b6983e00ff6506b4f135b8699f1e08a548f2e110f01d9f"
+  },
+  "KingmakerGunslinger": {
+   "dllSha256": "53787f65fb7e7b612903d92186cd7ce4fb79b5644db387560bc8d4f3536837fb"
+  },
+  "KmgLoaderCompatHarness": {
+   "dllSha256": "ad9a045b29aa98a47b76439b7e127dfb99be1a0bfa2292ac42cea327b9db0253"
+  }
+ },
+ "loader": {
+  "unityModManager": "0.31.1",
+  "harmony": "2.3.1.1",
+  "files": {
+   "0Harmony-1.2.dll": "e6bf807993cace95c4c45d126fe2f85a10346bec4f3ee589cb7e63138072312d",
+   "0Harmony.dll": "5f7ad0df1eb08e81f66d4006d3a9e5cb40fc05e381f36d7bd0513f334f6a251f",
+   "0Harmony12.dll": "aa1cd48317254985d8b700cc74953477d1b40c3022ce9aa4c95ed2b8327e1292",
+   "Config.xml": "12d1609e57ac027e1635df01b3af41318b9c8685e2f7a262cb504542288466a1",
+   "dnlib.dll": "54c7968cfbdda0e9fddfa0f844d2dbef3bb3a5a4d2d7462d5413eac3fd0614ca",
+   "UnityModManager.dll": "2e038ff23ab01d538dfef792096e1f5c04802d1edac3660db20d0d54c167c2c4",
+   "UnityModManager.xml": "ba4af8d434406d027ff8c4b6abce6898a0dba2f86b668bd242471880e3545d16",
+   "winhttp.dll": "7e90398dd7154b41f76e0524aedb795a7bcbe2ed9a14e4ceee214235aa04e442",
+   "doorstop_config.ini": "ba2b102a596ac7da571bbf5f22af49abdaac517b35d67a7da759371be309c9f4"
+  }
+ },
+ "restoration": {
+  "runtimeLease": "runtime-20270101T202754Z-6aac124383694f8c97bf8701f2c098e3",
+  "transactionId": "9f154d2e8068437bbc657b75f5dfb8c2",
+  "ownership": "completed",
+  "registryRestored": true,
+  "ownerIntegrity": "verified",
+  "ownerSavesUnchanged": true,
+  "ownerInstallUnchanged": true,
+  "transactionSucceeded": true,
+  "hostConflict": null
+ },
+ "launches": [
+  {
+   "launch": "01-before-the-restart",
+   "verdict": "PASS",
+   "seconds": 174,
+   "problems": [],
+   "loader": {
+    "unityModManager": "0.31.1.0",
+    "harmony12": "1.2.0.1",
+    "harmony2": [
+     "2.3.1.1"
+    ]
+   },
+   "modsInLoadOrder": [
+    {
+     "id": "CallOfTheWild",
+     "version": "1.14.4c-2.1",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "CallOfTheWild.Main.Load",
+     "mvid": "8caab254-aacf-4811-8093-44b9184e6e53",
+     "sha256": "4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915"
+    },
+    {
+     "id": "CraftMagicItemsSupplement",
+     "version": "1.2.0",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "CraftMagicItems.Main.Load",
+     "mvid": "5d7629a9-8a07-4052-8201-4144da35dd0c",
+     "sha256": "9e11c57215ea2cd027b6983e00ff6506b4f135b8699f1e08a548f2e110f01d9f"
+    },
+    {
+     "id": "KingmakerGunslinger",
+     "version": "0.0.223",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "KingmakerGunslinger.Main.Load",
+     "mvid": "9c58c9cd-eced-412d-92b1-fad7cfc96c51",
+     "sha256": "53787f65fb7e7b612903d92186cd7ce4fb79b5644db387560bc8d4f3536837fb"
+    },
+    {
+     "id": "KmgLoaderCompatHarness",
+     "version": "0.1.0",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "KmgLoaderCompatHarness.HarnessMain.Load",
+     "mvid": "2f90c791-fd83-46b4-b65a-e02dd79735c3",
+     "sha256": "ad9a045b29aa98a47b76439b7e127dfb99be1a0bfa2292ac42cea327b9db0253"
+    },
+    {
+     "id": "ZFavoredClass",
+     "version": "1.3.1",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "ZFavoredClass.Main.Load",
+     "mvid": "3efd38e7-8682-4b4d-8d53-e368a3664919",
+     "sha256": "dcd3adf98d1a04c30d772381e7c56ce4beff35a98bcea165aff206a2f0aac26c"
+    }
+   ],
+   "steps": [
+    {
+     "step": "kmgDeedLifecycle[craftedKeptSaveSetup](craftedKeptSaveSetup)",
+     "status": "Done",
+     "failure": null
+    },
+    {
+     "step": "saveGame[kmgkept]",
+     "status": "Done",
+     "failure": null
+    },
+    {
+     "step": "kmgDeedLifecycle[craftedNextTurn](craftedNextTurn)",
+     "status": "Done",
+     "failure": null
+    }
+   ],
+   "observations": {
+    "kmgDeedLifecycle_craftedKeptSaveSetup": {
+     "script": "craftedKeptSaveSetup",
+     "gameMode": "Default",
+     "turnBasedSetting": false,
+     "saved": {
+      "infused": {
+       "Pistol": {
+        "guid": "a303d71d244640959827e9464df5a867#CraftMagicItems(enchantments=(30f90becaaac51f41bf56641966c4121;d42fc23b92c640846ac137dc26e000d4))",
+        "layer": {
+         "status": "Present",
+         "record": "creator=535ba77c-6fe4-4e1d-a12c-8bd6abb402ae;level=12;int=10;dice=6d6;dc=26;modifier=0;riders=0;applied=43237.285;minimumEnd=43249.285;expiry=43297.285;bombBonuses=dc+0,dice+0,direct+12",
+         "schema": 3,
+         "deadline": 432972850000,
+         "nativeDeadlines": [
+          432972850000
+         ],
+         "load": "FlareCartridge",
+         "rounds": 1,
+         "condition": "Normal",
+         "tokens": [
+          "acea1cdb43be4c4b983e1303f5877136"
+         ]
+        },
+        "delivers": "creator=535ba77c-6fe4-4e1d-a12c-8bd6abb402ae|dice=6;bonus=10"
+       },
+       "Musket": {
+        "guid": "6c9cdfa2d47e4894847fa85d5319fbd2#CraftMagicItems(enchantments=(30f90becaaac51f41bf56641966c4121;d42fc23b92c640846ac137dc26e000d4))",
+        "layer": {
+         "status": "Present",
+         "record": "creator=535ba77c-6fe4-4e1d-a12c-8bd6abb402ae;level=12;int=10;dice=6d6;dc=26;modifier=0;riders=0;applied=43243.785;minimumEnd=43255.785;expiry=43303.785;bombBonuses=dc+0,dice+0,direct+12",
+         "schema": 3,
+         "deadline": 433037850000,
+         "nativeDeadlines": [
+          433037850000
+         ],
+         "load": "LooseBasic",
+         "rounds": 1,
+         "condition": "Normal",
+         "tokens": [
+          "c11a8965dbdd43f08080f4dc51a29113"
+         ]
+        },
+        "delivers": "creator=535ba77c-6fe4-4e1d-a12c-8bd6abb402ae|dice=6;bonus=10"
+       }
+      },
+      "order": {
+       "source": "6fd0a849531617844b195f452661b2cd#CraftMagicItems(enchantments=(30f90becaaac51f41bf56641966c4121;1264cc0bf069541d8c2191d05fc40c5d;783d7d496da6ac44f9511011fc5f1979;102a9c8c9b7a75e4fb5844e79deaf4c0;28a9964d81fedae44bae3ca45710c140;421e54078b7719d40915ce0672511d0b),name=Moonlit Crossing✔,descriptionId=KMG.CraftMagicItems.Reforged.457e6f3694405f27999cf46047fafa52)",
+       "target": "6fd0a849531617844b195f452661b2cd#CraftMagicItems(enchantments=(633b38ff1d11de64a91d490c683ab1c8;30f90becaaac51f41bf56641966c4121;1264cc0bf069541d8c2191d05fc40c5d;783d7d496da6ac44f9511011fc5f1979;102a9c8c9b7a75e4fb5844e79deaf4c0;28a9964d81fedae44bae3ca45710c140;421e54078b7719d40915ce0672511d0b),name=Moonlit Crossing✔,descriptionId=KMG.CraftMagicItems.Reforged.457e6f3694405f27999cf46047fafa52)",
+       "sourcePlace": 16,
+       "siblingPlace": 15,
+       "paid": 9500,
+       "spent": 9500
+      },
+      "sunder": "2fff2921851568a4d80ed52f76cccdb6#CraftMagicItems(enchantments=(30f90becaaac51f41bf56641966c4121;1264cc0bf069541d8c2191d05fc40c5d;80bb8a737579e35498177e1e3c75899b;102a9c8c9b7a75e4fb5844e79deaf4c0;3c62b9e8b6655a7abf76327f244c337a;421e54078b7719d40915ce0672511d0b),name=Mountain-Sunder✔,descriptionId=KMG.CraftMagicItems.Reforged.5867c9be30e15d3a8a22e0f442959d03)",
+      "looks": {
+       "pistol": {
+        "guid": "a303d71d244640959827e9464df5a867#CraftMagicItems(enchantments=(),visual=bae89c3abc3240578a6bff69044d2c1b)",
+        "donor": "bae89c3abc3240578a6bff69044d2c1b",
+        "model": "PistolDuelist"
+       },
+       "katana": {
+        "guid": "457e6f3694405f27999cf46047fafa52#CraftMagicItems(enchantments=(421e54078b7719d40915ce0672511d0b),visual=dc086bdf8af25bceb569c8f5c627f560)",
+        "donor": "dc086bdf8af25bceb569c8f5c627f560",
+        "model": "KatanaCapstone"
+       }
+      },
+      "allowance": {
+       "uses": 21,
+       "used": true,
+       "until": 432497850000
+      },
+      "money": 487500,
+      "clock": 432446800000
+     },
+     "chemistArchetype": "KMG_GunChemist_Archetype",
+     "infused Pistol": {
+      "load": {
+       "status": "Loaded",
+       "attachmentCommitted": true,
+       "text": "status=Loaded; beforeState=[schema=1; rounds=0; ammunition=<none>; condition=Normal]; afterState=[schema=1; rounds=1; ammunition=kmg.ammunition.flare-cartridge; condition=Normal]; beforeInventory=[blackPowder=20; leadBalls=20; paperCartridges=0; flareCartridges=5; dragonsBreathCartridges=0]; afterInventory=[blackPowder=20; leadBalls=20; paperCartridges=0; flareCartridges=4; dragonsBreathCartridges=0]"
+      },
+      "usesPaid": 1,
+      "inAnotherHand": {
+       "status": "Present",
+       "record": "creator=535ba77c-6fe4-4e1d-a12c-8bd6abb402ae;level=12;int=10;dice=6d6;dc=26;modifier=0;riders=0;applied=43237.285;minimumEnd=43249.285;expiry=43297.285;bombBonuses=dc+0,dice+0,direct+12",
+       "schema": 3,
+       "deadline": 432972850000,
+       "nativeDeadlines": [
+        432972850000
+       ],
+       "load": "FlareCartridge",
+       "rounds": 1,
+       "condition": "Normal",
+       "tokens": [
+        "acea1cdb43be4c4b983e1303f5877136"
+       ]
+      },
+      "button": "Upgrade Pistol to (custom) Pistol for 1500 gold",
+      "labels": [],
+      "thrown": 0,
+      "seenByCraftingMod": null,
+      "said": [
+       "Spent 1500 gold to begin crafting <b>Pistol</b>.",
+       "Lost item: <b>Pistol</b>.",
+       "Received item: <b>Pistol</b>."
+      ],
+      "paid": {
+       "status": "Present",
+       "record": "creator=535ba77c-6fe4-4e1d-a12c-8bd6abb402ae;level=12;int=10;dice=6d6;dc=26;modifier=0;riders=0;applied=43237.285;minimumEnd=43249.285;expiry=43297.285;bombBonuses=dc+0,dice+0,direct+12",
+       "schema": 3,
+       "deadline": 432972850000,
+       "nativeDeadlines": [
+        432972850000
+       ],
+       "load": "FlareCartridge",
+       "rounds": 1,
+       "condition": "Normal",
+       "tokens": [
+        "acea1cdb43be4c4b983e1303f5877136"
+       ]
+      },
+      "afterTheUpgrade": {
+       "status": "Present",
+       "record": "creator=535ba77c-6fe4-4e1d-a12c-8bd6abb402ae;level=12;int=10;dice=6d6;dc=26;modifier=0;riders=0;applied=43237.285;minimumEnd=43249.285;expiry=43297.285;bombBonuses=dc+0,dice+0,direct+12",
+       "schema": 3,
+       "deadline": 432972850000,
+       "nativeDeadlines": [
+        432972850000
+       ],
+       "load": "FlareCartridge",
+       "rounds": 1,
+       "condition": "Normal",
+       "tokens": [
+        "acea1cdb43be4c4b983e1303f5877136"
+       ]
+      },
+      "allowance": {
+       "uses": 21,
+       "used": true,
+       "until": 432497850000
+      },
+      "allowanceAfterTheUpgrade": {
+       "uses": 21,
+       "used": true,
+       "until": 432497850000
+      }
+     },
+     "infused Musket": {
+      "load": {
+       "status": "Loaded",
+       "attachmentCommitted": true,
+       "text": "status=Loaded; beforeState=[schema=1; rounds=0; ammunition=<none>; condition=Normal]; afterState=[schema=1; rounds=1; ammunition=kmg.debug.lead-ball; condition=Normal]; beforeInventory=[blackPowder=20; leadBalls=20; paperCartridges=0; flareCartridges=4; dragonsBreathCartridges=0]; afterInventory=[blackPowder=19; leadBalls=19; paperCartridges=0; flareCartridges=4; dragonsBreathCartridges=0]"
+      },
+      "usesPaid": 1,
+      "inAnotherHand": {
+       "status": "Present",
+       "record": "creator=535ba77c-6fe4-4e1d-a12c-8bd6abb402ae;level=12;int=10;dice=6d6;dc=26;modifier=0;riders=0;applied=43243.785;minimumEnd=43255.785;expiry=43303.785;bombBonuses=dc+0,dice+0,direct+12",
+       "schema": 3,
+       "deadline": 433037850000,
+       "nativeDeadlines": [
+        433037850000
+       ],
+       "load": "LooseBasic",
+       "rounds": 1,
+       "condition": "Normal",
+       "tokens": [
+        "c11a8965dbdd43f08080f4dc51a29113"
+       ]
+      },
+      "button": "Upgrade Musket to (custom) Musket for 1500 gold",
+      "labels": [],
+      "thrown": 0,
+      "seenByCraftingMod": null,
+      "said": [
+       "Spent 1500 gold to begin crafting <b>Musket</b>.",
+       "Lost item: <b>Musket</b>.",
+       "Received item: <b>Musket</b>."
+      ],
+      "paid": {
+       "status": "Present",
+       "record": "creator=535ba77c-6fe4-4e1d-a12c-8bd6abb402ae;level=12;int=10;dice=6d6;dc=26;modifier=0;riders=0;applied=43243.785;minimumEnd=43255.785;expiry=43303.785;bombBonuses=dc+0,dice+0,direct+12",
+       "schema": 3,
+       "deadline": 433037850000,
+       "nativeDeadlines": [
+        433037850000
+       ],
+       "load": "LooseBasic",
+       "rounds": 1,
+       "condition": "Normal",
+       "tokens": [
+        "c11a8965dbdd43f08080f4dc51a29113"
+       ]
+      },
+      "afterTheUpgrade": {
+       "status": "Present",
+       "record": "creator=535ba77c-6fe4-4e1d-a12c-8bd6abb402ae;level=12;int=10;dice=6d6;dc=26;modifier=0;riders=0;applied=43243.785;minimumEnd=43255.785;expiry=43303.785;bombBonuses=dc+0,dice+0,direct+12",
+       "schema": 3,
+       "deadline": 433037850000,
+       "nativeDeadlines": [
+        433037850000
+       ],
+       "load": "LooseBasic",
+       "rounds": 1,
+       "condition": "Normal",
+       "tokens": [
+        "c11a8965dbdd43f08080f4dc51a29113"
+       ]
+      },
+      "allowance": {
+       "uses": 21,
+       "used": true,
+       "until": 432497850000
+      },
+      "allowanceAfterTheUpgrade": {
+       "uses": 21,
+       "used": true,
+       "until": 432497850000
+      }
+     },
+     "order": {
+      "button": "Upgrade Moonlit Crossing to (custom) Moonlit Crossing for 9500 gold",
+      "labels": [],
+      "thrown": 0,
+      "seenByCraftingMod": null,
+      "said": [
+       "Spent 9500 gold to begin crafting <b>Moonlit Crossing</b>.",
+       "Crafting should take about 5 days while adventuring, or 2 days somewhere safe."
+      ]
+     },
+     "inventory before-the-save": {
+      "photos": [
+       "gun-chemist-ui-crafted-look-pistol-before-the-save.png",
+       "gun-chemist-ui-crafted-look-katana-before-the-save.png"
+      ],
+      "inventoryShown": true,
+      "inventoryCharacter": "Hedwirg",
+      "pistol": {
+       "shown": "KMG_Icon_early-pistol",
+       "donors": "KMG_Icon_early-pistol",
+       "plain": "KMG_Icon_early-pistol",
+       "visible": true,
+       "model": "PistolDuelist"
+      },
+      "katana": {
+       "shown": "KMG_Icon_heavens-measure",
+       "donors": "KMG_Icon_heavens-measure",
+       "plain": "KMG_Icon_katana",
+       "visible": true,
+       "model": "KatanaCapstone"
+      }
+     },
+     "pausesLifted": 1,
+     "gameModeAtEnd": "Pause",
+     "findings": [],
+     "turnBasedCombat": false
+    },
+    "kmgDeedLifecycle_craftedNextTurn": {
+     "script": "craftedNextTurn",
+     "gameMode": "Pause",
+     "turnBasedSetting": false,
+     "silencedUnits": 25,
+     "turns": [
+      {
+       "turnOf": "Kaessi",
+       "round": 1
+      },
+      {
+       "turnOf": "main character",
+       "round": 1
+      },
+      {
+       "turnOf": "original",
+       "round": 1
+      },
+      {
+       "turnOf": "copy",
+       "round": 1
+      },
+      {
+       "turnOf": "reforged",
+       "round": 1
+      },
+      {
+       "turnOf": "target",
+       "round": 1,
+       "earned": {
+        "original": 1,
+        "copy": 1,
+        "reforged": 1
+       }
+      },
+      {
+       "turnOf": "Kaessi",
+       "round": 2,
+       "bonus": {
+        "original": 1,
+        "copy": 1,
+        "reforged": 1
+       },
+       "buff": {
+        "original": true,
+        "copy": true,
+        "reforged": true
+       }
+      },
+      {
+       "turnOf": "reforged",
+       "round": 2,
+       "bonus": {
+        "original": 1,
+        "copy": 1,
+        "reforged": 0
+       },
+       "buff": {
+        "original": true,
+        "copy": true,
+        "reforged": false
+       }
+      },
+      {
+       "turnOf": "target",
+       "round": 2,
+       "bonus": {
+        "original": 1,
+        "copy": 1,
+        "reforged": 0
+       },
+       "buff": {
+        "original": true,
+        "copy": true,
+        "reforged": false
+       }
+      },
+      {
+       "turnOf": "main character",
+       "round": 2,
+       "bonus": {
+        "original": 1,
+        "copy": 1,
+        "reforged": 0
+       },
+       "buff": {
+        "original": true,
+        "copy": true,
+        "reforged": false
+       }
+      },
+      {
+       "turnOf": "copy",
+       "round": 2,
+       "bonus": {
+        "original": 1,
+        "copy": 0,
+        "reforged": 0
+       },
+       "buff": {
+        "original": true,
+        "copy": false,
+        "reforged": false
+       }
+      },
+      {
+       "turnOf": "original",
+       "round": 2,
+       "bonus": {
+        "original": 0,
+        "copy": 0,
+        "reforged": 0
+       },
+       "buff": {
+        "original": false,
+        "copy": false,
+        "reforged": false
+       }
+      }
+     ],
+     "inTheTurnsBefore": {
+      "original": [
+       1,
+       1,
+       1,
+       1,
+       1
+      ],
+      "copy": [
+       1,
+       1,
+       1,
+       1
+      ],
+      "reforged": [
+       1
+      ]
+     },
+     "atTheOwnNextTurn": {
+      "reforged": 0,
+      "copy": 0,
+      "original": 0
+     },
+     "pausesLifted": 1,
+     "gameModeAtEnd": "Pause",
+     "findings": [],
+     "turnBasedCombat": false
+    }
+   },
+   "sources": {
+    "launch-summary.json": "00ff92c6a454fd6cfa3b13d58830519746f75205809422098c92126fc231a851",
+    "harness/loader-identity.json": "de91adda73dd50f5691ee3d87366b11a90d743570f9180c0777c738cdc27fdb5",
+    "harness/harness-result.json": "f3812143930ed1f4bc04f1482a556a66cddd6b82683b325304f949752e63e73f"
+   }
+  },
+  {
+   "launch": "02-after-the-restart",
+   "verdict": "PASS",
+   "seconds": 189,
+   "problems": [],
+   "loader": {
+    "unityModManager": "0.31.1.0",
+    "harmony12": "1.2.0.1",
+    "harmony2": [
+     "2.3.1.1"
+    ]
+   },
+   "modsInLoadOrder": [
+    {
+     "id": "CallOfTheWild",
+     "version": "1.14.4c-2.1",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "CallOfTheWild.Main.Load",
+     "mvid": "8caab254-aacf-4811-8093-44b9184e6e53",
+     "sha256": "4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915"
+    },
+    {
+     "id": "CraftMagicItemsSupplement",
+     "version": "1.2.0",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "CraftMagicItems.Main.Load",
+     "mvid": "5d7629a9-8a07-4052-8201-4144da35dd0c",
+     "sha256": "9e11c57215ea2cd027b6983e00ff6506b4f135b8699f1e08a548f2e110f01d9f"
+    },
+    {
+     "id": "KingmakerGunslinger",
+     "version": "0.0.223",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "KingmakerGunslinger.Main.Load",
+     "mvid": "9c58c9cd-eced-412d-92b1-fad7cfc96c51",
+     "sha256": "53787f65fb7e7b612903d92186cd7ce4fb79b5644db387560bc8d4f3536837fb"
+    },
+    {
+     "id": "KmgLoaderCompatHarness",
+     "version": "0.1.0",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "KmgLoaderCompatHarness.HarnessMain.Load",
+     "mvid": "2f90c791-fd83-46b4-b65a-e02dd79735c3",
+     "sha256": "ad9a045b29aa98a47b76439b7e127dfb99be1a0bfa2292ac42cea327b9db0253"
+    },
+    {
+     "id": "ZFavoredClass",
+     "version": "1.3.1",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "ZFavoredClass.Main.Load",
+     "mvid": "3efd38e7-8682-4b4d-8d53-e368a3664919",
+     "sha256": "dcd3adf98d1a04c30d772381e7c56ce4beff35a98bcea165aff206a2f0aac26c"
+    }
+   ],
+   "steps": [
+    {
+     "step": "expectLoadedFrom[loaded-from-kmgkept](kmgkept)",
+     "status": "Done",
+     "failure": null
+    },
+    {
+     "step": "kmgDeedLifecycle[craftedKeptSaveCheck](craftedKeptSaveCheck)",
+     "status": "Done",
+     "failure": null
+    }
+   ],
+   "observations": {
+    "kmgDeedLifecycle_craftedKeptSaveCheck": {
+     "script": "craftedKeptSaveCheck",
+     "gameMode": "Default",
+     "turnBasedSetting": false,
+     "infusion": {
+      "saved": {
+       "Pistol": {
+        "guid": "a303d71d244640959827e9464df5a867#CraftMagicItems(enchantments=(30f90becaaac51f41bf56641966c4121;d42fc23b92c640846ac137dc26e000d4))",
+        "layer": {
+         "status": "Present",
+         "record": "creator=535ba77c-6fe4-4e1d-a12c-8bd6abb402ae;level=12;int=10;dice=6d6;dc=26;modifier=0;riders=0;applied=43237.285;minimumEnd=43249.285;expiry=43297.285;bombBonuses=dc+0,dice+0,direct+12",
+         "schema": 3,
+         "deadline": 432972850000,
+         "nativeDeadlines": [
+          432972850000
+         ],
+         "load": "FlareCartridge",
+         "rounds": 1,
+         "condition": "Normal",
+         "tokens": [
+          "acea1cdb43be4c4b983e1303f5877136"
+         ]
+        },
+        "delivers": "creator=535ba77c-6fe4-4e1d-a12c-8bd6abb402ae|dice=6;bonus=10"
+       },
+       "Musket": {
+        "guid": "6c9cdfa2d47e4894847fa85d5319fbd2#CraftMagicItems(enchantments=(30f90becaaac51f41bf56641966c4121;d42fc23b92c640846ac137dc26e000d4))",
+        "layer": {
+         "status": "Present",
+         "record": "creator=535ba77c-6fe4-4e1d-a12c-8bd6abb402ae;level=12;int=10;dice=6d6;dc=26;modifier=0;riders=0;applied=43243.785;minimumEnd=43255.785;expiry=43303.785;bombBonuses=dc+0,dice+0,direct+12",
+         "schema": 3,
+         "deadline": 433037850000,
+         "nativeDeadlines": [
+          433037850000
+         ],
+         "load": "LooseBasic",
+         "rounds": 1,
+         "condition": "Normal",
+         "tokens": [
+          "c11a8965dbdd43f08080f4dc51a29113"
+         ]
+        },
+        "delivers": "creator=535ba77c-6fe4-4e1d-a12c-8bd6abb402ae|dice=6;bonus=10"
+       }
+      },
+      "loaded": {
+       "Pistol": {
+        "status": "Present",
+        "record": "creator=535ba77c-6fe4-4e1d-a12c-8bd6abb402ae;level=12;int=10;dice=6d6;dc=26;modifier=0;riders=0;applied=43237.285;minimumEnd=43249.285;expiry=43297.285;bombBonuses=dc+0,dice+0,direct+12",
+        "schema": 3,
+        "deadline": 432972850000,
+        "nativeDeadlines": [
+         432972850000
+        ],
+        "load": "FlareCartridge",
+        "rounds": 1,
+        "condition": "Normal",
+        "tokens": [
+         "acea1cdb43be4c4b983e1303f5877136"
+        ]
+       },
+       "Musket": {
+        "status": "Present",
+        "record": "creator=535ba77c-6fe4-4e1d-a12c-8bd6abb402ae;level=12;int=10;dice=6d6;dc=26;modifier=0;riders=0;applied=43243.785;minimumEnd=43255.785;expiry=43303.785;bombBonuses=dc+0,dice+0,direct+12",
+        "schema": 3,
+        "deadline": 433037850000,
+        "nativeDeadlines": [
+         433037850000
+        ],
+        "load": "LooseBasic",
+        "rounds": 1,
+        "condition": "Normal",
+        "tokens": [
+         "c11a8965dbdd43f08080f4dc51a29113"
+        ]
+       }
+      },
+      "allowanceSaved": {
+       "uses": 21,
+       "used": true,
+       "until": 432497850000
+      },
+      "allowance": {
+       "uses": 21,
+       "used": true,
+       "until": 432497850000
+      },
+      "ticksSinceTheSave": 17290000
+     },
+     "order": {
+      "projects": 1,
+      "sourcePlace": 16,
+      "sourceAndTarget": [
+       "6fd0a849531617844b195f452661b2cd#CraftMagicItems(enchantments=(30f90becaaac51f41bf56641966c4121;1264cc0bf069541d8c2191d05fc40c5d;783d7d496da6ac44f9511011fc5f1979;102a9c8c9b7a75e4fb5844e79deaf4c0;28a9964d81fedae44bae3ca45710c140;421e54078b7719d40915ce0672511d0b),name=Moonlit Crossing✔,descriptionId=KMG.CraftMagicItems.Reforged.457e6f3694405f27999cf46047fafa52)",
+       "6fd0a849531617844b195f452661b2cd#CraftMagicItems(enchantments=(633b38ff1d11de64a91d490c683ab1c8;30f90becaaac51f41bf56641966c4121;1264cc0bf069541d8c2191d05fc40c5d;783d7d496da6ac44f9511011fc5f1979;102a9c8c9b7a75e4fb5844e79deaf4c0;28a9964d81fedae44bae3ca45710c140;421e54078b7719d40915ce0672511d0b),name=Moonlit Crossing✔,descriptionId=KMG.CraftMagicItems.Reforged.457e6f3694405f27999cf46047fafa52)"
+      ],
+      "indexed": true,
+      "spent": 9500,
+      "restsOfTwoDays": 3,
+      "finished": {
+       "left": 0,
+       "resultInBag": true,
+       "copies": 1,
+       "sourceInBag": false,
+       "siblingInBag": true,
+       "stillIndexed": false,
+       "paidAgain": 0,
+       "description": "Reforged from Moonlit Crossing. Wield Moonlit Crossing in one hand for a +1 dodge bonus to AC, or in two hands for +2 damage with this blade."
+      }
+     },
+     "inventory after-the-restart": {
+      "photos": [
+       "gun-chemist-ui-crafted-look-pistol-after-the-restart.png",
+       "gun-chemist-ui-crafted-look-katana-after-the-restart.png"
+      ],
+      "inventoryShown": true,
+      "inventoryCharacter": "Hedwirg",
+      "pistol": {
+       "shown": "KMG_Icon_early-pistol",
+       "donors": "KMG_Icon_early-pistol",
+       "plain": "KMG_Icon_early-pistol",
+       "visible": true,
+       "model": "PistolDuelist"
+      },
+      "katana": {
+       "shown": "KMG_Icon_heavens-measure",
+       "donors": "KMG_Icon_heavens-measure",
+       "plain": "KMG_Icon_katana",
+       "visible": true,
+       "model": "KatanaCapstone"
+      }
+     },
+     "silencedUnits": 25,
+     "shots": {
+      "Musket": {
+       "actorId": "4389e6e3-fa7d-40f4-a823-b5de5a17bb2f",
+       "targetId": "36e47f42-1b0b-4c73-ab49-e08c8872bf2e",
+       "item": {
+        "blueprint": "KMG_EarlyMusket_Item(Clone)",
+        "loadedRounds": 1,
+        "loadedAmmunition": "kmg.debug.lead-ball",
+        "condition": "Normal",
+        "layerStatus": "Present",
+        "layerReason": "",
+        "record": "creator=535ba77c-6fe4-4e1d-a12c-8bd6abb402ae;level=12;int=10;dice=6d6;dc=26;modifier=0;riders=0;applied=43243.785;minimumEnd=43255.785;expiry=43303.785;bombBonuses=dc+0,dice+0,direct+12",
+        "remainingSeconds": 57,
+        "observedTicks": 432471820000,
+        "applied": 43243.785,
+        "expires": 43303.785,
+        "schema": 3,
+        "deadlineTicks": 433037850000,
+        "nativeDeadlines": [
+         433037850000
+        ],
+        "enchantments": [
+         "Flaming",
+         "Enhancement1",
+         "KMG_GunChemist_Infusion@43303.8",
+         "KMG_StateToken_LoadedNormal_LeadBall"
+        ],
+        "instanceHash": 1478898432
+       },
+       "attempts": [
+        {
+         "result": "Success",
+         "finished": true,
+         "commandId": -1434035200,
+         "actorId": "4389e6e3-fa7d-40f4-a823-b5de5a17bb2f",
+         "targetId": "36e47f42-1b0b-4c73-ab49-e08c8872bf2e",
+         "itemBefore": {
+          "blueprint": "KMG_EarlyMusket_Item(Clone)",
+          "loadedRounds": 1,
+          "loadedAmmunition": "kmg.debug.lead-ball",
+          "condition": "Normal",
+          "layerStatus": "Present",
+          "layerReason": "",
+          "record": "creator=535ba77c-6fe4-4e1d-a12c-8bd6abb402ae;level=12;int=10;dice=6d6;dc=26;modifier=0;riders=0;applied=43243.785;minimumEnd=43255.785;expiry=43303.785;bombBonuses=dc+0,dice+0,direct+12",
+          "remainingSeconds": 57,
+          "observedTicks": 432471820000,
+          "applied": 43243.785,
+          "expires": 43303.785,
+          "schema": 3,
+          "deadlineTicks": 433037850000,
+          "nativeDeadlines": [
+           433037850000
+          ],
+          "enchantments": [
+           "Flaming",
+           "Enhancement1",
+           "KMG_GunChemist_Infusion@43303.8",
+           "KMG_StateToken_LoadedNormal_LeadBall"
+          ],
+          "instanceHash": 1478898432
+         },
+         "loadedRoundsAfter": 0
+        }
+       ],
+       "commandResult": "Success",
+       "targetDamage": 49,
+       "deliveriesDelta": 1,
+       "liveDischargesDelta": 1,
+       "lastDelivery": "creator=535ba77c-6fe4-4e1d-a12c-8bd6abb402ae;target=36e47f42-1b0b-4c73-ab49-e08c8872bf2e;dice=6;bonus=10;rolled=18;total=28;applied=28;gear=12;conversion=alchemical-ordnance;damage=Fire;alignment=Other;rider=none;dispel=none",
+       "combatLog": "-unit name not set-'s alchemical ordnance from Musket burns -unit name not set- for 28 fire damage (6d6+10), plus 12 damage from bomb gear.",
+       "itemAfter": {
+        "blueprint": "KMG_EarlyMusket_Item(Clone)",
+        "loadedRounds": 0,
+        "loadedAmmunition": null,
+        "condition": "Normal",
+        "layerStatus": "Absent",
+        "layerReason": "",
+        "record": null,
+        "observedTicks": 432515600000,
+        "enchantments": [
+         "Flaming",
+         "Enhancement1"
+        ],
+        "instanceHash": 1478898432
+       },
+       "ready": {
+        "status": "Present",
+        "record": "creator=535ba77c-6fe4-4e1d-a12c-8bd6abb402ae;level=12;int=10;dice=6d6;dc=26;modifier=0;riders=0;applied=43243.785;minimumEnd=43255.785;expiry=43303.785;bombBonuses=dc+0,dice+0,direct+12",
+        "schema": 3,
+        "deadline": 433037850000,
+        "nativeDeadlines": [
+         433037850000
+        ],
+        "load": "LooseBasic",
+        "rounds": 1,
+        "condition": "Normal",
+        "tokens": [
+         "c11a8965dbdd43f08080f4dc51a29113"
+        ]
+       },
+       "gearBonus": 12
+      },
+      "Pistol": {
+       "actorId": "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+       "targetId": "36e47f42-1b0b-4c73-ab49-e08c8872bf2e",
+       "item": {
+        "blueprint": "KMG_EarlyPistol_Item(Clone)",
+        "loadedRounds": 1,
+        "loadedAmmunition": "kmg.ammunition.flare-cartridge",
+        "condition": "Normal",
+        "layerStatus": "Present",
+        "layerReason": "",
+        "record": "creator=535ba77c-6fe4-4e1d-a12c-8bd6abb402ae;level=12;int=10;dice=6d6;dc=26;modifier=0;riders=0;applied=43237.285;minimumEnd=43249.285;expiry=43297.285;bombBonuses=dc+0,dice+0,direct+12",
+        "remainingSeconds": 46,
+        "observedTicks": 432515930000,
+        "applied": 43237.285,
+        "expires": 43297.285,
+        "schema": 3,
+        "deadlineTicks": 432972850000,
+        "nativeDeadlines": [
+         432972850000
+        ],
+        "enchantments": [
+         "Flaming",
+         "Enhancement1",
+         "KMG_GunChemist_Infusion@43297.3",
+         "KMG_StateToken_LoadedNormal_FlareCartridge"
+        ],
+        "instanceHash": -595981824
+       },
+       "attempts": [
+        {
+         "result": "Success",
+         "finished": true,
+         "commandId": 1282358528,
+         "actorId": "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+         "targetId": "36e47f42-1b0b-4c73-ab49-e08c8872bf2e",
+         "itemBefore": {
+          "blueprint": "KMG_EarlyPistol_Item(Clone)",
+          "loadedRounds": 1,
+          "loadedAmmunition": "kmg.ammunition.flare-cartridge",
+          "condition": "Normal",
+          "layerStatus": "Present",
+          "layerReason": "",
+          "record": "creator=535ba77c-6fe4-4e1d-a12c-8bd6abb402ae;level=12;int=10;dice=6d6;dc=26;modifier=0;riders=0;applied=43237.285;minimumEnd=43249.285;expiry=43297.285;bombBonuses=dc+0,dice+0,direct+12",
+          "remainingSeconds": 46,
+          "observedTicks": 432515930000,
+          "applied": 43237.285,
+          "expires": 43297.285,
+          "schema": 3,
+          "deadlineTicks": 432972850000,
+          "nativeDeadlines": [
+           432972850000
+          ],
+          "enchantments": [
+           "Flaming",
+           "Enhancement1",
+           "KMG_GunChemist_Infusion@43297.3",
+           "KMG_StateToken_LoadedNormal_FlareCartridge"
+          ],
+          "instanceHash": -595981824
+         },
+         "loadedRoundsAfter": 0
+        }
+       ],
+       "commandResult": "Success",
+       "targetDamage": 44,
+       "deliveriesDelta": 1,
+       "liveDischargesDelta": 1,
+       "lastDelivery": "creator=535ba77c-6fe4-4e1d-a12c-8bd6abb402ae;target=36e47f42-1b0b-4c73-ab49-e08c8872bf2e;dice=6;bonus=10;rolled=18;total=28;applied=28;gear=12;conversion=alchemical-ordnance;damage=Fire;alignment=Other;rider=none;dispel=none",
+       "combatLog": "Hedwirg's Flare Cartridge bursts against -unit name not set- (Fortitude DC 19).",
+       "itemAfter": {
+        "blueprint": "KMG_EarlyPistol_Item(Clone)",
+        "loadedRounds": 0,
+        "loadedAmmunition": null,
+        "condition": "Normal",
+        "layerStatus": "Absent",
+        "layerReason": "",
+        "record": null,
+        "observedTicks": 432557620000,
+        "enchantments": [
+         "Flaming",
+         "Enhancement1"
+        ],
+        "instanceHash": -595981824
+       },
+       "ready": {
+        "status": "Present",
+        "record": "creator=535ba77c-6fe4-4e1d-a12c-8bd6abb402ae;level=12;int=10;dice=6d6;dc=26;modifier=0;riders=0;applied=43237.285;minimumEnd=43249.285;expiry=43297.285;bombBonuses=dc+0,dice+0,direct+12",
+        "schema": 3,
+        "deadline": 432972850000,
+        "nativeDeadlines": [
+         432972850000
+        ],
+        "load": "FlareCartridge",
+        "rounds": 1,
+        "condition": "Normal",
+        "tokens": [
+         "acea1cdb43be4c4b983e1303f5877136"
+        ]
+       },
+       "gearBonus": 12
+      },
+      "empty": {
+       "actorId": "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+       "targetId": "36e47f42-1b0b-4c73-ab49-e08c8872bf2e",
+       "item": {
+        "blueprint": "KMG_EarlyPistol_Item(Clone)",
+        "loadedRounds": 0,
+        "loadedAmmunition": null,
+        "condition": "Normal",
+        "layerStatus": "Absent",
+        "layerReason": "",
+        "record": null,
+        "observedTicks": 432557620000,
+        "enchantments": [
+         "Flaming",
+         "Enhancement1"
+        ],
+        "instanceHash": -595981824
+       },
+       "attempts": [
+        {
+         "result": "Success",
+         "finished": true,
+         "commandId": 846738176,
+         "actorId": "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+         "targetId": "36e47f42-1b0b-4c73-ab49-e08c8872bf2e",
+         "itemBefore": {
+          "blueprint": "KMG_EarlyPistol_Item(Clone)",
+          "loadedRounds": 0,
+          "loadedAmmunition": null,
+          "condition": "Normal",
+          "layerStatus": "Absent",
+          "layerReason": "",
+          "record": null,
+          "observedTicks": 432557620000,
+          "enchantments": [
+           "Flaming",
+           "Enhancement1"
+          ],
+          "instanceHash": -595981824
+         },
+         "loadedRoundsAfter": 0
+        }
+       ],
+       "commandResult": "Success",
+       "targetDamage": 0,
+       "deliveriesDelta": 0,
+       "liveDischargesDelta": 0,
+       "lastDelivery": "creator=535ba77c-6fe4-4e1d-a12c-8bd6abb402ae;target=36e47f42-1b0b-4c73-ab49-e08c8872bf2e;dice=6;bonus=10;rolled=18;total=28;applied=28;gear=12;conversion=alchemical-ordnance;damage=Fire;alignment=Other;rider=none;dispel=none",
+       "combatLog": "Hedwirg's Flare Cartridge bursts against -unit name not set- (Fortitude DC 19).",
+       "itemAfter": {
+        "blueprint": "KMG_EarlyPistol_Item(Clone)",
+        "loadedRounds": 0,
+        "loadedAmmunition": null,
+        "condition": "Normal",
+        "layerStatus": "Absent",
+        "layerReason": "",
+        "record": null,
+        "observedTicks": 432591670000,
+        "enchantments": [
+         "Flaming",
+         "Enhancement1"
+        ],
+        "instanceHash": -595981824
+       }
+      },
+      "usesBeforeAndAfter": [
+       21,
+       21
+      ]
+     },
+     "saved: mightyCleaving": {
+      "ability": "CleaveAction 6447d104a2222c14d9c9b8a36e4eb242",
+      "copy": {
+       "bodilessEnemiesRemembered": 0,
+       "availableBeforeUse": true,
+       "command": {
+        "commandResult": "Success",
+        "commandFinished": true,
+        "deliveryEnded": true
+       },
+       "started": true,
+       "reachable": 4,
+       "hurt": 3
+      },
+      "copyWithGreaterCleave": {
+       "bodilessEnemiesRemembered": 0,
+       "availableBeforeUse": true,
+       "command": {
+        "commandResult": "Success",
+        "commandFinished": true,
+        "deliveryEnded": true
+       },
+       "started": true,
+       "reachable": 4,
+       "hurt": 4
+      },
+      "copyForceWithoutAndWithPowerAttack": [
+       0,
+       1,
+       1
+      ],
+      "forcePacket": {
+       "events": 1,
+       "rolled": 3,
+       "applied": [
+        3
+       ]
+      }
+     },
+     "finished order: KMG_MoonlitCrossing_Equipped_Feature": {
+      "copy": {
+       "bonus": {
+        "held": 1,
+        "another weapon": 0,
+        "held again": 1,
+        "other weapon set": 0,
+        "first weapon set": 1,
+        "in two hands": 0,
+        "with a wakizashi": 1
+       }
+      },
+      "original": {
+       "bonus": {
+        "held": 1,
+        "another weapon": 0,
+        "held again": 1,
+        "other weapon set": 0,
+        "first weapon set": 1,
+        "in two hands": 0,
+        "with a wakizashi": 1
+       }
+      },
+      "anotherCopy": {
+       "bonus": {
+        "held": 1,
+        "another weapon": 0,
+        "held again": 1,
+        "other weapon set": 0,
+        "first weapon set": 1,
+        "in two hands": 0,
+        "with a wakizashi": 1
+       }
+      },
+      "untouched": {
+       "definition": true,
+       "copyDefinition": true,
+       "siblingEnchantments": true,
+       "copiesDiffer": true
+      }
+     },
+     "pausesLifted": 7,
+     "gameModeAtEnd": "Default",
+     "findings": [],
+     "turnBasedCombat": false
+    }
+   },
+   "sources": {
+    "launch-summary.json": "37224a5ba95e3bb719e2b3ac6af3e71216445f31950e3d603548b4bff9b759c5",
+    "harness/loader-identity.json": "0db3789aeb3892d18da5db82e33faa5b796aa33e117b0ff17c482fc0a4f265d2",
+    "harness/harness-result.json": "61808c37def5a8c3142450a74802b723a868fe144f2e92eca9104cfe4335164a"
+   }
+  },
+  {
+   "launch": "03-named-guns-and-identities",
+   "verdict": "FAIL",
+   "seconds": 206,
+   "problems": [
+    "harness: kmgDeedLifecycle[craftedIdentities](craftedIdentities): Wayfarer's Oath, upgraded: {\r\n  \"identity\": \"9ac64342cca85f72b0fe81cb6b9c53c0#CraftMagicItems(enchantments=(421e54078b7719d40915ce0672511d0b))\",\r\n  \"askedOfTheCraftingMod\": true,\r\n  \"built\": \"BlueprintItemWeapon 9ac64342cca85f72b0fe81cb6b9c53c0#CraftMagicItems(enchantments=(421e54078b7719d40915ce0672511d0b))\",\r\n  \"reforgedFrom\": null,\r\n  \"ancestor\": \"Wayfarer's Oath\",\r\n  \"grantsOnTheWeapon\": 1,\r\n  \"abilityOnTheWielder\": true,\r\n  \"countedAsOwned\": 2\r\n}; Wayfarer's Oath, reforged: {\r\n  \"identity\": \"6fd0a849531617844b195f452661b2cd#CraftMagicItems(enchantments=(1264cc0bf069541d8c2191d05fc40c5d;d42fc23b92c640846ac137dc26e000d4;421e54078b7719d40915ce0672511d0b),name=Wayfarer's Oathâœ”,descriptionId=KMG.CraftMagicItems.Reforged.9ac64342cca85f72b0fe81cb6b9c53c0)\",\r\n  \"askedOfTheCraftingMod\": true,\r\n  \"built\": \"BlueprintItemWeapon 6fd0a849531617844b195f452661b2cd#CraftMagicItems(enchantments=(1264cc0bf069541d8c2191d05fc40c5d;d42fc23b92c640846ac137dc26e000d4;421e54078b7719d40915ce0672511d0b),name=Wayfarer's Oathâœ”,descriptionId=KMG.CraftMagicItems.Reforged.9ac64342cca85f72b0fe81cb6b9c53c0)\",\r\n  \"reforgedFrom\": \"Wayfarer's Oat ... (10901 characters)"
+   ],
+   "loader": {
+    "unityModManager": "0.31.1.0",
+    "harmony12": "1.2.0.1",
+    "harmony2": [
+     "2.3.1.1"
+    ]
+   },
+   "modsInLoadOrder": [
+    {
+     "id": "CallOfTheWild",
+     "version": "1.14.4c-2.1",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "CallOfTheWild.Main.Load",
+     "mvid": "8caab254-aacf-4811-8093-44b9184e6e53",
+     "sha256": "4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915"
+    },
+    {
+     "id": "CraftMagicItemsSupplement",
+     "version": "1.2.0",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "CraftMagicItems.Main.Load",
+     "mvid": "5d7629a9-8a07-4052-8201-4144da35dd0c",
+     "sha256": "9e11c57215ea2cd027b6983e00ff6506b4f135b8699f1e08a548f2e110f01d9f"
+    },
+    {
+     "id": "KingmakerGunslinger",
+     "version": "0.0.223",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "KingmakerGunslinger.Main.Load",
+     "mvid": "9c58c9cd-eced-412d-92b1-fad7cfc96c51",
+     "sha256": "53787f65fb7e7b612903d92186cd7ce4fb79b5644db387560bc8d4f3536837fb"
+    },
+    {
+     "id": "KmgLoaderCompatHarness",
+     "version": "0.1.0",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "KmgLoaderCompatHarness.HarnessMain.Load",
+     "mvid": "2f90c791-fd83-46b4-b65a-e02dd79735c3",
+     "sha256": "ad9a045b29aa98a47b76439b7e127dfb99be1a0bfa2292ac42cea327b9db0253"
+    },
+    {
+     "id": "ZFavoredClass",
+     "version": "1.3.1",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "ZFavoredClass.Main.Load",
+     "mvid": "3efd38e7-8682-4b4d-8d53-e368a3664919",
+     "sha256": "dcd3adf98d1a04c30d772381e7c56ce4beff35a98bcea165aff206a2f0aac26c"
+    }
+   ],
+   "steps": [
+    {
+     "step": "kmgDeedLifecycle[craftedIdentities](craftedIdentities)",
+     "status": "Failed",
+     "failure": "Wayfarer's Oath, upgraded: {\r\n  \"identity\": \"9ac64342cca85f72b0fe81cb6b9c53c0#CraftMagicItems(enchantments=(421e54078b7719d40915ce0672511d0b))\",\r\n  \"askedOfTheCraftingMod\": true,\r\n  \"built\": \"BlueprintItemWeapon 9ac64342cca85f72b0fe81cb6b9c53c0#CraftMagicItems(enchantments=(421e54078b7719d40915ce0672511d0b))\",\r\n  \"reforgedFrom\": null,\r\n  \"ancestor\": \"Wayfarer's Oath\",\r\n  \"grantsOnTheWeapon\": 1,\r\n  \"abilityOnTheWielder\": true,\r\n  \"countedAsOwned\": 2\r\n}; Wayfarer's Oath, reforged: {\r\n  \"identity\": \"6fd0a849531617844b195f452661b2cd#CraftMagicItems(enchantments=(1264cc0bf069541d8c2191d05fc40c5d;d42fc23b92c640846ac137dc26e000d4;421e54078b7719d40915ce0672511d0b),name=Wayfarer's Oath✔,descriptionId=KMG.CraftMagicItems.Reforged.9ac64342cca85f72b0fe81cb6b9c53c0)\",\r\n  \"askedOfTheCraftingMod\": true,\r\n  \"built\": \"BlueprintItemWeapon 6fd0a849531617844b195f452661b2cd#CraftMagicItems(enchantments=(1264cc0bf069541d8c2191d05fc40c5d;d42fc23b92c640846ac137dc26e000d4;421e54078b7719d40915ce0672511d0b),name=Wayfarer's Oath✔,descriptionId=KMG.CraftMagicItems.Reforged.9ac64342cca85f72b0fe81cb6b9c53c0)\",\r\n  \"reforgedFrom\": \"Wayfarer's Oath\",\r\n  \"ancestor\": \"Wayfarer's Oath\",\r\n  \"grantsOnTheWeapon\": 1,\r\n  \" ... (9269 characters)"
+    },
+    {
+     "step": "kmgDeedLifecycle[craftedNamedGuns](craftedNamedGuns)",
+     "status": "Failed",
+     "failure": "Wayfarer's Oath into Pistol: the gun does not count as the named weapon: {\r\n  \"ownedBefore\": 2,\r\n  \"ownedAfter\": 2,\r\n  \"refusal\": \"Owned canonical or supported upgraded copy found: party shared inventory;item=a303d71d244640959827e9464df5a867#CraftMagicItems(enchantments=(1264cc0bf069541d8c2191d05fc40c5d;d42fc23b92c640846ac137dc26e000d4),name=Wayfarer's Oath✔,descriptionId=KMG.CraftMagicItems.Reforged.9ac64342cca85f72b0fe81cb6b9c53c0);count=1\",\r\n  \"withoutIt\": 0\r\n}; Wayfarer's Oath into Musket: the gun does not count as the named weapon: {\r\n  \"ownedBefore\": 2,\r\n  \"ownedAfter\": 2,\r\n  \"refusal\": \"Owned canonical or supported upgraded copy found: party shared inventory;item=6c9cdfa2d47e4894847fa85d5319fbd2#CraftMagicItems(enchantments=(1264cc0bf069541d8c2191d05fc40c5d;d42fc23b92c640846ac137dc26e000d4;421e54078b7719d40915ce0672511d0b),name=Wayfarer's Oath✔,descriptionId=KMG.CraftMagicItems.Reforged.9ac64342cca85f72b0fe81cb6b9c53c0);count=1\",\r\n  \"withoutIt\": 0\r\n}; Wayfarer's Oath into Blunderbuss: the gun does not count as the named weapon: {\r\n  \"ownedBefore\": 2,\r\n  \"ownedAfter\": 2,\r\n  \"refusal\": \"Owned canonical or supported upgraded copy found: party shared inventory;item=236f3e167f554 ... (1479 characters)"
+    }
+   ],
+   "observations": {
+    "kmgDeedLifecycle_craftedIdentities": {
+     "script": "craftedIdentities",
+     "gameMode": "Default",
+     "turnBasedSetting": false,
+     "Wayfarer's Oath": {
+      "upgraded": {
+       "identity": "9ac64342cca85f72b0fe81cb6b9c53c0#CraftMagicItems(enchantments=(421e54078b7719d40915ce0672511d0b))",
+       "askedOfTheCraftingMod": true,
+       "built": "BlueprintItemWeapon 9ac64342cca85f72b0fe81cb6b9c53c0#CraftMagicItems(enchantments=(421e54078b7719d40915ce0672511d0b))",
+       "reforgedFrom": null,
+       "ancestor": "Wayfarer's Oath",
+       "grantsOnTheWeapon": 1,
+       "abilityOnTheWielder": true,
+       "countedAsOwned": 2
+      },
+      "reforged": {
+       "identity": "6fd0a849531617844b195f452661b2cd#CraftMagicItems(enchantments=(1264cc0bf069541d8c2191d05fc40c5d;d42fc23b92c640846ac137dc26e000d4;421e54078b7719d40915ce0672511d0b),name=Wayfarer's Oath✔,descriptionId=KMG.CraftMagicItems.Reforged.9ac64342cca85f72b0fe81cb6b9c53c0)",
+       "askedOfTheCraftingMod": true,
+       "built": "BlueprintItemWeapon 6fd0a849531617844b195f452661b2cd#CraftMagicItems(enchantments=(1264cc0bf069541d8c2191d05fc40c5d;d42fc23b92c640846ac137dc26e000d4;421e54078b7719d40915ce0672511d0b),name=Wayfarer's Oath✔,descriptionId=KMG.CraftMagicItems.Reforged.9ac64342cca85f72b0fe81cb6b9c53c0)",
+       "reforgedFrom": "Wayfarer's Oath",
+       "ancestor": "Wayfarer's Oath",
+       "grantsOnTheWeapon": 1,
+       "abilityOnTheWielder": true,
+       "countedAsOwned": 2
+      },
+      "reforged and upgraded": {
+       "identity": "6fd0a849531617844b195f452661b2cd#CraftMagicItems(enchantments=(30f90becaaac51f41bf56641966c4121;1264cc0bf069541d8c2191d05fc40c5d;d42fc23b92c640846ac137dc26e000d4;421e54078b7719d40915ce0672511d0b),name=Wayfarer's Oath✔,descriptionId=KMG.CraftMagicItems.Reforged.9ac64342cca85f72b0fe81cb6b9c53c0)",
+       "askedOfTheCraftingMod": true,
+       "built": "BlueprintItemWeapon 6fd0a849531617844b195f452661b2cd#CraftMagicItems(enchantments=(30f90becaaac51f41bf56641966c4121;1264cc0bf069541d8c2191d05fc40c5d;d42fc23b92c640846ac137dc26e000d4;421e54078b7719d40915ce0672511d0b),name=Wayfarer's Oath✔,descriptionId=KMG.CraftMagicItems.Reforged.9ac64342cca85f72b0fe81cb6b9c53c0)",
+       "reforgedFrom": "Wayfarer's Oath",
+       "ancestor": "Wayfarer's Oath",
+       "grantsOnTheWeapon": 1,
+       "abilityOnTheWielder": true,
+       "countedAsOwned": 2
+      },
+      "upgraded with Impact": {
+       "identity": "9ac64342cca85f72b0fe81cb6b9c53c0#CraftMagicItems(enchantments=(d8e1ebc1062d8cc42abff78783856b0d#CraftMagicItems(Component[0]=CraftMagicItems.WeaponSizeChange#CraftMagicItems,Component[0].SizeCategoryChange=1,nameId=craftMagicItems-enchantment-impact-name,descriptionId=craftMagicItems-enchantment-impact-description);421e54078b7719d40915ce0672511d0b))",
+       "askedOfTheCraftingMod": true,
+       "built": "BlueprintItemWeapon 9ac64342cca85f72b0fe81cb6b9c53c0#CraftMagicItems(enchantments=(d8e1ebc1062d8cc42abff78783856b0d#CraftMagicItems(Component[0]=CraftMagicItems.WeaponSizeChange#CraftMagicItems,Component[0].SizeCategoryChange=1,nameId=craftMagicItems-enchantment-impact-name,descriptionId=craftMagicItems-enchantment-impact-description);421e54078b7719d40915ce0672511d0b))",
+       "reforgedFrom": null,
+       "ancestor": "Wayfarer's Oath",
+       "grantsOnTheWeapon": 1,
+       "abilityOnTheWielder": true,
+       "countedAsOwned": 2
+      },
+      "reforged, with Impact": {
+       "identity": "6fd0a849531617844b195f452661b2cd#CraftMagicItems(enchantments=(d8e1ebc1062d8cc42abff78783856b0d#CraftMagicItems(Component[0]=CraftMagicItems.WeaponSizeChange#CraftMagicItems,Component[0].SizeCategoryChange=1,nameId=craftMagicItems-enchantment-impact-name,descriptionId=craftMagicItems-enchantment-impact-description);1264cc0bf069541d8c2191d05fc40c5d;d42fc23b92c640846ac137dc26e000d4;421e54078b7719d40915ce0672511d0b),name=Wayfarer's Oath✔,descriptionId=KMG.CraftMagicItems.Reforged.9ac64342cca85f72b0fe81cb6b9c53c0)",
+       "askedOfTheCraftingMod": true,
+       "built": "BlueprintItemWeapon 6fd0a849531617844b195f452661b2cd#CraftMagicItems(enchantments=(d8e1ebc1062d8cc42abff78783856b0d#CraftMagicItems(Component[0]=CraftMagicItems.WeaponSizeChange#CraftMagicItems,Component[0].SizeCategoryChange=1,nameId=craftMagicItems-enchantment-impact-name,descriptionId=craftMagicItems-enchantment-impact-description);1264cc0bf069541d8c2191d05fc40c5d;d42fc23b92c640846ac137dc26e000d4;421e54078b7719d40915ce0672511d0b),name=Wayfarer's Oath✔,descriptionId=KMG.CraftMagicItems.Reforged.9ac64342cca85f72b0fe81cb6b9c53c0)",
+       "reforgedFrom": "Wayfarer's Oath",
+       "ancestor": "Wayfarer's Oath",
+       "grantsOnTheWeapon": 1,
+       "abilityOnTheWielder": true,
+       "countedAsOwned": 2
+      },
+      "number too large": {
+       "identity": "6fd0a849531617844b195f452661b2cd#CraftMagicItems(enchantments=(1264cc0bf069541d8c2191d05fc40c5d;d42fc23b92c640846ac137dc26e000d4;421e54078b7719d40915ce0672511d0b),name=Wayfarer's Oath✔,CL=99999999999999,descriptionId=KMG.CraftMagicItems.Reforged.9ac64342cca85f72b0fe81cb6b9c53c0)",
+       "askedOfTheCraftingMod": true,
+       "error0": "OverflowException: Value was either too large or too small for an Int32.",
+       "error1": "OverflowException: Value was either too large or too small for an Int32.",
+       "built": null,
+       "reforgedFrom": null,
+       "ancestor": null,
+       "grantsOnTheWeapon": 0,
+       "abilityOnTheWielder": false,
+       "countedAsOwned": 0
+      },
+      "number that is none": {
+       "identity": "6fd0a849531617844b195f452661b2cd#CraftMagicItems(enchantments=(1264cc0bf069541d8c2191d05fc40c5d;d42fc23b92c640846ac137dc26e000d4;421e54078b7719d40915ce0672511d0b),name=Wayfarer's Oath✔,CL=1x,descriptionId=KMG.CraftMagicItems.Reforged.9ac64342cca85f72b0fe81cb6b9c53c0)",
+       "askedOfTheCraftingMod": false,
+       "built": null,
+       "reforgedFrom": null,
+       "ancestor": null,
+       "grantsOnTheWeapon": 0,
+       "abilityOnTheWielder": false,
+       "countedAsOwned": 0
+      },
+      "too large in a nested one": {
+       "identity": "6fd0a849531617844b195f452661b2cd#CraftMagicItems(enchantments=(30f90becaaac51f41bf56641966c4121;1264cc0bf069541d8c2191d05fc40c5d;d42fc23b92c640846ac137dc26e000d4;421e54078b7719d40915ce0672511d0b),name=Wayfarer's Oath✔,SL=99999999999999,descriptionId=KMG.CraftMagicItems.Reforged.9ac64342cca85f72b0fe81cb6b9c53c0)",
+       "askedOfTheCraftingMod": true,
+       "error0": "OverflowException: Value was either too large or too small for an Int32.",
+       "error1": "OverflowException: Value was either too large or too small for an Int32.",
+       "built": null,
+       "reforgedFrom": null,
+       "ancestor": null,
+       "grantsOnTheWeapon": 0,
+       "abilityOnTheWielder": false,
+       "countedAsOwned": 0
+      },
+      "price that is none": {
+       "identity": "6fd0a849531617844b195f452661b2cd#CraftMagicItems(enchantments=(1264cc0bf069541d8c2191d05fc40c5d;d42fc23b92c640846ac137dc26e000d4;421e54078b7719d40915ce0672511d0b),priceAdjust=--5,name=Wayfarer's Oath✔,descriptionId=KMG.CraftMagicItems.Reforged.9ac64342cca85f72b0fe81cb6b9c53c0)",
+       "askedOfTheCraftingMod": false,
+       "built": null,
+       "reforgedFrom": null,
+       "ancestor": null,
+       "grantsOnTheWeapon": 0,
+       "abilityOnTheWielder": false,
+       "countedAsOwned": 0
+      },
+      "unknown material": {
+       "identity": "6fd0a849531617844b195f452661b2cd#CraftMagicItems(enchantments=(1264cc0bf069541d8c2191d05fc40c5d;d42fc23b92c640846ac137dc26e000d4;421e54078b7719d40915ce0672511d0b),material=Gold,name=Wayfarer's Oath✔,descriptionId=KMG.CraftMagicItems.Reforged.9ac64342cca85f72b0fe81cb6b9c53c0)",
+       "askedOfTheCraftingMod": false,
+       "built": null,
+       "reforgedFrom": null,
+       "ancestor": null,
+       "grantsOnTheWeapon": 0,
+       "abilityOnTheWielder": false,
+       "countedAsOwned": 0
+      },
+      "enchantment that is no identity": {
+       "identity": "6fd0a849531617844b195f452661b2cd#CraftMagicItems(enchantments=(zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz;d42fc23b92c640846ac137dc26e000d4;421e54078b7719d40915ce0672511d0b),name=Wayfarer's Oath✔,descriptionId=KMG.CraftMagicItems.Reforged.9ac64342cca85f72b0fe81cb6b9c53c0)",
+       "askedOfTheCraftingMod": true,
+       "error0": "Exception: Failed to load enchantment zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz",
+       "error1": "Exception: Failed to load enchantment zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz",
+       "built": null,
+       "reforgedFrom": null,
+       "ancestor": null,
+       "grantsOnTheWeapon": 0,
+       "abilityOnTheWielder": false,
+       "countedAsOwned": 0
+      },
+      "enchantment cut short": {
+       "identity": "6fd0a849531617844b195f452661b2cd#CraftMagicItems(enchantments=(1264cc0bf069541d8c21;d42fc23b92c640846ac137dc26e000d4;421e54078b7719d40915ce0672511d0b),name=Wayfarer's Oath✔,descriptionId=KMG.CraftMagicItems.Reforged.9ac64342cca85f72b0fe81cb6b9c53c0)",
+       "askedOfTheCraftingMod": true,
+       "error0": "Exception: Failed to load enchantment 1264cc0bf069541d8c21",
+       "error1": "Exception: Failed to load enchantment 1264cc0bf069541d8c21",
+       "built": null,
+       "reforgedFrom": null,
+       "ancestor": null,
+       "grantsOnTheWeapon": 0,
+       "abilityOnTheWielder": false,
+       "countedAsOwned": 0
+      },
+      "open enchantment": {
+       "identity": "6fd0a849531617844b195f452661b2cd#CraftMagicItems(enchantments=(1264cc0bf069541d8c2191d05fc40c5d#CraftMagicItems(;d42fc23b92c640846ac137dc26e000d4;421e54078b7719d40915ce0672511d0b),name=Wayfarer's Oath✔,descriptionId=KMG.CraftMagicItems.Reforged.9ac64342cca85f72b0fe81cb6b9c53c0)",
+       "askedOfTheCraftingMod": false,
+       "built": null,
+       "reforgedFrom": null,
+       "ancestor": null,
+       "grantsOnTheWeapon": 0,
+       "abilityOnTheWielder": false,
+       "countedAsOwned": 0
+      },
+      "another named root": {
+       "identity": "457e6f3694405f27999cf46047fafa52#CraftMagicItems(enchantments=(1264cc0bf069541d8c2191d05fc40c5d;d42fc23b92c640846ac137dc26e000d4;421e54078b7719d40915ce0672511d0b),name=Wayfarer's Oath✔,descriptionId=KMG.CraftMagicItems.Reforged.9ac64342cca85f72b0fe81cb6b9c53c0)",
+       "askedOfTheCraftingMod": true,
+       "built": "BlueprintItemWeapon 457e6f3694405f27999cf46047fafa52#CraftMagicItems(enchantments=(1264cc0bf069541d8c2191d05fc40c5d;d42fc23b92c640846ac137dc26e000d4;421e54078b7719d40915ce0672511d0b),name=Wayfarer's Oath✔,descriptionId=KMG.CraftMagicItems.Reforged.9ac64342cca85f72b0fe81cb6b9c53c0)",
+       "reforgedFrom": null,
+       "ancestor": null,
+       "grantsOnTheWeapon": 0,
+       "abilityOnTheWielder": false,
+       "countedAsOwned": 0
+      },
+      "a ring as root": {
+       "identity": "04cfe9660005b05438b9ba46ba85e08d#CraftMagicItems(enchantments=(1264cc0bf069541d8c2191d05fc40c5d;d42fc23b92c640846ac137dc26e000d4;421e54078b7719d40915ce0672511d0b),name=Wayfarer's Oath✔,descriptionId=KMG.CraftMagicItems.Reforged.9ac64342cca85f72b0fe81cb6b9c53c0)",
+       "askedOfTheCraftingMod": true,
+       "built": "BlueprintItemEquipmentRing 04cfe9660005b05438b9ba46ba85e08d#CraftMagicItems(enchantments=(1264cc0bf069541d8c2191d05fc40c5d;d42fc23b92c640846ac137dc26e000d4;421e54078b7719d40915ce0672511d0b),name=Wayfarer's Oath✔,descriptionId=KMG.CraftMagicItems.Reforged.9ac64342cca85f72b0fe81cb6b9c53c0)",
+       "reforgedFrom": "Wayfarer's Oath",
+       "ancestor": null,
+       "grantsOnTheWeapon": 0,
+       "abilityOnTheWielder": false,
+       "countedAsOwned": 0
+      },
+      "no root": {
+       "identity": "#CraftMagicItems(enchantments=(1264cc0bf069541d8c2191d05fc40c5d;d42fc23b92c640846ac137dc26e000d4;421e54078b7719d40915ce0672511d0b),name=Wayfarer's Oath✔,descriptionId=KMG.CraftMagicItems.Reforged.9ac64342cca85f72b0fe81cb6b9c53c0)",
+       "askedOfTheCraftingMod": true,
+       "built": null,
+       "reforgedFrom": null,
+       "ancestor": null,
+       "grantsOnTheWeapon": 0,
+       "abilityOnTheWielder": false,
+       "countedAsOwned": 0
+      },
+      "no end": {
+       "identity": "6fd0a849531617844b195f452661b2cd#CraftMagicItems(enchantments=(1264cc0bf069541d8c2191d05fc40c5d;d42fc23b92c640846ac137dc26e000d4;421e54078b7719d40915ce0672511d0b),name=Wayfarer's Oath✔,descriptionId=KMG.CraftMagicItems.Reforged.9ac64342cca85f72b0fe81cb6b9c53c0",
+       "askedOfTheCraftingMod": false,
+       "built": null,
+       "reforgedFrom": null,
+       "ancestor": null,
+       "grantsOnTheWeapon": 0,
+       "abilityOnTheWielder": false,
+       "countedAsOwned": 0
+      },
+      "key cut short": {
+       "identity": "6fd0a849531617844b195f452661b2cd#CraftMagicItems(enchantments=(1264cc0bf069541d8c2191d05fc40c5d;d42fc23b92c640846ac137dc26e000d4;421e54078b7719d40915ce0672511d0b),name=Wayfarer's Oath✔,descriptionId=KMG.CraftMagicItems.Reforged.9ac64342cca85f72b0fe81cb)",
+       "askedOfTheCraftingMod": true,
+       "built": "BlueprintItemWeapon 6fd0a849531617844b195f452661b2cd#CraftMagicItems(enchantments=(1264cc0bf069541d8c2191d05fc40c5d;d42fc23b92c640846ac137dc26e000d4;421e54078b7719d40915ce0672511d0b),name=Wayfarer's Oath✔,descriptionId=KMG.CraftMagicItems.Reforged.9ac64342cca85f72b0fe81cb)",
+       "reforgedFrom": null,
+       "ancestor": null,
+       "grantsOnTheWeapon": 0,
+       "abilityOnTheWielder": false,
+       "countedAsOwned": 0
+      },
+      "key twice": {
+       "identity": "6fd0a849531617844b195f452661b2cd#CraftMagicItems(enchantments=(1264cc0bf069541d8c2191d05fc40c5d;d42fc23b92c640846ac137dc26e000d4;421e54078b7719d40915ce0672511d0b),name=Wayfarer's Oath✔,descriptionId=KMG.CraftMagicItems.Reforged.9ac64342cca85f72b0fe81cb6b9c53c0,descriptionId=KMG.CraftMagicItems.Reforged.9ac64342cca85f72b0fe81cb6b9c53c0)",
+       "askedOfTheCraftingMod": false,
+       "built": null,
+       "reforgedFrom": null,
+       "ancestor": null,
+       "grantsOnTheWeapon": 0,
+       "abilityOnTheWielder": false,
+       "countedAsOwned": 0
+      },
+      "key of no weapon": {
+       "identity": "6fd0a849531617844b195f452661b2cd#CraftMagicItems(enchantments=(1264cc0bf069541d8c2191d05fc40c5d;d42fc23b92c640846ac137dc26e000d4;421e54078b7719d40915ce0672511d0b),name=Wayfarer's Oath✔,descriptionId=KMG.CraftMagicItems.Reforged.00000000000000000000000000000000)",
+       "askedOfTheCraftingMod": true,
+       "built": "BlueprintItemWeapon 6fd0a849531617844b195f452661b2cd#CraftMagicItems(enchantments=(1264cc0bf069541d8c2191d05fc40c5d;d42fc23b92c640846ac137dc26e000d4;421e54078b7719d40915ce0672511d0b),name=Wayfarer's Oath✔,descriptionId=KMG.CraftMagicItems.Reforged.00000000000000000000000000000000)",
+       "reforgedFrom": null,
+       "ancestor": null,
+       "grantsOnTheWeapon": 0,
+       "abilityOnTheWielder": false,
+       "countedAsOwned": 0
+      },
+      "key typed as a name": {
+       "identity": "6fd0a849531617844b195f452661b2cd#CraftMagicItems(enchantments=(421e54078b7719d40915ce0672511d0b),name=,descriptionId=KMG.CraftMagicItems.Reforged.9ac64342cca85f72b0fe81cb6b9c53c0)✔)",
+       "askedOfTheCraftingMod": true,
+       "built": "BlueprintItemWeapon 6fd0a849531617844b195f452661b2cd#CraftMagicItems(enchantments=(421e54078b7719d40915ce0672511d0b),name=,descriptionId=KMG.CraftMagicItems.Reforged.9ac64342cca85f72b0fe81cb6b9c53c0)✔)",
+       "reforgedFrom": null,
+       "ancestor": null,
+       "grantsOnTheWeapon": 0,
+       "abilityOnTheWielder": false,
+       "countedAsOwned": 0
+      }
+     },
+     "Moonlit Crossing": {
+      "upgraded": {
+       "identity": "457e6f3694405f27999cf46047fafa52#CraftMagicItems(enchantments=(421e54078b7719d40915ce0672511d0b))",
+       "askedOfTheCraftingMod": true,
+       "built": "BlueprintItemWeapon 457e6f3694405f27999cf46047fafa52#CraftMagicItems(enchantments=(421e54078b7719d40915ce0672511d0b))",
+       "reforgedFrom": null,
+       "ancestor": "Moonlit Crossing",
+       "grantsOnTheWeapon": 1,
+       "abilityOnTheWielder": true,
+       "countedAsOwned": 2
+      },
+      "reforged": {
+       "identity": "6fd0a849531617844b195f452661b2cd#CraftMagicItems(enchantments=(1264cc0bf069541d8c2191d05fc40c5d;783d7d496da6ac44f9511011fc5f1979;102a9c8c9b7a75e4fb5844e79deaf4c0;28a9964d81fedae44bae3ca45710c140;421e54078b7719d40915ce0672511d0b),name=Moonlit Crossing✔,descriptionId=KMG.CraftMagicItems.Reforged.457e6f3694405f27999cf46047fafa52)",
+       "askedOfTheCraftingMod": true,
+       "built": "BlueprintItemWeapon 6fd0a849531617844b195f452661b2cd#CraftMagicItems(enchantments=(1264cc0bf069541d8c2191d05fc40c5d;783d7d496da6ac44f9511011fc5f1979;102a9c8c9b7a75e4fb5844e79deaf4c0;28a9964d81fedae44bae3ca45710c140;421e54078b7719d40915ce0672511d0b),name=Moonlit Crossing✔,descriptionId=KMG.CraftMagicItems.Reforged.457e6f3694405f27999cf46047fafa52)",
+       "reforgedFrom": "Moonlit Crossing",
+       "ancestor": "Moonlit Crossing",
+       "grantsOnTheWeapon": 1,
+       "abilityOnTheWielder": true,
+       "countedAsOwned": 2
+      },
+      "reforged and upgraded": {
+       "identity": "6fd0a849531617844b195f452661b2cd#CraftMagicItems(enchantments=(30f90becaaac51f41bf56641966c4121;1264cc0bf069541d8c2191d05fc40c5d;783d7d496da6ac44f9511011fc5f1979;102a9c8c9b7a75e4fb5844e79deaf4c0;28a9964d81fedae44bae3ca45710c140;421e54078b7719d40915ce0672511d0b),name=Moonlit Crossing✔,descriptionId=KMG.CraftMagicItems.Reforged.457e6f3694405f27999cf46047fafa52)",
+       "askedOfTheCraftingMod": true,
+       "built": "BlueprintItemWeapon 6fd0a849531617844b195f452661b2cd#CraftMagicItems(enchantments=(30f90becaaac51f41bf56641966c4121;1264cc0bf069541d8c2191d05fc40c5d;783d7d496da6ac44f9511011fc5f1979;102a9c8c9b7a75e4fb5844e79deaf4c0;28a9964d81fedae44bae3ca45710c140;421e54078b7719d40915ce0672511d0b),name=Moonlit Crossing✔,descriptionId=KMG.CraftMagicItems.Reforged.457e6f3694405f27999cf46047fafa52)",
+       "reforgedFrom": "Moonlit Crossing",
+       "ancestor": "Moonlit Crossing",
+       "grantsOnTheWeapon": 1,
+       "abilityOnTheWielder": true,
+       "countedAsOwned": 2
+      },
+      "upgraded with Impact": {
+       "identity": "457e6f3694405f27999cf46047fafa52#CraftMagicItems(enchantments=(d8e1ebc1062d8cc42abff78783856b0d#CraftMagicItems(Component[0]=CraftMagicItems.WeaponSizeChange#CraftMagicItems,Component[0].SizeCategoryChange=1,nameId=craftMagicItems-enchantment-impact-name,descriptionId=craftMagicItems-enchantment-impact-description);421e54078b7719d40915ce0672511d0b))",
+       "askedOfTheCraftingMod": true,
+       "built": "BlueprintItemWeapon 457e6f3694405f27999cf46047fafa52#CraftMagicItems(enchantments=(d8e1ebc1062d8cc42abff78783856b0d#CraftMagicItems(Component[0]=CraftMagicItems.WeaponSizeChange#CraftMagicItems,Component[0].SizeCategoryChange=1,nameId=craftMagicItems-enchantment-impact-name,descriptionId=craftMagicItems-enchantment-impact-description);421e54078b7719d40915ce0672511d0b))",
+       "reforgedFrom": null,
+       "ancestor": "Moonlit Crossing",
+       "grantsOnTheWeapon": 1,
+       "abilityOnTheWielder": true,
+       "countedAsOwned": 2
+      },
+      "reforged, with Impact": {
+       "identity": "6fd0a849531617844b195f452661b2cd#CraftMagicItems(enchantments=(d8e1ebc1062d8cc42abff78783856b0d#CraftMagicItems(Component[0]=CraftMagicItems.WeaponSizeChange#CraftMagicItems,Component[0].SizeCategoryChange=1,nameId=craftMagicItems-enchantment-impact-name,descriptionId=craftMagicItems-enchantment-impact-description);1264cc0bf069541d8c2191d05fc40c5d;783d7d496da6ac44f9511011fc5f1979;102a9c8c9b7a75e4fb5844e79deaf4c0;28a9964d81fedae44bae3ca45710c140;421e54078b7719d40915ce0672511d0b),name=Moonlit Crossing✔,descriptionId=KMG.CraftMagicItems.Reforged.457e6f3694405f27999cf46047fafa52)",
+       "askedOfTheCraftingMod": true,
+       "built": "BlueprintItemWeapon 6fd0a849531617844b195f452661b2cd#CraftMagicItems(enchantments=(d8e1ebc1062d8cc42abff78783856b0d#CraftMagicItems(Component[0]=CraftMagicItems.WeaponSizeChange#CraftMagicItems,Component[0].SizeCategoryChange=1,nameId=craftMagicItems-enchantment-impact-name,descriptionId=craftMagicItems-enchantment-impact-description);1264cc0bf069541d8c2191d05fc40c5d;783d7d496da6ac44f9511011fc5f1979;102a9c8c9b7a75e4fb5844e79deaf4c0;28a9964d81fedae44bae3ca45710c140;421e54078b7719d40915ce0672511d0b),name=Moonlit Crossing✔,descriptionId=KMG.CraftMagicItems.Reforged.457e6f3694405f27999cf46047fafa52)",
+       "reforgedFrom": "Moonlit Crossing",
+       "ancestor": "Moonlit Crossing",
+       "grantsOnTheWeapon": 1,
+       "abilityOnTheWielder": true,
+       "countedAsOwned": 2
+      },
+      "number too large": {
+       "identity": "6fd0a849531617844b195f452661b2cd#CraftMagicItems(enchantments=(1264cc0bf069541d8c2191d05fc40c5d;783d7d496da6ac44f9511011fc5f1979;102a9c8c9b7a75e4fb5844e79deaf4c0;28a9964d81fedae44bae3ca45710c140;421e54078b7719d40915ce0672511d0b),name=Moonlit Crossing✔,CL=99999999999999,descriptionId=KMG.CraftMagicItems.Reforged.457e6f3694405f27999cf46047fafa52)",
+       "askedOfTheCraftingMod": true,
+       "error0": "OverflowException: Value was either too large or too small for an Int32.",
+       "error1": "OverflowException: Value was either too large or too small for an Int32.",
+       "built": null,
+       "reforgedFrom": null,
+       "ancestor": null,
+       "grantsOnTheWeapon": 0,
+       "abilityOnTheWielder": false,
+       "countedAsOwned": 0
+      },
+      "number that is none": {
+       "identity": "6fd0a849531617844b195f452661b2cd#CraftMagicItems(enchantments=(1264cc0bf069541d8c2191d05fc40c5d;783d7d496da6ac44f9511011fc5f1979;102a9c8c9b7a75e4fb5844e79deaf4c0;28a9964d81fedae44bae3ca45710c140;421e54078b7719d40915ce0672511d0b),name=Moonlit Crossing✔,CL=1x,descriptionId=KMG.CraftMagicItems.Reforged.457e6f3694405f27999cf46047fafa52)",
+       "askedOfTheCraftingMod": false,
+       "built": null,
+       "reforgedFrom": null,
+       "ancestor": null,
+       "grantsOnTheWeapon": 0,
+       "abilityOnTheWielder": false,
+       "countedAsOwned": 0
+      },
+      "too large in a nested one": {
+       "identity": "6fd0a849531617844b195f452661b2cd#CraftMagicItems(enchantments=(30f90becaaac51f41bf56641966c4121;1264cc0bf069541d8c2191d05fc40c5d;783d7d496da6ac44f9511011fc5f1979;102a9c8c9b7a75e4fb5844e79deaf4c0;28a9964d81fedae44bae3ca45710c140;421e54078b7719d40915ce0672511d0b),name=Moonlit Crossing✔,SL=99999999999999,descriptionId=KMG.CraftMagicItems.Reforged.457e6f3694405f27999cf46047fafa52)",
+       "askedOfTheCraftingMod": true,
+       "error0": "OverflowException: Value was either too large or too small for an Int32.",
+       "error1": "OverflowException: Value was either too large or too small for an Int32.",
+       "built": null,
+       "reforgedFrom": null,
+       "ancestor": null,
+       "grantsOnTheWeapon": 0,
+       "abilityOnTheWielder": false,
+       "countedAsOwned": 0
+      },
+      "price that is none": {
+       "identity": "6fd0a849531617844b195f452661b2cd#CraftMagicItems(enchantments=(1264cc0bf069541d8c2191d05fc40c5d;783d7d496da6ac44f9511011fc5f1979;102a9c8c9b7a75e4fb5844e79deaf4c0;28a9964d81fedae44bae3ca45710c140;421e54078b7719d40915ce0672511d0b),priceAdjust=--5,name=Moonlit Crossing✔,descriptionId=KMG.CraftMagicItems.Reforged.457e6f3694405f27999cf46047fafa52)",
+       "askedOfTheCraftingMod": false,
+       "built": null,
+       "reforgedFrom": null,
+       "ancestor": null,
+       "grantsOnTheWeapon": 0,
+       "abilityOnTheWielder": false,
+       "countedAsOwned": 0
+      },
+      "unknown material": {
+       "identity": "6fd0a849531617844b195f452661b2cd#CraftMagicItems(enchantments=(1264cc0bf069541d8c2191d05fc40c5d;783d7d496da6ac44f9511011fc5f1979;102a9c8c9b7a75e4fb5844e79deaf4c0;28a9964d81fedae44bae3ca45710c140;421e54078b7719d40915ce0672511d0b),material=Gold,name=Moonlit Crossing✔,descriptionId=KMG.CraftMagicItems.Reforged.457e6f3694405f27999cf46047fafa52)",
+       "askedOfTheCraftingMod": false,
+       "built": null,
+       "reforgedFrom": null,
+       "ancestor": null,
+       "grantsOnTheWeapon": 0,
+       "abilityOnTheWielder": false,
+       "countedAsOwned": 0
+      },
+      "enchantment that is no identity": {
+       "identity": "6fd0a849531617844b195f452661b2cd#CraftMagicItems(enchantments=(zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz;783d7d496da6ac44f9511011fc5f1979;102a9c8c9b7a75e4fb5844e79deaf4c0;28a9964d81fedae44bae3ca45710c140;421e54078b7719d40915ce0672511d0b),name=Moonlit Crossing✔,descriptionId=KMG.CraftMagicItems.Reforged.457e6f3694405f27999cf46047fafa52)",
+       "askedOfTheCraftingMod": true,
+       "error0": "Exception: Failed to load enchantment zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz",
+       "error1": "Exception: Failed to load enchantment zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz",
+       "built": null,
+       "reforgedFrom": null,
+       "ancestor": null,
+       "grantsOnTheWeapon": 0,
+       "abilityOnTheWielder": false,
+       "countedAsOwned": 0
+      },
+      "enchantment cut short": {
+       "identity": "6fd0a849531617844b195f452661b2cd#CraftMagicItems(enchantments=(1264cc0bf069541d8c21;783d7d496da6ac44f9511011fc5f1979;102a9c8c9b7a75e4fb5844e79deaf4c0;28a9964d81fedae44bae3ca45710c140;421e54078b7719d40915ce0672511d0b),name=Moonlit Crossing✔,descriptionId=KMG.CraftMagicItems.Reforged.457e6f3694405f27999cf46047fafa52)",
+       "askedOfTheCraftingMod": true,
+       "error0": "Exception: Failed to load enchantment 1264cc0bf069541d8c21",
+       "error1": "Exception: Failed to load enchantment 1264cc0bf069541d8c21",
+       "built": null,
+       "reforgedFrom": null,
+       "ancestor": null,
+       "grantsOnTheWeapon": 0,
+       "abilityOnTheWielder": false,
+       "countedAsOwned": 0
+      },
+      "open enchantment": {
+       "identity": "6fd0a849531617844b195f452661b2cd#CraftMagicItems(enchantments=(1264cc0bf069541d8c2191d05fc40c5d#CraftMagicItems(;783d7d496da6ac44f9511011fc5f1979;102a9c8c9b7a75e4fb5844e79deaf4c0;28a9964d81fedae44bae3ca45710c140;421e54078b7719d40915ce0672511d0b),name=Moonlit Crossing✔,descriptionId=KMG.CraftMagicItems.Reforged.457e6f3694405f27999cf46047fafa52)",
+       "askedOfTheCraftingMod": false,
+       "built": null,
+       "reforgedFrom": null,
+       "ancestor": null,
+       "grantsOnTheWeapon": 0,
+       "abilityOnTheWielder": false,
+       "countedAsOwned": 0
+      },
+      "another named root": {
+       "identity": "9ac64342cca85f72b0fe81cb6b9c53c0#CraftMagicItems(enchantments=(1264cc0bf069541d8c2191d05fc40c5d;783d7d496da6ac44f9511011fc5f1979;102a9c8c9b7a75e4fb5844e79deaf4c0;28a9964d81fedae44bae3ca45710c140;421e54078b7719d40915ce0672511d0b),name=Moonlit Crossing✔,descriptionId=KMG.CraftMagicItems.Reforged.457e6f3694405f27999cf46047fafa52)",
+       "askedOfTheCraftingMod": true,
+       "built": "BlueprintItemWeapon 9ac64342cca85f72b0fe81cb6b9c53c0#CraftMagicItems(enchantments=(1264cc0bf069541d8c2191d05fc40c5d;783d7d496da6ac44f9511011fc5f1979;102a9c8c9b7a75e4fb5844e79deaf4c0;28a9964d81fedae44bae3ca45710c140;421e54078b7719d40915ce0672511d0b),name=Moonlit Crossing✔,descriptionId=KMG.CraftMagicItems.Reforged.457e6f3694405f27999cf46047fafa52)",
+       "reforgedFrom": null,
+       "ancestor": null,
+       "grantsOnTheWeapon": 0,
+       "abilityOnTheWielder": false,
+       "countedAsOwned": 0
+      },
+      "a ring as root": {
+       "identity": "04cfe9660005b05438b9ba46ba85e08d#CraftMagicItems(enchantments=(1264cc0bf069541d8c2191d05fc40c5d;783d7d496da6ac44f9511011fc5f1979;102a9c8c9b7a75e4fb5844e79deaf4c0;28a9964d81fedae44bae3ca45710c140;421e54078b7719d40915ce0672511d0b),name=Moonlit Crossing✔,descriptionId=KMG.CraftMagicItems.Reforged.457e6f3694405f27999cf46047fafa52)",
+       "askedOfTheCraftingMod": true,
+       "built": "BlueprintItemEquipmentRing 04cfe9660005b05438b9ba46ba85e08d#CraftMagicItems(enchantments=(1264cc0bf069541d8c2191d05fc40c5d;783d7d496da6ac44f9511011fc5f1979;102a9c8c9b7a75e4fb5844e79deaf4c0;28a9964d81fedae44bae3ca45710c140;421e54078b7719d40915ce0672511d0b),name=Moonlit Crossing✔,descriptionId=KMG.CraftMagicItems.Reforged.457e6f3694405f27999cf46047fafa52)",
+       "reforgedFrom": "Moonlit Crossing",
+       "ancestor": null,
+       "grantsOnTheWeapon": 0,
+       "abilityOnTheWielder": false,
+       "countedAsOwned": 0
+      },
+      "no root": {
+       "identity": "#CraftMagicItems(enchantments=(1264cc0bf069541d8c2191d05fc40c5d;783d7d496da6ac44f9511011fc5f1979;102a9c8c9b7a75e4fb5844e79deaf4c0;28a9964d81fedae44bae3ca45710c140;421e54078b7719d40915ce0672511d0b),name=Moonlit Crossing✔,descriptionId=KMG.CraftMagicItems.Reforged.457e6f3694405f27999cf46047fafa52)",
+       "askedOfTheCraftingMod": true,
+       "built": null,
+       "reforgedFrom": null,
+       "ancestor": null,
+       "grantsOnTheWeapon": 0,
+       "abilityOnTheWielder": false,
+       "countedAsOwned": 0
+      },
+      "no end": {
+       "identity": "6fd0a849531617844b195f452661b2cd#CraftMagicItems(enchantments=(1264cc0bf069541d8c2191d05fc40c5d;783d7d496da6ac44f9511011fc5f1979;102a9c8c9b7a75e4fb5844e79deaf4c0;28a9964d81fedae44bae3ca45710c140;421e54078b7719d40915ce0672511d0b),name=Moonlit Crossing✔,descriptionId=KMG.CraftMagicItems.Reforged.457e6f3694405f27999cf46047fafa52",
+       "askedOfTheCraftingMod": false,
+       "built": null,
+       "reforgedFrom": null,
+       "ancestor": null,
+       "grantsOnTheWeapon": 0,
+       "abilityOnTheWielder": false,
+       "countedAsOwned": 0
+      },
+      "key cut short": {
+       "identity": "6fd0a849531617844b195f452661b2cd#CraftMagicItems(enchantments=(1264cc0bf069541d8c2191d05fc40c5d;783d7d496da6ac44f9511011fc5f1979;102a9c8c9b7a75e4fb5844e79deaf4c0;28a9964d81fedae44bae3ca45710c140;421e54078b7719d40915ce0672511d0b),name=Moonlit Crossing✔,descriptionId=KMG.CraftMagicItems.Reforged.457e6f3694405f27999cf460)",
+       "askedOfTheCraftingMod": true,
+       "built": "BlueprintItemWeapon 6fd0a849531617844b195f452661b2cd#CraftMagicItems(enchantments=(1264cc0bf069541d8c2191d05fc40c5d;783d7d496da6ac44f9511011fc5f1979;102a9c8c9b7a75e4fb5844e79deaf4c0;28a9964d81fedae44bae3ca45710c140;421e54078b7719d40915ce0672511d0b),name=Moonlit Crossing✔,descriptionId=KMG.CraftMagicItems.Reforged.457e6f3694405f27999cf460)",
+       "reforgedFrom": null,
+       "ancestor": null,
+       "grantsOnTheWeapon": 0,
+       "abilityOnTheWielder": false,
+       "countedAsOwned": 0
+      },
+      "key twice": {
+       "identity": "6fd0a849531617844b195f452661b2cd#CraftMagicItems(enchantments=(1264cc0bf069541d8c2191d05fc40c5d;783d7d496da6ac44f9511011fc5f1979;102a9c8c9b7a75e4fb5844e79deaf4c0;28a9964d81fedae44bae3ca45710c140;421e54078b7719d40915ce0672511d0b),name=Moonlit Crossing✔,descriptionId=KMG.CraftMagicItems.Reforged.457e6f3694405f27999cf46047fafa52,descriptionId=KMG.CraftMagicItems.Reforged.457e6f3694405f27999cf46047fafa52)",
+       "askedOfTheCraftingMod": false,
+       "built": null,
+       "reforgedFrom": null,
+       "ancestor": null,
+       "grantsOnTheWeapon": 0,
+       "abilityOnTheWielder": false,
+       "countedAsOwned": 0
+      },
+      "key of no weapon": {
+       "identity": "6fd0a849531617844b195f452661b2cd#CraftMagicItems(enchantments=(1264cc0bf069541d8c2191d05fc40c5d;783d7d496da6ac44f9511011fc5f1979;102a9c8c9b7a75e4fb5844e79deaf4c0;28a9964d81fedae44bae3ca45710c140;421e54078b7719d40915ce0672511d0b),name=Moonlit Crossing✔,descriptionId=KMG.CraftMagicItems.Reforged.00000000000000000000000000000000)",
+       "askedOfTheCraftingMod": true,
+       "built": "BlueprintItemWeapon 6fd0a849531617844b195f452661b2cd#CraftMagicItems(enchantments=(1264cc0bf069541d8c2191d05fc40c5d;783d7d496da6ac44f9511011fc5f1979;102a9c8c9b7a75e4fb5844e79deaf4c0;28a9964d81fedae44bae3ca45710c140;421e54078b7719d40915ce0672511d0b),name=Moonlit Crossing✔,descriptionId=KMG.CraftMagicItems.Reforged.00000000000000000000000000000000)",
+       "reforgedFrom": null,
+       "ancestor": null,
+       "grantsOnTheWeapon": 0,
+       "abilityOnTheWielder": false,
+       "countedAsOwned": 0
+      },
+      "key typed as a name": {
+       "identity": "6fd0a849531617844b195f452661b2cd#CraftMagicItems(enchantments=(421e54078b7719d40915ce0672511d0b),name=,descriptionId=KMG.CraftMagicItems.Reforged.457e6f3694405f27999cf46047fafa52)✔)",
+       "askedOfTheCraftingMod": true,
+       "built": "BlueprintItemWeapon 6fd0a849531617844b195f452661b2cd#CraftMagicItems(enchantments=(421e54078b7719d40915ce0672511d0b),name=,descriptionId=KMG.CraftMagicItems.Reforged.457e6f3694405f27999cf46047fafa52)✔)",
+       "reforgedFrom": null,
+       "ancestor": null,
+       "grantsOnTheWeapon": 0,
+       "abilityOnTheWielder": false,
+       "countedAsOwned": 0
+      }
+     },
+     "pausesLifted": 1,
+     "gameModeAtEnd": "Default",
+     "findings": [
+      "Wayfarer's Oath, upgraded: {\r\n  \"identity\": \"9ac64342cca85f72b0fe81cb6b9c53c0#CraftMagicItems(enchantments=(421e54078b7719d40915ce0672511d0b))\",\r\n  \"askedOfTheCraftingMod\": true,\r\n  \"built\": \"BlueprintItemWeapon 9ac64342cca85f72b0fe81cb6b9c53c0#CraftMagicItems(enchantments=(421e54078b7719d40915ce0672511d0b))\",\r\n  \"reforgedFrom\": null,\r\n  \"ancestor\": \"Wayfarer's Oath\",\r\n  \"grantsOnTheWeapon\": 1,\r\n  \"abilityOnTheWielder\": true,\r\n  \"countedAsOwned\": 2\r\n}",
+      "Wayfarer's Oath, reforged: {\r\n  \"identity\": \"6fd0a849531617844b195f452661b2cd#CraftMagicItems(enchantments=(1264cc0bf069541d8c2191d05fc40c5d;d42fc23b92c640846ac137dc26e000d4;421e54078b7719d40915ce0672511d0b),name=Wayfarer's Oath✔,descriptionId=KMG.CraftMagicItems.Reforged.9ac64342cca85f72b0fe81cb6b9c53c0)\",\r\n  \"askedOfTheCraftingMod\": true,\r\n  \"built\": \"BlueprintItemWeapon 6fd0a849531617844b195f452661b2cd#CraftMagicItems(enchantments=(1264cc0bf069541d8c2191d05fc40c5d;d42fc23b92c640846ac137dc26e000d4;421e54078b7719d40915ce0672511d0b),name=Wayfarer's Oath✔,descriptionId=KMG.CraftMagicItems.Reforged.9ac64342cca85f72b0fe81cb6b9c53c0)\",\r\n  \"reforgedFrom\": \"Wayfarer's Oath\",\r\n  \"ancestor\": \"Wayfarer's Oath\",\r\n  \"grantsOnTheWeapon\": 1,\r\n  \"abilityOnTheWielder\": true,\r\n  \"countedAsOwned\": 2\r\n}",
+      "Wayfarer's Oath, reforged and upgraded: {\r\n  \"identity\": \"6fd0a849531617844b195f452661b2cd#CraftMagicItems(enchantments=(30f90becaaac51f41bf56641966c4121;1264cc0bf069541d8c2191d05fc40c5d;d42fc23b92c640846ac137dc26e000d4;421e54078b7719d40915ce0672511d0b),name=Wayfarer's Oath✔,descriptionId=KMG.CraftMagicItems.Reforged.9ac64342cca85f72b0fe81cb6b9c53c0)\",\r\n  \"askedOfTheCraftingMod\": true,\r\n  \"built\": \"BlueprintItemWeapon 6fd0a849531617844b195f452661b2cd#CraftMagicItems(enchantments=(30f90becaaac51f41bf56641966c4121;1264cc0bf069541d8c2191d05fc40c5d;d42fc23b92c640846ac137dc26e000d4;421e54078b7719d40915ce0672511d0b),name=Wayfarer's Oath✔,descriptionId=KMG.CraftMagicItems.Reforged.9ac64342cca85f72b0fe81cb6b9c53c0)\",\r\n  \"reforgedFrom\": \"Wayfarer's Oath\",\r\n  \"ancestor\": \"Wayfarer's Oath\",\r\n  \"grantsOnTheWeapon\": 1,\r\n  \"abilityOnTheWielder\": true,\r\n  \"countedAsOwned\": 2\r\n}",
+      "Wayfarer's Oath, upgraded with Impact: {\r\n  \"identity\": \"9ac64342cca85f72b0fe81cb6b9c53c0#CraftMagicItems(enchantments=(d8e1ebc1062d8cc42abff78783856b0d#CraftMagicItems(Component[0]=CraftMagicItems.WeaponSizeChange#CraftMagicItems,Component[0].SizeCategoryChange=1,nameId=craftMagicItems-enchantment-impact-name,descriptionId=craftMagicItems-enchantment-impact-description);421e54078b7719d40915ce0672511d0b))\",\r\n  \"askedOfTheCraftingMod\": true,\r\n  \"built\": \"BlueprintItemWeapon 9ac64342cca85f72b0fe81cb6b9c53c0#CraftMagicItems(enchantments=(d8e1ebc1062d8cc42abff78783856b0d#CraftMagicItems(Component[0]=CraftMagicItems.WeaponSizeChange#CraftMagicItems,Component[0].SizeCategoryChange=1,nameId=craftMagicItems-enchantment-impact-name,descriptionId=craftMagicItems-enchantment-impact-description);421e54078b7719d40915ce0672511d0b))\",\r\n  \"reforgedFrom\": null,\r\n  \"ancestor\": \"Wayfarer's Oath\",\r\n  \"grantsOnTheWeapon\": 1,\r\n  \"abilityOnTheWielder\": true,\r\n  \"countedAsOwned\": 2\r\n}",
+      "Wayfarer's Oath, reforged, with Impact: {\r\n  \"identity\": \"6fd0a849531617844b195f452661b2cd#CraftMagicItems(enchantments=(d8e1ebc1062d8cc42abff78783856b0d#CraftMagicItems(Component[0]=CraftMagicItems.WeaponSizeChange#CraftMagicItems,Component[0].SizeCategoryChange=1,nameId=craftMagicItems-enchantment-impact-name,descriptionId=craftMagicItems-enchantment-impact-description);1264cc0bf069541d8c2191d05fc40c5d;d42fc23b92c640846ac137dc26e000d4;421e54078b7719d40915ce0672511d0b),name=Wayfarer's Oath✔,descriptionId=KMG.CraftMagicItems.Reforged.9ac64342cca85f72b0fe81cb6b9c53c0)\",\r\n  \"askedOfTheCraftingMod\": true,\r\n  \"built\": \"BlueprintItemWeapon 6fd0a849531617844b195f452661b2cd#CraftMagicItems(enchantments=(d8e1ebc1062d8cc42abff78783856b0d#CraftMagicItems(Component[0]=CraftMagicItems.WeaponSizeChange#CraftMagicItems,Component[0].SizeCategoryChange=1,nameId=craftMagicItems-enchantment-impact-name,descriptionId=craftMagicItems-enchantment-impact-description);1264cc0bf069541d8c2191d05fc40c5d;d42fc23b92c640846ac137dc26e000d4;421e54078b7719d40915ce0672511d0b),name=Wayfarer's Oath✔,descriptionId=KMG.CraftMagicItems.Reforged.9ac64342cca85f72b0fe81cb6b9c53c0)\",\r\n  \"reforgedFrom\": \"Wayfarer's Oath\",\r\n ... (1317 characters)",
+      "Moonlit Crossing, upgraded: {\r\n  \"identity\": \"457e6f3694405f27999cf46047fafa52#CraftMagicItems(enchantments=(421e54078b7719d40915ce0672511d0b))\",\r\n  \"askedOfTheCraftingMod\": true,\r\n  \"built\": \"BlueprintItemWeapon 457e6f3694405f27999cf46047fafa52#CraftMagicItems(enchantments=(421e54078b7719d40915ce0672511d0b))\",\r\n  \"reforgedFrom\": null,\r\n  \"ancestor\": \"Moonlit Crossing\",\r\n  \"grantsOnTheWeapon\": 1,\r\n  \"abilityOnTheWielder\": true,\r\n  \"countedAsOwned\": 2\r\n}",
+      "Moonlit Crossing, reforged: {\r\n  \"identity\": \"6fd0a849531617844b195f452661b2cd#CraftMagicItems(enchantments=(1264cc0bf069541d8c2191d05fc40c5d;783d7d496da6ac44f9511011fc5f1979;102a9c8c9b7a75e4fb5844e79deaf4c0;28a9964d81fedae44bae3ca45710c140;421e54078b7719d40915ce0672511d0b),name=Moonlit Crossing✔,descriptionId=KMG.CraftMagicItems.Reforged.457e6f3694405f27999cf46047fafa52)\",\r\n  \"askedOfTheCraftingMod\": true,\r\n  \"built\": \"BlueprintItemWeapon 6fd0a849531617844b195f452661b2cd#CraftMagicItems(enchantments=(1264cc0bf069541d8c2191d05fc40c5d;783d7d496da6ac44f9511011fc5f1979;102a9c8c9b7a75e4fb5844e79deaf4c0;28a9964d81fedae44bae3ca45710c140;421e54078b7719d40915ce0672511d0b),name=Moonlit Crossing✔,descriptionId=KMG.CraftMagicItems.Reforged.457e6f3694405f27999cf46047fafa52)\",\r\n  \"reforgedFrom\": \"Moonlit Crossing\",\r\n  \"ancestor\": \"Moonlit Crossing\",\r\n  \"grantsOnTheWeapon\": 1,\r\n  \"abilityOnTheWielder\": true,\r\n  \"countedAsOwned\": 2\r\n}",
+      "Moonlit Crossing, reforged and upgraded: {\r\n  \"identity\": \"6fd0a849531617844b195f452661b2cd#CraftMagicItems(enchantments=(30f90becaaac51f41bf56641966c4121;1264cc0bf069541d8c2191d05fc40c5d;783d7d496da6ac44f9511011fc5f1979;102a9c8c9b7a75e4fb5844e79deaf4c0;28a9964d81fedae44bae3ca45710c140;421e54078b7719d40915ce0672511d0b),name=Moonlit Crossing✔,descriptionId=KMG.CraftMagicItems.Reforged.457e6f3694405f27999cf46047fafa52)\",\r\n  \"askedOfTheCraftingMod\": true,\r\n  \"built\": \"BlueprintItemWeapon 6fd0a849531617844b195f452661b2cd#CraftMagicItems(enchantments=(30f90becaaac51f41bf56641966c4121;1264cc0bf069541d8c2191d05fc40c5d;783d7d496da6ac44f9511011fc5f1979;102a9c8c9b7a75e4fb5844e79deaf4c0;28a9964d81fedae44bae3ca45710c140;421e54078b7719d40915ce0672511d0b),name=Moonlit Crossing✔,descriptionId=KMG.CraftMagicItems.Reforged.457e6f3694405f27999cf46047fafa52)\",\r\n  \"reforgedFrom\": \"Moonlit Crossing\",\r\n  \"ancestor\": \"Moonlit Crossing\",\r\n  \"grantsOnTheWeapon\": 1,\r\n  \"abilityOnTheWielder\": true,\r\n  \"countedAsOwned\": 2\r\n}",
+      "Moonlit Crossing, upgraded with Impact: {\r\n  \"identity\": \"457e6f3694405f27999cf46047fafa52#CraftMagicItems(enchantments=(d8e1ebc1062d8cc42abff78783856b0d#CraftMagicItems(Component[0]=CraftMagicItems.WeaponSizeChange#CraftMagicItems,Component[0].SizeCategoryChange=1,nameId=craftMagicItems-enchantment-impact-name,descriptionId=craftMagicItems-enchantment-impact-description);421e54078b7719d40915ce0672511d0b))\",\r\n  \"askedOfTheCraftingMod\": true,\r\n  \"built\": \"BlueprintItemWeapon 457e6f3694405f27999cf46047fafa52#CraftMagicItems(enchantments=(d8e1ebc1062d8cc42abff78783856b0d#CraftMagicItems(Component[0]=CraftMagicItems.WeaponSizeChange#CraftMagicItems,Component[0].SizeCategoryChange=1,nameId=craftMagicItems-enchantment-impact-name,descriptionId=craftMagicItems-enchantment-impact-description);421e54078b7719d40915ce0672511d0b))\",\r\n  \"reforgedFrom\": null,\r\n  \"ancestor\": \"Moonlit Crossing\",\r\n  \"grantsOnTheWeapon\": 1,\r\n  \"abilityOnTheWielder\": true,\r\n  \"countedAsOwned\": 2\r\n}",
+      "Moonlit Crossing, reforged, with Impact: {\r\n  \"identity\": \"6fd0a849531617844b195f452661b2cd#CraftMagicItems(enchantments=(d8e1ebc1062d8cc42abff78783856b0d#CraftMagicItems(Component[0]=CraftMagicItems.WeaponSizeChange#CraftMagicItems,Component[0].SizeCategoryChange=1,nameId=craftMagicItems-enchantment-impact-name,descriptionId=craftMagicItems-enchantment-impact-description);1264cc0bf069541d8c2191d05fc40c5d;783d7d496da6ac44f9511011fc5f1979;102a9c8c9b7a75e4fb5844e79deaf4c0;28a9964d81fedae44bae3ca45710c140;421e54078b7719d40915ce0672511d0b),name=Moonlit Crossing✔,descriptionId=KMG.CraftMagicItems.Reforged.457e6f3694405f27999cf46047fafa52)\",\r\n  \"askedOfTheCraftingMod\": true,\r\n  \"built\": \"BlueprintItemWeapon 6fd0a849531617844b195f452661b2cd#CraftMagicItems(enchantments=(d8e1ebc1062d8cc42abff78783856b0d#CraftMagicItems(Component[0]=CraftMagicItems.WeaponSizeChange#CraftMagicItems,Component[0].SizeCategoryChange=1,nameId=craftMagicItems-enchantment-impact-name,descriptionId=craftMagicItems-enchantment-impact-description);1264cc0bf069541d8c2191d05fc40c5d;783d7d496da6ac44f9511011fc5f1979;102a9c8c9b7a75e4fb5844e79deaf4c0;28a9964d81fedae44bae3ca45710c140;421e54078b7719d40915ce0672511d0b),name=M ... (1454 characters)"
+     ],
+     "turnBasedCombat": false
+    },
+    "kmgDeedLifecycle_craftedNamedGuns": {
+     "script": "craftedNamedGuns",
+     "gameMode": "Pause",
+     "turnBasedSetting": false,
+     "silencedUnits": 25,
+     "Wayfarer's Oath into Pistol": {
+      "labels": [
+       "Number of custom Craft Magic Items blueprints loaded: 501",
+       "Keeps: Enhancement +1",
+       "Keeps: the ability of Wayfarer's Oath"
+      ],
+      "pressed": "Reforge Wayfarer's Oath into Pistol for 1000 gold",
+      "paid": 1000,
+      "made": "a303d71d244640959827e9464df5a867#CraftMagicItems(enchantments=(1264cc0bf069541d8c2191d05fc40c5d;d42fc23b92c640846ac137dc26e000d4),name=Wayfarer's Oath✔,descriptionId=KMG.CraftMagicItems.Reforged.9ac64342cca85f72b0fe81cb6b9c53c0)",
+      "sourceStillHeld": false,
+      "price": 1000,
+      "buttons": [
+       "Reforge Wayfarer's Oath into Pistol for 1000 gold"
+      ],
+      "name": "Wayfarer's Oath",
+      "description": "Reforged from Wayfarer's Oath. While wielding Wayfarer’s Oath, you gain a +2 competence bonus on initiative checks.",
+      "gun": {
+       "tokens": [],
+       "load": "empty",
+       "condition": "Normal",
+       "infusion": null,
+       "owner": null
+      },
+      "recovery": {
+       "ownedBefore": 2,
+       "ownedAfter": 2,
+       "refusal": "Owned canonical or supported upgraded copy found: party shared inventory;item=a303d71d244640959827e9464df5a867#CraftMagicItems(enchantments=(1264cc0bf069541d8c2191d05fc40c5d;d42fc23b92c640846ac137dc26e000d4),name=Wayfarer's Oath✔,descriptionId=KMG.CraftMagicItems.Reforged.9ac64342cca85f72b0fe81cb6b9c53c0);count=1",
+       "withoutIt": 0
+      },
+      "abilityOnTheShooter": true,
+      "ReloadTestMusketAbility": {
+       "partyInCombatBefore": true,
+       "availableBeforeUse": true,
+       "use": {
+        "commandResult": "Success",
+        "commandFinished": true,
+        "deliveryEnded": true
+       },
+       "partyInCombatAfter": true
+      },
+      "loaded": [
+       1,
+       {
+        "blackPowder": 2,
+        "leadBalls": 2,
+        "paperCartridges": 0
+       }
+      ],
+      "shot": {
+       "actorId": "93d86b08-227b-4347-befb-56d801fef7a3",
+       "targetId": "58c53bed-d544-46a9-9866-e233220f18e9",
+       "item": {
+        "blueprint": "KMG_EarlyPistol_Item(Clone)",
+        "loadedRounds": 1,
+        "loadedAmmunition": "kmg.debug.lead-ball",
+        "condition": "Normal",
+        "layerStatus": "Absent",
+        "layerReason": "",
+        "record": null,
+        "observedTicks": 432344440000,
+        "enchantments": [
+         "KMG_EasternWeapons_ProficiencyPolicyEnchantment",
+         "Enhancement1",
+         "KMG_StateToken_LoadedNormal_LeadBall"
+        ],
+        "instanceHash": -609701120
+       },
+       "attempts": [
+        {
+         "result": "Success",
+         "finished": true,
+         "commandId": 1698913280,
+         "actorId": "93d86b08-227b-4347-befb-56d801fef7a3",
+         "targetId": "58c53bed-d544-46a9-9866-e233220f18e9",
+         "itemBefore": {
+          "blueprint": "KMG_EarlyPistol_Item(Clone)",
+          "loadedRounds": 1,
+          "loadedAmmunition": "kmg.debug.lead-ball",
+          "condition": "Normal",
+          "layerStatus": "Absent",
+          "layerReason": "",
+          "record": null,
+          "observedTicks": 432344440000,
+          "enchantments": [
+           "KMG_EasternWeapons_ProficiencyPolicyEnchantment",
+           "Enhancement1",
+           "KMG_StateToken_LoadedNormal_LeadBall"
+          ],
+          "instanceHash": -609701120
+         },
+         "loadedRoundsAfter": 0
+        }
+       ],
+       "commandResult": "Success",
+       "targetDamage": 5,
+       "deliveriesDelta": 0,
+       "liveDischargesDelta": 0,
+       "lastDelivery": null,
+       "combatLog": "Firearm: Touch AC (5.9 ft.).",
+       "itemAfter": {
+        "blueprint": "KMG_EarlyPistol_Item(Clone)",
+        "loadedRounds": 0,
+        "loadedAmmunition": null,
+        "condition": "Normal",
+        "layerStatus": "Absent",
+        "layerReason": "",
+        "record": null,
+        "observedTicks": 432378930000,
+        "enchantments": [
+         "KMG_EasternWeapons_ProficiencyPolicyEnchantment",
+         "Enhancement1"
+        ],
+        "instanceHash": -609701120
+       }
+      }
+     },
+     "Pistol: KMG_WayfarersOath_Equipped_Feature": {
+      "copy": {
+       "bonus": {
+        "held": 2,
+        "another weapon": 0,
+        "held again": 2,
+        "other weapon set": 0,
+        "first weapon set": 2
+       }
+      },
+      "original": {
+       "bonus": {
+        "held": 2,
+        "another weapon": 0,
+        "held again": 2,
+        "other weapon set": 0,
+        "first weapon set": 2
+       }
+      },
+      "anotherCopy": {
+       "bonus": {
+        "held": 2,
+        "another weapon": 0,
+        "held again": 2,
+        "other weapon set": 0,
+        "first weapon set": 2
+       }
+      },
+      "untouched": {
+       "definition": true,
+       "copyDefinition": true,
+       "siblingEnchantments": true,
+       "copiesDiffer": true
+      }
+     },
+     "Wayfarer's Oath into Musket": {
+      "labels": [
+       "Number of custom Craft Magic Items blueprints loaded: 503",
+       "Keeps: Enhancement +1, Frost",
+       "Keeps: the ability of Wayfarer's Oath"
+      ],
+      "pressed": "Reforge Wayfarer's Oath into Musket for 1500 gold",
+      "paid": 1500,
+      "made": "6c9cdfa2d47e4894847fa85d5319fbd2#CraftMagicItems(enchantments=(1264cc0bf069541d8c2191d05fc40c5d;d42fc23b92c640846ac137dc26e000d4;421e54078b7719d40915ce0672511d0b),name=Wayfarer's Oath✔,descriptionId=KMG.CraftMagicItems.Reforged.9ac64342cca85f72b0fe81cb6b9c53c0)",
+      "sourceStillHeld": false,
+      "price": 1500,
+      "buttons": [
+       "Reforge Wayfarer's Oath into Musket for 1500 gold"
+      ],
+      "name": "Wayfarer's Oath",
+      "description": "Reforged from Wayfarer's Oath. While wielding Wayfarer’s Oath, you gain a +2 competence bonus on initiative checks.",
+      "gun": {
+       "tokens": [],
+       "load": "empty",
+       "condition": "Normal",
+       "infusion": null,
+       "owner": null
+      },
+      "recovery": {
+       "ownedBefore": 2,
+       "ownedAfter": 2,
+       "refusal": "Owned canonical or supported upgraded copy found: party shared inventory;item=6c9cdfa2d47e4894847fa85d5319fbd2#CraftMagicItems(enchantments=(1264cc0bf069541d8c2191d05fc40c5d;d42fc23b92c640846ac137dc26e000d4;421e54078b7719d40915ce0672511d0b),name=Wayfarer's Oath✔,descriptionId=KMG.CraftMagicItems.Reforged.9ac64342cca85f72b0fe81cb6b9c53c0);count=1",
+       "withoutIt": 0
+      },
+      "abilityOnTheShooter": true,
+      "ReloadTestMusketAbility": {
+       "partyInCombatBefore": true,
+       "availableBeforeUse": true,
+       "use": {
+        "commandResult": "Success",
+        "commandFinished": true,
+        "deliveryEnded": true
+       },
+       "partyInCombatAfter": true
+      },
+      "loaded": [
+       1,
+       {
+        "blackPowder": 2,
+        "leadBalls": 2,
+        "paperCartridges": 0
+       }
+      ],
+      "shot": {
+       "actorId": "d123396d-3444-4bac-b952-0fd69225928e",
+       "targetId": "80a63e10-5bfe-466e-b8f5-0294159d1456",
+       "item": {
+        "blueprint": "KMG_EarlyMusket_Item(Clone)",
+        "loadedRounds": 1,
+        "loadedAmmunition": "kmg.debug.lead-ball",
+        "condition": "Normal",
+        "layerStatus": "Absent",
+        "layerReason": "",
+        "record": null,
+        "observedTicks": 432457110000,
+        "enchantments": [
+         "KMG_EasternWeapons_ProficiencyPolicyEnchantment",
+         "Enhancement1",
+         "Frost",
+         "KMG_StateToken_LoadedNormal_LeadBall"
+        ],
+        "instanceHash": -375428352
+       },
+       "attempts": [
+        {
+         "result": "Success",
+         "finished": true,
+         "commandId": -1479757056,
+         "actorId": "d123396d-3444-4bac-b952-0fd69225928e",
+         "targetId": "80a63e10-5bfe-466e-b8f5-0294159d1456",
+         "itemBefore": {
+          "blueprint": "KMG_EarlyMusket_Item(Clone)",
+          "loadedRounds": 1,
+          "loadedAmmunition": "kmg.debug.lead-ball",
+          "condition": "Normal",
+          "layerStatus": "Absent",
+          "layerReason": "",
+          "record": null,
+          "observedTicks": 432457110000,
+          "enchantments": [
+           "KMG_EasternWeapons_ProficiencyPolicyEnchantment",
+           "Enhancement1",
+           "Frost",
+           "KMG_StateToken_LoadedNormal_LeadBall"
+          ],
+          "instanceHash": -375428352
+         },
+         "loadedRoundsAfter": 0
+        }
+       ],
+       "commandResult": "Success",
+       "targetDamage": 17,
+       "deliveriesDelta": 0,
+       "liveDischargesDelta": 0,
+       "lastDelivery": null,
+       "combatLog": "Firearm: Touch AC (5.9 ft.).",
+       "itemAfter": {
+        "blueprint": "KMG_EarlyMusket_Item(Clone)",
+        "loadedRounds": 0,
+        "loadedAmmunition": null,
+        "condition": "Normal",
+        "layerStatus": "Absent",
+        "layerReason": "",
+        "record": null,
+        "observedTicks": 432493090000,
+        "enchantments": [
+         "KMG_EasternWeapons_ProficiencyPolicyEnchantment",
+         "Enhancement1",
+         "Frost"
+        ],
+        "instanceHash": -375428352
+       }
+      }
+     },
+     "Musket: KMG_WayfarersOath_Equipped_Feature": {
+      "copy": {
+       "bonus": {
+        "held": 2,
+        "another weapon": 0,
+        "held again": 2,
+        "other weapon set": 0,
+        "first weapon set": 2
+       }
+      },
+      "original": {
+       "bonus": {
+        "held": 2,
+        "another weapon": 0,
+        "held again": 2,
+        "other weapon set": 0,
+        "first weapon set": 2
+       }
+      },
+      "anotherCopy": {
+       "bonus": {
+        "held": 2,
+        "another weapon": 0,
+        "held again": 2,
+        "other weapon set": 0,
+        "first weapon set": 2
+       }
+      },
+      "untouched": {
+       "definition": true,
+       "copyDefinition": true,
+       "siblingEnchantments": true,
+       "copiesDiffer": true
+      }
+     },
+     "Wayfarer's Oath into Blunderbuss": {
+      "labels": [
+       "Number of custom Craft Magic Items blueprints loaded: 505",
+       "Keeps: Enhancement +1, Frost",
+       "Keeps: the ability of Wayfarer's Oath"
+      ],
+      "pressed": "Reforge Wayfarer's Oath into Blunderbuss for 2000 gold",
+      "paid": 2000,
+      "made": "236f3e167f5542bcac22bca72046fb1f#CraftMagicItems(enchantments=(1264cc0bf069541d8c2191d05fc40c5d;d42fc23b92c640846ac137dc26e000d4;421e54078b7719d40915ce0672511d0b),name=Wayfarer's Oath✔,descriptionId=KMG.CraftMagicItems.Reforged.9ac64342cca85f72b0fe81cb6b9c53c0)",
+      "sourceStillHeld": false,
+      "price": 2000,
+      "buttons": [
+       "Reforge Wayfarer's Oath into Blunderbuss for 2000 gold"
+      ],
+      "name": "Wayfarer's Oath",
+      "description": "Reforged from Wayfarer's Oath. While wielding Wayfarer’s Oath, you gain a +2 competence bonus on initiative checks.",
+      "gun": {
+       "tokens": [],
+       "load": "empty",
+       "condition": "Normal",
+       "infusion": null,
+       "owner": null
+      },
+      "recovery": {
+       "ownedBefore": 2,
+       "ownedAfter": 2,
+       "refusal": "Owned canonical or supported upgraded copy found: party shared inventory;item=236f3e167f5542bcac22bca72046fb1f#CraftMagicItems(enchantments=(1264cc0bf069541d8c2191d05fc40c5d;d42fc23b92c640846ac137dc26e000d4;421e54078b7719d40915ce0672511d0b),name=Wayfarer's Oath✔,descriptionId=KMG.CraftMagicItems.Reforged.9ac64342cca85f72b0fe81cb6b9c53c0);count=1",
+       "withoutIt": 0
+      },
+      "abilityOnTheShooter": true,
+      "ReloadTestMusketAbility": {
+       "partyInCombatBefore": true,
+       "availableBeforeUse": true,
+       "use": {
+        "commandResult": "Success",
+        "commandFinished": true,
+        "deliveryEnded": true
+       },
+       "partyInCombatAfter": true
+      },
+      "loaded": [
+       1,
+       {
+        "blackPowder": 2,
+        "leadBalls": 2,
+        "paperCartridges": 0
+       }
+      ],
+      "shot": {
+       "actorId": "31dd249e-6596-4b9d-95a4-2a06b35e1f00",
+       "targetId": "3774a60b-52fe-48fb-adce-aad14f671383",
+       "item": {
+        "blueprint": "KMG_EarlyBlunderbuss_Item(Clone)",
+        "loadedRounds": 1,
+        "loadedAmmunition": "kmg.debug.lead-ball",
+        "condition": "Normal",
+        "layerStatus": "Absent",
+        "layerReason": "",
+        "record": null,
+        "observedTicks": 432570780000,
+        "enchantments": [
+         "KMG_EasternWeapons_ProficiencyPolicyEnchantment",
+         "Enhancement1",
+         "Frost",
+         "KMG_StateToken_LoadedNormal_LeadBall"
+        ],
+        "instanceHash": -334380544
+       },
+       "attempts": [
+        {
+         "result": "Success",
+         "finished": true,
+         "commandId": 1338010368,
+         "actorId": "31dd249e-6596-4b9d-95a4-2a06b35e1f00",
+         "targetId": "3774a60b-52fe-48fb-adce-aad14f671383",
+         "itemBefore": {
+          "blueprint": "KMG_EarlyBlunderbuss_Item(Clone)",
+          "loadedRounds": 1,
+          "loadedAmmunition": "kmg.debug.lead-ball",
+          "condition": "Normal",
+          "layerStatus": "Absent",
+          "layerReason": "",
+          "record": null,
+          "observedTicks": 432570780000,
+          "enchantments": [
+           "KMG_EasternWeapons_ProficiencyPolicyEnchantment",
+           "Enhancement1",
+           "Frost",
+           "KMG_StateToken_LoadedNormal_LeadBall"
+          ],
+          "instanceHash": -334380544
+         },
+         "loadedRoundsAfter": 0
+        }
+       ],
+       "commandResult": "Success",
+       "targetDamage": 10,
+       "deliveriesDelta": 0,
+       "liveDischargesDelta": 0,
+       "lastDelivery": null,
+       "combatLog": "Firearm: Touch AC (5.9 ft.).",
+       "itemAfter": {
+        "blueprint": "KMG_EarlyBlunderbuss_Item(Clone)",
+        "loadedRounds": 0,
+        "loadedAmmunition": null,
+        "condition": "Normal",
+        "layerStatus": "Absent",
+        "layerReason": "",
+        "record": null,
+        "observedTicks": 432606750000,
+        "enchantments": [
+         "KMG_EasternWeapons_ProficiencyPolicyEnchantment",
+         "Enhancement1",
+         "Frost"
+        ],
+        "instanceHash": -334380544
+       }
+      }
+     },
+     "Blunderbuss: KMG_WayfarersOath_Equipped_Feature": {
+      "copy": {
+       "bonus": {
+        "held": 2,
+        "another weapon": 0,
+        "held again": 2,
+        "other weapon set": 0,
+        "first weapon set": 2
+       }
+      },
+      "original": {
+       "bonus": {
+        "held": 2,
+        "another weapon": 0,
+        "held again": 2,
+        "other weapon set": 0,
+        "first weapon set": 2
+       }
+      },
+      "anotherCopy": {
+       "bonus": {
+        "held": 2,
+        "another weapon": 0,
+        "held again": 2,
+        "other weapon set": 0,
+        "first weapon set": 2
+       }
+      },
+      "untouched": {
+       "definition": true,
+       "copyDefinition": true,
+       "siblingEnchantments": true,
+       "copiesDiffer": true
+      }
+     },
+     "into a named weapon": {
+      "longsword into Wayfarer's Oath": {
+       "refusal": "Wayfarer's Oath is a named weapon. It can only be upgraded after you find it.",
+       "different": []
+      },
+      "longsword into Advanced Rifle": {
+       "refusal": "Advanced Rifle cannot be made by reforging.",
+       "different": []
+      },
+      "pistol into Wayfarer's Oath": {
+       "refusal": "Wayfarer's Oath is a named weapon. It can only be upgraded after you find it.",
+       "different": []
+      },
+      "pistol into Advanced Rifle": {
+       "refusal": "Advanced Rifle cannot be made by reforging.",
+       "different": []
+      },
+      "another named weapon into Wayfarer's Oath": {
+       "refusal": "Wayfarer's Oath is a named weapon. It can only be upgraded after you find it.",
+       "different": []
+      },
+      "another named weapon into Advanced Rifle": {
+       "refusal": "Advanced Rifle cannot be made by reforging.",
+       "different": []
+      }
+     },
+     "pausesLifted": 3,
+     "gameModeAtEnd": "Pause",
+     "findings": [
+      "Wayfarer's Oath into Pistol: the gun does not count as the named weapon: {\r\n  \"ownedBefore\": 2,\r\n  \"ownedAfter\": 2,\r\n  \"refusal\": \"Owned canonical or supported upgraded copy found: party shared inventory;item=a303d71d244640959827e9464df5a867#CraftMagicItems(enchantments=(1264cc0bf069541d8c2191d05fc40c5d;d42fc23b92c640846ac137dc26e000d4),name=Wayfarer's Oath✔,descriptionId=KMG.CraftMagicItems.Reforged.9ac64342cca85f72b0fe81cb6b9c53c0);count=1\",\r\n  \"withoutIt\": 0\r\n}",
+      "Wayfarer's Oath into Musket: the gun does not count as the named weapon: {\r\n  \"ownedBefore\": 2,\r\n  \"ownedAfter\": 2,\r\n  \"refusal\": \"Owned canonical or supported upgraded copy found: party shared inventory;item=6c9cdfa2d47e4894847fa85d5319fbd2#CraftMagicItems(enchantments=(1264cc0bf069541d8c2191d05fc40c5d;d42fc23b92c640846ac137dc26e000d4;421e54078b7719d40915ce0672511d0b),name=Wayfarer's Oath✔,descriptionId=KMG.CraftMagicItems.Reforged.9ac64342cca85f72b0fe81cb6b9c53c0);count=1\",\r\n  \"withoutIt\": 0\r\n}",
+      "Wayfarer's Oath into Blunderbuss: the gun does not count as the named weapon: {\r\n  \"ownedBefore\": 2,\r\n  \"ownedAfter\": 2,\r\n  \"refusal\": \"Owned canonical or supported upgraded copy found: party shared inventory;item=236f3e167f5542bcac22bca72046fb1f#CraftMagicItems(enchantments=(1264cc0bf069541d8c2191d05fc40c5d;d42fc23b92c640846ac137dc26e000d4;421e54078b7719d40915ce0672511d0b),name=Wayfarer's Oath✔,descriptionId=KMG.CraftMagicItems.Reforged.9ac64342cca85f72b0fe81cb6b9c53c0);count=1\",\r\n  \"withoutIt\": 0\r\n}"
+     ],
+     "turnBasedCombat": false
+    }
+   },
+   "sources": {
+    "launch-summary.json": "08b6ac0f27cd6122ea288bd66434cae27b35710ce7fa5bb786c7e4bcbe558676",
+    "harness/loader-identity.json": "bbd55900633c39494dee05a9c9567ca99496e0ca16853525cbe19d062e5e65a7",
+    "harness/harness-result.json": "727195ecdede7ea5a609b2bbf7bc9af1adf8f689adc08317fa02f5cc30daef4c"
+   }
+  }
+ ]
+}

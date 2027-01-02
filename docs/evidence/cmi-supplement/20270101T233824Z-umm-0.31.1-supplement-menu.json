@@ -1,0 +1,217 @@
+{
+ "session": "20270101T233824Z-umm-0.31.1-supplement-menu",
+ "status": "FAIL",
+ "machine": "DATA",
+ "sourceSha256": "2d97acf02727eea04d38502c4e02befa572b90921ff033644bfb32203e46f8d1",
+ "kmtest": null,
+ "candidate": {
+  "mode": "development",
+  "version": "0.0.223",
+  "producerCommit": "edcae03f4b6b95801b4e950cb00c9c71e7124dd7",
+  "packageSha256": "60b0dd358cedb3396ef1003783d73cd4cbe57457a8ac24dc5efbcc6d768c0b69",
+  "dllSha256": "35f534f359e64b76cafa6eb4a62d27c64fc9e27a6aedf830e1f2ce2f5497ee8d",
+  "dllMvid": "cdf5f524-5bbb-4412-a7a6-4c52d62fb798"
+ },
+ "stagedMods": {
+  "CallOfTheWild": {
+   "version": "1.14.4c-2.1",
+   "dllSha256": "4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915"
+  },
+  "ZFavoredClass": {
+   "version": "1.3.1",
+   "dllSha256": "dcd3adf98d1a04c30d772381e7c56ce4beff35a98bcea165aff206a2f0aac26c"
+  },
+  "CraftMagicItemsSupplement": {
+   "version": "1.2.0",
+   "dllSha256": "9e11c57215ea2cd027b6983e00ff6506b4f135b8699f1e08a548f2e110f01d9f"
+  },
+  "KingmakerGunslinger": {
+   "dllSha256": "35f534f359e64b76cafa6eb4a62d27c64fc9e27a6aedf830e1f2ce2f5497ee8d"
+  },
+  "KmgLoaderCompatHarness": {
+   "dllSha256": "eb2e7c55ff36e11233c9e6712acfc7b02aee07926c2651f20ce888acbe3922c9"
+  }
+ },
+ "loader": {
+  "unityModManager": "0.31.1",
+  "harmony": "2.3.1.1",
+  "files": {
+   "0Harmony-1.2.dll": "e6bf807993cace95c4c45d126fe2f85a10346bec4f3ee589cb7e63138072312d",
+   "0Harmony.dll": "5f7ad0df1eb08e81f66d4006d3a9e5cb40fc05e381f36d7bd0513f334f6a251f",
+   "0Harmony12.dll": "aa1cd48317254985d8b700cc74953477d1b40c3022ce9aa4c95ed2b8327e1292",
+   "Config.xml": "12d1609e57ac027e1635df01b3af41318b9c8685e2f7a262cb504542288466a1",
+   "dnlib.dll": "54c7968cfbdda0e9fddfa0f844d2dbef3bb3a5a4d2d7462d5413eac3fd0614ca",
+   "UnityModManager.dll": "2e038ff23ab01d538dfef792096e1f5c04802d1edac3660db20d0d54c167c2c4",
+   "UnityModManager.xml": "ba4af8d434406d027ff8c4b6abce6898a0dba2f86b668bd242471880e3545d16",
+   "winhttp.dll": "7e90398dd7154b41f76e0524aedb795a7bcbe2ed9a14e4ceee214235aa04e442",
+   "doorstop_config.ini": "ba2b102a596ac7da571bbf5f22af49abdaac517b35d67a7da759371be309c9f4"
+  }
+ },
+ "restoration": {
+  "runtimeLease": "runtime-20270101T233839Z-7876937ebb9a4a669c8f777ad353cf44",
+  "transactionId": "a4b5be6b888e43869b7f71501b146adb",
+  "ownership": "completed",
+  "registryRestored": true,
+  "ownerIntegrity": "verified",
+  "ownerSavesUnchanged": true,
+  "ownerInstallUnchanged": true,
+  "transactionSucceeded": true,
+  "hostConflict": null
+ },
+ "launches": [
+  {
+   "launch": "01-observe-cmi-compatibility",
+   "verdict": "PASS",
+   "seconds": 135,
+   "problems": [],
+   "loader": {
+    "unityModManager": "0.31.1.0",
+    "harmony12": "1.2.0.1",
+    "harmony2": [
+     "2.3.1.1"
+    ]
+   },
+   "modsInLoadOrder": [
+    {
+     "id": "CallOfTheWild",
+     "version": "1.14.4c-2.1",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "CallOfTheWild.Main.Load",
+     "mvid": "8caab254-aacf-4811-8093-44b9184e6e53",
+     "sha256": "4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915"
+    },
+    {
+     "id": "CraftMagicItemsSupplement",
+     "version": "1.2.0",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "CraftMagicItems.Main.Load",
+     "mvid": "5d7629a9-8a07-4052-8201-4144da35dd0c",
+     "sha256": "9e11c57215ea2cd027b6983e00ff6506b4f135b8699f1e08a548f2e110f01d9f"
+    },
+    {
+     "id": "KingmakerGunslinger",
+     "version": "0.0.223",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "KingmakerGunslinger.Main.Load",
+     "mvid": "cdf5f524-5bbb-4412-a7a6-4c52d62fb798",
+     "sha256": "35f534f359e64b76cafa6eb4a62d27c64fc9e27a6aedf830e1f2ce2f5497ee8d"
+    },
+    {
+     "id": "KmgLoaderCompatHarness",
+     "version": "0.1.0",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "KmgLoaderCompatHarness.HarnessMain.Load",
+     "mvid": "0cf202f9-b2af-408f-8a49-d7ac280185ce",
+     "sha256": "eb2e7c55ff36e11233c9e6712acfc7b02aee07926c2651f20ce888acbe3922c9"
+    },
+    {
+     "id": "ZFavoredClass",
+     "version": "1.3.1",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "ZFavoredClass.Main.Load",
+     "mvid": "3efd38e7-8682-4b4d-8d53-e368a3664919",
+     "sha256": "dcd3adf98d1a04c30d772381e7c56ce4beff35a98bcea165aff206a2f0aac26c"
+    }
+   ],
+   "sources": {
+    "launch-summary.json": "5f4c4c19ca78ab16b83580f3dc2c8318b36753487926cc1d2f1cc462349bf3f3",
+    "harness/loader-identity.json": "bd63141a262f47def366f39cc9bd7c239938870cae4fa23f5aab3543b5ea4a7d"
+   }
+  },
+  {
+   "launch": "02-observe-cmi-ammunition-ui",
+   "verdict": "PASS",
+   "seconds": 121,
+   "problems": [],
+   "loader": {
+    "unityModManager": "0.31.1.0",
+    "harmony12": "1.2.0.1",
+    "harmony2": [
+     "2.3.1.1"
+    ]
+   },
+   "modsInLoadOrder": [
+    {
+     "id": "CallOfTheWild",
+     "version": "1.14.4c-2.1",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "CallOfTheWild.Main.Load",
+     "mvid": "8caab254-aacf-4811-8093-44b9184e6e53",
+     "sha256": "4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915"
+    },
+    {
+     "id": "CraftMagicItemsSupplement",
+     "version": "1.2.0",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "CraftMagicItems.Main.Load",
+     "mvid": "5d7629a9-8a07-4052-8201-4144da35dd0c",
+     "sha256": "9e11c57215ea2cd027b6983e00ff6506b4f135b8699f1e08a548f2e110f01d9f"
+    },
+    {
+     "id": "KingmakerGunslinger",
+     "version": "0.0.223",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "KingmakerGunslinger.Main.Load",
+     "mvid": "cdf5f524-5bbb-4412-a7a6-4c52d62fb798",
+     "sha256": "35f534f359e64b76cafa6eb4a62d27c64fc9e27a6aedf830e1f2ce2f5497ee8d"
+    },
+    {
+     "id": "KmgLoaderCompatHarness",
+     "version": "0.1.0",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "KmgLoaderCompatHarness.HarnessMain.Load",
+     "mvid": "0cf202f9-b2af-408f-8a49-d7ac280185ce",
+     "sha256": "eb2e7c55ff36e11233c9e6712acfc7b02aee07926c2651f20ce888acbe3922c9"
+    },
+    {
+     "id": "ZFavoredClass",
+     "version": "1.3.1",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "ZFavoredClass.Main.Load",
+     "mvid": "3efd38e7-8682-4b4d-8d53-e368a3664919",
+     "sha256": "dcd3adf98d1a04c30d772381e7c56ce4beff35a98bcea165aff206a2f0aac26c"
+    }
+   ],
+   "steps": [],
+   "observations": {},
+   "sources": {
+    "launch-summary.json": "7bce6044c49cbdb8f21e4b44a98dde4b8e04dcd6964f8e81c11d3463546d1aa8",
+    "harness/loader-identity.json": "743e1c419bd096ee4fd30ad6c10dfb1f3121ec2cfc75606b4cb50658f67977d6",
+    "harness/harness-result.json": "445fab0f81a962eeab1495bba7357293bc8f14f91c6f038c53110aa3e164ca37"
+   }
+  },
+  {
+   "launch": "03-switched-off-and-on",
+   "verdict": "FAIL",
+   "seconds": 13,
+   "problems": [
+    "no in-process loader identity was recorded",
+    "no harness result",
+    "no loader log was captured for expectLog"
+   ],
+   "sources": {
+    "launch-summary.json": "a9e17d50eb0fb1e78e42fdc8886bd14ed42233a8f4dbb20fd38dc54b497bfbc6"
+   }
+  }
+ ]
+}

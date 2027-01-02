@@ -1,0 +1,402 @@
+{
+ "session": "20270101T234601Z-umm-0.31.1-cmi-bugfixes",
+ "status": "PASS",
+ "machine": "DATA",
+ "sourceSha256": "9a975fa0bb9503f18a0cf0f18ad020968ec6aa7cec49b6c863d3b44a7eb20a09",
+ "kmtest": null,
+ "candidate": {
+  "mode": "development",
+  "version": "0.0.223",
+  "producerCommit": "edcae03f4b6b95801b4e950cb00c9c71e7124dd7",
+  "packageSha256": "60b0dd358cedb3396ef1003783d73cd4cbe57457a8ac24dc5efbcc6d768c0b69",
+  "dllSha256": "35f534f359e64b76cafa6eb4a62d27c64fc9e27a6aedf830e1f2ce2f5497ee8d",
+  "dllMvid": "cdf5f524-5bbb-4412-a7a6-4c52d62fb798"
+ },
+ "stagedMods": {
+  "CraftMagicItems": {
+   "version": "2.1.0",
+   "dllSha256": "f7c06f32f18932e67bd8e36fa380bf593ec1e88a262c9f9ddb0812bc1d8b209a"
+  },
+  "KingmakerBugfixes": {
+   "version": "1.3.3",
+   "dllSha256": "87888cbe4ca1b62e151560a8697bf07073dff4446a2e2bc522fac1804b63dca1"
+  },
+  "KingmakerGunslinger": {
+   "dllSha256": "35f534f359e64b76cafa6eb4a62d27c64fc9e27a6aedf830e1f2ce2f5497ee8d"
+  },
+  "KmgLoaderCompatHarness": {
+   "dllSha256": "eb2e7c55ff36e11233c9e6712acfc7b02aee07926c2651f20ce888acbe3922c9"
+  }
+ },
+ "loader": {
+  "unityModManager": "0.31.1",
+  "harmony": "2.3.1.1",
+  "files": {
+   "0Harmony-1.2.dll": "e6bf807993cace95c4c45d126fe2f85a10346bec4f3ee589cb7e63138072312d",
+   "0Harmony.dll": "5f7ad0df1eb08e81f66d4006d3a9e5cb40fc05e381f36d7bd0513f334f6a251f",
+   "0Harmony12.dll": "aa1cd48317254985d8b700cc74953477d1b40c3022ce9aa4c95ed2b8327e1292",
+   "Config.xml": "12d1609e57ac027e1635df01b3af41318b9c8685e2f7a262cb504542288466a1",
+   "dnlib.dll": "54c7968cfbdda0e9fddfa0f844d2dbef3bb3a5a4d2d7462d5413eac3fd0614ca",
+   "UnityModManager.dll": "2e038ff23ab01d538dfef792096e1f5c04802d1edac3660db20d0d54c167c2c4",
+   "UnityModManager.xml": "ba4af8d434406d027ff8c4b6abce6898a0dba2f86b668bd242471880e3545d16",
+   "winhttp.dll": "7e90398dd7154b41f76e0524aedb795a7bcbe2ed9a14e4ceee214235aa04e442",
+   "doorstop_config.ini": "ba2b102a596ac7da571bbf5f22af49abdaac517b35d67a7da759371be309c9f4"
+  }
+ },
+ "restoration": {
+  "runtimeLease": "runtime-20270101T234615Z-08b81ca862e8445d827ea43656985e3e",
+  "transactionId": "c2440cb5f85140b683514b080fcf47f6",
+  "ownership": "completed",
+  "registryRestored": true,
+  "ownerIntegrity": "verified",
+  "ownerSavesUnchanged": true,
+  "ownerInstallUnchanged": true,
+  "transactionSucceeded": true,
+  "hostConflict": null
+ },
+ "launches": [
+  {
+   "launch": "01-cmi-craft-save",
+   "verdict": "PASS",
+   "seconds": 108,
+   "problems": [],
+   "loader": {
+    "unityModManager": "0.31.1.0",
+    "harmony12": "1.2.0.1",
+    "harmony2": [
+     "2.3.1.1"
+    ]
+   },
+   "modsInLoadOrder": [
+    {
+     "id": "CraftMagicItems",
+     "version": "2.1.0",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "CraftMagicItems.Main.Load",
+     "mvid": "7037fb10-06b7-47b8-8334-2127f6eccdb0",
+     "sha256": "f7c06f32f18932e67bd8e36fa380bf593ec1e88a262c9f9ddb0812bc1d8b209a"
+    },
+    {
+     "id": "KingmakerBugfixes",
+     "version": "1.3.3",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "kmbf.Main.Load",
+     "mvid": "d327736d-f237-4de9-bffa-ff003a5a850a",
+     "sha256": "87888cbe4ca1b62e151560a8697bf07073dff4446a2e2bc522fac1804b63dca1"
+    },
+    {
+     "id": "KingmakerGunslinger",
+     "version": "0.0.223",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "KingmakerGunslinger.Main.Load",
+     "mvid": "cdf5f524-5bbb-4412-a7a6-4c52d62fb798",
+     "sha256": "35f534f359e64b76cafa6eb4a62d27c64fc9e27a6aedf830e1f2ce2f5497ee8d"
+    },
+    {
+     "id": "KmgLoaderCompatHarness",
+     "version": "0.1.0",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "KmgLoaderCompatHarness.HarnessMain.Load",
+     "mvid": "0cf202f9-b2af-408f-8a49-d7ac280185ce",
+     "sha256": "eb2e7c55ff36e11233c9e6712acfc7b02aee07926c2651f20ce888acbe3922c9"
+    }
+   ],
+   "steps": [
+    {
+     "step": "expectMods(KingmakerGunslinger,CraftMagicItems,KingmakerBugfixes,KmgLoaderCompatHarness)",
+     "status": "Done",
+     "failure": null
+    },
+    {
+     "step": "kmgBootstrap(abca4797366d4df0831a418eee39069a,a303d71d244640959827e9464df5a867,6c9cdfa2d47e4894847fa85d5319fbd2)",
+     "status": "Done",
+     "failure": null
+    },
+    {
+     "step": "probeBlueprint[bugfixes-dart-light](BlueprintWeaponType:Dart)",
+     "status": "Done",
+     "failure": null
+    },
+    {
+     "step": "ummPanel[cmi-crafting-panel](CraftMagicItems)",
+     "status": "Done",
+     "failure": null
+    },
+    {
+     "step": "ummPanel[kmg-panel](KingmakerGunslinger)",
+     "status": "Done",
+     "failure": null
+    },
+    {
+     "step": "giveWeapon[base-pistol](a303d71d244640959827e9464df5a867)",
+     "status": "Done",
+     "failure": null
+    },
+    {
+     "step": "setStateToken[loaded](a303d71d244640959827e9464df5a867)",
+     "status": "Done",
+     "failure": null
+    },
+    {
+     "step": "cmiUpgrade(a303d71d244640959827e9464df5a867)",
+     "status": "Done",
+     "failure": null
+    },
+    {
+     "step": "saveGame[KMGLCCMI]",
+     "status": "Done",
+     "failure": null
+    },
+    {
+     "step": "loadLastSave",
+     "status": "Done",
+     "failure": null
+    },
+    {
+     "step": "cmiVerify[same-process-reload](a303d71d244640959827e9464df5a867)",
+     "status": "Done",
+     "failure": null
+    }
+   ],
+   "observations": {
+    "kmgBootstrap": {
+     "mainState": "Loaded",
+     "blueprintBootstrapInitialized": true,
+     "harmony12MethodsPatchedByProduct": 294,
+     "harmony12MethodsPatchedTotal": 413,
+     "resolved": [
+      {
+       "guid": "abca4797366d4df0831a418eee39069a",
+       "name": "KMG_Gunslinger_Class",
+       "type": "BlueprintCharacterClass"
+      },
+      {
+       "guid": "a303d71d244640959827e9464df5a867",
+       "name": "KMG_EarlyPistol_Item",
+       "type": "BlueprintItemWeapon"
+      },
+      {
+       "guid": "6c9cdfa2d47e4894847fa85d5319fbd2",
+       "name": "KMG_EarlyMusket_Item",
+       "type": "BlueprintItemWeapon"
+      }
+     ],
+     "characterClasses": [
+      {
+       "guid": "abca4797366d4df0831a418eee39069a",
+       "publishedCount": 1
+      }
+     ],
+     "characterClassTotal": 25
+    }
+   },
+   "sources": {
+    "launch-summary.json": "ebf499d81be9caba1b6aa0b854f8f8a4bfdacd7b0cd23ebbfb4815568223f5a4",
+    "harness/loader-identity.json": "057047737aff88ae7391fa07e18cdea65271000cb151664649fe52a3dcf66ec5",
+    "harness/harness-result.json": "2fc8d6f87e66bc0e73c2e9eb4fc88cdec50d0d24c2ab8c49acee527ba8feefb9"
+   }
+  },
+  {
+   "launch": "02-cmi-fresh-process-reload",
+   "verdict": "PASS",
+   "seconds": 87,
+   "problems": [],
+   "loader": {
+    "unityModManager": "0.31.1.0",
+    "harmony12": "1.2.0.1",
+    "harmony2": [
+     "2.3.1.1"
+    ]
+   },
+   "modsInLoadOrder": [
+    {
+     "id": "CraftMagicItems",
+     "version": "2.1.0",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "CraftMagicItems.Main.Load",
+     "mvid": "7037fb10-06b7-47b8-8334-2127f6eccdb0",
+     "sha256": "f7c06f32f18932e67bd8e36fa380bf593ec1e88a262c9f9ddb0812bc1d8b209a"
+    },
+    {
+     "id": "KingmakerBugfixes",
+     "version": "1.3.3",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "kmbf.Main.Load",
+     "mvid": "d327736d-f237-4de9-bffa-ff003a5a850a",
+     "sha256": "87888cbe4ca1b62e151560a8697bf07073dff4446a2e2bc522fac1804b63dca1"
+    },
+    {
+     "id": "KingmakerGunslinger",
+     "version": "0.0.223",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "KingmakerGunslinger.Main.Load",
+     "mvid": "cdf5f524-5bbb-4412-a7a6-4c52d62fb798",
+     "sha256": "35f534f359e64b76cafa6eb4a62d27c64fc9e27a6aedf830e1f2ce2f5497ee8d"
+    },
+    {
+     "id": "KmgLoaderCompatHarness",
+     "version": "0.1.0",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "KmgLoaderCompatHarness.HarnessMain.Load",
+     "mvid": "0cf202f9-b2af-408f-8a49-d7ac280185ce",
+     "sha256": "eb2e7c55ff36e11233c9e6712acfc7b02aee07926c2651f20ce888acbe3922c9"
+    }
+   ],
+   "steps": [
+    {
+     "step": "expectLoadedFrom(KMGLCCMI)",
+     "status": "Done",
+     "failure": null
+    },
+    {
+     "step": "cmiVerify[fresh-process](a303d71d244640959827e9464df5a867)",
+     "status": "Done",
+     "failure": null
+    }
+   ],
+   "observations": {},
+   "sources": {
+    "launch-summary.json": "d66ec2309cae28e5dc25ecb0e943845ae6a1e8d79fedfa4a4f75d52d4df0a64c",
+    "harness/loader-identity.json": "42c8e1c3f9231e284a47776121b95cf48b9ce8f60ae6df924f62d8ea750babaa",
+    "harness/harness-result.json": "7f3c0813585b554f404f5a9b8aa907935098009bf5a99a06aa3943dda538ffc8"
+   }
+  },
+  {
+   "launch": "03-observe-cmi-compatibility",
+   "verdict": "PASS",
+   "seconds": 75,
+   "problems": [],
+   "loader": {
+    "unityModManager": "0.31.1.0",
+    "harmony12": "1.2.0.1",
+    "harmony2": [
+     "2.3.1.1"
+    ]
+   },
+   "modsInLoadOrder": [
+    {
+     "id": "CraftMagicItems",
+     "version": "2.1.0",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "CraftMagicItems.Main.Load",
+     "mvid": "7037fb10-06b7-47b8-8334-2127f6eccdb0",
+     "sha256": "f7c06f32f18932e67bd8e36fa380bf593ec1e88a262c9f9ddb0812bc1d8b209a"
+    },
+    {
+     "id": "KingmakerBugfixes",
+     "version": "1.3.3",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "kmbf.Main.Load",
+     "mvid": "d327736d-f237-4de9-bffa-ff003a5a850a",
+     "sha256": "87888cbe4ca1b62e151560a8697bf07073dff4446a2e2bc522fac1804b63dca1"
+    },
+    {
+     "id": "KingmakerGunslinger",
+     "version": "0.0.223",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "KingmakerGunslinger.Main.Load",
+     "mvid": "cdf5f524-5bbb-4412-a7a6-4c52d62fb798",
+     "sha256": "35f534f359e64b76cafa6eb4a62d27c64fc9e27a6aedf830e1f2ce2f5497ee8d"
+    },
+    {
+     "id": "KmgLoaderCompatHarness",
+     "version": "0.1.0",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "KmgLoaderCompatHarness.HarnessMain.Load",
+     "mvid": "0cf202f9-b2af-408f-8a49-d7ac280185ce",
+     "sha256": "eb2e7c55ff36e11233c9e6712acfc7b02aee07926c2651f20ce888acbe3922c9"
+    }
+   ],
+   "sources": {
+    "launch-summary.json": "162233fd696b6ed8b636e94a4bb5fd71c7d9a6270125d792113dfa5b07c6bfc7",
+    "harness/loader-identity.json": "b7eb6e82b7653e38046cdcadae2a235c852eda0784e6a52affe033501741d6a5"
+   }
+  },
+  {
+   "launch": "04-observe-cmi-ammunition-ui",
+   "verdict": "PASS",
+   "seconds": 67,
+   "problems": [],
+   "loader": {
+    "unityModManager": "0.31.1.0",
+    "harmony12": "1.2.0.1",
+    "harmony2": [
+     "2.3.1.1"
+    ]
+   },
+   "modsInLoadOrder": [
+    {
+     "id": "CraftMagicItems",
+     "version": "2.1.0",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "CraftMagicItems.Main.Load",
+     "mvid": "7037fb10-06b7-47b8-8334-2127f6eccdb0",
+     "sha256": "f7c06f32f18932e67bd8e36fa380bf593ec1e88a262c9f9ddb0812bc1d8b209a"
+    },
+    {
+     "id": "KingmakerBugfixes",
+     "version": "1.3.3",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "kmbf.Main.Load",
+     "mvid": "d327736d-f237-4de9-bffa-ff003a5a850a",
+     "sha256": "87888cbe4ca1b62e151560a8697bf07073dff4446a2e2bc522fac1804b63dca1"
+    },
+    {
+     "id": "KingmakerGunslinger",
+     "version": "0.0.223",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "KingmakerGunslinger.Main.Load",
+     "mvid": "cdf5f524-5bbb-4412-a7a6-4c52d62fb798",
+     "sha256": "35f534f359e64b76cafa6eb4a62d27c64fc9e27a6aedf830e1f2ce2f5497ee8d"
+    },
+    {
+     "id": "KmgLoaderCompatHarness",
+     "version": "0.1.0",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "KmgLoaderCompatHarness.HarnessMain.Load",
+     "mvid": "0cf202f9-b2af-408f-8a49-d7ac280185ce",
+     "sha256": "eb2e7c55ff36e11233c9e6712acfc7b02aee07926c2651f20ce888acbe3922c9"
+    }
+   ],
+   "steps": [],
+   "observations": {},
+   "sources": {
+    "launch-summary.json": "cf8f97b4fe9af691e88604d4be9abe6aed5e6fd91329b6a57c193ff504a6451f",
+    "harness/loader-identity.json": "38fe09c6b2986c45ffdfbeb914270f675688a0b3bd8db8bbfabf567d16cb685e",
+    "harness/harness-result.json": "a5f85cada2c756c03439fdd5c75cf8a3663f3381f8b7fd59e5f4311e8350890c"
+   }
+  }
+ ]
+}

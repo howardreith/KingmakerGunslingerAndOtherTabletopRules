@@ -1,0 +1,1088 @@
+{
+ "session": "20270101T234358Z-umm-0.32.4-crafted-saved",
+ "status": "PASS",
+ "machine": "HOWARD-LAPTOP",
+ "sourceSha256": "2ff9f038b26a46c2beb1d1cf4bfdaebf32c0fd0d51916e277b74bdef693c3f76",
+ "kmtest": {
+  "runId": "53214898968",
+  "status": "pass",
+  "reason": "all 2 launches passed",
+  "commit": "edcae03f4b6b95801b4e950cb00c9c71e7124dd7",
+  "restoration": {
+   "verified": true,
+   "disposition": "verified",
+   "ummVerified": true,
+   "installedMatchesPreRun": true
+  }
+ },
+ "candidate": {
+  "mode": "development",
+  "version": "0.0.223",
+  "producerCommit": "edcae03f4b6b95801b4e950cb00c9c71e7124dd7",
+  "packageSha256": "c540815f673a66e74e3afe07881b6ee9efe404e2cc92b9b58b87ee51f7c7e85d",
+  "dllSha256": "801788b6a27fc613ac4f7ceaba8428aff6b834367179d0b305cc2b81fc3116db",
+  "dllMvid": "cd05ebe6-c29d-41c4-9ac9-451f1e3f9121"
+ },
+ "stagedMods": {
+  "CallOfTheWild": {
+   "version": "1.14.4c-2.1",
+   "dllSha256": "4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915"
+  },
+  "ZFavoredClass": {
+   "version": "1.3.1",
+   "dllSha256": "dcd3adf98d1a04c30d772381e7c56ce4beff35a98bcea165aff206a2f0aac26c"
+  },
+  "CraftMagicItems": {
+   "version": "2.1.0",
+   "dllSha256": "4ae2da61470350b31beef162717a604c9ccd322f66193917944ea4a9596e392d"
+  },
+  "KingmakerGunslinger": {
+   "dllSha256": "801788b6a27fc613ac4f7ceaba8428aff6b834367179d0b305cc2b81fc3116db"
+  },
+  "KmgLoaderCompatHarness": {
+   "dllSha256": "bc259045476dade5372c1a234bcb530acef304db6f368a48bd57eff3281ea0ca"
+  }
+ },
+ "loader": {
+  "unityModManager": "0.32.4",
+  "harmony": "2.3.6",
+  "files": {
+   "0Harmony-1.2.dll": "e6bf807993cace95c4c45d126fe2f85a10346bec4f3ee589cb7e63138072312d",
+   "0Harmony.dll": "df043f05c6e43602fa8e8f38f52a3a2cf962aab7a65a9d85573ea25f01a63e80",
+   "0Harmony12.dll": "aa1cd48317254985d8b700cc74953477d1b40c3022ce9aa4c95ed2b8327e1292",
+   "Config.xml": "12d1609e57ac027e1635df01b3af41318b9c8685e2f7a262cb504542288466a1",
+   "dnlib.dll": "54c7968cfbdda0e9fddfa0f844d2dbef3bb3a5a4d2d7462d5413eac3fd0614ca",
+   "UnityModManager.dll": "1387468bc3af41c50fe51859a3bb7af4922891aa8f13a6187e7a348ceaabfd88",
+   "UnityModManager.xml": "17f3935444d3fa6d95f3754c522062a8a510bbf5682a659c35e1e0c2248c7ba8",
+   "winhttp.dll": "7e90398dd7154b41f76e0524aedb795a7bcbe2ed9a14e4ceee214235aa04e442",
+   "doorstop_config.ini": "ba2b102a596ac7da571bbf5f22af49abdaac517b35d67a7da759371be309c9f4"
+  }
+ },
+ "restoration": {
+  "runtimeLease": "runtime-20270101T234418Z-d7992319f60644ec90eec0acc4f8f935",
+  "transactionId": "266df2acd68245a695d5ab107993a0a3",
+  "ownership": "completed",
+  "registryRestored": true,
+  "ownerIntegrity": "verified",
+  "ownerSavesUnchanged": true,
+  "ownerInstallUnchanged": true,
+  "transactionSucceeded": true,
+  "hostConflict": null
+ },
+ "launches": [
+  {
+   "launch": "01-before-the-restart",
+   "verdict": "PASS",
+   "seconds": 168,
+   "problems": [],
+   "loader": {
+    "unityModManager": "0.32.4.0",
+    "harmony12": "1.2.0.1",
+    "harmony2": [
+     "2.3.6.0"
+    ]
+   },
+   "modsInLoadOrder": [
+    {
+     "id": "CallOfTheWild",
+     "version": "1.14.4c-2.1",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "CallOfTheWild.Main.Load",
+     "mvid": "8caab254-aacf-4811-8093-44b9184e6e53",
+     "sha256": "4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915"
+    },
+    {
+     "id": "CraftMagicItems",
+     "version": "2.1.0",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "CraftMagicItems.Main.Load",
+     "mvid": "0044a45b-3bca-439e-86c5-a6aa4d42855e",
+     "sha256": "4ae2da61470350b31beef162717a604c9ccd322f66193917944ea4a9596e392d"
+    },
+    {
+     "id": "KingmakerGunslinger",
+     "version": "0.0.223",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "KingmakerGunslinger.Main.Load",
+     "mvid": "cd05ebe6-c29d-41c4-9ac9-451f1e3f9121",
+     "sha256": "801788b6a27fc613ac4f7ceaba8428aff6b834367179d0b305cc2b81fc3116db"
+    },
+    {
+     "id": "KmgLoaderCompatHarness",
+     "version": "0.1.0",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "KmgLoaderCompatHarness.HarnessMain.Load",
+     "mvid": "f483fa62-551f-4d85-b719-ebbe7c6be571",
+     "sha256": "bc259045476dade5372c1a234bcb530acef304db6f368a48bd57eff3281ea0ca"
+    },
+    {
+     "id": "ZFavoredClass",
+     "version": "1.3.1",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "ZFavoredClass.Main.Load",
+     "mvid": "3efd38e7-8682-4b4d-8d53-e368a3664919",
+     "sha256": "dcd3adf98d1a04c30d772381e7c56ce4beff35a98bcea165aff206a2f0aac26c"
+    }
+   ],
+   "steps": [
+    {
+     "step": "kmgDeedLifecycle[craftedKeptSaveSetup](craftedKeptSaveSetup)",
+     "status": "Done",
+     "failure": null
+    },
+    {
+     "step": "saveGame[kmgkept]",
+     "status": "Done",
+     "failure": null
+    },
+    {
+     "step": "kmgDeedLifecycle[craftedNextTurn](craftedNextTurn)",
+     "status": "Done",
+     "failure": null
+    }
+   ],
+   "observations": {
+    "kmgDeedLifecycle_craftedKeptSaveSetup": {
+     "script": "craftedKeptSaveSetup",
+     "gameMode": "Default",
+     "turnBasedSetting": true,
+     "saved": {
+      "infused": {
+       "Pistol": {
+        "guid": "a303d71d244640959827e9464df5a867#CraftMagicItems(enchantments=(30f90becaaac51f41bf56641966c4121;d42fc23b92c640846ac137dc26e000d4))",
+        "layer": {
+         "status": "Present",
+         "record": "creator=535ba77c-6fe4-4e1d-a12c-8bd6abb402ae;level=12;int=10;dice=6d6;dc=26;modifier=0;riders=0;applied=43236.624;minimumEnd=43248.624;expiry=43296.624;bombBonuses=dc+0,dice+0,direct+12",
+         "schema": 3,
+         "deadline": 432966240000,
+         "nativeDeadlines": [
+          432966240000
+         ],
+         "load": "FlareCartridge",
+         "rounds": 1,
+         "condition": "Normal",
+         "tokens": [
+          "acea1cdb43be4c4b983e1303f5877136"
+         ]
+        },
+        "delivers": "creator=535ba77c-6fe4-4e1d-a12c-8bd6abb402ae|dice=6;bonus=10"
+       },
+       "Musket": {
+        "guid": "6c9cdfa2d47e4894847fa85d5319fbd2#CraftMagicItems(enchantments=(30f90becaaac51f41bf56641966c4121;d42fc23b92c640846ac137dc26e000d4))",
+        "layer": {
+         "status": "Present",
+         "record": "creator=535ba77c-6fe4-4e1d-a12c-8bd6abb402ae;level=12;int=10;dice=6d6;dc=26;modifier=0;riders=0;applied=43243.124;minimumEnd=43255.124;expiry=43303.124;bombBonuses=dc+0,dice+0,direct+12",
+         "schema": 3,
+         "deadline": 433031240000,
+         "nativeDeadlines": [
+          433031240000
+         ],
+         "load": "LooseBasic",
+         "rounds": 1,
+         "condition": "Normal",
+         "tokens": [
+          "c11a8965dbdd43f08080f4dc51a29113"
+         ]
+        },
+        "delivers": "creator=535ba77c-6fe4-4e1d-a12c-8bd6abb402ae|dice=6;bonus=10"
+       }
+      },
+      "order": {
+       "source": "457e6f3694405f27999cf46047fafa52#CraftMagicItems(enchantments=(30f90becaaac51f41bf56641966c4121;421e54078b7719d40915ce0672511d0b))",
+       "target": "457e6f3694405f27999cf46047fafa52#CraftMagicItems(enchantments=(633b38ff1d11de64a91d490c683ab1c8;30f90becaaac51f41bf56641966c4121;421e54078b7719d40915ce0672511d0b))",
+       "sourcePlace": 16,
+       "siblingPlace": 15,
+       "paid": 9500,
+       "spent": 9500
+      },
+      "sunder": "5867c9be30e15d3a8a22e0f442959d03#CraftMagicItems(enchantments=(30f90becaaac51f41bf56641966c4121;421e54078b7719d40915ce0672511d0b))",
+      "allowance": {
+       "uses": 21,
+       "used": true,
+       "until": 432491240000
+      },
+      "money": 487500,
+      "clock": 432433430000
+     },
+     "chemistArchetype": "KMG_GunChemist_Archetype",
+     "infused Pistol": {
+      "load": {
+       "status": "Loaded",
+       "attachmentCommitted": true,
+       "text": "status=Loaded; beforeState=[schema=1; rounds=0; ammunition=<none>; condition=Normal]; afterState=[schema=1; rounds=1; ammunition=kmg.ammunition.flare-cartridge; condition=Normal]; beforeInventory=[blackPowder=20; leadBalls=20; paperCartridges=0; flareCartridges=5; dragonsBreathCartridges=0]; afterInventory=[blackPowder=20; leadBalls=20; paperCartridges=0; flareCartridges=4; dragonsBreathCartridges=0]"
+      },
+      "usesPaid": 1,
+      "inAnotherHand": {
+       "status": "Present",
+       "record": "creator=535ba77c-6fe4-4e1d-a12c-8bd6abb402ae;level=12;int=10;dice=6d6;dc=26;modifier=0;riders=0;applied=43236.624;minimumEnd=43248.624;expiry=43296.624;bombBonuses=dc+0,dice+0,direct+12",
+       "schema": 3,
+       "deadline": 432966240000,
+       "nativeDeadlines": [
+        432966240000
+       ],
+       "load": "FlareCartridge",
+       "rounds": 1,
+       "condition": "Normal",
+       "tokens": [
+        "acea1cdb43be4c4b983e1303f5877136"
+       ]
+      },
+      "button": "Upgrade Pistol to (custom) Pistol for 1500 gold",
+      "labels": [],
+      "thrown": 0,
+      "seenByCraftingMod": null,
+      "said": [
+       "Spent 1500 gold to begin crafting <b>Pistol</b>.",
+       "Lost item: <b>Pistol</b>.",
+       "Received item: <b>Pistol</b>."
+      ],
+      "paid": {
+       "status": "Present",
+       "record": "creator=535ba77c-6fe4-4e1d-a12c-8bd6abb402ae;level=12;int=10;dice=6d6;dc=26;modifier=0;riders=0;applied=43236.624;minimumEnd=43248.624;expiry=43296.624;bombBonuses=dc+0,dice+0,direct+12",
+       "schema": 3,
+       "deadline": 432966240000,
+       "nativeDeadlines": [
+        432966240000
+       ],
+       "load": "FlareCartridge",
+       "rounds": 1,
+       "condition": "Normal",
+       "tokens": [
+        "acea1cdb43be4c4b983e1303f5877136"
+       ]
+      },
+      "afterTheUpgrade": {
+       "status": "Present",
+       "record": "creator=535ba77c-6fe4-4e1d-a12c-8bd6abb402ae;level=12;int=10;dice=6d6;dc=26;modifier=0;riders=0;applied=43236.624;minimumEnd=43248.624;expiry=43296.624;bombBonuses=dc+0,dice+0,direct+12",
+       "schema": 3,
+       "deadline": 432966240000,
+       "nativeDeadlines": [
+        432966240000
+       ],
+       "load": "FlareCartridge",
+       "rounds": 1,
+       "condition": "Normal",
+       "tokens": [
+        "acea1cdb43be4c4b983e1303f5877136"
+       ]
+      },
+      "allowance": {
+       "uses": 21,
+       "used": true,
+       "until": 432491240000
+      },
+      "allowanceAfterTheUpgrade": {
+       "uses": 21,
+       "used": true,
+       "until": 432491240000
+      }
+     },
+     "infused Musket": {
+      "load": {
+       "status": "Loaded",
+       "attachmentCommitted": true,
+       "text": "status=Loaded; beforeState=[schema=1; rounds=0; ammunition=<none>; condition=Normal]; afterState=[schema=1; rounds=1; ammunition=kmg.debug.lead-ball; condition=Normal]; beforeInventory=[blackPowder=20; leadBalls=20; paperCartridges=0; flareCartridges=4; dragonsBreathCartridges=0]; afterInventory=[blackPowder=19; leadBalls=19; paperCartridges=0; flareCartridges=4; dragonsBreathCartridges=0]"
+      },
+      "usesPaid": 1,
+      "inAnotherHand": {
+       "status": "Present",
+       "record": "creator=535ba77c-6fe4-4e1d-a12c-8bd6abb402ae;level=12;int=10;dice=6d6;dc=26;modifier=0;riders=0;applied=43243.124;minimumEnd=43255.124;expiry=43303.124;bombBonuses=dc+0,dice+0,direct+12",
+       "schema": 3,
+       "deadline": 433031240000,
+       "nativeDeadlines": [
+        433031240000
+       ],
+       "load": "LooseBasic",
+       "rounds": 1,
+       "condition": "Normal",
+       "tokens": [
+        "c11a8965dbdd43f08080f4dc51a29113"
+       ]
+      },
+      "button": "Upgrade Musket to (custom) Musket for 1500 gold",
+      "labels": [],
+      "thrown": 0,
+      "seenByCraftingMod": null,
+      "said": [
+       "Spent 1500 gold to begin crafting <b>Musket</b>.",
+       "Lost item: <b>Musket</b>.",
+       "Received item: <b>Musket</b>."
+      ],
+      "paid": {
+       "status": "Present",
+       "record": "creator=535ba77c-6fe4-4e1d-a12c-8bd6abb402ae;level=12;int=10;dice=6d6;dc=26;modifier=0;riders=0;applied=43243.124;minimumEnd=43255.124;expiry=43303.124;bombBonuses=dc+0,dice+0,direct+12",
+       "schema": 3,
+       "deadline": 433031240000,
+       "nativeDeadlines": [
+        433031240000
+       ],
+       "load": "LooseBasic",
+       "rounds": 1,
+       "condition": "Normal",
+       "tokens": [
+        "c11a8965dbdd43f08080f4dc51a29113"
+       ]
+      },
+      "afterTheUpgrade": {
+       "status": "Present",
+       "record": "creator=535ba77c-6fe4-4e1d-a12c-8bd6abb402ae;level=12;int=10;dice=6d6;dc=26;modifier=0;riders=0;applied=43243.124;minimumEnd=43255.124;expiry=43303.124;bombBonuses=dc+0,dice+0,direct+12",
+       "schema": 3,
+       "deadline": 433031240000,
+       "nativeDeadlines": [
+        433031240000
+       ],
+       "load": "LooseBasic",
+       "rounds": 1,
+       "condition": "Normal",
+       "tokens": [
+        "c11a8965dbdd43f08080f4dc51a29113"
+       ]
+      },
+      "allowance": {
+       "uses": 21,
+       "used": true,
+       "until": 432491240000
+      },
+      "allowanceAfterTheUpgrade": {
+       "uses": 21,
+       "used": true,
+       "until": 432491240000
+      }
+     },
+     "order": {
+      "button": "Upgrade Moonlit Crossing to (custom) Moonlit Crossing for 9500 gold",
+      "labels": [],
+      "thrown": 0,
+      "seenByCraftingMod": null,
+      "said": [
+       "Spent 9500 gold to begin crafting <b>Moonlit Crossing</b>.",
+       "Crafting should take about 5 days while adventuring, or 2 days somewhere safe."
+      ]
+     },
+     "pausesLifted": 1,
+     "gameModeAtEnd": "Pause",
+     "findings": [],
+     "turnBasedCombat": false
+    },
+    "kmgDeedLifecycle_craftedNextTurn": {
+     "script": "craftedNextTurn",
+     "gameMode": "Pause",
+     "turnBasedSetting": false,
+     "silencedUnits": 25,
+     "turns": [
+      {
+       "turnOf": "main character",
+       "round": 1,
+       "startedAt": 43243.426
+      },
+      {
+       "turnOf": "original",
+       "round": 1,
+       "startedAt": 43243.426
+      },
+      {
+       "turnOf": "copy",
+       "round": 1,
+       "startedAt": 43243.426
+      },
+      {
+       "turnOf": "target",
+       "round": 1,
+       "startedAt": 43243.426,
+       "earned": {
+        "original": 1,
+        "copy": 1
+       },
+       "endsAt": {
+        "original": [
+         43249.426,
+         43249.426
+        ],
+        "copy": [
+         43249.426,
+         43249.426
+        ]
+       }
+      },
+      {
+       "turnOf": "target",
+       "round": 2,
+       "startedAt": 43249.426,
+       "bonus": {
+        "original": 1,
+        "copy": 1
+       },
+       "buff": {
+        "original": true,
+        "copy": true
+       },
+       "native": {
+        "original": true,
+        "copy": true
+       }
+      },
+      {
+       "turnOf": "copy",
+       "round": 2,
+       "startedAt": 43249.426,
+       "bonus": {
+        "original": 1,
+        "copy": 0
+       },
+       "buff": {
+        "original": true,
+        "copy": false
+       },
+       "native": {
+        "original": true,
+        "copy": false
+       }
+      },
+      {
+       "turnOf": "main character",
+       "round": 2,
+       "startedAt": 43249.426,
+       "bonus": {
+        "original": 1,
+        "copy": 0
+       },
+       "buff": {
+        "original": true,
+        "copy": false
+       },
+       "native": {
+        "original": true,
+        "copy": false
+       }
+      },
+      {
+       "turnOf": "Kaessi",
+       "round": 2,
+       "startedAt": 43249.426,
+       "bonus": {
+        "original": 1,
+        "copy": 0
+       },
+       "buff": {
+        "original": true,
+        "copy": false
+       },
+       "native": {
+        "original": true,
+        "copy": false
+       }
+      },
+      {
+       "turnOf": "original",
+       "round": 2,
+       "startedAt": 43249.426,
+       "bonus": {
+        "original": 0,
+        "copy": 0
+       },
+       "buff": {
+        "original": false,
+        "copy": false
+       },
+       "native": {
+        "original": false,
+        "copy": false
+       }
+      }
+     ],
+     "inTheTurnsBefore": {
+      "original": [
+       1,
+       1,
+       1,
+       1
+      ],
+      "copy": [
+       1
+      ]
+     },
+     "atTheOwnNextTurn": {
+      "copy": 0,
+      "original": 0
+     },
+     "nativeEndedAtTheOwnNextTurn": {
+      "copy": true,
+      "original": true
+     },
+     "pausesLifted": 1,
+     "gameModeAtEnd": "Pause",
+     "findings": [],
+     "turnBasedCombat": false
+    }
+   },
+   "sources": {
+    "launch-summary.json": "1203671f5169c03c27b9f94a45cf38dbbd2684667591355ba3869dec5bb71198",
+    "harness/loader-identity.json": "1e9fa85eda3d95a39a381ff5656a6385151c525ebc520858377fa96642a34a3a",
+    "harness/harness-result.json": "5449498775f60d0b9bc09dfb256b547dfd06b96a3814abee7c12d9b8e60d7ae2"
+   }
+  },
+  {
+   "launch": "02-after-the-restart",
+   "verdict": "PASS",
+   "seconds": 173,
+   "problems": [],
+   "loader": {
+    "unityModManager": "0.32.4.0",
+    "harmony12": "1.2.0.1",
+    "harmony2": [
+     "2.3.6.0"
+    ]
+   },
+   "modsInLoadOrder": [
+    {
+     "id": "CallOfTheWild",
+     "version": "1.14.4c-2.1",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "CallOfTheWild.Main.Load",
+     "mvid": "8caab254-aacf-4811-8093-44b9184e6e53",
+     "sha256": "4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915"
+    },
+    {
+     "id": "CraftMagicItems",
+     "version": "2.1.0",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "CraftMagicItems.Main.Load",
+     "mvid": "0044a45b-3bca-439e-86c5-a6aa4d42855e",
+     "sha256": "4ae2da61470350b31beef162717a604c9ccd322f66193917944ea4a9596e392d"
+    },
+    {
+     "id": "KingmakerGunslinger",
+     "version": "0.0.223",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "KingmakerGunslinger.Main.Load",
+     "mvid": "cd05ebe6-c29d-41c4-9ac9-451f1e3f9121",
+     "sha256": "801788b6a27fc613ac4f7ceaba8428aff6b834367179d0b305cc2b81fc3116db"
+    },
+    {
+     "id": "KmgLoaderCompatHarness",
+     "version": "0.1.0",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "KmgLoaderCompatHarness.HarnessMain.Load",
+     "mvid": "f483fa62-551f-4d85-b719-ebbe7c6be571",
+     "sha256": "bc259045476dade5372c1a234bcb530acef304db6f368a48bd57eff3281ea0ca"
+    },
+    {
+     "id": "ZFavoredClass",
+     "version": "1.3.1",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "ZFavoredClass.Main.Load",
+     "mvid": "3efd38e7-8682-4b4d-8d53-e368a3664919",
+     "sha256": "dcd3adf98d1a04c30d772381e7c56ce4beff35a98bcea165aff206a2f0aac26c"
+    }
+   ],
+   "steps": [
+    {
+     "step": "expectLoadedFrom[loaded-from-kmgkept](kmgkept)",
+     "status": "Done",
+     "failure": null
+    },
+    {
+     "step": "kmgDeedLifecycle[craftedKeptSaveCheck](craftedKeptSaveCheck)",
+     "status": "Done",
+     "failure": null
+    }
+   ],
+   "observations": {
+    "kmgDeedLifecycle_craftedKeptSaveCheck": {
+     "script": "craftedKeptSaveCheck",
+     "gameMode": "Default",
+     "turnBasedSetting": false,
+     "infusion": {
+      "saved": {
+       "Pistol": {
+        "guid": "a303d71d244640959827e9464df5a867#CraftMagicItems(enchantments=(30f90becaaac51f41bf56641966c4121;d42fc23b92c640846ac137dc26e000d4))",
+        "layer": {
+         "status": "Present",
+         "record": "creator=535ba77c-6fe4-4e1d-a12c-8bd6abb402ae;level=12;int=10;dice=6d6;dc=26;modifier=0;riders=0;applied=43236.624;minimumEnd=43248.624;expiry=43296.624;bombBonuses=dc+0,dice+0,direct+12",
+         "schema": 3,
+         "deadline": 432966240000,
+         "nativeDeadlines": [
+          432966240000
+         ],
+         "load": "FlareCartridge",
+         "rounds": 1,
+         "condition": "Normal",
+         "tokens": [
+          "acea1cdb43be4c4b983e1303f5877136"
+         ]
+        },
+        "delivers": "creator=535ba77c-6fe4-4e1d-a12c-8bd6abb402ae|dice=6;bonus=10"
+       },
+       "Musket": {
+        "guid": "6c9cdfa2d47e4894847fa85d5319fbd2#CraftMagicItems(enchantments=(30f90becaaac51f41bf56641966c4121;d42fc23b92c640846ac137dc26e000d4))",
+        "layer": {
+         "status": "Present",
+         "record": "creator=535ba77c-6fe4-4e1d-a12c-8bd6abb402ae;level=12;int=10;dice=6d6;dc=26;modifier=0;riders=0;applied=43243.124;minimumEnd=43255.124;expiry=43303.124;bombBonuses=dc+0,dice+0,direct+12",
+         "schema": 3,
+         "deadline": 433031240000,
+         "nativeDeadlines": [
+          433031240000
+         ],
+         "load": "LooseBasic",
+         "rounds": 1,
+         "condition": "Normal",
+         "tokens": [
+          "c11a8965dbdd43f08080f4dc51a29113"
+         ]
+        },
+        "delivers": "creator=535ba77c-6fe4-4e1d-a12c-8bd6abb402ae|dice=6;bonus=10"
+       }
+      },
+      "loaded": {
+       "Pistol": {
+        "status": "Present",
+        "record": "creator=535ba77c-6fe4-4e1d-a12c-8bd6abb402ae;level=12;int=10;dice=6d6;dc=26;modifier=0;riders=0;applied=43236.624;minimumEnd=43248.624;expiry=43296.624;bombBonuses=dc+0,dice+0,direct+12",
+        "schema": 3,
+        "deadline": 432966240000,
+        "nativeDeadlines": [
+         432966240000
+        ],
+        "load": "FlareCartridge",
+        "rounds": 1,
+        "condition": "Normal",
+        "tokens": [
+         "acea1cdb43be4c4b983e1303f5877136"
+        ]
+       },
+       "Musket": {
+        "status": "Present",
+        "record": "creator=535ba77c-6fe4-4e1d-a12c-8bd6abb402ae;level=12;int=10;dice=6d6;dc=26;modifier=0;riders=0;applied=43243.124;minimumEnd=43255.124;expiry=43303.124;bombBonuses=dc+0,dice+0,direct+12",
+        "schema": 3,
+        "deadline": 433031240000,
+        "nativeDeadlines": [
+         433031240000
+        ],
+        "load": "LooseBasic",
+        "rounds": 1,
+        "condition": "Normal",
+        "tokens": [
+         "c11a8965dbdd43f08080f4dc51a29113"
+        ]
+       }
+      },
+      "allowanceSaved": {
+       "uses": 21,
+       "used": true,
+       "until": 432491240000
+      },
+      "allowance": {
+       "uses": 21,
+       "used": true,
+       "until": 432491240000
+      },
+      "ticksSinceTheSave": 17350000
+     },
+     "order": {
+      "projects": 1,
+      "sourcePlace": 16,
+      "sourceAndTarget": [
+       "457e6f3694405f27999cf46047fafa52#CraftMagicItems(enchantments=(30f90becaaac51f41bf56641966c4121;421e54078b7719d40915ce0672511d0b))",
+       "457e6f3694405f27999cf46047fafa52#CraftMagicItems(enchantments=(633b38ff1d11de64a91d490c683ab1c8;30f90becaaac51f41bf56641966c4121;421e54078b7719d40915ce0672511d0b))"
+      ],
+      "indexed": true,
+      "spent": 9500,
+      "restsOfTwoDays": 3,
+      "finished": {
+       "left": 0,
+       "resultInBag": true,
+       "copies": 1,
+       "sourceInBag": false,
+       "siblingInBag": true,
+       "stillIndexed": false,
+       "paidAgain": 0,
+       "description": "Wield Moonlit Crossing in one hand for a +1 dodge bonus to AC, or in two hands for +2 damage with this blade."
+      }
+     },
+     "silencedUnits": 25,
+     "shots": {
+      "Musket": {
+       "actorId": "5176e99b-afd4-4a2e-a080-c62c784f2a49",
+       "targetId": "d6fb4c04-be2a-4359-89e6-03177f144549",
+       "item": {
+        "blueprint": "KMG_EarlyMusket_Item(Clone)",
+        "loadedRounds": 1,
+        "loadedAmmunition": "kmg.debug.lead-ball",
+        "condition": "Normal",
+        "layerStatus": "Present",
+        "layerReason": "",
+        "record": "creator=535ba77c-6fe4-4e1d-a12c-8bd6abb402ae;level=12;int=10;dice=6d6;dc=26;modifier=0;riders=0;applied=43243.124;minimumEnd=43255.124;expiry=43303.124;bombBonuses=dc+0,dice+0,direct+12",
+        "remainingSeconds": 58,
+        "observedTicks": 432451610000,
+        "applied": 43243.124,
+        "expires": 43303.124,
+        "schema": 3,
+        "deadlineTicks": 433031240000,
+        "nativeDeadlines": [
+         433031240000
+        ],
+        "enchantments": [
+         "Flaming",
+         "Enhancement1",
+         "KMG_GunChemist_Infusion@43303.1",
+         "KMG_StateToken_LoadedNormal_LeadBall"
+        ],
+        "instanceHash": 1926201344
+       },
+       "attempts": [
+        {
+         "result": "Success",
+         "finished": true,
+         "commandId": 26558976,
+         "actorId": "5176e99b-afd4-4a2e-a080-c62c784f2a49",
+         "targetId": "d6fb4c04-be2a-4359-89e6-03177f144549",
+         "itemBefore": {
+          "blueprint": "KMG_EarlyMusket_Item(Clone)",
+          "loadedRounds": 1,
+          "loadedAmmunition": "kmg.debug.lead-ball",
+          "condition": "Normal",
+          "layerStatus": "Present",
+          "layerReason": "",
+          "record": "creator=535ba77c-6fe4-4e1d-a12c-8bd6abb402ae;level=12;int=10;dice=6d6;dc=26;modifier=0;riders=0;applied=43243.124;minimumEnd=43255.124;expiry=43303.124;bombBonuses=dc+0,dice+0,direct+12",
+          "remainingSeconds": 58,
+          "observedTicks": 432451610000,
+          "applied": 43243.124,
+          "expires": 43303.124,
+          "schema": 3,
+          "deadlineTicks": 433031240000,
+          "nativeDeadlines": [
+           433031240000
+          ],
+          "enchantments": [
+           "Flaming",
+           "Enhancement1",
+           "KMG_GunChemist_Infusion@43303.1",
+           "KMG_StateToken_LoadedNormal_LeadBall"
+          ],
+          "instanceHash": 1926201344
+         },
+         "loadedRoundsAfter": 0
+        }
+       ],
+       "commandResult": "Success",
+       "targetDamage": 49,
+       "deliveriesDelta": 1,
+       "liveDischargesDelta": 1,
+       "lastDelivery": "creator=535ba77c-6fe4-4e1d-a12c-8bd6abb402ae;target=d6fb4c04-be2a-4359-89e6-03177f144549;dice=6;bonus=10;rolled=18;total=28;applied=28;gear=12;conversion=alchemical-ordnance;damage=Fire;alignment=Other;rider=none;dispel=none",
+       "combatLog": "-unit name not set-'s alchemical ordnance from Musket burns -unit name not set- for 28 fire damage (6d6+10), plus 12 damage from bomb gear.",
+       "itemAfter": {
+        "blueprint": "KMG_EarlyMusket_Item(Clone)",
+        "loadedRounds": 0,
+        "loadedAmmunition": null,
+        "condition": "Normal",
+        "layerStatus": "Absent",
+        "layerReason": "",
+        "record": null,
+        "observedTicks": 432494530000,
+        "enchantments": [
+         "Flaming",
+         "Enhancement1"
+        ],
+        "instanceHash": 1926201344
+       },
+       "ready": {
+        "status": "Present",
+        "record": "creator=535ba77c-6fe4-4e1d-a12c-8bd6abb402ae;level=12;int=10;dice=6d6;dc=26;modifier=0;riders=0;applied=43243.124;minimumEnd=43255.124;expiry=43303.124;bombBonuses=dc+0,dice+0,direct+12",
+        "schema": 3,
+        "deadline": 433031240000,
+        "nativeDeadlines": [
+         433031240000
+        ],
+        "load": "LooseBasic",
+        "rounds": 1,
+        "condition": "Normal",
+        "tokens": [
+         "c11a8965dbdd43f08080f4dc51a29113"
+        ]
+       },
+       "gearBonus": 12
+      },
+      "Pistol": {
+       "actorId": "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+       "targetId": "d6fb4c04-be2a-4359-89e6-03177f144549",
+       "item": {
+        "blueprint": "KMG_EarlyPistol_Item(Clone)",
+        "loadedRounds": 1,
+        "loadedAmmunition": "kmg.ammunition.flare-cartridge",
+        "condition": "Normal",
+        "layerStatus": "Present",
+        "layerReason": "",
+        "record": "creator=535ba77c-6fe4-4e1d-a12c-8bd6abb402ae;level=12;int=10;dice=6d6;dc=26;modifier=0;riders=0;applied=43236.624;minimumEnd=43248.624;expiry=43296.624;bombBonuses=dc+0,dice+0,direct+12",
+        "remainingSeconds": 48,
+        "observedTicks": 432494760000,
+        "applied": 43236.624,
+        "expires": 43296.624,
+        "schema": 3,
+        "deadlineTicks": 432966240000,
+        "nativeDeadlines": [
+         432966240000
+        ],
+        "enchantments": [
+         "Flaming",
+         "Enhancement1",
+         "KMG_GunChemist_Infusion@43296.6",
+         "KMG_StateToken_LoadedNormal_FlareCartridge"
+        ],
+        "instanceHash": -148678912
+       },
+       "attempts": [
+        {
+         "result": "Success",
+         "finished": true,
+         "commandId": 1375405312,
+         "actorId": "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+         "targetId": "d6fb4c04-be2a-4359-89e6-03177f144549",
+         "itemBefore": {
+          "blueprint": "KMG_EarlyPistol_Item(Clone)",
+          "loadedRounds": 1,
+          "loadedAmmunition": "kmg.ammunition.flare-cartridge",
+          "condition": "Normal",
+          "layerStatus": "Present",
+          "layerReason": "",
+          "record": "creator=535ba77c-6fe4-4e1d-a12c-8bd6abb402ae;level=12;int=10;dice=6d6;dc=26;modifier=0;riders=0;applied=43236.624;minimumEnd=43248.624;expiry=43296.624;bombBonuses=dc+0,dice+0,direct+12",
+          "remainingSeconds": 48,
+          "observedTicks": 432494760000,
+          "applied": 43236.624,
+          "expires": 43296.624,
+          "schema": 3,
+          "deadlineTicks": 432966240000,
+          "nativeDeadlines": [
+           432966240000
+          ],
+          "enchantments": [
+           "Flaming",
+           "Enhancement1",
+           "KMG_GunChemist_Infusion@43296.6",
+           "KMG_StateToken_LoadedNormal_FlareCartridge"
+          ],
+          "instanceHash": -148678912
+         },
+         "loadedRoundsAfter": 0
+        }
+       ],
+       "commandResult": "Success",
+       "targetDamage": 54,
+       "deliveriesDelta": 1,
+       "liveDischargesDelta": 1,
+       "lastDelivery": "creator=535ba77c-6fe4-4e1d-a12c-8bd6abb402ae;target=d6fb4c04-be2a-4359-89e6-03177f144549;dice=6;bonus=10;rolled=29;total=39;applied=39;gear=12;conversion=alchemical-ordnance;damage=Fire;alignment=Other;rider=none;dispel=none",
+       "combatLog": "Hedwirg's Flare Cartridge bursts against -unit name not set- (Fortitude DC 19).",
+       "itemAfter": {
+        "blueprint": "KMG_EarlyPistol_Item(Clone)",
+        "loadedRounds": 0,
+        "loadedAmmunition": null,
+        "condition": "Normal",
+        "layerStatus": "Absent",
+        "layerReason": "",
+        "record": null,
+        "observedTicks": 432536130000,
+        "enchantments": [
+         "Flaming",
+         "Enhancement1"
+        ],
+        "instanceHash": -148678912
+       },
+       "ready": {
+        "status": "Present",
+        "record": "creator=535ba77c-6fe4-4e1d-a12c-8bd6abb402ae;level=12;int=10;dice=6d6;dc=26;modifier=0;riders=0;applied=43236.624;minimumEnd=43248.624;expiry=43296.624;bombBonuses=dc+0,dice+0,direct+12",
+        "schema": 3,
+        "deadline": 432966240000,
+        "nativeDeadlines": [
+         432966240000
+        ],
+        "load": "FlareCartridge",
+        "rounds": 1,
+        "condition": "Normal",
+        "tokens": [
+         "acea1cdb43be4c4b983e1303f5877136"
+        ]
+       },
+       "gearBonus": 12
+      },
+      "empty": {
+       "actorId": "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+       "targetId": "d6fb4c04-be2a-4359-89e6-03177f144549",
+       "item": {
+        "blueprint": "KMG_EarlyPistol_Item(Clone)",
+        "loadedRounds": 0,
+        "loadedAmmunition": null,
+        "condition": "Normal",
+        "layerStatus": "Absent",
+        "layerReason": "",
+        "record": null,
+        "observedTicks": 432536130000,
+        "enchantments": [
+         "Flaming",
+         "Enhancement1"
+        ],
+        "instanceHash": -148678912
+       },
+       "attempts": [
+        {
+         "result": "Success",
+         "finished": true,
+         "commandId": -333965056,
+         "actorId": "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+         "targetId": "d6fb4c04-be2a-4359-89e6-03177f144549",
+         "itemBefore": {
+          "blueprint": "KMG_EarlyPistol_Item(Clone)",
+          "loadedRounds": 0,
+          "loadedAmmunition": null,
+          "condition": "Normal",
+          "layerStatus": "Absent",
+          "layerReason": "",
+          "record": null,
+          "observedTicks": 432536130000,
+          "enchantments": [
+           "Flaming",
+           "Enhancement1"
+          ],
+          "instanceHash": -148678912
+         },
+         "loadedRoundsAfter": 0
+        }
+       ],
+       "commandResult": "Success",
+       "targetDamage": 0,
+       "deliveriesDelta": 0,
+       "liveDischargesDelta": 0,
+       "lastDelivery": "creator=535ba77c-6fe4-4e1d-a12c-8bd6abb402ae;target=d6fb4c04-be2a-4359-89e6-03177f144549;dice=6;bonus=10;rolled=29;total=39;applied=39;gear=12;conversion=alchemical-ordnance;damage=Fire;alignment=Other;rider=none;dispel=none",
+       "combatLog": "Hedwirg's Flare Cartridge bursts against -unit name not set- (Fortitude DC 19).",
+       "itemAfter": {
+        "blueprint": "KMG_EarlyPistol_Item(Clone)",
+        "loadedRounds": 0,
+        "loadedAmmunition": null,
+        "condition": "Normal",
+        "layerStatus": "Absent",
+        "layerReason": "",
+        "record": null,
+        "observedTicks": 432570270000,
+        "enchantments": [
+         "Flaming",
+         "Enhancement1"
+        ],
+        "instanceHash": -148678912
+       }
+      },
+      "usesBeforeAndAfter": [
+       21,
+       21
+      ]
+     },
+     "saved: mightyCleaving": {
+      "ability": "CleaveAction 6447d104a2222c14d9c9b8a36e4eb242",
+      "copy": {
+       "bodilessEnemiesRemembered": 0,
+       "availableBeforeUse": true,
+       "command": {
+        "commandResult": "Success",
+        "commandFinished": true,
+        "deliveryEnded": true
+       },
+       "started": true,
+       "reachable": 4,
+       "hurt": 3
+      },
+      "copyWithGreaterCleave": {
+       "bodilessEnemiesRemembered": 0,
+       "availableBeforeUse": true,
+       "command": {
+        "commandResult": "Success",
+        "commandFinished": true,
+        "deliveryEnded": true
+       },
+       "started": true,
+       "reachable": 4,
+       "hurt": 4
+      },
+      "copyForceWithoutAndWithPowerAttack": [
+       0,
+       1,
+       1
+      ],
+      "forcePacket": {
+       "events": 1,
+       "rolled": 6,
+       "applied": [
+        6
+       ]
+      }
+     },
+     "finished order: KMG_MoonlitCrossing_Equipped_Feature": {
+      "copy": {
+       "bonus": {
+        "held": 1,
+        "another weapon": 0,
+        "held again": 1,
+        "other weapon set": 0,
+        "first weapon set": 1,
+        "in two hands": 0,
+        "with a wakizashi": 1
+       }
+      },
+      "original": {
+       "bonus": {
+        "held": 1,
+        "another weapon": 0,
+        "held again": 1,
+        "other weapon set": 0,
+        "first weapon set": 1,
+        "in two hands": 0,
+        "with a wakizashi": 1
+       }
+      },
+      "anotherCopy": {
+       "bonus": {
+        "held": 1,
+        "another weapon": 0,
+        "held again": 1,
+        "other weapon set": 0,
+        "first weapon set": 1,
+        "in two hands": 0,
+        "with a wakizashi": 1
+       }
+      },
+      "untouched": {
+       "definition": true,
+       "copyDefinition": true,
+       "siblingEnchantments": true,
+       "copiesDiffer": true
+      }
+     },
+     "pausesLifted": 6,
+     "gameModeAtEnd": "Default",
+     "findings": [],
+     "turnBasedCombat": false
+    }
+   },
+   "sources": {
+    "launch-summary.json": "1fce28223c49c694e3a34250e733455b0f795f60a71df85c4560242ebaef2fd8",
+    "harness/loader-identity.json": "efed9cda461f28cd5542da50a7981ad52733410fb114c9ed7379acabf6a91f76",
+    "harness/harness-result.json": "485c76665fc984c8b43d0ff7614dfda9b1a3b5a25a264b2f9c8ed1fdf56badfe"
+   }
+  }
+ ]
+}

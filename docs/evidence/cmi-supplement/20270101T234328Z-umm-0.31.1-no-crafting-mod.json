@@ -1,0 +1,435 @@
+{
+ "session": "20270101T234328Z-umm-0.31.1-no-crafting-mod",
+ "status": "PASS",
+ "machine": "DATA",
+ "sourceSha256": "40f4b56710fa31ddce1aa5191a9430df59591affd521c9031debe6a5ef3dacfa",
+ "kmtest": null,
+ "candidate": {
+  "mode": "development",
+  "version": "0.0.223",
+  "producerCommit": "edcae03f4b6b95801b4e950cb00c9c71e7124dd7",
+  "packageSha256": "60b0dd358cedb3396ef1003783d73cd4cbe57457a8ac24dc5efbcc6d768c0b69",
+  "dllSha256": "35f534f359e64b76cafa6eb4a62d27c64fc9e27a6aedf830e1f2ce2f5497ee8d",
+  "dllMvid": "cdf5f524-5bbb-4412-a7a6-4c52d62fb798"
+ },
+ "stagedMods": {
+  "KingmakerGunslinger": {
+   "dllSha256": "35f534f359e64b76cafa6eb4a62d27c64fc9e27a6aedf830e1f2ce2f5497ee8d"
+  },
+  "KmgLoaderCompatHarness": {
+   "dllSha256": "eb2e7c55ff36e11233c9e6712acfc7b02aee07926c2651f20ce888acbe3922c9"
+  }
+ },
+ "loader": {
+  "unityModManager": "0.31.1",
+  "harmony": "2.3.1.1",
+  "files": {
+   "0Harmony-1.2.dll": "e6bf807993cace95c4c45d126fe2f85a10346bec4f3ee589cb7e63138072312d",
+   "0Harmony.dll": "5f7ad0df1eb08e81f66d4006d3a9e5cb40fc05e381f36d7bd0513f334f6a251f",
+   "0Harmony12.dll": "aa1cd48317254985d8b700cc74953477d1b40c3022ce9aa4c95ed2b8327e1292",
+   "Config.xml": "12d1609e57ac027e1635df01b3af41318b9c8685e2f7a262cb504542288466a1",
+   "dnlib.dll": "54c7968cfbdda0e9fddfa0f844d2dbef3bb3a5a4d2d7462d5413eac3fd0614ca",
+   "UnityModManager.dll": "2e038ff23ab01d538dfef792096e1f5c04802d1edac3660db20d0d54c167c2c4",
+   "UnityModManager.xml": "ba4af8d434406d027ff8c4b6abce6898a0dba2f86b668bd242471880e3545d16",
+   "winhttp.dll": "7e90398dd7154b41f76e0524aedb795a7bcbe2ed9a14e4ceee214235aa04e442",
+   "doorstop_config.ini": "ba2b102a596ac7da571bbf5f22af49abdaac517b35d67a7da759371be309c9f4"
+  }
+ },
+ "restoration": {
+  "runtimeLease": "runtime-20270101T234343Z-937f947d7d3b4bca8eefe3ce43a11117",
+  "transactionId": "bab4dd4252334354839ea8a66953dcd0",
+  "ownership": "completed",
+  "registryRestored": true,
+  "ownerIntegrity": "verified",
+  "ownerSavesUnchanged": true,
+  "ownerInstallUnchanged": true,
+  "transactionSucceeded": true,
+  "hostConflict": null
+ },
+ "launches": [
+  {
+   "launch": "01-alone",
+   "verdict": "PASS",
+   "seconds": 122,
+   "problems": [],
+   "loader": {
+    "unityModManager": "0.31.1.0",
+    "harmony12": "1.2.0.1",
+    "harmony2": [
+     "2.3.1.1"
+    ]
+   },
+   "modsInLoadOrder": [
+    {
+     "id": "KingmakerGunslinger",
+     "version": "0.0.223",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "KingmakerGunslinger.Main.Load",
+     "mvid": "cdf5f524-5bbb-4412-a7a6-4c52d62fb798",
+     "sha256": "35f534f359e64b76cafa6eb4a62d27c64fc9e27a6aedf830e1f2ce2f5497ee8d"
+    },
+    {
+     "id": "KmgLoaderCompatHarness",
+     "version": "0.1.0",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "KmgLoaderCompatHarness.HarnessMain.Load",
+     "mvid": "0cf202f9-b2af-408f-8a49-d7ac280185ce",
+     "sha256": "eb2e7c55ff36e11233c9e6712acfc7b02aee07926c2651f20ce888acbe3922c9"
+    }
+   ],
+   "steps": [
+    {
+     "step": "kmgDeedLifecycle[noCraftingMod](noCraftingMod)",
+     "status": "Done",
+     "failure": null
+    }
+   ],
+   "observations": {
+    "kmgDeedLifecycle_noCraftingMod": {
+     "script": "noCraftingMod",
+     "gameMode": "Default",
+     "turnBasedSetting": false,
+     "craftingSupport": {
+      "state": "NotInstalled",
+      "itemTypes": 0,
+      "loadedAssemblies": 0,
+      "craftedBlueprints": 0
+     },
+     "silencedUnits": 25,
+     "KMG_Boughkeeper_AC_Buff": {
+      "copy": "4a084b0226e077b58d79e33184018002",
+      "original": {
+       "earnedBy": {
+        "missed opportunity attack": false,
+        "ordinary hit": false,
+        "opportunity attack that hits": true
+       },
+       "bonus": {
+        "held": 1,
+        "another weapon": 0,
+        "held again": 1,
+        "other weapon set": 0,
+        "first weapon set": 1,
+        "after four seconds": 1,
+        "after seven seconds": 0
+       }
+      },
+      "untouched": {
+       "definition": true,
+       "copyDefinition": true,
+       "siblingEnchantments": true,
+       "copiesDiffer": true
+      }
+     },
+     "KMG_Boughkeeper_AC_Buff_inForms": {
+      "bonus": 1,
+      "presentBeforeInAndAfter": {
+       "AdventurerDwarfWarrior_IllusionShape": [
+        1,
+        1,
+        1,
+        "weapon kept"
+       ],
+       "Artifact_TigerArmorSmilodonBuff": [
+        1,
+        0,
+        1,
+        "weapon put away"
+       ],
+       "BalefulPolymorphBuff": [
+        1,
+        0,
+        1,
+        "weapon put away"
+       ],
+       "DragonEssenceFormOfTheDragonIIIGreenBuff": [
+        1,
+        0,
+        1,
+        "weapon put away"
+       ]
+      },
+      "triedByKind": {
+       "hands only": 1,
+       "hands and limbs": 1,
+       "no attacks": 1,
+       "limbs only": 1
+      },
+      "lostAfter": [],
+      "notApplied": [],
+      "drift": 0,
+      "formsThatPutTheWeaponAway": 3
+     },
+     "KMG_WayfarersOath_Equipped_Feature": {
+      "copy": "9ac64342cca85f72b0fe81cb6b9c53c0",
+      "original": {
+       "bonus": {
+        "held": 2,
+        "another weapon": 0,
+        "held again": 2,
+        "other weapon set": 0,
+        "first weapon set": 2
+       }
+      },
+      "untouched": {
+       "definition": true,
+       "copyDefinition": true,
+       "siblingEnchantments": true,
+       "copiesDiffer": true
+      }
+     },
+     "KMG_WayfarersOath_Equipped_Feature_inForms": {
+      "bonus": 2,
+      "presentBeforeInAndAfter": {
+       "AdventurerDwarfWarrior_IllusionShape": [
+        1,
+        1,
+        1,
+        "weapon kept"
+       ],
+       "Artifact_TigerArmorSmilodonBuff": [
+        1,
+        0,
+        1,
+        "weapon put away"
+       ],
+       "BalefulPolymorphBuff": [
+        1,
+        0,
+        1,
+        "weapon put away"
+       ],
+       "DragonEssenceFormOfTheDragonIIIGreenBuff": [
+        1,
+        0,
+        1,
+        "weapon put away"
+       ]
+      },
+      "triedByKind": {
+       "hands only": 1,
+       "hands and limbs": 1,
+       "no attacks": 1,
+       "limbs only": 1
+      },
+      "lostAfter": [],
+      "notApplied": [],
+      "drift": 0,
+      "formsThatPutTheWeaponAway": 3
+     },
+     "KMG_FallingPetal_AC_Buff": {
+      "copy": "c56dd11c12355a83b1cd9d833b2e5321",
+      "original": {
+       "earnedBy": {
+        "miss": false,
+        "ordinary hit": false,
+        "confirmed critical hit": true
+       },
+       "bonus": {
+        "held": 1,
+        "another weapon": 0,
+        "held again": 1,
+        "other weapon set": 0,
+        "first weapon set": 1,
+        "after four seconds": 1,
+        "after seven seconds": 0
+       }
+      },
+      "untouched": {
+       "definition": true,
+       "copyDefinition": true,
+       "siblingEnchantments": true,
+       "copiesDiffer": true
+      }
+     },
+     "KMG_FallingPetal_AC_Buff_inForms": {
+      "bonus": 1,
+      "presentBeforeInAndAfter": {
+       "AdventurerDwarfWarrior_IllusionShape": [
+        1,
+        1,
+        1,
+        "weapon kept"
+       ],
+       "Artifact_TigerArmorSmilodonBuff": [
+        1,
+        0,
+        1,
+        "weapon put away"
+       ],
+       "BalefulPolymorphBuff": [
+        1,
+        0,
+        1,
+        "weapon put away"
+       ],
+       "DragonEssenceFormOfTheDragonIIIGreenBuff": [
+        1,
+        0,
+        1,
+        "weapon put away"
+       ]
+      },
+      "triedByKind": {
+       "hands only": 1,
+       "hands and limbs": 1,
+       "no attacks": 1,
+       "limbs only": 1
+      },
+      "lostAfter": [],
+      "notApplied": [],
+      "drift": 0,
+      "formsThatPutTheWeaponAway": 3
+     },
+     "KMG_MoonlitCrossing_Equipped_Feature": {
+      "copy": "457e6f3694405f27999cf46047fafa52",
+      "original": {
+       "bonus": {
+        "held": 1,
+        "another weapon": 0,
+        "held again": 1,
+        "other weapon set": 0,
+        "first weapon set": 1,
+        "in two hands": 0,
+        "with a wakizashi": 1
+       }
+      },
+      "untouched": {
+       "definition": true,
+       "copyDefinition": true,
+       "siblingEnchantments": true,
+       "copiesDiffer": true
+      }
+     },
+     "KMG_MoonlitCrossing_Equipped_Feature_inForms": {
+      "bonus": 1,
+      "presentBeforeInAndAfter": {
+       "AdventurerDwarfWarrior_IllusionShape": [
+        1,
+        1,
+        1,
+        "weapon kept"
+       ],
+       "Artifact_TigerArmorSmilodonBuff": [
+        1,
+        0,
+        1,
+        "weapon put away"
+       ],
+       "BalefulPolymorphBuff": [
+        1,
+        0,
+        1,
+        "weapon put away"
+       ],
+       "DragonEssenceFormOfTheDragonIIIGreenBuff": [
+        1,
+        0,
+        1,
+        "weapon put away"
+       ]
+      },
+      "triedByKind": {
+       "hands only": 1,
+       "hands and limbs": 1,
+       "no attacks": 1,
+       "limbs only": 1
+      },
+      "lostAfter": [],
+      "notApplied": [],
+      "drift": 0,
+      "formsThatPutTheWeaponAway": 3
+     },
+     "mightyCleaving": {
+      "ability": "CleaveAction 6447d104a2222c14d9c9b8a36e4eb242",
+      "ordinary": {
+       "bodilessEnemiesRemembered": 0,
+       "availableBeforeUse": true,
+       "command": {
+        "commandResult": "Success",
+        "commandFinished": true,
+        "deliveryEnded": true
+       },
+       "started": true,
+       "reachable": 4,
+       "hurt": 2
+      },
+      "original": {
+       "bodilessEnemiesRemembered": 0,
+       "availableBeforeUse": true,
+       "command": {
+        "commandResult": "Success",
+        "commandFinished": true,
+        "deliveryEnded": true
+       },
+       "started": true,
+       "reachable": 4,
+       "hurt": 3
+      },
+      "copy": {
+       "bodilessEnemiesRemembered": 0,
+       "availableBeforeUse": true,
+       "command": {
+        "commandResult": "Success",
+        "commandFinished": true,
+        "deliveryEnded": true
+       },
+       "started": true,
+       "reachable": 4,
+       "hurt": 3
+      },
+      "ordinaryWithGreaterCleave": {
+       "bodilessEnemiesRemembered": 0,
+       "availableBeforeUse": true,
+       "command": {
+        "commandResult": "Success",
+        "commandFinished": true,
+        "deliveryEnded": true
+       },
+       "started": true,
+       "reachable": 4,
+       "hurt": 4
+      },
+      "copyWithGreaterCleave": {
+       "bodilessEnemiesRemembered": 0,
+       "availableBeforeUse": true,
+       "command": {
+        "commandResult": "Success",
+        "commandFinished": true,
+        "deliveryEnded": true
+       },
+       "started": true,
+       "reachable": 4,
+       "hurt": 4
+      },
+      "copyForceWithoutAndWithPowerAttack": [
+       0,
+       1,
+       1
+      ],
+      "forcePacket": {
+       "events": 1,
+       "rolled": 5,
+       "applied": [
+        5
+       ]
+      }
+     },
+     "pausesLifted": 9,
+     "gameModeAtEnd": "Pause",
+     "findings": [],
+     "turnBasedCombat": false
+    }
+   },
+   "sources": {
+    "launch-summary.json": "afa987f8eec738429199c78e952a22544874e81bea720b331b471430c3d0268a",
+    "harness/loader-identity.json": "96197e27a768e6087729e4572f447dbf051fc83927b687568ce900f7b1a9b6de",
+    "harness/harness-result.json": "0478a147af2d6a1e838d92ac6c4ed700e68c120dbdcec3fdf851c82eab9d3774"
+   }
+  }
+ ]
+}

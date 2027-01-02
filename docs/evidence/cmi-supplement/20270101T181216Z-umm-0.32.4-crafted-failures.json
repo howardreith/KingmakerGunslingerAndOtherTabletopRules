@@ -1,0 +1,1385 @@
+{
+ "session": "20270101T181216Z-umm-0.32.4-crafted-failures",
+ "status": "FAIL",
+ "machine": "HOWARD-LAPTOP",
+ "sourceSha256": "230376ef9ceffa6921a6b83dd9b541fbbe4cbcda04b509d92af213aebbdea974",
+ "kmtest": {
+  "runId": "53172562331",
+  "status": "test-failed",
+  "reason": "2 of 5 launches passed",
+  "commit": "fe2e4763564e7ca6e5e0257455584ba9e656bfc8",
+  "restoration": {
+   "verified": true,
+   "disposition": "verified",
+   "ummVerified": true,
+   "installedMatchesPreRun": true
+  }
+ },
+ "candidate": {
+  "mode": "development",
+  "version": "0.0.223",
+  "producerCommit": "fe2e4763564e7ca6e5e0257455584ba9e656bfc8",
+  "packageSha256": "5758bd223538bace7b8b59c487b782ac84e7dbf734b01fc0b98270ea381288b8",
+  "dllSha256": "4f50031dcae1d8ed30fcbc4a74666a749869c9f4f745f3491b9a0b3d9acc9c98",
+  "dllMvid": "60aaeaf6-8a96-4c53-aba5-e32981db5ad3"
+ },
+ "stagedMods": {
+  "CallOfTheWild": {
+   "version": "1.14.4c-2.1",
+   "dllSha256": "4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915"
+  },
+  "ZFavoredClass": {
+   "version": "1.3.1",
+   "dllSha256": "dcd3adf98d1a04c30d772381e7c56ce4beff35a98bcea165aff206a2f0aac26c"
+  },
+  "CraftMagicItems": {
+   "version": "2.1.0",
+   "dllSha256": "4ae2da61470350b31beef162717a604c9ccd322f66193917944ea4a9596e392d"
+  },
+  "KingmakerGunslinger": {
+   "dllSha256": "4f50031dcae1d8ed30fcbc4a74666a749869c9f4f745f3491b9a0b3d9acc9c98"
+  },
+  "KmgLoaderCompatHarness": {
+   "dllSha256": "98512fe7d7ae99f3db5c1b6ae5e7e14140ec7c1f22b4059cc4584995f06d8c34"
+  }
+ },
+ "loader": {
+  "unityModManager": "0.32.4",
+  "harmony": "2.3.6",
+  "files": {
+   "0Harmony-1.2.dll": "e6bf807993cace95c4c45d126fe2f85a10346bec4f3ee589cb7e63138072312d",
+   "0Harmony.dll": "df043f05c6e43602fa8e8f38f52a3a2cf962aab7a65a9d85573ea25f01a63e80",
+   "0Harmony12.dll": "aa1cd48317254985d8b700cc74953477d1b40c3022ce9aa4c95ed2b8327e1292",
+   "Config.xml": "12d1609e57ac027e1635df01b3af41318b9c8685e2f7a262cb504542288466a1",
+   "dnlib.dll": "54c7968cfbdda0e9fddfa0f844d2dbef3bb3a5a4d2d7462d5413eac3fd0614ca",
+   "UnityModManager.dll": "1387468bc3af41c50fe51859a3bb7af4922891aa8f13a6187e7a348ceaabfd88",
+   "UnityModManager.xml": "17f3935444d3fa6d95f3754c522062a8a510bbf5682a659c35e1e0c2248c7ba8",
+   "winhttp.dll": "7e90398dd7154b41f76e0524aedb795a7bcbe2ed9a14e4ceee214235aa04e442",
+   "doorstop_config.ini": "ba2b102a596ac7da571bbf5f22af49abdaac517b35d67a7da759371be309c9f4"
+  }
+ },
+ "restoration": {
+  "runtimeLease": "runtime-20270101T181235Z-05711cabe4db46c68a586c00d2503eea",
+  "transactionId": "ce372c5135494554812caf22c096e3eb",
+  "ownership": "completed",
+  "registryRestored": true,
+  "ownerIntegrity": "verified",
+  "ownerSavesUnchanged": true,
+  "ownerInstallUnchanged": true,
+  "transactionSucceeded": true,
+  "hostConflict": null
+ },
+ "launches": [
+  {
+   "launch": "01-failures",
+   "verdict": "FAIL",
+   "seconds": 164,
+   "problems": [
+    "harness: kmgDeedLifecycle[craftedPaidFailures](craftedPaidFailures): System.NullReferenceException: Object reference not set to an instance of an object\r\n  at KmgLoaderCompatHarness.DeedLifecycleProbe.Tokens (Kingmaker.Items.ItemEntityWeapon item) [0x00006] in <9cfa68a80fd04975b742c89206dd602d>:0 \r\n  at KmgLoaderCompatHarness.DeedLifecycleProbe.Held (Kingmaker.Items.ItemEntityWeapon item) [0x00012] in <9cfa68a80fd04975b742c89206dd602d>:0 \r\n  at KmgLoaderCompatHarness.DeedLifecycleProbe+Books+<>c.<Read>b__9_5 (Kingmaker.Items.ItemEntityWeapon item) [0x00000] in <9cfa68a80fd04975b742c89206dd602d>:0 \r\n  at System.Linq.Enumerable+SelectArrayIterator`2[TSource,TResult].MoveNext () [0x0003a] in <fbb5ed17eb6e46c680000f8910ebb50c>:0 \r\n  at System.Collections.Generic.EnumerableHelpers.IterativeCopy[T] (System.Collections.Generic.IEnumerable`1[T] source, T[] array, System.Int32 arrayIndex, System.Int32 count) [0x0001d] in <fbb5ed17eb6e46c680000f8910ebb50c>:0 \r\n  at System.Collections.Generic.EnumerableHelpers.Copy[T] (System.Collections.Generic.IEnumerable`1[T] source, T[] array, System.Int32 arrayIndex, System.Int32 count) [0x00013] in <fbb5ed17eb6e46c680000f8910ebb50c>:0 \r\n  at System.Linq ... (4505 characters)"
+   ],
+   "loader": {
+    "unityModManager": "0.32.4.0",
+    "harmony12": "1.2.0.1",
+    "harmony2": [
+     "2.3.6.0"
+    ]
+   },
+   "modsInLoadOrder": [
+    {
+     "id": "CallOfTheWild",
+     "version": "1.14.4c-2.1",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "CallOfTheWild.Main.Load",
+     "mvid": "8caab254-aacf-4811-8093-44b9184e6e53",
+     "sha256": "4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915"
+    },
+    {
+     "id": "CraftMagicItems",
+     "version": "2.1.0",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "CraftMagicItems.Main.Load",
+     "mvid": "0044a45b-3bca-439e-86c5-a6aa4d42855e",
+     "sha256": "4ae2da61470350b31beef162717a604c9ccd322f66193917944ea4a9596e392d"
+    },
+    {
+     "id": "KingmakerGunslinger",
+     "version": "0.0.223",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "KingmakerGunslinger.Main.Load",
+     "mvid": "60aaeaf6-8a96-4c53-aba5-e32981db5ad3",
+     "sha256": "4f50031dcae1d8ed30fcbc4a74666a749869c9f4f745f3491b9a0b3d9acc9c98"
+    },
+    {
+     "id": "KmgLoaderCompatHarness",
+     "version": "0.1.0",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "KmgLoaderCompatHarness.HarnessMain.Load",
+     "mvid": "9cfa68a8-0fd0-4975-b742-c89206dd602d",
+     "sha256": "98512fe7d7ae99f3db5c1b6ae5e7e14140ec7c1f22b4059cc4584995f06d8c34"
+    },
+    {
+     "id": "ZFavoredClass",
+     "version": "1.3.1",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "ZFavoredClass.Main.Load",
+     "mvid": "3efd38e7-8682-4b4d-8d53-e368a3664919",
+     "sha256": "dcd3adf98d1a04c30d772381e7c56ce4beff35a98bcea165aff206a2f0aac26c"
+    }
+   ],
+   "steps": [
+    {
+     "step": "kmgDeedLifecycle[craftedPaidFailures](craftedPaidFailures)",
+     "status": "Failed",
+     "failure": "System.NullReferenceException: Object reference not set to an instance of an object\r\n  at KmgLoaderCompatHarness.DeedLifecycleProbe.Tokens (Kingmaker.Items.ItemEntityWeapon item) [0x00006] in <9cfa68a80fd04975b742c89206dd602d>:0 \r\n  at KmgLoaderCompatHarness.DeedLifecycleProbe.Held (Kingmaker.Items.ItemEntityWeapon item) [0x00012] in <9cfa68a80fd04975b742c89206dd602d>:0 \r\n  at KmgLoaderCompatHarness.DeedLifecycleProbe+Books+<>c.<Read>b__9_5 (Kingmaker.Items.ItemEntityWeapon item) [0x00000] in <9cfa68a80fd04975b742c89206dd602d>:0 \r\n  at System.Linq.Enumerable+SelectArrayIterator`2[TSource,TResult].MoveNext () [0x0003a] in <fbb5ed17eb6e46c680000f8910ebb50c>:0 \r\n  at System.Collections.Generic.EnumerableHelpers.IterativeCopy[T] (System.Collections.Generic.IEnumerable`1[T] source, T[] array, System.Int32 arrayIndex, System.Int32 count) [0x0001d] in <fbb5ed17eb6e46c680000f8910ebb50c>:0 \r\n  at System.Collections.Generic.EnumerableHelpers.Copy[T] (System.Collections.Generic.IEnumerable`1[T] source, T[] array, System.Int32 arrayIndex, System.Int32 count) [0x00013] in <fbb5ed17eb6e46c680000f8910ebb50c>:0 \r\n  at System.Linq.Enumerable+Concat2Iterator`1[TSource].ToArray () [0x0007c] in <fbb5e ... (1837 characters)"
+    },
+    {
+     "step": "kmgDeedLifecycle[craftedWorkFailures](craftedWorkFailures)",
+     "status": "Done",
+     "failure": null
+    },
+    {
+     "step": "kmgDeedLifecycle[craftedUnclearRecords](craftedUnclearRecords)",
+     "status": "Failed",
+     "failure": "System.NullReferenceException: Object reference not set to an instance of an object\r\n  at KmgLoaderCompatHarness.DeedLifecycleProbe.Tokens (Kingmaker.Items.ItemEntityWeapon item) [0x00006] in <9cfa68a80fd04975b742c89206dd602d>:0 \r\n  at KmgLoaderCompatHarness.DeedLifecycleProbe.Held (Kingmaker.Items.ItemEntityWeapon item) [0x00012] in <9cfa68a80fd04975b742c89206dd602d>:0 \r\n  at KmgLoaderCompatHarness.DeedLifecycleProbe+<CraftedUnclearRecords>d__251.MoveNext () [0x007f1] in <9cfa68a80fd04975b742c89206dd602d>:0 \r\n  at KmgLoaderCompatHarness.DeedLifecycleProbe.Step () [0x042d8] in <9cfa68a80fd04975b742c89206dd602d>:0 "
+    },
+    {
+     "step": "kmgDeedLifecycle[craftedEligibility](craftedEligibility)",
+     "status": "Done",
+     "failure": null
+    },
+    {
+     "step": "kmgDeedLifecycle[craftedRestoreFailures](craftedRestoreFailures)",
+     "status": "Failed",
+     "failure": "System.NullReferenceException: Object reference not set to an instance of an object\r\n  at KmgLoaderCompatHarness.DeedLifecycleProbe.Tokens (Kingmaker.Items.ItemEntityWeapon item) [0x00006] in <9cfa68a80fd04975b742c89206dd602d>:0 \r\n  at KmgLoaderCompatHarness.DeedLifecycleProbe.Held (Kingmaker.Items.ItemEntityWeapon item) [0x00012] in <9cfa68a80fd04975b742c89206dd602d>:0 \r\n  at KmgLoaderCompatHarness.DeedLifecycleProbe+Books+<>c.<Read>b__9_5 (Kingmaker.Items.ItemEntityWeapon item) [0x00000] in <9cfa68a80fd04975b742c89206dd602d>:0 \r\n  at System.Linq.Enumerable+SelectArrayIterator`2[TSource,TResult].MoveNext () [0x0003a] in <fbb5ed17eb6e46c680000f8910ebb50c>:0 \r\n  at System.Collections.Generic.EnumerableHelpers.IterativeCopy[T] (System.Collections.Generic.IEnumerable`1[T] source, T[] array, System.Int32 arrayIndex, System.Int32 count) [0x0001d] in <fbb5ed17eb6e46c680000f8910ebb50c>:0 \r\n  at System.Collections.Generic.EnumerableHelpers.Copy[T] (System.Collections.Generic.IEnumerable`1[T] source, T[] array, System.Int32 arrayIndex, System.Int32 count) [0x00013] in <fbb5ed17eb6e46c680000f8910ebb50c>:0 \r\n  at System.Linq.Enumerable+Concat2Iterator`1[TSource].ToArray () [0x0007c] in <fbb5e ... (1840 characters)"
+    }
+   ],
+   "observations": {
+    "kmgDeedLifecycle_craftedPaidFailures": {
+     "script": "craftedPaidFailures",
+     "gameMode": "Default",
+     "turnBasedSetting": true,
+     "instant/bag/none": {},
+     "pausesLifted": 0,
+     "gameModeAtEnd": "Pause",
+     "findings": [],
+     "turnBasedCombat": false
+    },
+    "kmgDeedLifecycle_craftedWorkFailures": {
+     "script": "craftedWorkFailures",
+     "gameMode": "Pause",
+     "turnBasedSetting": false,
+     "removed": {
+      "thrown": 1,
+      "seenByCraftingMod": null,
+      "said": [
+       "Waiting for the original Pistol. Another firearm of the same kind is not used in its place. Bring it back, or cancel the project for a refund.",
+       "<b><color=#800501>Hedwirg</color></b> is below caster level 1, raising the crafting DC by 5.",
+       "<b><color=#800501>Hedwirg</color></b> made 1625 progress of 1 remaining towards completing <b>Longsword +1</b>.",
+       "<b><color=#800501>Hedwirg</color></b> has completed crafting <b>Longsword +1</b>!",
+       "<b><color=#800501>Hedwirg</color></b> is below caster level 1, raising the crafting DC by 5.",
+       "<b><color=#800501>Hedwirg</color></b> made 1625 progress of 1 remaining towards completing <b>Pistol</b>.",
+       "<b><color=#800501>Hedwirg</color></b> is below caster level 1, raising the crafting DC by 5.",
+       "<b><color=#800501>Hedwirg</color></b> made 1625 progress of 1 remaining towards completing <b>Musket</b>.",
+       "<b><color=#800501>Hedwirg</color></b> has completed crafting <b>Musket</b>!",
+       "Pistol could not be replaced safely. It is unchanged. The project is kept; you can cancel it for a refund."
+      ],
+      "left": [
+       "b",
+       "d",
+       "e"
+      ],
+      "messages": [
+       "Pistol could not be replaced safely. It is unchanged. The project is kept; you can cancel it for a refund.",
+       "",
+       "Waiting for the original Pistol. Another firearm of the same kind is not used in its place. Bring it back, or cancel the project for a refund."
+      ],
+      "sourcePlace": [
+       8,
+       7,
+       3,
+       3
+      ],
+      "afterRetry": {
+       "left": 2,
+       "made": true,
+       "sourceInBag": false,
+       "record": {
+        "tokens": [
+         "c11a8965dbdd43f08080f4dc51a29113"
+        ],
+        "load": "LooseBasic",
+        "condition": "Normal",
+        "infusion": "creator=535ba77c-6fe4-4e1d-a12c-8bd6abb402ae;level=8;int=4;dice=4d6;dc=18;modifier=0;riders=0;applied=43230;minimumEnd=43242;expiry=43254",
+        "owner": null
+       },
+       "said": [
+        "Waiting for the original Pistol. Another firearm of the same kind is not used in its place. Bring it back, or cancel the project for a refund.",
+        "<b><color=#800501>Hedwirg</color></b> is below caster level 1, raising the crafting DC by 5.",
+        "<b><color=#800501>Hedwirg</color></b> made 0 progress of -1624 remaining towards completing <b>Pistol</b>.",
+        "<b><color=#800501>Hedwirg</color></b> has completed crafting <b>Pistol</b>!",
+        "<b><color=#800501>Hedwirg</color></b> is below caster level 1, raising the crafting DC by 5.",
+        "<b><color=#800501>Hedwirg</color></b> made 4875 progress of 1000000 remaining towards completing <b>Longsword +1</b>.",
+        "Crafting of <b>Longsword +1</b> is 0% complete."
+       ]
+      },
+      "refund": 130
+     },
+     "restoring": {
+      "thrown": 3,
+      "seenByCraftingMod": null,
+      "said": [
+       "Waiting for the original Pistol. Another firearm of the same kind is not used in its place. Bring it back, or cancel the project for a refund.",
+       "<b><color=#800501>Hedwirg</color></b> is below caster level 1, raising the crafting DC by 5.",
+       "<b><color=#800501>Hedwirg</color></b> made 1625 progress of 1 remaining towards completing <b>Longsword +1</b>.",
+       "<b><color=#800501>Hedwirg</color></b> has completed crafting <b>Longsword +1</b>!",
+       "<b><color=#800501>Hedwirg</color></b> is below caster level 1, raising the crafting DC by 5.",
+       "<b><color=#800501>Hedwirg</color></b> made 1625 progress of 1 remaining towards completing <b>Pistol</b>.",
+       "<b><color=#800501>Hedwirg</color></b> is below caster level 1, raising the crafting DC by 5.",
+       "<b><color=#800501>Hedwirg</color></b> made 1625 progress of 1 remaining towards completing <b>Musket</b>.",
+       "Pistol could not be replaced safely. It is unchanged. The project is kept; you can cancel it for a refund.",
+       "The finished item could not be handed over. The project is kept; you can cancel it for a refund."
+      ],
+      "left": [
+       "b",
+       "c",
+       "d",
+       "e"
+      ],
+      "messages": [
+       "Pistol could not be replaced safely. It is unchanged. The project is kept; you can cancel it for a refund.",
+       "The finished item could not be handed over. The project is kept; you can cancel it for a refund.",
+       "Waiting for the original Pistol. Another firearm of the same kind is not used in its place. Bring it back, or cancel the project for a refund."
+      ],
+      "sourcePlace": [
+       8,
+       7,
+       3,
+       3
+      ],
+      "afterRetry": {
+       "left": 2,
+       "made": true,
+       "sourceInBag": false,
+       "record": {
+        "tokens": [
+         "c11a8965dbdd43f08080f4dc51a29113"
+        ],
+        "load": "LooseBasic",
+        "condition": "Normal",
+        "infusion": "creator=535ba77c-6fe4-4e1d-a12c-8bd6abb402ae;level=8;int=4;dice=4d6;dc=18;modifier=0;riders=0;applied=43230;minimumEnd=43242;expiry=43254",
+        "owner": null
+       },
+       "said": [
+        "Waiting for the original Pistol. Another firearm of the same kind is not used in its place. Bring it back, or cancel the project for a refund.",
+        "<b><color=#800501>Hedwirg</color></b> is below caster level 1, raising the crafting DC by 5.",
+        "<b><color=#800501>Hedwirg</color></b> made 0 progress of -1624 remaining towards completing <b>Pistol</b>.",
+        "<b><color=#800501>Hedwirg</color></b> has completed crafting <b>Pistol</b>!",
+        "<b><color=#800501>Hedwirg</color></b> is below caster level 1, raising the crafting DC by 5.",
+        "<b><color=#800501>Hedwirg</color></b> made 0 progress of -1624 remaining towards completing <b>Musket</b>.",
+        "<b><color=#800501>Hedwirg</color></b> has completed crafting <b>Musket</b>!",
+        "<b><color=#800501>Hedwirg</color></b> is below caster level 1, raising the crafting DC by 5.",
+        "<b><color=#800501>Hedwirg</color></b> made 4875 progress of 1000000 remaining towards completing <b>Longsword +1</b>.",
+        "Crafting of <b>Longsword +1</b> is 0% complete."
+       ]
+      },
+      "refund": 130
+     },
+     "blocked": {
+      "thrown": 3,
+      "seenByCraftingMod": null,
+      "said": [
+       "Waiting for the original Pistol. Another firearm of the same kind is not used in its place. Bring it back, or cancel the project for a refund.",
+       "<b><color=#800501>Hedwirg</color></b> is below caster level 1, raising the crafting DC by 5.",
+       "<b><color=#800501>Hedwirg</color></b> made 1625 progress of 1 remaining towards completing <b>Longsword +1</b>.",
+       "<b><color=#800501>Hedwirg</color></b> has completed crafting <b>Longsword +1</b>!",
+       "<b><color=#800501>Hedwirg</color></b> is below caster level 1, raising the crafting DC by 5.",
+       "<b><color=#800501>Hedwirg</color></b> made 1625 progress of 1 remaining towards completing <b>Pistol</b>.",
+       "<b><color=#800501>Hedwirg</color></b> is below caster level 1, raising the crafting DC by 5.",
+       "<b><color=#800501>Hedwirg</color></b> made 1625 progress of 1 remaining towards completing <b>Musket</b>.",
+       "Pistol could not be replaced safely. It is unchanged. The project is kept; you can cancel it for a refund.",
+       "The finished item could not be handed over. The project is kept; you can cancel it for a refund."
+      ],
+      "left": [
+       "b",
+       "c",
+       "d",
+       "e"
+      ],
+      "messages": [
+       "Pistol could not be replaced safely. It is unchanged. The project is kept; you can cancel it for a refund.",
+       "The finished item could not be handed over. The project is kept; you can cancel it for a refund.",
+       "Waiting for the original Pistol. Another firearm of the same kind is not used in its place. Bring it back, or cancel the project for a refund."
+      ],
+      "sourcePlace": [
+       8,
+       7,
+       3,
+       3
+      ],
+      "afterRetry": {
+       "left": 2,
+       "made": true,
+       "sourceInBag": false,
+       "record": {
+        "tokens": [
+         "c11a8965dbdd43f08080f4dc51a29113"
+        ],
+        "load": "LooseBasic",
+        "condition": "Normal",
+        "infusion": "creator=535ba77c-6fe4-4e1d-a12c-8bd6abb402ae;level=8;int=4;dice=4d6;dc=18;modifier=0;riders=0;applied=43230;minimumEnd=43242;expiry=43254",
+        "owner": null
+       },
+       "said": [
+        "Waiting for the original Pistol. Another firearm of the same kind is not used in its place. Bring it back, or cancel the project for a refund.",
+        "<b><color=#800501>Hedwirg</color></b> is below caster level 1, raising the crafting DC by 5.",
+        "<b><color=#800501>Hedwirg</color></b> made 0 progress of -1624 remaining towards completing <b>Pistol</b>.",
+        "<b><color=#800501>Hedwirg</color></b> has completed crafting <b>Pistol</b>!",
+        "<b><color=#800501>Hedwirg</color></b> is below caster level 1, raising the crafting DC by 5.",
+        "<b><color=#800501>Hedwirg</color></b> made 0 progress of -1624 remaining towards completing <b>Musket</b>.",
+        "<b><color=#800501>Hedwirg</color></b> has completed crafting <b>Musket</b>!",
+        "<b><color=#800501>Hedwirg</color></b> is below caster level 1, raising the crafting DC by 5.",
+        "<b><color=#800501>Hedwirg</color></b> made 4875 progress of 1000000 remaining towards completing <b>Longsword +1</b>.",
+        "Crafting of <b>Longsword +1</b> is 0% complete."
+       ]
+      },
+      "refund": 130
+     },
+     "stored": {
+      "thrown": 1,
+      "left": 0,
+      "copies": 1,
+      "said": [
+       "<b><color=#800501>Hedwirg</color></b> is below caster level 1, raising the crafting DC by 5.",
+       "<b><color=#800501>Hedwirg</color></b> made 1625 progress of 1 remaining towards completing <b>Pistol</b>.",
+       "<b><color=#800501>Hedwirg</color></b> has completed crafting <b>Pistol</b>!"
+      ]
+     },
+     "pausesLifted": 0,
+     "gameModeAtEnd": "Pause",
+     "findings": [],
+     "turnBasedCombat": false
+    },
+    "kmgDeedLifecycle_craftedUnclearRecords": {
+     "script": "craftedUnclearRecords",
+     "gameMode": "Pause",
+     "turnBasedSetting": false,
+     "twoLoadingRecords": {
+      "infusion": null,
+      "button": null,
+      "labels": [
+       "Pistol cannot be changed. Its loading or ownership record is unclear, so it was left alone."
+      ],
+      "thrown": 1,
+      "seenByCraftingMod": null,
+      "said": [],
+      "afterControl": [],
+      "afterDirectCall": []
+     },
+     "infusionTwice": {
+      "infusion": "invalid: 2 infusion layers on one item.",
+      "button": null,
+      "labels": [],
+      "thrown": 1,
+      "seenByCraftingMod": null,
+      "said": [],
+      "afterControl": [],
+      "afterDirectCall": []
+     },
+     "infusionWithoutRound": {
+      "infusion": "creator=535ba77c-6fe4-4e1d-a12c-8bd6abb402ae;level=8;int=4;dice=4d6;dc=18;modifier=0;riders=0;applied=43230;minimumEnd=43242;expiry=43254",
+      "button": null,
+      "labels": [],
+      "thrown": 1,
+      "seenByCraftingMod": null,
+      "said": [],
+      "afterControl": [],
+      "afterDirectCall": []
+     },
+     "infusionWithoutContext": {
+      "infusion": "invalid: The infusion layer lost its context.",
+      "button": null,
+      "labels": [],
+      "thrown": 1,
+      "seenByCraftingMod": null,
+      "said": [],
+      "afterControl": [],
+      "afterDirectCall": []
+     },
+     "infusionWithOtherDeadline": {
+      "infusion": "invalid: The infusion's native expiry disagrees with its record.",
+      "button": null,
+      "labels": [],
+      "thrown": 1,
+      "seenByCraftingMod": null,
+      "said": [],
+      "afterControl": [],
+      "afterDirectCall": []
+     },
+     "result/otherRound": {},
+     "pausesLifted": 1,
+     "gameModeAtEnd": "Default",
+     "findings": [],
+     "turnBasedCombat": false
+    },
+    "kmgDeedLifecycle_craftedEligibility": {
+     "script": "craftedEligibility",
+     "gameMode": "Pause",
+     "turnBasedSetting": false,
+     "off": null,
+     "newItems": {
+      "KMGMagicFirearms": [
+       "KMG_EarlyPistol_Item",
+       "KMG_EarlyMusket_Item",
+       "KMG_EarlyBlunderbuss_Item"
+      ],
+      "CraftMundaneKMGFirearms": [
+       "KMG_EarlyPistol_Item",
+       "KMG_EarlyMusket_Item",
+       "KMG_EarlyBlunderbuss_Item"
+      ],
+      "CraftMundaneMartialWeapons": [
+       "KMG_EasternWeapons_Nodachi_Item"
+      ],
+      "CraftMundaneExoticWeapons": [
+       "KMG_EasternWeapons_Wakizashi_Item",
+       "KMG_EasternWeapons_Katana_Item",
+       "KMG_ElvenBranchedSpear_Item"
+      ]
+     },
+     "ownedItems": {
+      "pistol": {
+       "plainListed": false,
+       "listed": true,
+       "button": "Upgrade Pistol to (custom) Pistol for 1500 gold",
+       "labels": [],
+       "thrown": 1,
+       "seenByCraftingMod": null,
+       "said": [
+        "Spent 1500 gold to begin crafting <b>Pistol</b>.",
+        "Lost item: <b>Pistol</b>.",
+        "Received item: <b>Pistol</b>."
+       ],
+       "paid": 1500,
+       "made": 1
+      },
+      "advancedRifle": {
+       "plainListed": false,
+       "listed": true,
+       "button": "Upgrade Advanced Rifle to (custom) Advanced Rifle for 1500 gold",
+       "labels": [],
+       "thrown": 1,
+       "seenByCraftingMod": null,
+       "said": [
+        "Spent 1500 gold to begin crafting <b>Advanced Rifle</b>.",
+        "Lost item: <b>Advanced Rifle</b>.",
+        "Received item: <b>Advanced Rifle</b>."
+       ],
+       "paid": 1500,
+       "made": 1
+      },
+      "advancedRevolver": {
+       "plainListed": false,
+       "listed": false,
+       "button": null,
+       "labels": [
+        "Advanced Revolver cannot be upgraded."
+       ],
+       "thrown": 1,
+       "seenByCraftingMod": null,
+       "said": [],
+       "paid": 0,
+       "made": 0
+      },
+      "katana": {
+       "listed": true,
+       "button": "Upgrade Katana to (custom) Katana for 575 gold",
+       "labels": [],
+       "thrown": 1,
+       "seenByCraftingMod": null,
+       "said": [
+        "Spent 575 gold to begin crafting <b>Katana</b>.",
+        "Lost item: <b>Katana</b>.",
+        "Received item: <b>Katana</b>."
+       ],
+       "paid": 575,
+       "made": 1
+      },
+      "spear": {
+       "listed": true,
+       "button": "Upgrade Elven Branched Spear to (custom) Elven Branched Spear for 575 gold",
+       "labels": [],
+       "thrown": 1,
+       "seenByCraftingMod": null,
+       "said": [
+        "Spent 575 gold to begin crafting <b>Elven Branched Spear</b>.",
+        "Lost item: <b>Elven Branched Spear</b>.",
+        "Received item: <b>Elven Branched Spear</b>."
+       ],
+       "paid": 575,
+       "made": 1
+      },
+      "namedKatana": {
+       "listed": true,
+       "button": "Upgrade Moonlit Crossing to (custom) Moonlit Crossing for 7500 gold",
+       "labels": [],
+       "thrown": 1,
+       "seenByCraftingMod": null,
+       "said": [
+        "Spent 7500 gold to begin crafting <b>Moonlit Crossing</b>.",
+        "Lost item: <b>Moonlit Crossing</b>.",
+        "Received item: <b>Moonlit Crossing</b>."
+       ],
+       "paid": 7500,
+       "made": 1
+      }
+     },
+     "wrongResults": {
+      "plainIntoNamed": {
+       "button": null,
+       "labels": [
+        "Moonlit Crossing is a named weapon. It can only be upgraded after you find it."
+       ],
+       "thrown": 1,
+       "seenByCraftingMod": null,
+       "said": [],
+       "different": [],
+       "proposed": false
+      },
+      "namedIntoOtherNamed": {
+       "button": null,
+       "labels": [
+        "Moonlit Crossing is a named weapon. It can only be upgraded after you find it."
+       ],
+       "thrown": 1,
+       "seenByCraftingMod": null,
+       "said": [],
+       "different": [],
+       "proposed": false
+      },
+      "namedIntoPlain": {
+       "button": null,
+       "labels": [
+        "Moonlit Crossing would lose its own history, so this is not possible."
+       ],
+       "thrown": 1,
+       "seenByCraftingMod": null,
+       "said": [],
+       "different": [],
+       "proposed": false
+      },
+      "pistolIntoMusket": {
+       "button": null,
+       "labels": [
+        "Pistol cannot become another type of weapon by an upgrade."
+       ],
+       "thrown": 1,
+       "seenByCraftingMod": null,
+       "said": [],
+       "different": [],
+       "proposed": false
+      },
+      "swordIntoPistol": {
+       "button": null,
+       "labels": [
+        "Longsword cannot become another type of weapon by an upgrade."
+       ],
+       "thrown": 1,
+       "seenByCraftingMod": null,
+       "said": [],
+       "different": [],
+       "proposed": false
+      }
+     },
+     "newWeapons": {
+      "named": {
+       "item": "457e6f3694405f27999cf46047fafa52#CraftMagicItems(enchantments=(421e54078b7719d40915ce0672511d0b))",
+       "allowed": false,
+       "button": {
+        "button": null,
+        "labels": [
+         "Moonlit Crossing is a named weapon. It can only be upgraded after you find it."
+        ],
+        "thrown": 1,
+        "seenByCraftingMod": null,
+        "said": [],
+        "paid": 0,
+        "different": [],
+        "made": 0
+       },
+       "delivery": {
+        "different": [],
+        "made": 0
+       },
+       "timedOrder": {
+        "note": "Moonlit Crossing is a named weapon. It can only be upgraded after you find it. The project is kept; you can cancel it for a refund.",
+        "said": [
+         "<b><color=#800501>Hedwirg</color></b> is below caster level 1, raising the crafting DC by 5.",
+         "<b><color=#800501>Hedwirg</color></b> made 1625 progress of 1 remaining towards completing <b>Moonlit Crossing</b>.",
+         "Moonlit Crossing is a named weapon. It can only be upgraded after you find it. The project is kept; you can cancel it for a refund."
+        ],
+        "kept": true,
+        "different": [],
+        "made": 0,
+        "refund": 120
+       }
+      },
+      "namedSunder": {
+       "item": "5867c9be30e15d3a8a22e0f442959d03#CraftMagicItems(enchantments=(421e54078b7719d40915ce0672511d0b))",
+       "allowed": false,
+       "button": {
+        "button": null,
+        "labels": [
+         "Mountain-Sunder is a named weapon. It can only be upgraded after you find it."
+        ],
+        "thrown": 1,
+        "seenByCraftingMod": null,
+        "said": [],
+        "paid": 0,
+        "different": [],
+        "made": 0
+       },
+       "delivery": {
+        "different": [],
+        "made": 0
+       },
+       "timedOrder": {
+        "note": "Mountain-Sunder is a named weapon. It can only be upgraded after you find it. The project is kept; you can cancel it for a refund.",
+        "said": [
+         "<b><color=#800501>Hedwirg</color></b> is below caster level 1, raising the crafting DC by 5.",
+         "<b><color=#800501>Hedwirg</color></b> made 1625 progress of 1 remaining towards completing <b>Mountain-Sunder</b>.",
+         "Mountain-Sunder is a named weapon. It can only be upgraded after you find it. The project is kept; you can cancel it for a refund."
+        ],
+        "kept": true,
+        "different": [],
+        "made": 0,
+        "refund": 120
+       }
+      },
+      "advancedRevolver": {
+       "item": "8ed461fbcc154c51b07e5549211e9f5e#CraftMagicItems(enchantments=(d42fc23b92c640846ac137dc26e000d4))",
+       "allowed": false,
+       "button": {
+        "button": null,
+        "labels": [
+         "Advanced Revolver cannot be crafted."
+        ],
+        "thrown": 1,
+        "seenByCraftingMod": null,
+        "said": [],
+        "paid": 0,
+        "different": [],
+        "made": 0
+       },
+       "delivery": {
+        "different": [],
+        "made": 0
+       },
+       "timedOrder": {
+        "note": "Advanced Revolver cannot be crafted. The project is kept; you can cancel it for a refund.",
+        "said": [
+         "<b><color=#800501>Hedwirg</color></b> is below caster level 1, raising the crafting DC by 5.",
+         "<b><color=#800501>Hedwirg</color></b> made 1625 progress of 1 remaining towards completing <b>Advanced Revolver</b>.",
+         "Advanced Revolver cannot be crafted. The project is kept; you can cancel it for a refund."
+        ],
+        "kept": true,
+        "different": [],
+        "made": 0,
+        "refund": 120
+       }
+      },
+      "advancedRifle": {
+       "item": "a267e7bbc10e425f8adb87844d572b29#CraftMagicItems(enchantments=(d42fc23b92c640846ac137dc26e000d4))",
+       "allowed": false,
+       "button": {
+        "button": null,
+        "labels": [
+         "Advanced Rifle cannot be crafted."
+        ],
+        "thrown": 1,
+        "seenByCraftingMod": null,
+        "said": [],
+        "paid": 0,
+        "different": [],
+        "made": 0
+       },
+       "delivery": {
+        "different": [],
+        "made": 0
+       },
+       "timedOrder": {
+        "note": "Advanced Rifle cannot be crafted. The project is kept; you can cancel it for a refund.",
+        "said": [
+         "<b><color=#800501>Hedwirg</color></b> is below caster level 1, raising the crafting DC by 5.",
+         "<b><color=#800501>Hedwirg</color></b> made 1625 progress of 1 remaining towards completing <b>Advanced Rifle</b>.",
+         "Advanced Rifle cannot be crafted. The project is kept; you can cancel it for a refund."
+        ],
+        "kept": true,
+        "different": [],
+        "made": 0,
+        "refund": 120
+       }
+      },
+      "pistol": {
+       "item": "a303d71d244640959827e9464df5a867#CraftMagicItems(enchantments=(d42fc23b92c640846ac137dc26e000d4))",
+       "allowed": true,
+       "button": {
+        "button": "Craft (custom) Pistol for 825 gold",
+        "labels": [],
+        "thrown": 1,
+        "seenByCraftingMod": null,
+        "said": [
+         "Spent 825 gold to begin crafting <b>Pistol</b>.",
+         "Received item: <b>Pistol</b>."
+        ],
+        "paid": 825,
+        "different": [
+         "money -825",
+         "bag or its order",
+         "item records:  -> a303d71d244640959827e9464df5a867#CraftMagicItems(enchantments=(d42fc23b92c640846ac137dc26e000d4)) x1 @5 t432329440000"
+        ],
+        "made": 1
+       },
+       "delivery": {
+        "different": [
+         "bag or its order",
+         "item records:  -> a303d71d244640959827e9464df5a867#CraftMagicItems(enchantments=(d42fc23b92c640846ac137dc26e000d4)) x1 @5 t432329440000"
+        ],
+        "made": 1
+       },
+       "timedOrder": {
+        "note": null,
+        "said": [
+         "<b><color=#800501>Hedwirg</color></b> is below caster level 1, raising the crafting DC by 5.",
+         "<b><color=#800501>Hedwirg</color></b> made 1625 progress of 1 remaining towards completing <b>Pistol</b>.",
+         "Received item: <b>Pistol</b>.",
+         "<b><color=#800501>Hedwirg</color></b> has completed crafting <b>Pistol</b>!"
+        ],
+        "kept": false,
+        "different": [
+         "bag or its order",
+         "projects",
+         "creation list",
+         "item records:  -> a303d71d244640959827e9464df5a867#CraftMagicItems(enchantments=(d42fc23b92c640846ac137dc26e000d4)) x1 @5 t432329440000"
+        ],
+        "made": 1
+       }
+      },
+      "katana": {
+       "item": "aba40a9e8302b31e4daa2acf6ab48a46#CraftMagicItems(enchantments=(d42fc23b92c640846ac137dc26e000d4))",
+       "allowed": true,
+       "button": {
+        "button": "Craft (custom) Katana for 587 gold",
+        "labels": [],
+        "thrown": 1,
+        "seenByCraftingMod": null,
+        "said": [
+         "Spent 587 gold to begin crafting <b>Katana</b>.",
+         "Received item: <b>Katana</b>."
+        ],
+        "paid": 587,
+        "different": [
+         "money -587",
+         "bag or its order",
+         "item records:  -> aba40a9e8302b31e4daa2acf6ab48a46#CraftMagicItems(enchantments=(d42fc23b92c640846ac137dc26e000d4)) x1 @5 t432329690000"
+        ],
+        "made": 1
+       },
+       "delivery": {
+        "different": [
+         "bag or its order",
+         "item records:  -> aba40a9e8302b31e4daa2acf6ab48a46#CraftMagicItems(enchantments=(d42fc23b92c640846ac137dc26e000d4)) x1 @5 t432329690000"
+        ],
+        "made": 1
+       },
+       "timedOrder": {
+        "note": null,
+        "said": [
+         "<b><color=#800501>Hedwirg</color></b> is below caster level 1, raising the crafting DC by 5.",
+         "<b><color=#800501>Hedwirg</color></b> made 1625 progress of 1 remaining towards completing <b>Katana</b>.",
+         "Received item: <b>Katana</b>.",
+         "<b><color=#800501>Hedwirg</color></b> has completed crafting <b>Katana</b>!"
+        ],
+        "kept": false,
+        "different": [
+         "bag or its order",
+         "projects",
+         "creation list",
+         "item records:  -> aba40a9e8302b31e4daa2acf6ab48a46#CraftMagicItems(enchantments=(d42fc23b92c640846ac137dc26e000d4)) x1 @5 t432329690000"
+        ],
+        "made": 1
+       }
+      },
+      "spear": {
+       "item": "6edc216d68810960f85417237748b042#CraftMagicItems(enchantments=(d42fc23b92c640846ac137dc26e000d4))",
+       "allowed": true,
+       "button": {
+        "button": "Craft (custom) Elven Branched Spear for 580 gold",
+        "labels": [],
+        "thrown": 1,
+        "seenByCraftingMod": null,
+        "said": [
+         "Spent 580 gold to begin crafting <b>Elven Branched Spear</b>.",
+         "Received item: <b>Elven Branched Spear</b>."
+        ],
+        "paid": 580,
+        "different": [
+         "money -580",
+         "bag or its order",
+         "item records:  -> 6edc216d68810960f85417237748b042#CraftMagicItems(enchantments=(d42fc23b92c640846ac137dc26e000d4)) x1 @5 t432330000000"
+        ],
+        "made": 1
+       },
+       "delivery": {
+        "different": [
+         "bag or its order",
+         "item records:  -> 6edc216d68810960f85417237748b042#CraftMagicItems(enchantments=(d42fc23b92c640846ac137dc26e000d4)) x1 @5 t432330000000"
+        ],
+        "made": 1
+       },
+       "timedOrder": {
+        "note": null,
+        "said": [
+         "<b><color=#800501>Hedwirg</color></b> is below caster level 1, raising the crafting DC by 5.",
+         "<b><color=#800501>Hedwirg</color></b> made 1625 progress of 1 remaining towards completing <b>Elven Branched Spear</b>.",
+         "Received item: <b>Elven Branched Spear</b>.",
+         "<b><color=#800501>Hedwirg</color></b> has completed crafting <b>Elven Branched Spear</b>!"
+        ],
+        "kept": false,
+        "different": [
+         "bag or its order",
+         "projects",
+         "creation list",
+         "item records:  -> 6edc216d68810960f85417237748b042#CraftMagicItems(enchantments=(d42fc23b92c640846ac137dc26e000d4)) x1 @5 t432330000000"
+        ],
+        "made": 1
+       }
+      }
+     },
+     "pausesLifted": 1,
+     "gameModeAtEnd": "Default",
+     "findings": [],
+     "turnBasedCombat": false
+    },
+    "kmgDeedLifecycle_craftedRestoreFailures": {
+     "script": "craftedRestoreFailures",
+     "gameMode": "Pause",
+     "turnBasedSetting": false,
+     "button/none/hand/entered": {},
+     "pausesLifted": 0,
+     "gameModeAtEnd": "Pause",
+     "findings": [],
+     "turnBasedCombat": false
+    }
+   },
+   "sources": {
+    "launch-summary.json": "1991b462be6277ddbddc2ade3a410348f134e5094b332c786e6da44e77d01139",
+    "harness/loader-identity.json": "7a231ae8e773472e3c48cbbc2d2e88c49f4a81c7a58daec15b8b49af72a2d3b0",
+    "harness/harness-result.json": "4ef04e84f602eb8784d4da51a8b381af5c28f09bfce4ed9aa48c99403361f3bd"
+   }
+  },
+  {
+   "launch": "02-stored-projects",
+   "verdict": "PASS",
+   "seconds": 148,
+   "problems": [],
+   "loader": {
+    "unityModManager": "0.32.4.0",
+    "harmony12": "1.2.0.1",
+    "harmony2": [
+     "2.3.6.0"
+    ]
+   },
+   "modsInLoadOrder": [
+    {
+     "id": "CallOfTheWild",
+     "version": "1.14.4c-2.1",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "CallOfTheWild.Main.Load",
+     "mvid": "8caab254-aacf-4811-8093-44b9184e6e53",
+     "sha256": "4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915"
+    },
+    {
+     "id": "CraftMagicItems",
+     "version": "2.1.0",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "CraftMagicItems.Main.Load",
+     "mvid": "0044a45b-3bca-439e-86c5-a6aa4d42855e",
+     "sha256": "4ae2da61470350b31beef162717a604c9ccd322f66193917944ea4a9596e392d"
+    },
+    {
+     "id": "KingmakerGunslinger",
+     "version": "0.0.223",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "KingmakerGunslinger.Main.Load",
+     "mvid": "60aaeaf6-8a96-4c53-aba5-e32981db5ad3",
+     "sha256": "4f50031dcae1d8ed30fcbc4a74666a749869c9f4f745f3491b9a0b3d9acc9c98"
+    },
+    {
+     "id": "KmgLoaderCompatHarness",
+     "version": "0.1.0",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "KmgLoaderCompatHarness.HarnessMain.Load",
+     "mvid": "9cfa68a8-0fd0-4975-b742-c89206dd602d",
+     "sha256": "98512fe7d7ae99f3db5c1b6ae5e7e14140ec7c1f22b4059cc4584995f06d8c34"
+    },
+    {
+     "id": "ZFavoredClass",
+     "version": "1.3.1",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "ZFavoredClass.Main.Load",
+     "mvid": "3efd38e7-8682-4b4d-8d53-e368a3664919",
+     "sha256": "dcd3adf98d1a04c30d772381e7c56ce4beff35a98bcea165aff206a2f0aac26c"
+    }
+   ],
+   "steps": [
+    {
+     "step": "kmgDeedLifecycle[craftedStashSetup](craftedStashSetup)",
+     "status": "Done",
+     "failure": null
+    },
+    {
+     "step": "saveGame[kmgstash]",
+     "status": "Done",
+     "failure": null
+    }
+   ],
+   "observations": {
+    "kmgDeedLifecycle_craftedStashSetup": {
+     "script": "craftedStashSetup",
+     "gameMode": "Default",
+     "turnBasedSetting": false,
+     "stash": [
+      "a303d71d244640959827e9464df5a867",
+      "a303d71d244640959827e9464df5a867"
+     ],
+     "ground": [
+      "a303d71d244640959827e9464df5a867",
+      "a303d71d244640959827e9464df5a867"
+     ],
+     "places": [
+      0,
+      1,
+      0
+     ],
+     "pausesLifted": 0,
+     "gameModeAtEnd": "Pause",
+     "findings": [],
+     "turnBasedCombat": false
+    }
+   },
+   "sources": {
+    "launch-summary.json": "af290969af577d6489ce27c08efa11e78d4aef58ce90fdcd236337170199e935",
+    "harness/loader-identity.json": "a89d6e28520bbc5e53679812139dbd67697772c21207198994ca270e5d1df749",
+    "harness/harness-result.json": "48e76ad5b410e1c16d3b567585d91d06573ece9d1a5c51c04e142ec68d7182ec"
+   }
+  },
+  {
+   "launch": "03-stored-projects-fresh-load",
+   "verdict": "FAIL",
+   "seconds": 145,
+   "problems": [
+    "harness: kmgDeedLifecycle[craftedStashCheck](craftedStashCheck): System.NullReferenceException: Object reference not set to an instance of an object\r\n  at KmgLoaderCompatHarness.DeedLifecycleProbe.Tokens (Kingmaker.Items.ItemEntityWeapon item) [0x00006] in <9cfa68a80fd04975b742c89206dd602d>:0 \r\n  at KmgLoaderCompatHarness.DeedLifecycleProbe+<CraftedStashCheck>d__250.MoveNext () [0x00176] in <9cfa68a80fd04975b742c89206dd602d>:0 \r\n  at KmgLoaderCompatHarness.DeedLifecycleProbe.Step () [0x042d8] in <9cfa68a80fd04975b742c89206dd602d>:0 "
+   ],
+   "loader": {
+    "unityModManager": "0.32.4.0",
+    "harmony12": "1.2.0.1",
+    "harmony2": [
+     "2.3.6.0"
+    ]
+   },
+   "modsInLoadOrder": [
+    {
+     "id": "CallOfTheWild",
+     "version": "1.14.4c-2.1",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "CallOfTheWild.Main.Load",
+     "mvid": "8caab254-aacf-4811-8093-44b9184e6e53",
+     "sha256": "4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915"
+    },
+    {
+     "id": "CraftMagicItems",
+     "version": "2.1.0",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "CraftMagicItems.Main.Load",
+     "mvid": "0044a45b-3bca-439e-86c5-a6aa4d42855e",
+     "sha256": "4ae2da61470350b31beef162717a604c9ccd322f66193917944ea4a9596e392d"
+    },
+    {
+     "id": "KingmakerGunslinger",
+     "version": "0.0.223",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "KingmakerGunslinger.Main.Load",
+     "mvid": "60aaeaf6-8a96-4c53-aba5-e32981db5ad3",
+     "sha256": "4f50031dcae1d8ed30fcbc4a74666a749869c9f4f745f3491b9a0b3d9acc9c98"
+    },
+    {
+     "id": "KmgLoaderCompatHarness",
+     "version": "0.1.0",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "KmgLoaderCompatHarness.HarnessMain.Load",
+     "mvid": "9cfa68a8-0fd0-4975-b742-c89206dd602d",
+     "sha256": "98512fe7d7ae99f3db5c1b6ae5e7e14140ec7c1f22b4059cc4584995f06d8c34"
+    },
+    {
+     "id": "ZFavoredClass",
+     "version": "1.3.1",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "ZFavoredClass.Main.Load",
+     "mvid": "3efd38e7-8682-4b4d-8d53-e368a3664919",
+     "sha256": "dcd3adf98d1a04c30d772381e7c56ce4beff35a98bcea165aff206a2f0aac26c"
+    }
+   ],
+   "steps": [
+    {
+     "step": "expectLoadedFrom[loaded-from-kmgstash](kmgstash)",
+     "status": "Done",
+     "failure": null
+    },
+    {
+     "step": "kmgDeedLifecycle[craftedStashCheck](craftedStashCheck)",
+     "status": "Failed",
+     "failure": "System.NullReferenceException: Object reference not set to an instance of an object\r\n  at KmgLoaderCompatHarness.DeedLifecycleProbe.Tokens (Kingmaker.Items.ItemEntityWeapon item) [0x00006] in <9cfa68a80fd04975b742c89206dd602d>:0 \r\n  at KmgLoaderCompatHarness.DeedLifecycleProbe+<CraftedStashCheck>d__250.MoveNext () [0x00176] in <9cfa68a80fd04975b742c89206dd602d>:0 \r\n  at KmgLoaderCompatHarness.DeedLifecycleProbe.Step () [0x042d8] in <9cfa68a80fd04975b742c89206dd602d>:0 "
+    }
+   ],
+   "observations": {
+    "kmgDeedLifecycle_craftedStashCheck": {
+     "script": "craftedStashCheck",
+     "gameMode": "Default",
+     "turnBasedSetting": false,
+     "loaded": {
+      "place": 1,
+      "tokens": 1
+     },
+     "pausesLifted": 0,
+     "gameModeAtEnd": "Pause",
+     "findings": [],
+     "turnBasedCombat": false
+    }
+   },
+   "sources": {
+    "launch-summary.json": "0a7fec518f0da42a59e99edaeb7f45bad96255775c6105ddbde4e07a75835101",
+    "harness/loader-identity.json": "baa829aba2c4cf5b72604758a5b8f75dac313aaa1f032af363bea35a509b94ed",
+    "harness/harness-result.json": "a9d16666103624ca2bcef9bc1e9a5d9d5bbf92af72b7da7cf9097176153cb4c7"
+   }
+  },
+  {
+   "launch": "04-changed-provider",
+   "verdict": "FAIL",
+   "seconds": 155,
+   "problems": [
+    "harness: kmgDeedLifecycle[craftedMissingMembers](craftedMissingMembers): System.NullReferenceException: Object reference not set to an instance of an object\r\n  at KmgLoaderCompatHarness.DeedLifecycleProbe.Tokens (Kingmaker.Items.ItemEntityWeapon item) [0x00006] in <9cfa68a80fd04975b742c89206dd602d>:0 \r\n  at KmgLoaderCompatHarness.DeedLifecycleProbe+<CraftedMissingMembers>d__382.MoveNext () [0x00a91] in <9cfa68a80fd04975b742c89206dd602d>:0 \r\n  at KmgLoaderCompatHarness.DeedLifecycleProbe.Step () [0x042d8] in <9cfa68a80fd04975b742c89206dd602d>:0 ",
+    "log lacks '[projects.unguarded]'"
+   ],
+   "loader": {
+    "unityModManager": "0.32.4.0",
+    "harmony12": "1.2.0.1",
+    "harmony2": [
+     "2.3.6.0"
+    ]
+   },
+   "modsInLoadOrder": [
+    {
+     "id": "CallOfTheWild",
+     "version": "1.14.4c-2.1",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "CallOfTheWild.Main.Load",
+     "mvid": "8caab254-aacf-4811-8093-44b9184e6e53",
+     "sha256": "4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915"
+    },
+    {
+     "id": "CraftMagicItems",
+     "version": "2.1.0",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "CraftMagicItems.Main.Load",
+     "mvid": "0044a45b-3bca-439e-86c5-a6aa4d42855e",
+     "sha256": "4ae2da61470350b31beef162717a604c9ccd322f66193917944ea4a9596e392d"
+    },
+    {
+     "id": "KingmakerGunslinger",
+     "version": "0.0.223",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "KingmakerGunslinger.Main.Load",
+     "mvid": "60aaeaf6-8a96-4c53-aba5-e32981db5ad3",
+     "sha256": "4f50031dcae1d8ed30fcbc4a74666a749869c9f4f745f3491b9a0b3d9acc9c98"
+    },
+    {
+     "id": "KmgLoaderCompatHarness",
+     "version": "0.1.0",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "KmgLoaderCompatHarness.HarnessMain.Load",
+     "mvid": "9cfa68a8-0fd0-4975-b742-c89206dd602d",
+     "sha256": "98512fe7d7ae99f3db5c1b6ae5e7e14140ec7c1f22b4059cc4584995f06d8c34"
+    },
+    {
+     "id": "ZFavoredClass",
+     "version": "1.3.1",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "ZFavoredClass.Main.Load",
+     "mvid": "3efd38e7-8682-4b4d-8d53-e368a3664919",
+     "sha256": "dcd3adf98d1a04c30d772381e7c56ce4beff35a98bcea165aff206a2f0aac26c"
+    }
+   ],
+   "steps": [
+    {
+     "step": "kmgDeedLifecycle[craftedPublication](craftedPublication)",
+     "status": "Done",
+     "failure": null
+    },
+    {
+     "step": "kmgDeedLifecycle[craftedMissingMembers](craftedMissingMembers)",
+     "status": "Failed",
+     "failure": "System.NullReferenceException: Object reference not set to an instance of an object\r\n  at KmgLoaderCompatHarness.DeedLifecycleProbe.Tokens (Kingmaker.Items.ItemEntityWeapon item) [0x00006] in <9cfa68a80fd04975b742c89206dd602d>:0 \r\n  at KmgLoaderCompatHarness.DeedLifecycleProbe+<CraftedMissingMembers>d__382.MoveNext () [0x00a91] in <9cfa68a80fd04975b742c89206dd602d>:0 \r\n  at KmgLoaderCompatHarness.DeedLifecycleProbe.Step () [0x042d8] in <9cfa68a80fd04975b742c89206dd602d>:0 "
+    },
+    {
+     "step": "kmgDeedLifecycle[craftedProviderOffNextStart](craftedProviderOffNextStart)",
+     "status": "Done",
+     "failure": null
+    }
+   ],
+   "observations": {
+    "kmgDeedLifecycle_craftedPublication": {
+     "script": "craftedPublication",
+     "gameMode": "Default",
+     "turnBasedSetting": false,
+     "complete": "7a72b0ff:18/18/1/88/302",
+     "withoutThisMod": "16e078d9:15/15/1/80/301",
+     "afterConflict": {
+      "status": {
+       "state": "Incompatible",
+       "types": 0,
+       "bases": 0,
+       "recipes": 0
+      },
+      "graph": "b147f4ca:15/15/1/81/302",
+      "foreignBase": true,
+      "reliableRecipes": 1
+     },
+     "retry": {
+      "status": {
+       "state": "Active",
+       "types": 3,
+       "bases": 7,
+       "recipes": 50
+      },
+      "graph": "7a72b0ff:18/18/1/88/302"
+     },
+     "pausesLifted": 0,
+     "gameModeAtEnd": "Default",
+     "findings": [],
+     "turnBasedCombat": false
+    },
+    "kmgDeedLifecycle_craftedMissingMembers": {
+     "script": "craftedMissingMembers",
+     "gameMode": "Pause",
+     "turnBasedSetting": false,
+     "as installed": {
+      "projectsOff": null,
+      "upgradesOff": null,
+      "reforgeOff": null,
+      "transmuteOff": null,
+      "shown": "active"
+     },
+     "complete 0": {
+      "support": {
+       "projectsOff": null,
+       "upgradesOff": null,
+       "reforgeOff": null,
+       "transmuteOff": null,
+       "shown": "active"
+      }
+     },
+     "pausesLifted": 0,
+     "gameModeAtEnd": "Pause",
+     "findings": [],
+     "turnBasedCombat": false
+    },
+    "kmgDeedLifecycle_craftedProviderOffNextStart": {
+     "script": "craftedProviderOffNextStart",
+     "gameMode": "Pause",
+     "turnBasedSetting": false,
+     "provider": "CraftMagicItems",
+     "pausesLifted": 0,
+     "gameModeAtEnd": "Pause",
+     "findings": [],
+     "turnBasedCombat": false
+    }
+   },
+   "sources": {
+    "launch-summary.json": "ff0b5b18795d0fdc5c3e7f294bf7d4076fb0c653c1883784eead5af8d5487ab9",
+    "harness/loader-identity.json": "a73e32b37a85c95e3702682910cd4bd590f67782f21eeada1e6b18c8dcf92bca",
+    "harness/harness-result.json": "6f943218b53812170d23404e7857bc039a0e8424fbd3869afdc8ea5d0982f70c"
+   }
+  },
+  {
+   "launch": "05-provider-off-at-start",
+   "verdict": "PASS",
+   "seconds": 150,
+   "problems": [],
+   "loader": {
+    "unityModManager": "0.32.4.0",
+    "harmony12": "1.2.0.1",
+    "harmony2": [
+     "2.3.6.0"
+    ]
+   },
+   "modsInLoadOrder": [
+    {
+     "id": "CallOfTheWild",
+     "version": "1.14.4c-2.1",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "CallOfTheWild.Main.Load",
+     "mvid": "8caab254-aacf-4811-8093-44b9184e6e53",
+     "sha256": "4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915"
+    },
+    {
+     "id": "CraftMagicItems",
+     "version": "2.1.0",
+     "active": false,
+     "loaded": false,
+     "errorOnLoading": false,
+     "entryMethod": "CraftMagicItems.Main.Load",
+     "mvid": null,
+     "sha256": null
+    },
+    {
+     "id": "KingmakerGunslinger",
+     "version": "0.0.223",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "KingmakerGunslinger.Main.Load",
+     "mvid": "60aaeaf6-8a96-4c53-aba5-e32981db5ad3",
+     "sha256": "4f50031dcae1d8ed30fcbc4a74666a749869c9f4f745f3491b9a0b3d9acc9c98"
+    },
+    {
+     "id": "KmgLoaderCompatHarness",
+     "version": "0.1.0",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "KmgLoaderCompatHarness.HarnessMain.Load",
+     "mvid": "9cfa68a8-0fd0-4975-b742-c89206dd602d",
+     "sha256": "98512fe7d7ae99f3db5c1b6ae5e7e14140ec7c1f22b4059cc4584995f06d8c34"
+    },
+    {
+     "id": "ZFavoredClass",
+     "version": "1.3.1",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "ZFavoredClass.Main.Load",
+     "mvid": "3efd38e7-8682-4b4d-8d53-e368a3664919",
+     "sha256": "dcd3adf98d1a04c30d772381e7c56ce4beff35a98bcea165aff206a2f0aac26c"
+    }
+   ],
+   "steps": [
+    {
+     "step": "kmgDeedLifecycle[craftedLateEnable](craftedLateEnable)",
+     "status": "Done",
+     "failure": null
+    }
+   ],
+   "observations": {
+    "kmgDeedLifecycle_craftedLateEnable": {
+     "script": "craftedLateEnable",
+     "gameMode": "Default",
+     "turnBasedSetting": false,
+     "offAtStart": {
+      "enabled": false,
+      "active": false,
+      "loaded": false,
+      "patched": false,
+      "status": {
+       "state": "InstalledDisabled",
+       "types": 0,
+       "bases": 0,
+       "recipes": 0
+      }
+     },
+     "reportedError": {
+      "patched": false,
+      "status": {
+       "state": "ProviderFailed",
+       "types": 0,
+       "bases": 0,
+       "recipes": 0
+      }
+     },
+     "switchedOn": {
+      "active": true,
+      "loaded": true,
+      "error": false,
+      "patched": true,
+      "status": {
+       "state": "Active",
+       "types": 3,
+       "bases": 7,
+       "recipes": 50
+      }
+     },
+     "graph": "7a72b0ff:18/18/1/88/302",
+     "upgrade": {
+      "tokens": [
+       "c11a8965dbdd43f08080f4dc51a29113"
+      ],
+      "load": "LooseBasic",
+      "condition": "Normal",
+      "infusion": null,
+      "owner": null
+     },
+     "pausesLifted": 1,
+     "gameModeAtEnd": "Default",
+     "findings": [],
+     "turnBasedCombat": false
+    }
+   },
+   "sources": {
+    "launch-summary.json": "b312ca8292d740453498e62d63e6924ef03250af361bc9ec94c111e51f69e0a8",
+    "harness/loader-identity.json": "e4320084d212c18d2d7c5e64d22c924cfd28eaac96627b38d183352b58aef87f",
+    "harness/harness-result.json": "227fbc29ad4b705ac7bbdde014f56f1709421056c37c574a1134fc86e7031498"
+   }
+  }
+ ]
+}

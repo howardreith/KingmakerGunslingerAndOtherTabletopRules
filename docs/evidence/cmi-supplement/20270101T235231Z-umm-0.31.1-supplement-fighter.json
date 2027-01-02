@@ -1,0 +1,6692 @@
+{
+ "session": "20270101T235231Z-umm-0.31.1-supplement-fighter",
+ "status": "FAIL",
+ "machine": "DATA",
+ "sourceSha256": "1b148d3efcb1febfeb45078219bf8df45066b72afde5fe09503e72499ae326be",
+ "kmtest": null,
+ "candidate": {
+  "mode": "development",
+  "version": "0.0.223",
+  "producerCommit": "edcae03f4b6b95801b4e950cb00c9c71e7124dd7",
+  "packageSha256": "60b0dd358cedb3396ef1003783d73cd4cbe57457a8ac24dc5efbcc6d768c0b69",
+  "dllSha256": "35f534f359e64b76cafa6eb4a62d27c64fc9e27a6aedf830e1f2ce2f5497ee8d",
+  "dllMvid": "cdf5f524-5bbb-4412-a7a6-4c52d62fb798"
+ },
+ "stagedMods": {
+  "CallOfTheWild": {
+   "version": "1.14.4c-2.1",
+   "dllSha256": "4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915"
+  },
+  "ZFavoredClass": {
+   "version": "1.3.1",
+   "dllSha256": "dcd3adf98d1a04c30d772381e7c56ce4beff35a98bcea165aff206a2f0aac26c"
+  },
+  "CraftMagicItemsSupplement": {
+   "version": "1.2.0",
+   "dllSha256": "9e11c57215ea2cd027b6983e00ff6506b4f135b8699f1e08a548f2e110f01d9f"
+  },
+  "KingmakerGunslinger": {
+   "dllSha256": "35f534f359e64b76cafa6eb4a62d27c64fc9e27a6aedf830e1f2ce2f5497ee8d"
+  },
+  "KmgLoaderCompatHarness": {
+   "dllSha256": "52b55ea7faaad4ef5714c9468c1bd2ef964c87ac8035696c188f98b4bcbff19e"
+  }
+ },
+ "loader": {
+  "unityModManager": "0.31.1",
+  "harmony": "2.3.1.1",
+  "files": {
+   "0Harmony-1.2.dll": "e6bf807993cace95c4c45d126fe2f85a10346bec4f3ee589cb7e63138072312d",
+   "0Harmony.dll": "5f7ad0df1eb08e81f66d4006d3a9e5cb40fc05e381f36d7bd0513f334f6a251f",
+   "0Harmony12.dll": "aa1cd48317254985d8b700cc74953477d1b40c3022ce9aa4c95ed2b8327e1292",
+   "Config.xml": "12d1609e57ac027e1635df01b3af41318b9c8685e2f7a262cb504542288466a1",
+   "dnlib.dll": "54c7968cfbdda0e9fddfa0f844d2dbef3bb3a5a4d2d7462d5413eac3fd0614ca",
+   "UnityModManager.dll": "2e038ff23ab01d538dfef792096e1f5c04802d1edac3660db20d0d54c167c2c4",
+   "UnityModManager.xml": "ba4af8d434406d027ff8c4b6abce6898a0dba2f86b668bd242471880e3545d16",
+   "winhttp.dll": "7e90398dd7154b41f76e0524aedb795a7bcbe2ed9a14e4ceee214235aa04e442",
+   "doorstop_config.ini": "ba2b102a596ac7da571bbf5f22af49abdaac517b35d67a7da759371be309c9f4"
+  }
+ },
+ "restoration": {
+  "runtimeLease": "runtime-20270101T235244Z-71211c90df4e467e9180586b7c36afad",
+  "transactionId": "64bf74b2ced6447abe5aa5a7fc961b59",
+  "ownership": "completed",
+  "registryRestored": true,
+  "ownerIntegrity": "verified",
+  "ownerSavesUnchanged": true,
+  "ownerInstallUnchanged": true,
+  "transactionSucceeded": true,
+  "hostConflict": null
+ },
+ "launches": [
+  {
+   "launch": "01-reforged-guns-fighter",
+   "verdict": "FAIL",
+   "seconds": 309,
+   "problems": [
+    "harness: kmgDeedLifecycle[fighterFirearmOrdnance](fighterFirearmOrdnance): flare cartridge shot: ec42507d-a783-4849-85bf-0a8e0461baff|primary|0: attack bonus 79 -> 81"
+   ],
+   "loader": {
+    "unityModManager": "0.31.1.0",
+    "harmony12": "1.2.0.1",
+    "harmony2": [
+     "2.3.1.1"
+    ]
+   },
+   "modsInLoadOrder": [
+    {
+     "id": "CallOfTheWild",
+     "version": "1.14.4c-2.1",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "CallOfTheWild.Main.Load",
+     "mvid": "8caab254-aacf-4811-8093-44b9184e6e53",
+     "sha256": "4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915"
+    },
+    {
+     "id": "CraftMagicItemsSupplement",
+     "version": "1.2.0",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "CraftMagicItems.Main.Load",
+     "mvid": "5d7629a9-8a07-4052-8201-4144da35dd0c",
+     "sha256": "9e11c57215ea2cd027b6983e00ff6506b4f135b8699f1e08a548f2e110f01d9f"
+    },
+    {
+     "id": "KingmakerGunslinger",
+     "version": "0.0.223",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "KingmakerGunslinger.Main.Load",
+     "mvid": "cdf5f524-5bbb-4412-a7a6-4c52d62fb798",
+     "sha256": "35f534f359e64b76cafa6eb4a62d27c64fc9e27a6aedf830e1f2ce2f5497ee8d"
+    },
+    {
+     "id": "KmgLoaderCompatHarness",
+     "version": "0.1.0",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "KmgLoaderCompatHarness.HarnessMain.Load",
+     "mvid": "b6f72642-9eb2-4734-aabf-94bbe90b74e3",
+     "sha256": "52b55ea7faaad4ef5714c9468c1bd2ef964c87ac8035696c188f98b4bcbff19e"
+    },
+    {
+     "id": "ZFavoredClass",
+     "version": "1.3.1",
+     "active": true,
+     "loaded": true,
+     "errorOnLoading": false,
+     "entryMethod": "ZFavoredClass.Main.Load",
+     "mvid": "3efd38e7-8682-4b4d-8d53-e368a3664919",
+     "sha256": "dcd3adf98d1a04c30d772381e7c56ce4beff35a98bcea165aff206a2f0aac26c"
+    }
+   ],
+   "steps": [
+    {
+     "step": "kmgDeedLifecycle[fighterFirearmBonuses](fighterFirearmBonuses)",
+     "status": "Done",
+     "failure": null
+    },
+    {
+     "step": "kmgDeedLifecycle[fighterFirearmGloves](fighterFirearmGloves)",
+     "status": "Done",
+     "failure": null
+    },
+    {
+     "step": "kmgDeedLifecycle[fighterFirearmShots](fighterFirearmShots)",
+     "status": "Done",
+     "failure": null
+    },
+    {
+     "step": "kmgDeedLifecycle[fighterFirearmOrdnance](fighterFirearmOrdnance)",
+     "status": "Failed",
+     "failure": "flare cartridge shot: ec42507d-a783-4849-85bf-0a8e0461baff|primary|0: attack bonus 79 -> 81"
+    }
+   ],
+   "observations": {
+    "kmgDeedLifecycle_fighterFirearmBonuses": {
+     "script": "fighterFirearmBonuses",
+     "gameMode": "Default",
+     "turnBasedSetting": false,
+     "coverage": {
+      "covered": [
+       "KMG_EarlyPistol_Item",
+       "KMG_EarlyMusket_Item",
+       "KMG_EarlyBlunderbuss_Item",
+       "KMG_PistolPlus1_Item",
+       "KMG_MusketPlus1_Item",
+       "KMG_BlunderbussPlus1_Item",
+       "KMG_DuelistsRebuttal_Item",
+       "KMG_RiverKingsMeasure_Item",
+       "KMG_IrovettisOvation_Item",
+       "KMG_TheLastWord_Item",
+       "KMG_WatchAtWorldsEnd_Item",
+       "KMG_Roadwarden_Item",
+       "KMG_DeadReckoning_Item",
+       "KMG_PistolPlus2_Item",
+       "KMG_PistolPlus3_Item",
+       "KMG_PistolPlus4_Item",
+       "KMG_PistolPlus5_Item",
+       "KMG_ReliablePistolPlus1_Item",
+       "KMG_ReliablePistolPlus2_Item",
+       "KMG_ReliablePistolPlus3_Item",
+       "KMG_ReliablePistolPlus4_Item",
+       "KMG_ReliablePistolPlus5_Item",
+       "KMG_MusketPlus2_Item",
+       "KMG_MusketPlus3_Item",
+       "KMG_MusketPlus4_Item",
+       "KMG_MusketPlus5_Item",
+       "KMG_ReliableMusketPlus1_Item",
+       "KMG_ReliableMusketPlus2_Item",
+       "KMG_ReliableMusketPlus3_Item",
+       "KMG_ReliableMusketPlus4_Item",
+       "KMG_ReliableMusketPlus5_Item",
+       "KMG_BlunderbussPlus2_Item",
+       "KMG_BlunderbussPlus3_Item",
+       "KMG_BlunderbussPlus4_Item",
+       "KMG_BlunderbussPlus5_Item",
+       "KMG_ReliableBlunderbussPlus1_Item",
+       "KMG_ReliableBlunderbussPlus2_Item",
+       "KMG_ReliableBlunderbussPlus3_Item",
+       "KMG_ReliableBlunderbussPlus4_Item",
+       "KMG_ReliableBlunderbussPlus5_Item"
+      ],
+      "craftedCovered": [
+       "KMG_EarlyPistol_Item(Clone)",
+       "KMG_EarlyMusket_Item(Clone)",
+       "KMG_EarlyBlunderbuss_Item(Clone)"
+      ],
+      "checked": 2333,
+      "markers0": false,
+      "markers2": false
+     },
+     "matrix": {
+      "0/0": {
+       "KMG_EarlyPistol_Item(Clone)": {
+        "attack": 15,
+        "damage": 1,
+        "dice": "1d8",
+        "trainingRank": 0,
+        "edge": 20,
+        "damageStat": null
+       },
+       "KMG_EarlyMusket_Item(Clone)": {
+        "attack": 15,
+        "damage": 1,
+        "dice": "1d12",
+        "trainingRank": 0,
+        "edge": 20,
+        "damageStat": null
+       },
+       "KMG_EarlyBlunderbuss_Item(Clone)": {
+        "attack": 15,
+        "damage": 1,
+        "dice": "1d8",
+        "trainingRank": 0,
+        "edge": 20,
+        "damageStat": null
+       },
+       "StandardLightCrossbow": {
+        "attack": 14,
+        "damage": 0,
+        "dice": "1d8",
+        "trainingRank": 0,
+        "edge": 19,
+        "damageStat": null
+       },
+       "StandardHeavyCrossbow": {
+        "attack": 14,
+        "damage": 0,
+        "dice": "1d10",
+        "trainingRank": 0,
+        "edge": 19,
+        "damageStat": null
+       },
+       "KMG_EasternWeapons_Nodachi_ColdIron_Item": {
+        "attack": 12,
+        "damage": 3,
+        "dice": "1d10",
+        "trainingRank": 0,
+        "edge": 18,
+        "damageStat": "Strength"
+       }
+      },
+      "0/1": {
+       "KMG_EarlyPistol_Item(Clone)": {
+        "attack": 15,
+        "damage": 1,
+        "dice": "1d8",
+        "trainingRank": 0,
+        "edge": 20,
+        "damageStat": null
+       },
+       "KMG_EarlyMusket_Item(Clone)": {
+        "attack": 15,
+        "damage": 1,
+        "dice": "1d12",
+        "trainingRank": 0,
+        "edge": 20,
+        "damageStat": null
+       },
+       "KMG_EarlyBlunderbuss_Item(Clone)": {
+        "attack": 15,
+        "damage": 1,
+        "dice": "1d8",
+        "trainingRank": 0,
+        "edge": 20,
+        "damageStat": null
+       },
+       "StandardLightCrossbow": {
+        "attack": 15,
+        "damage": 1,
+        "dice": "1d8",
+        "trainingRank": 1,
+        "edge": 19,
+        "damageStat": null
+       },
+       "StandardHeavyCrossbow": {
+        "attack": 15,
+        "damage": 1,
+        "dice": "1d10",
+        "trainingRank": 1,
+        "edge": 19,
+        "damageStat": null
+       },
+       "KMG_EasternWeapons_Nodachi_ColdIron_Item": {
+        "attack": 12,
+        "damage": 3,
+        "dice": "1d10",
+        "trainingRank": 0,
+        "edge": 18,
+        "damageStat": "Strength"
+       }
+      },
+      "1/0": {
+       "KMG_EarlyPistol_Item(Clone)": {
+        "attack": 16,
+        "damage": 2,
+        "dice": "1d8",
+        "trainingRank": 1,
+        "edge": 20,
+        "damageStat": null
+       },
+       "KMG_EarlyMusket_Item(Clone)": {
+        "attack": 16,
+        "damage": 2,
+        "dice": "1d12",
+        "trainingRank": 1,
+        "edge": 20,
+        "damageStat": null
+       },
+       "KMG_EarlyBlunderbuss_Item(Clone)": {
+        "attack": 16,
+        "damage": 2,
+        "dice": "1d8",
+        "trainingRank": 1,
+        "edge": 20,
+        "damageStat": null
+       },
+       "StandardLightCrossbow": {
+        "attack": 14,
+        "damage": 0,
+        "dice": "1d8",
+        "trainingRank": 0,
+        "edge": 19,
+        "damageStat": null
+       },
+       "StandardHeavyCrossbow": {
+        "attack": 14,
+        "damage": 0,
+        "dice": "1d10",
+        "trainingRank": 0,
+        "edge": 19,
+        "damageStat": null
+       },
+       "KMG_EasternWeapons_Nodachi_ColdIron_Item": {
+        "attack": 12,
+        "damage": 3,
+        "dice": "1d10",
+        "trainingRank": 0,
+        "edge": 18,
+        "damageStat": "Strength"
+       }
+      },
+      "1/1": {
+       "KMG_EarlyPistol_Item(Clone)": {
+        "attack": 16,
+        "damage": 2,
+        "dice": "1d8",
+        "trainingRank": 1,
+        "edge": 20,
+        "damageStat": null
+       },
+       "KMG_EarlyMusket_Item(Clone)": {
+        "attack": 16,
+        "damage": 2,
+        "dice": "1d12",
+        "trainingRank": 1,
+        "edge": 20,
+        "damageStat": null
+       },
+       "KMG_EarlyBlunderbuss_Item(Clone)": {
+        "attack": 16,
+        "damage": 2,
+        "dice": "1d8",
+        "trainingRank": 1,
+        "edge": 20,
+        "damageStat": null
+       },
+       "StandardLightCrossbow": {
+        "attack": 15,
+        "damage": 1,
+        "dice": "1d8",
+        "trainingRank": 1,
+        "edge": 19,
+        "damageStat": null
+       },
+       "StandardHeavyCrossbow": {
+        "attack": 15,
+        "damage": 1,
+        "dice": "1d10",
+        "trainingRank": 1,
+        "edge": 19,
+        "damageStat": null
+       },
+       "KMG_EasternWeapons_Nodachi_ColdIron_Item": {
+        "attack": 12,
+        "damage": 3,
+        "dice": "1d10",
+        "trainingRank": 0,
+        "edge": 18,
+        "damageStat": "Strength"
+       }
+      },
+      "1/3": {
+       "KMG_EarlyPistol_Item(Clone)": {
+        "attack": 16,
+        "damage": 2,
+        "dice": "1d8",
+        "trainingRank": 1,
+        "edge": 20,
+        "damageStat": null
+       },
+       "KMG_EarlyMusket_Item(Clone)": {
+        "attack": 16,
+        "damage": 2,
+        "dice": "1d12",
+        "trainingRank": 1,
+        "edge": 20,
+        "damageStat": null
+       },
+       "KMG_EarlyBlunderbuss_Item(Clone)": {
+        "attack": 16,
+        "damage": 2,
+        "dice": "1d8",
+        "trainingRank": 1,
+        "edge": 20,
+        "damageStat": null
+       },
+       "StandardLightCrossbow": {
+        "attack": 17,
+        "damage": 3,
+        "dice": "1d8",
+        "trainingRank": 3,
+        "edge": 19,
+        "damageStat": null
+       },
+       "StandardHeavyCrossbow": {
+        "attack": 17,
+        "damage": 3,
+        "dice": "1d10",
+        "trainingRank": 3,
+        "edge": 19,
+        "damageStat": null
+       },
+       "KMG_EasternWeapons_Nodachi_ColdIron_Item": {
+        "attack": 12,
+        "damage": 3,
+        "dice": "1d10",
+        "trainingRank": 0,
+        "edge": 18,
+        "damageStat": "Strength"
+       }
+      },
+      "3/1": {
+       "KMG_EarlyPistol_Item(Clone)": {
+        "attack": 18,
+        "damage": 4,
+        "dice": "1d8",
+        "trainingRank": 3,
+        "edge": 20,
+        "damageStat": null
+       },
+       "KMG_EarlyMusket_Item(Clone)": {
+        "attack": 18,
+        "damage": 4,
+        "dice": "1d12",
+        "trainingRank": 3,
+        "edge": 20,
+        "damageStat": null
+       },
+       "KMG_EarlyBlunderbuss_Item(Clone)": {
+        "attack": 18,
+        "damage": 4,
+        "dice": "1d8",
+        "trainingRank": 3,
+        "edge": 20,
+        "damageStat": null
+       },
+       "StandardLightCrossbow": {
+        "attack": 15,
+        "damage": 1,
+        "dice": "1d8",
+        "trainingRank": 1,
+        "edge": 19,
+        "damageStat": null
+       },
+       "StandardHeavyCrossbow": {
+        "attack": 15,
+        "damage": 1,
+        "dice": "1d10",
+        "trainingRank": 1,
+        "edge": 19,
+        "damageStat": null
+       },
+       "KMG_EasternWeapons_Nodachi_ColdIron_Item": {
+        "attack": 12,
+        "damage": 3,
+        "dice": "1d10",
+        "trainingRank": 0,
+        "edge": 18,
+        "damageStat": "Strength"
+       }
+      },
+      "4/0": {
+       "KMG_EarlyPistol_Item(Clone)": {
+        "attack": 19,
+        "damage": 5,
+        "dice": "1d8",
+        "trainingRank": 4,
+        "edge": 20,
+        "damageStat": null
+       },
+       "KMG_EarlyMusket_Item(Clone)": {
+        "attack": 19,
+        "damage": 5,
+        "dice": "1d12",
+        "trainingRank": 4,
+        "edge": 20,
+        "damageStat": null
+       },
+       "KMG_EarlyBlunderbuss_Item(Clone)": {
+        "attack": 19,
+        "damage": 5,
+        "dice": "1d8",
+        "trainingRank": 4,
+        "edge": 20,
+        "damageStat": null
+       },
+       "StandardLightCrossbow": {
+        "attack": 14,
+        "damage": 0,
+        "dice": "1d8",
+        "trainingRank": 0,
+        "edge": 19,
+        "damageStat": null
+       },
+       "StandardHeavyCrossbow": {
+        "attack": 14,
+        "damage": 0,
+        "dice": "1d10",
+        "trainingRank": 0,
+        "edge": 19,
+        "damageStat": null
+       },
+       "KMG_EasternWeapons_Nodachi_ColdIron_Item": {
+        "attack": 12,
+        "damage": 3,
+        "dice": "1d10",
+        "trainingRank": 0,
+        "edge": 18,
+        "damageStat": "Strength"
+       }
+      }
+     },
+     "testMusket": {
+      "0/0": {
+       "test": {
+        "attack": 14,
+        "damage": 0,
+        "dice": "1d10",
+        "trainingRank": 0,
+        "edge": 19,
+        "damageStat": null
+       },
+       "production": {
+        "attack": 14,
+        "damage": 1,
+        "dice": "1d12",
+        "trainingRank": 0,
+        "edge": 20,
+        "damageStat": null
+       },
+       "battered": {
+        "attack": 14,
+        "damage": 1,
+        "dice": "1d12",
+        "trainingRank": 0,
+        "edge": 20,
+        "damageStat": null
+       }
+      },
+      "3/0": {
+       "test": {
+        "attack": 14,
+        "damage": 0,
+        "dice": "1d10",
+        "trainingRank": 0,
+        "edge": 19,
+        "damageStat": null
+       },
+       "production": {
+        "attack": 17,
+        "damage": 4,
+        "dice": "1d12",
+        "trainingRank": 3,
+        "edge": 20,
+        "damageStat": null
+       },
+       "battered": {
+        "attack": 17,
+        "damage": 4,
+        "dice": "1d12",
+        "trainingRank": 3,
+        "edge": 20,
+        "damageStat": null
+       }
+      },
+      "0/3": {
+       "test": {
+        "attack": 14,
+        "damage": 0,
+        "dice": "1d10",
+        "trainingRank": 0,
+        "edge": 19,
+        "damageStat": null
+       },
+       "production": {
+        "attack": 14,
+        "damage": 1,
+        "dice": "1d12",
+        "trainingRank": 0,
+        "edge": 20,
+        "damageStat": null
+       },
+       "battered": {
+        "attack": 14,
+        "damage": 1,
+        "dice": "1d12",
+        "trainingRank": 0,
+        "edge": 20,
+        "damageStat": null
+       }
+      },
+      "3/3": {
+       "test": {
+        "attack": 14,
+        "damage": 0,
+        "dice": "1d10",
+        "trainingRank": 0,
+        "edge": 19,
+        "damageStat": null
+       },
+       "production": {
+        "attack": 17,
+        "damage": 4,
+        "dice": "1d12",
+        "trainingRank": 3,
+        "edge": 20,
+        "damageStat": null
+       },
+       "battered": {
+        "attack": 17,
+        "damage": 4,
+        "dice": "1d12",
+        "trainingRank": 3,
+        "edge": 20,
+        "damageStat": null
+       }
+      }
+     },
+     "gloves": {
+      "worn without training": {
+       "KMG_EarlyPistol_Item(Clone)": {
+        "attack": 15,
+        "damage": 1,
+        "dice": "1d8",
+        "trainingRank": 0,
+        "edge": 20,
+        "damageStat": null
+       },
+       "KMG_EarlyMusket_Item(Clone)": {
+        "attack": 15,
+        "damage": 1,
+        "dice": "1d12",
+        "trainingRank": 0,
+        "edge": 20,
+        "damageStat": null
+       },
+       "KMG_EarlyBlunderbuss_Item(Clone)": {
+        "attack": 15,
+        "damage": 1,
+        "dice": "1d8",
+        "trainingRank": 0,
+        "edge": 20,
+        "damageStat": null
+       },
+       "StandardLightCrossbow": {
+        "attack": 14,
+        "damage": 0,
+        "dice": "1d8",
+        "trainingRank": 0,
+        "edge": 19,
+        "damageStat": null
+       },
+       "StandardHeavyCrossbow": {
+        "attack": 14,
+        "damage": 0,
+        "dice": "1d10",
+        "trainingRank": 0,
+        "edge": 19,
+        "damageStat": null
+       },
+       "KMG_EasternWeapons_Nodachi_ColdIron_Item": {
+        "attack": 12,
+        "damage": 3,
+        "dice": "1d10",
+        "trainingRank": 0,
+        "edge": 18,
+        "damageStat": "Strength"
+       }
+      },
+      "worn without training.ranks": {},
+      "training taken while worn": {
+       "KMG_EarlyPistol_Item(Clone)": {
+        "attack": 16,
+        "damage": 2,
+        "dice": "1d8",
+        "trainingRank": 1,
+        "edge": 20,
+        "damageStat": null
+       },
+       "KMG_EarlyMusket_Item(Clone)": {
+        "attack": 16,
+        "damage": 2,
+        "dice": "1d12",
+        "trainingRank": 1,
+        "edge": 20,
+        "damageStat": null
+       },
+       "KMG_EarlyBlunderbuss_Item(Clone)": {
+        "attack": 16,
+        "damage": 2,
+        "dice": "1d8",
+        "trainingRank": 1,
+        "edge": 20,
+        "damageStat": null
+       },
+       "StandardLightCrossbow": {
+        "attack": 15,
+        "damage": 1,
+        "dice": "1d8",
+        "trainingRank": 1,
+        "edge": 19,
+        "damageStat": null
+       },
+       "StandardHeavyCrossbow": {
+        "attack": 15,
+        "damage": 1,
+        "dice": "1d10",
+        "trainingRank": 1,
+        "edge": 19,
+        "damageStat": null
+       },
+       "KMG_EasternWeapons_Nodachi_ColdIron_Item": {
+        "attack": 12,
+        "damage": 3,
+        "dice": "1d10",
+        "trainingRank": 0,
+        "edge": 18,
+        "damageStat": "Strength"
+       }
+      },
+      "training taken while worn.ranks": {
+       "KMG_WeaponTrainingFirearms": 1,
+       "WeaponTrainingCrossbows": 1
+      },
+      "taken off": {
+       "KMG_EarlyPistol_Item(Clone)": {
+        "attack": 16,
+        "damage": 2,
+        "dice": "1d8",
+        "trainingRank": 1,
+        "edge": 20,
+        "damageStat": null
+       },
+       "KMG_EarlyMusket_Item(Clone)": {
+        "attack": 16,
+        "damage": 2,
+        "dice": "1d12",
+        "trainingRank": 1,
+        "edge": 20,
+        "damageStat": null
+       },
+       "KMG_EarlyBlunderbuss_Item(Clone)": {
+        "attack": 16,
+        "damage": 2,
+        "dice": "1d8",
+        "trainingRank": 1,
+        "edge": 20,
+        "damageStat": null
+       },
+       "StandardLightCrossbow": {
+        "attack": 15,
+        "damage": 1,
+        "dice": "1d8",
+        "trainingRank": 1,
+        "edge": 19,
+        "damageStat": null
+       },
+       "StandardHeavyCrossbow": {
+        "attack": 15,
+        "damage": 1,
+        "dice": "1d10",
+        "trainingRank": 1,
+        "edge": 19,
+        "damageStat": null
+       },
+       "KMG_EasternWeapons_Nodachi_ColdIron_Item": {
+        "attack": 12,
+        "damage": 3,
+        "dice": "1d10",
+        "trainingRank": 0,
+        "edge": 18,
+        "damageStat": "Strength"
+       }
+      },
+      "taken off.ranks": {
+       "KMG_WeaponTrainingFirearms": 1,
+       "WeaponTrainingCrossbows": 1
+      },
+      "put on, time 1": {
+       "KMG_EarlyPistol_Item(Clone)": {
+        "attack": 18,
+        "damage": 4,
+        "dice": "1d8",
+        "trainingRank": 3,
+        "edge": 20,
+        "damageStat": null
+       },
+       "KMG_EarlyMusket_Item(Clone)": {
+        "attack": 18,
+        "damage": 4,
+        "dice": "1d12",
+        "trainingRank": 3,
+        "edge": 20,
+        "damageStat": null
+       },
+       "KMG_EarlyBlunderbuss_Item(Clone)": {
+        "attack": 18,
+        "damage": 4,
+        "dice": "1d8",
+        "trainingRank": 3,
+        "edge": 20,
+        "damageStat": null
+       },
+       "StandardLightCrossbow": {
+        "attack": 17,
+        "damage": 3,
+        "dice": "1d8",
+        "trainingRank": 3,
+        "edge": 19,
+        "damageStat": null
+       },
+       "StandardHeavyCrossbow": {
+        "attack": 17,
+        "damage": 3,
+        "dice": "1d10",
+        "trainingRank": 3,
+        "edge": 19,
+        "damageStat": null
+       },
+       "KMG_EasternWeapons_Nodachi_ColdIron_Item": {
+        "attack": 12,
+        "damage": 3,
+        "dice": "1d10",
+        "trainingRank": 0,
+        "edge": 18,
+        "damageStat": "Strength"
+       }
+      },
+      "put on, time 1.ranks": {
+       "KMG_WeaponTrainingFirearms": 3,
+       "WeaponTrainingCrossbows": 3
+      },
+      "weapon sets changed, time 1": {
+       "KMG_EarlyPistol_Item(Clone)": {
+        "attack": 18,
+        "damage": 4,
+        "dice": "1d8",
+        "trainingRank": 3,
+        "edge": 20,
+        "damageStat": null
+       },
+       "KMG_EarlyMusket_Item(Clone)": {
+        "attack": 18,
+        "damage": 4,
+        "dice": "1d12",
+        "trainingRank": 3,
+        "edge": 20,
+        "damageStat": null
+       },
+       "KMG_EarlyBlunderbuss_Item(Clone)": {
+        "attack": 18,
+        "damage": 4,
+        "dice": "1d8",
+        "trainingRank": 3,
+        "edge": 20,
+        "damageStat": null
+       },
+       "StandardLightCrossbow": {
+        "attack": 17,
+        "damage": 3,
+        "dice": "1d8",
+        "trainingRank": 3,
+        "edge": 19,
+        "damageStat": null
+       },
+       "StandardHeavyCrossbow": {
+        "attack": 17,
+        "damage": 3,
+        "dice": "1d10",
+        "trainingRank": 3,
+        "edge": 19,
+        "damageStat": null
+       },
+       "KMG_EasternWeapons_Nodachi_ColdIron_Item": {
+        "attack": 12,
+        "damage": 3,
+        "dice": "1d10",
+        "trainingRank": 0,
+        "edge": 18,
+        "damageStat": "Strength"
+       }
+      },
+      "weapon sets changed, time 1.ranks": {
+       "KMG_WeaponTrainingFirearms": 3,
+       "WeaponTrainingCrossbows": 3
+      },
+      "taken off, time 1": {
+       "KMG_EarlyPistol_Item(Clone)": {
+        "attack": 16,
+        "damage": 2,
+        "dice": "1d8",
+        "trainingRank": 1,
+        "edge": 20,
+        "damageStat": null
+       },
+       "KMG_EarlyMusket_Item(Clone)": {
+        "attack": 16,
+        "damage": 2,
+        "dice": "1d12",
+        "trainingRank": 1,
+        "edge": 20,
+        "damageStat": null
+       },
+       "KMG_EarlyBlunderbuss_Item(Clone)": {
+        "attack": 16,
+        "damage": 2,
+        "dice": "1d8",
+        "trainingRank": 1,
+        "edge": 20,
+        "damageStat": null
+       },
+       "StandardLightCrossbow": {
+        "attack": 15,
+        "damage": 1,
+        "dice": "1d8",
+        "trainingRank": 1,
+        "edge": 19,
+        "damageStat": null
+       },
+       "StandardHeavyCrossbow": {
+        "attack": 15,
+        "damage": 1,
+        "dice": "1d10",
+        "trainingRank": 1,
+        "edge": 19,
+        "damageStat": null
+       },
+       "KMG_EasternWeapons_Nodachi_ColdIron_Item": {
+        "attack": 12,
+        "damage": 3,
+        "dice": "1d10",
+        "trainingRank": 0,
+        "edge": 18,
+        "damageStat": "Strength"
+       }
+      },
+      "taken off, time 1.ranks": {
+       "KMG_WeaponTrainingFirearms": 1,
+       "WeaponTrainingCrossbows": 1
+      },
+      "put on, time 2": {
+       "KMG_EarlyPistol_Item(Clone)": {
+        "attack": 18,
+        "damage": 4,
+        "dice": "1d8",
+        "trainingRank": 3,
+        "edge": 20,
+        "damageStat": null
+       },
+       "KMG_EarlyMusket_Item(Clone)": {
+        "attack": 18,
+        "damage": 4,
+        "dice": "1d12",
+        "trainingRank": 3,
+        "edge": 20,
+        "damageStat": null
+       },
+       "KMG_EarlyBlunderbuss_Item(Clone)": {
+        "attack": 18,
+        "damage": 4,
+        "dice": "1d8",
+        "trainingRank": 3,
+        "edge": 20,
+        "damageStat": null
+       },
+       "StandardLightCrossbow": {
+        "attack": 17,
+        "damage": 3,
+        "dice": "1d8",
+        "trainingRank": 3,
+        "edge": 19,
+        "damageStat": null
+       },
+       "StandardHeavyCrossbow": {
+        "attack": 17,
+        "damage": 3,
+        "dice": "1d10",
+        "trainingRank": 3,
+        "edge": 19,
+        "damageStat": null
+       },
+       "KMG_EasternWeapons_Nodachi_ColdIron_Item": {
+        "attack": 12,
+        "damage": 3,
+        "dice": "1d10",
+        "trainingRank": 0,
+        "edge": 18,
+        "damageStat": "Strength"
+       }
+      },
+      "put on, time 2.ranks": {
+       "KMG_WeaponTrainingFirearms": 3,
+       "WeaponTrainingCrossbows": 3
+      },
+      "weapon sets changed, time 2": {
+       "KMG_EarlyPistol_Item(Clone)": {
+        "attack": 18,
+        "damage": 4,
+        "dice": "1d8",
+        "trainingRank": 3,
+        "edge": 20,
+        "damageStat": null
+       },
+       "KMG_EarlyMusket_Item(Clone)": {
+        "attack": 18,
+        "damage": 4,
+        "dice": "1d12",
+        "trainingRank": 3,
+        "edge": 20,
+        "damageStat": null
+       },
+       "KMG_EarlyBlunderbuss_Item(Clone)": {
+        "attack": 18,
+        "damage": 4,
+        "dice": "1d8",
+        "trainingRank": 3,
+        "edge": 20,
+        "damageStat": null
+       },
+       "StandardLightCrossbow": {
+        "attack": 17,
+        "damage": 3,
+        "dice": "1d8",
+        "trainingRank": 3,
+        "edge": 19,
+        "damageStat": null
+       },
+       "StandardHeavyCrossbow": {
+        "attack": 17,
+        "damage": 3,
+        "dice": "1d10",
+        "trainingRank": 3,
+        "edge": 19,
+        "damageStat": null
+       },
+       "KMG_EasternWeapons_Nodachi_ColdIron_Item": {
+        "attack": 12,
+        "damage": 3,
+        "dice": "1d10",
+        "trainingRank": 0,
+        "edge": 18,
+        "damageStat": "Strength"
+       }
+      },
+      "weapon sets changed, time 2.ranks": {
+       "KMG_WeaponTrainingFirearms": 3,
+       "WeaponTrainingCrossbows": 3
+      },
+      "taken off, time 2": {
+       "KMG_EarlyPistol_Item(Clone)": {
+        "attack": 16,
+        "damage": 2,
+        "dice": "1d8",
+        "trainingRank": 1,
+        "edge": 20,
+        "damageStat": null
+       },
+       "KMG_EarlyMusket_Item(Clone)": {
+        "attack": 16,
+        "damage": 2,
+        "dice": "1d12",
+        "trainingRank": 1,
+        "edge": 20,
+        "damageStat": null
+       },
+       "KMG_EarlyBlunderbuss_Item(Clone)": {
+        "attack": 16,
+        "damage": 2,
+        "dice": "1d8",
+        "trainingRank": 1,
+        "edge": 20,
+        "damageStat": null
+       },
+       "StandardLightCrossbow": {
+        "attack": 15,
+        "damage": 1,
+        "dice": "1d8",
+        "trainingRank": 1,
+        "edge": 19,
+        "damageStat": null
+       },
+       "StandardHeavyCrossbow": {
+        "attack": 15,
+        "damage": 1,
+        "dice": "1d10",
+        "trainingRank": 1,
+        "edge": 19,
+        "damageStat": null
+       },
+       "KMG_EasternWeapons_Nodachi_ColdIron_Item": {
+        "attack": 12,
+        "damage": 3,
+        "dice": "1d10",
+        "trainingRank": 0,
+        "edge": 18,
+        "damageStat": "Strength"
+       }
+      },
+      "taken off, time 2.ranks": {
+       "KMG_WeaponTrainingFirearms": 1,
+       "WeaponTrainingCrossbows": 1
+      }
+     },
+     "gunTraining": {
+      "gunTraining": {
+       "KMG_EarlyPistol_Item(Clone)": {
+        "attack": 15,
+        "damage": 5,
+        "dice": "1d8",
+        "trainingRank": 0,
+        "edge": 20,
+        "damageStat": null
+       },
+       "KMG_EarlyMusket_Item(Clone)": {
+        "attack": 15,
+        "damage": 1,
+        "dice": "1d12",
+        "trainingRank": 0,
+        "edge": 20,
+        "damageStat": null
+       },
+       "KMG_EarlyBlunderbuss_Item(Clone)": {
+        "attack": 15,
+        "damage": 1,
+        "dice": "1d8",
+        "trainingRank": 0,
+        "edge": 20,
+        "damageStat": null
+       },
+       "StandardLightCrossbow": {
+        "attack": 14,
+        "damage": 0,
+        "dice": "1d8",
+        "trainingRank": 0,
+        "edge": 19,
+        "damageStat": null
+       },
+       "StandardHeavyCrossbow": {
+        "attack": 14,
+        "damage": 0,
+        "dice": "1d10",
+        "trainingRank": 0,
+        "edge": 19,
+        "damageStat": null
+       },
+       "KMG_EasternWeapons_Nodachi_ColdIron_Item": {
+        "attack": 12,
+        "damage": 3,
+        "dice": "1d10",
+        "trainingRank": 0,
+        "edge": 18,
+        "damageStat": "Strength"
+       }
+      },
+      "both": {
+       "KMG_EarlyPistol_Item(Clone)": {
+        "attack": 16,
+        "damage": 6,
+        "dice": "1d8",
+        "trainingRank": 1,
+        "edge": 20,
+        "damageStat": null
+       },
+       "KMG_EarlyMusket_Item(Clone)": {
+        "attack": 16,
+        "damage": 2,
+        "dice": "1d12",
+        "trainingRank": 1,
+        "edge": 20,
+        "damageStat": null
+       },
+       "KMG_EarlyBlunderbuss_Item(Clone)": {
+        "attack": 16,
+        "damage": 2,
+        "dice": "1d8",
+        "trainingRank": 1,
+        "edge": 20,
+        "damageStat": null
+       },
+       "StandardLightCrossbow": {
+        "attack": 14,
+        "damage": 0,
+        "dice": "1d8",
+        "trainingRank": 0,
+        "edge": 19,
+        "damageStat": null
+       },
+       "StandardHeavyCrossbow": {
+        "attack": 14,
+        "damage": 0,
+        "dice": "1d10",
+        "trainingRank": 0,
+        "edge": 19,
+        "damageStat": null
+       },
+       "KMG_EasternWeapons_Nodachi_ColdIron_Item": {
+        "attack": 12,
+        "damage": 3,
+        "dice": "1d10",
+        "trainingRank": 0,
+        "edge": 18,
+        "damageStat": "Strength"
+       }
+      }
+     },
+     "club": {
+      "club": "KMG_PistolWhip_TwoHanded_Item",
+      "plain": {
+       "attack": 12,
+       "damage": 3,
+       "dice": "1d10",
+       "trainingRank": 0,
+       "edge": 20,
+       "damageStat": "Strength"
+      },
+      "trained": {
+       "attack": 12,
+       "damage": 3,
+       "dice": "1d10",
+       "trainingRank": 0,
+       "edge": 20,
+       "damageStat": "Strength"
+      },
+      "trained+twoHanded": {
+       "attack": 13,
+       "damage": 4,
+       "dice": "1d10",
+       "trainingRank": 1,
+       "edge": 20,
+       "damageStat": "Strength"
+      },
+      "twoHanded": {
+       "attack": 13,
+       "damage": 4,
+       "dice": "1d10",
+       "trainingRank": 1,
+       "edge": 20,
+       "damageStat": "Strength"
+      }
+     },
+     "features": {
+      "donorDamageDescriptor": "None",
+      "ranks": 10
+     },
+     "pausesLifted": 0,
+     "gameModeAtEnd": "Pause",
+     "findings": [],
+     "turnBasedCombat": false
+    },
+    "kmgDeedLifecycle_fighterFirearmGloves": {
+     "script": "fighterFirearmGloves",
+     "gameMode": "Pause",
+     "turnBasedSetting": false,
+     "stages": {
+      "level 4, gloves worn": {
+       "firearms": {
+        "ranks": {},
+        "part": 0,
+        "gloves": true,
+        "pistol": {
+         "attack": 14,
+         "damage": 1,
+         "dice": "1d8",
+         "trainingRank": 0,
+         "edge": 20,
+         "damageStat": null
+        },
+        "crossbow": {
+         "attack": 13,
+         "damage": 0,
+         "dice": "1d8",
+         "trainingRank": 0,
+         "edge": 19,
+         "damageStat": null
+        }
+       },
+       "crossbows": {
+        "ranks": {},
+        "part": 0,
+        "gloves": true,
+        "pistol": {
+         "attack": 14,
+         "damage": 1,
+         "dice": "1d8",
+         "trainingRank": 0,
+         "edge": 20,
+         "damageStat": null
+        },
+        "crossbow": {
+         "attack": 13,
+         "damage": 0,
+         "dice": "1d8",
+         "trainingRank": 0,
+         "edge": 19,
+         "damageStat": null
+        }
+       },
+       "bows": {
+        "ranks": {},
+        "part": 0,
+        "gloves": true,
+        "pistol": {
+         "attack": 14,
+         "damage": 1,
+         "dice": "1d8",
+         "trainingRank": 0,
+         "edge": 20,
+         "damageStat": null
+        },
+        "crossbow": {
+         "attack": 13,
+         "damage": 0,
+         "dice": "1d8",
+         "trainingRank": 0,
+         "edge": 19,
+         "damageStat": null
+        }
+       },
+       "gain": {
+        "firearms": "0/0",
+        "crossbows": "0/0"
+       }
+      },
+      "choice previewed and cancelled": {
+       "firearms": {
+        "ranks": {},
+        "part": 0,
+        "gloves": true,
+        "pistol": {
+         "attack": 14,
+         "damage": 1,
+         "dice": "1d8",
+         "trainingRank": 0,
+         "edge": 20,
+         "damageStat": null
+        },
+        "crossbow": {
+         "attack": 13,
+         "damage": 0,
+         "dice": "1d8",
+         "trainingRank": 0,
+         "edge": 19,
+         "damageStat": null
+        }
+       },
+       "crossbows": {
+        "ranks": {},
+        "part": 0,
+        "gloves": true,
+        "pistol": {
+         "attack": 14,
+         "damage": 1,
+         "dice": "1d8",
+         "trainingRank": 0,
+         "edge": 20,
+         "damageStat": null
+        },
+        "crossbow": {
+         "attack": 13,
+         "damage": 0,
+         "dice": "1d8",
+         "trainingRank": 0,
+         "edge": 19,
+         "damageStat": null
+        }
+       },
+       "bows": {
+        "ranks": {},
+        "part": 0,
+        "gloves": true,
+        "pistol": {
+         "attack": 14,
+         "damage": 1,
+         "dice": "1d8",
+         "trainingRank": 0,
+         "edge": 20,
+         "damageStat": null
+        },
+        "crossbow": {
+         "attack": 13,
+         "damage": 0,
+         "dice": "1d8",
+         "trainingRank": 0,
+         "edge": 19,
+         "damageStat": null
+        }
+       },
+       "gain": {
+        "firearms": "0/0",
+        "crossbows": "0/0"
+       }
+      },
+      "level 5 taken with the gloves worn": {
+       "firearms": {
+        "ranks": {
+         "KMG_WeaponTrainingFirearms": 1
+        },
+        "part": 1,
+        "gloves": true,
+        "pistol": {
+         "attack": 16,
+         "damage": 2,
+         "dice": "1d8",
+         "trainingRank": 1,
+         "edge": 20,
+         "damageStat": null
+        },
+        "crossbow": {
+         "attack": 14,
+         "damage": 0,
+         "dice": "1d8",
+         "trainingRank": 0,
+         "edge": 19,
+         "damageStat": null
+        }
+       },
+       "crossbows": {
+        "ranks": {
+         "WeaponTrainingCrossbows": 1
+        },
+        "part": 1,
+        "gloves": true,
+        "pistol": {
+         "attack": 15,
+         "damage": 1,
+         "dice": "1d8",
+         "trainingRank": 0,
+         "edge": 20,
+         "damageStat": null
+        },
+        "crossbow": {
+         "attack": 15,
+         "damage": 1,
+         "dice": "1d8",
+         "trainingRank": 1,
+         "edge": 19,
+         "damageStat": null
+        }
+       },
+       "bows": {
+        "ranks": {
+         "WeaponTrainingBows": 1
+        },
+        "part": 1,
+        "gloves": true,
+        "pistol": {
+         "attack": 15,
+         "damage": 1,
+         "dice": "1d8",
+         "trainingRank": 0,
+         "edge": 20,
+         "damageStat": null
+        },
+        "crossbow": {
+         "attack": 14,
+         "damage": 0,
+         "dice": "1d8",
+         "trainingRank": 0,
+         "edge": 19,
+         "damageStat": null
+        }
+       },
+       "gain": {
+        "firearms": "1/1",
+        "crossbows": "1/1"
+       }
+      },
+      "gloves taken off": {
+       "firearms": {
+        "ranks": {
+         "KMG_WeaponTrainingFirearms": 1
+        },
+        "part": 1,
+        "gloves": false,
+        "pistol": {
+         "attack": 16,
+         "damage": 2,
+         "dice": "1d8",
+         "trainingRank": 1,
+         "edge": 20,
+         "damageStat": null
+        },
+        "crossbow": {
+         "attack": 14,
+         "damage": 0,
+         "dice": "1d8",
+         "trainingRank": 0,
+         "edge": 19,
+         "damageStat": null
+        }
+       },
+       "crossbows": {
+        "ranks": {
+         "WeaponTrainingCrossbows": 1
+        },
+        "part": 1,
+        "gloves": false,
+        "pistol": {
+         "attack": 15,
+         "damage": 1,
+         "dice": "1d8",
+         "trainingRank": 0,
+         "edge": 20,
+         "damageStat": null
+        },
+        "crossbow": {
+         "attack": 15,
+         "damage": 1,
+         "dice": "1d8",
+         "trainingRank": 1,
+         "edge": 19,
+         "damageStat": null
+        }
+       },
+       "bows": {
+        "ranks": {
+         "WeaponTrainingBows": 1
+        },
+        "part": 1,
+        "gloves": false,
+        "pistol": {
+         "attack": 15,
+         "damage": 1,
+         "dice": "1d8",
+         "trainingRank": 0,
+         "edge": 20,
+         "damageStat": null
+        },
+        "crossbow": {
+         "attack": 14,
+         "damage": 0,
+         "dice": "1d8",
+         "trainingRank": 0,
+         "edge": 19,
+         "damageStat": null
+        }
+       },
+       "gain": {
+        "firearms": "1/1",
+        "crossbows": "1/1"
+       }
+      },
+      "gloves put on again": {
+       "firearms": {
+        "ranks": {
+         "KMG_WeaponTrainingFirearms": 3
+        },
+        "part": 1,
+        "gloves": true,
+        "pistol": {
+         "attack": 18,
+         "damage": 4,
+         "dice": "1d8",
+         "trainingRank": 3,
+         "edge": 20,
+         "damageStat": null
+        },
+        "crossbow": {
+         "attack": 14,
+         "damage": 0,
+         "dice": "1d8",
+         "trainingRank": 0,
+         "edge": 19,
+         "damageStat": null
+        }
+       },
+       "crossbows": {
+        "ranks": {
+         "WeaponTrainingCrossbows": 3
+        },
+        "part": 1,
+        "gloves": true,
+        "pistol": {
+         "attack": 15,
+         "damage": 1,
+         "dice": "1d8",
+         "trainingRank": 0,
+         "edge": 20,
+         "damageStat": null
+        },
+        "crossbow": {
+         "attack": 17,
+         "damage": 3,
+         "dice": "1d8",
+         "trainingRank": 3,
+         "edge": 19,
+         "damageStat": null
+        }
+       },
+       "bows": {
+        "ranks": {
+         "WeaponTrainingBows": 3
+        },
+        "part": 1,
+        "gloves": true,
+        "pistol": {
+         "attack": 15,
+         "damage": 1,
+         "dice": "1d8",
+         "trainingRank": 0,
+         "edge": 20,
+         "damageStat": null
+        },
+        "crossbow": {
+         "attack": 14,
+         "damage": 0,
+         "dice": "1d8",
+         "trainingRank": 0,
+         "edge": 19,
+         "damageStat": null
+        }
+       },
+       "gain": {
+        "firearms": "3/3",
+        "crossbows": "3/3"
+       }
+      },
+      "gloves taken off again": {
+       "firearms": {
+        "ranks": {
+         "KMG_WeaponTrainingFirearms": 1
+        },
+        "part": 1,
+        "gloves": false,
+        "pistol": {
+         "attack": 16,
+         "damage": 2,
+         "dice": "1d8",
+         "trainingRank": 1,
+         "edge": 20,
+         "damageStat": null
+        },
+        "crossbow": {
+         "attack": 14,
+         "damage": 0,
+         "dice": "1d8",
+         "trainingRank": 0,
+         "edge": 19,
+         "damageStat": null
+        }
+       },
+       "crossbows": {
+        "ranks": {
+         "WeaponTrainingCrossbows": 1
+        },
+        "part": 1,
+        "gloves": false,
+        "pistol": {
+         "attack": 15,
+         "damage": 1,
+         "dice": "1d8",
+         "trainingRank": 0,
+         "edge": 20,
+         "damageStat": null
+        },
+        "crossbow": {
+         "attack": 15,
+         "damage": 1,
+         "dice": "1d8",
+         "trainingRank": 1,
+         "edge": 19,
+         "damageStat": null
+        }
+       },
+       "bows": {
+        "ranks": {
+         "WeaponTrainingBows": 1
+        },
+        "part": 1,
+        "gloves": false,
+        "pistol": {
+         "attack": 15,
+         "damage": 1,
+         "dice": "1d8",
+         "trainingRank": 0,
+         "edge": 20,
+         "damageStat": null
+        },
+        "crossbow": {
+         "attack": 14,
+         "damage": 0,
+         "dice": "1d8",
+         "trainingRank": 0,
+         "edge": 19,
+         "damageStat": null
+        }
+       },
+       "gain": {
+        "firearms": "1/1",
+        "crossbows": "1/1"
+       }
+      },
+      "level 9 raised with the gloves worn": {
+       "firearms": {
+        "ranks": {
+         "KMG_WeaponTrainingFirearms": 4,
+         "WeaponTrainingAxes": 1
+        },
+        "part": 2,
+        "gloves": true,
+        "pistol": {
+         "attack": 24,
+         "damage": 5,
+         "dice": "1d8",
+         "trainingRank": 4,
+         "edge": 20,
+         "damageStat": null
+        },
+        "crossbow": {
+         "attack": 19,
+         "damage": 0,
+         "dice": "1d8",
+         "trainingRank": 0,
+         "edge": 19,
+         "damageStat": null
+        }
+       },
+       "crossbows": {
+        "ranks": {
+         "WeaponTrainingCrossbows": 4,
+         "WeaponTrainingAxes": 1
+        },
+        "part": 2,
+        "gloves": true,
+        "pistol": {
+         "attack": 20,
+         "damage": 1,
+         "dice": "1d8",
+         "trainingRank": 0,
+         "edge": 20,
+         "damageStat": null
+        },
+        "crossbow": {
+         "attack": 23,
+         "damage": 4,
+         "dice": "1d8",
+         "trainingRank": 4,
+         "edge": 19,
+         "damageStat": null
+        }
+       },
+       "bows": {
+        "ranks": {
+         "WeaponTrainingBows": 4,
+         "WeaponTrainingAxes": 1
+        },
+        "part": 2,
+        "gloves": true,
+        "pistol": {
+         "attack": 20,
+         "damage": 1,
+         "dice": "1d8",
+         "trainingRank": 0,
+         "edge": 20,
+         "damageStat": null
+        },
+        "crossbow": {
+         "attack": 19,
+         "damage": 0,
+         "dice": "1d8",
+         "trainingRank": 0,
+         "edge": 19,
+         "damageStat": null
+        }
+       },
+       "gain": {
+        "firearms": "4/4",
+        "crossbows": "4/4"
+       }
+      },
+      "level 9, gloves taken off": {
+       "firearms": {
+        "ranks": {
+         "KMG_WeaponTrainingFirearms": 2,
+         "WeaponTrainingAxes": 1
+        },
+        "part": 2,
+        "gloves": false,
+        "pistol": {
+         "attack": 22,
+         "damage": 3,
+         "dice": "1d8",
+         "trainingRank": 2,
+         "edge": 20,
+         "damageStat": null
+        },
+        "crossbow": {
+         "attack": 19,
+         "damage": 0,
+         "dice": "1d8",
+         "trainingRank": 0,
+         "edge": 19,
+         "damageStat": null
+        }
+       },
+       "crossbows": {
+        "ranks": {
+         "WeaponTrainingCrossbows": 2,
+         "WeaponTrainingAxes": 1
+        },
+        "part": 2,
+        "gloves": false,
+        "pistol": {
+         "attack": 20,
+         "damage": 1,
+         "dice": "1d8",
+         "trainingRank": 0,
+         "edge": 20,
+         "damageStat": null
+        },
+        "crossbow": {
+         "attack": 21,
+         "damage": 2,
+         "dice": "1d8",
+         "trainingRank": 2,
+         "edge": 19,
+         "damageStat": null
+        }
+       },
+       "bows": {
+        "ranks": {
+         "WeaponTrainingBows": 2,
+         "WeaponTrainingAxes": 1
+        },
+        "part": 2,
+        "gloves": false,
+        "pistol": {
+         "attack": 20,
+         "damage": 1,
+         "dice": "1d8",
+         "trainingRank": 0,
+         "edge": 20,
+         "damageStat": null
+        },
+        "crossbow": {
+         "attack": 19,
+         "damage": 0,
+         "dice": "1d8",
+         "trainingRank": 0,
+         "edge": 19,
+         "damageStat": null
+        }
+       },
+       "gain": {
+        "firearms": "2/2",
+        "crossbows": "2/2"
+       }
+      },
+      "level 9, gloves put on again": {
+       "firearms": {
+        "ranks": {
+         "KMG_WeaponTrainingFirearms": 4,
+         "WeaponTrainingAxes": 3
+        },
+        "part": 2,
+        "gloves": true,
+        "pistol": {
+         "attack": 24,
+         "damage": 5,
+         "dice": "1d8",
+         "trainingRank": 4,
+         "edge": 20,
+         "damageStat": null
+        },
+        "crossbow": {
+         "attack": 19,
+         "damage": 0,
+         "dice": "1d8",
+         "trainingRank": 0,
+         "edge": 19,
+         "damageStat": null
+        }
+       },
+       "crossbows": {
+        "ranks": {
+         "WeaponTrainingCrossbows": 4,
+         "WeaponTrainingAxes": 3
+        },
+        "part": 2,
+        "gloves": true,
+        "pistol": {
+         "attack": 20,
+         "damage": 1,
+         "dice": "1d8",
+         "trainingRank": 0,
+         "edge": 20,
+         "damageStat": null
+        },
+        "crossbow": {
+         "attack": 23,
+         "damage": 4,
+         "dice": "1d8",
+         "trainingRank": 4,
+         "edge": 19,
+         "damageStat": null
+        }
+       },
+       "bows": {
+        "ranks": {
+         "WeaponTrainingBows": 4,
+         "WeaponTrainingAxes": 3
+        },
+        "part": 2,
+        "gloves": true,
+        "pistol": {
+         "attack": 20,
+         "damage": 1,
+         "dice": "1d8",
+         "trainingRank": 0,
+         "edge": 20,
+         "damageStat": null
+        },
+        "crossbow": {
+         "attack": 19,
+         "damage": 0,
+         "dice": "1d8",
+         "trainingRank": 0,
+         "edge": 19,
+         "damageStat": null
+        }
+       },
+       "gain": {
+        "firearms": "4/4",
+        "crossbows": "4/4"
+       }
+      }
+     },
+     "firearms": {
+      "levels1-4": [
+       {
+        "level": 1,
+        "picks": [],
+        "chargen": {
+         "race": true,
+         "raceStat": true,
+         "statsComplete": true,
+         "alignment": true,
+         "gender": true,
+         "name": true,
+         "portrait": true,
+         "voice": true
+        },
+        "unselectedSelectionsBeforeCompletion": [
+         "BasicFeatSelection",
+         "TraitsSelection",
+         "TraitSelection2Feature",
+         "BasicFeatSelection",
+         "FavoredClassSelection",
+         "FighterFeatSelection",
+         "DeitySelection"
+        ],
+        "automaticPicks": [
+         {
+          "selection": "BasicFeatSelection",
+          "feature": "CombatCasting",
+          "param": null
+         },
+         {
+          "selection": "TraitsSelection",
+          "feature": "RacialTrait",
+          "param": null
+         },
+         {
+          "selection": "TraitSelection2Feature",
+          "feature": "FaithTrait",
+          "param": null
+         },
+         {
+          "selection": "BasicFeatSelection",
+          "feature": "PersistentSpellFeature",
+          "param": null
+         },
+         {
+          "selection": "FavoredClassSelection",
+          "feature": "FavoredClassDruidClassProgression",
+          "param": null
+         },
+         {
+          "selection": "FighterFeatSelection",
+          "feature": "ShieldedCaster",
+          "param": null
+         },
+         {
+          "selection": "DeitySelection",
+          "feature": "LamashtuFeature",
+          "param": null
+         },
+         {
+          "selection": "RacialTrait",
+          "feature": "ShieldBearerTrait",
+          "param": null
+         },
+         {
+          "selection": "FaithTrait",
+          "feature": "ReincarnatedTrait",
+          "param": null
+         }
+        ],
+        "formulae": [],
+        "extraBefore": [],
+        "extraAfter": [],
+        "unselectedSelectionsWithChoices": [],
+        "exchangeSelectionPresent": false,
+        "exchangeSelectionCanSelectAnything": null,
+        "nativeLevelUpComplete": true,
+        "classLevelAfter": 1,
+        "ranks": {}
+       },
+       {
+        "level": 2,
+        "picks": [],
+        "unselectedSelectionsBeforeCompletion": [
+         "FighterFeatSelection"
+        ],
+        "automaticPicks": [
+         {
+          "selection": "FighterFeatSelection",
+          "feature": "PointBlankShot",
+          "param": null
+         }
+        ],
+        "formulae": [],
+        "extraBefore": [],
+        "extraAfter": [],
+        "unselectedSelectionsWithChoices": [],
+        "exchangeSelectionPresent": false,
+        "exchangeSelectionCanSelectAnything": null,
+        "nativeLevelUpComplete": true,
+        "classLevelAfter": 2,
+        "ranks": {}
+       },
+       {
+        "level": 3,
+        "picks": [],
+        "unselectedSelectionsBeforeCompletion": [
+         "BasicFeatSelection"
+        ],
+        "automaticPicks": [
+         {
+          "selection": "BasicFeatSelection",
+          "feature": "MagesTatooFeature",
+          "param": null
+         }
+        ],
+        "formulae": [],
+        "extraBefore": [],
+        "extraAfter": [],
+        "unselectedSelectionsWithChoices": [],
+        "exchangeSelectionPresent": false,
+        "exchangeSelectionCanSelectAnything": null,
+        "nativeLevelUpComplete": true,
+        "classLevelAfter": 3,
+        "ranks": {}
+       },
+       {
+        "level": 4,
+        "picks": [],
+        "unselectedSelectionsBeforeCompletion": [
+         "FighterFeatSelection"
+        ],
+        "automaticPicks": [
+         {
+          "selection": "FighterFeatSelection",
+          "feature": "UnhinderingShieldFeature",
+          "param": null
+         }
+        ],
+        "formulae": [],
+        "extraBefore": [],
+        "extraAfter": [],
+        "unselectedSelectionsWithChoices": [],
+        "exchangeSelectionPresent": false,
+        "exchangeSelectionCanSelectAnything": null,
+        "nativeLevelUpComplete": true,
+        "classLevelAfter": 4,
+        "ranks": {}
+       }
+      ],
+      "levels5-5": [
+       {
+        "level": 5,
+        "picks": [
+         {
+          "selection": "b8cecf4e5e464ad41b79d5b42b76b399",
+          "feature": "f47b94d0eb924f21a4c536e584739edf",
+          "param": null,
+          "selectionPresent": true,
+          "offered": true,
+          "selected": true
+         }
+        ],
+        "unselectedSelectionsBeforeCompletion": [
+         "BasicFeatSelection"
+        ],
+        "automaticPicks": [
+         {
+          "selection": "BasicFeatSelection",
+          "feature": "MagesTatooFeature",
+          "param": null
+         }
+        ],
+        "formulae": [],
+        "extraBefore": [],
+        "extraAfter": [],
+        "unselectedSelectionsWithChoices": [],
+        "exchangeSelectionPresent": false,
+        "exchangeSelectionCanSelectAnything": null,
+        "nativeLevelUpComplete": true,
+        "classLevelAfter": 5,
+        "ranks": {
+         "KMG_WeaponTrainingFirearms": 1
+        }
+       }
+      ],
+      "levels6-8": [
+       {
+        "level": 6,
+        "picks": [],
+        "unselectedSelectionsBeforeCompletion": [
+         "FighterFeatSelection"
+        ],
+        "automaticPicks": [
+         {
+          "selection": "FighterFeatSelection",
+          "feature": "CombatReflexes",
+          "param": null
+         }
+        ],
+        "formulae": [],
+        "extraBefore": [],
+        "extraAfter": [],
+        "unselectedSelectionsWithChoices": [],
+        "exchangeSelectionPresent": false,
+        "exchangeSelectionCanSelectAnything": null,
+        "nativeLevelUpComplete": true,
+        "classLevelAfter": 6,
+        "ranks": {
+         "KMG_WeaponTrainingFirearms": 3
+        }
+       },
+       {
+        "level": 7,
+        "picks": [],
+        "unselectedSelectionsBeforeCompletion": [
+         "BasicFeatSelection",
+         "FighterAdvancedArmorTraining"
+        ],
+        "automaticPicks": [
+         {
+          "selection": "BasicFeatSelection",
+          "feature": "MagesTatooFeature",
+          "param": null
+         },
+         {
+          "selection": "FighterAdvancedArmorTraining",
+          "feature": "ArmorTraining",
+          "param": null
+         }
+        ],
+        "formulae": [],
+        "extraBefore": [],
+        "extraAfter": [],
+        "unselectedSelectionsWithChoices": [],
+        "exchangeSelectionPresent": false,
+        "exchangeSelectionCanSelectAnything": null,
+        "nativeLevelUpComplete": true,
+        "classLevelAfter": 7,
+        "ranks": {
+         "KMG_WeaponTrainingFirearms": 3
+        }
+       },
+       {
+        "level": 8,
+        "picks": [],
+        "unselectedSelectionsBeforeCompletion": [
+         "FighterFeatSelection"
+        ],
+        "automaticPicks": [
+         {
+          "selection": "FighterFeatSelection",
+          "feature": "SiezeTheMoment",
+          "param": null
+         }
+        ],
+        "formulae": [],
+        "extraBefore": [],
+        "extraAfter": [],
+        "unselectedSelectionsWithChoices": [],
+        "exchangeSelectionPresent": false,
+        "exchangeSelectionCanSelectAnything": null,
+        "nativeLevelUpComplete": true,
+        "classLevelAfter": 8,
+        "ranks": {
+         "KMG_WeaponTrainingFirearms": 3
+        }
+       }
+      ],
+      "levels9-9": [
+       {
+        "level": 9,
+        "picks": [
+         {
+          "selection": "b8cecf4e5e464ad41b79d5b42b76b399",
+          "feature": "1b18d6a1297950f4bba9d121cfc735e9",
+          "param": null,
+          "selectionPresent": true,
+          "offered": true,
+          "selected": true
+         },
+         {
+          "selection": "5f3cc7b9a46b880448275763fe70c0b0",
+          "feature": "f47b94d0eb924f21a4c536e584739edf",
+          "param": null,
+          "selectionPresent": true,
+          "offered": true,
+          "selected": true
+         }
+        ],
+        "unselectedSelectionsBeforeCompletion": [
+         "BasicFeatSelection"
+        ],
+        "automaticPicks": [
+         {
+          "selection": "BasicFeatSelection",
+          "feature": "MagesTatooFeature",
+          "param": null
+         }
+        ],
+        "formulae": [],
+        "extraBefore": [],
+        "extraAfter": [],
+        "unselectedSelectionsWithChoices": [],
+        "exchangeSelectionPresent": false,
+        "exchangeSelectionCanSelectAnything": null,
+        "nativeLevelUpComplete": true,
+        "classLevelAfter": 9,
+        "ranks": {
+         "KMG_WeaponTrainingFirearms": 4,
+         "WeaponTrainingAxes": 1
+        }
+       }
+      ]
+     },
+     "crossbows": {
+      "levels1-4": [
+       {
+        "level": 1,
+        "picks": [],
+        "chargen": {
+         "race": true,
+         "raceStat": true,
+         "statsComplete": true,
+         "alignment": true,
+         "gender": true,
+         "name": true,
+         "portrait": true,
+         "voice": true
+        },
+        "unselectedSelectionsBeforeCompletion": [
+         "BasicFeatSelection",
+         "TraitsSelection",
+         "TraitSelection2Feature",
+         "BasicFeatSelection",
+         "FavoredClassSelection",
+         "FighterFeatSelection",
+         "DeitySelection"
+        ],
+        "automaticPicks": [
+         {
+          "selection": "BasicFeatSelection",
+          "feature": "CombatCasting",
+          "param": null
+         },
+         {
+          "selection": "TraitsSelection",
+          "feature": "RacialTrait",
+          "param": null
+         },
+         {
+          "selection": "TraitSelection2Feature",
+          "feature": "FaithTrait",
+          "param": null
+         },
+         {
+          "selection": "BasicFeatSelection",
+          "feature": "PersistentSpellFeature",
+          "param": null
+         },
+         {
+          "selection": "FavoredClassSelection",
+          "feature": "FavoredClassDruidClassProgression",
+          "param": null
+         },
+         {
+          "selection": "FighterFeatSelection",
+          "feature": "ShieldedCaster",
+          "param": null
+         },
+         {
+          "selection": "DeitySelection",
+          "feature": "LamashtuFeature",
+          "param": null
+         },
+         {
+          "selection": "RacialTrait",
+          "feature": "ShieldBearerTrait",
+          "param": null
+         },
+         {
+          "selection": "FaithTrait",
+          "feature": "ReincarnatedTrait",
+          "param": null
+         }
+        ],
+        "formulae": [],
+        "extraBefore": [],
+        "extraAfter": [],
+        "unselectedSelectionsWithChoices": [],
+        "exchangeSelectionPresent": false,
+        "exchangeSelectionCanSelectAnything": null,
+        "nativeLevelUpComplete": true,
+        "classLevelAfter": 1,
+        "ranks": {}
+       },
+       {
+        "level": 2,
+        "picks": [],
+        "unselectedSelectionsBeforeCompletion": [
+         "FighterFeatSelection"
+        ],
+        "automaticPicks": [
+         {
+          "selection": "FighterFeatSelection",
+          "feature": "PointBlankShot",
+          "param": null
+         }
+        ],
+        "formulae": [],
+        "extraBefore": [],
+        "extraAfter": [],
+        "unselectedSelectionsWithChoices": [],
+        "exchangeSelectionPresent": false,
+        "exchangeSelectionCanSelectAnything": null,
+        "nativeLevelUpComplete": true,
+        "classLevelAfter": 2,
+        "ranks": {}
+       },
+       {
+        "level": 3,
+        "picks": [],
+        "unselectedSelectionsBeforeCompletion": [
+         "BasicFeatSelection"
+        ],
+        "automaticPicks": [
+         {
+          "selection": "BasicFeatSelection",
+          "feature": "MagesTatooFeature",
+          "param": null
+         }
+        ],
+        "formulae": [],
+        "extraBefore": [],
+        "extraAfter": [],
+        "unselectedSelectionsWithChoices": [],
+        "exchangeSelectionPresent": false,
+        "exchangeSelectionCanSelectAnything": null,
+        "nativeLevelUpComplete": true,
+        "classLevelAfter": 3,
+        "ranks": {}
+       },
+       {
+        "level": 4,
+        "picks": [],
+        "unselectedSelectionsBeforeCompletion": [
+         "FighterFeatSelection"
+        ],
+        "automaticPicks": [
+         {
+          "selection": "FighterFeatSelection",
+          "feature": "UnhinderingShieldFeature",
+          "param": null
+         }
+        ],
+        "formulae": [],
+        "extraBefore": [],
+        "extraAfter": [],
+        "unselectedSelectionsWithChoices": [],
+        "exchangeSelectionPresent": false,
+        "exchangeSelectionCanSelectAnything": null,
+        "nativeLevelUpComplete": true,
+        "classLevelAfter": 4,
+        "ranks": {}
+       }
+      ],
+      "levels5-5": [
+       {
+        "level": 5,
+        "picks": [
+         {
+          "selection": "b8cecf4e5e464ad41b79d5b42b76b399",
+          "feature": "9cdfc2a236ee6d349ad6d8a2170477d5",
+          "param": null,
+          "selectionPresent": true,
+          "offered": true,
+          "selected": true
+         }
+        ],
+        "unselectedSelectionsBeforeCompletion": [
+         "BasicFeatSelection"
+        ],
+        "automaticPicks": [
+         {
+          "selection": "BasicFeatSelection",
+          "feature": "MagesTatooFeature",
+          "param": null
+         }
+        ],
+        "formulae": [],
+        "extraBefore": [],
+        "extraAfter": [],
+        "unselectedSelectionsWithChoices": [],
+        "exchangeSelectionPresent": false,
+        "exchangeSelectionCanSelectAnything": null,
+        "nativeLevelUpComplete": true,
+        "classLevelAfter": 5,
+        "ranks": {
+         "WeaponTrainingCrossbows": 1
+        }
+       }
+      ],
+      "levels6-8": [
+       {
+        "level": 6,
+        "picks": [],
+        "unselectedSelectionsBeforeCompletion": [
+         "FighterFeatSelection"
+        ],
+        "automaticPicks": [
+         {
+          "selection": "FighterFeatSelection",
+          "feature": "CombatReflexes",
+          "param": null
+         }
+        ],
+        "formulae": [],
+        "extraBefore": [],
+        "extraAfter": [],
+        "unselectedSelectionsWithChoices": [],
+        "exchangeSelectionPresent": false,
+        "exchangeSelectionCanSelectAnything": null,
+        "nativeLevelUpComplete": true,
+        "classLevelAfter": 6,
+        "ranks": {
+         "WeaponTrainingCrossbows": 3
+        }
+       },
+       {
+        "level": 7,
+        "picks": [],
+        "unselectedSelectionsBeforeCompletion": [
+         "BasicFeatSelection",
+         "FighterAdvancedArmorTraining"
+        ],
+        "automaticPicks": [
+         {
+          "selection": "BasicFeatSelection",
+          "feature": "MagesTatooFeature",
+          "param": null
+         },
+         {
+          "selection": "FighterAdvancedArmorTraining",
+          "feature": "ArmorTraining",
+          "param": null
+         }
+        ],
+        "formulae": [],
+        "extraBefore": [],
+        "extraAfter": [],
+        "unselectedSelectionsWithChoices": [],
+        "exchangeSelectionPresent": false,
+        "exchangeSelectionCanSelectAnything": null,
+        "nativeLevelUpComplete": true,
+        "classLevelAfter": 7,
+        "ranks": {
+         "WeaponTrainingCrossbows": 3
+        }
+       },
+       {
+        "level": 8,
+        "picks": [],
+        "unselectedSelectionsBeforeCompletion": [
+         "FighterFeatSelection"
+        ],
+        "automaticPicks": [
+         {
+          "selection": "FighterFeatSelection",
+          "feature": "SiezeTheMoment",
+          "param": null
+         }
+        ],
+        "formulae": [],
+        "extraBefore": [],
+        "extraAfter": [],
+        "unselectedSelectionsWithChoices": [],
+        "exchangeSelectionPresent": false,
+        "exchangeSelectionCanSelectAnything": null,
+        "nativeLevelUpComplete": true,
+        "classLevelAfter": 8,
+        "ranks": {
+         "WeaponTrainingCrossbows": 3
+        }
+       }
+      ],
+      "levels9-9": [
+       {
+        "level": 9,
+        "picks": [
+         {
+          "selection": "b8cecf4e5e464ad41b79d5b42b76b399",
+          "feature": "1b18d6a1297950f4bba9d121cfc735e9",
+          "param": null,
+          "selectionPresent": true,
+          "offered": true,
+          "selected": true
+         },
+         {
+          "selection": "5f3cc7b9a46b880448275763fe70c0b0",
+          "feature": "9cdfc2a236ee6d349ad6d8a2170477d5",
+          "param": null,
+          "selectionPresent": true,
+          "offered": true,
+          "selected": true
+         }
+        ],
+        "unselectedSelectionsBeforeCompletion": [
+         "BasicFeatSelection"
+        ],
+        "automaticPicks": [
+         {
+          "selection": "BasicFeatSelection",
+          "feature": "MagesTatooFeature",
+          "param": null
+         }
+        ],
+        "formulae": [],
+        "extraBefore": [],
+        "extraAfter": [],
+        "unselectedSelectionsWithChoices": [],
+        "exchangeSelectionPresent": false,
+        "exchangeSelectionCanSelectAnything": null,
+        "nativeLevelUpComplete": true,
+        "classLevelAfter": 9,
+        "ranks": {
+         "WeaponTrainingCrossbows": 4,
+         "WeaponTrainingAxes": 1
+        }
+       }
+      ]
+     },
+     "bows": {
+      "levels1-4": [
+       {
+        "level": 1,
+        "picks": [],
+        "chargen": {
+         "race": true,
+         "raceStat": true,
+         "statsComplete": true,
+         "alignment": true,
+         "gender": true,
+         "name": true,
+         "portrait": true,
+         "voice": true
+        },
+        "unselectedSelectionsBeforeCompletion": [
+         "BasicFeatSelection",
+         "TraitsSelection",
+         "TraitSelection2Feature",
+         "BasicFeatSelection",
+         "FavoredClassSelection",
+         "FighterFeatSelection",
+         "DeitySelection"
+        ],
+        "automaticPicks": [
+         {
+          "selection": "BasicFeatSelection",
+          "feature": "CombatCasting",
+          "param": null
+         },
+         {
+          "selection": "TraitsSelection",
+          "feature": "RacialTrait",
+          "param": null
+         },
+         {
+          "selection": "TraitSelection2Feature",
+          "feature": "FaithTrait",
+          "param": null
+         },
+         {
+          "selection": "BasicFeatSelection",
+          "feature": "PersistentSpellFeature",
+          "param": null
+         },
+         {
+          "selection": "FavoredClassSelection",
+          "feature": "FavoredClassDruidClassProgression",
+          "param": null
+         },
+         {
+          "selection": "FighterFeatSelection",
+          "feature": "ShieldedCaster",
+          "param": null
+         },
+         {
+          "selection": "DeitySelection",
+          "feature": "LamashtuFeature",
+          "param": null
+         },
+         {
+          "selection": "RacialTrait",
+          "feature": "ShieldBearerTrait",
+          "param": null
+         },
+         {
+          "selection": "FaithTrait",
+          "feature": "ReincarnatedTrait",
+          "param": null
+         }
+        ],
+        "formulae": [],
+        "extraBefore": [],
+        "extraAfter": [],
+        "unselectedSelectionsWithChoices": [],
+        "exchangeSelectionPresent": false,
+        "exchangeSelectionCanSelectAnything": null,
+        "nativeLevelUpComplete": true,
+        "classLevelAfter": 1,
+        "ranks": {}
+       },
+       {
+        "level": 2,
+        "picks": [],
+        "unselectedSelectionsBeforeCompletion": [
+         "FighterFeatSelection"
+        ],
+        "automaticPicks": [
+         {
+          "selection": "FighterFeatSelection",
+          "feature": "PointBlankShot",
+          "param": null
+         }
+        ],
+        "formulae": [],
+        "extraBefore": [],
+        "extraAfter": [],
+        "unselectedSelectionsWithChoices": [],
+        "exchangeSelectionPresent": false,
+        "exchangeSelectionCanSelectAnything": null,
+        "nativeLevelUpComplete": true,
+        "classLevelAfter": 2,
+        "ranks": {}
+       },
+       {
+        "level": 3,
+        "picks": [],
+        "unselectedSelectionsBeforeCompletion": [
+         "BasicFeatSelection"
+        ],
+        "automaticPicks": [
+         {
+          "selection": "BasicFeatSelection",
+          "feature": "MagesTatooFeature",
+          "param": null
+         }
+        ],
+        "formulae": [],
+        "extraBefore": [],
+        "extraAfter": [],
+        "unselectedSelectionsWithChoices": [],
+        "exchangeSelectionPresent": false,
+        "exchangeSelectionCanSelectAnything": null,
+        "nativeLevelUpComplete": true,
+        "classLevelAfter": 3,
+        "ranks": {}
+       },
+       {
+        "level": 4,
+        "picks": [],
+        "unselectedSelectionsBeforeCompletion": [
+         "FighterFeatSelection"
+        ],
+        "automaticPicks": [
+         {
+          "selection": "FighterFeatSelection",
+          "feature": "UnhinderingShieldFeature",
+          "param": null
+         }
+        ],
+        "formulae": [],
+        "extraBefore": [],
+        "extraAfter": [],
+        "unselectedSelectionsWithChoices": [],
+        "exchangeSelectionPresent": false,
+        "exchangeSelectionCanSelectAnything": null,
+        "nativeLevelUpComplete": true,
+        "classLevelAfter": 4,
+        "ranks": {}
+       }
+      ],
+      "levels5-5": [
+       {
+        "level": 5,
+        "picks": [
+         {
+          "selection": "b8cecf4e5e464ad41b79d5b42b76b399",
+          "feature": "e0401ecade57d4144978dbd714c4069f",
+          "param": null,
+          "selectionPresent": true,
+          "offered": true,
+          "selected": true
+         }
+        ],
+        "unselectedSelectionsBeforeCompletion": [
+         "BasicFeatSelection"
+        ],
+        "automaticPicks": [
+         {
+          "selection": "BasicFeatSelection",
+          "feature": "MagesTatooFeature",
+          "param": null
+         }
+        ],
+        "formulae": [],
+        "extraBefore": [],
+        "extraAfter": [],
+        "unselectedSelectionsWithChoices": [],
+        "exchangeSelectionPresent": false,
+        "exchangeSelectionCanSelectAnything": null,
+        "nativeLevelUpComplete": true,
+        "classLevelAfter": 5,
+        "ranks": {
+         "WeaponTrainingBows": 1
+        }
+       }
+      ],
+      "levels6-8": [
+       {
+        "level": 6,
+        "picks": [],
+        "unselectedSelectionsBeforeCompletion": [
+         "FighterFeatSelection"
+        ],
+        "automaticPicks": [
+         {
+          "selection": "FighterFeatSelection",
+          "feature": "CombatReflexes",
+          "param": null
+         }
+        ],
+        "formulae": [],
+        "extraBefore": [],
+        "extraAfter": [],
+        "unselectedSelectionsWithChoices": [],
+        "exchangeSelectionPresent": false,
+        "exchangeSelectionCanSelectAnything": null,
+        "nativeLevelUpComplete": true,
+        "classLevelAfter": 6,
+        "ranks": {
+         "WeaponTrainingBows": 3
+        }
+       },
+       {
+        "level": 7,
+        "picks": [],
+        "unselectedSelectionsBeforeCompletion": [
+         "BasicFeatSelection",
+         "FighterAdvancedArmorTraining"
+        ],
+        "automaticPicks": [
+         {
+          "selection": "BasicFeatSelection",
+          "feature": "MagesTatooFeature",
+          "param": null
+         },
+         {
+          "selection": "FighterAdvancedArmorTraining",
+          "feature": "ArmorTraining",
+          "param": null
+         }
+        ],
+        "formulae": [],
+        "extraBefore": [],
+        "extraAfter": [],
+        "unselectedSelectionsWithChoices": [],
+        "exchangeSelectionPresent": false,
+        "exchangeSelectionCanSelectAnything": null,
+        "nativeLevelUpComplete": true,
+        "classLevelAfter": 7,
+        "ranks": {
+         "WeaponTrainingBows": 3
+        }
+       },
+       {
+        "level": 8,
+        "picks": [],
+        "unselectedSelectionsBeforeCompletion": [
+         "FighterFeatSelection"
+        ],
+        "automaticPicks": [
+         {
+          "selection": "FighterFeatSelection",
+          "feature": "SiezeTheMoment",
+          "param": null
+         }
+        ],
+        "formulae": [],
+        "extraBefore": [],
+        "extraAfter": [],
+        "unselectedSelectionsWithChoices": [],
+        "exchangeSelectionPresent": false,
+        "exchangeSelectionCanSelectAnything": null,
+        "nativeLevelUpComplete": true,
+        "classLevelAfter": 8,
+        "ranks": {
+         "WeaponTrainingBows": 3
+        }
+       }
+      ],
+      "levels9-9": [
+       {
+        "level": 9,
+        "picks": [
+         {
+          "selection": "b8cecf4e5e464ad41b79d5b42b76b399",
+          "feature": "1b18d6a1297950f4bba9d121cfc735e9",
+          "param": null,
+          "selectionPresent": true,
+          "offered": true,
+          "selected": true
+         },
+         {
+          "selection": "5f3cc7b9a46b880448275763fe70c0b0",
+          "feature": "e0401ecade57d4144978dbd714c4069f",
+          "param": null,
+          "selectionPresent": true,
+          "offered": true,
+          "selected": true
+         }
+        ],
+        "unselectedSelectionsBeforeCompletion": [
+         "BasicFeatSelection"
+        ],
+        "automaticPicks": [
+         {
+          "selection": "BasicFeatSelection",
+          "feature": "MagesTatooFeature",
+          "param": null
+         }
+        ],
+        "formulae": [],
+        "extraBefore": [],
+        "extraAfter": [],
+        "unselectedSelectionsWithChoices": [],
+        "exchangeSelectionPresent": false,
+        "exchangeSelectionCanSelectAnything": null,
+        "nativeLevelUpComplete": true,
+        "classLevelAfter": 9,
+        "ranks": {
+         "WeaponTrainingBows": 4,
+         "WeaponTrainingAxes": 1
+        }
+       }
+      ]
+     },
+     "firearmsCancelled": {
+      "picks": [
+       {
+        "selection": "b8cecf4e5e464ad41b79d5b42b76b399",
+        "feature": "f47b94d0eb924f21a4c536e584739edf",
+        "param": null,
+        "selectionPresent": true,
+        "offered": true,
+        "selected": true
+       }
+      ],
+      "unselectedSelectionsBeforeCompletion": [
+       "BasicFeatSelection"
+      ],
+      "automaticPicks": [
+       {
+        "selection": "BasicFeatSelection",
+        "feature": "MagesTatooFeature",
+        "param": null
+       }
+      ],
+      "formulae": [],
+      "extraBefore": [],
+      "extraAfter": [],
+      "unselectedSelectionsWithChoices": [],
+      "exchangeSelectionPresent": false,
+      "exchangeSelectionCanSelectAnything": null,
+      "nativeLevelUpComplete": true,
+      "previewHadExtraGritRanks": 0,
+      "previewHadAmateur": false,
+      "previewTrainings": {
+       "KMG_WeaponTrainingFirearms": 1
+      },
+      "cancelled": true,
+      "classLevelAfter": 4
+     },
+     "crossbowsCancelled": {
+      "picks": [
+       {
+        "selection": "b8cecf4e5e464ad41b79d5b42b76b399",
+        "feature": "9cdfc2a236ee6d349ad6d8a2170477d5",
+        "param": null,
+        "selectionPresent": true,
+        "offered": true,
+        "selected": true
+       }
+      ],
+      "unselectedSelectionsBeforeCompletion": [
+       "BasicFeatSelection"
+      ],
+      "automaticPicks": [
+       {
+        "selection": "BasicFeatSelection",
+        "feature": "MagesTatooFeature",
+        "param": null
+       }
+      ],
+      "formulae": [],
+      "extraBefore": [],
+      "extraAfter": [],
+      "unselectedSelectionsWithChoices": [],
+      "exchangeSelectionPresent": false,
+      "exchangeSelectionCanSelectAnything": null,
+      "nativeLevelUpComplete": true,
+      "previewHadExtraGritRanks": 0,
+      "previewHadAmateur": false,
+      "previewTrainings": {
+       "WeaponTrainingCrossbows": 1
+      },
+      "cancelled": true,
+      "classLevelAfter": 4
+     },
+     "pausesLifted": 0,
+     "gameModeAtEnd": "Pause",
+     "findings": [],
+     "turnBasedCombat": false
+    },
+    "kmgDeedLifecycle_fighterFirearmShots": {
+     "script": "fighterFirearmShots",
+     "gameMode": "Pause",
+     "turnBasedSetting": false,
+     "clearanceMeters": 10.9299955,
+     "build": {
+      "trained": {
+       "levels1-5": [
+        {
+         "level": 1,
+         "picks": [],
+         "chargen": {
+          "race": true,
+          "raceStat": true,
+          "statsComplete": true,
+          "alignment": true,
+          "gender": true,
+          "name": true,
+          "portrait": true,
+          "voice": true
+         },
+         "unselectedSelectionsBeforeCompletion": [
+          "BasicFeatSelection",
+          "TraitsSelection",
+          "TraitSelection2Feature",
+          "BasicFeatSelection",
+          "FavoredClassSelection",
+          "FighterFeatSelection",
+          "DeitySelection"
+         ],
+         "automaticPicks": [
+          {
+           "selection": "BasicFeatSelection",
+           "feature": "CombatCasting",
+           "param": null
+          },
+          {
+           "selection": "TraitsSelection",
+           "feature": "RacialTrait",
+           "param": null
+          },
+          {
+           "selection": "TraitSelection2Feature",
+           "feature": "FaithTrait",
+           "param": null
+          },
+          {
+           "selection": "BasicFeatSelection",
+           "feature": "PersistentSpellFeature",
+           "param": null
+          },
+          {
+           "selection": "FavoredClassSelection",
+           "feature": "FavoredClassDruidClassProgression",
+           "param": null
+          },
+          {
+           "selection": "FighterFeatSelection",
+           "feature": "ShieldedCaster",
+           "param": null
+          },
+          {
+           "selection": "DeitySelection",
+           "feature": "LamashtuFeature",
+           "param": null
+          },
+          {
+           "selection": "RacialTrait",
+           "feature": "ShieldBearerTrait",
+           "param": null
+          },
+          {
+           "selection": "FaithTrait",
+           "feature": "ReincarnatedTrait",
+           "param": null
+          }
+         ],
+         "formulae": [],
+         "extraBefore": [],
+         "extraAfter": [],
+         "unselectedSelectionsWithChoices": [],
+         "exchangeSelectionPresent": false,
+         "exchangeSelectionCanSelectAnything": null,
+         "nativeLevelUpComplete": true,
+         "classLevelAfter": 1,
+         "ranks": {}
+        },
+        {
+         "level": 2,
+         "picks": [],
+         "unselectedSelectionsBeforeCompletion": [
+          "FighterFeatSelection"
+         ],
+         "automaticPicks": [
+          {
+           "selection": "FighterFeatSelection",
+           "feature": "PointBlankShot",
+           "param": null
+          }
+         ],
+         "formulae": [],
+         "extraBefore": [],
+         "extraAfter": [],
+         "unselectedSelectionsWithChoices": [],
+         "exchangeSelectionPresent": false,
+         "exchangeSelectionCanSelectAnything": null,
+         "nativeLevelUpComplete": true,
+         "classLevelAfter": 2,
+         "ranks": {}
+        },
+        {
+         "level": 3,
+         "picks": [],
+         "unselectedSelectionsBeforeCompletion": [
+          "BasicFeatSelection"
+         ],
+         "automaticPicks": [
+          {
+           "selection": "BasicFeatSelection",
+           "feature": "MagesTatooFeature",
+           "param": null
+          }
+         ],
+         "formulae": [],
+         "extraBefore": [],
+         "extraAfter": [],
+         "unselectedSelectionsWithChoices": [],
+         "exchangeSelectionPresent": false,
+         "exchangeSelectionCanSelectAnything": null,
+         "nativeLevelUpComplete": true,
+         "classLevelAfter": 3,
+         "ranks": {}
+        },
+        {
+         "level": 4,
+         "picks": [],
+         "unselectedSelectionsBeforeCompletion": [
+          "FighterFeatSelection"
+         ],
+         "automaticPicks": [
+          {
+           "selection": "FighterFeatSelection",
+           "feature": "UnhinderingShieldFeature",
+           "param": null
+          }
+         ],
+         "formulae": [],
+         "extraBefore": [],
+         "extraAfter": [],
+         "unselectedSelectionsWithChoices": [],
+         "exchangeSelectionPresent": false,
+         "exchangeSelectionCanSelectAnything": null,
+         "nativeLevelUpComplete": true,
+         "classLevelAfter": 4,
+         "ranks": {}
+        },
+        {
+         "level": 5,
+         "picks": [
+          {
+           "selection": "b8cecf4e5e464ad41b79d5b42b76b399",
+           "feature": "f47b94d0eb924f21a4c536e584739edf",
+           "param": null,
+           "selectionPresent": true,
+           "offered": true,
+           "selected": true
+          }
+         ],
+         "unselectedSelectionsBeforeCompletion": [
+          "BasicFeatSelection"
+         ],
+         "automaticPicks": [
+          {
+           "selection": "BasicFeatSelection",
+           "feature": "MagesTatooFeature",
+           "param": null
+          }
+         ],
+         "formulae": [],
+         "extraBefore": [],
+         "extraAfter": [],
+         "unselectedSelectionsWithChoices": [],
+         "exchangeSelectionPresent": false,
+         "exchangeSelectionCanSelectAnything": null,
+         "nativeLevelUpComplete": true,
+         "classLevelAfter": 5,
+         "ranks": {
+          "KMG_WeaponTrainingFirearms": 1
+         }
+        }
+       ],
+       "pureFighterMayFire": false,
+       "pureFighterProficient": false,
+       "gunslinger": [
+        {
+         "picks": [],
+         "unselectedSelectionsBeforeCompletion": [],
+         "automaticPicks": [],
+         "formulae": [],
+         "extraBefore": [],
+         "extraAfter": [],
+         "unselectedSelectionsWithChoices": [],
+         "exchangeSelectionPresent": false,
+         "exchangeSelectionCanSelectAnything": null,
+         "nativeLevelUpComplete": true,
+         "classLevelAfter": 1
+        },
+        {
+         "picks": [],
+         "unselectedSelectionsBeforeCompletion": [
+          "BasicFeatSelection"
+         ],
+         "automaticPicks": [
+          {
+           "selection": "BasicFeatSelection",
+           "feature": "MagesTatooFeature",
+           "param": null
+          }
+         ],
+         "formulae": [],
+         "extraBefore": [],
+         "extraAfter": [],
+         "unselectedSelectionsWithChoices": [],
+         "exchangeSelectionPresent": false,
+         "exchangeSelectionCanSelectAnything": null,
+         "nativeLevelUpComplete": true,
+         "classLevelAfter": 2
+        },
+        {
+         "picks": [],
+         "unselectedSelectionsBeforeCompletion": [],
+         "automaticPicks": [],
+         "formulae": [],
+         "extraBefore": [],
+         "extraAfter": [],
+         "unselectedSelectionsWithChoices": [],
+         "exchangeSelectionPresent": false,
+         "exchangeSelectionCanSelectAnything": null,
+         "nativeLevelUpComplete": true,
+         "classLevelAfter": 3
+        },
+        {
+         "picks": [],
+         "unselectedSelectionsBeforeCompletion": [
+          "BasicFeatSelection",
+          "FighterFeatSelection"
+         ],
+         "automaticPicks": [
+          {
+           "selection": "BasicFeatSelection",
+           "feature": "MagesTatooFeature",
+           "param": null
+          },
+          {
+           "selection": "FighterFeatSelection",
+           "feature": "CombatReflexes",
+           "param": null
+          }
+         ],
+         "formulae": [],
+         "extraBefore": [],
+         "extraAfter": [],
+         "unselectedSelectionsWithChoices": [],
+         "exchangeSelectionPresent": false,
+         "exchangeSelectionCanSelectAnything": null,
+         "nativeLevelUpComplete": true,
+         "classLevelAfter": 4
+        },
+        {
+         "picks": [
+          {
+           "selection": "3f6c5b8a19d447df9d6af862bc4f83a1",
+           "feature": "58b90ab430a249a8a482eaf27b65d874",
+           "param": null,
+           "selectionPresent": true,
+           "offered": true,
+           "selected": true
+          }
+         ],
+         "unselectedSelectionsBeforeCompletion": [],
+         "automaticPicks": [],
+         "formulae": [],
+         "extraBefore": [],
+         "extraAfter": [],
+         "unselectedSelectionsWithChoices": [],
+         "exchangeSelectionPresent": false,
+         "exchangeSelectionCanSelectAnything": null,
+         "nativeLevelUpComplete": true,
+         "classLevelAfter": 5
+        }
+       ],
+       "mayFire": true,
+       "ranks": {
+        "KMG_WeaponTrainingFirearms": 1
+       },
+       "dexterity": 30,
+       "dexterityBonus": 10,
+       "automatic": [
+        "BasicFeatSelection>CombatCasting>",
+        "TraitsSelection>RacialTrait>",
+        "TraitSelection2Feature>FaithTrait>",
+        "BasicFeatSelection>PersistentSpellFeature>",
+        "FavoredClassSelection>FavoredClassDruidClassProgression>",
+        "FighterFeatSelection>ShieldedCaster>",
+        "DeitySelection>LamashtuFeature>",
+        "RacialTrait>ShieldBearerTrait>",
+        "FaithTrait>ReincarnatedTrait>",
+        "FighterFeatSelection>PointBlankShot>",
+        "BasicFeatSelection>MagesTatooFeature>",
+        "FighterFeatSelection>UnhinderingShieldFeature>",
+        "BasicFeatSelection>MagesTatooFeature>",
+        "BasicFeatSelection>MagesTatooFeature>",
+        "BasicFeatSelection>MagesTatooFeature>",
+        "FighterFeatSelection>CombatReflexes>"
+       ]
+      },
+      "control": {
+       "levels1-5": [
+        {
+         "level": 1,
+         "picks": [],
+         "chargen": {
+          "race": true,
+          "raceStat": true,
+          "statsComplete": true,
+          "alignment": true,
+          "gender": true,
+          "name": true,
+          "portrait": true,
+          "voice": true
+         },
+         "unselectedSelectionsBeforeCompletion": [
+          "BasicFeatSelection",
+          "TraitsSelection",
+          "TraitSelection2Feature",
+          "BasicFeatSelection",
+          "FavoredClassSelection",
+          "FighterFeatSelection",
+          "DeitySelection"
+         ],
+         "automaticPicks": [
+          {
+           "selection": "BasicFeatSelection",
+           "feature": "CombatCasting",
+           "param": null
+          },
+          {
+           "selection": "TraitsSelection",
+           "feature": "RacialTrait",
+           "param": null
+          },
+          {
+           "selection": "TraitSelection2Feature",
+           "feature": "FaithTrait",
+           "param": null
+          },
+          {
+           "selection": "BasicFeatSelection",
+           "feature": "PersistentSpellFeature",
+           "param": null
+          },
+          {
+           "selection": "FavoredClassSelection",
+           "feature": "FavoredClassDruidClassProgression",
+           "param": null
+          },
+          {
+           "selection": "FighterFeatSelection",
+           "feature": "ShieldedCaster",
+           "param": null
+          },
+          {
+           "selection": "DeitySelection",
+           "feature": "LamashtuFeature",
+           "param": null
+          },
+          {
+           "selection": "RacialTrait",
+           "feature": "ShieldBearerTrait",
+           "param": null
+          },
+          {
+           "selection": "FaithTrait",
+           "feature": "ReincarnatedTrait",
+           "param": null
+          }
+         ],
+         "formulae": [],
+         "extraBefore": [],
+         "extraAfter": [],
+         "unselectedSelectionsWithChoices": [],
+         "exchangeSelectionPresent": false,
+         "exchangeSelectionCanSelectAnything": null,
+         "nativeLevelUpComplete": true,
+         "classLevelAfter": 1,
+         "ranks": {}
+        },
+        {
+         "level": 2,
+         "picks": [],
+         "unselectedSelectionsBeforeCompletion": [
+          "FighterFeatSelection"
+         ],
+         "automaticPicks": [
+          {
+           "selection": "FighterFeatSelection",
+           "feature": "PointBlankShot",
+           "param": null
+          }
+         ],
+         "formulae": [],
+         "extraBefore": [],
+         "extraAfter": [],
+         "unselectedSelectionsWithChoices": [],
+         "exchangeSelectionPresent": false,
+         "exchangeSelectionCanSelectAnything": null,
+         "nativeLevelUpComplete": true,
+         "classLevelAfter": 2,
+         "ranks": {}
+        },
+        {
+         "level": 3,
+         "picks": [],
+         "unselectedSelectionsBeforeCompletion": [
+          "BasicFeatSelection"
+         ],
+         "automaticPicks": [
+          {
+           "selection": "BasicFeatSelection",
+           "feature": "MagesTatooFeature",
+           "param": null
+          }
+         ],
+         "formulae": [],
+         "extraBefore": [],
+         "extraAfter": [],
+         "unselectedSelectionsWithChoices": [],
+         "exchangeSelectionPresent": false,
+         "exchangeSelectionCanSelectAnything": null,
+         "nativeLevelUpComplete": true,
+         "classLevelAfter": 3,
+         "ranks": {}
+        },
+        {
+         "level": 4,
+         "picks": [],
+         "unselectedSelectionsBeforeCompletion": [
+          "FighterFeatSelection"
+         ],
+         "automaticPicks": [
+          {
+           "selection": "FighterFeatSelection",
+           "feature": "UnhinderingShieldFeature",
+           "param": null
+          }
+         ],
+         "formulae": [],
+         "extraBefore": [],
+         "extraAfter": [],
+         "unselectedSelectionsWithChoices": [],
+         "exchangeSelectionPresent": false,
+         "exchangeSelectionCanSelectAnything": null,
+         "nativeLevelUpComplete": true,
+         "classLevelAfter": 4,
+         "ranks": {}
+        },
+        {
+         "level": 5,
+         "picks": [
+          {
+           "selection": "b8cecf4e5e464ad41b79d5b42b76b399",
+           "feature": "e0401ecade57d4144978dbd714c4069f",
+           "param": null,
+           "selectionPresent": true,
+           "offered": true,
+           "selected": true
+          }
+         ],
+         "unselectedSelectionsBeforeCompletion": [
+          "BasicFeatSelection"
+         ],
+         "automaticPicks": [
+          {
+           "selection": "BasicFeatSelection",
+           "feature": "MagesTatooFeature",
+           "param": null
+          }
+         ],
+         "formulae": [],
+         "extraBefore": [],
+         "extraAfter": [],
+         "unselectedSelectionsWithChoices": [],
+         "exchangeSelectionPresent": false,
+         "exchangeSelectionCanSelectAnything": null,
+         "nativeLevelUpComplete": true,
+         "classLevelAfter": 5,
+         "ranks": {
+          "WeaponTrainingBows": 1
+         }
+        }
+       ],
+       "pureFighterMayFire": false,
+       "pureFighterProficient": false,
+       "gunslinger": [
+        {
+         "picks": [],
+         "unselectedSelectionsBeforeCompletion": [],
+         "automaticPicks": [],
+         "formulae": [],
+         "extraBefore": [],
+         "extraAfter": [],
+         "unselectedSelectionsWithChoices": [],
+         "exchangeSelectionPresent": false,
+         "exchangeSelectionCanSelectAnything": null,
+         "nativeLevelUpComplete": true,
+         "classLevelAfter": 1
+        },
+        {
+         "picks": [],
+         "unselectedSelectionsBeforeCompletion": [
+          "BasicFeatSelection"
+         ],
+         "automaticPicks": [
+          {
+           "selection": "BasicFeatSelection",
+           "feature": "MagesTatooFeature",
+           "param": null
+          }
+         ],
+         "formulae": [],
+         "extraBefore": [],
+         "extraAfter": [],
+         "unselectedSelectionsWithChoices": [],
+         "exchangeSelectionPresent": false,
+         "exchangeSelectionCanSelectAnything": null,
+         "nativeLevelUpComplete": true,
+         "classLevelAfter": 2
+        },
+        {
+         "picks": [],
+         "unselectedSelectionsBeforeCompletion": [],
+         "automaticPicks": [],
+         "formulae": [],
+         "extraBefore": [],
+         "extraAfter": [],
+         "unselectedSelectionsWithChoices": [],
+         "exchangeSelectionPresent": false,
+         "exchangeSelectionCanSelectAnything": null,
+         "nativeLevelUpComplete": true,
+         "classLevelAfter": 3
+        },
+        {
+         "picks": [],
+         "unselectedSelectionsBeforeCompletion": [
+          "BasicFeatSelection",
+          "FighterFeatSelection"
+         ],
+         "automaticPicks": [
+          {
+           "selection": "BasicFeatSelection",
+           "feature": "MagesTatooFeature",
+           "param": null
+          },
+          {
+           "selection": "FighterFeatSelection",
+           "feature": "CombatReflexes",
+           "param": null
+          }
+         ],
+         "formulae": [],
+         "extraBefore": [],
+         "extraAfter": [],
+         "unselectedSelectionsWithChoices": [],
+         "exchangeSelectionPresent": false,
+         "exchangeSelectionCanSelectAnything": null,
+         "nativeLevelUpComplete": true,
+         "classLevelAfter": 4
+        },
+        {
+         "picks": [
+          {
+           "selection": "3f6c5b8a19d447df9d6af862bc4f83a1",
+           "feature": "58b90ab430a249a8a482eaf27b65d874",
+           "param": null,
+           "selectionPresent": true,
+           "offered": true,
+           "selected": true
+          }
+         ],
+         "unselectedSelectionsBeforeCompletion": [],
+         "automaticPicks": [],
+         "formulae": [],
+         "extraBefore": [],
+         "extraAfter": [],
+         "unselectedSelectionsWithChoices": [],
+         "exchangeSelectionPresent": false,
+         "exchangeSelectionCanSelectAnything": null,
+         "nativeLevelUpComplete": true,
+         "classLevelAfter": 5
+        }
+       ],
+       "mayFire": true,
+       "ranks": {
+        "WeaponTrainingBows": 1
+       },
+       "dexterity": 30,
+       "dexterityBonus": 10,
+       "automatic": [
+        "BasicFeatSelection>CombatCasting>",
+        "TraitsSelection>RacialTrait>",
+        "TraitSelection2Feature>FaithTrait>",
+        "BasicFeatSelection>PersistentSpellFeature>",
+        "FavoredClassSelection>FavoredClassDruidClassProgression>",
+        "FighterFeatSelection>ShieldedCaster>",
+        "DeitySelection>LamashtuFeature>",
+        "RacialTrait>ShieldBearerTrait>",
+        "FaithTrait>ReincarnatedTrait>",
+        "FighterFeatSelection>PointBlankShot>",
+        "BasicFeatSelection>MagesTatooFeature>",
+        "FighterFeatSelection>UnhinderingShieldFeature>",
+        "BasicFeatSelection>MagesTatooFeature>",
+        "BasicFeatSelection>MagesTatooFeature>",
+        "BasicFeatSelection>MagesTatooFeature>",
+        "FighterFeatSelection>CombatReflexes>"
+       ]
+      }
+     },
+     "sheet": {
+      "trained": {
+       "KMG_EarlyPistol_Item(Clone)": {
+        "attack": 22,
+        "damage": 12,
+        "dice": "1d8",
+        "trainingRank": 1,
+        "edge": 20,
+        "damageStat": null
+       },
+       "KMG_EarlyMusket_Item(Clone)": {
+        "attack": 22,
+        "damage": 2,
+        "dice": "1d12",
+        "trainingRank": 1,
+        "edge": 20,
+        "damageStat": null
+       },
+       "KMG_EarlyBlunderbuss_Item(Clone)": {
+        "attack": 22,
+        "damage": 2,
+        "dice": "1d8",
+        "trainingRank": 1,
+        "edge": 20,
+        "damageStat": null
+       },
+       "StandardLightCrossbow": {
+        "attack": 20,
+        "damage": 0,
+        "dice": "1d8",
+        "trainingRank": 0,
+        "edge": 19,
+        "damageStat": null
+       }
+      },
+      "control": {
+       "KMG_EarlyPistol_Item(Clone)": {
+        "attack": 21,
+        "damage": 11,
+        "dice": "1d8",
+        "trainingRank": 0,
+        "edge": 20,
+        "damageStat": null
+       },
+       "KMG_EarlyMusket_Item(Clone)": {
+        "attack": 21,
+        "damage": 1,
+        "dice": "1d12",
+        "trainingRank": 0,
+        "edge": 20,
+        "damageStat": null
+       },
+       "KMG_EarlyBlunderbuss_Item(Clone)": {
+        "attack": 21,
+        "damage": 1,
+        "dice": "1d8",
+        "trainingRank": 0,
+        "edge": 20,
+        "damageStat": null
+       },
+       "StandardLightCrossbow": {
+        "attack": 20,
+        "damage": 0,
+        "dice": "1d8",
+        "trainingRank": 0,
+        "edge": 19,
+        "damageStat": null
+       }
+      }
+     },
+     "isolated": [
+      {
+       "unit": "StartGamePregenFighterUnit",
+       "id": "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae"
+      },
+      {
+       "unit": "Linzi_Neutral",
+       "id": "67c5e348-b830-4cda-9c28-785af8b842d4"
+      },
+      {
+       "unit": "Amiri_Neutral",
+       "id": "2b598792-7809-410c-89e8-744f469eb297"
+      },
+      {
+       "unit": "Tertuccio_StartPrologue",
+       "id": "a50dc2a0-5fb7-42f7-ac76-7b7f209d660a"
+      },
+      {
+       "unit": "Harrim_Neutral",
+       "id": "ab52a69e-fa55-4544-a970-0e3016308a66"
+      },
+      {
+       "unit": "Jaethal_Neutral",
+       "id": "a84e4c0c-1ec6-400e-8f1a-9780d922a825"
+      },
+      {
+       "unit": "Kanerah_Capital_prologue",
+       "id": "ac535472-8ab5-49d4-a8bb-a2bd8fa0d61d"
+      },
+      {
+       "unit": "Valerie_Neutral",
+       "id": "b35b0816-aac7-41d0-bc45-9deb98ac8c7a"
+      },
+      {
+       "unit": "Kesten_StartPrologue",
+       "id": "3d117688-e4e1-41f8-a8e4-4efd4aa30153"
+      },
+      {
+       "unit": "RestovThroneGuard_Prologue",
+       "id": "2cc13d5c-3100-4a38-a74c-318d77942470"
+      },
+      {
+       "unit": "RestovThroneGuard_Prologue",
+       "id": "ef7b9104-8442-48f0-8b29-d67017010a2d"
+      },
+      {
+       "unit": "RestovThroneGuard_Prologue",
+       "id": "2a7077a4-287f-4015-bee3-b9f31b5b5ca7"
+      },
+      {
+       "unit": "RestovThroneGuard_Prologue",
+       "id": "d02f9fbb-cc1f-4d5e-abe3-9f55502c19d0"
+      },
+      {
+       "unit": "StartAdventurer_1",
+       "id": "f869d445-bed1-41ef-b781-8955c117ec0f"
+      },
+      {
+       "unit": "StartAdventurer_2",
+       "id": "b3639f7f-9dc0-49bc-89eb-36eb952e5922"
+      },
+      {
+       "unit": "StartAdventurer_3",
+       "id": "3a6d13c9-5554-436c-9422-833bd44292bc"
+      },
+      {
+       "unit": "StartAdventurer_4",
+       "id": "b474163d-1ddf-4fd5-b840-846f2b42b74b"
+      },
+      {
+       "unit": "StartAdventurer_5",
+       "id": "0d0d88d9-d86f-4de7-8c9c-1b21bdfffce3"
+      },
+      {
+       "unit": "StartAdventurer_6",
+       "id": "1d2b2f6c-9a68-42e4-9a5c-29af9c5467a0"
+      },
+      {
+       "unit": "StartAdventurer_7",
+       "id": "720effbb-230d-44ed-9bc7-085a84adfe27"
+      },
+      {
+       "unit": "StartAdventurer_8",
+       "id": "bb765a07-bccc-46ae-92a9-4dd78fad7812"
+      },
+      {
+       "unit": "StartAdventurer_9",
+       "id": "3a6cfb6a-b62f-4587-a621-36bf19d3b7c0"
+      },
+      {
+       "unit": "StartAdventurer_10",
+       "id": "6179d8d7-4290-4718-a1d6-15051d173217"
+      },
+      {
+       "unit": "JamandiAldori_StartPrologue",
+       "id": "c2fc6213-46d6-4d48-a986-d71cc741b604"
+      },
+      {
+       "unit": "IosephSellemius__StartPrologue",
+       "id": "530efe6a-c273-49a6-9c7a-cf5687e9b6aa"
+      }
+     ],
+     "shots": {
+      "pistol natural 15": {
+       "trained": {
+        "attacks": [
+         {
+          "attack": -1049784320,
+          "weapon": "KMG_EarlyPistol_Item(Clone)",
+          "hand": "primary",
+          "target": "3b299ce9-cee6-45ef-97b7-8c78bd455e0a",
+          "natural": 15,
+          "bonus": 83,
+          "hit": true,
+          "critical": false,
+          "attackFacts": [
+           "0da0c194d6e1d43419eb8d990b28e0ab:1",
+           "f47b94d0eb924f21a4c536e584739edf:1",
+           "d42fc23b92c640846ac137dc26e000d4:1"
+          ],
+          "damageFacts": [
+           "f47b94d0eb924f21a4c536e584739edf:1"
+          ]
+         }
+        ],
+        "damage": [
+         {
+          "kind": "weapon",
+          "attack": -1049784320,
+          "target": "3b299ce9-cee6-45ef-97b7-8c78bd455e0a",
+          "packets": [
+           {
+            "type": "PhysicalDamage",
+            "dice": "1d8",
+            "flat": 12
+           }
+          ]
+         }
+        ],
+        "command": {
+         "acted": true,
+         "finished": true,
+         "result": "Success"
+        }
+       },
+       "control": {
+        "attacks": [
+         {
+          "attack": -1721085952,
+          "weapon": "KMG_EarlyPistol_Item(Clone)",
+          "hand": "primary",
+          "target": "3b299ce9-cee6-45ef-97b7-8c78bd455e0a",
+          "natural": 15,
+          "bonus": 82,
+          "hit": true,
+          "critical": false,
+          "attackFacts": [
+           "0da0c194d6e1d43419eb8d990b28e0ab:1",
+           "d42fc23b92c640846ac137dc26e000d4:1"
+          ],
+          "damageFacts": []
+         }
+        ],
+        "damage": [
+         {
+          "kind": "weapon",
+          "attack": -1721085952,
+          "target": "3b299ce9-cee6-45ef-97b7-8c78bd455e0a",
+          "packets": [
+           {
+            "type": "PhysicalDamage",
+            "dice": "1d8",
+            "flat": 11
+           }
+          ]
+         }
+        ],
+        "command": {
+         "acted": true,
+         "finished": true,
+         "result": "Success"
+        }
+       },
+       "verdict": "ok"
+      },
+      "pistol natural 20": {
+       "trained": {
+        "attacks": [
+         {
+          "attack": -576927744,
+          "weapon": "KMG_EarlyPistol_Item(Clone)",
+          "hand": "primary",
+          "target": "3b299ce9-cee6-45ef-97b7-8c78bd455e0a",
+          "natural": 20,
+          "bonus": 83,
+          "hit": true,
+          "critical": true,
+          "attackFacts": [
+           "0da0c194d6e1d43419eb8d990b28e0ab:1",
+           "f47b94d0eb924f21a4c536e584739edf:1",
+           "d42fc23b92c640846ac137dc26e000d4:1"
+          ],
+          "damageFacts": [
+           "f47b94d0eb924f21a4c536e584739edf:1"
+          ]
+         }
+        ],
+        "damage": [
+         {
+          "kind": "weapon",
+          "attack": -576927744,
+          "target": "3b299ce9-cee6-45ef-97b7-8c78bd455e0a",
+          "packets": [
+           {
+            "type": "PhysicalDamage",
+            "dice": "1d8",
+            "flat": 12
+           }
+          ]
+         }
+        ],
+        "command": {
+         "acted": true,
+         "finished": true,
+         "result": "Success"
+        }
+       },
+       "control": {
+        "attacks": [
+         {
+          "attack": 957370368,
+          "weapon": "KMG_EarlyPistol_Item(Clone)",
+          "hand": "primary",
+          "target": "3b299ce9-cee6-45ef-97b7-8c78bd455e0a",
+          "natural": 20,
+          "bonus": 82,
+          "hit": true,
+          "critical": true,
+          "attackFacts": [
+           "0da0c194d6e1d43419eb8d990b28e0ab:1",
+           "d42fc23b92c640846ac137dc26e000d4:1"
+          ],
+          "damageFacts": []
+         }
+        ],
+        "damage": [
+         {
+          "kind": "weapon",
+          "attack": 957370368,
+          "target": "3b299ce9-cee6-45ef-97b7-8c78bd455e0a",
+          "packets": [
+           {
+            "type": "PhysicalDamage",
+            "dice": "1d8",
+            "flat": 11
+           }
+          ]
+         }
+        ],
+        "command": {
+         "acted": true,
+         "finished": true,
+         "result": "Success"
+        }
+       },
+       "verdict": "ok"
+      },
+      "musket natural 15": {
+       "trained": {
+        "attacks": [
+         {
+          "attack": -1981083648,
+          "weapon": "KMG_EarlyMusket_Item(Clone)",
+          "hand": "primary",
+          "target": "3b299ce9-cee6-45ef-97b7-8c78bd455e0a",
+          "natural": 15,
+          "bonus": 83,
+          "hit": true,
+          "critical": false,
+          "attackFacts": [
+           "0da0c194d6e1d43419eb8d990b28e0ab:1",
+           "f47b94d0eb924f21a4c536e584739edf:1",
+           "d42fc23b92c640846ac137dc26e000d4:1"
+          ],
+          "damageFacts": [
+           "f47b94d0eb924f21a4c536e584739edf:1"
+          ]
+         }
+        ],
+        "damage": [
+         {
+          "kind": "weapon",
+          "attack": -1981083648,
+          "target": "3b299ce9-cee6-45ef-97b7-8c78bd455e0a",
+          "packets": [
+           {
+            "type": "PhysicalDamage",
+            "dice": "1d12",
+            "flat": 2
+           }
+          ]
+         }
+        ],
+        "command": {
+         "acted": true,
+         "finished": true,
+         "result": "Success"
+        }
+       },
+       "control": {
+        "attacks": [
+         {
+          "attack": 111570944,
+          "weapon": "KMG_EarlyMusket_Item(Clone)",
+          "hand": "primary",
+          "target": "3b299ce9-cee6-45ef-97b7-8c78bd455e0a",
+          "natural": 15,
+          "bonus": 82,
+          "hit": true,
+          "critical": false,
+          "attackFacts": [
+           "0da0c194d6e1d43419eb8d990b28e0ab:1",
+           "d42fc23b92c640846ac137dc26e000d4:1"
+          ],
+          "damageFacts": []
+         }
+        ],
+        "damage": [
+         {
+          "kind": "weapon",
+          "attack": 111570944,
+          "target": "3b299ce9-cee6-45ef-97b7-8c78bd455e0a",
+          "packets": [
+           {
+            "type": "PhysicalDamage",
+            "dice": "1d12",
+            "flat": 1
+           }
+          ]
+         }
+        ],
+        "command": {
+         "acted": true,
+         "finished": true,
+         "result": "Success"
+        }
+       },
+       "verdict": "ok"
+      },
+      "musket natural 20": {
+       "trained": {
+        "attacks": [
+         {
+          "attack": -469256192,
+          "weapon": "KMG_EarlyMusket_Item(Clone)",
+          "hand": "primary",
+          "target": "3b299ce9-cee6-45ef-97b7-8c78bd455e0a",
+          "natural": 20,
+          "bonus": 83,
+          "hit": true,
+          "critical": true,
+          "attackFacts": [
+           "0da0c194d6e1d43419eb8d990b28e0ab:1",
+           "f47b94d0eb924f21a4c536e584739edf:1",
+           "d42fc23b92c640846ac137dc26e000d4:1"
+          ],
+          "damageFacts": [
+           "f47b94d0eb924f21a4c536e584739edf:1"
+          ]
+         }
+        ],
+        "damage": [
+         {
+          "kind": "weapon",
+          "attack": -469256192,
+          "target": "3b299ce9-cee6-45ef-97b7-8c78bd455e0a",
+          "packets": [
+           {
+            "type": "PhysicalDamage",
+            "dice": "1d12",
+            "flat": 2
+           }
+          ]
+         }
+        ],
+        "command": {
+         "acted": true,
+         "finished": true,
+         "result": "Success"
+        }
+       },
+       "control": {
+        "attacks": [
+         {
+          "attack": 674902016,
+          "weapon": "KMG_EarlyMusket_Item(Clone)",
+          "hand": "primary",
+          "target": "3b299ce9-cee6-45ef-97b7-8c78bd455e0a",
+          "natural": 20,
+          "bonus": 82,
+          "hit": true,
+          "critical": true,
+          "attackFacts": [
+           "0da0c194d6e1d43419eb8d990b28e0ab:1",
+           "d42fc23b92c640846ac137dc26e000d4:1"
+          ],
+          "damageFacts": []
+         }
+        ],
+        "damage": [
+         {
+          "kind": "weapon",
+          "attack": 674902016,
+          "target": "3b299ce9-cee6-45ef-97b7-8c78bd455e0a",
+          "packets": [
+           {
+            "type": "PhysicalDamage",
+            "dice": "1d12",
+            "flat": 1
+           }
+          ]
+         }
+        ],
+        "command": {
+         "acted": true,
+         "finished": true,
+         "result": "Success"
+        }
+       },
+       "verdict": "ok"
+      },
+      "blunderbuss natural 15": {
+       "trained": {
+        "attacks": [
+         {
+          "attack": -187590656,
+          "weapon": "KMG_EarlyBlunderbuss_Item(Clone)",
+          "hand": "primary",
+          "target": "3b299ce9-cee6-45ef-97b7-8c78bd455e0a",
+          "natural": 15,
+          "bonus": 83,
+          "hit": true,
+          "critical": false,
+          "attackFacts": [
+           "0da0c194d6e1d43419eb8d990b28e0ab:1",
+           "f47b94d0eb924f21a4c536e584739edf:1",
+           "d42fc23b92c640846ac137dc26e000d4:1"
+          ],
+          "damageFacts": [
+           "f47b94d0eb924f21a4c536e584739edf:1"
+          ]
+         }
+        ],
+        "damage": [
+         {
+          "kind": "weapon",
+          "attack": -187590656,
+          "target": "3b299ce9-cee6-45ef-97b7-8c78bd455e0a",
+          "packets": [
+           {
+            "type": "PhysicalDamage",
+            "dice": "1d8",
+            "flat": 2
+           }
+          ]
+         }
+        ],
+        "command": {
+         "acted": true,
+         "finished": true,
+         "result": "Success"
+        }
+       },
+       "control": {
+        "attacks": [
+         {
+          "attack": 956567552,
+          "weapon": "KMG_EarlyBlunderbuss_Item(Clone)",
+          "hand": "primary",
+          "target": "3b299ce9-cee6-45ef-97b7-8c78bd455e0a",
+          "natural": 15,
+          "bonus": 82,
+          "hit": true,
+          "critical": false,
+          "attackFacts": [
+           "0da0c194d6e1d43419eb8d990b28e0ab:1",
+           "d42fc23b92c640846ac137dc26e000d4:1"
+          ],
+          "damageFacts": []
+         }
+        ],
+        "damage": [
+         {
+          "kind": "weapon",
+          "attack": 956567552,
+          "target": "3b299ce9-cee6-45ef-97b7-8c78bd455e0a",
+          "packets": [
+           {
+            "type": "PhysicalDamage",
+            "dice": "1d8",
+            "flat": 1
+           }
+          ]
+         }
+        ],
+        "command": {
+         "acted": true,
+         "finished": true,
+         "result": "Success"
+        }
+       },
+       "verdict": "ok"
+      },
+      "blunderbuss natural 20": {
+       "trained": {
+        "attacks": [
+         {
+          "attack": -1050083328,
+          "weapon": "KMG_EarlyBlunderbuss_Item(Clone)",
+          "hand": "primary",
+          "target": "3b299ce9-cee6-45ef-97b7-8c78bd455e0a",
+          "natural": 20,
+          "bonus": 83,
+          "hit": true,
+          "critical": true,
+          "attackFacts": [
+           "0da0c194d6e1d43419eb8d990b28e0ab:1",
+           "f47b94d0eb924f21a4c536e584739edf:1",
+           "d42fc23b92c640846ac137dc26e000d4:1"
+          ],
+          "damageFacts": [
+           "f47b94d0eb924f21a4c536e584739edf:1"
+          ]
+         }
+        ],
+        "damage": [
+         {
+          "kind": "weapon",
+          "attack": -1050083328,
+          "target": "3b299ce9-cee6-45ef-97b7-8c78bd455e0a",
+          "packets": [
+           {
+            "type": "PhysicalDamage",
+            "dice": "1d8",
+            "flat": 2
+           }
+          ]
+         }
+        ],
+        "command": {
+         "acted": true,
+         "finished": true,
+         "result": "Success"
+        }
+       },
+       "control": {
+        "attacks": [
+         {
+          "attack": -1347686400,
+          "weapon": "KMG_EarlyBlunderbuss_Item(Clone)",
+          "hand": "primary",
+          "target": "3b299ce9-cee6-45ef-97b7-8c78bd455e0a",
+          "natural": 20,
+          "bonus": 82,
+          "hit": true,
+          "critical": true,
+          "attackFacts": [
+           "0da0c194d6e1d43419eb8d990b28e0ab:1",
+           "d42fc23b92c640846ac137dc26e000d4:1"
+          ],
+          "damageFacts": []
+         }
+        ],
+        "damage": [
+         {
+          "kind": "weapon",
+          "attack": -1347686400,
+          "target": "3b299ce9-cee6-45ef-97b7-8c78bd455e0a",
+          "packets": [
+           {
+            "type": "PhysicalDamage",
+            "dice": "1d8",
+            "flat": 1
+           }
+          ]
+         }
+        ],
+        "command": {
+         "acted": true,
+         "finished": true,
+         "result": "Success"
+        }
+       },
+       "verdict": "ok"
+      },
+      "named pistol natural 15": {
+       "trained": {
+        "attacks": [
+         {
+          "attack": -203528192,
+          "weapon": "KMG_DuelistsRebuttal_Item",
+          "hand": "primary",
+          "target": "3b299ce9-cee6-45ef-97b7-8c78bd455e0a",
+          "natural": 15,
+          "bonus": 84,
+          "hit": true,
+          "critical": false,
+          "attackFacts": [
+           "0da0c194d6e1d43419eb8d990b28e0ab:1",
+           "f47b94d0eb924f21a4c536e584739edf:1",
+           "eb2faccc4c9487d43b3575d7e77ff3f5:2"
+          ],
+          "damageFacts": [
+           "f47b94d0eb924f21a4c536e584739edf:1"
+          ]
+         }
+        ],
+        "damage": [
+         {
+          "kind": "weapon",
+          "attack": -203528192,
+          "target": "3b299ce9-cee6-45ef-97b7-8c78bd455e0a",
+          "packets": [
+           {
+            "type": "PhysicalDamage",
+            "dice": "1d8",
+            "flat": 13
+           }
+          ]
+         }
+        ],
+        "command": {
+         "acted": true,
+         "finished": true,
+         "result": "Success"
+        }
+       },
+       "control": {
+        "attacks": [
+         {
+          "attack": 78137344,
+          "weapon": "KMG_DuelistsRebuttal_Item",
+          "hand": "primary",
+          "target": "3b299ce9-cee6-45ef-97b7-8c78bd455e0a",
+          "natural": 15,
+          "bonus": 83,
+          "hit": true,
+          "critical": false,
+          "attackFacts": [
+           "0da0c194d6e1d43419eb8d990b28e0ab:1",
+           "eb2faccc4c9487d43b3575d7e77ff3f5:2"
+          ],
+          "damageFacts": []
+         }
+        ],
+        "damage": [
+         {
+          "kind": "weapon",
+          "attack": 78137344,
+          "target": "3b299ce9-cee6-45ef-97b7-8c78bd455e0a",
+          "packets": [
+           {
+            "type": "PhysicalDamage",
+            "dice": "1d8",
+            "flat": 12
+           }
+          ]
+         }
+        ],
+        "command": {
+         "acted": true,
+         "finished": true,
+         "result": "Success"
+        }
+       },
+       "verdict": "ok"
+      },
+      "musket +1 natural 15": {
+       "trained": {
+        "attacks": [
+         {
+          "attack": -1928513536,
+          "weapon": "KMG_MusketPlus1_Item",
+          "hand": "primary",
+          "target": "3b299ce9-cee6-45ef-97b7-8c78bd455e0a",
+          "natural": 15,
+          "bonus": 83,
+          "hit": true,
+          "critical": false,
+          "attackFacts": [
+           "0da0c194d6e1d43419eb8d990b28e0ab:1",
+           "f47b94d0eb924f21a4c536e584739edf:1",
+           "d42fc23b92c640846ac137dc26e000d4:1"
+          ],
+          "damageFacts": [
+           "f47b94d0eb924f21a4c536e584739edf:1"
+          ]
+         }
+        ],
+        "damage": [
+         {
+          "kind": "weapon",
+          "attack": -1928513536,
+          "target": "3b299ce9-cee6-45ef-97b7-8c78bd455e0a",
+          "packets": [
+           {
+            "type": "PhysicalDamage",
+            "dice": "1d12",
+            "flat": 2
+           }
+          ]
+         }
+        ],
+        "command": {
+         "acted": true,
+         "finished": true,
+         "result": "Success"
+        }
+       },
+       "control": {
+        "attacks": [
+         {
+          "attack": -784355328,
+          "weapon": "KMG_MusketPlus1_Item",
+          "hand": "primary",
+          "target": "3b299ce9-cee6-45ef-97b7-8c78bd455e0a",
+          "natural": 15,
+          "bonus": 82,
+          "hit": true,
+          "critical": false,
+          "attackFacts": [
+           "0da0c194d6e1d43419eb8d990b28e0ab:1",
+           "d42fc23b92c640846ac137dc26e000d4:1"
+          ],
+          "damageFacts": []
+         }
+        ],
+        "damage": [
+         {
+          "kind": "weapon",
+          "attack": -784355328,
+          "target": "3b299ce9-cee6-45ef-97b7-8c78bd455e0a",
+          "packets": [
+           {
+            "type": "PhysicalDamage",
+            "dice": "1d12",
+            "flat": 1
+           }
+          ]
+         }
+        ],
+        "command": {
+         "acted": true,
+         "finished": true,
+         "result": "Success"
+        }
+       },
+       "verdict": "ok"
+      },
+      "battered pistol natural 15": {
+       "trained": {
+        "attacks": [
+         {
+          "attack": 1785626624,
+          "weapon": "KMG_EarlyPistol_Item(Clone)",
+          "hand": "primary",
+          "target": "3b299ce9-cee6-45ef-97b7-8c78bd455e0a",
+          "natural": 15,
+          "bonus": 83,
+          "hit": true,
+          "critical": false,
+          "attackFacts": [
+           "0da0c194d6e1d43419eb8d990b28e0ab:1",
+           "f47b94d0eb924f21a4c536e584739edf:1",
+           "d42fc23b92c640846ac137dc26e000d4:1"
+          ],
+          "damageFacts": [
+           "f47b94d0eb924f21a4c536e584739edf:1"
+          ]
+         }
+        ],
+        "damage": [
+         {
+          "kind": "weapon",
+          "attack": 1785626624,
+          "target": "3b299ce9-cee6-45ef-97b7-8c78bd455e0a",
+          "packets": [
+           {
+            "type": "PhysicalDamage",
+            "dice": "1d8",
+            "flat": 12
+           }
+          ]
+         }
+        ],
+        "command": {
+         "acted": true,
+         "finished": true,
+         "result": "Success"
+        }
+       },
+       "control": {
+        "attacks": [
+         {
+          "attack": 670853120,
+          "weapon": "KMG_EarlyPistol_Item(Clone)",
+          "hand": "primary",
+          "target": "3b299ce9-cee6-45ef-97b7-8c78bd455e0a",
+          "natural": 15,
+          "bonus": 82,
+          "hit": true,
+          "critical": false,
+          "attackFacts": [
+           "0da0c194d6e1d43419eb8d990b28e0ab:1",
+           "d42fc23b92c640846ac137dc26e000d4:1"
+          ],
+          "damageFacts": []
+         }
+        ],
+        "damage": [
+         {
+          "kind": "weapon",
+          "attack": 670853120,
+          "target": "3b299ce9-cee6-45ef-97b7-8c78bd455e0a",
+          "packets": [
+           {
+            "type": "PhysicalDamage",
+            "dice": "1d8",
+            "flat": 11
+           }
+          ]
+         }
+        ],
+        "command": {
+         "acted": true,
+         "finished": true,
+         "result": "Success"
+        }
+       },
+       "verdict": "ok"
+      },
+      "flaming pistol natural 15": {
+       "trained": {
+        "attacks": [
+         {
+          "attack": 952518656,
+          "weapon": "KMG_EarlyPistol_Item(Clone)",
+          "hand": "primary",
+          "target": "3b299ce9-cee6-45ef-97b7-8c78bd455e0a",
+          "natural": 15,
+          "bonus": 83,
+          "hit": true,
+          "critical": false,
+          "attackFacts": [
+           "0da0c194d6e1d43419eb8d990b28e0ab:1",
+           "f47b94d0eb924f21a4c536e584739edf:1",
+           "d42fc23b92c640846ac137dc26e000d4:1"
+          ],
+          "damageFacts": [
+           "f47b94d0eb924f21a4c536e584739edf:1"
+          ]
+         }
+        ],
+        "damage": [
+         {
+          "kind": "weapon",
+          "attack": 952518656,
+          "target": "3b299ce9-cee6-45ef-97b7-8c78bd455e0a",
+          "packets": [
+           {
+            "type": "PhysicalDamage",
+            "dice": "1d8",
+            "flat": 12
+           },
+           {
+            "type": "EnergyDamage:Fire",
+            "dice": "1d6",
+            "flat": 0
+           }
+          ]
+         }
+        ],
+        "command": {
+         "acted": true,
+         "finished": true,
+         "result": "Success"
+        }
+       },
+       "control": {
+        "attacks": [
+         {
+          "attack": -1054132224,
+          "weapon": "KMG_EarlyPistol_Item(Clone)",
+          "hand": "primary",
+          "target": "3b299ce9-cee6-45ef-97b7-8c78bd455e0a",
+          "natural": 15,
+          "bonus": 82,
+          "hit": true,
+          "critical": false,
+          "attackFacts": [
+           "0da0c194d6e1d43419eb8d990b28e0ab:1",
+           "d42fc23b92c640846ac137dc26e000d4:1"
+          ],
+          "damageFacts": []
+         }
+        ],
+        "damage": [
+         {
+          "kind": "weapon",
+          "attack": -1054132224,
+          "target": "3b299ce9-cee6-45ef-97b7-8c78bd455e0a",
+          "packets": [
+           {
+            "type": "PhysicalDamage",
+            "dice": "1d8",
+            "flat": 11
+           },
+           {
+            "type": "EnergyDamage:Fire",
+            "dice": "1d6",
+            "flat": 0
+           }
+          ]
+         }
+        ],
+        "command": {
+         "acted": true,
+         "finished": true,
+         "result": "Success"
+        }
+       },
+       "verdict": "ok"
+      },
+      "light crossbow natural 15": {
+       "trained": {
+        "attacks": [
+         {
+          "attack": 371691520,
+          "weapon": "StandardLightCrossbow",
+          "hand": "primary",
+          "target": "3b299ce9-cee6-45ef-97b7-8c78bd455e0a",
+          "natural": 15,
+          "bonus": 81,
+          "hit": true,
+          "critical": false,
+          "attackFacts": [
+           "0da0c194d6e1d43419eb8d990b28e0ab:1"
+          ],
+          "damageFacts": []
+         }
+        ],
+        "damage": [
+         {
+          "kind": "weapon",
+          "attack": 371691520,
+          "target": "3b299ce9-cee6-45ef-97b7-8c78bd455e0a",
+          "packets": [
+           {
+            "type": "PhysicalDamage",
+            "dice": "1d8",
+            "flat": 0
+           }
+          ]
+         }
+        ],
+        "command": {
+         "acted": true,
+         "finished": true,
+         "result": "Success"
+        }
+       },
+       "control": {
+        "attacks": [
+         {
+          "attack": 1515849728,
+          "weapon": "StandardLightCrossbow",
+          "hand": "primary",
+          "target": "3b299ce9-cee6-45ef-97b7-8c78bd455e0a",
+          "natural": 15,
+          "bonus": 81,
+          "hit": true,
+          "critical": false,
+          "attackFacts": [
+           "0da0c194d6e1d43419eb8d990b28e0ab:1"
+          ],
+          "damageFacts": []
+         }
+        ],
+        "damage": [
+         {
+          "kind": "weapon",
+          "attack": 1515849728,
+          "target": "3b299ce9-cee6-45ef-97b7-8c78bd455e0a",
+          "packets": [
+           {
+            "type": "PhysicalDamage",
+            "dice": "1d8",
+            "flat": 0
+           }
+          ]
+         }
+        ],
+        "command": {
+         "acted": true,
+         "finished": true,
+         "result": "Success"
+        }
+       },
+       "verdict": "ok"
+      },
+      "light crossbow natural 20": {
+       "trained": {
+        "attacks": [
+         {
+          "attack": -719278080,
+          "weapon": "StandardLightCrossbow",
+          "hand": "primary",
+          "target": "3b299ce9-cee6-45ef-97b7-8c78bd455e0a",
+          "natural": 20,
+          "bonus": 81,
+          "hit": true,
+          "critical": true,
+          "attackFacts": [
+           "0da0c194d6e1d43419eb8d990b28e0ab:1"
+          ],
+          "damageFacts": []
+         }
+        ],
+        "damage": [
+         {
+          "kind": "weapon",
+          "attack": -719278080,
+          "target": "3b299ce9-cee6-45ef-97b7-8c78bd455e0a",
+          "packets": [
+           {
+            "type": "PhysicalDamage",
+            "dice": "1d8",
+            "flat": 0
+           }
+          ]
+         }
+        ],
+        "command": {
+         "acted": true,
+         "finished": true,
+         "result": "Success"
+        }
+       },
+       "control": {
+        "attacks": [
+         {
+          "attack": 424880128,
+          "weapon": "StandardLightCrossbow",
+          "hand": "primary",
+          "target": "3b299ce9-cee6-45ef-97b7-8c78bd455e0a",
+          "natural": 20,
+          "bonus": 81,
+          "hit": true,
+          "critical": true,
+          "attackFacts": [
+           "0da0c194d6e1d43419eb8d990b28e0ab:1"
+          ],
+          "damageFacts": []
+         }
+        ],
+        "damage": [
+         {
+          "kind": "weapon",
+          "attack": 424880128,
+          "target": "3b299ce9-cee6-45ef-97b7-8c78bd455e0a",
+          "packets": [
+           {
+            "type": "PhysicalDamage",
+            "dice": "1d8",
+            "flat": 0
+           }
+          ]
+         }
+        ],
+        "command": {
+         "acted": true,
+         "finished": true,
+         "result": "Success"
+        }
+       },
+       "verdict": "ok"
+      }
+     },
+     "misfire": {
+      "trained": {
+       "attacks": [
+        {
+         "attack": 1569038336,
+         "weapon": "KMG_EarlyMusket_Item(Clone)",
+         "hand": "primary",
+         "target": "3b299ce9-cee6-45ef-97b7-8c78bd455e0a",
+         "natural": 1,
+         "bonus": 83,
+         "hit": false,
+         "critical": false,
+         "attackFacts": [
+          "0da0c194d6e1d43419eb8d990b28e0ab:1",
+          "f47b94d0eb924f21a4c536e584739edf:1",
+          "d42fc23b92c640846ac137dc26e000d4:1"
+         ],
+         "damageFacts": [
+          "f47b94d0eb924f21a4c536e584739edf:1"
+         ]
+        }
+       ],
+       "damage": [],
+       "command": {
+        "acted": true,
+        "finished": true,
+        "result": "Success"
+       },
+       "weapon": {
+        "blueprint": "KMG_EarlyMusket_Item(Clone)",
+        "loadedRounds": 0,
+        "loadedAmmunition": null,
+        "condition": "Broken"
+       }
+      },
+      "control": {
+       "attacks": [
+        {
+         "attack": -1581770752,
+         "weapon": "KMG_EarlyMusket_Item(Clone)",
+         "hand": "primary",
+         "target": "3b299ce9-cee6-45ef-97b7-8c78bd455e0a",
+         "natural": 1,
+         "bonus": 82,
+         "hit": false,
+         "critical": false,
+         "attackFacts": [
+          "0da0c194d6e1d43419eb8d990b28e0ab:1",
+          "d42fc23b92c640846ac137dc26e000d4:1"
+         ],
+         "damageFacts": []
+        }
+       ],
+       "damage": [],
+       "command": {
+        "acted": true,
+        "finished": true,
+        "result": "Success"
+       },
+       "weapon": {
+        "blueprint": "KMG_EarlyMusket_Item(Clone)",
+        "loadedRounds": 0,
+        "loadedAmmunition": null,
+        "condition": "Broken"
+       }
+      }
+     },
+     "dualPistols": {
+      "trainedVolleys": [
+       {
+        "attacks": [
+         {
+          "attack": -437612544,
+          "weapon": "KMG_EarlyPistol_Item(Clone)",
+          "hand": "primary",
+          "target": "3b299ce9-cee6-45ef-97b7-8c78bd455e0a",
+          "natural": 8,
+          "bonus": 77,
+          "hit": true,
+          "critical": false,
+          "attackFacts": [
+           "0da0c194d6e1d43419eb8d990b28e0ab:1",
+           "6948b379c0562714d9f6d58ccbfa8faa:-6",
+           "f47b94d0eb924f21a4c536e584739edf:1",
+           "d42fc23b92c640846ac137dc26e000d4:1"
+          ],
+          "damageFacts": [
+           "f47b94d0eb924f21a4c536e584739edf:1"
+          ]
+         },
+         {
+          "attack": 706545664,
+          "weapon": "KMG_EarlyPistol_Item(Clone)",
+          "hand": "secondary",
+          "target": "3b299ce9-cee6-45ef-97b7-8c78bd455e0a",
+          "natural": 10,
+          "bonus": 73,
+          "hit": true,
+          "critical": false,
+          "attackFacts": [
+           "0da0c194d6e1d43419eb8d990b28e0ab:1",
+           "6948b379c0562714d9f6d58ccbfa8faa:-10",
+           "f47b94d0eb924f21a4c536e584739edf:1",
+           "d42fc23b92c640846ac137dc26e000d4:1"
+          ],
+          "damageFacts": [
+           "f47b94d0eb924f21a4c536e584739edf:1"
+          ]
+         }
+        ],
+        "damage": [
+         {
+          "kind": "weapon",
+          "attack": -437612544,
+          "target": "3b299ce9-cee6-45ef-97b7-8c78bd455e0a",
+          "packets": [
+           {
+            "type": "PhysicalDamage",
+            "dice": "1d8",
+            "flat": 12
+           }
+          ]
+         },
+         {
+          "kind": "weapon",
+          "attack": 706545664,
+          "target": "3b299ce9-cee6-45ef-97b7-8c78bd455e0a",
+          "packets": [
+           {
+            "type": "PhysicalDamage",
+            "dice": "1d8",
+            "flat": 12
+           }
+          ]
+         }
+        ],
+        "command": {
+         "acted": true,
+         "finished": true,
+         "result": "Success"
+        }
+       }
+      ],
+      "trained": {
+       "attacks": [
+        {
+         "attack": -437612544,
+         "weapon": "KMG_EarlyPistol_Item(Clone)",
+         "hand": "primary",
+         "target": "3b299ce9-cee6-45ef-97b7-8c78bd455e0a",
+         "natural": 8,
+         "bonus": 77,
+         "hit": true,
+         "critical": false,
+         "attackFacts": [
+          "0da0c194d6e1d43419eb8d990b28e0ab:1",
+          "6948b379c0562714d9f6d58ccbfa8faa:-6",
+          "f47b94d0eb924f21a4c536e584739edf:1",
+          "d42fc23b92c640846ac137dc26e000d4:1"
+         ],
+         "damageFacts": [
+          "f47b94d0eb924f21a4c536e584739edf:1"
+         ]
+        },
+        {
+         "attack": 706545664,
+         "weapon": "KMG_EarlyPistol_Item(Clone)",
+         "hand": "secondary",
+         "target": "3b299ce9-cee6-45ef-97b7-8c78bd455e0a",
+         "natural": 10,
+         "bonus": 73,
+         "hit": true,
+         "critical": false,
+         "attackFacts": [
+          "0da0c194d6e1d43419eb8d990b28e0ab:1",
+          "6948b379c0562714d9f6d58ccbfa8faa:-10",
+          "f47b94d0eb924f21a4c536e584739edf:1",
+          "d42fc23b92c640846ac137dc26e000d4:1"
+         ],
+         "damageFacts": [
+          "f47b94d0eb924f21a4c536e584739edf:1"
+         ]
+        }
+       ],
+       "damage": [
+        {
+         "kind": "weapon",
+         "attack": -437612544,
+         "target": "3b299ce9-cee6-45ef-97b7-8c78bd455e0a",
+         "packets": [
+          {
+           "type": "PhysicalDamage",
+           "dice": "1d8",
+           "flat": 12
+          }
+         ]
+        },
+        {
+         "kind": "weapon",
+         "attack": 706545664,
+         "target": "3b299ce9-cee6-45ef-97b7-8c78bd455e0a",
+         "packets": [
+          {
+           "type": "PhysicalDamage",
+           "dice": "1d8",
+           "flat": 12
+          }
+         ]
+        }
+       ],
+       "command": {
+        "acted": true,
+        "finished": true,
+        "result": "Success"
+       }
+      },
+      "controlVolleys": [
+       {
+        "attacks": [
+         {
+          "attack": 1850703872,
+          "weapon": "KMG_EarlyPistol_Item(Clone)",
+          "hand": "primary",
+          "target": "3b299ce9-cee6-45ef-97b7-8c78bd455e0a",
+          "natural": 11,
+          "bonus": 76,
+          "hit": true,
+          "critical": false,
+          "attackFacts": [
+           "0da0c194d6e1d43419eb8d990b28e0ab:1",
+           "6948b379c0562714d9f6d58ccbfa8faa:-6",
+           "d42fc23b92c640846ac137dc26e000d4:1"
+          ],
+          "damageFacts": []
+         },
+         {
+          "attack": -1150552064,
+          "weapon": "KMG_EarlyPistol_Item(Clone)",
+          "hand": "secondary",
+          "target": "3b299ce9-cee6-45ef-97b7-8c78bd455e0a",
+          "natural": 11,
+          "bonus": 72,
+          "hit": true,
+          "critical": false,
+          "attackFacts": [
+           "0da0c194d6e1d43419eb8d990b28e0ab:1",
+           "6948b379c0562714d9f6d58ccbfa8faa:-10",
+           "d42fc23b92c640846ac137dc26e000d4:1"
+          ],
+          "damageFacts": []
+         }
+        ],
+        "damage": [
+         {
+          "kind": "weapon",
+          "attack": 1850703872,
+          "target": "3b299ce9-cee6-45ef-97b7-8c78bd455e0a",
+          "packets": [
+           {
+            "type": "PhysicalDamage",
+            "dice": "1d8",
+            "flat": 11
+           }
+          ]
+         },
+         {
+          "kind": "weapon",
+          "attack": -1150552064,
+          "target": "3b299ce9-cee6-45ef-97b7-8c78bd455e0a",
+          "packets": [
+           {
+            "type": "PhysicalDamage",
+            "dice": "1d8",
+            "flat": 11
+           }
+          ]
+         }
+        ],
+        "command": {
+         "acted": true,
+         "finished": true,
+         "result": "Success"
+        }
+       }
+      ],
+      "control": {
+       "attacks": [
+        {
+         "attack": 1850703872,
+         "weapon": "KMG_EarlyPistol_Item(Clone)",
+         "hand": "primary",
+         "target": "3b299ce9-cee6-45ef-97b7-8c78bd455e0a",
+         "natural": 11,
+         "bonus": 76,
+         "hit": true,
+         "critical": false,
+         "attackFacts": [
+          "0da0c194d6e1d43419eb8d990b28e0ab:1",
+          "6948b379c0562714d9f6d58ccbfa8faa:-6",
+          "d42fc23b92c640846ac137dc26e000d4:1"
+         ],
+         "damageFacts": []
+        },
+        {
+         "attack": -1150552064,
+         "weapon": "KMG_EarlyPistol_Item(Clone)",
+         "hand": "secondary",
+         "target": "3b299ce9-cee6-45ef-97b7-8c78bd455e0a",
+         "natural": 11,
+         "bonus": 72,
+         "hit": true,
+         "critical": false,
+         "attackFacts": [
+          "0da0c194d6e1d43419eb8d990b28e0ab:1",
+          "6948b379c0562714d9f6d58ccbfa8faa:-10",
+          "d42fc23b92c640846ac137dc26e000d4:1"
+         ],
+         "damageFacts": []
+        }
+       ],
+       "damage": [
+        {
+         "kind": "weapon",
+         "attack": 1850703872,
+         "target": "3b299ce9-cee6-45ef-97b7-8c78bd455e0a",
+         "packets": [
+          {
+           "type": "PhysicalDamage",
+           "dice": "1d8",
+           "flat": 11
+          }
+         ]
+        },
+        {
+         "kind": "weapon",
+         "attack": -1150552064,
+         "target": "3b299ce9-cee6-45ef-97b7-8c78bd455e0a",
+         "packets": [
+          {
+           "type": "PhysicalDamage",
+           "dice": "1d8",
+           "flat": 11
+          }
+         ]
+        }
+       ],
+       "command": {
+        "acted": true,
+        "finished": true,
+        "result": "Success"
+       }
+      },
+      "verdict": "ok"
+     },
+     "scatter": {
+      "trained": {
+       "attacks": [
+        {
+         "attack": 2041171968,
+         "weapon": "KMG_EarlyBlunderbuss_Item(Clone)",
+         "hand": "primary",
+         "target": "77582d7e-f317-41b5-8f95-6ebcef919d5c",
+         "natural": 15,
+         "bonus": 81,
+         "hit": true,
+         "critical": false,
+         "attackFacts": [
+          "0da0c194d6e1d43419eb8d990b28e0ab:1",
+          "f47b94d0eb924f21a4c536e584739edf:1",
+          "d42fc23b92c640846ac137dc26e000d4:1"
+         ],
+         "damageFacts": [
+          "f47b94d0eb924f21a4c536e584739edf:1"
+         ]
+        },
+        {
+         "attack": -1109637120,
+         "weapon": "KMG_EarlyBlunderbuss_Item(Clone)",
+         "hand": "primary",
+         "target": "c30b906d-73af-41d4-b732-e202d998fcc4",
+         "natural": 15,
+         "bonus": 81,
+         "hit": true,
+         "critical": false,
+         "attackFacts": [
+          "0da0c194d6e1d43419eb8d990b28e0ab:1",
+          "f47b94d0eb924f21a4c536e584739edf:1",
+          "d42fc23b92c640846ac137dc26e000d4:1"
+         ],
+         "damageFacts": [
+          "f47b94d0eb924f21a4c536e584739edf:1"
+         ]
+        }
+       ],
+       "damage": [
+        {
+         "kind": "weapon",
+         "attack": 2041171968,
+         "target": "77582d7e-f317-41b5-8f95-6ebcef919d5c",
+         "packets": [
+          {
+           "type": "PhysicalDamage",
+           "dice": "1d8",
+           "flat": 2
+          }
+         ]
+        },
+        {
+         "kind": "weapon",
+         "attack": -1109637120,
+         "target": "c30b906d-73af-41d4-b732-e202d998fcc4",
+         "packets": [
+          {
+           "type": "PhysicalDamage",
+           "dice": "1d8",
+           "flat": 2
+          }
+         ]
+        }
+       ],
+       "error": null
+      },
+      "control": {
+       "attacks": [
+        {
+         "attack": 1178679296,
+         "weapon": "KMG_EarlyBlunderbuss_Item(Clone)",
+         "hand": "primary",
+         "target": "77582d7e-f317-41b5-8f95-6ebcef919d5c",
+         "natural": 15,
+         "bonus": 80,
+         "hit": true,
+         "critical": false,
+         "attackFacts": [
+          "0da0c194d6e1d43419eb8d990b28e0ab:1",
+          "d42fc23b92c640846ac137dc26e000d4:1"
+         ],
+         "damageFacts": []
+        },
+        {
+         "attack": -1972129792,
+         "weapon": "KMG_EarlyBlunderbuss_Item(Clone)",
+         "hand": "primary",
+         "target": "c30b906d-73af-41d4-b732-e202d998fcc4",
+         "natural": 15,
+         "bonus": 80,
+         "hit": true,
+         "critical": false,
+         "attackFacts": [
+          "0da0c194d6e1d43419eb8d990b28e0ab:1",
+          "d42fc23b92c640846ac137dc26e000d4:1"
+         ],
+         "damageFacts": []
+        }
+       ],
+       "damage": [
+        {
+         "kind": "weapon",
+         "attack": 1178679296,
+         "target": "77582d7e-f317-41b5-8f95-6ebcef919d5c",
+         "packets": [
+          {
+           "type": "PhysicalDamage",
+           "dice": "1d8",
+           "flat": 1
+          }
+         ]
+        },
+        {
+         "kind": "weapon",
+         "attack": -1972129792,
+         "target": "c30b906d-73af-41d4-b732-e202d998fcc4",
+         "packets": [
+          {
+           "type": "PhysicalDamage",
+           "dice": "1d8",
+           "flat": 1
+          }
+         ]
+        }
+       ],
+       "error": null
+      },
+      "verdict": "ok"
+     },
+     "pausesLifted": 1,
+     "gameModeAtEnd": "Default",
+     "findings": [],
+     "turnBasedCombat": false
+    },
+    "kmgDeedLifecycle_fighterFirearmOrdnance": {
+     "script": "fighterFirearmOrdnance",
+     "gameMode": "Pause",
+     "turnBasedSetting": false,
+     "clearanceMeters": 13.0582876,
+     "chemistArchetype": "KMG_GunChemist_Archetype",
+     "build": {
+      "trained": {
+       "levels1-5": [
+        {
+         "level": 1,
+         "picks": [],
+         "chargen": {
+          "race": true,
+          "raceStat": true,
+          "statsComplete": true,
+          "alignment": true,
+          "gender": true,
+          "name": true,
+          "portrait": true,
+          "voice": true
+         },
+         "unselectedSelectionsBeforeCompletion": [
+          "BasicFeatSelection",
+          "TraitsSelection",
+          "TraitSelection2Feature",
+          "BasicFeatSelection",
+          "FavoredClassSelection",
+          "FighterFeatSelection",
+          "DeitySelection"
+         ],
+         "automaticPicks": [
+          {
+           "selection": "BasicFeatSelection",
+           "feature": "CombatCasting",
+           "param": null
+          },
+          {
+           "selection": "TraitsSelection",
+           "feature": "RacialTrait",
+           "param": null
+          },
+          {
+           "selection": "TraitSelection2Feature",
+           "feature": "FaithTrait",
+           "param": null
+          },
+          {
+           "selection": "BasicFeatSelection",
+           "feature": "PersistentSpellFeature",
+           "param": null
+          },
+          {
+           "selection": "FavoredClassSelection",
+           "feature": "FavoredClassDruidClassProgression",
+           "param": null
+          },
+          {
+           "selection": "FighterFeatSelection",
+           "feature": "ShieldedCaster",
+           "param": null
+          },
+          {
+           "selection": "DeitySelection",
+           "feature": "LamashtuFeature",
+           "param": null
+          },
+          {
+           "selection": "RacialTrait",
+           "feature": "ShieldBearerTrait",
+           "param": null
+          },
+          {
+           "selection": "FaithTrait",
+           "feature": "ReincarnatedTrait",
+           "param": null
+          }
+         ],
+         "formulae": [],
+         "extraBefore": [],
+         "extraAfter": [],
+         "unselectedSelectionsWithChoices": [],
+         "exchangeSelectionPresent": false,
+         "exchangeSelectionCanSelectAnything": null,
+         "nativeLevelUpComplete": true,
+         "classLevelAfter": 1,
+         "ranks": {}
+        },
+        {
+         "level": 2,
+         "picks": [],
+         "unselectedSelectionsBeforeCompletion": [
+          "FighterFeatSelection"
+         ],
+         "automaticPicks": [
+          {
+           "selection": "FighterFeatSelection",
+           "feature": "PointBlankShot",
+           "param": null
+          }
+         ],
+         "formulae": [],
+         "extraBefore": [],
+         "extraAfter": [],
+         "unselectedSelectionsWithChoices": [],
+         "exchangeSelectionPresent": false,
+         "exchangeSelectionCanSelectAnything": null,
+         "nativeLevelUpComplete": true,
+         "classLevelAfter": 2,
+         "ranks": {}
+        },
+        {
+         "level": 3,
+         "picks": [],
+         "unselectedSelectionsBeforeCompletion": [
+          "BasicFeatSelection"
+         ],
+         "automaticPicks": [
+          {
+           "selection": "BasicFeatSelection",
+           "feature": "MagesTatooFeature",
+           "param": null
+          }
+         ],
+         "formulae": [],
+         "extraBefore": [],
+         "extraAfter": [],
+         "unselectedSelectionsWithChoices": [],
+         "exchangeSelectionPresent": false,
+         "exchangeSelectionCanSelectAnything": null,
+         "nativeLevelUpComplete": true,
+         "classLevelAfter": 3,
+         "ranks": {}
+        },
+        {
+         "level": 4,
+         "picks": [],
+         "unselectedSelectionsBeforeCompletion": [
+          "FighterFeatSelection"
+         ],
+         "automaticPicks": [
+          {
+           "selection": "FighterFeatSelection",
+           "feature": "UnhinderingShieldFeature",
+           "param": null
+          }
+         ],
+         "formulae": [],
+         "extraBefore": [],
+         "extraAfter": [],
+         "unselectedSelectionsWithChoices": [],
+         "exchangeSelectionPresent": false,
+         "exchangeSelectionCanSelectAnything": null,
+         "nativeLevelUpComplete": true,
+         "classLevelAfter": 4,
+         "ranks": {}
+        },
+        {
+         "level": 5,
+         "picks": [
+          {
+           "selection": "b8cecf4e5e464ad41b79d5b42b76b399",
+           "feature": "f47b94d0eb924f21a4c536e584739edf",
+           "param": null,
+           "selectionPresent": true,
+           "offered": true,
+           "selected": true
+          }
+         ],
+         "unselectedSelectionsBeforeCompletion": [
+          "BasicFeatSelection"
+         ],
+         "automaticPicks": [
+          {
+           "selection": "BasicFeatSelection",
+           "feature": "MagesTatooFeature",
+           "param": null
+          }
+         ],
+         "formulae": [],
+         "extraBefore": [],
+         "extraAfter": [],
+         "unselectedSelectionsWithChoices": [],
+         "exchangeSelectionPresent": false,
+         "exchangeSelectionCanSelectAnything": null,
+         "nativeLevelUpComplete": true,
+         "classLevelAfter": 5,
+         "ranks": {
+          "KMG_WeaponTrainingFirearms": 1
+         }
+        }
+       ],
+       "pureFighterMayFire": false,
+       "pureFighterProficient": false,
+       "gunChemist": [
+        {
+         "picks": [],
+         "archetypeAdded": true,
+         "unselectedSelectionsBeforeCompletion": [],
+         "automaticPicks": [],
+         "formulae": [],
+         "extraBefore": [],
+         "extraAfter": [],
+         "unselectedSelectionsWithChoices": [],
+         "exchangeSelectionPresent": false,
+         "exchangeSelectionCanSelectAnything": null,
+         "nativeLevelUpComplete": true,
+         "classLevelAfter": 1
+        },
+        {
+         "picks": [],
+         "unselectedSelectionsBeforeCompletion": [
+          "BasicFeatSelection",
+          "DiscoverySelection"
+         ],
+         "automaticPicks": [
+          {
+           "selection": "BasicFeatSelection",
+           "feature": "MagesTatooFeature",
+           "param": null
+          },
+          {
+           "selection": "DiscoverySelection",
+           "feature": "KMG_GunChemist_Conversion_TanglefootBomb_Feature",
+           "param": null
+          }
+         ],
+         "formulae": [],
+         "extraBefore": [],
+         "extraAfter": [],
+         "unselectedSelectionsWithChoices": [],
+         "exchangeSelectionPresent": false,
+         "exchangeSelectionCanSelectAnything": null,
+         "nativeLevelUpComplete": true,
+         "classLevelAfter": 2
+        },
+        {
+         "picks": [],
+         "unselectedSelectionsBeforeCompletion": [],
+         "automaticPicks": [],
+         "formulae": [],
+         "extraBefore": [],
+         "extraAfter": [],
+         "unselectedSelectionsWithChoices": [],
+         "exchangeSelectionPresent": false,
+         "exchangeSelectionCanSelectAnything": null,
+         "nativeLevelUpComplete": true,
+         "classLevelAfter": 3
+        },
+        {
+         "picks": [],
+         "unselectedSelectionsBeforeCompletion": [
+          "BasicFeatSelection",
+          "DiscoverySelection"
+         ],
+         "automaticPicks": [
+          {
+           "selection": "BasicFeatSelection",
+           "feature": "MagesTatooFeature",
+           "param": null
+          },
+          {
+           "selection": "DiscoverySelection",
+           "feature": "ExtendPotion",
+           "param": null
+          }
+         ],
+         "formulae": [],
+         "extraBefore": [],
+         "extraAfter": [],
+         "unselectedSelectionsWithChoices": [],
+         "exchangeSelectionPresent": false,
+         "exchangeSelectionCanSelectAnything": null,
+         "nativeLevelUpComplete": true,
+         "classLevelAfter": 4
+        }
+       ],
+       "mayFire": true,
+       "ranks": {
+        "KMG_WeaponTrainingFirearms": 1
+       },
+       "dexterity": 30,
+       "dexterityBonus": 10,
+       "automatic": [
+        "BasicFeatSelection>CombatCasting>",
+        "TraitsSelection>RacialTrait>",
+        "TraitSelection2Feature>FaithTrait>",
+        "BasicFeatSelection>PersistentSpellFeature>",
+        "FavoredClassSelection>FavoredClassDruidClassProgression>",
+        "FighterFeatSelection>ShieldedCaster>",
+        "DeitySelection>LamashtuFeature>",
+        "RacialTrait>ShieldBearerTrait>",
+        "FaithTrait>ReincarnatedTrait>",
+        "FighterFeatSelection>PointBlankShot>",
+        "BasicFeatSelection>MagesTatooFeature>",
+        "FighterFeatSelection>UnhinderingShieldFeature>",
+        "BasicFeatSelection>MagesTatooFeature>",
+        "BasicFeatSelection>MagesTatooFeature>",
+        "DiscoverySelection>KMG_GunChemist_Conversion_TanglefootBomb_Feature>",
+        "BasicFeatSelection>MagesTatooFeature>",
+        "DiscoverySelection>ExtendPotion>"
+       ]
+      },
+      "control": {
+       "levels1-5": [
+        {
+         "level": 1,
+         "picks": [],
+         "chargen": {
+          "race": true,
+          "raceStat": true,
+          "statsComplete": true,
+          "alignment": true,
+          "gender": true,
+          "name": true,
+          "portrait": true,
+          "voice": true
+         },
+         "unselectedSelectionsBeforeCompletion": [
+          "BasicFeatSelection",
+          "TraitsSelection",
+          "TraitSelection2Feature",
+          "BasicFeatSelection",
+          "FavoredClassSelection",
+          "FighterFeatSelection",
+          "DeitySelection"
+         ],
+         "automaticPicks": [
+          {
+           "selection": "BasicFeatSelection",
+           "feature": "CombatCasting",
+           "param": null
+          },
+          {
+           "selection": "TraitsSelection",
+           "feature": "RacialTrait",
+           "param": null
+          },
+          {
+           "selection": "TraitSelection2Feature",
+           "feature": "FaithTrait",
+           "param": null
+          },
+          {
+           "selection": "BasicFeatSelection",
+           "feature": "PersistentSpellFeature",
+           "param": null
+          },
+          {
+           "selection": "FavoredClassSelection",
+           "feature": "FavoredClassDruidClassProgression",
+           "param": null
+          },
+          {
+           "selection": "FighterFeatSelection",
+           "feature": "ShieldedCaster",
+           "param": null
+          },
+          {
+           "selection": "DeitySelection",
+           "feature": "LamashtuFeature",
+           "param": null
+          },
+          {
+           "selection": "RacialTrait",
+           "feature": "ShieldBearerTrait",
+           "param": null
+          },
+          {
+           "selection": "FaithTrait",
+           "feature": "ReincarnatedTrait",
+           "param": null
+          }
+         ],
+         "formulae": [],
+         "extraBefore": [],
+         "extraAfter": [],
+         "unselectedSelectionsWithChoices": [],
+         "exchangeSelectionPresent": false,
+         "exchangeSelectionCanSelectAnything": null,
+         "nativeLevelUpComplete": true,
+         "classLevelAfter": 1,
+         "ranks": {}
+        },
+        {
+         "level": 2,
+         "picks": [],
+         "unselectedSelectionsBeforeCompletion": [
+          "FighterFeatSelection"
+         ],
+         "automaticPicks": [
+          {
+           "selection": "FighterFeatSelection",
+           "feature": "PointBlankShot",
+           "param": null
+          }
+         ],
+         "formulae": [],
+         "extraBefore": [],
+         "extraAfter": [],
+         "unselectedSelectionsWithChoices": [],
+         "exchangeSelectionPresent": false,
+         "exchangeSelectionCanSelectAnything": null,
+         "nativeLevelUpComplete": true,
+         "classLevelAfter": 2,
+         "ranks": {}
+        },
+        {
+         "level": 3,
+         "picks": [],
+         "unselectedSelectionsBeforeCompletion": [
+          "BasicFeatSelection"
+         ],
+         "automaticPicks": [
+          {
+           "selection": "BasicFeatSelection",
+           "feature": "MagesTatooFeature",
+           "param": null
+          }
+         ],
+         "formulae": [],
+         "extraBefore": [],
+         "extraAfter": [],
+         "unselectedSelectionsWithChoices": [],
+         "exchangeSelectionPresent": false,
+         "exchangeSelectionCanSelectAnything": null,
+         "nativeLevelUpComplete": true,
+         "classLevelAfter": 3,
+         "ranks": {}
+        },
+        {
+         "level": 4,
+         "picks": [],
+         "unselectedSelectionsBeforeCompletion": [
+          "FighterFeatSelection"
+         ],
+         "automaticPicks": [
+          {
+           "selection": "FighterFeatSelection",
+           "feature": "UnhinderingShieldFeature",
+           "param": null
+          }
+         ],
+         "formulae": [],
+         "extraBefore": [],
+         "extraAfter": [],
+         "unselectedSelectionsWithChoices": [],
+         "exchangeSelectionPresent": false,
+         "exchangeSelectionCanSelectAnything": null,
+         "nativeLevelUpComplete": true,
+         "classLevelAfter": 4,
+         "ranks": {}
+        },
+        {
+         "level": 5,
+         "picks": [
+          {
+           "selection": "b8cecf4e5e464ad41b79d5b42b76b399",
+           "feature": "e0401ecade57d4144978dbd714c4069f",
+           "param": null,
+           "selectionPresent": true,
+           "offered": true,
+           "selected": true
+          }
+         ],
+         "unselectedSelectionsBeforeCompletion": [
+          "BasicFeatSelection"
+         ],
+         "automaticPicks": [
+          {
+           "selection": "BasicFeatSelection",
+           "feature": "MagesTatooFeature",
+           "param": null
+          }
+         ],
+         "formulae": [],
+         "extraBefore": [],
+         "extraAfter": [],
+         "unselectedSelectionsWithChoices": [],
+         "exchangeSelectionPresent": false,
+         "exchangeSelectionCanSelectAnything": null,
+         "nativeLevelUpComplete": true,
+         "classLevelAfter": 5,
+         "ranks": {
+          "WeaponTrainingBows": 1
+         }
+        }
+       ],
+       "pureFighterMayFire": false,
+       "pureFighterProficient": false,
+       "gunChemist": [
+        {
+         "picks": [],
+         "archetypeAdded": true,
+         "unselectedSelectionsBeforeCompletion": [],
+         "automaticPicks": [],
+         "formulae": [],
+         "extraBefore": [],
+         "extraAfter": [],
+         "unselectedSelectionsWithChoices": [],
+         "exchangeSelectionPresent": false,
+         "exchangeSelectionCanSelectAnything": null,
+         "nativeLevelUpComplete": true,
+         "classLevelAfter": 1
+        },
+        {
+         "picks": [],
+         "unselectedSelectionsBeforeCompletion": [
+          "BasicFeatSelection",
+          "DiscoverySelection"
+         ],
+         "automaticPicks": [
+          {
+           "selection": "BasicFeatSelection",
+           "feature": "MagesTatooFeature",
+           "param": null
+          },
+          {
+           "selection": "DiscoverySelection",
+           "feature": "KMG_GunChemist_Conversion_TanglefootBomb_Feature",
+           "param": null
+          }
+         ],
+         "formulae": [],
+         "extraBefore": [],
+         "extraAfter": [],
+         "unselectedSelectionsWithChoices": [],
+         "exchangeSelectionPresent": false,
+         "exchangeSelectionCanSelectAnything": null,
+         "nativeLevelUpComplete": true,
+         "classLevelAfter": 2
+        },
+        {
+         "picks": [],
+         "unselectedSelectionsBeforeCompletion": [],
+         "automaticPicks": [],
+         "formulae": [],
+         "extraBefore": [],
+         "extraAfter": [],
+         "unselectedSelectionsWithChoices": [],
+         "exchangeSelectionPresent": false,
+         "exchangeSelectionCanSelectAnything": null,
+         "nativeLevelUpComplete": true,
+         "classLevelAfter": 3
+        },
+        {
+         "picks": [],
+         "unselectedSelectionsBeforeCompletion": [
+          "BasicFeatSelection",
+          "DiscoverySelection"
+         ],
+         "automaticPicks": [
+          {
+           "selection": "BasicFeatSelection",
+           "feature": "MagesTatooFeature",
+           "param": null
+          },
+          {
+           "selection": "DiscoverySelection",
+           "feature": "ExtendPotion",
+           "param": null
+          }
+         ],
+         "formulae": [],
+         "extraBefore": [],
+         "extraAfter": [],
+         "unselectedSelectionsWithChoices": [],
+         "exchangeSelectionPresent": false,
+         "exchangeSelectionCanSelectAnything": null,
+         "nativeLevelUpComplete": true,
+         "classLevelAfter": 4
+        }
+       ],
+       "mayFire": true,
+       "ranks": {
+        "WeaponTrainingBows": 1
+       },
+       "dexterity": 30,
+       "dexterityBonus": 10,
+       "automatic": [
+        "BasicFeatSelection>CombatCasting>",
+        "TraitsSelection>RacialTrait>",
+        "TraitSelection2Feature>FaithTrait>",
+        "BasicFeatSelection>PersistentSpellFeature>",
+        "FavoredClassSelection>FavoredClassDruidClassProgression>",
+        "FighterFeatSelection>ShieldedCaster>",
+        "DeitySelection>LamashtuFeature>",
+        "RacialTrait>ShieldBearerTrait>",
+        "FaithTrait>ReincarnatedTrait>",
+        "FighterFeatSelection>PointBlankShot>",
+        "BasicFeatSelection>MagesTatooFeature>",
+        "FighterFeatSelection>UnhinderingShieldFeature>",
+        "BasicFeatSelection>MagesTatooFeature>",
+        "BasicFeatSelection>MagesTatooFeature>",
+        "DiscoverySelection>KMG_GunChemist_Conversion_TanglefootBomb_Feature>",
+        "BasicFeatSelection>MagesTatooFeature>",
+        "DiscoverySelection>ExtendPotion>"
+       ]
+      }
+     },
+     "isolated": [
+      {
+       "unit": "StartGamePregenFighterUnit",
+       "id": "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae"
+      },
+      {
+       "unit": "Tertuccio_StartPrologue",
+       "id": "a50dc2a0-5fb7-42f7-ac76-7b7f209d660a"
+      },
+      {
+       "unit": "Harrim_Neutral",
+       "id": "ab52a69e-fa55-4544-a970-0e3016308a66"
+      },
+      {
+       "unit": "Jaethal_Neutral",
+       "id": "a84e4c0c-1ec6-400e-8f1a-9780d922a825"
+      },
+      {
+       "unit": "Kanerah_Capital_prologue",
+       "id": "ac535472-8ab5-49d4-a8bb-a2bd8fa0d61d"
+      },
+      {
+       "unit": "Kesten_StartPrologue",
+       "id": "3d117688-e4e1-41f8-a8e4-4efd4aa30153"
+      },
+      {
+       "unit": "StartAdventurer_1",
+       "id": "f869d445-bed1-41ef-b781-8955c117ec0f"
+      },
+      {
+       "unit": "StartAdventurer_2",
+       "id": "b3639f7f-9dc0-49bc-89eb-36eb952e5922"
+      },
+      {
+       "unit": "StartAdventurer_4",
+       "id": "b474163d-1ddf-4fd5-b840-846f2b42b74b"
+      },
+      {
+       "unit": "StartAdventurer_7",
+       "id": "720effbb-230d-44ed-9bc7-085a84adfe27"
+      },
+      {
+       "unit": "StartAdventurer_9",
+       "id": "3a6cfb6a-b62f-4587-a621-36bf19d3b7c0"
+      },
+      {
+       "unit": "StartAdventurer_10",
+       "id": "6179d8d7-4290-4718-a1d6-15051d173217"
+      },
+      {
+       "unit": "JamandiAldori_StartPrologue",
+       "id": "c2fc6213-46d6-4d48-a986-d71cc741b604"
+      }
+     ],
+     "infused": {
+      "trained": {
+       "ordnanceBefore": 7,
+       "maximum": 8,
+       "mayFire": true,
+       "cartridge": "LooseBasic",
+       "takenOffTheTarget": [],
+       "attacks": [
+        {
+         "attack": 675530752,
+         "weapon": "KMG_EarlyPistol_Item(Clone)",
+         "hand": "primary",
+         "target": "ec42507d-a783-4849-85bf-0a8e0461baff",
+         "natural": 15,
+         "bonus": 81,
+         "hit": true,
+         "critical": false,
+         "attackFacts": [
+          "0da0c194d6e1d43419eb8d990b28e0ab:1",
+          "f47b94d0eb924f21a4c536e584739edf:1",
+          "d42fc23b92c640846ac137dc26e000d4:1"
+         ],
+         "damageFacts": [
+          "f47b94d0eb924f21a4c536e584739edf:1"
+         ]
+        }
+       ],
+       "damage": [
+        {
+         "kind": "weapon",
+         "attack": 675530752,
+         "target": "ec42507d-a783-4849-85bf-0a8e0461baff",
+         "packets": [
+          {
+           "type": "PhysicalDamage",
+           "dice": "1d8",
+           "flat": 2
+          }
+         ]
+        },
+        {
+         "kind": "other",
+         "attack": 0,
+         "target": "ec42507d-a783-4849-85bf-0a8e0461baff",
+         "packets": [
+          {
+           "type": "EnergyDamage:Fire",
+           "dice": "2d6",
+           "flat": 4
+          }
+         ]
+        }
+       ],
+       "command": {
+        "acted": true,
+        "finished": true,
+        "result": "Success"
+       },
+       "ordnanceAfter": 7,
+       "roundsAfter": 0
+      },
+      "control": {
+       "ordnanceBefore": 7,
+       "maximum": 8,
+       "mayFire": true,
+       "cartridge": "LooseBasic",
+       "takenOffTheTarget": [],
+       "attacks": [
+        {
+         "attack": 1819688960,
+         "weapon": "KMG_EarlyPistol_Item(Clone)",
+         "hand": "primary",
+         "target": "ec42507d-a783-4849-85bf-0a8e0461baff",
+         "natural": 15,
+         "bonus": 80,
+         "hit": true,
+         "critical": false,
+         "attackFacts": [
+          "0da0c194d6e1d43419eb8d990b28e0ab:1",
+          "d42fc23b92c640846ac137dc26e000d4:1"
+         ],
+         "damageFacts": []
+        }
+       ],
+       "damage": [
+        {
+         "kind": "weapon",
+         "attack": 1819688960,
+         "target": "ec42507d-a783-4849-85bf-0a8e0461baff",
+         "packets": [
+          {
+           "type": "PhysicalDamage",
+           "dice": "1d8",
+           "flat": 1
+          }
+         ]
+        },
+        {
+         "kind": "other",
+         "attack": 0,
+         "target": "ec42507d-a783-4849-85bf-0a8e0461baff",
+         "packets": [
+          {
+           "type": "EnergyDamage:Fire",
+           "dice": "2d6",
+           "flat": 4
+          }
+         ]
+        }
+       ],
+       "command": {
+        "acted": true,
+        "finished": true,
+        "result": "Success"
+       },
+       "ordnanceAfter": 7,
+       "roundsAfter": 0
+      },
+      "verdict": "ok"
+     },
+     "infused flaming": {
+      "trained": {
+       "ordnanceBefore": 7,
+       "maximum": 8,
+       "mayFire": true,
+       "cartridge": "LooseBasic",
+       "takenOffTheTarget": [],
+       "attacks": [
+        {
+         "attack": -1331120128,
+         "weapon": "KMG_EarlyPistol_Item(Clone)",
+         "hand": "primary",
+         "target": "ec42507d-a783-4849-85bf-0a8e0461baff",
+         "natural": 15,
+         "bonus": 81,
+         "hit": true,
+         "critical": false,
+         "attackFacts": [
+          "0da0c194d6e1d43419eb8d990b28e0ab:1",
+          "f47b94d0eb924f21a4c536e584739edf:1",
+          "d42fc23b92c640846ac137dc26e000d4:1"
+         ],
+         "damageFacts": [
+          "f47b94d0eb924f21a4c536e584739edf:1"
+         ]
+        }
+       ],
+       "damage": [
+        {
+         "kind": "weapon",
+         "attack": -1331120128,
+         "target": "ec42507d-a783-4849-85bf-0a8e0461baff",
+         "packets": [
+          {
+           "type": "PhysicalDamage",
+           "dice": "1d8",
+           "flat": 2
+          },
+          {
+           "type": "EnergyDamage:Fire",
+           "dice": "1d6",
+           "flat": 0
+          }
+         ]
+        },
+        {
+         "kind": "other",
+         "attack": 0,
+         "target": "ec42507d-a783-4849-85bf-0a8e0461baff",
+         "packets": [
+          {
+           "type": "EnergyDamage:Fire",
+           "dice": "2d6",
+           "flat": 4
+          }
+         ]
+        }
+       ],
+       "command": {
+        "acted": true,
+        "finished": true,
+        "result": "Success"
+       },
+       "ordnanceAfter": 7,
+       "roundsAfter": 0
+      },
+      "control": {
+       "ordnanceBefore": 7,
+       "maximum": 8,
+       "mayFire": true,
+       "cartridge": "LooseBasic",
+       "takenOffTheTarget": [],
+       "attacks": [
+        {
+         "attack": -186961920,
+         "weapon": "KMG_EarlyPistol_Item(Clone)",
+         "hand": "primary",
+         "target": "ec42507d-a783-4849-85bf-0a8e0461baff",
+         "natural": 15,
+         "bonus": 80,
+         "hit": true,
+         "critical": false,
+         "attackFacts": [
+          "0da0c194d6e1d43419eb8d990b28e0ab:1",
+          "d42fc23b92c640846ac137dc26e000d4:1"
+         ],
+         "damageFacts": []
+        }
+       ],
+       "damage": [
+        {
+         "kind": "weapon",
+         "attack": -186961920,
+         "target": "ec42507d-a783-4849-85bf-0a8e0461baff",
+         "packets": [
+          {
+           "type": "PhysicalDamage",
+           "dice": "1d8",
+           "flat": 1
+          },
+          {
+           "type": "EnergyDamage:Fire",
+           "dice": "1d6",
+           "flat": 0
+          }
+         ]
+        },
+        {
+         "kind": "other",
+         "attack": 0,
+         "target": "ec42507d-a783-4849-85bf-0a8e0461baff",
+         "packets": [
+          {
+           "type": "EnergyDamage:Fire",
+           "dice": "2d6",
+           "flat": 4
+          }
+         ]
+        }
+       ],
+       "command": {
+        "acted": true,
+        "finished": true,
+        "result": "Success"
+       },
+       "ordnanceAfter": 7,
+       "roundsAfter": 0
+      },
+      "verdict": "ok"
+     },
+     "infused flare cartridge": {
+      "trained": {
+       "ordnanceBefore": 7,
+       "maximum": 8,
+       "mayFire": true,
+       "cartridge": "FlareCartridge",
+       "takenOffTheTarget": [],
+       "attacks": [
+        {
+         "attack": 957196288,
+         "weapon": "KMG_EarlyPistol_Item(Clone)",
+         "hand": "primary",
+         "target": "ec42507d-a783-4849-85bf-0a8e0461baff",
+         "natural": 15,
+         "bonus": 81,
+         "hit": true,
+         "critical": false,
+         "attackFacts": [
+          "0da0c194d6e1d43419eb8d990b28e0ab:1",
+          "f47b94d0eb924f21a4c536e584739edf:1",
+          "d42fc23b92c640846ac137dc26e000d4:1"
+         ],
+         "damageFacts": [
+          "f47b94d0eb924f21a4c536e584739edf:1"
+         ]
+        }
+       ],
+       "damage": [
+        {
+         "kind": "weapon",
+         "attack": 957196288,
+         "target": "ec42507d-a783-4849-85bf-0a8e0461baff",
+         "packets": [
+          {
+           "type": "PhysicalDamage",
+           "dice": "1d8",
+           "flat": 2
+          }
+         ]
+        },
+        {
+         "kind": "other",
+         "attack": 0,
+         "target": "ec42507d-a783-4849-85bf-0a8e0461baff",
+         "packets": [
+          {
+           "type": "EnergyDamage:Fire",
+           "dice": "2d6",
+           "flat": 4
+          }
+         ]
+        }
+       ],
+       "command": {
+        "acted": true,
+        "finished": true,
+        "result": "Success"
+       },
+       "ordnanceAfter": 7,
+       "roundsAfter": 0
+      },
+      "control": {
+       "ordnanceBefore": 7,
+       "maximum": 8,
+       "mayFire": true,
+       "cartridge": "FlareCartridge",
+       "takenOffTheTarget": [
+        "Blind"
+       ],
+       "attacks": [
+        {
+         "attack": 2101354496,
+         "weapon": "KMG_EarlyPistol_Item(Clone)",
+         "hand": "primary",
+         "target": "ec42507d-a783-4849-85bf-0a8e0461baff",
+         "natural": 15,
+         "bonus": 80,
+         "hit": true,
+         "critical": false,
+         "attackFacts": [
+          "0da0c194d6e1d43419eb8d990b28e0ab:1",
+          "d42fc23b92c640846ac137dc26e000d4:1"
+         ],
+         "damageFacts": []
+        }
+       ],
+       "damage": [
+        {
+         "kind": "weapon",
+         "attack": 2101354496,
+         "target": "ec42507d-a783-4849-85bf-0a8e0461baff",
+         "packets": [
+          {
+           "type": "PhysicalDamage",
+           "dice": "1d8",
+           "flat": 1
+          }
+         ]
+        },
+        {
+         "kind": "other",
+         "attack": 0,
+         "target": "ec42507d-a783-4849-85bf-0a8e0461baff",
+         "packets": [
+          {
+           "type": "EnergyDamage:Fire",
+           "dice": "2d6",
+           "flat": 4
+          }
+         ]
+        }
+       ],
+       "command": {
+        "acted": true,
+        "finished": true,
+        "result": "Success"
+       },
+       "ordnanceAfter": 7,
+       "roundsAfter": 0
+      },
+      "verdict": "ok"
+     },
+     "flare cartridge": {
+      "trained": {
+       "ordnanceBefore": 8,
+       "maximum": 8,
+       "mayFire": true,
+       "cartridge": "FlareCartridge",
+       "takenOffTheTarget": [],
+       "attacks": [
+        {
+         "attack": -1049454592,
+         "weapon": "KMG_EarlyPistol_Item(Clone)",
+         "hand": "primary",
+         "target": "ec42507d-a783-4849-85bf-0a8e0461baff",
+         "natural": 15,
+         "bonus": 81,
+         "hit": true,
+         "critical": false,
+         "attackFacts": [
+          "0da0c194d6e1d43419eb8d990b28e0ab:1",
+          "f47b94d0eb924f21a4c536e584739edf:1",
+          "d42fc23b92c640846ac137dc26e000d4:1"
+         ],
+         "damageFacts": [
+          "f47b94d0eb924f21a4c536e584739edf:1"
+         ]
+        }
+       ],
+       "damage": [
+        {
+         "kind": "weapon",
+         "attack": -1049454592,
+         "target": "ec42507d-a783-4849-85bf-0a8e0461baff",
+         "packets": [
+          {
+           "type": "PhysicalDamage",
+           "dice": "1d8",
+           "flat": 2
+          }
+         ]
+        }
+       ],
+       "command": {
+        "acted": true,
+        "finished": true,
+        "result": "Success"
+       },
+       "ordnanceAfter": 8,
+       "roundsAfter": 0
+      },
+      "control": {
+       "ordnanceBefore": 8,
+       "maximum": 8,
+       "mayFire": true,
+       "cartridge": "FlareCartridge",
+       "takenOffTheTarget": [
+        "Blind"
+       ],
+       "attacks": [
+        {
+         "attack": 94703616,
+         "weapon": "KMG_EarlyPistol_Item(Clone)",
+         "hand": "primary",
+         "target": "ec42507d-a783-4849-85bf-0a8e0461baff",
+         "natural": 15,
+         "bonus": 79,
+         "hit": true,
+         "critical": false,
+         "attackFacts": [
+          "0da0c194d6e1d43419eb8d990b28e0ab:1",
+          "d42fc23b92c640846ac137dc26e000d4:1"
+         ],
+         "damageFacts": []
+        }
+       ],
+       "damage": [
+        {
+         "kind": "weapon",
+         "attack": 94703616,
+         "target": "ec42507d-a783-4849-85bf-0a8e0461baff",
+         "packets": [
+          {
+           "type": "PhysicalDamage",
+           "dice": "1d8",
+           "flat": 1
+          }
+         ]
+        }
+       ],
+       "command": {
+        "acted": true,
+        "finished": true,
+        "result": "Success"
+       },
+       "ordnanceAfter": 8,
+       "roundsAfter": 0
+      },
+      "verdict": "ec42507d-a783-4849-85bf-0a8e0461baff|primary|0: attack bonus 79 -> 81"
+     },
+     "ordinary at zero ordnance": {
+      "trained": {
+       "ordnanceBefore": 0,
+       "maximum": 8,
+       "mayFire": true,
+       "cartridge": "LooseBasic",
+       "takenOffTheTarget": [],
+       "attacks": [
+        {
+         "attack": 1238861824,
+         "weapon": "KMG_EarlyPistol_Item(Clone)",
+         "hand": "primary",
+         "target": "ec42507d-a783-4849-85bf-0a8e0461baff",
+         "natural": 15,
+         "bonus": 81,
+         "hit": true,
+         "critical": false,
+         "attackFacts": [
+          "0da0c194d6e1d43419eb8d990b28e0ab:1",
+          "f47b94d0eb924f21a4c536e584739edf:1",
+          "d42fc23b92c640846ac137dc26e000d4:1"
+         ],
+         "damageFacts": [
+          "f47b94d0eb924f21a4c536e584739edf:1"
+         ]
+        }
+       ],
+       "damage": [
+        {
+         "kind": "weapon",
+         "attack": 1238861824,
+         "target": "ec42507d-a783-4849-85bf-0a8e0461baff",
+         "packets": [
+          {
+           "type": "PhysicalDamage",
+           "dice": "1d8",
+           "flat": 2
+          }
+         ]
+        }
+       ],
+       "command": {
+        "acted": true,
+        "finished": true,
+        "result": "Success"
+       },
+       "ordnanceAfter": 0,
+       "roundsAfter": 0
+      },
+      "control": {
+       "ordnanceBefore": 0,
+       "maximum": 8,
+       "mayFire": true,
+       "cartridge": "LooseBasic",
+       "takenOffTheTarget": [],
+       "attacks": [
+        {
+         "attack": -1911947264,
+         "weapon": "KMG_EarlyPistol_Item(Clone)",
+         "hand": "primary",
+         "target": "ec42507d-a783-4849-85bf-0a8e0461baff",
+         "natural": 15,
+         "bonus": 80,
+         "hit": true,
+         "critical": false,
+         "attackFacts": [
+          "0da0c194d6e1d43419eb8d990b28e0ab:1",
+          "d42fc23b92c640846ac137dc26e000d4:1"
+         ],
+         "damageFacts": []
+        }
+       ],
+       "damage": [
+        {
+         "kind": "weapon",
+         "attack": -1911947264,
+         "target": "ec42507d-a783-4849-85bf-0a8e0461baff",
+         "packets": [
+          {
+           "type": "PhysicalDamage",
+           "dice": "1d8",
+           "flat": 1
+          }
+         ]
+        }
+       ],
+       "command": {
+        "acted": true,
+        "finished": true,
+        "result": "Success"
+       },
+       "ordnanceAfter": 0,
+       "roundsAfter": 0
+      },
+      "verdict": "ok"
+     },
+     "selfCheck": {
+      "moved": "ec42507d-a783-4849-85bf-0a8e0461baff|primary|0: weapon packet 0 {\"type\":\"PhysicalDamage\",\"dice\":\"1d8\",\"flat\":1} -> {\"type\":\"PhysicalDamage\",\"dice\":\"1d8\",\"flat\":1}",
+      "alsoOnOrdnance": "another damage event changed"
+     },
+     "infused scatter": {
+      "trained": {
+       "attacks": [
+        {
+         "attack": -96118784,
+         "weapon": "KMG_EarlyBlunderbuss_Item(Clone)",
+         "hand": "primary",
+         "target": "80b97e8b-e36e-4ffd-a032-b9721910cfdf",
+         "natural": 15,
+         "bonus": 79,
+         "hit": true,
+         "critical": false,
+         "attackFacts": [
+          "0da0c194d6e1d43419eb8d990b28e0ab:1",
+          "f47b94d0eb924f21a4c536e584739edf:1",
+          "d42fc23b92c640846ac137dc26e000d4:1"
+         ],
+         "damageFacts": [
+          "f47b94d0eb924f21a4c536e584739edf:1"
+         ]
+        },
+        {
+         "attack": 1048039424,
+         "weapon": "KMG_EarlyBlunderbuss_Item(Clone)",
+         "hand": "primary",
+         "target": "6fe04a37-e521-4975-8c46-3c95b9815d92",
+         "natural": 15,
+         "bonus": 79,
+         "hit": true,
+         "critical": false,
+         "attackFacts": [
+          "0da0c194d6e1d43419eb8d990b28e0ab:1",
+          "f47b94d0eb924f21a4c536e584739edf:1",
+          "d42fc23b92c640846ac137dc26e000d4:1"
+         ],
+         "damageFacts": [
+          "f47b94d0eb924f21a4c536e584739edf:1"
+         ]
+        }
+       ],
+       "damage": [
+        {
+         "kind": "other",
+         "attack": 0,
+         "target": "80b97e8b-e36e-4ffd-a032-b9721910cfdf",
+         "packets": [
+          {
+           "type": "EnergyDamage:Fire",
+           "dice": "0d6",
+           "flat": 6
+          }
+         ]
+        },
+        {
+         "kind": "other",
+         "attack": 0,
+         "target": "6fe04a37-e521-4975-8c46-3c95b9815d92",
+         "packets": [
+          {
+           "type": "EnergyDamage:Fire",
+           "dice": "0d6",
+           "flat": 6
+          }
+         ]
+        },
+        {
+         "kind": "weapon",
+         "attack": 1048039424,
+         "target": "6fe04a37-e521-4975-8c46-3c95b9815d92",
+         "packets": [
+          {
+           "type": "PhysicalDamage",
+           "dice": "1d8",
+           "flat": 2
+          }
+         ]
+        },
+        {
+         "kind": "weapon",
+         "attack": -96118784,
+         "target": "80b97e8b-e36e-4ffd-a032-b9721910cfdf",
+         "packets": [
+          {
+           "type": "PhysicalDamage",
+           "dice": "1d8",
+           "flat": 2
+          }
+         ]
+        }
+       ],
+       "error": null
+      },
+      "control": {
+       "attacks": [
+        {
+         "attack": -2102769664,
+         "weapon": "KMG_EarlyBlunderbuss_Item(Clone)",
+         "hand": "primary",
+         "target": "80b97e8b-e36e-4ffd-a032-b9721910cfdf",
+         "natural": 15,
+         "bonus": 78,
+         "hit": true,
+         "critical": false,
+         "attackFacts": [
+          "0da0c194d6e1d43419eb8d990b28e0ab:1",
+          "d42fc23b92c640846ac137dc26e000d4:1"
+         ],
+         "damageFacts": []
+        },
+        {
+         "attack": -958611456,
+         "weapon": "KMG_EarlyBlunderbuss_Item(Clone)",
+         "hand": "primary",
+         "target": "6fe04a37-e521-4975-8c46-3c95b9815d92",
+         "natural": 15,
+         "bonus": 78,
+         "hit": true,
+         "critical": false,
+         "attackFacts": [
+          "0da0c194d6e1d43419eb8d990b28e0ab:1",
+          "d42fc23b92c640846ac137dc26e000d4:1"
+         ],
+         "damageFacts": []
+        }
+       ],
+       "damage": [
+        {
+         "kind": "other",
+         "attack": 0,
+         "target": "80b97e8b-e36e-4ffd-a032-b9721910cfdf",
+         "packets": [
+          {
+           "type": "EnergyDamage:Fire",
+           "dice": "0d6",
+           "flat": 6
+          }
+         ]
+        },
+        {
+         "kind": "other",
+         "attack": 0,
+         "target": "6fe04a37-e521-4975-8c46-3c95b9815d92",
+         "packets": [
+          {
+           "type": "EnergyDamage:Fire",
+           "dice": "0d6",
+           "flat": 6
+          }
+         ]
+        },
+        {
+         "kind": "weapon",
+         "attack": -2102769664,
+         "target": "80b97e8b-e36e-4ffd-a032-b9721910cfdf",
+         "packets": [
+          {
+           "type": "PhysicalDamage",
+           "dice": "1d8",
+           "flat": 1
+          }
+         ]
+        },
+        {
+         "kind": "weapon",
+         "attack": -958611456,
+         "target": "6fe04a37-e521-4975-8c46-3c95b9815d92",
+         "packets": [
+          {
+           "type": "PhysicalDamage",
+           "dice": "1d8",
+           "flat": 1
+          }
+         ]
+        }
+       ],
+       "error": null
+      },
+      "verdict": "ok"
+     },
+     "pausesLifted": 0,
+     "gameModeAtEnd": "Default",
+     "findings": [
+      "flare cartridge shot: ec42507d-a783-4849-85bf-0a8e0461baff|primary|0: attack bonus 79 -> 81"
+     ],
+     "turnBasedCombat": false
+    }
+   },
+   "sources": {
+    "launch-summary.json": "802bba12ab238c2865435190e3d66e1bddab13070e5e21a27ee45252d643ddac",
+    "harness/loader-identity.json": "96beaa1f2ee34694e1be1753f5ab3742d3cbf7ff0da8ffb1fd729416899cd60a",
+    "harness/harness-result.json": "0d02a83bc2580a9988c7e7db0fd9400ec3a3a3cf03fa2a889db600de8832d5b8"
+   }
+  }
+ ]
+}
