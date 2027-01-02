@@ -10,6 +10,7 @@ using KingmakerGunslinger.Actions;
 using KingmakerGunslinger.Blueprints;
 using KingmakerGunslinger.Bootstrap;
 using KingmakerGunslinger.Firearms;
+using KingmakerGunslinger.Firing;
 
 namespace KingmakerGunslinger.Deeds
 {
@@ -121,6 +122,8 @@ namespace KingmakerGunslinger.Deeds
             if (attackRoll == null || !IsMarked(attackRoll.RuleAttackWithWeapon) ||
                 attackRoll.ImmuneToSneakAttack || attackRoll.WeaponStats == null)
                 return;
+            // A Broken firearm threatens only on a natural 20, also with this deed.
+            if (FirearmBrokenCondition.IsBroken(attackRoll.Initiator, attackRoll.Weapon)) return;
             int edge = attackRoll.WeaponStats.CriticalEdge;
             if (edge > 19)
                 attackRoll.WeaponStats.CriticalEdgeBonus += edge - 19;

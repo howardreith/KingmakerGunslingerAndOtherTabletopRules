@@ -195,6 +195,8 @@ None is a balance number; each is reversible without a save migration.
 - **Broken early pistols take −2 on attack and damage** (core broken condition). Applied to the early-pistol family
   only; the musket and other families keep their previous Broken behavior (misfire +4 only) pending an owner call on
   extending it.
+  **Superseded on 1 January 2027:** the owner extended the rule to every early firearm, see
+  [the Gunslinger expansion record](GUNSLINGER-EXPANSION-RECORD.md). This entry describes v0.0.205 to v0.0.223.
 - **Sheathing provokes for every character (R1-F7).** Following the mission's rule, stowing any weapon from an active
   hand in combat (set switch or unequip) now provokes attacks of opportunity for everyone, free or charged; drawing does
   not; shields, natural weapons and the inventory doll do not. Natively Kingmaker never provoked on equipment changes,

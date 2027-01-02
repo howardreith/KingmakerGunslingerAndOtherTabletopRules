@@ -14,10 +14,9 @@ namespace KingmakerGunslinger.Firearms
                     return "Normal";
                 case FirearmCondition.Broken:
                     return "Broken. The misfire value increases by 4, or by 2 with the appropriate firearm training." +
-                        (definition != null && definition.Era == FirearmEra.Early
-                            ? (definition.Kind == FirearmKind.Pistol
-                                ? " You take −2 on attack and damage rolls. Critical hits require a natural 20 and deal ×2 damage." : "") +
-                              " Another misfire can cause an explosion." : "") +
+                        (FirearmBrokenConditionPolicy.Applies(definition, condition)
+                            ? " You take −2 on attack and damage rolls. Critical hits require a natural 20 and deal ×2 damage." : "") +
+                        (definition != null && definition.Era == FirearmEra.Early ? " Another misfire can cause an explosion." : "") +
                         " Use Quick Clear or Clear Misfire, or use Repair Firearm outside combat.";
                 case FirearmCondition.Wrecked:
                     return "Wrecked. This firearm cannot fire or reload. To repair it, complete a full rest with a Gunsmith's Kit and a party member who has Gunsmithing.";

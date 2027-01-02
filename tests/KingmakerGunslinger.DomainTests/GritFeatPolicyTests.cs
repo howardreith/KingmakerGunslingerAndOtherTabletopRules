@@ -163,12 +163,21 @@ namespace KingmakerGunslinger.DomainTests
     
         private static void BrokenConditionPenalty()
         {
-            Assertions.Equal(-2, FirearmBrokenConditionPolicy.AttackAndDamagePenalty(FirearmCondition.Broken, true),
-                "A broken early pistol takes -2 on attack and damage.");
-            Assertions.Equal(0, FirearmBrokenConditionPolicy.AttackAndDamagePenalty(FirearmCondition.Normal, true),
-                "A sound pistol takes nothing.");
-            Assertions.Equal(0, FirearmBrokenConditionPolicy.AttackAndDamagePenalty(FirearmCondition.Broken, false),
-                "Other firearm families keep their existing behavior.");
+            foreach (FirearmDefinition early in new[] { FirearmDefinitions.CreateEarlyPistol(),
+                FirearmDefinitions.CreateEarlyMusket(), FirearmDefinitions.CreateEarlyBlunderbuss() })
+            {
+                Assertions.Equal(-2, FirearmBrokenConditionPolicy.AttackAndDamagePenalty(early, FirearmCondition.Broken),
+                    early.Kind + ": Broken takes -2 on attack and damage.");
+                Assertions.Equal(0, FirearmBrokenConditionPolicy.AttackAndDamagePenalty(early, FirearmCondition.Normal),
+                    early.Kind + ": sound takes nothing.");
+                // Wrecked cannot fire at all; it must not also be treated as Broken.
+                Assertions.False(FirearmBrokenConditionPolicy.Applies(early, FirearmCondition.Wrecked),
+                    early.Kind + ": Wrecked is not Broken.");
+            }
+            foreach (FirearmDefinition legacy in new[] { FirearmDefinitions.CreateAdvancedRifle(), FirearmDefinitions.CreateAdvancedRevolver() })
+                Assertions.False(FirearmBrokenConditionPolicy.Applies(legacy, FirearmCondition.Broken),
+                    legacy.Kind + ": a legacy advanced firearm keeps its behavior.");
+            Assertions.False(FirearmBrokenConditionPolicy.Applies(null, FirearmCondition.Broken), "No firearm, no penalty.");
             Assertions.Equal(20, FirearmBrokenConditionPolicy.CriticalEdge(true, 19), "A broken pistol threatens only on 20.");
             Assertions.Equal(19, FirearmBrokenConditionPolicy.CriticalEdge(false, 19), "A sound pistol keeps its range.");
             Assertions.Equal(2, FirearmBrokenConditionPolicy.CriticalMultiplier(true, 4), "A broken pistol crits at x2.");
