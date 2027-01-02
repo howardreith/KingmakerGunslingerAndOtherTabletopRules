@@ -133,6 +133,8 @@ namespace KmgLoaderCompatHarness
             private bool exactWatchedInstancePresentAtStart;
             /// <summary>A native generator seed for the next roll by a shooter, set as that roll starts so nothing else draws from it first.</summary>
             public int? NextSeed;
+            /// <summary>Natural rolls for the next attack rolls of a shooter, one for each, when one action makes several in one frame.</summary>
+            public readonly Queue<int> Naturals = new Queue<int>();
             private bool armedAtStart;
             private bool secondaryArmedAtStart;
             private long messagesAtStart;
@@ -228,6 +230,12 @@ namespace KmgLoaderCompatHarness
                 secondaryArmedAtStart = Armed(evt.Initiator, SecondaryArmedState);
                 messagesAtStart = Counter(ArmorClassLog, "Attempts");
                 exactWatchedInstancePresentAtStart = HasWatchedInstance(evt.Initiator);
+                if (Naturals.Count > 0)
+                {
+                    int natural = Naturals.Dequeue();
+                    Product(Misfires).GetMethod("QueueForcedNaturalRoll", Any).Invoke(null, new object[] { natural });
+                    NextSeed = Seed(natural);
+                }
                 if (!NextSeed.HasValue) return;
                 UnityEngine.Random.InitState(NextSeed.Value);
                 NextSeed = null;
@@ -347,7 +355,7 @@ namespace KmgLoaderCompatHarness
                 // These scripts wait for real time. The machine's own setting decides otherwise. A script about turns sets it
                 // again itself, and the session puts the player's settings back.
                 if (script.StartsWith("gunChemist", StringComparison.Ordinal) && turnBased.CurrentValue) turnBased.CurrentValue = false;
-                if ((script.StartsWith("brokenFirearm", StringComparison.Ordinal) || script.StartsWith("doubleBarrel", StringComparison.Ordinal)) && turnBased.CurrentValue) turnBased.CurrentValue = false;
+                if ((script.StartsWith("brokenFirearm", StringComparison.Ordinal) || script.StartsWith("doubleBarrel", StringComparison.Ordinal) || script.StartsWith("fireBoth", StringComparison.Ordinal) || script.StartsWith("doubleShop", StringComparison.Ordinal)) && turnBased.CurrentValue) turnBased.CurrentValue = false;
                 finishCallOfTheWildCreation = script.StartsWith("gunChemist", StringComparison.Ordinal) &&
                     AppDomain.CurrentDomain.GetAssemblies().Any(value => value.GetName().Name == "CallOfTheWild");
                 EventBus.Subscribe(observer);
@@ -602,6 +610,13 @@ namespace KmgLoaderCompatHarness
                     case "doubleBarrelModels": routine = DoubleBarrelModels(); break;
                     case "doubleBarrelSave": routine = DoubleBarrelSave(); break;
                     case "doubleBarrelLoad": routine = DoubleBarrelLoad(); break;
+                    case "fireBothRules": routine = FireBothRules(); break;
+                    case "fireBothMisfires": routine = FireBothMisfires(); break;
+                    case "fireBothRiders": routine = FireBothRiders(); break;
+                    case "doubleShopOlder": routine = DoubleShopOlder(); break;
+                    case "doubleShopVisit": routine = DoubleShopVisit(); break;
+                    case "doubleShopLoaded": routine = DoubleShopLoaded(); break;
+                    case "doubleShopProvider": routine = DoubleShopProvider(); break;
                     case "blackTentaclesFirstProof": routine = BlackTentaclesFirstProof(); break;
                     case "blackTentaclesCombat": routine = BlackTentaclesCombat(); break;
                     case "blackTentaclesResidue": routine = BlackTentaclesResidue(); break;

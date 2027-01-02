@@ -24,6 +24,9 @@ project rows are removed by exact item reference. Native and foreign rows retain
 their relative order while project rows are inserted by stable item type/name;
 publication is idempotent and rollback restores the exact original arrays.
 
+The standalone Honest Guy table also receives one plain and one +1 of the
+double-barreled pistol and musket. The campaign table does not.
+
 Blueprint publication only fixes future stock generation. Inventories that an
 earlier version already materialized into a saved merchant are swept separately:
 `RetiredKitVendorStockCleanup` removes the two exact retired item identities

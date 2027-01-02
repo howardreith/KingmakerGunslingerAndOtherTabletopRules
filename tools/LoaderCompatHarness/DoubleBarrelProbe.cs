@@ -167,6 +167,8 @@ namespace KmgLoaderCompatHarness
             Vector3 near = from + (to - from).normalized * 2.4f;
             var rows = new JObject();
             Record["rounds"] = rows;
+            string variant = ids.ContainsKey("variant") ? Id("variant") : "plain";
+            Record["variant"] = variant;
             var ammunition = new AmmunitionScope();
             var reload = (BlueprintAbility)ProductStatic(Bootstrap, "ReloadTestMusketAbility");
             var change = (BlueprintAbility)ProductStatic(TwoBarrels, "SwitchBarrel");
@@ -183,7 +185,7 @@ namespace KmgLoaderCompatHarness
                     actor.Descriptor.Stats.AdditionalAttackBonus.BaseValue = 60;
                     actor.Descriptor.AddFact(FeatureNamed("PreciseShot"));
                     observer.Shooters.Add(actor);
-                    ItemEntityWeapon gun = Equip(actor, DoubleGun(kind));
+                    ItemEntityWeapon gun = Equip(actor, DoubleGun(kind, variant));
                     actor.View.HandsEquipment.UpdateAll();
                     SetState(gun, TwoRounds(null, null, 1));
 

@@ -168,6 +168,10 @@ and a domain test checks it against the code.
 | Katana | Eastern Weapons | +1 to +5 | none | +1 Katana | 50 gp |
 | Nodachi | Eastern Weapons | +1 to +5 | none | +1 Nodachi | 60 gp |
 
+The double-barreled pistol (1750 gp) and musket (2500 gp) have a separate list of 20 entries, +1 to +5 and Reliable +1 to +5,
+which register later and follow the same tiers, quantities and prices. See
+[the Gunslinger expansion record](GUNSLINGER-EXPANSION-RECORD.md). The counts below are those of the 50 released entries.
+
 That is 30 firearm and 20 melee entries. Seven canonical +1 items are reused
 with their GUIDs, symbols and presentation unchanged. The other 43 blueprints
 are new and appended to `blueprints/blueprints.json` under milestone

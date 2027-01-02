@@ -108,4 +108,44 @@ Branch `codex/gs04-double-barrel-families`, on top of GS03. Both firearms are co
 
 | Case | State | Evidence |
 | --- | --- | --- |
-| GS04-A to GS04-E | Implemented | Domain checks. The in-game session for GS03 and GS04 is not written yet. |
+| GS04-A to GS04-E | Implemented | Domain checks. The in-game session `gs04-double`, for GS03 and GS04, is written and has not run yet. |
+
+## GS05: Fire Both Barrels, and the shops
+
+Branch `codex/gs05-fire-both-and-shops`, on top of GS04. GS03 to GS05 are one delivery: players can get these firearms only with this part.
+
+- **One action.** Fire Both Barrels is a standard action on the selected firearm with two loaded barrels. Permission, both rounds and the condition are
+  checked before anything is spent. Then both rounds leave in one change of the item, and two attacks at −4 are rolled at the one target.
+- **Each shot is an ordinary shot** for hits, critical hits, damage, cartridges, infusions and the prevention of its own misfire. Both use the condition
+  the firearm had before the action. The remaining misfires change the firearm once, after both shots: a sound one breaks, a broken one explodes.
+- **Nothing is added to it.** Haste, Rapid Shot, iterative attacks, the other pistol and the other deeds do not apply to it, and it adds no attack to them.
+- **After a misfire** the firearm waits for an order of the player, as before. Automatic use of Fire Both is held in the same way.
+- **Infusions.** One infused shot a round is the released limit. Two infused rounds are refused before anything is spent. In a full attack, a second
+  infused round ends the remaining attacks of that firearm. The round and its infusion stay.
+- **Ordinary fire.** The reload plan of a full attack now counts the second loaded round, so it pays for no reload it does not need.
+- **Shops.** The rows are published before a save can load. A merchant that an older save already stocked gets them once, by the game's own comparison
+  of known items; a bought firearm does not come back. With the Gunslinger module off the rows are taken out. If one table is not the expected one,
+  all tables keep their old stock.
+
+| Shop | Plain pistol and musket | +1 of each | Higher and Reliable |
+| --- | --- | --- | --- |
+| Oleg | 1 and 1 | none | none |
+| Capital blacksmith | 1 and 1 | 1 and 1 | with Better Vendors |
+| Honest Guy, standalone Beneath the Stolen Lands | 1 and 1 | 1 and 1 | none |
+| Honest Guy, campaign | none | none | none |
+
+- The campaign's Honest Guy keeps the short list the owner chose on 13 December 2026.
+- **Magic tiers.** +1 to +5 and Reliable +1 to +5 of both firearms, priced by the released formula on 1,750 and 2,500 gp. They are a list of their own beside
+  the 50 released entries of the Better Vendors catalog, which did not change.
+- **Crafting.** Craft Magic Items knows both plain firearms as bases and their +1 as targets.
+- **Correction to GS04.** The Gun Chemist registers after these firearms, so its Repeat Fire did not offer them. It does now.
+- 21 new permanent identities: Fire Both Barrels and 20 magic firearms.
+
+**For the owner.**
+
+- The Fire Both Barrels icon has not been reviewed.
+- `icon-catalog.json` records the new hash of the identity ledger after the 21 added entries.
+
+| Case | State | Evidence |
+| --- | --- | --- |
+| GS05-A to GS05-F | Implemented | Domain checks. The in-game sessions `gs05-fire-both` and `gs05-provider` are written and have not run yet. Firearm shots in reaction need Call of the Wild; that check is open. |
