@@ -125,7 +125,16 @@ namespace KmgLoaderCompatHarness
 
         private static JArray TreacherousAreas(UnitEntityData caster) => new JArray(Game.Instance.State.AreaEffects.All.Where(area => area.Blueprint.AssetGuid == TreacherousArea &&
                 area.Context.MaybeCaster != null && area.Context.MaybeCaster.UniqueId == caster.UniqueId)
-            .Select(area => new JObject { ["id"] = area.UniqueId, ["position"] = area.View == null ? null : area.View.transform.position.ToString("F2") }));
+            .Select(TreacherousPatch));
+
+        /// <summary>Every patch of the area, whoever made it.</summary>
+        private static JArray AllTreacherousAreas() => new JArray(Game.Instance.State.AreaEffects.All.Where(area => area.Blueprint.AssetGuid == TreacherousArea).Select(TreacherousPatch));
+
+        private static JObject TreacherousPatch(AreaEffectEntityData area) => new JObject
+        {
+            ["id"] = area.UniqueId, ["caster"] = area.Context.MaybeCaster == null ? null : area.Context.MaybeCaster.UniqueId,
+            ["position"] = area.View == null ? null : area.View.transform.position.ToString("F2")
+        };
 
         private static JObject Footing(UnitEntityData unit) => new JObject
         {
@@ -419,6 +428,10 @@ namespace KmgLoaderCompatHarness
             foreach (object wait in UseTreacherous(rows, "created", made, null)) yield return wait;
             rows["beforeSave"] = RacialState(made);
             JudgeOread("created Oread before saving", (JObject)rows["beforeSave"], true, 0, 1);
+            JArray patches = AllTreacherousAreas();
+            rows["patchesWhenSaved"] = patches;
+            Expect(patches.Count == 1 && (string)patches[0]["caster"] == made.UniqueId && (string)patches[0]["id"] == (string)rows["created"]["cast"]["areas"][0]["id"],
+                "the patch to be saved is not the one from the created Oread's use: " + patches);
         }
 
         private void JudgePrerequisites(string label, JObject rows, string race)
@@ -579,6 +592,10 @@ namespace KmgLoaderCompatHarness
             UnitEntityData made = TheCreatedOread();
             rows["loaded"] = RacialState(made);
             JudgeOread("created Oread after loading", (JObject)rows["loaded"], true, 0, 1);
+            // The same patch as in the process that saved it: compared with patchesWhenSaved by its ID, its caster and its place.
+            JArray patches = AllTreacherousAreas();
+            rows["patchesAfterLoading"] = patches;
+            Expect(patches.Count == 1 && (string)patches[0]["caster"] == made.UniqueId, "after loading, the created Oread's patch is not the only one: " + patches);
             UnitEntityData main = Game.Instance.Player.MainCharacter.Value;
             rows["retrainedLoaded"] = RacialState(main);
             JudgeOread("retrained Oread after loading", (JObject)rows["retrainedLoaded"], true, 0, 0);
@@ -591,6 +608,8 @@ namespace KmgLoaderCompatHarness
                 yield return GameSeconds(0.3);
                 rows[key + "State"] = RacialState(made);
                 JudgeOread(key, (JObject)rows[key + "State"], back, back ? 0 : 1, 0);
+                rows[key + "Patches"] = AllTreacherousAreas();
+                Expect(!rows[key + "Patches"].Any(), key + ": a patch is left: " + rows[key + "Patches"]);
             }
             Kingmaker.Controllers.Rest.RestController.ApplyRest(made.Descriptor);
             rows["afterRest"] = RacialState(made);
