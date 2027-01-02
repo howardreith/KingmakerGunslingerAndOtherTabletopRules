@@ -128,9 +128,8 @@ namespace KingmakerGunslinger.Archetypes
                         decision.Available ? 1 : 0))
                     throw new InvalidOperationException(
                         "Twin Shot Knockdown target is not currently eligible.");
-                if (decision.EffectiveCost > 0)
-                    owner.Descriptor.Resources.Spend(grit,
-                        decision.EffectiveCost);
+                GritPayment payment = GritPayment.Pay(owner.Descriptor, grit,
+                    TrueGritDeed.TwinShotKnockdown, decision);
                 try
                 {
                     target.Descriptor.State.AddCondition(UnitCondition.Prone,
@@ -142,9 +141,7 @@ namespace KingmakerGunslinger.Archetypes
                 }
                 catch
                 {
-                    if (decision.EffectiveCost > 0)
-                        owner.Descriptor.Resources.Restore(grit,
-                            decision.EffectiveCost);
+                    payment.Undo();
                     throw;
                 }
             }

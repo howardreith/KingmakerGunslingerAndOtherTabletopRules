@@ -63,7 +63,8 @@ namespace KingmakerGunslinger.Deeds
             TrueGritDecision trueGrit = TrueGritRuntime.Evaluate(owner,
                 TrueGritDeed.MenacingShot, decision.GritCost, false);
             FirearmState before = firearm.Firearm.Repository.State;
-            bool discharged = false, spent = false, completed = false;
+            GritPayment payment = null;
+            bool discharged = false, completed = false;
             try
             {
                 FirearmDischargeResult discharge = Discharge.Evaluate(before);
@@ -78,13 +79,12 @@ namespace KingmakerGunslinger.Deeds
                     return discharge.After;
                 });
                 discharged = true;
-                owner.Resources.Spend(gunslinger.Grit.Resource,
-                    trueGrit.EffectiveCost);
+                payment = GritPayment.Pay(owner, gunslinger.Grit.Resource,
+                    TrueGritDeed.MenacingShot, trueGrit);
                 if (owner.Resources.GetResourceAmount(gunslinger.Grit.Resource) !=
                     gritBefore - trueGrit.EffectiveCost)
                     throw new InvalidOperationException(
                         "Menacing Shot grit spend was not exact.");
-                spent = true;
                 context.Params.DC = decision.DifficultyClass;
                 context.Params.CasterLevel = decision.FrightenedRounds;
 
@@ -98,9 +98,7 @@ namespace KingmakerGunslinger.Deeds
             {
                 if (!completed)
                 {
-                    if (spent)
-                        owner.Resources.Restore(gunslinger.Grit.Resource,
-                            trueGrit.EffectiveCost);
+                    if (payment != null) payment.Undo();
                     if (discharged)
                         FirearmRuntimeState.Service.Transition(firearm.Weapon,
                             current => before);

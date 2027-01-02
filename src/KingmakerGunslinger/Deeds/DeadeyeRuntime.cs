@@ -84,8 +84,7 @@ namespace KingmakerGunslinger.Deeds
             // The discharge step has refused this shot already. It is never made as an ordinary one instead.
             if (!quote.Affordable) return;
             shooter.Buffs.RemoveFact(intent);
-            if (quote.Cost.EffectiveCost > 0)
-                shooter.Resources.Spend(BlueprintBootstrap.GunslingerClass.Grit.Resource, quote.Cost.EffectiveCost);
+            GritPayment.Pay(shooter, BlueprintBootstrap.GunslingerClass.Grit.Resource, TrueGritDeed.Deadeye, quote.Cost);
             var decision = new DeadeyeDecision(band.Number > 1 ? DeadeyeStatus.Eligible : DeadeyeStatus.WithinFirstIncrement, band.Number);
             if (decision.UsesTouchArmorClass)
                 lock (Decisions) { Decisions.Add(roll, decision); }
@@ -93,7 +92,7 @@ namespace KingmakerGunslinger.Deeds
             ModContext context;
             if (ModContext.TryGet(out context))
                 context.Logger.Info("deadeye", "shot.paid", "unit=" + shooter.Unit.CharacterName + ";increment=" + band.Number + ";grit=" +
-                    quote.Grit + ";paid=" + quote.Cost.EffectiveCost);
+                    quote.Grit + ";paid=" + quote.Cost.EffectiveCost + ";signature=" + quote.Cost.SignatureApplied);
         }
 
         /// <summary>

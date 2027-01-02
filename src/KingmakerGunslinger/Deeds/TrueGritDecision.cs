@@ -4,7 +4,14 @@ namespace KingmakerGunslinger.Deeds
     {
         internal TrueGritDecision(bool available, int effectiveCost,
             bool requiresPositiveGrit)
+            : this(available, effectiveCost, requiresPositiveGrit, false)
         {
+        }
+
+        internal TrueGritDecision(bool available, int effectiveCost,
+            bool requiresPositiveGrit, bool signatureApplied)
+        {
+            SignatureApplied = signatureApplied;
             Available = available;
             EffectiveCost = effectiveCost;
             RequiresPositiveGrit = requiresPositiveGrit;
@@ -13,6 +20,9 @@ namespace KingmakerGunslinger.Deeds
         internal bool Available { get; private set; }
         internal int EffectiveCost { get; private set; }
         internal bool RequiresPositiveGrit { get; private set; }
+
+        /// <summary>Signature Deed lowered this price, so paying it uses the feat for the round.</summary>
+        internal bool SignatureApplied { get; private set; }
 
         /// <summary>
         /// The cost a native resource check (HasEnoughResource) must see. The

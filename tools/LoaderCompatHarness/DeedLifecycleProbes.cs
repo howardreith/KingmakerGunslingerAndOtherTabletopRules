@@ -355,7 +355,7 @@ namespace KmgLoaderCompatHarness
                 // These scripts wait for real time. The machine's own setting decides otherwise. A script about turns sets it
                 // again itself, and the session puts the player's settings back.
                 if (script.StartsWith("gunChemist", StringComparison.Ordinal) && turnBased.CurrentValue) turnBased.CurrentValue = false;
-                if ((script.StartsWith("brokenFirearm", StringComparison.Ordinal) || script.StartsWith("doubleBarrel", StringComparison.Ordinal) || script.StartsWith("fireBoth", StringComparison.Ordinal) || script == "rangeSweep" || script.StartsWith("deadeyePrices", StringComparison.Ordinal) || script.StartsWith("deadeyeSave", StringComparison.Ordinal) || script.StartsWith("doubleShop", StringComparison.Ordinal)) && turnBased.CurrentValue) turnBased.CurrentValue = false;
+                if ((script.StartsWith("brokenFirearm", StringComparison.Ordinal) || script.StartsWith("doubleBarrel", StringComparison.Ordinal) || script.StartsWith("fireBoth", StringComparison.Ordinal) || script == "rangeSweep" || script.StartsWith("deadeyePrices", StringComparison.Ordinal) || script.StartsWith("deadeyeSave", StringComparison.Ordinal) || script.StartsWith("signature", StringComparison.Ordinal) || script.StartsWith("doubleShop", StringComparison.Ordinal)) && turnBased.CurrentValue) turnBased.CurrentValue = false;
                 finishCallOfTheWildCreation = script.StartsWith("gunChemist", StringComparison.Ordinal) &&
                     AppDomain.CurrentDomain.GetAssemblies().Any(value => value.GetName().Name == "CallOfTheWild");
                 EventBus.Subscribe(observer);
@@ -615,6 +615,13 @@ namespace KmgLoaderCompatHarness
                     case "deadeyeSaveArmed": routine = DeadeyeSaveArmed(); break;
                     case "deadeyeSaveLoaded": routine = DeadeyeSaveLoaded(); break;
                     case "deadeyeSaveSpent": routine = DeadeyeSaveSpent(); break;
+                    case "signatureChoices": routine = SignatureChoices(); break;
+                    case "signatureRespec": routine = SignatureRespec(); break;
+                    case "signaturePrices": routine = SignaturePrices(); break;
+                    case "signatureRounds": routine = SignatureRounds(); break;
+                    case "signatureSaveUsed": routine = SignatureSaveUsed(); break;
+                    case "signatureSaveLoaded": routine = SignatureSaveLoaded(); break;
+                    case "signatureSaveSpent": routine = SignatureSaveSpent(); break;
                     case "fireBothRules": routine = FireBothRules(); break;
                     case "fireBothMisfires": routine = FireBothMisfires(); break;
                     case "fireBothRiders": routine = FireBothRiders(); break;

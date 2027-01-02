@@ -39,7 +39,8 @@ namespace KingmakerGunslinger.Blueprints
             // ApplyGunChemist once every Gun Chemist identity is registered and validated.
             internal bool IsLateGunChemist => Symbol.StartsWith("KMG.GunChemist.", StringComparison.Ordinal);
             internal bool IsLateDualPistols => Symbol == "KMG.Feats.QuickDraw" || Symbol == "KMG.Feats.ExtraGrit" ||
-                Symbol == "KMG.Feats.GunTwirling" || Symbol.StartsWith("KMG.Feats.GunTwirling.", StringComparison.Ordinal) ||
+                Symbol == "KMG.Feats.GunTwirling" || Symbol == "KMG.Feats.SignatureDeed" ||
+                Symbol.StartsWith("KMG.Feats.SignatureDeed.", StringComparison.Ordinal) || Symbol.StartsWith("KMG.Feats.GunTwirling.", StringComparison.Ordinal) ||
                 Symbol.StartsWith("KMG.DualPistols.", StringComparison.Ordinal);
             // Registered on the first UMM update by DoubleBarreledFirearms, which applies these itself through ApplyLate.
             internal bool IsLateDoubleBarreled => Symbol == "KMG.Firearms.SwitchBarrel" || Symbol == "KMG.Firearms.FireBothBarrels" || Symbol.StartsWith("KMG.Firearms.DoubleBarreled", StringComparison.Ordinal);
@@ -285,6 +286,22 @@ namespace KingmakerGunslinger.Blueprints
             new Binding("KMG.Firearms.SwitchBarrel", "switch-barrel", typeof(BlueprintAbility)),
             new Binding("KMG.Firearms.FireBothBarrels", "fire-both-barrels", typeof(BlueprintAbility)),
             new Binding("KMG.Deeds.DeadeyeCancelAbility", "cancel-deadeye", typeof(BlueprintAbility)),
+            new Binding("KMG.Feats.SignatureDeed", "signature-deed", typeof(BlueprintFeatureSelection)),
+            new Binding("KMG.Feats.SignatureDeed.Used", "signature-deed", typeof(BlueprintBuff)),
+            new Binding("KMG.Feats.SignatureDeed.Deadeye", "signature-deed", typeof(BlueprintFeature)),
+            new Binding("KMG.Feats.SignatureDeed.GunslingersDodge", "signature-deed", typeof(BlueprintFeature)),
+            new Binding("KMG.Feats.SignatureDeed.QuickClear", "signature-deed", typeof(BlueprintFeature)),
+            new Binding("KMG.Feats.SignatureDeed.PistolWhip", "signature-deed", typeof(BlueprintFeature)),
+            new Binding("KMG.Feats.SignatureDeed.DeadShot", "signature-deed", typeof(BlueprintFeature)),
+            new Binding("KMG.Feats.SignatureDeed.Targeting", "signature-deed", typeof(BlueprintFeature)),
+            new Binding("KMG.Feats.SignatureDeed.BleedingWound", "signature-deed", typeof(BlueprintFeature)),
+            new Binding("KMG.Feats.SignatureDeed.ExpertLoading", "signature-deed", typeof(BlueprintFeature)),
+            new Binding("KMG.Feats.SignatureDeed.MenacingShot", "signature-deed", typeof(BlueprintFeature)),
+            new Binding("KMG.Feats.SignatureDeed.CheatDeath", "signature-deed", typeof(BlueprintFeature)),
+            new Binding("KMG.Feats.SignatureDeed.DeathsShot", "signature-deed", typeof(BlueprintFeature)),
+            new Binding("KMG.Feats.SignatureDeed.StunningShot", "signature-deed", typeof(BlueprintFeature)),
+            new Binding("KMG.Feats.SignatureDeed.FocusedAim", "signature-deed", typeof(BlueprintFeature)),
+            new Binding("KMG.Feats.SignatureDeed.TwinShotKnockdown", "signature-deed", typeof(BlueprintFeature)),
             new Binding("KMG.Spells.BlackTentacles.Spell", "black-tentacles", typeof(BlueprintAbility)),
             new Binding("KMG.Spells.BlackTentacles.Control", "black-tentacles", typeof(BlueprintBuff)),
             new Binding("KMG.Spells.BlackTentacles.Terrain", "black-tentacles", typeof(BlueprintBuff)),

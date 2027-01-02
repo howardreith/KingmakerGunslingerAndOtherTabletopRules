@@ -122,8 +122,33 @@ takes 2 off the attack roll. Distance is measured from edge to edge, so it is sh
 - In a full attack or with Fire Both Barrels, only the first shot uses it.
 - If you can't pay, the shot isn't made. You keep the round, the grit and your action. Use Cancel Deadeye, a free action, for an ordinary shot.
 - Steady Aim lengthens the increment of the shot and can make Deadeye cheaper. The order in which you use them doesn't matter.
-- True Grit takes 1 grit off the price of each shot.
+- True Grit takes 1 grit off the price of each shot. [Signature Deed](#signature-deed) can take off one more, once per round.
 - If a save was made while Deadeye was armed under the old price, that one shot is already paid for. It reaches two range increments.
+
+## Signature Deed
+
+A feat for a deed you use all the time. Once per round, that deed costs you 1 less grit, to a minimum of 0.
+
+- **Who can take it.** You need the grit class feature and 11 Gunslinger levels. You can take it with a normal feat or a Gunslinger bonus feat, once.
+- **Which deeds.** Any deed you have that costs grit: Deadeye, Gunslinger’s Dodge, Quick Clear, Pistol-Whip, Dead Shot, Targeting, Bleeding Wound,
+  Expert Loading, Menacing Shot, Cheat Death, Death’s Shot or Stunning Shot. Focused Aim is for the Mysterious Stranger and Twin Shot Knockdown for the
+  Pistolero.
+- **Which don’t count.** Deeds that only need you to have grit, and Slinger’s Luck, Clipping Shot and Up Close and Deadly, whose cost can’t be lowered.
+- **You still need 1 grit,** even when the deed costs nothing.
+- **A round** lasts 6 seconds in real time. In turn-based combat it lasts until your next turn starts. Signature Deed Used is shown among your effects
+  until then.
+- **With True Grit,** True Grit counts first. If the deed is then free, Signature Deed waits for a use that costs something.
+- **It counts when the grit is paid.** A shot that misses still uses it. An order you cancel, or one you can’t pay for, doesn’t.
+
+| Deed | Usual cost | With Signature Deed |
+| --- | --- | --- |
+| Quick Clear as a move action | 1 | 0. As a standard action it is always free |
+| Targeting, any part of the body | 1 | 0 |
+| Bleeding Wound: hit points / an ability | 1 / 2 | 0 / 1 |
+| Deadeye, pistol at 50 feet | 2 | 1, or 0 with True Grit as well |
+| Cheat Death | all your grit | all but 1 |
+
+**Example.** You have 1 grit and chose Quick Clear. Your first Quick Clear this round costs nothing. A second one costs your last point.
 
 ## Gun Training and feats with five gun types
 
@@ -145,3 +170,4 @@ It works once. You can also leave it for later.
 | A battered starter in other hands | Counts as Broken for everyone but its owner | The same | No difference | Your companion fires your starter at −2 |
 | Range | Five increments, −2 for each after the first | The same, measured from edge to edge | No difference | A pistol shot at 50 feet takes −4 |
 | Deadeye | 1 grit for each increment after the first, touch AC | The same. You arm it first, and the shot pays | Kingmaker asks for the deed before the target | A pistol shot at 50 feet costs 2 grit |
+| Signature Deed | Once per round, the chosen deed costs 1 less grit, if you have at least 1 | The same | No difference | Two Quick Clears as move actions in one round cost 1 grit |

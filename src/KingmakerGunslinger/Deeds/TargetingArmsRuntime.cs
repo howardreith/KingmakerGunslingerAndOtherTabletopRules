@@ -76,8 +76,8 @@ namespace KingmakerGunslinger.Deeds
             TrueGritDecision trueGrit = TrueGritRuntime.Evaluate(
                 caster, TrueGritDeed.TargetingArms,
                 decision.GritCost, false);
-            caster.Resources.Spend(gunslinger.Grit.Resource,
-                trueGrit.EffectiveCost);
+            GritPayment.Pay(caster, gunslinger.Grit.Resource,
+                TrueGritDeed.TargetingArms, trueGrit);
             var attack = new RuleAttackWithWeapon(casterEntity, target,
                 firearm.Weapon, 0) { AutoHit = forceHit };
             triggerAttack(attack);

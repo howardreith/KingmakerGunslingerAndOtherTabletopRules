@@ -44,7 +44,7 @@ namespace KingmakerGunslinger.Deeds
             if (!decision.ConsumeMarker) return;
             Owner.Buffs.RemoveFact(Fact);
             if (!decision.ShouldSave) return;
-            Owner.Resources.Spend(Grit, trueGrit.EffectiveCost);
+            GritPayment.Pay(Owner, Grit, TrueGritDeed.DeathsShot, trueGrit);
             var saving = new RuleSavingThrow(rule.Target,
                 SavingThrowType.Fortitude, decision.DifficultyClass);
             Rulebook.Trigger(saving);

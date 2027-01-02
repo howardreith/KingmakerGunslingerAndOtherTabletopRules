@@ -77,12 +77,12 @@ namespace KingmakerGunslinger.Deeds
             GunslingerClassBlueprintSet gunslinger = BlueprintBootstrap.GunslingerClass;
             TrueGritDecision trueGrit = TrueGritRuntime.Evaluate(caster,
                 TrueGritDeed.TargetingHead, decision.GritCost, false);
-            bool spent = false, attackStarted = false;
+            GritPayment payment = null;
+            bool attackStarted = false;
             try
             {
-                caster.Resources.Spend(gunslinger.Grit.Resource,
-                    trueGrit.EffectiveCost);
-                spent = true;
+                payment = GritPayment.Pay(caster, gunslinger.Grit.Resource,
+                    TrueGritDeed.TargetingHead, trueGrit);
                 var attack = new RuleAttackWithWeapon(casterEntity, target,
                     firearm.Weapon, 0) { AutoHit = forceHit };
                 attackStarted = true;
@@ -104,9 +104,7 @@ namespace KingmakerGunslinger.Deeds
             }
             catch
             {
-                if (spent && !attackStarted)
-                    caster.Resources.Restore(gunslinger.Grit.Resource,
-                        trueGrit.EffectiveCost);
+                if (payment != null && !attackStarted) payment.Undo();
                 throw;
             }
         }

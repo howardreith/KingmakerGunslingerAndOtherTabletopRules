@@ -117,15 +117,7 @@ namespace KingmakerGunslinger.Blueprints
             result.LocalizedSavingThrow = LocalizationService.Create(
                 "KMG.Dodge.Prone.SavingThrow", "None");
 
-            var resource = ScriptableObject.CreateInstance<AbilityResourceLogic>();
-            resource.name = "$KMG_GunslingerDodge_NativeGrit";
-            resource.RequiredResource = grit;
-            resource.IsSpendResource = true;
-            resource.CostIsCustom = true;
-            resource.Amount = 0;
-
-            var calculator = ScriptableObject.CreateInstance<DodgeGritCostCalculator>();
-            calculator.name = "$KMG_GunslingerDodge_TrueGritCost";
+            DodgeGritResourceLogic resource = DodgeGritResourceLogic.Create(grit);
 
             var availability = ScriptableObject.CreateInstance<AbilityCasterHasNoFacts>();
             availability.name = "$KMG_GunslingerDodge_NotAlreadyActive";
@@ -159,7 +151,7 @@ namespace KingmakerGunslinger.Blueprints
             };
 
             result.ComponentsArray = new BlueprintComponent[] {
-                resource, calculator, availability, effect };
+                resource, availability, effect };
             return result;
         }
 
@@ -184,10 +176,8 @@ namespace KingmakerGunslinger.Blueprints
             BlueprintFeature marker, BlueprintBuff acBuff,
             BlueprintAbilityResource grit)
         {
-            AbilityResourceLogic resource = ability.ComponentsArray
-                .OfType<AbilityResourceLogic>().Single();
-            DodgeGritCostCalculator calculator = ability.ComponentsArray
-                .OfType<DodgeGritCostCalculator>().Single();
+            DodgeGritResourceLogic resource = ability.ComponentsArray
+                .OfType<DodgeGritResourceLogic>().Single();
             AbilityCasterHasNoFacts availability = ability.ComponentsArray
                 .OfType<AbilityCasterHasNoFacts>().Single();
             AbilityEffectRunAction effect = ability.ComponentsArray
@@ -199,12 +189,11 @@ namespace KingmakerGunslinger.Blueprints
                 ability.Animation !=
                     UnitAnimationActionCastSpell.CastAnimationStyle.Immediate ||
                 !ability.HasFastAnimation || ability.Range != AbilityRange.Personal ||
-                !ability.CanTargetSelf || ability.ComponentsArray.Length != 4 ||
+                !ability.CanTargetSelf || ability.ComponentsArray.Length != 3 ||
                 grant.Facts.Length != 1 ||
                 !resource.IsSpendResource || !resource.CostIsCustom ||
                 resource.Amount != 0 ||
                 !ReferenceEquals(resource.RequiredResource, grit) ||
-                calculator == null ||
                 availability.Facts.Length != 1 ||
                 !ReferenceEquals(availability.Facts[0], acBuff) ||
                 effect.Actions.Actions.Length != 1 ||

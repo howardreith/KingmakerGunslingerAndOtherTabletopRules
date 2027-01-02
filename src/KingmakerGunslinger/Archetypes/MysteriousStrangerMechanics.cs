@@ -97,15 +97,18 @@ namespace KingmakerGunslinger.Archetypes
                 throw new InvalidOperationException(
                     "Mysterious Stranger deed resource changed before commit.");
             }
-            if (effectiveCost > 0)
+            if (SpendOnActivation && (effectiveCost > 0 || decision.SignatureApplied))
             {
                 int expected = MysteriousStrangerPolicy.FocusedAimGritAfter(
                     before, effectiveCost);
-                owner.Resources.Spend(Resource, effectiveCost);
+                GritPayment payment = GritPayment.Pay(owner, Resource,
+                    TrueGritDeed.FocusedAim, decision);
                 int actual = owner.Resources.GetResourceAmount(Resource);
                 if (actual != expected)
                 {
-                    RestoreSnapshot(owner, before, actual);
+                    payment.Undo();
+                    RestoreSnapshot(owner, before,
+                        owner.Resources.GetResourceAmount(Resource));
                     owner.Buffs.RemoveFact(marker);
                     throw new InvalidOperationException(
                         "Mysterious Stranger deed resource spend was not exact.");

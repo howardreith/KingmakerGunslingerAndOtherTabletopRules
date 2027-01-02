@@ -189,3 +189,34 @@ Branch `codex/gs06-range-increments`, on top of GS05. The two sprints are one de
 | --- | --- | --- |
 | GS06-A to GS06-E | Implemented | Domain checks. The in-game session `gs06-range` is written and has not run yet. Reactions of other mods and weapon spells are not in it yet. |
 | GS07-A to GS07-F | Implemented | Domain checks. The in-game sessions `gs06-range` and `gs07-deadeye` are written and have not run yet. |
+
+## GS08: Signature Deed
+
+Branch `codex/gs08-signature-deed`, on top of GS06 and GS07.
+
+- **The feat** is a selection with 14 deeds, offered among the basic and the combat feats with the same filter as the other grit feats. It needs class grit
+  and 11 Gunslinger levels. A deed can be chosen only if the character has it, so archetype replacements decide themselves.
+- **Once.** The game does not limit how often a selection is picked. A prerequisite of its own counts a deed already chosen and a second pick in the same visit.
+- **The list** holds every deed that spends grit, not True Grit's list. The four Targeting variants are one choice, and so are the four Bleeding Wounds. Absent
+  are deeds that only need grit to remain, the three whose text fixes the cost, and Gun Twirling's feint, which comes from a feat.
+- **One price.** `TrueGritRuntime.Evaluate` gives every check, button and payment the same answer: the ordinary cost, less True Grit, less Signature Deed.
+  Asking changes nothing. `GritPayment` takes the grit and records the use in one step, and gives both back if the deed then fails.
+- **When.** Each deed is paid at the moment it was paid before. Deadeye, Bleeding Wound, Stunning Shot, Death's Shot and Expert Loading are paid by the shot.
+- **Cheat Death** costs every grit point the character has. Each of the two feats leaves one point.
+- **The round** is a visible state on the actor. It ends after six seconds of game time, or when the actor's own turn starts in turn-based combat, also if it was
+  used in another's turn. The game saves it with its remaining time.
+- **The log** says "Signature Deed, Quick Clear costs 0 grit instead of 1."
+- **Correction.** With True Grit for Gunslinger's Dodge the price was 0, and the game divides by that number to fill in the button. The button now counts
+  as if the use cost 1; the use itself stays free. `DodgeGritResourceLogic` replaces `DodgeGritCostCalculator` for this.
+- 16 new permanent identities: the feat, its 14 deeds and the used state.
+
+**For the owner.**
+
+- The Signature Deed icon has not been reviewed. All 14 deeds and the used state share it.
+- `icon-catalog.json` records the new icon and the new hash of the identity ledger after the 16 added entries.
+- Two validators of old releases, `tools/validate_playtest67.py` and `tools/validate_gunslinger_remediation_release192.py`, name the replaced Dodge file. They
+  check those releases only and were left alone.
+
+| Case | State | Evidence |
+| --- | --- | --- |
+| GS08-A to GS08-E | Implemented | Domain checks. The in-game session `gs08-signature-deed` is written and has not run yet. |

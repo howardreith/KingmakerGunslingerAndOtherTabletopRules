@@ -1022,7 +1022,7 @@
     <Compile Include="Deeds\GunslingerDodgeArmorClassBonus.cs" />
     <Compile Include="Deeds\GunslingerDodgeExpirationPatch.cs" />
     <Compile Include="Deeds\GunslingerDodgeExpiry.cs" />
-    <Compile Include="Deeds\DodgeGritCostCalculator.cs" />
+    <Compile Include="Deeds\DodgeGritResourceLogic.cs" />
     <Compile Include="Deeds\QuickClearDecision.cs" />
     <Compile Include="Deeds\QuickClearMode.cs" />
     <Compile Include="Deeds\QuickClearRequest.cs" />
@@ -1342,6 +1342,10 @@
     <Compile Include="Deeds\TrueGritDecision.cs" />
     <Compile Include="Deeds\TrueGritService.cs" />
     <Compile Include="Deeds\TrueGritRuntime.cs" />
+    <Compile Include="Deeds\SignatureDeedCatalog.cs" />
+    <Compile Include="Deeds\SignatureDeedPolicy.cs" />
+    <Compile Include="Deeds\SignatureDeedRoundMarker.cs" />
+    <Compile Include="Deeds\GritPayment.cs" />
     <Compile Include="Deeds\EvasiveRuntime.cs" />
     <Compile Include="Deeds\EvasiveResourcePatches.cs" />
     <Compile Include="Blueprints\EvasiveBlueprints.cs" />
@@ -1475,6 +1479,7 @@
     <Compile Include="QuickDraw\QuickDrawModule.cs" />
     <Compile Include="Grit\GritOwnership.cs" />
     <Compile Include="GritFeats\GritFeatPolicy.cs" />
+    <Compile Include="GritFeats\SignatureDeedBlueprints.cs" />
     <Compile Include="GritFeats\GritFeatComponents.cs" />
     <Compile Include="GritFeats\GunTwirlingFeint.cs" />
     <Compile Include="GritFeats\GunTwirlingFeintActionPatches.cs" />

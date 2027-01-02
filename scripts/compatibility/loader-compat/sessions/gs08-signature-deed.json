@@ -1,0 +1,246 @@
+{
+  "name": "gs08-signature-deed",
+  "description": "GS08, Signature Deed: who can take it and for which deed, back, cancel and retraining, each deed's price twice in a round, real-time and turn-based rounds, and the used state through two loads.",
+  "ownerMods": [],
+  "fixtureSaves": [
+    "KMCS_AFTER_NORMAL_012_MODONLY.zks"
+  ],
+  "launches": [
+    {
+      "label": "choices",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]",
+          "[double-barreled-firearms][initialize.complete]",
+          "[deadeye][initialize.complete]"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]",
+          "TypeInitializationException"
+        ]
+      },
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "signatureChoices",
+            "match": "signatureChoices",
+            "invariants": {
+              "class": "abca4797366d4df0831a418eee39069a",
+              "grit": "9876b3e744dd422b9c259d19861ad222"
+            },
+            "timeoutSeconds": 600,
+            "continueOnFailure": true
+          }
+        ]
+      }
+    },
+    {
+      "label": "prices",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]",
+          "[double-barreled-firearms][initialize.complete]",
+          "[deadeye][initialize.complete]"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]",
+          "TypeInitializationException"
+        ]
+      },
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "signaturePrices",
+            "match": "signaturePrices",
+            "invariants": {
+              "ability": "984386dce5bf4788b508e9f61c7568e5",
+              "buff": "3a6a3c0bd03e4814aca9c54026cb9444",
+              "class": "abca4797366d4df0831a418eee39069a",
+              "grit": "9876b3e744dd422b9c259d19861ad222",
+              "trueGrit": "f66bbe9a3c77448d94672e14ba7621af"
+            },
+            "timeoutSeconds": 1200,
+            "continueOnFailure": true
+          },
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "signatureRounds",
+            "match": "signatureRounds",
+            "invariants": {
+              "class": "abca4797366d4df0831a418eee39069a",
+              "grit": "9876b3e744dd422b9c259d19861ad222"
+            },
+            "timeoutSeconds": 600,
+            "continueOnFailure": true
+          }
+        ]
+      }
+    },
+    {
+      "label": "respec",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]",
+          "[double-barreled-firearms][initialize.complete]",
+          "[deadeye][initialize.complete]"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]",
+          "TypeInitializationException"
+        ]
+      },
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "signatureRespec",
+            "match": "signatureRespec",
+            "invariants": {
+              "class": "abca4797366d4df0831a418eee39069a",
+              "grit": "9876b3e744dd422b9c259d19861ad222"
+            },
+            "timeoutSeconds": 600,
+            "continueOnFailure": true
+          }
+        ]
+      }
+    },
+    {
+      "label": "used",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]",
+          "[double-barreled-firearms][initialize.complete]",
+          "[deadeye][initialize.complete]"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]",
+          "TypeInitializationException"
+        ]
+      },
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "signatureSaveUsed",
+            "match": "signatureSaveUsed",
+            "invariants": {
+              "class": "abca4797366d4df0831a418eee39069a",
+              "grit": "9876b3e744dd422b9c259d19861ad222"
+            },
+            "timeoutSeconds": 240,
+            "continueOnFailure": true
+          },
+          {
+            "op": "saveGame",
+            "label": "gs08a",
+            "timeoutSeconds": 120
+          }
+        ]
+      }
+    },
+    {
+      "label": "loaded",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]",
+          "[double-barreled-firearms][initialize.complete]",
+          "[deadeye][initialize.complete]"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]",
+          "TypeInitializationException"
+        ]
+      },
+      "harness": {
+        "save": "$written:gs08a",
+        "steps": [
+          {
+            "op": "expectLoadedFrom",
+            "match": "gs08a"
+          },
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "signatureSaveLoaded",
+            "match": "signatureSaveLoaded",
+            "invariants": {
+              "class": "abca4797366d4df0831a418eee39069a",
+              "grit": "9876b3e744dd422b9c259d19861ad222"
+            },
+            "timeoutSeconds": 240,
+            "continueOnFailure": true
+          },
+          {
+            "op": "saveGame",
+            "label": "gs08b",
+            "timeoutSeconds": 120
+          }
+        ]
+      }
+    },
+    {
+      "label": "spent",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]",
+          "[double-barreled-firearms][initialize.complete]",
+          "[deadeye][initialize.complete]"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]",
+          "TypeInitializationException"
+        ]
+      },
+      "harness": {
+        "save": "$written:gs08b",
+        "steps": [
+          {
+            "op": "expectLoadedFrom",
+            "match": "gs08b"
+          },
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "signatureSaveSpent",
+            "match": "signatureSaveSpent",
+            "invariants": {
+              "class": "abca4797366d4df0831a418eee39069a",
+              "grit": "9876b3e744dd422b9c259d19861ad222"
+            },
+            "timeoutSeconds": 120,
+            "continueOnFailure": true
+          }
+        ]
+      }
+    }
+  ]
+}

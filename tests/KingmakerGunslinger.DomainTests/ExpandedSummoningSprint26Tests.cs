@@ -111,6 +111,8 @@ namespace KingmakerGunslinger.DomainTests
         internal const int DoubleBarreledFirearmLedgerIdentityCount = 84;
         // Deadeye priced at the shot: the unpaid armed state and the action that ends it.
         internal const int DeadeyeIntentLedgerIdentityCount = 2;
+        // Signature Deed: the feat, its fourteen deed choices and the used-this-round state.
+        internal const int SignatureDeedLedgerIdentityCount = 16;
         internal const int AppendedLedgerIdentityCount =
             AppendedCatalogIdentityCount +
             Sprint36ReservedIdentityCount + SpiderSummonerLedgerIdentityCount +
@@ -118,7 +120,7 @@ namespace KingmakerGunslinger.DomainTests
             BlackTentaclesLedgerIdentityCount + HeirloomWeaponLedgerIdentityCount +
             GunChemistStackingLedgerIdentityCount + FighterFirearmsLedgerIdentityCount +
             StartingFirearmChoiceLedgerIdentityCount + DoubleBarreledFirearmLedgerIdentityCount +
-            DeadeyeIntentLedgerIdentityCount;
+            DeadeyeIntentLedgerIdentityCount + SignatureDeedLedgerIdentityCount;
         internal static int RegisteredCreatureCount => ExpandedSummoningCatalog.All.Count;
         internal static int RegisteredMonsterCreatureCount => ExpandedSummoningCatalog.All.Count(value => value.MonsterTier.HasValue);
         internal static int RegisteredNatureAllyCreatureCount => ExpandedSummoningCatalog.All.Count(value => value.NaturesAllyTier.HasValue);

@@ -157,6 +157,13 @@ namespace KingmakerGunslinger.Blueprints
             }
         }
 
+        /// <summary>The class feature that grants this deed, as ConfigureOwnership recorded it.</summary>
+        internal static BlueprintFeature OwnedDeed(TrueGritBlueprintSet set, TrueGritDeed deed)
+        {
+            if (set == null) throw new ArgumentNullException("set");
+            return set.ChoiceFor(deed).ComponentsArray.OfType<PrerequisiteFeature>().Single().Feature;
+        }
+
         private static BlueprintFeatureSelection CreateSelection(
             BlueprintFeature[] choices)
         {
