@@ -1,6 +1,9 @@
 # Known issue S10-D: an Oread could not use Treacherous Earth in some places
 
-1 January 2027, branch `codex/ki-s10d-treacherous-earth-floors`, PR #347, round 2. Disposition: `FIXED`.
+1 January 2027, branch `codex/ki-s10d-treacherous-earth-floors`, PR #347, round 3. Two separate dispositions:
+
+- The defect of the mod: `FIXED`. Every claim about it rests on runs in a copy of the game whose restoration is confirmed.
+- Restoration of the old laptop after the six earlier guarded runs of round 1: `OPEN`. Registry values differ and cannot be attributed. **It needs Howie's decision**, see [Restoration](#restoration).
 
 **For players:** in some areas an Oread could not aim Treacherous Earth at the floor at all. Now it works there.
 
@@ -9,9 +12,9 @@
 - Base: `master` at `2b7528ee5fc65dfc7e5236d84435a93b3222e2a3` (v0.0.223).
 - **Excluded**, and left alone: #303 (Eldritch Archer Ranged Spellstrike) and #331 (CMI Supplement).
 - **Ownership at intake** (31 December 2026, `master` at `bfa1090a6`): the open drafts were #303, #329 and #331. #329 (performance) has landed since, as v0.0.223; this branch starts from it.
-- **Ownership at handoff** (1 January 2027, 21:33, `master` at `2b7528ee5`): the open drafts of others were #303 (Eldritch Archer Ranged Spellstrike), #331 (CMI Supplement), #341 (Stolen Lands Fixes),
-  #349 (Broken penalties), #350 (starting firearm) and #351; the drafts of this mission were #332 to #339, #342 to #346 and #348. None of them changes Treacherous Earth.
-  Shared file: the harness's list of scripts (`DeedLifecycleProbes.cs`), in which each adds its own lines, with #303, #331, #336, #339, #341 to #345, #349 and #350.
+- **Ownership at handoff** (1 January 2027, 22:55, `master` at `2b7528ee5`): the open drafts of others were #303 (Eldritch Archer Ranged Spellstrike), #331 (CMI Supplement), #341 (Stolen Lands Fixes),
+  #349 (Broken penalties), #350 (starting firearm), #351 to #353 (double-barreled firearms); the drafts of this mission were #332 to #339, #342 to #346 and #348. None of them changes Treacherous Earth.
+  Shared file: the harness's list of scripts (`DeedLifecycleProbes.cs`), in which each adds its own lines, with #303, #331, #336, #339, #341 to #345, #349, #350, #352 and #353.
 - Changed: `ElementalTreacherousGroundRuntime.cs`, the places in `ElementalTreacherousMechanics.cs` that ask it, the guarded scenario
   `disposable-elemental-treacherous-earth`, and a game-copy probe with two sessions.
 - **Black Tentacles is as released.** `BlackTentaclesGround.cs` is the file of `master`, and the two methods it asks (`TryGround`, `SamePatchGround`) are unchanged.
@@ -41,7 +44,7 @@ triangles. Creatures and clicks rest on the real floor, which in the tested hall
 
 **Released 0.0.223**, DATA, session run `20270101T031814Z`, throne room hall of the test save. Seven standing places with 72 rays each; every ray ended on a collider, and that very point was aimed at: **0 of 504** accepted.
 
-**This branch** (`b95d621be`), old laptop, session `oread-treacherous-earth`, run 53231182976 (`20270102T022316Z`), the same hall and save. Seven standing places with 72 rays each, once for each Oread. Accepted, of all:
+**This branch** (`b95d621be`, the same mod code as now), old laptop, session `oread-treacherous-earth`, run 53231182976 (`20270102T022316Z`), the same hall and save. Seven standing places with 72 rays each, once for each Oread. Accepted, of all:
 
 | What was aimed at | Retrained Oread | Created Oread |
 |---|---:|---:|
@@ -60,8 +63,8 @@ on a body aims at the place where that creature stands. Only the rows "a place o
 |---|---|
 | Creation | On the game's new-character screen, mode `CharGen`, level 1. The Oread is among the offered races, Treacherous Earth among the 2 choices of its racial spell. The screen's own commit made one character |
 | Use | One patch, exactly where the floor was touched; daily use 1 to 0; no second use offered. Difficult terrain for the character inside the patch, none for the one outside |
-| Saved and loaded in a new process | The same character, 0 uses, the same one patch |
-| Retrained into the trait without it | The ability, its use and its patch are gone; Stone Fist is there with 1 use |
+| Saved and loaded in a new process | The same character, 0 uses, and the same patch: ID `bee2ed95…`, made by this Oread, at (21.51, 1.41, -1.45), before and after. No other patch in the area |
+| Retrained into the trait without it | The ability, its use and that patch are gone, no patch is left in the area; Stone Fist is there with 1 use |
 | Retrained back | The ability once, still 0 uses, no patch; no Stone Fist |
 | After a rest | 1 use |
 
@@ -114,22 +117,29 @@ All runs of this scenario, old laptop:
   spot's neighbours at just that distance. The run did not record what was hit at the spot itself.
 - The 3 on the released version are the test's own: the chosen trait grants its provider by itself, and the test added a second copy.
 
+**The Oread's session in round 3**, run 53239139405 (`20270102T034745Z`, `2fe1fc291`): pass, 105 s, 117 s, 94 s. Only its observer changed: it now records the patch's ID, maker and place before saving and after loading. The table "The Oread" is
+from this run where it speaks of the patch; all its other rows were seen in both runs.
+
 **Earlier runs of the Oread's session.** Run 53129509553 (`7d07ce5c8`) and 53140430374 (`ed62c4035`) passed; they did not yet demand every place of a creature. Run 53151724375 (`d82547315`) did and
 failed: a fighter stood 0.37 m above the floor right after loading, and that place and 24 spots on the fighter were refused. That led to the half metre above. Run 53184268806 (`814d3d0dd`) passed; its Oread was made by
 retraining only, and its table in round 1 mixed the kinds of aimed places.
 
 ## Restoration
 
-- **This branch:** both sessions of round 2 and the failed `s10d-ground` run before them played in a copy of the game. Afterwards the 118 saves and the mod installation of the machine
-  were unchanged, and its registry settings had the same hash as before.
-- **Earlier guarded runs** (the six of round 1 in the table): that runner recorded the mod folder (same hash as before) and the loader settings (restored), but not saves, registry and
-  resolution. The lists that other game-copy sessions wrote on the same machine before and after each of them fill most of that gap (evidence, `windowsAroundGuardedRuns`):
-  - all 118 saves have the same hashes, across all six;
-  - of 915 files of the installation only the mod loader's own log differs; its settings file and the four values for resolution and window mode are the same;
-  - of the game's 84 registry values, Unity's session count went up by one and its session number changed each time. Across the first run `KingdomDifficulty` also went from 3 to 1. In the
-    game's code that is the settings screen's copy of `KingdomManagementMode`, filled from it whenever the screen is set up; `KingdomManagementMode` itself stayed the same. A test of another project ran in that
-    window too, so the lists do not tell which of the two did it. These values were not put back.
-  - A change that was undone within such a window would not show. The scenario runs in a game copy from now on.
+**Confirmed, for every run that this repair relies on.** The Oread session and the `s10d-ground` session of rounds 2 and 3, and the failed `s10d-ground` run before them, played in a copy of the
+game. Afterwards the 118 saves and the mod installation of the machine were unchanged, and its registry settings had the same hash as before.
+
+**Not confirmed: the six guarded runs of round 1** (old laptop, in the table of the test area). Their runner recorded the mod folder (same hash as before) and the loader settings (restored), but not
+saves, registry and resolution. No record of that time can settle the rest. The lists that other game-copy sessions wrote before and after each of them show (evidence, `windowsAroundGuardedRuns`):
+
+- the same: the hashes of all 118 saves, the four values for resolution and window mode, and 914 of 915 files of the installation, all but the mod loader's own log;
+- **different, and not put back:** of the game's 84 registry values, Unity's session count and session number each time, and across the first run `KingdomDifficulty`, from 3 to 1;
+- a test of another project ran in that first window too, so nothing tells which of the two changed `KingdomDifficulty`;
+- a change that was undone within such a window would not show.
+
+**Decision for Howie:** `KingdomDifficulty` on the old laptop, 1 now and 3 before. In the game's code it is the settings screen's copy of `KingdomManagementMode`, which stayed the same; the screen fills
+it again whenever it is set up. Recommendation: leave it. If you want 3 back, it is one setting on that machine; nobody has written to its registry for this.
+The guarded scenario runs in a game copy from now on, so the gap cannot come back.
 
 All values: [evidence](../evidence/known-issues/s10-d-treacherous-earth.json).
 
