@@ -347,6 +347,7 @@ namespace KmgLoaderCompatHarness
                 // These scripts wait for real time. The machine's own setting decides otherwise. A script about turns sets it
                 // again itself, and the session puts the player's settings back.
                 if (script.StartsWith("gunChemist", StringComparison.Ordinal) && turnBased.CurrentValue) turnBased.CurrentValue = false;
+                if (script.StartsWith("brokenFirearm", StringComparison.Ordinal) && turnBased.CurrentValue) turnBased.CurrentValue = false;
                 finishCallOfTheWildCreation = script.StartsWith("gunChemist", StringComparison.Ordinal) &&
                     AppDomain.CurrentDomain.GetAssemblies().Any(value => value.GetName().Name == "CallOfTheWild");
                 EventBus.Subscribe(observer);
@@ -583,6 +584,11 @@ namespace KmgLoaderCompatHarness
                     case "visualOwnership": routine = VisualOwnership(); break;
                     case "deadeyeRearming": routine = DeadeyeRearming(); break;
                     case "deadeyeArmedRange": routine = DeadeyeArmedRange(); break;
+                    case "brokenFirearmItems": routine = BrokenFirearmItems(); break;
+                    case "brokenFirearmShots": routine = BrokenFirearmShots(); break;
+                    case "brokenFirearmLife": routine = BrokenFirearmLife(); break;
+                    case "brokenStarterSave": routine = BrokenStarterSave(); break;
+                    case "brokenStarterLoad": routine = BrokenStarterLoad(); break;
                     case "blackTentaclesFirstProof": routine = BlackTentaclesFirstProof(); break;
                     case "blackTentaclesCombat": routine = BlackTentaclesCombat(); break;
                     case "blackTentaclesResidue": routine = BlackTentaclesResidue(); break;

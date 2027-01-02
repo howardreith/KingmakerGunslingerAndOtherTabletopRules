@@ -4093,6 +4093,9 @@ namespace KingmakerGunslinger.DomainTests
             string rifleBroken = FirearmConditionPresentation.Describe(FirearmCondition.Broken, FirearmDefinitions.CreateAdvancedRifle());
             Assertions.True(pistolBroken.Contains("−2") && pistolBroken.Contains("explosion") &&
                 !rifleBroken.Contains("−2") && !rifleBroken.Contains("explosion"), "Broken penalties depend on the weapon.");
+            foreach (FirearmDefinition early in new[] { FirearmDefinitions.CreateEarlyMusket(), FirearmDefinitions.CreateEarlyBlunderbuss() })
+                Assertions.Equal(pistolBroken, FirearmConditionPresentation.Describe(FirearmCondition.Broken, early),
+                    early.Kind + ": the Broken text names the same penalties as the pistol's.");
             string normalQualities = FirearmConditionPresentation.DescribeQualities(
                 pistol, FirearmState.CreateEmpty());
             foreach (var condition in new[] { FirearmCondition.Normal, FirearmCondition.Broken, FirearmCondition.Wrecked })

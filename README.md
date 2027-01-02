@@ -972,6 +972,10 @@ Custom firearm assets, authorized numeric scatter delivery, crafting, magical
 firearms, firearm-using enemies, and dual-wield presentation polish remain
 outside the current qualified build.
 
+## Gunslinger player guide
+
+[docs/GUNSLINGER-PLAYER-GUIDE.md](docs/GUNSLINGER-PLAYER-GUIDE.md) is the draft guide to the Gunslinger expansion, which is not released yet.
+
 ## Dual pistols
 
 Fighting with an early pistol in each hand, a general Quick Draw that defers to

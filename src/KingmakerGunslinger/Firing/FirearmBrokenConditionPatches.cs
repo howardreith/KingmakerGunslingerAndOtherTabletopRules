@@ -6,11 +6,12 @@ using Kingmaker.RuleSystem;
 using Kingmaker.RuleSystem.Rules;
 using KingmakerGunslinger.Actions;
 using KingmakerGunslinger.Firearms;
+using KingmakerGunslinger.Gunsmithing;
 
 namespace KingmakerGunslinger.Firing
 {
     /// <summary>
-    /// The broken condition on the exact firing (or displayed) early pistol, judged by its effective condition for the
+    /// The broken condition on the exact firing (or displayed) early firearm, judged by its effective condition for the
     /// unit using it (the same wielder-aware condition misfires use): −2 on attack and damage rolls, and a critical threat
     /// only on a natural 20 with a ×2 multiplier.
     /// </summary>
@@ -18,7 +19,9 @@ namespace KingmakerGunslinger.Firing
     {
         internal static bool IsBroken(UnitEntityData user, ItemEntityWeapon weapon)
         {
-            if (weapon == null || !ExactEquippedFirearmResolver.IsEarlyPistol(weapon)) return false;
+            FirearmDefinition definition;
+            if (weapon == null || !ExactEquippedFirearmResolver.TryReadFirearmDefinition(weapon, out definition) ||
+                !OfficialFirearmSupport.IsSupportedEarly(definition)) return false;
             FirearmCondition condition;
             ExactEquippedFirearmContext context;
             string reason;
@@ -30,8 +33,11 @@ namespace KingmakerGunslinger.Firing
                 FirearmItemStateSnapshot firearm;
                 if (!FirearmRuntimeState.Service.TryGetExisting(weapon, out firearm, out reason)) return false;
                 condition = firearm.Repository.State.Condition;
+                // Not in a hand (an item card): another character's starter is still judged for the unit asking.
+                if (user != null && !string.IsNullOrWhiteSpace(user.UniqueId))
+                    condition = new BatteredFirearmRuntimeUseResolver().Evaluate(weapon, user, condition, 0).EffectiveCondition;
             }
-            return FirearmBrokenConditionPolicy.AttackAndDamagePenalty(condition, true) != 0;
+            return FirearmBrokenConditionPolicy.Applies(definition, condition);
         }
     }
 
