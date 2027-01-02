@@ -150,6 +150,34 @@ A feat for a deed you use all the time. Once per round, that deed costs you 1 le
 
 **Example.** You have 1 grit and chose Quick Clear. Your first Quick Clear this round costs nothing. A second one costs your last point.
 
+## Snap Shot
+
+A feat that lets you answer an enemy's mistake with a shot.
+
+- **What it does.** While you hold a ranged weapon in your main hand and have Weapon Focus with it, you threaten enemies within 5 feet. If one of them
+  provokes, you shoot it. That shot doesn't provoke in turn.
+- **Who can take it.** You need Dexterity 13, Point-Blank Shot, Rapid Shot, Weapon Focus and a base attack bonus of +6.
+- **With a firearm,** it must be loaded, or Reload Firearm must be on automatic use and the reload must be a free action for you right now. Otherwise you
+  don't threaten, and no reaction and no ammunition is used up.
+- **With a melee weapon in the other hand,** that weapon reacts first whenever it reaches the enemy.
+- **With Call of the Wild** installed you take that mod's Snap Shot instead, and only that one is offered. If you add Call of the Wild later, a character who
+  already has this feat counts as having its Snap Shot.
+
+## Sword and Pistol
+
+A feat for a melee weapon in one hand and a firearm or crossbow in the other. Normally every enemy that threatens you can attack you when you shoot. With
+this feat, the enemies you threaten with the melee weapon can't.
+
+- **Who can take it.** You need Dexterity 13, Point-Blank Shot, Rapid Shot, Snap Shot, Two-Weapon Fighting and a base attack bonus of +6.
+- **When it counts.** The shots of a full attack with both weapons in hand, in either arrangement. You can shoot at anyone, not only the enemy beside you.
+- **Who still reacts.** An enemy your melee weapon doesn't reach, such as one with a longer weapon, and one you can't see.
+- **When it doesn't count.** A single shot, Fire Both Barrels, two pistols, a weapon held in both hands, or a melee weapon that is put away.
+- **Reloading still provokes,** and so do moving away and drawing or putting away a firearm. You also still need a free hand to load, so a pistol beside a
+  sword fires only what is in it. A double-barreled pistol gives you two shots.
+
+**Example.** You hold a shortsword and a loaded pistol. A bandit stands beside you, and a guard with a glaive stands 10 feet away. You make a full attack and
+shoot an archer behind them. The guard gets an attack of opportunity. The bandit doesn't.
+
 ## Gun Training and feats with five gun types
 
 Gun Training, Weapon Focus (and the feats after it) and Rapid Reload count for one exact type: a pistol choice does not cover the double-barreled
@@ -171,3 +199,5 @@ It works once. You can also leave it for later.
 | Range | Five increments, −2 for each after the first | The same, measured from edge to edge | No difference | A pistol shot at 50 feet takes −4 |
 | Deadeye | 1 grit for each increment after the first, touch AC | The same. You arm it first, and the shot pays | Kingmaker asks for the deed before the target | A pistol shot at 50 feet costs 2 grit |
 | Signature Deed | Once per round, the chosen deed costs 1 less grit, if you have at least 1 | The same | No difference | Two Quick Clears as move actions in one round cost 1 grit |
+| Snap Shot | You threaten 5 feet with a ranged weapon you have Weapon Focus with | The same, for the weapon in your main hand | Kingmaker gives each character one threatening hand | A pistol in the off hand beside a sword makes no reaction shots |
+| Sword and Pistol | While fighting with two weapons, shots don't provoke from foes you threaten with the melee weapon | The same. It counts for the shots of a full attack | That is when Kingmaker applies two-weapon fighting | One single shot with a sword in the other hand provokes as usual |

@@ -273,7 +273,7 @@ namespace KmgLoaderCompatHarness
                 ["rapidShot"] = ResourcesLibrary.TryGetBlueprint<BlueprintFeature>("9c928dc570bb9e54a9649b3ebfe47a41")
             };
             int attack = shooter.Stats.BaseAttackBonus.BaseValue, dexterity = shooter.Stats.Dexterity.BaseValue;
-            foreach (string feat in new[] { "snap_shot", "improved_snap_shot" })
+            foreach (string feat in HasCallOfTheWild ? new[] { "snap_shot", "improved_snap_shot" } : new[] { "snap_shot" })
             {
                 bool improved = feat == "improved_snap_shot";
                 var row = new JObject();

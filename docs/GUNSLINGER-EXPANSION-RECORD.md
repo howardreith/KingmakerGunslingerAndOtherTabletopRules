@@ -220,3 +220,44 @@ Branch `codex/gs08-signature-deed`, on top of GS06 and GS07.
 | Case | State | Evidence |
 | --- | --- | --- |
 | GS08-A to GS08-E | Implemented | Domain checks. The in-game session `gs08-signature-deed` is written and has not run yet. |
+
+## GS09: Snap Shot and Sword and Pistol
+
+Branch `codex/gs09-sword-and-pistol`, on top of GS08. Two commits, so that each feat can be reviewed alone.
+
+**One Snap Shot.**
+
+- **With Call of the Wild** its own feat is the only one offered, and its reactions work as released in v0.0.220.
+- **Without it** this mod offers the base feat only, with the requirements of the owner's brief. It uses the same reaction code: one shot, its real cost, no
+  provocation of its own, and a refusal before the game counts anything.
+- **The feat is always registered,** so a character who has it can always be loaded. If Call of the Wild appears later, the feat grants that mod's fact and does
+  nothing itself. It goes with the feat. Removing Call of the Wild from a save is not promised.
+- **If the other mod's feat is not the one this mod knows,** no Snap Shot of ours is offered beside it, and Sword and Pistol isn't offered either.
+
+**Sword and Pistol.**
+
+- **Covered** is a shot of a full attack with a firearm or crossbow in one hand and a real melee weapon in the other. That is the same condition under which the
+  game applies its two-weapon penalties. Not covered are single shots, Fire Both Barrels, reactions, two pistols, bows, thrown weapons and weapons in both hands.
+- **Foe by foe.** The game lets all foes that threaten the shooter answer a shot. For a covered shot, each of them is checked on its own: a foe that the melee
+  weapon threatens at that moment is left out, by the game's own test of reach, sight and concealment for that hand. The others get their ordinary opportunity
+  from the game.
+- **A threat through Snap Shot** does not protect the shooter.
+- **A shot that already provokes nobody** (Point-Blank Master or another effect) is not touched.
+- **If the check fails,** the shot provokes as usual and the log says so.
+- 2 new permanent identities: the two feats.
+
+**Known limits.**
+
+- Snap Shot works with the main hand. A pistol in the other hand makes no reactions.
+- The preview of a move in turn-based combat does not show the threat of Snap Shot. Call of the Wild's feat has the same limit.
+- With a sword in the main hand the game walks up to the target first. A pistol in the other hand makes one shot, so at a target that only the pistol reaches
+  there is no full attack.
+
+**For the owner.**
+
+- The two icons have not been reviewed.
+- `icon-catalog.json` records the 2 new icons and the new hash of the identity ledger.
+
+| Case | State | Evidence |
+| --- | --- | --- |
+| GS09-A to GS09-E | Implemented | Domain checks. The in-game sessions `gs09-sword-and-pistol` (this mod alone) and `gs09-provider` (with Call of the Wild) are written and have not run yet. Whether the game has a crossbow for one hand is recorded there. |

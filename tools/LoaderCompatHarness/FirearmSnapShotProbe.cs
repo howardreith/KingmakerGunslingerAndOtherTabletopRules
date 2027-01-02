@@ -85,8 +85,10 @@ namespace KmgLoaderCompatHarness
             new SnapCase { Name = "turn-based-sword-control", TurnBased = true, By = "shot", Loaded = false, Sword = true, Shots = 1, Spent = 1, Answers = 1 }
         };
 
+        /// <summary>A Snap Shot feat by Call of the Wild's name for it. Without that mod there is only this mod's own base feat.</summary>
         private static BlueprintFeature WildFeat(string field)
         {
+            if (!HasCallOfTheWild && field == "snap_shot") return Feat(OwnSnapShot);
             Assembly wild = AppDomain.CurrentDomain.GetAssemblies().Single(value => value.GetName().Name == "CallOfTheWild");
             return (BlueprintFeature)wild.GetType("CallOfTheWild.NewFeats").GetField(field, Any).GetValue(null);
         }
@@ -102,7 +104,9 @@ namespace KmgLoaderCompatHarness
             Record["component"] = new JArray(WildFeat("snap_shot").ComponentsArray.Select(value => value.GetType().Name).Distinct());
             Type integration = ProductProbes.Entry().Assembly.GetType("KingmakerGunslinger.Compatibility.CotwFirearmSnapShot", false);
             Record["status"] = integration == null ? "none" : (string)integration.GetProperty("Status", Any).GetValue(null, null);
-            Judge((string)Record["status"] == "ready", "the Snap Shot integration is " + Record["status"]);
+            bool wild = HasCallOfTheWild;
+            Record["callOfTheWild"] = wild;
+            Judge((string)Record["status"] == (wild ? "ready" : "own-feat"), "the Snap Shot integration is " + Record["status"]);
 
             CombatController controller = game.TurnBasedCombatController;
             bool wasEnabled = SettingsRoot.Instance.EnableTurnBasedMode.CurrentValue;
@@ -131,7 +135,8 @@ namespace KmgLoaderCompatHarness
             var gates = new JObject();
             Record["prerequisites"] = gates;
             SnapPrerequisites(shooter, gates);
-            foreach (string weapon in FirearmKindNames.Concat(new[] { "Longbow", "Longsword" }))
+            // This mod's own feat asks for any Weapon Focus; only Call of the Wild's has a group of alternatives to compare.
+            foreach (string weapon in wild ? FirearmKindNames.Concat(new[] { "Longbow", "Longsword" }) : new string[0])
             {
                 Feature focus = Give(shooter, WeaponFocusParametrized, weapon);
                 foreach (string feat in new[] { "snap_shot", "improved_snap_shot" })
@@ -171,7 +176,8 @@ namespace KmgLoaderCompatHarness
                     AfterReactionReload.Install();
                     repairReleases.Add(AfterReactionReload.Remove);
                 }
-                foreach (SnapCase test in SnapCases.Concat(BoundSnapCases).Where(value => all ? value.Group == null : value.Group == group || value.TurnBased && group == "turn-based"))
+                // The improved and the greater feat are Call of the Wild's alone.
+                foreach (SnapCase test in SnapCases.Concat(BoundSnapCases).Where(value => wild || !value.Improved && !value.Greater).Where(value => all ? value.Group == null : value.Group == group || value.TurnBased && group == "turn-based"))
                 {
                     if (test.TurnBased && !SettingsRoot.Instance.EnableTurnBasedMode.CurrentValue)
                     {
@@ -202,7 +208,7 @@ namespace KmgLoaderCompatHarness
                 }
                 // A natural 1 deals no damage; the ordinary shots are alike, so any of them that hit can be compared.
                 double plain = new[] { "loaded", "foe-shoots", "foe-leaves", "empty-free-reload" }.Select(name => SnapBonus(rows, name)).FirstOrDefault(value => !double.IsNaN(value));
-                if (all)
+                if (all && wild)
                 {
                     var greater = new JObject { ["pistol"] = SnapBonus(rows, "greater") - plain,
                         ["crossbow"] = SnapBonus(rows, "greater-crossbow") - SnapBonus(rows, "crossbow-control"), ["bow"] = SnapBonus(rows, "greater-bow") - SnapBonus(rows, "bow"),
@@ -244,6 +250,9 @@ namespace KmgLoaderCompatHarness
         private IEnumerable<object> RunSnapCase(SnapCase test, UnitEntityData shooter, UnitEntityData foe, Vector3 from, Vector3 along,
             AmmunitionScope ammunition, RollCounter answers, JObject rows)
         {
+            // A foe that stands still and is only out of sight has not left: this mod's own feat gives no weapon a reaction then.
+            // The game with Call of the Wild's feat gives a bow one.
+            if (test.Name == "sight-lost-bow" && !HasCallOfTheWild) test.Shots = test.Spent = 0;
             var row = new JObject();
             rows[test.Name] = row;
             var added = new List<Fact>();
