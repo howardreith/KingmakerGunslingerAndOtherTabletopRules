@@ -280,7 +280,10 @@ namespace KingmakerGunslinger.DomainTests
             // MagicFirearm, BasicAmmunition, EasternWeapon and ElvenBranchedSpear pins below.
             // PR #295 rewrote only description and flavor strings in the seven firearm, ammunition,
             // gunsmithing and weapon files below (reviewed as player text). Identity and economics are unchanged.
-            AssertHash(Source("Blueprints/ProductionFirearmBlueprints.cs"), "d7c2035be5b6fcc9ef63a844e4c6bd97a4891400625f3173eee22a45e4e3fbcf", "Blueprints/ProductionFirearmBlueprints.cs");
+            // GS04, 2027-01-01 (owner's brief for the Gunslinger expansion): one added method registers the double-barreled pistol
+            // and musket, and their description is added. The five released firearms are built by the same unchanged code.
+            // Listed for the owner's acceptance in the review record.
+            AssertHash(Source("Blueprints/ProductionFirearmBlueprints.cs"), "a735ae6de52d4f5a3964ad3445d4a2ea7a1fdaf45b5a7e96c7d4bd98dee048e8", "Blueprints/ProductionFirearmBlueprints.cs");
             AssertHash(Source("Blueprints/MagicFirearmBlueprints.cs"), "e5f99006a20e81a0e93d371bb5c5747f4677f8867a026d198581e709299b87c4", "Blueprints/MagicFirearmBlueprints.cs");
             AssertHash(Source("Blueprints/BasicAmmunitionBlueprints.cs"), "501401eeef5d44447a5886a781125dee93c58df80d37ad4753c2049e52224438", "Blueprints/BasicAmmunitionBlueprints.cs");
             // Gun Chemist E2 updates only localized four-recipe descriptions in these two pinned sources.

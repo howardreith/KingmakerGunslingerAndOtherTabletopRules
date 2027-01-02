@@ -26,6 +26,8 @@ namespace KingmakerGunslinger.Assets
         internal const string MusketService = "Musket.Service";
         internal const string BlunderbussService = "Blunderbuss.Service";
         internal const string RifleService = "Rifle.Service";
+        internal const string DoubleBarreledPistolService = "DoubleBarreledPistol.Service";
+        internal const string DoubleBarreledMusketService = "DoubleBarreledMusket.Service";
         internal const string RevolverService = "Revolver.Service";
 
         private static readonly Dictionary<string, string> Variants =
@@ -77,6 +79,8 @@ namespace KingmakerGunslinger.Assets
                 { "KMG.Firearms.EarlyPistolItem", PistolService },
                 { "KMG.Firearms.EarlyMusketItem", MusketService },
                 { "KMG.Firearms.EarlyBlunderbussItem", BlunderbussService },
+                { "KMG.Firearms.DoubleBarreledPistolItem", DoubleBarreledPistolService },
+                { "KMG.Firearms.DoubleBarreledMusketItem", DoubleBarreledMusketService },
                 { "KMG.Firearms.AdvancedRifleItem", RifleService },
                 { "KMG.Firearms.AdvancedRevolverItem", RevolverService },
                 { "KMG.Firearms.PistolPlus1Item", PistolService },

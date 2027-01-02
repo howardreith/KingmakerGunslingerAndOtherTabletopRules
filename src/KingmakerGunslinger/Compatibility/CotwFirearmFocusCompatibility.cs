@@ -134,7 +134,7 @@ namespace KingmakerGunslinger.Compatibility
         public override string GetUIText()
         {
             return (Feature == null ? string.Empty : Feature.Name) + " (" + string.Join(", ",
-                OfficialFirearmSupport.Kinds.Select(kind => kind.ToString()).ToArray()) + ")";
+                EarlyFirearmFamily.Playable.Select(kind => EarlyFirearmFamily.DisplayName(kind)).ToArray()) + ")";
         }
     }
 }

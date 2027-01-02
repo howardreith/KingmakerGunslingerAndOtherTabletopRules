@@ -371,6 +371,10 @@ foreach ($kind in @('ice-devil')) {
         Copy-Item -LiteralPath (Join-Path $root ("assets\sprint40-ice-devil\$kind-$suffix")) -Destination (Join-Path $buildOutput 'assets\sprint40-ice-devil') -Force
     }
 }
+New-Item -ItemType Directory -Path (Join-Path $buildOutput 'assets\double-barreled-firearms') -Force | Out-Null
+foreach ($file in @('double-barreled-pistol-model.json','double-barreled-pistol-albedo.png','double-barreled-musket-model.json','double-barreled-musket-albedo.png')) {
+    Copy-Item -LiteralPath (Join-Path $root "assets\double-barreled-firearms\$file") -Destination (Join-Path $buildOutput 'assets\double-barreled-firearms') -Force
+}
 New-Item -ItemType Directory -Path (Join-Path $buildOutput 'assets\sprint18-primates') -Force | Out-Null
 foreach ($kind in @('ape','dire-ape')) {
     Copy-Item -LiteralPath (Join-Path $root "assets\sprint18-primates\$kind-mesh.json") -Destination (Join-Path $buildOutput 'assets\sprint18-primates') -Force

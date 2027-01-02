@@ -1373,6 +1373,12 @@
     <Compile Include="..\..\src\KingmakerGunslinger\Firearms\FirearmBarrels.cs">
       <Link>Domain\FirearmBarrels.cs</Link>
     </Compile>
+    <Compile Include="..\..\src\KingmakerGunslinger\Firearms\DoubleBarreledCatalog.cs">
+      <Link>Domain\DoubleBarreledCatalog.cs</Link>
+    </Compile>
+    <Compile Include="..\..\src\KingmakerGunslinger\Classes\GunTrainingMakeUpPolicy.cs">
+      <Link>Domain\GunTrainingMakeUpPolicy.cs</Link>
+    </Compile>
     <Compile Include="..\..\src\KingmakerGunslinger\Firearms\FirearmBarrelPresentation.cs">
       <Link>Domain\FirearmBarrelPresentation.cs</Link>
     </Compile>
@@ -1408,6 +1414,7 @@
     </Compile>
     <Compile Include="FirearmCapacityContainmentTests.cs" />
     <Compile Include="DoubleBarrelStateTests.cs" />
+    <Compile Include="DoubleBarrelFamilyTests.cs" />
     <Compile Include="..\..\src\KingmakerGunslinger\Firearms\FirearmProficiencyScopeRules.cs">
       <Link>Domain\FirearmProficiencyScopeRules.cs</Link>
     </Compile>

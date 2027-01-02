@@ -101,6 +101,8 @@ namespace KingmakerGunslinger.Assets
                 TryLoadItemVariantPrefab(candidate, names, itemVariantPrefabs,
                     itemVariantCapabilities, WeaponVisualVariantCatalog.PistolLastWord,
                     FirearmKind.Pistol, "pistollastword", false, context);
+                AddDoubleBarreled(context, FirearmKind.DoubleBarreledPistol, FirearmKind.Pistol, prefabs, beltPrefabs, capabilities);
+                AddDoubleBarreled(context, FirearmKind.DoubleBarreledMusket, FirearmKind.Musket, prefabs, beltPrefabs, capabilities);
                 PublishServiceVariants(prefabs, capabilities, itemVariantPrefabs,
                     itemVariantCapabilities);
 
@@ -156,6 +158,30 @@ namespace KingmakerGunslinger.Assets
             }
             destination[kind] = prefab;
             capabilities[kind] = capability;
+            context.Logger.Info("assets", "rig.validated", capability.Describe());
+        }
+
+        private static void AddDoubleBarreled(ModContext context, FirearmKind kind, FirearmKind single,
+            IDictionary<FirearmKind, GameObject> prefabs, IDictionary<FirearmKind, GameObject> beltPrefabs,
+            IDictionary<FirearmKind, FirearmRigCapability> capabilities)
+        {
+            bool longGun = FirearmHandednessPolicy.Matches(kind, FirearmHandedness.TwoHanded);
+            GameObject held, back = null;
+            prefabs.TryGetValue(single, out held);
+            if (longGun) beltPrefabs.TryGetValue(single, out back);
+            GameObject[] models = longGun && back != null ? DoubleBarreledModels.Build(context, kind, held, back) : DoubleBarreledModels.Build(context, kind, held);
+            if (models == null) return;
+            FirearmRigCapability capability;
+            bool valid = TryPrepareRig(models[0], kind, longGun, out capability);
+            capabilities[kind] = capability;
+            if (!valid)
+            {
+                context.Logger.Warning("assets", "rig.rejected", capability.Describe() + ";nativeFallback=true");
+                return;
+            }
+            prefabs[kind] = models[0];
+            if (models.Length > 1) beltPrefabs[kind] = models[1];
+            ValidateIndependentHeldAndStored(prefabs, beltPrefabs, kind);
             context.Logger.Info("assets", "rig.validated", capability.Describe());
         }
 
@@ -296,6 +322,12 @@ namespace KingmakerGunslinger.Assets
                 variantCapabilities);
             PublishServiceVariant(WeaponVisualVariantCatalog.RifleService,
                 FirearmKind.Rifle, prefabs, capabilities, destination,
+                variantCapabilities);
+            PublishServiceVariant(WeaponVisualVariantCatalog.DoubleBarreledPistolService,
+                FirearmKind.DoubleBarreledPistol, prefabs, capabilities, destination,
+                variantCapabilities);
+            PublishServiceVariant(WeaponVisualVariantCatalog.DoubleBarreledMusketService,
+                FirearmKind.DoubleBarreledMusket, prefabs, capabilities, destination,
                 variantCapabilities);
             PublishServiceVariant(WeaponVisualVariantCatalog.RevolverService,
                 FirearmKind.Revolver, prefabs, capabilities, destination,

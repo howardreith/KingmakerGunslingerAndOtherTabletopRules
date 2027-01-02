@@ -29,7 +29,7 @@ namespace KingmakerGunslinger.Feats
 
         public override string GetUIText()
         {
-            return "Proficiency with " + Blueprints.FirearmFeatBlueprints.Plural(Kind);
+            return "Proficiency with " + EarlyFirearmFamily.Plural(Kind);
         }
     }
 }

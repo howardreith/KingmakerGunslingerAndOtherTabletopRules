@@ -42,8 +42,7 @@ namespace KingmakerGunslinger.Firearms
         {
             if (definition == null) throw new ArgumentNullException("definition");
             if (state == null) throw new ArgumentNullException("state");
-            string handedness = definition.Kind == FirearmKind.Pistol ||
-                definition.Kind == FirearmKind.Revolver
+            string handedness = FirearmHandednessPolicy.Matches(definition.Kind, FirearmHandedness.OneHanded)
                     ? "One-Handed" : "Two-Handed";
             string range = definition.HasFixedRangeIncrement
                 ? "Range increment " + definition.RangeIncrementFeet.ToString(

@@ -40,7 +40,8 @@ namespace KingmakerGunslinger.Presentation
     /// MagicFirearmBlueprints.RegisterItem, which calls
     /// FirearmWeaponPresentation.ApplyItemVariant. The scenario does not
     /// read them, so they are outside this roster and outside what it
-    /// establishes.
+    /// establishes. The double-barreled pistol and musket are registered
+    /// later and have their own checks; they are outside it as well.
     ///
     /// Presentation weapons (57): the five production firearms, the ten
     /// magic firearms (eight plus the two midgame), the twelve generic and

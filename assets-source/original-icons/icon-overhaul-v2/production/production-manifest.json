@@ -735,6 +735,44 @@
       "approvedHash": null
     },
     {
+      "key": "double-barreled-musket",
+      "source": "assets-source/original-icons/icon-overhaul-v2/production/sources/double-barreled-musket.png",
+      "sourceSha256": "ed1b8b8ed5a029a3a2aab78eb9f5cd77c4a62a526173594b0a8b5c8271df3e4f",
+      "sourceSize": [
+        1024,
+        1024
+      ],
+      "export": "assets-source/original-icons/icon-overhaul-v2/production/exports/double-barreled-musket.png",
+      "exportSha256": "6a15a4d0c7bf7158a016c2d49eb90ee31d2089e044b134109b602c04cc75ab95",
+      "exportSize": [
+        128,
+        128
+      ],
+      "brief": "assets-source/original-icons/icon-overhaul-v2/production/briefs/double-barreled-musket.json",
+      "technicalStatus": "candidate-export",
+      "visualStatus": "awaiting-owner-production-review",
+      "approvedHash": null
+    },
+    {
+      "key": "double-barreled-pistol",
+      "source": "assets-source/original-icons/icon-overhaul-v2/production/sources/double-barreled-pistol.png",
+      "sourceSha256": "bd97f06af5154c0ae66a599a5533feaa16b43c8c3f7578b0b1f10ccdfd50bca7",
+      "sourceSize": [
+        1024,
+        1024
+      ],
+      "export": "assets-source/original-icons/icon-overhaul-v2/production/exports/double-barreled-pistol.png",
+      "exportSha256": "d320149341f042a376b7acc84b5ecb1f4eeac70e31a77452d326234d74a373aa",
+      "exportSize": [
+        128,
+        128
+      ],
+      "brief": "assets-source/original-icons/icon-overhaul-v2/production/briefs/double-barreled-pistol.json",
+      "technicalStatus": "candidate-export",
+      "visualStatus": "awaiting-owner-production-review",
+      "approvedHash": null
+    },
+    {
       "key": "dragons-breath-cartridge",
       "source": "assets-source/original-icons/icon-overhaul-v2/production/sources/dragons-breath-cartridge.png",
       "sourceSha256": "d77fa56a21433c2c52be376df272d744462415db5819db1303987dda240c4c79",
@@ -2134,6 +2172,25 @@
       "technicalStatus": "candidate-export",
       "visualStatus": "approved",
       "approvedHash": "78891535f589bb396b4f94d4676c3d3115dcda68ebb93d0985ac84b6ceb25541"
+    },
+    {
+      "key": "switch-barrel",
+      "source": "assets-source/original-icons/icon-overhaul-v2/production/sources/switch-barrel.png",
+      "sourceSha256": "1dca3726a663b66c794db352107c836b861c610dca3d37832686732148a15512",
+      "sourceSize": [
+        512,
+        512
+      ],
+      "export": "assets-source/original-icons/icon-overhaul-v2/production/exports/switch-barrel.png",
+      "exportSha256": "9e278bc48b37bbf09fd8129f10269971adc8c64eff0fc59a0df708caf74f5ac0",
+      "exportSize": [
+        64,
+        64
+      ],
+      "brief": "assets-source/original-icons/icon-overhaul-v2/production/briefs/switch-barrel.json",
+      "technicalStatus": "candidate-export",
+      "visualStatus": "awaiting-owner-production-review",
+      "approvedHash": null
     },
     {
       "key": "sylph-elemental-affinity-selection",

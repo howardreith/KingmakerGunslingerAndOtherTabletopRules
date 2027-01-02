@@ -42,7 +42,8 @@ namespace KingmakerGunslinger.DomainTests
             // a Large wielder and because its poison gates on the sting's own
             // weapon type; Sprint 23's gore and spiked tail; Sprint 24's
             // talon and powerful bite; plus 43 Better Vendors variants.
-            Assertions.Equal(89 + KingmakerGunslinger.Acquisition
+            // The two double-barreled firearms.
+            Assertions.Equal(91 + KingmakerGunslinger.Acquisition
                     .ProgressionWeaponCatalog.NewBlueprintCount +
                     TheropodRulesPolicy.AppendedWeaponIdentityCount +
                     GiantBodyRulesPolicy.AppendedWeaponIdentityCount +
@@ -111,7 +112,7 @@ namespace KingmakerGunslinger.DomainTests
                         (string)item["symbolicIdentity"] +
                         " lacks required audit field " + field + ".");
 
-            Assertions.Equal(58 + KingmakerGunslinger.Acquisition
+            Assertions.Equal(60 + KingmakerGunslinger.Acquisition
                     .ProgressionWeaponCatalog.NewBlueprintCount, audit["items"].Count(value =>
                 (string)value["mappingScope"] == "equipped project weapon"),
                 "Equipped custom-weapon audit scope changed.");

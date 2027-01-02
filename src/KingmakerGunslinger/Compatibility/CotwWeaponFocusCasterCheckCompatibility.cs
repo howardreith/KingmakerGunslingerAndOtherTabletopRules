@@ -98,7 +98,7 @@ namespace KingmakerGunslinger.Compatibility
                     {
                         FirearmKind owned;
                         return ReferenceEquals(fact.Blueprint, focus) && fact.Param != null &&
-                            NativeFirearmFeatIntegration.TryKind(fact.Param, out owned) && owned == wielded;
+                            DoubleBarreledFeats.TryKind(fact.Param, out owned) && owned == wielded;
                     }))
                     {
                         __result = true;

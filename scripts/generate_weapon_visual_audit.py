@@ -20,6 +20,8 @@ DISPLAY_NAMES = {
     "KMG.Firearms.EarlyBlunderbussItem": "Blunderbuss",
     "KMG.Firearms.AdvancedRifleItem": "Advanced Rifle",
     "KMG.Firearms.AdvancedRevolverItem": "Advanced Revolver",
+    "KMG.Firearms.DoubleBarreledPistolItem": "Double-Barreled Pistol",
+    "KMG.Firearms.DoubleBarreledMusketItem": "Double-Barreled Musket",
     "KMG.Firearms.PistolPlus1Item": "Pistol +1",
     "KMG.Firearms.RoadwardenItem": "Roadwarden",
     "KMG.Firearms.DeadReckoningItem": "Dead Reckoning",
@@ -68,6 +70,20 @@ DISPLAY_NAMES = {
 }
 
 FIREARM_DATA = {
+    "DoubleBarreledPistol": {
+        "type": "KMG.Firearms.DoubleBarreledPistolWeaponType",
+        "source": "assets/double-barreled-firearms/double-barreled-pistol-model.json",
+        "provenance": "project-owned clean-room deterministic Blender geometry and painting; repository LICENSE",
+        "animation": "PiercingOneHanded; inherited native attachment slots",
+        "grip": "one-handed; the Pistol prefab's rig and off-hand offset; +Z muzzles, one marker per barrel",
+    },
+    "DoubleBarreledMusket": {
+        "type": "KMG.Firearms.DoubleBarreledMusketWeaponType",
+        "source": "assets/double-barreled-firearms/double-barreled-musket-model.json",
+        "provenance": "project-owned clean-room deterministic Blender geometry and painting; repository LICENSE",
+        "animation": "Crossbow; inherited native attachment slots",
+        "grip": "two-handed; the Musket prefab's held and back rigs with its SupportHandTarget; +Z muzzles, one marker per barrel",
+    },
     "Pistol": {
         "type": "KMG.Firearms.EarlyPistolWeaponType",
         "source": "assets-source/third-party/models/cyril43-flintlock-pistol/source/pistol.zip!/model/model.dae",
@@ -172,7 +188,7 @@ def tier(symbol: str) -> str:
     if symbol.startswith("KMG.Deeds.") or symbol.startswith("KMG.Summoning."):
         return "mechanics-only"
     if any(token in symbol for token in
-           ("BaseItem", "MasterworkItem", "ColdIronItem", "Early", "Advanced")):
+           ("BaseItem", "MasterworkItem", "ColdIronItem", "Early", "Advanced", "DoubleBarreled")):
         return "generic"
     if "Plus1" in symbol or "MasterworkColdIron" in symbol:
         return "enhanced"
@@ -199,6 +215,8 @@ def firearm_prefab(variant: str) -> str:
         "Blunderbuss.Service": "Blunderbuss",
         "Rifle.Service": "Rifle",
         "Revolver.Service": "Revolver",
+        "DoubleBarreledPistol.Service": "DoubleBarreledPistol",
+        "DoubleBarreledMusket.Service": "DoubleBarreledMusket",
     }[variant]
 
 
@@ -292,6 +310,14 @@ def make_record(entry: dict) -> dict:
             "clippingOrientationConcerns": concern,
             "mappingScope": "equipped project weapon",
         })
+        if kind.startswith("DoubleBarreled"):
+            common.update({
+                "sourceBlend": "none; the generator builds the model from its parameters",
+                "deterministicGenerator": "assets-source/original-models/double-barreled-firearms/generate_double_barreled_firearms.py",
+                "currentMaterial": "opaque Unity Standard; wood, steel, brass and flint surfaces over one baked painting",
+                "currentBundle": "none; mesh and painting load from assets/double-barreled-firearms",
+                "clippingOrientationConcerns": "human review of hand fit, off hand and back placement required",
+            })
         return common
 
     if symbol.startswith("KMG.EasternWeapons."):

@@ -16,7 +16,7 @@ namespace KingmakerGunslinger.DomainTests
         {
             foreach (FirearmKind kind in Enum.GetValues(typeof(FirearmKind)))
             {
-                bool supported = kind == FirearmKind.Pistol || kind == FirearmKind.Musket || kind == FirearmKind.Blunderbuss;
+                bool supported = EarlyFirearmFamily.Playable.Contains(kind);
                 Assertions.Equal(supported, FirearmWeaponGroupPolicy.Covers(true, false, kind, true, false), kind + " fired");
                 Assertions.False(FirearmWeaponGroupPolicy.Covers(false, false, kind, true, false), kind + " without its exact marker");
                 Assertions.False(FirearmWeaponGroupPolicy.Covers(true, true, kind, true, false), kind + " of the development Test Musket");

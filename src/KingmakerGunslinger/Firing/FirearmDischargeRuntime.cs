@@ -129,6 +129,7 @@ namespace KingmakerGunslinger.Firing
                         throw new InvalidOperationException(
                             "The loaded-round discharge transition did not verify after commit.");
                     }
+                    FirearmLastBarrel.Note(weapon, result.Before);
 
                     GunChemist.OrdnanceInfusionRecord live =
                         GunChemist.GunChemistRuntime.CommitShot(attackRoll, exactWeapon, ordnance);

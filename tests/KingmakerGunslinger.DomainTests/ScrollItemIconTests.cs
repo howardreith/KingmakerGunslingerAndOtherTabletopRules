@@ -124,9 +124,12 @@ namespace KingmakerGunslinger.DomainTests
             // The owner's Black Tentacles painting serves the spell and two of its statuses, a second one the status of a held creature; its scroll is a composite like the others.
             int tentacles = parsed["consumers"].Count(c => (string)c["concept"] == "black-tentacles"), tentacleScrolls = parsed["consumers"].Count(c => (string)c["concept"] == "scroll-of-black-tentacles"), tentacleHolds = parsed["consumers"].Count(c => (string)c["concept"] == "held-by-black-tentacles");
             Assertions.True(tentacles == 3 && tentacleHolds == 1 && tentacleScrolls == 1, "Expected three Black Tentacles consumers, one held status and one scroll.");
-            Assertions.True((int)parsed["runtimeMapping"]["paintedConceptCount"] - 1 - gunChemist.Count - 3 == 104 &&
-                (int)parsed["runtimeMapping"]["paintedConsumerCount"] - turnUndeadConsumers - gunChemistConsumers - tentacles - tentacleHolds - tentacleScrolls == 165,
-                "Catalog painted counts changed beyond the Turn Undead, Gun Chemist and Black Tentacles concepts and their consumers.");
+            // The two double-barreled firearms have one item painting each.
+            int doubleBarreled = parsed["consumers"].Count(c => (string)c["concept"] == "double-barreled-pistol" || (string)c["concept"] == "double-barreled-musket");
+            Assertions.Equal(2, doubleBarreled, "Expected one consumer for each double-barreled item painting.");
+            Assertions.True((int)parsed["runtimeMapping"]["paintedConceptCount"] - 1 - gunChemist.Count - 3 - 2 == 104 &&
+                (int)parsed["runtimeMapping"]["paintedConsumerCount"] - turnUndeadConsumers - gunChemistConsumers - tentacles - tentacleHolds - tentacleScrolls - doubleBarreled == 165,
+                "Catalog painted counts changed beyond the Turn Undead, Gun Chemist, Black Tentacles and double-barreled concepts and their consumers.");
             foreach (string token in new[] {
                 "scroll-of-teleport", "scroll-of-greater-teleport",
                 "scroll-of-word-of-recall" })

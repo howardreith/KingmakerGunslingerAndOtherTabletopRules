@@ -33,7 +33,7 @@ namespace KingmakerGunslinger.Feats
             var native = data.Feature as BlueprintParametrizedFeature;
             FirearmKind kind;
             if (native != null && (NativeFirearmFeatIntegration.IsIntegrated(native) || FirearmPointBlankMaster.Is(native)) && data.Param != null &&
-                NativeFirearmFeatIntegration.TryKind(data.Param, out kind))
+                DoubleBarreledFeats.TryKind(data.Param, out kind))
                 return FirearmNativeMonogramPolicy.TryLetter(kind, true, false, out letter);
 
             return TryGetRapidLetter(data.Feature, out letter);
@@ -43,6 +43,9 @@ namespace KingmakerGunslinger.Feats
         {
             letter = null;
             if (feature == null) return false;
+            foreach (DoubleBarreledFamily family in DoubleBarreledFamilies.All)
+                if (ReferenceEquals(feature, family.RapidReload))
+                    return FirearmNativeMonogramPolicy.TryLetter(family.Kind, false, true, out letter);
             var set = BlueprintBootstrap.FirearmFeats;
             if (set == null || set.RapidReloadChoices == null) return false;
             var kinds = OfficialFirearmSupport.Kinds;

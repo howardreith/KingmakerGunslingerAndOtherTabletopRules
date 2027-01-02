@@ -25,9 +25,8 @@ namespace KingmakerGunslinger.Deeds
                 return Policy.Evaluate(new PistolWhipRequest(false, false,
                     Firearms.FirearmCondition.Normal, ReadGrit(caster)));
             PistolWhipDecision decision = Policy.Evaluate(new PistolWhipRequest(
-                true, firearm.Definition.Kind == Firearms.FirearmKind.Musket ||
-                    firearm.Definition.Kind == Firearms.FirearmKind.Blunderbuss ||
-                    firearm.Definition.Kind == Firearms.FirearmKind.Rifle,
+                true, Firearms.FirearmHandednessPolicy.Matches(firearm.Definition.Kind,
+                    Firearms.FirearmHandedness.TwoHanded),
                 firearm.EffectiveCondition,
                 ReadGrit(caster, TrueGritDeed.PistolWhip, 1)));
             reason = decision.Status.ToString();

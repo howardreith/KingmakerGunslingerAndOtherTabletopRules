@@ -1,0 +1,50 @@
+{
+  "blender": "4.5.10 LTS",
+  "generator": "generate_double_barreled_firearms.py",
+  "models": [
+    {
+      "model": "double-barreled-pistol",
+      "vertices": 11524,
+      "triangles": [
+        2270,
+        8232,
+        2814,
+        328
+      ],
+      "boundsMinimum": [
+        -0.03957,
+        -0.09289,
+        -0.07154
+      ],
+      "boundsMaximum": [
+        0.03957,
+        0.07234,
+        0.376
+      ],
+      "meshSha256": "caf9a5c15fd6f32f3f3b82424d4fce6094c04615d32ad89f78914b91ea36367e",
+      "albedoSha256": "4bc724004e84a53145e6c283b9d0561fe2b8806b70b50f3c7827c3817326fbfc"
+    },
+    {
+      "model": "double-barreled-musket",
+      "vertices": 11938,
+      "triangles": [
+        2894,
+        8232,
+        2794,
+        328
+      ],
+      "boundsMinimum": [
+        -0.0443,
+        -0.08907,
+        -0.29534
+      ],
+      "boundsMaximum": [
+        0.0443,
+        0.09503,
+        0.96
+      ],
+      "meshSha256": "a374efb86c996a6b290a0157ccc5fa60716ab4868e6b37bc0035f0d0d871db9e",
+      "albedoSha256": "eb1ca25b8b2e76d29cc6c76f556e932ef14d823b5f20c8d9441490351c789e6f"
+    }
+  ]
+}

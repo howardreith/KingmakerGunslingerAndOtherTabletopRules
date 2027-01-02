@@ -10,7 +10,7 @@ namespace KingmakerGunslinger.Classes
 
         internal static bool IsRecognizedKind(FirearmKind kind)
         {
-            return OfficialFirearmSupport.IsRecognized(kind);
+            return OfficialFirearmSupport.IsRecognized(kind) || EarlyFirearmFamily.IsDoubleBarreled(kind);
         }
 
         internal static int DamageBonus(FirearmKind selectedKind,

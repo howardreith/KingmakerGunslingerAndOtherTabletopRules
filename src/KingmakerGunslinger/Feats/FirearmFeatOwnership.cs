@@ -42,7 +42,7 @@ namespace KingmakerGunslinger.Feats
             {
                 FirearmKind owned;
                 return ReferenceEquals(fact.Blueprint, feature) && !ReferenceEquals(fact.Param, null) &&
-                    NativeFirearmFeatIntegration.TryKind(fact.Param, out owned) && matches(owned);
+                    DoubleBarreledFeats.TryKind(fact.Param, out owned) && matches(owned);
             });
         }
 
