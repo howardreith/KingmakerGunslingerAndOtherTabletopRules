@@ -88,6 +88,7 @@ namespace KingmakerGunslinger.GunChemist
                 int bonusBombs = ExcludeBonusBombs(library, set);
                 GunChemistRuntime.Configure(set);
                 bool publish = context.FeatureModules.Active.Gunslinger;
+                Firearms.DoubleBarreledFamilies.OfferRepeatFire(set);
                 GunChemistBlueprints.OfferDiscoveries(library, set, publish);
                 OrdnanceBombBonusRuntime.Configure(library, set, publish, changes);
                 changes.Assign(Published, value => Published = value,

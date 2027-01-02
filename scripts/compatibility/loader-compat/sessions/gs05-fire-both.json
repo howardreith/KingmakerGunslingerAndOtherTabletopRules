@@ -1,0 +1,232 @@
+{
+  "name": "gs05-fire-both",
+  "description": "GS05: Fire Both Barrels (permission, cost, misfires, and what it may not double), the rounds and Broken rules again on bought tiers, and the double-barreled firearms bought from merchants of an older save, used, sold, rested with and loaded again.",
+  "ownerMods": [],
+  "fixtureSaves": [
+    "KMCS_AFTER_NORMAL_012_MODONLY.zks"
+  ],
+  "launches": [
+    {
+      "label": "fire-both",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]",
+          "[double-barreled-firearms][initialize.complete]"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]",
+          "TypeInitializationException"
+        ]
+      },
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "expectMods",
+            "match": "KingmakerGunslinger,KmgLoaderCompatHarness"
+          },
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "fireBothRules",
+            "match": "fireBothRules",
+            "invariants": {
+              "class": "abca4797366d4df0831a418eee39069a",
+              "grit": "9876b3e744dd422b9c259d19861ad222"
+            },
+            "timeoutSeconds": 420,
+            "continueOnFailure": true
+          },
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "fireBothMisfires",
+            "match": "fireBothMisfires",
+            "invariants": {
+              "class": "abca4797366d4df0831a418eee39069a",
+              "grit": "9876b3e744dd422b9c259d19861ad222"
+            },
+            "timeoutSeconds": 900,
+            "continueOnFailure": true
+          }
+        ]
+      }
+    },
+    {
+      "label": "riders",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]",
+          "[double-barreled-firearms][initialize.complete]"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]",
+          "TypeInitializationException"
+        ]
+      },
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "fireBothRiders",
+            "match": "fireBothRiders",
+            "invariants": {
+              "class": "abca4797366d4df0831a418eee39069a",
+              "grit": "9876b3e744dd422b9c259d19861ad222"
+            },
+            "timeoutSeconds": 600,
+            "continueOnFailure": true
+          },
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "doubleBarrelRounds-plus1",
+            "match": "doubleBarrelRounds",
+            "invariants": {
+              "class": "abca4797366d4df0831a418eee39069a",
+              "grit": "9876b3e744dd422b9c259d19861ad222",
+              "variant": "plus1"
+            },
+            "timeoutSeconds": 420,
+            "continueOnFailure": true
+          },
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "doubleBarrelRounds-reliable1",
+            "match": "doubleBarrelRounds",
+            "invariants": {
+              "class": "abca4797366d4df0831a418eee39069a",
+              "grit": "9876b3e744dd422b9c259d19861ad222",
+              "variant": "reliable1"
+            },
+            "timeoutSeconds": 420,
+            "continueOnFailure": true
+          }
+        ]
+      }
+    },
+    {
+      "label": "older-save",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]",
+          "[double-barreled-firearms][initialize.complete]"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]",
+          "TypeInitializationException"
+        ]
+      },
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "doubleShopOlder",
+            "match": "doubleShopOlder",
+            "invariants": {
+              "class": "abca4797366d4df0831a418eee39069a",
+              "grit": "9876b3e744dd422b9c259d19861ad222"
+            },
+            "timeoutSeconds": 180,
+            "continueOnFailure": true
+          },
+          {
+            "op": "saveGame",
+            "label": "gs05a",
+            "timeoutSeconds": 120
+          }
+        ]
+      }
+    },
+    {
+      "label": "visit",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]",
+          "[double-barreled-firearms][initialize.complete]"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]",
+          "TypeInitializationException"
+        ]
+      },
+      "harness": {
+        "save": "$written:gs05a",
+        "steps": [
+          {
+            "op": "expectLoadedFrom",
+            "match": "gs05a"
+          },
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "doubleShopVisit",
+            "match": "doubleShopVisit",
+            "invariants": {
+              "class": "abca4797366d4df0831a418eee39069a",
+              "grit": "9876b3e744dd422b9c259d19861ad222"
+            },
+            "timeoutSeconds": 600,
+            "continueOnFailure": true
+          },
+          {
+            "op": "saveGame",
+            "label": "gs05b",
+            "timeoutSeconds": 120
+          }
+        ]
+      }
+    },
+    {
+      "label": "loaded",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]",
+          "[double-barreled-firearms][initialize.complete]"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]",
+          "TypeInitializationException"
+        ]
+      },
+      "harness": {
+        "save": "$written:gs05b",
+        "steps": [
+          {
+            "op": "expectLoadedFrom",
+            "match": "gs05b"
+          },
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "doubleShopLoaded",
+            "match": "doubleShopLoaded",
+            "invariants": {
+              "class": "abca4797366d4df0831a418eee39069a",
+              "grit": "9876b3e744dd422b9c259d19861ad222"
+            },
+            "timeoutSeconds": 180,
+            "continueOnFailure": true
+          }
+        ]
+      }
+    }
+  ]
+}

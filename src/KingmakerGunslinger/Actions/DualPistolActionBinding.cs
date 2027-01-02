@@ -159,12 +159,13 @@ namespace KingmakerGunslinger.Actions
 
         /// <summary>
         /// The firearm deeds that act with the pistol "Use Off-Hand Pistol" selects (Dead Shot, Pistol-Whip, Startling
-        /// Shot, Stop Bleeding, the four Targeting deeds and Menacing Shot): each command binds the pistol selected when it
+        /// Shot, Stop Bleeding, the four Targeting deeds, Menacing Shot) and Fire Both Barrels: each command binds the pistol selected when it
         /// is ordered, and its evaluation and delivery resolve that pistol (<see cref="DualPistolCommandScope"/>).
         /// </summary>
         internal static bool IsSelectorDeed(BlueprintAbility blueprint)
         {
             var gunslinger = BlueprintBootstrap.GunslingerClass;
+            if (blueprint != null && ReferenceEquals(blueprint, DoubleBarreledFirearms.FireBoth)) return true;
             if (blueprint == null || gunslinger == null) return false;
             return (gunslinger.DeadShot != null && ReferenceEquals(blueprint, gunslinger.DeadShot.Ability)) ||
                 (gunslinger.PistolWhip != null && ReferenceEquals(blueprint, gunslinger.PistolWhip.Ability)) ||
@@ -257,6 +258,12 @@ namespace KingmakerGunslinger.Actions
             if (IsStaleOrder(spell)) return "chosen-pistol-not-held";
             if (Reloading.ReloadAbilityPresentation.OrderRepriced(spell)) return "reload-price-changed";
             if (Deeds.LightningReloadPresentation.OrderRepriced(spell)) return "lightning-price-changed";
+            if (spell.Blueprint != null && ReferenceEquals(spell.Blueprint, DoubleBarreledFirearms.FireBoth))
+            {
+                ExactEquippedFirearmContext ignored;
+                Firing.FireBothRefusal refusal = Firing.FireBothRuntime.Evaluate(spell, out ignored);
+                if (refusal != Firing.FireBothRefusal.None) return "fire-both-" + refusal;
+            }
             if (spell.Blueprint != null && spell.Blueprint.ComponentsArray.OfType<Scatter.ScatterShotAbilityLogic>().Any())
             {
                 string reason;

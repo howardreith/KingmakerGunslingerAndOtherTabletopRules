@@ -318,18 +318,17 @@ namespace KingmakerGunslinger.Misfires
                         context.EffectiveCondition);
                 condition = ExpertLoadingRuntime.Apply(attackRoll, decision,
                     condition, firstEvaluation);
+                // Two shots that left together change the firearm once, after both are resolved.
+                bool deferred = false;
                 if (condition.ChangesCondition)
                 {
-                    CommitConditionTransition(context, condition);
-                    if (condition.After.Condition == FirearmCondition.Wrecked)
-                        GunChemist.GunChemistRuntime.DropLostInfusions(context.FirearmItem as ItemEntityWeapon);
-                    RecordCommittedDegradation(attackRoll, context.FirearmItem);
-                    Firing.BrokenSequenceSuppressionRuntime.OnCommittedDegradation(
-                        context.Wielder,
-                        context.FirearmItem);
+                    deferred = Firing.FireBothRuntime.Defer(attackRoll,
+                        () => SettleDeferred(attackRoll, context, condition));
+                    if (!deferred)
+                        CommitDegradation(attackRoll, context, condition);
                 }
 
-                if (decision.IsMisfire)
+                if (decision.IsMisfire && !deferred)
                 {
                     FirearmExplosionDecision explosion =
                         ExplosionService.Evaluate(condition);
@@ -377,6 +376,30 @@ namespace KingmakerGunslinger.Misfires
                     "Natural-roll misfire evaluation or exact-item condition mutation failed; the attack was forced to miss.",
                     exception);
             }
+        }
+
+        private static void CommitDegradation(RuleAttackRoll attackRoll, EligibleAttackContext context,
+            FirearmMisfireConditionDecision condition)
+        {
+            CommitConditionTransition(context, condition);
+            if (condition.After.Condition == FirearmCondition.Wrecked)
+                GunChemist.GunChemistRuntime.DropLostInfusions(context.FirearmItem as ItemEntityWeapon);
+            RecordCommittedDegradation(attackRoll, context.FirearmItem);
+            Firing.BrokenSequenceSuppressionRuntime.OnCommittedDegradation(
+                context.Wielder,
+                context.FirearmItem);
+        }
+
+        /// <summary>The one break or explosion of two shots that left together. Its attack roll is already finished.</summary>
+        private static void SettleDeferred(RuleAttackRoll attackRoll, EligibleAttackContext context,
+            FirearmMisfireConditionDecision condition)
+        {
+            CommitDegradation(attackRoll, context, condition);
+            FirearmExplosionDecision explosion = ExplosionService.Evaluate(condition);
+            FirearmExplosionRuntimeDiagnostics.RecordDecision(explosion, context.Firearm, context.MisfireBurstRadiusFeet);
+            if (explosion.RequiresBurstDamage)
+                FirearmExplosionRuntime.Apply(attackRoll, context.FirearmItem, context.Wielder, context.RepositoryIdentity,
+                    context.MisfireBurstRadiusFeet, context.Firearm);
         }
 
         internal static string QueueForcedNaturalRoll(int naturalRoll)

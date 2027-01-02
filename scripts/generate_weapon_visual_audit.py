@@ -132,7 +132,7 @@ ARTIFACTS = {
 
 
 PROGRESSION_FIREARM = re.compile(
-    r"^KMG\.Firearms\.(Reliable)?(Pistol|Musket|Blunderbuss)Plus([1-5])Item$")
+    r"^KMG\.Firearms\.(Reliable)?(Pistol|Musket|Blunderbuss|DoubleBarreledPistol|DoubleBarreledMusket)Plus([1-5])Item$")
 PROGRESSION_EASTERN = re.compile(
     r"^KMG\.EasternWeapons\.(Wakizashi|Katana|Nodachi)\.Plus([2-5])Item$")
 PROGRESSION_SPEAR = re.compile(r"^KMG\.ElvenBranchedSpear\.Plus([2-5])Item$")
@@ -141,9 +141,10 @@ PROGRESSION_SPEAR = re.compile(r"^KMG\.ElvenBranchedSpear\.Plus([2-5])Item$")
 def progression_display_name(symbol: str):
     """Better Vendors progression variants follow their family's generic name."""
     match = PROGRESSION_FIREARM.match(symbol)
-    if match and (match.group(1) or match.group(3) != "1"):
+    if match and (match.group(1) or match.group(3) != "1" or match.group(2).startswith("DoubleBarreled")):
         prefix = "Reliable " if match.group(1) else ""
-        return f"{prefix}{match.group(2)} +{match.group(3)}"
+        name = match.group(2).replace("DoubleBarreled", "Double-Barreled ")
+        return f"{prefix}{name} +{match.group(3)}"
     match = PROGRESSION_SPEAR.match(symbol)
     if match:
         return f"+{match.group(1)} Elven Branched Spear"
@@ -187,6 +188,8 @@ def tier(symbol: str) -> str:
         return "artifact-tier"
     if symbol.startswith("KMG.Deeds.") or symbol.startswith("KMG.Summoning."):
         return "mechanics-only"
+    if PROGRESSION_FIREARM.match(symbol):
+        return "enhanced"
     if any(token in symbol for token in
            ("BaseItem", "MasterworkItem", "ColdIronItem", "Early", "Advanced", "DoubleBarreled")):
         return "generic"

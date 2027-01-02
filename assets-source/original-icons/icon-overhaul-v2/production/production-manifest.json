@@ -951,6 +951,25 @@
       }
     },
     {
+      "key": "fire-both-barrels",
+      "source": "assets-source/original-icons/icon-overhaul-v2/production/sources/fire-both-barrels.png",
+      "sourceSha256": "31d99fa898584d0d8b84ed7aa537756906cf5e808302ce7b297e4c6e2bee48cb",
+      "sourceSize": [
+        512,
+        512
+      ],
+      "export": "assets-source/original-icons/icon-overhaul-v2/production/exports/fire-both-barrels.png",
+      "exportSha256": "d1b060a5b4e51fc6d6ad22265b4c979511daf5189424be4ec96313458a56c8c6",
+      "exportSize": [
+        64,
+        64
+      ],
+      "brief": "assets-source/original-icons/icon-overhaul-v2/production/briefs/fire-both-barrels.json",
+      "technicalStatus": "candidate-export",
+      "visualStatus": "awaiting-owner-production-review",
+      "approvedHash": null
+    },
+    {
       "key": "fire-insight",
       "source": "assets-source/original-icons/icon-overhaul-v2/production/sources/fire-insight.png",
       "sourceSha256": "0ec3056912edf6a6b334b7000645a63b5eb36dc25c09e440213a538659811020",

@@ -5,8 +5,14 @@ namespace KingmakerGunslinger.Firearms
     {
         internal static readonly FirearmKind[] Kinds = { FirearmKind.DoubleBarreledPistol, FirearmKind.DoubleBarreledMusket };
 
+        /// <summary>What Oleg sells: one plain firearm of each kind.</summary>
+        internal static readonly string[] EarlyStock = { ItemSymbol(Kinds[0]), ItemSymbol(Kinds[1]) };
+        /// <summary>What the capital blacksmith and the standalone Honest Guy sell: one plain and one +1 of each kind.</summary>
+        internal static readonly string[] LaterStock = { ItemSymbol(Kinds[0]), ItemSymbol(Kinds[1]), PlusOneSymbol(Kinds[0]), PlusOneSymbol(Kinds[1]) };
+
         internal static string WeaponTypeSymbol(FirearmKind kind) { return "KMG.Firearms." + kind + "WeaponType"; }
         internal static string ItemSymbol(FirearmKind kind) { return "KMG.Firearms." + kind + "Item"; }
+        internal static string PlusOneSymbol(FirearmKind kind) { return "KMG.Firearms." + kind + "Plus1Item"; }
         internal static string TrainingSymbol(FirearmKind kind) { return "KMG.Classes.GunTraining" + kind; }
         internal static string FocusSymbol(FirearmKind kind) { return "KMG.Feats.WeaponFocus" + kind; }
         internal static string RapidReloadSymbol(FirearmKind kind) { return "KMG.Feats.RapidReload" + kind; }

@@ -31,7 +31,13 @@ namespace KingmakerGunslinger.RuntimeTesting
                 BlueprintBootstrap.FirearmRepairKit, supplies);
             BlueprintItem[] gunOwned = firearms.Entries.Select(e => (BlueprintItem)e.Item)
                 .Concat(magic.Entries.Select(e => (BlueprintItem)e.Item)).Concat(suppliesOwned).ToArray();
-            BlueprintItem[] progression = BlueprintBootstrap.ProgressionWeapons.Entries.Select(e => (BlueprintItem)e.Item).ToArray();
+            // The double-barreled firearms have a later publication of their own, checked below.
+            BlueprintItem[] progression = BlueprintBootstrap.ProgressionWeapons.Entries.Where(e =>
+                !ProgressionWeaponCatalog.IsDoubleBarreled(e.Spec.Family)).Select(e => (BlueprintItem)e.Item).ToArray();
+            BlueprintItem[] doubleMundane = Firearms.DoubleBarreledFamilies.All.Select(f => (BlueprintItem)f.Weapon.Item).ToArray();
+            BlueprintItem[] doublePlusOne = Firearms.DoubleBarreledFamilies.All.Select(f => (BlueprintItem)f.PlusOne).ToArray();
+            BlueprintItem[] doubles = doubleMundane.Concat(Firearms.DoubleBarreledFamilies.All.SelectMany(f => f.Magic)
+                .Select(e => (BlueprintItem)e.Item)).ToArray();
             BlueprintItem[] eastern = BlueprintBootstrap.EasternWeapons.Entries.Select(e => (BlueprintItem)e.Item).ToArray();
             BlueprintItem[] spears = BlueprintBootstrap.ElvenBranchedSpears.Entries.Select(e => (BlueprintItem)e.Item).ToArray();
             BlueprintItem[] olegItems = { firearms.Pistol.Item, firearms.Musket.Item, firearms.Blunderbuss.Item, ammo.BlackPowder, ammo.LeadBall };
@@ -50,6 +56,9 @@ namespace KingmakerGunslinger.RuntimeTesting
                 gunOwned.Concat(progression).Concat(eastern).Concat(spears).ToArray(), capitalItems, new[] { 1, 1, 1, 200, 200, 200, 1 });
             ObserveModelDStock(checks, "bokken", bokken, BokkenFirearmSupplyVendorBlueprints.ExpectedTableName,
                 gunOwned.Concat(progression).ToArray(), bokkenItems, new[] { 100, 100, 100 });
+            ObserveModelDStock(checks, "oleg-double-barreled", oleg, oleg.name, doubles, doubleMundane, new[] { 1, 1 });
+            ObserveModelDStock(checks, "capital-double-barreled", capital, capital.name, doubles,
+                doubleMundane.Concat(doublePlusOne).ToArray(), new[] { 1, 1, 1, 1 });
             // Owner acquisition decision (2026-11-12): neither regional trader
             // stocks an authored Eastern weapon or branched spear. An empty
             // desired set asserts the absence of every owned generic identity.

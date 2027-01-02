@@ -207,6 +207,13 @@ namespace KingmakerGunslinger.Firearms
             return IsConfigured && Service.TryGetOrCreate(firearm, out snapshot, out ignored) ? snapshot.Repository.State.NextBarrel : 0;
         }
 
+        internal static bool IsBarrelEmpty(object firearm, int barrel)
+        {
+            FirearmItemStateSnapshot snapshot;
+            string ignored;
+            return !IsConfigured || !Service.TryGetExisting(firearm, out snapshot, out ignored) || snapshot.Repository.State.IsBarrelEmpty(barrel);
+        }
+
         /// <summary>
         /// Development-only compatibility fixture. State tokens are now the active
         /// carrier, so this writes the requested canonical state directly.

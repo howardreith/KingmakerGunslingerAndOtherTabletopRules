@@ -35,14 +35,17 @@ namespace KingmakerGunslinger.Firearms
     {
         internal const string SecondInfusionSymbol = "KMG.GunChemist.InfusionSecondBarrel";
         internal const string SwitchSymbol = "KMG.Firearms.SwitchBarrel";
+        internal const string FireBothSymbol = "KMG.Firearms.FireBothBarrels";
         private const string Phase = "double-barreled-firearms";
         private static ModContext _context;
         private static Handler _handler;
+        private static bool _attempted;
 
         internal static string Status { get; private set; } = "pending";
         internal static bool Ready { get { return Status == "ready"; } }
         internal static BlueprintWeaponEnchantment SecondBarrelInfusion { get; private set; }
         internal static BlueprintAbility SwitchBarrel { get; private set; }
+        internal static BlueprintAbility FireBoth { get; private set; }
 
         internal static void Install(ModContext context)
         {
@@ -53,7 +56,14 @@ namespace KingmakerGunslinger.Firearms
 
         private static void OnUpdate(UnityModManager.ModEntry entry, float delta)
         {
-            if (!BlueprintBootstrap.IsInitialized && !BlueprintBootstrap.IsFailed) return;
+            EnsureRegistered();
+        }
+
+        /// <summary>Registers once. The crafting integration asks for it too, because it may list its firearms in the same update.</summary>
+        internal static void EnsureRegistered()
+        {
+            if (_context == null || _attempted || !BlueprintBootstrap.IsInitialized && !BlueprintBootstrap.IsFailed) return;
+            _attempted = true;
             _context.ModEntry.OnUpdate -= OnUpdate;
             if (BlueprintBootstrap.IsFailed)
             {
@@ -70,14 +80,22 @@ namespace KingmakerGunslinger.Firearms
                     BlueprintWeaponEnchantment infusion = registry.Register(SecondInfusionSymbol,
                         () => GunChemistBlueprints.CreateInfusionEnchantment("KMG_GunChemist_InfusionSecondBarrel"));
                     BlueprintAbility change = registry.Register(SwitchSymbol, CreateSwitch);
+                    BlueprintAbility both = registry.Register(FireBothSymbol, CreateFireBoth);
                     FirearmRuntimeState.Extend(released => FirearmStateTokenBlueprints.RegisterDoubleBarreled(registry, released));
                     DoubleBarreledFamily[] families = DoubleBarreledFamilies.Register(registry, library);
                     BlueprintAbility makeUp = Classes.GunTrainingMakeUp.Register(registry);
-                    OwnedIconAssignments.ApplyLate(registry, DoubleBarreledCatalog.Kinds.Select(DoubleBarreledCatalog.ItemSymbol).Concat(new[] { SwitchSymbol }).ToArray());
+                    OwnedIconAssignments.ApplyLate(registry, DoubleBarreledCatalog.Kinds.Select(DoubleBarreledCatalog.ItemSymbol).Concat(new[] { SwitchSymbol, FireBothSymbol }).ToArray());
+                    // After the icons, which the magic items share with the plain ones.
+                    ProgressionWeaponBlueprintEntry[] magic = ProgressionWeaponBlueprints.RegisterDoubleBarreled(registry,
+                        BlueprintBootstrap.ProgressionWeapons, families, _context.Logger);
+                    foreach (DoubleBarreledFamily family in families)
+                        family.Magic = magic.Where(value => value.Spec.Family == Acquisition.ProgressionWeaponCatalog.FamilyOf(family.Kind)).ToArray();
                     SecondBarrelInfusion = infusion;
                     SwitchBarrel = change;
+                    FireBoth = both;
                     DoubleBarreledFamilies.Publish(families, _context.FeatureModules.Active.Gunslinger);
                     if (_context.FeatureModules.Active.Gunslinger) Classes.GunTrainingMakeUp.Publish(makeUp);
+                    BlueprintBootstrap.ProgressionWeapons.Extend(magic.Where(value => value.OfferedByProgression).ToArray());
                 }
                 catch
                 {
@@ -87,6 +105,7 @@ namespace KingmakerGunslinger.Firearms
                 _handler = new Handler();
                 EventBus.Subscribe(_handler);
                 Status = "ready";
+                DoubleBarreledStock.Publish(library, DoubleBarreledFamilies.All, _context.FeatureModules.Active.Gunslinger, _context.Logger);
                 _context.Logger.Info(Phase, "initialize.complete", Status);
             }
             catch (Exception exception)
@@ -122,6 +141,38 @@ namespace KingmakerGunslinger.Firearms
             ability.LocalizedSavingThrow = LocalizationService.Create("KMG.Firearms.SwitchBarrel.Save", "None");
             var logic = ScriptableObject.CreateInstance<SwitchBarrelAbilityLogic>();
             logic.name = "$KMG_Firearms_SwitchBarrel";
+            ability.ComponentsArray = new BlueprintComponent[] { logic };
+            return ability;
+        }
+
+        private static BlueprintAbility CreateFireBoth()
+        {
+            var ability = ScriptableObject.CreateInstance<BlueprintAbility>();
+            ability.name = "KMG_Firearms_FireBothBarrels_Ability";
+            BlueprintUnitFactAccess.Resolve().Configure(ability,
+                LocalizationService.Create("KMG.Firearms.FireBothBarrels.Name", "Fire Both Barrels"),
+                LocalizationService.Create("KMG.Firearms.FireBothBarrels.Description",
+                    "As a standard action, fire both barrels of your double-barreled firearm at one enemy. Make two attack rolls, each with a –4 penalty. " +
+                    "Each shot hits, scores a critical hit and deals damage on its own. Both rounds are used even if the first shot kills the target.\n\n" +
+                    "If one or both shots misfire, the firearm breaks once. A broken firearm explodes once."),
+                BlueprintBootstrap.ReloadTestMusketAbility.Icon);
+            ability.Type = AbilityType.Extraordinary;
+            ability.Range = AbilityRange.Weapon;
+            ability.CanTargetEnemies = true;
+            ability.CanTargetSelf = ability.CanTargetFriends = ability.CanTargetPoint = false;
+            ability.SpellResistance = false;
+            ability.NeedEquipWeapons = true;
+            ability.EffectOnEnemy = AbilityEffectOnUnit.Harmful;
+            ability.EffectOnAlly = AbilityEffectOnUnit.None;
+            ability.Animation = UnitAnimationActionCastSpell.CastAnimationStyle.Special;
+            ability.ActionType = UnitCommand.CommandType.Standard;
+            ability.SetIsFullRoundAction(false);
+            ability.ActionBarAutoFillIgnored = false;
+            ability.ResourceAssetIds = Array.Empty<string>();
+            ability.LocalizedDuration = LocalizationService.Create("KMG.Firearms.FireBothBarrels.Duration", "Instantaneous");
+            ability.LocalizedSavingThrow = LocalizationService.Create("KMG.Firearms.FireBothBarrels.Save", "None");
+            var logic = ScriptableObject.CreateInstance<FireBothBarrelsAbilityLogic>();
+            logic.name = "$KMG_Firearms_FireBothBarrels";
             ability.ComponentsArray = new BlueprintComponent[] { logic };
             return ability;
         }
@@ -162,20 +213,23 @@ namespace KingmakerGunslinger.Firearms
             });
         }
 
-        /// <summary>The unit has the switch exactly while it holds a double-barreled firearm.</summary>
+        /// <summary>The unit has the two barrel actions exactly while it holds a double-barreled firearm.</summary>
         internal static void Refresh(UnitDescriptor unit)
         {
             if (unit == null || SwitchBarrel == null || unit.Body != null && unit.Body.IsPolymorphed) return;
             try
             {
                 bool holds = HoldsDoubleBarrel(unit);
-                Ability fact = unit.Abilities.RawFacts.OfType<Ability>().FirstOrDefault(value => ReferenceEquals(value.Blueprint, SwitchBarrel));
-                if (holds && fact == null) unit.AddFact(SwitchBarrel);
-                else if (!holds && fact != null) unit.RemoveFact(fact);
+                foreach (BlueprintAbility action in new[] { SwitchBarrel, FireBoth })
+                {
+                    Ability fact = unit.Abilities.RawFacts.OfType<Ability>().FirstOrDefault(value => ReferenceEquals(value.Blueprint, action));
+                    if (holds && fact == null) unit.AddFact(action);
+                    else if (!holds && fact != null) unit.RemoveFact(fact);
+                }
             }
             catch (Exception exception)
             {
-                _context.Logger.Failure(Phase, "switch.refresh-failed", "The barrel switch could not be updated for this unit.", exception);
+                _context.Logger.Failure(Phase, "switch.refresh-failed", "The barrel actions could not be updated for this unit.", exception);
             }
         }
 
@@ -222,6 +276,30 @@ namespace KingmakerGunslinger.Firearms
                 if (unit != null) RefreshMakeUp(unit.Descriptor);
             }
         }
+    }
+
+    [Serializable]
+    public sealed class FireBothBarrelsAbilityLogic : AbilityCustomLogic, IAbilityAvailabilityProvider
+    {
+        private Firing.FireBothRefusal _reason;
+
+        public bool IsAvailableFor(AbilityData ability)
+        {
+            ExactEquippedFirearmContext ignored;
+            _reason = Firing.FireBothRuntime.Evaluate(ability, out ignored);
+            return _reason == Firing.FireBothRefusal.None;
+        }
+
+        public string GetReason() { return Firing.FireBothPolicy.Reason(_reason); }
+
+        public override IEnumerator<AbilityDeliveryTarget> Deliver(AbilityExecutionContext context, TargetWrapper target)
+        {
+            if (target == null || target.Unit == null) throw new InvalidOperationException("Fire Both Barrels needs one enemy.");
+            Firing.FireBothRuntime.Execute(context, target.Unit);
+            yield return new AbilityDeliveryTarget(target);
+        }
+
+        public override void Cleanup(AbilityExecutionContext context) { }
     }
 
     [Serializable]

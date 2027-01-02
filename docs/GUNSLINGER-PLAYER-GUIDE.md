@@ -69,6 +69,31 @@ A misfire on a sound gun breaks it. You can keep firing a Broken gun, at a price
 
 **Example.** You load paper, then powder and ball. Your first attack fires the paper cartridge. Use Switch Barrel first if you want the ball to go first.
 
+### Fire Both Barrels
+
+- A standard action at one enemy, with both barrels loaded. You make two attack rolls, each at −4.
+- Each shot hits, scores a critical hit, deals damage and can misfire on its own. Both rounds are used, even if the first shot kills the target.
+- If one shot or both misfire, the gun breaks once. If it was already broken, it explodes once.
+- It is always exactly two shots. Haste, Rapid Shot and a second pistol add none, and deeds that take an action of their own can't be combined with it.
+- With two pistols it fires the one you act with (see Use Off-Hand Pistol). The other one stays loaded.
+- Only one infused shot can be fired each round, so it is refused when both rounds are infused. In a full attack, your attacks with that gun end
+  before a second infused round.
+- If you can't use it, the button says why. Nothing is used up if you are stopped before you fire.
+
+**Example.** Your attack is +9. Fire Both Barrels makes two attacks at +5.
+
+### Where to get them
+
+| Where | What |
+| --- | --- |
+| Oleg's Trading Post | One pistol and one musket |
+| The blacksmith in your capital | One of each, and one +1 of each |
+| The Honest Guy in Beneath the Stolen Lands, played on its own | The same as the blacksmith |
+| With Better Vendors installed | +1 to +5 and Reliable +1 to +5, as for the other firearms |
+| With Craft Magic Items installed | You can enchant them like the other firearms |
+
+They appear in old saves too, once: a gun you buy is not replaced. In the main campaign the Honest Guy does not sell them.
+
 ## Gun Training and feats with five gun types
 
 Gun Training, Weapon Focus (and the feats after it) and Rapid Reload count for one exact type: a pistol choice does not cover the double-barreled

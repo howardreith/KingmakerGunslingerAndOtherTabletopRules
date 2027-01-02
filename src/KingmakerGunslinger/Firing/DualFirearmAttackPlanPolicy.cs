@@ -148,6 +148,8 @@ namespace KingmakerGunslinger.Firing
     internal struct OrdnanceBudget
     {
         internal bool PrimaryPaid, SecondaryPaid, AllowanceSpent, Repeat, Fast, Purchased;
+        // The round that follows in a double-barreled firearm has an infusion of its own.
+        internal bool PrimarySecondPaid, SecondarySecondPaid;
         internal InfusionMode Mode;
         internal int Uses;
 
@@ -156,6 +158,7 @@ namespace KingmakerGunslinger.Firing
         {
             PrimaryPaid = primaryPaid;
             SecondaryPaid = secondaryPaid;
+            PrimarySecondPaid = SecondarySecondPaid = false;
             AllowanceSpent = allowanceSpent;
             Fast = fast;
             Repeat = fast && repeat;
@@ -400,8 +403,16 @@ namespace KingmakerGunslinger.Firing
                 kept.Add(index);
                 if (loaded)
                 {
-                    if (isPrimary) proposed.PrimaryPaid = false;
-                    else proposed.SecondaryPaid = false;
+                    if (isPrimary)
+                    {
+                        proposed.PrimaryPaid = proposed.PrimarySecondPaid;
+                        proposed.PrimarySecondPaid = false;
+                    }
+                    else
+                    {
+                        proposed.SecondaryPaid = proposed.SecondarySecondPaid;
+                        proposed.SecondarySecondPaid = false;
+                    }
                 }
                 budget = proposed;
                 ordinal++;

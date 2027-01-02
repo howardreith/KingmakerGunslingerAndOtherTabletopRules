@@ -207,12 +207,13 @@ class IconCatalogTests(unittest.TestCase):
         tentacle_consumers = [c for c in self.catalog["consumers"] if c["concept"] in tentacles]
         self.assertEqual({"black-tentacles", "held-by-black-tentacles", "scroll-of-black-tentacles"}, tentacles)
         self.assertEqual(5, len(tentacle_consumers))
-        # The double-barreled firearms add one item painting each, and the emblem of Switch Barrel.
+        # The double-barreled firearms add one item painting each, and the emblems of their two actions.
         double_barreled = {c["concept"]: (c["symbol"], c["type"]) for c in self.catalog["consumers"]
                            if c["currentArt"] == "double-barreled-firearms"}
         self.assertEqual({"double-barreled-pistol": ("KMG.Firearms.DoubleBarreledPistolItem", "BlueprintItemWeapon"),
                           "double-barreled-musket": ("KMG.Firearms.DoubleBarreledMusketItem", "BlueprintItemWeapon"),
-                          "switch-barrel": ("KMG.Firearms.SwitchBarrel", "BlueprintAbility")}, double_barreled)
+                          "switch-barrel": ("KMG.Firearms.SwitchBarrel", "BlueprintAbility"),
+                          "fire-both-barrels": ("KMG.Firearms.FireBothBarrels", "BlueprintAbility")}, double_barreled)
         self.assertEqual(104, mapping["paintedConceptCount"] - 1 - len(gun_chemist) - len(tentacles) - 2)
         self.assertEqual(165, mapping["paintedConsumerCount"] - len(turn_undead) - len(gun_chemist_consumers) - len(tentacle_consumers) - 2)
         self.assertEqual(9, sum(c["concept"] in {"crocodilian-sprint", "crocodilian-death-roll", "dire-crocodile-swallowed"}

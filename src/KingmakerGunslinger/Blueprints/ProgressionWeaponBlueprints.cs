@@ -84,7 +84,9 @@ namespace KingmakerGunslinger.Blueprints
                 if (spec.ReusesCanonicalItem)
                     item = sibling;
                 else if (spec.IsFirearm)
-                    item = RegisterFirearm(registry, spec, firearms,
+                    item = RegisterFirearm(registry, spec,
+                        MagicFirearmBlueprints.RequireFamily(firearms,
+                            ProgressionWeaponCatalog.FirearmKindOf(spec.Family)),
                         enhancements, reliable, failures);
                 else if (spec.Family == ProgressionWeaponFamily.ElvenBranchedSpear)
                     item = RegisterSpear(registry, spec, spears, sibling,
@@ -124,6 +126,45 @@ namespace KingmakerGunslinger.Blueprints
                     counts + ";merchantProgression=disabled;itemsRemainRegistered=true;" +
                     status);
             return catalog;
+        }
+
+        /// <summary>
+        /// The magic double-barreled firearms. They are always registered, so a saved one loads. Only those without a failed check
+        /// join the merchant progression; the released entries are never affected.
+        /// </summary>
+        internal static ProgressionWeaponBlueprintEntry[] RegisterDoubleBarreled(
+            BlueprintRegistry registry, ProgressionWeaponBlueprintCatalog released,
+            DoubleBarreledFamily[] families, ModLogger logger)
+        {
+            if (registry == null || released == null || families == null || logger == null)
+                throw new ArgumentNullException("released");
+            BlueprintItemAccess items = BlueprintItemAccess.Resolve();
+            var entries = new List<ProgressionWeaponBlueprintEntry>();
+            foreach (DoubleBarreledFamily family in families)
+            {
+                BlueprintItemWeapon plusOne = null;
+                foreach (ProgressionWeaponSpec spec in ProgressionWeaponCatalog.DoubleBarreled.Where(value =>
+                    value.Family == ProgressionWeaponCatalog.FamilyOf(family.Kind)))
+                {
+                    var failures = new List<string>();
+                    BlueprintItemWeapon item = RegisterFirearm(registry, spec, family.Weapon,
+                        released.Enhancements, released.Reliable, failures);
+                    items.SetIcon(item, family.Weapon.Item.Icon);
+                    plusOne = plusOne ?? item;
+                    var entry = new ProgressionWeaponBlueprintEntry(spec, item, plusOne, family.Weapon.WeaponType);
+                    Check(failures, spec.Symbol, delegate
+                    {
+                        string failure = DescribeEntryFailure(entry, released.Enhancements, released.Reliable);
+                        if (failure != null) failures.Add(spec.Symbol + ":" + failure);
+                    });
+                    entry.OfferedByProgression = failures.Count == 0;
+                    entries.Add(entry);
+                    if (failures.Count != 0)
+                        logger.Warning("better-vendors", "progression-catalog.double-barreled-degraded",
+                            "merchantProgression=disabled-for-this-item;" + string.Join("|", failures.ToArray()));
+                }
+            }
+            return entries.ToArray();
         }
 
         /// <summary>
@@ -243,18 +284,15 @@ namespace KingmakerGunslinger.Blueprints
 
         private static BlueprintItemWeapon RegisterFirearm(
             BlueprintRegistry registry, ProgressionWeaponSpec spec,
-            ProductionFirearmBlueprintCatalog firearms,
+            ProductionFirearmBlueprintEntry family,
             BlueprintWeaponEnchantment[] enhancements,
             BlueprintWeaponEnchantment reliable, List<string> failures)
         {
             FirearmKind kind = ProgressionWeaponCatalog.FirearmKindOf(spec.Family);
-            ProductionFirearmBlueprintEntry family =
-                MagicFirearmBlueprints.RequireFamily(firearms, kind);
             var itemSpec = new MagicFirearmItemSpec(spec.Symbol,
                 spec.InternalName, spec.DisplayName, kind, spec.Cost,
                 spec.EquivalentBonus, false,
-                spec.Reliable ? ProgressionWeaponCatalog.ReliableItemDescription :
-                    string.Empty, string.Empty,
+                spec.Description, string.Empty,
                 ExpectedEnchantments(spec, enhancements, reliable));
             BlueprintItemWeapon item = MagicFirearmBlueprints.RegisterItem(
                 registry, itemSpec, family);
@@ -432,6 +470,7 @@ namespace KingmakerGunslinger.Blueprints
         internal BlueprintItemWeapon Item { get; private set; }
         internal BlueprintItemWeapon CanonicalPlusOne { get; private set; }
         internal BlueprintWeaponType FamilyWeaponType { get; private set; }
+        internal bool OfferedByProgression { get; set; }
     }
 
     internal sealed class ProgressionWeaponBlueprintCatalog
@@ -468,6 +507,15 @@ namespace KingmakerGunslinger.Blueprints
         internal ProgressionWeaponSpec[] Specs
         {
             get { return Entries.Select(value => value.Spec).ToArray(); }
+        }
+
+        /// <summary>Adds the entries registered after the released ones, before any save is loaded.</summary>
+        internal void Extend(ProgressionWeaponBlueprintEntry[] added)
+        {
+            if (added.Any(value => _byGuid.ContainsKey(value.Spec.Guid)))
+                throw new InvalidOperationException("A progression weapon is already in the catalog.");
+            foreach (ProgressionWeaponBlueprintEntry entry in added) _byGuid.Add(entry.Spec.Guid, entry);
+            Entries = Entries.Concat(added).ToArray();
         }
 
         internal bool TryGet(string guid, out ProgressionWeaponBlueprintEntry entry)
