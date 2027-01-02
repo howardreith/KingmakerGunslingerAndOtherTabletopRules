@@ -1,5 +1,8 @@
 # Steady Aim: the armed shot is resolved on the attack roll (NEW-03)
 
+> **Changed on 2027-01-01 (GS06, development branch).** Steady Aim still adds 10 feet to the increment of one shot. That shot now reaches five of these longer
+> increments, and distance is measured between the units' edges. See [the expansion record](GUNSLINGER-EXPANSION-RECORD.md).
+
 Status: **development repair on a review branch. Not merged, not released.** Branch
 `codex/new03-steady-aim-attack-roll`, stacked on draft PR #169 at its reviewed head `7fee25403d`. The published
 v0.0.191 does not contain it. Nothing here is a release qualification.

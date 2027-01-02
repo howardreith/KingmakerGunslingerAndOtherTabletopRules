@@ -94,6 +94,37 @@ A misfire on a sound gun breaks it. You can keep firing a Broken gun, at a price
 
 They appear in old saves too, once: a gun you buy is not replaced. In the main campaign the Honest Guy does not sell them.
 
+## Range
+
+A direct shot with a pistol, musket, blunderbuss or one of the double-barreled firearms reaches five range increments. Each increment after the first
+takes 2 off the attack roll. Distance is measured from edge to edge, so it is shorter than from center to center, above all with large enemies.
+
+| Range increment | Pistols | Muskets | Blunderbuss, lead ball | Attack | Targets | Deadeye |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | to 20 feet | to 40 feet | to 10 feet | no penalty | touch AC | 0 grit |
+| 2 | to 40 feet | to 80 feet | to 20 feet | –2 | normal AC | 1 grit |
+| 3 | to 60 feet | to 120 feet | to 30 feet | –4 | normal AC | 2 grit |
+| 4 | to 80 feet | to 160 feet | to 40 feet | –6 | normal AC | 3 grit |
+| 5 | to 100 feet | to 200 feet | to 50 feet | –8 | normal AC | 4 grit |
+
+- Your character no longer walks closer when the target is within five increments. To shoot from closer, move first.
+- Point at an enemy to read the distance, the increment, the penalty, the defense and the price of Deadeye beside the mouse pointer.
+- You still need to see the target.
+- Scatter cones, Dragon's Breath cartridges, reactions, charges and deeds such as Dead Shot and Targeting keep their own ranges. So do advanced
+  firearms, bows and crossbows.
+- Fire Both Barrels reaches as far as an ordinary shot. Both shots take the range penalty.
+
+## Deadeye
+
+- Arming Deadeye is a free action and costs nothing. You need at least 1 grit. It lasts 1 round.
+- Your next direct shot pays when you fire it: 1 grit for each range increment after the first, whether it hits, misses or misfires. It then targets
+  touch AC. Within the first increment it costs nothing, because that shot targets touch AC anyway.
+- In a full attack or with Fire Both Barrels, only the first shot uses it.
+- If you can't pay, the shot isn't made. You keep the round, the grit and your action. Use Cancel Deadeye, a free action, for an ordinary shot.
+- Steady Aim lengthens the increment of the shot and can make Deadeye cheaper. The order in which you use them doesn't matter.
+- True Grit takes 1 grit off the price of each shot.
+- If a save was made while Deadeye was armed under the old price, that one shot is already paid for. It reaches two range increments.
+
 ## Gun Training and feats with five gun types
 
 Gun Training, Weapon Focus (and the feats after it) and Rapid Reload count for one exact type: a pistol choice does not cover the double-barreled
@@ -112,3 +143,5 @@ It works once. You can also leave it for later.
 | Two barrels | Each barrel is loaded and fired on its own | The same; the round loaded first fires first unless you use Switch Barrel | Kingmaker has no choice of barrel in its attack order | Load paper, then a ball: the paper cartridge fires first |
 | Starting firearm | One battered firearm of your choice | Choice of pistol, musket or blunderbuss, once per character | The other types are not in the game | Retrain into Gunslinger a second time: no second gun |
 | A battered starter in other hands | Counts as Broken for everyone but its owner | The same | No difference | Your companion fires your starter at −2 |
+| Range | Five increments, −2 for each after the first | The same, measured from edge to edge | No difference | A pistol shot at 50 feet takes −4 |
+| Deadeye | 1 grit for each increment after the first, touch AC | The same. You arm it first, and the shot pays | Kingmaker asks for the deed before the target | A pistol shot at 50 feet costs 2 grit |

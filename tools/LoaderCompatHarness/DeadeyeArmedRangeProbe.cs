@@ -31,9 +31,10 @@ using UnityEngine;
 
 namespace KmgLoaderCompatHarness
 {
-    // Armed Deadeye reach: matched unarmed and armed orders through the turn's own hover prediction and the native desktop
-    // click. The registered ability arms the shot on the actor's own turn. No cooldown is cleared and no attack is forced;
-    // only the natural d20 is fixed. With "mode" = "baseline" the same cases are recorded without the repaired expectations.
+    // Range increments and Deadeye: matched unarmed and armed orders through the turn's own hover prediction and the native
+    // desktop click. The registered ability arms the shot on the actor's own turn. No cooldown is cleared and no attack is
+    // forced; only the natural d20 is fixed. With "mode" = "increments" each case is judged by what it says itself (see
+    // RangeIncrementProbe.cs); any other mode only records.
     internal sealed partial class DeedLifecycleProbe
     {
         private sealed class ReachCase
@@ -42,6 +43,13 @@ namespace KmgLoaderCompatHarness
             internal double? CenterFeet, EdgeFeet;
             internal bool Armed, LastGrit, InPlace, Blocked, HoverOnly, FreeReload, Ring, Cancel, ExpireInFlight;
             internal int Natural = 10;
+            /// <summary>What the order must do: each roll as defense and penalty against the control case, e.g. "touch-2,ordinary-2". Null isn't judged.</summary>
+            internal string Rolls, Control, Label;
+            internal int Price;
+            /// <summary>Feet walked before the first roll.</summary>
+            internal double Walk;
+            /// <summary>The armed shot can't be paid for. The order is refused, and then given again after Cancel Deadeye when Retry is set.</summary>
+            internal bool Refused, Retry;
         }
 
         private const string ReachCharge = "c78506dd0e14f7c45a599990e4e65038";
@@ -232,13 +240,15 @@ namespace KmgLoaderCompatHarness
 
         private ItemEntityWeapon ReachEquip(UnitEntityData actor, string kind)
         {
-            ItemEntityWeapon main = Equip(actor, kind == "Crossbow" ? ResourcesLibrary.TryGetBlueprint<BlueprintItemWeapon>(NativeLightCrossbowGuid)
+            bool twoBarrels = kind.StartsWith("DoubleBarreled", StringComparison.Ordinal);
+            ItemEntityWeapon main = Equip(actor, twoBarrels ? DoubleGun(kind) : kind == "Crossbow" ? ResourcesLibrary.TryGetBlueprint<BlueprintItemWeapon>(NativeLightCrossbowGuid)
                 : Firearm(kind == "Dual" || kind == "PistolAndSword" ? "Pistol" : kind));
             if (kind == "Dual") actor.Body.SecondaryHand.InsertItem(new ItemEntityWeapon(Firearm("Pistol")));
             if (kind == "PistolAndSword") actor.Body.SecondaryHand.InsertItem(new ItemEntityWeapon(ResourcesLibrary.GetBlueprints<BlueprintItemWeapon>()
                 .Where(item => item.IsMelee && !item.IsTwoHanded && !item.IsNatural && !item.IsUnarmed && item.Category == WeaponCategory.Shortsword)
                 .OrderBy(item => item.AssetGuid, StringComparer.Ordinal).First()));
-            if (kind != "Crossbow") SetRounds(main, true);
+            if (twoBarrels) SetState(main, TwoRounds("ball", "ball", 1));
+            else if (kind != "Crossbow") SetRounds(main, true);
             if (kind == "Dual") SetRounds(actor.Body.SecondaryHand.MaybeWeapon, true);
             actor.View.HandsEquipment.UpdateAll();
             actor.View.HandsEquipment.ForceSwitch(true);
@@ -303,7 +313,7 @@ namespace KmgLoaderCompatHarness
             if (test.ExpireInFlight)
             {
                 // The armed state runs out by the game's own clock; the order is given in its last second.
-                yield return Until("the last second of the armed state", () => LiveDeadeye(actor, armed).All(live => live.TimeLeft.TotalSeconds < 0.9d), 40);
+                yield return Until("the last second of the armed state", () => LiveDeadeye(actor, armed).All(live => live.TimeLeft.TotalSeconds < 0.5d), 40);
                 row["armedSecondsLeftAtOrder"] = LiveDeadeye(actor, armed).Select(live => (double?)live.TimeLeft.TotalSeconds).FirstOrDefault();
             }
             int gritBefore = Grit(actor);
@@ -318,7 +328,13 @@ namespace KmgLoaderCompatHarness
                 row["hover"]["cursorAttackCount"] = UnitAttack.EstimateFullAttacks(actor);
                 row["hover"]["gritAndBuffUnchanged"] = Grit(actor) == gritBefore && ReferenceEquals(LiveDeadeye(actor, armed).FirstOrDefault(), buff);
             }
+            row["label"] = ShotLabel(actor, target);
             if (test.HoverOnly) yield break;
+            if (test.Retry)
+            {
+                foreach (object wait in RefusedThenCancelled(actor, target, turn, armed, row)) yield return wait;
+                buff = LiveDeadeye(actor, armed).FirstOrDefault();
+            }
             row["roundsBefore"] = new JArray(ReachRounds(actor.Body.PrimaryHand.MaybeWeapon), ReachRounds(actor.Body.SecondaryHand.MaybeWeapon));
             Game.Instance.UI.SelectionManager.SelectUnit(actor.View, true, false, false);
             if (turn != null) row["nativeClickRefused"] = ReachClickRefused(target, turn);
@@ -394,7 +410,7 @@ namespace KmgLoaderCompatHarness
             }
             row["movedFeetTotal"] = ReachFeet(start, actor.Position);
             row["armedAfterOrder"] = LiveDeadeye(actor, armed).Length;
-            if (test.Cancel) row["sameArmedState"] = buff != null && ReferenceEquals(LiveDeadeye(actor, armed).FirstOrDefault(), buff);
+            row["sameArmedState"] = buff != null && ReferenceEquals(LiveDeadeye(actor, armed).FirstOrDefault(), buff);
             row["gritDuringOrder"] = Grit(actor) - gritBefore;
             row["roundsAfter"] = new JArray(ReachRounds(actor.Body.PrimaryHand.MaybeWeapon), ReachRounds(actor.Body.SecondaryHand.MaybeWeapon));
             if (turn != null && Game.Instance.TurnBasedCombatController.CurrentTurn == turn) row["statesAfter"] = States(turn);
@@ -470,7 +486,7 @@ namespace KmgLoaderCompatHarness
         {
             Game game = Game.Instance;
             CombatController controller = game.TurnBasedCombatController;
-            bool wasEnabled = SettingsRoot.Instance.EnableTurnBasedMode.CurrentValue, repaired = Id("mode") == "repaired";
+            bool wasEnabled = SettingsRoot.Instance.EnableTurnBasedMode.CurrentValue, judged = Id("mode") == "increments";
             BlueprintBuff armed = Blueprint<BlueprintBuff>("buff");
             Watch(armed);
             observer.ArmedState = armed;
@@ -496,38 +512,7 @@ namespace KmgLoaderCompatHarness
             };
             var rows = new JObject();
             Record["cases"] = rows;
-            var cases = new List<ReachCase>
-            {
-                new ReachCase { Name = "off-23-center", CenterFeet = 23d },
-                new ReachCase { Name = "armed-23-center", CenterFeet = 23d, Armed = true },
-                new ReachCase { Name = "off-23-edge", EdgeFeet = 23d },
-                new ReachCase { Name = "armed-23-edge", EdgeFeet = 23d, Armed = true },
-                new ReachCase { Name = "off-30-edge", EdgeFeet = 30d },
-                new ReachCase { Name = "armed-30-edge-last-grit", EdgeFeet = 30d, Armed = true, LastGrit = true },
-                new ReachCase { Name = "second-order-from-30", InPlace = true },
-                new ReachCase { Name = "armed-15-edge", EdgeFeet = 15d, Armed = true },
-                new ReachCase { Name = "armed-39.9-edge-miss", EdgeFeet = 39.9d, Armed = true, Natural = 3 },
-                new ReachCase { Name = "armed-45-edge", EdgeFeet = 45d, Armed = true },
-                new ReachCase { Name = "armed-30-hover-only", EdgeFeet = 30d, Armed = true, HoverOnly = true },
-                new ReachCase { Name = "after-expiry-30", InPlace = true },
-                new ReachCase { Name = "musket-armed-60-edge", Weapon = "Musket", EdgeFeet = 60d, Armed = true },
-                new ReachCase { Name = "dual-armed-30-edge", Weapon = "Dual", EdgeFeet = 30d, Armed = true },
-                new ReachCase { Name = "dual-armed-15-edge", Weapon = "Dual", EdgeFeet = 15d, Armed = true },
-                new ReachCase { Name = "dual-armed-18-edge", Weapon = "Dual", EdgeFeet = 18d, Armed = true },
-                new ReachCase { Name = "pistol-and-sword-armed-30-edge", Weapon = "PistolAndSword", EdgeFeet = 30d, Armed = true }
-            };
-            cases.Add(new ReachCase { Name = "blunderbuss-armed-18-edge", Weapon = "Blunderbuss", EdgeFeet = 18d, Armed = true });
-            cases.Add(new ReachCase { Name = "ring-armed-30-edge", EdgeFeet = 30d, Armed = true, Ring = true });
-            cases.Add(new ReachCase { Name = "armed-50-cancelled", EdgeFeet = 50d, Armed = true, Cancel = true });
-            cases.Add(new ReachCase { Name = "armed-blocked-sight", EdgeFeet = 30d, Blocked = true, Armed = true });
-            // Last: these need a second iterative attack and a legal free reload between shots.
-            cases.Add(new ReachCase { Name = "iterative-armed-30-edge", EdgeFeet = 30d, Armed = true, FreeReload = true });
-            cases.Add(new ReachCase { Name = "iterative-armed-15-edge", EdgeFeet = 15d, Armed = true, FreeReload = true });
-            // The unarmed rows are recorded without an expectation: they show what a click did before the armed reach existed.
-            cases.Add(new ReachCase { Name = "iterative-off-23-edge", EdgeFeet = 23d, FreeReload = true });
-            cases.Add(new ReachCase { Name = "iterative-armed-23-edge", EdgeFeet = 23d, Armed = true, FreeReload = true });
-            cases.Add(new ReachCase { Name = "iterative-off-27-edge", EdgeFeet = 27d, FreeReload = true });
-            cases.Add(new ReachCase { Name = "iterative-off-29-edge", EdgeFeet = 29d, FreeReload = true });
+            List<ReachCase> cases = IncrementOrders();
             var ammunition = new AmmunitionScope();
             float radii = actor.View.Corpulence + target.View.Corpulence;
             IDisposable watching = null;
@@ -657,15 +642,13 @@ namespace KmgLoaderCompatHarness
             {
                 // Real time: the same click from the same distance, then an unarmed second order.
                 yield return Until("the armed state to expire", () => LiveDeadeye(actor, armed).Length == 0, 60);
-                foreach (ReachCase test in new[] { new ReachCase { Name = "real-time-armed-30-edge", EdgeFeet = 30d, Armed = true },
-                    new ReachCase { Name = "real-time-off-30-edge", EdgeFeet = 30d },
-                    new ReachCase { Name = "real-time-expiring-62-edge", EdgeFeet = 62d, Armed = true, ExpireInFlight = true } })
+                foreach (ReachCase test in IncrementRealTimeOrders())
                 {
                     var row = new JObject();
                     rows[test.Name] = row;
                     actor.Commands.InterruptAll(true);
                     actor.Translocate(ObstacleAnalyzer.GetNearestNode(spot + away * (float)(test.EdgeFeet.Value / FeetPerMeter + radii)).clampedPosition, null);
-                    ReachWeapon(actor, "Pistol");
+                    ReachWeapon(actor, test.Weapon);
                     Fight(actor, target);
                     game.Player.UpdateIsInCombat();
                     yield return Until("real-time cooldowns", () => actor.CombatState.Cooldown.StandardAction <= 0f && actor.CombatState.Cooldown.MoveAction <= 0f, 40);
@@ -715,122 +698,8 @@ namespace KmgLoaderCompatHarness
                 Restore(silenced);
                 Record["turnBasedRestored"] = !CombatController.IsInTurnBasedCombat() && SettingsRoot.Instance.EnableTurnBasedMode.CurrentValue == wasEnabled;
             }
-            if (repaired) JudgeReach(rows, (JObject)Record["startReachEdgeFeet"]);
+            if (judged) JudgeIncrements(rows, (JObject)Record["startReachEdgeFeet"]);
             ReleaseWitness(actor, target);
-        }
-
-        private void JudgeReach(JObject rows, JObject reach)
-        {
-            // A case the fixture could not place is already a finding; it says nothing about the product.
-            Func<string, bool> ran = name => rows[name] != null && rows[name]["rolls"] != null;
-            Func<string, int, int, string, bool, bool> shot = (name, count, penalty, ac, stationary) =>
-            {
-                JObject row = rows[name] as JObject;
-                var rolls = row?["rolls"] as JArray;
-                if (rolls == null || rolls.Count != count || row["offHandRemovedOnTurn"] != null) return false;
-                JObject roll = (JObject)rolls[0];
-                double moved = (double)row["movedFeetBeforeFirstRoll"];
-                int total = ((JArray)roll["bonusSources"]).Where(source => ((string)source["blueprint"] ?? "").IndexOf("Deadeye", StringComparison.Ordinal) >= 0)
-                    .Sum(source => (int)source["bonus"]);
-                return (stationary ? moved < 0.5d : moved > 1d) && total == penalty && (string)roll["selected"] == ac && (bool)roll["rollIsTheCommandsOwn"];
-            };
-            Func<string, string, JToken> value = (name, path) => rows[name]?.SelectToken(path);
-            Func<string, int, int> bonus = (name, index) => (int?)value(name, "rolls[" + index + "].attackBonus") ?? int.MinValue;
-            Func<string, bool> predicted = name => value(name, "hover.predictionFault") == null && (bool?)value(name, "hover.unitClickHandlerSelected") == true &&
-                (bool?)value(name, "hover.pointerFieldsFound") == true && (bool?)value(name, "hover.states.predictsAttack") == true &&
-                (bool?)value(name, "hover.states.outOfRange") == false;
-            // Every contrast is required: an unarmed order from the same place must be shown to walk, and to be predicted to.
-            foreach (string name in new[] { "off-23-edge", "off-30-edge", "second-order-from-30", "after-expiry-30" })
-                Expect(predicted(name) && (bool?)value(name, "hover.states.predictsMovement") == true && (double?)value(name, "hover.path.feet") > 1d,
-                    name + ": the unarmed preview did not predict an attack after movement");
-            foreach (string name in new[] { "off-23-edge", "off-30-edge", "second-order-from-30", "after-expiry-30", "real-time-off-30-edge" })
-                Expect(ran(name) && ((JArray)rows[name]["rolls"]).Count > 0 && (double)rows[name]["movedFeetBeforeFirstRoll"] > 1d &&
-                    (int)rows[name]["armedAfterOrder"] == 0, name + ": the unarmed order did not approach before firing");
-            Expect(shot("off-23-center", 1, 0, "ordinary", true), "off-23-center: expected a stationary ordinary shot");
-            Expect(shot("armed-23-center", 1, 0, "touch", true), "armed-23-center: expected a stationary touch shot without a new penalty");
-            foreach (string name in new[] { "armed-23-edge", "armed-30-edge-last-grit", "armed-39.9-edge-miss", "dual-armed-30-edge", "musket-armed-60-edge",
-                "pistol-and-sword-armed-30-edge", "iterative-armed-30-edge", "real-time-armed-30-edge", "blunderbuss-armed-18-edge", "iterative-armed-23-edge" })
-            {
-                if (!ran(name)) { findings.Add(name + ": not observed"); continue; }
-                Expect(shot(name, 1, -2, "touch", true), name + ": expected one stationary touch shot with exactly -2");
-                Expect((int?)value(name, "armedAfterOrder") == 0 && (bool?)value(name, "rolls[0].armedWhenRollStarted") == true && (int?)value(name, "gritDuringOrder") == 0,
-                    name + ": the exact armed state was not consumed by the shot without another grit debit");
-                Expect(((string)value(name, "rolls[0].productArmorClassMessage") ?? "").IndexOf("Deadeye", StringComparison.OrdinalIgnoreCase) >= 0,
-                    name + ": the combat log does not attribute touch AC to Deadeye");
-                if (name.StartsWith("dual", StringComparison.Ordinal))
-                    Expect(new[] { "roundsBefore[0]", "roundsBefore[1]" }.All(hand => (string)value(name, hand) == "loaded") &&
-                        new[] { "roundsAfter[0]", "roundsAfter[1]" }.Select(hand => (string)value(name, hand)).OrderBy(state => state, StringComparer.Ordinal)
-                            .SequenceEqual(new[] { "empty", "loaded" }), name + ": not exactly one of the two rounds was fired");
-                else Expect((string)value(name, "roundsBefore[0]") == "loaded" && (string)value(name, "roundsAfter[0]") == "empty", name + ": the shot did not discharge its one round");
-                string control = name.StartsWith("iterative", StringComparison.Ordinal) ? "iterative-armed-15-edge" :
-                    name.StartsWith("real-time", StringComparison.Ordinal) ? "real-time-off-30-edge" : "armed-23-center";
-                Expect(ran(control) && bonus(name, 0) == bonus(control, 0) - 2, name + ": the whole attack bonus is not exactly 2 below the matched shot " + control);
-                if (!name.StartsWith("real-time", StringComparison.Ordinal))
-                    Expect((double)value(name, "movedFeetTotal") < 0.5d && (bool?)value(name, "nativeClickRefused") == false, name + ": moved after the shot or the click was refused");
-                if (name.StartsWith("real-time", StringComparison.Ordinal)) continue;
-                Expect((bool?)value(name, "isFullAttack") == false && (bool?)value(name, "statesAfter.hasStandard") == false && (bool?)value(name, "statesAfter.hasMove") == true,
-                    name + ": the shot did not cost exactly one standard action");
-                Expect(predicted(name) && (bool?)value(name, "hover.path.present") == true && (double?)value(name, "hover.path.feet") < 0.5d &&
-                    (bool?)value(name, "hover.states.predictsMovement") == false && (int?)value(name, "hover.cursorAttackCount") == 1 &&
-                    (bool?)value(name, "hover.gritAndBuffUnchanged") == true, name + ": the preview did not show one stationary attack without side effects");
-            }
-            Expect((int?)value("armed-30-edge-last-grit", "arming.gritAfter") == 0, "the last grit point did not arm the shot");
-            Expect((string)value("armed-39.9-edge-miss", "rolls[0].result") == "Miss", "the limit shot was meant to miss");
-            Expect((bool?)value("dual-armed-18-edge", "isFullAttack") == true && ((JArray)value("dual-armed-18-edge", "rolls"))?.Count == 2 &&
-                (string)value("dual-armed-18-edge", "rolls[0].selected") == "touch" && (string)value("dual-armed-18-edge", "rolls[1].selected") == "ordinary" &&
-                bonus("dual-armed-18-edge", 0) == bonus("dual-armed-15-edge", 0) && bonus("dual-armed-18-edge", 1) == bonus("dual-armed-15-edge", 1) &&
-                (int?)value("dual-armed-18-edge", "armedAfterOrder") == 0,
-                "dual-armed-18-edge: a full attack inside native reach did not give Deadeye to its first shot alone, without a penalty");
-            Expect((bool?)value("dual-armed-15-edge", "isFullAttack") == true && ((JArray)value("dual-armed-15-edge", "rolls"))?.Count == 2 &&
-                (int?)value("dual-armed-15-edge", "hover.cursorAttackCount") == 2, "the close full attack with two pistols was not preserved");
-            Expect((bool?)value("iterative-armed-15-edge", "isFullAttack") == true && ((JArray)value("iterative-armed-15-edge", "rolls"))?.Count == 2 &&
-                ((JArray)value("iterative-armed-15-edge", "rolls[1].bonusSources")).Count == ((JArray)value("iterative-armed-15-edge", "rolls[0].bonusSources")).Count,
-                "the close iterative attack was not preserved");
-            foreach (string name in new[] { "dual-armed-18-edge", "iterative-armed-15-edge" })
-                Expect(Close((double?)value(name, "radiusAtRoll[0].reachEdgeFeet") ?? 0d, 40d, 0.05) && (int?)value(name, "radiusAfterAct[0].attacksLeft") == 1 &&
-                    Close((double?)value(name, "radiusAfterAct[0].reachEdgeFeet") ?? 0d, 20d, 0.05), name + ": the second attack did not get the native start radius back right after the armed shot");
-            const string expiring = "real-time-expiring-62-edge";
-            Expect((bool?)value(expiring, "armedBeforeOrder") == true && Close((double?)value(expiring, "orderReachEdgeFeet") ?? 0d, 40d, 0.05) &&
-                (bool?)value(expiring, "orderShouldApproach") == true, expiring + ": the order was not given with the armed reach");
-            Expect(shot(expiring, 1, 0, "ordinary", false) && (bool?)value(expiring, "rolls[0].armedWhenRollStarted") == false &&
-                Close((double?)value(expiring, "radiusAtRoll[0].reachEdgeFeet") ?? 0d, 20d, 0.05) &&
-                (double?)value(expiring, "rolls[0].rangeGeometry.edgeFeet") <= 20.05d, expiring + ": the shot was not an ordinary one from native reach after the armed state ran out");
-            foreach (var part in new Dictionary<string, double> { ["unarmed"] = 20d, ["armed"] = 40d, ["afterShot"] = 20d })
-                Expect((bool?)value("ring-armed-30-edge", "ring." + part.Key + ".shown") == true && (int?)value("ring-armed-30-edge", "ring." + part.Key + ".armed") == (part.Key == "armed" ? 1 : 0) &&
-                    Close((double?)value("ring-armed-30-edge", "ring." + part.Key + ".edgeFeet") ?? 0d, part.Value, 0.05), "ring-armed-30-edge: the " + part.Key + " range ring was not shown at " + part.Value + " ft");
-            Expect(shot("ring-armed-30-edge", 1, -2, "touch", true), "ring-armed-30-edge: expected one stationary touch shot with exactly -2");
-            Expect(ran("armed-50-cancelled") && !((JArray)rows["armed-50-cancelled"]["rolls"]).Any() && (double?)value("armed-50-cancelled", "cancel.movedFeet") > 1d &&
-                (bool?)value("armed-50-cancelled", "cancel.started") == false && (bool?)value("armed-50-cancelled", "cancel.finished") == false &&
-                (string)value("armed-50-cancelled", "commandResult") == "Interrupt" && (bool?)value("armed-50-cancelled", "commandFinishedByItself") == true &&
-                (bool?)value("armed-50-cancelled", "sameArmedState") == true &&
-                (int?)value("armed-50-cancelled", "gritDuringOrder") == 0 && (string)value("armed-50-cancelled", "roundsAfter[0]") == "loaded",
-                "armed-50-cancelled: a cancelled approach did not leave the armed state, grit and round alone");
-            Expect((bool?)value("armed-30-hover-only", "hover.gritAndBuffUnchanged") == true && (int?)value("after-expiry-30", "armedBeforeTurnOrders") == 0,
-                "the preview spent the armed state, or it did not expire");
-            Expect(((JArray)value("charge-off-35-edge", "rolls"))?.Count > 0, "the unarmed charge control made no attack");
-            Expect(((JArray)value("charge-armed-35-edge", "rolls"))?.Count > 0 &&
-                Close((double)value("charge-armed-35-edge", "movedFeet"), (double)value("charge-off-35-edge", "movedFeet"), 2d),
-                "the armed charge did not run and attack like the unarmed one");
-            Expect(bonus("charge-armed-35-edge", 0) == bonus("charge-off-35-edge", 0), "the armed charge took a range penalty");
-            Expect(shot("armed-15-edge", 1, 0, "touch", true), "armed-15-edge: the close shot changed");
-            Expect(shot("armed-45-edge", 1, -2, "touch", false) && Close((double)value("armed-45-edge", "movedFeetBeforeFirstRoll"), 5d, 0.75) &&
-                (bool?)value("armed-45-edge", "orderShouldApproach") == true, "armed-45-edge: the shooter did not approach to the armed reach and fire once");
-            Expect(ran("armed-blocked-sight") && (bool?)value("armed-blocked-sight", "lineOfSightBlocked") == true &&
-                (bool?)value("armed-blocked-sight", "sightRestored") == true && (bool?)value("armed-blocked-sight", "orderShouldApproach") == true &&
-                (bool?)value("armed-blocked-sight", "hover.states.predictsMovement") == true &&
-                (value("armed-blocked-sight", "movedFeetBeforeFirstRoll") == null || (double)value("armed-blocked-sight", "movedFeetBeforeFirstRoll") > 0.5d),
-                "armed-blocked-sight: a shot was made through the obstruction");
-            JToken scopeOff = Record["scope"]["off"], scopeOn = Record["scope"]["on"];
-            Expect((int)scopeOff["armed"] == 0 && (int)scopeOn["armed"] == 1 && (int)scopeOn["secondArmed"] == 0 &&
-                (double)scopeOff["secondWielderEdgeFeet"] == 20d && (double)scopeOn["secondWielderEdgeFeet"] == 20d,
-                "another wielder of the same firearm type did not keep the native reach");
-            Expect((double)scopeOff["coneBlueprintFeet"] == 15d && new[] { "coneBlueprintFeet", "coneApproachMeters", "coneVisualMeters" }
-                .All(key => (double)scopeOff[key] == (double)scopeOn[key]), "the armed state changed the scatter cone");
-            foreach (var pair in new Dictionary<string, double[]> { ["Pistol"] = new[] { 20d, 40d }, ["Musket"] = new[] { 40d, 80d }, ["Blunderbuss"] = new[] { 10d, 20d },
-                ["EmptyPistol"] = new[] { 20d, 20d }, ["WreckedPistol"] = new[] { 20d, 20d }, ["Dual"] = new[] { 20d, 40d } })
-                Expect(Close((double)reach["off"][pair.Key], pair.Value[0], 0.05) && Close((double)reach["armed"][pair.Key], pair.Value[1], 0.05), pair.Key + ": unexpected start reach");
-            Expect((double)reach["off"]["Crossbow"] == (double)reach["armed"]["Crossbow"] && (int)reach["armedStillLive"] == 1,
-                "the armed state changed a crossbow or was consumed by a query");
         }
     }
 }

@@ -1,6 +1,6 @@
 {
   "name": "tabletop-s2-deadeye-rearming",
-  "description": "Observe a second registered Deadeye activation while a detached Gunslinger is already armed, its next musket attack, and an armed zero-grit expiry control.",
+  "description": "For builds up to v0.0.223; gs07-deadeye judges the later rule. Observe a second registered Deadeye activation while a detached Gunslinger is already armed, its next musket attack, and an armed zero-grit expiry control.",
   "ownerMods": [],
   "fixtureSaves": ["KMCS_AFTER_NORMAL_012_MODONLY.zks"],
   "launches": [
