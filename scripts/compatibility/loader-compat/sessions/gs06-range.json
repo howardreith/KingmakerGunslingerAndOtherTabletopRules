@@ -1,0 +1,84 @@
+{
+  "name": "gs06-range",
+  "description": "GS06 and GS07: every range boundary of five firearms with penalty, defense, price and the text beside the pointer, and turn-based and real-time orders through the preview and the click.",
+  "ownerMods": [],
+  "fixtureSaves": [
+    "KMCS_AFTER_NORMAL_012_MODONLY.zks"
+  ],
+  "launches": [
+    {
+      "label": "sweep",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]",
+          "[double-barreled-firearms][initialize.complete]",
+          "[deadeye][initialize.complete]"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]",
+          "TypeInitializationException"
+        ]
+      },
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "rangeSweep",
+            "match": "rangeSweep",
+            "invariants": {
+              "ability": "984386dce5bf4788b508e9f61c7568e5",
+              "buff": "3a6a3c0bd03e4814aca9c54026cb9444",
+              "class": "abca4797366d4df0831a418eee39069a",
+              "grit": "9876b3e744dd422b9c259d19861ad222"
+            },
+            "timeoutSeconds": 600,
+            "continueOnFailure": true
+          }
+        ]
+      }
+    },
+    {
+      "label": "orders",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]",
+          "[double-barreled-firearms][initialize.complete]",
+          "[deadeye][initialize.complete]"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]",
+          "TypeInitializationException"
+        ]
+      },
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "rangeOrders",
+            "match": "deadeyeArmedRange",
+            "invariants": {
+              "ability": "984386dce5bf4788b508e9f61c7568e5",
+              "buff": "3a6a3c0bd03e4814aca9c54026cb9444",
+              "class": "abca4797366d4df0831a418eee39069a",
+              "grit": "9876b3e744dd422b9c259d19861ad222",
+              "scatter": "3bf6d00c24d94d32a69c1f700a6eeb36",
+              "mode": "increments"
+            },
+            "timeoutSeconds": 1100,
+            "continueOnFailure": true
+          }
+        ]
+      }
+    }
+  ]
+}

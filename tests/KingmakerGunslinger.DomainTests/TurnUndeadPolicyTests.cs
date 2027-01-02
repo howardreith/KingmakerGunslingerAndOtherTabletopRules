@@ -73,7 +73,8 @@ namespace KingmakerGunslinger.DomainTests
             int fighter = SummoningCurrentSurface.FighterFirearmsLedgerIdentityCount;
             int laterAppends = dualPistols + gunChemist + blackTentacles + heirloom + stacking + fighter +
                 SummoningCurrentSurface.StartingFirearmChoiceLedgerIdentityCount +
-                SummoningCurrentSurface.DoubleBarreledFirearmLedgerIdentityCount;
+                SummoningCurrentSurface.DoubleBarreledFirearmLedgerIdentityCount +
+                SummoningCurrentSurface.DeadeyeIntentLedgerIdentityCount;
             Assertions.True(manifest.Skip(manifest.Length - laterAppends - symbols.Length).Take(symbols.Length)
                     .Select(value => (string)value["symbol"]).SequenceEqual(symbols) &&
                 manifest.Skip(manifest.Length - laterAppends).Take(dualPistols)
@@ -91,9 +92,13 @@ namespace KingmakerGunslinger.DomainTests
                 manifest.Skip(manifest.Length - laterAppends + dualPistols + gunChemist + blackTentacles + heirloom + stacking + fighter)
                     .Take(SummoningCurrentSurface.StartingFirearmChoiceLedgerIdentityCount)
                     .All(value => (string)value["milestone"] == "Starting firearm choice") &&
-                manifest.Skip(manifest.Length - SummoningCurrentSurface.DoubleBarreledFirearmLedgerIdentityCount)
-                    .All(value => (string)value["milestone"] == "Double-barreled firearms"),
-                "Turn Undead identities are the exact append-only block before the later dual-pistols, Gun Chemist, Black Tentacles, Heirloom Weapon, Gun Chemist stacking, Fighter firearms training, starting firearm and double-barreled firearm appends.");
+                manifest.Skip(manifest.Length - SummoningCurrentSurface.DeadeyeIntentLedgerIdentityCount -
+                        SummoningCurrentSurface.DoubleBarreledFirearmLedgerIdentityCount)
+                    .Take(SummoningCurrentSurface.DoubleBarreledFirearmLedgerIdentityCount)
+                    .All(value => (string)value["milestone"] == "Double-barreled firearms") &&
+                manifest.Skip(manifest.Length - SummoningCurrentSurface.DeadeyeIntentLedgerIdentityCount)
+                    .All(value => (string)value["milestone"] == "Deadeye at the shot"),
+                "Turn Undead identities are the exact append-only block before the later dual-pistols, Gun Chemist, Black Tentacles, Heirloom Weapon, Gun Chemist stacking, Fighter firearms training, starting firearm, double-barreled firearm and Deadeye appends.");
             Assertions.Equal(11, symbols.Distinct(StringComparer.Ordinal).Count(),
                 "Source-specific child identities never share a symbol.");
         }

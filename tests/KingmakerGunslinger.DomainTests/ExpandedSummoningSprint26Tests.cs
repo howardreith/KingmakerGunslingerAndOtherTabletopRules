@@ -109,13 +109,16 @@ namespace KingmakerGunslinger.DomainTests
         // the two firearms, the make-up Gun Training choice with its two entries, Fire Both Barrels, and ordinary and
         // Reliable +1 to +5 of each.
         internal const int DoubleBarreledFirearmLedgerIdentityCount = 84;
+        // Deadeye priced at the shot: the unpaid armed state and the action that ends it.
+        internal const int DeadeyeIntentLedgerIdentityCount = 2;
         internal const int AppendedLedgerIdentityCount =
             AppendedCatalogIdentityCount +
             Sprint36ReservedIdentityCount + SpiderSummonerLedgerIdentityCount +
             TurnUndeadLedgerIdentityCount + DualPistolsLedgerIdentityCount + GunChemistLedgerIdentityCount +
             BlackTentaclesLedgerIdentityCount + HeirloomWeaponLedgerIdentityCount +
             GunChemistStackingLedgerIdentityCount + FighterFirearmsLedgerIdentityCount +
-            StartingFirearmChoiceLedgerIdentityCount + DoubleBarreledFirearmLedgerIdentityCount;
+            StartingFirearmChoiceLedgerIdentityCount + DoubleBarreledFirearmLedgerIdentityCount +
+            DeadeyeIntentLedgerIdentityCount;
         internal static int RegisteredCreatureCount => ExpandedSummoningCatalog.All.Count;
         internal static int RegisteredMonsterCreatureCount => ExpandedSummoningCatalog.All.Count(value => value.MonsterTier.HasValue);
         internal static int RegisteredNatureAllyCreatureCount => ExpandedSummoningCatalog.All.Count(value => value.NaturesAllyTier.HasValue);

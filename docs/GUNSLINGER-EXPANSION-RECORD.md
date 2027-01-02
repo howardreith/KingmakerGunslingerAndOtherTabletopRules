@@ -149,3 +149,43 @@ Branch `codex/gs05-fire-both-and-shops`, on top of GS04. GS03 to GS05 are one de
 | Case | State | Evidence |
 | --- | --- | --- |
 | GS05-A to GS05-F | Implemented | Domain checks. The in-game sessions `gs05-fire-both` and `gs05-provider` are written and have not run yet. Firearm shots in reaction need Call of the Wild; that check is open. |
+
+## GS06 and GS07: five range increments, and Deadeye paid at the shot
+
+Branch `codex/gs06-range-increments`, on top of GS05. The two sprints are one delivery.
+
+**Range (GS06).**
+
+- **One measurement.** `FirearmRangeBandPolicy` turns the gap between the two units' edges into an increment, a penalty and a defense. The shot is measured
+  once, when its attack roll begins. The preview, the path, the click, the attack roll, the armor class, the combat log and automatic attacks use the
+  same rule. An exact boundary belongs to the nearer increment; the tolerance is 0.1 mm.
+- **Correction.** Armor class was decided by the distance from center to center until now. Two medium units 23 ft apart between centers are 19.7 ft
+  apart between edges, and a pistol now targets touch AC there. The epic asks for edge distance.
+- **Where the reach applies.** Only the start distance of an ordinary attack is longer. The weapon's own range stays one increment, so threat, charges,
+  scatter, spells and the deeds that read it are unchanged. Sight and hiding are the game's own.
+- **Full attacks** keep the attacks that reach the target. A sword in the other hand doesn't make the order a full attack when only the pistol reaches.
+- **The old longer reach of Deadeye** ([record](DEADEYE-ARMED-RANGE.md)) is replaced: every shot has it now.
+- **Item descriptions** state the longest range and the penalty.
+
+**Deadeye (GS07).**
+
+- **Armed for nothing, paid at the shot.** The price is the increment minus one, less True Grit. Steady Aim settles the increment first, from the grit before the payment.
+- **Refused before anything is spent.** An order whose shot can't be paid for is stopped before a reload, a round or an action. It is priced again on the
+  way and just before the shot, because a target can move. An automatic attack doesn't try the same shot again and again.
+- **A second use** while it is armed changes nothing: no second state, no longer time.
+- **Cancel Deadeye** is a free action that exists only while Deadeye is armed.
+- **Old saves.** The released armed state keeps its identity and means "1 grit was paid". It keeps its two increments and is never charged again. The new
+  state is a separate one, so a save tells them apart.
+- **Reactions** leave Deadeye armed. Before, a reaction with a firearm used it up.
+- 2 new permanent identities: the unpaid armed state and Cancel Deadeye.
+
+**For the owner.**
+
+- **Decision:** Dead Shot and Targeting still reach one increment, as released. Should they reach farther? Nothing was changed.
+- The Cancel Deadeye icon and the text beside the pointer have not been reviewed.
+- `icon-catalog.json` records the new hash of the identity ledger after the 2 added entries.
+
+| Case | State | Evidence |
+| --- | --- | --- |
+| GS06-A to GS06-E | Implemented | Domain checks. The in-game session `gs06-range` is written and has not run yet. Reactions of other mods and weapon spells are not in it yet. |
+| GS07-A to GS07-F | Implemented | Domain checks. The in-game sessions `gs06-range` and `gs07-deadeye` are written and have not run yet. |

@@ -99,6 +99,23 @@ namespace KingmakerGunslinger.Firing
                         GunChemist.CartridgeResolutionRuntime.DragonsBreathRouteReason, false);
                     return;
                 }
+                Rules.FirearmRangeBand range = FirearmReachRuntime.NextShot(attackRoll.Initiator, attackRoll.Target, exactWeapon);
+                if (range != null && !range.InRange)
+                {
+                    // The target left the last range increment after the order began. The round and every armed effect stay.
+                    ForceMiss(attackRoll);
+                    FirearmUseEligibility.Refused(attackRoll.Initiator, "out-of-range", Rules.FirearmRangeText.OutOfRange(range), false);
+                    return;
+                }
+                string price;
+                if (!Deeds.DeadeyeIntentRuntime.IsReaction(attackRoll) &&
+                    Deeds.DeadeyeIntentRuntime.RefusesShot(attackRoll.Initiator, attackRoll.Target, exactWeapon, out price))
+                {
+                    // The target moved beyond what the shooter's grit pays for. The round, the grit and Deadeye stay.
+                    ForceMiss(attackRoll);
+                    FirearmUseEligibility.Refused(attackRoll.Initiator, "deadeye-price", price, false);
+                    return;
+                }
                 GunChemist.OrdnanceDischargeEvaluation ordnance =
                     before.Repository.State.IsEmpty ? null :
                     GunChemist.GunChemistRuntime.EvaluateShot(attackRoll.Initiator, exactWeapon, attackRoll);

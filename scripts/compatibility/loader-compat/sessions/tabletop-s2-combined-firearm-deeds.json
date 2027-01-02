@@ -1,6 +1,6 @@
 {
   "name": "tabletop-s2-combined-firearm-deeds",
-  "description": "Observe the registered Steady Aim and Deadeye commands followed by native musket attacks at base and extended increment boundaries, including a larger-target control.",
+  "description": "For builds up to v0.0.223; gs07-deadeye judges the later rule. Observe the registered Steady Aim and Deadeye commands followed by native musket attacks at base and extended increment boundaries, including a larger-target control.",
   "ownerMods": [],
   "fixtureSaves": [
     "KMCS_AFTER_NORMAL_012_MODONLY.zks"

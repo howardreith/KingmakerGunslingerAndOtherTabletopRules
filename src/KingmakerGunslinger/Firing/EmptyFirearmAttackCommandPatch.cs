@@ -96,6 +96,7 @@ namespace KingmakerGunslinger.Firing
             harmony.Patch(create, new HarmonyMethod(prefix), null, null);
             harmony.Patch(ended, null, new HarmonyMethod(endedPostfix), null);
             NativeFirearmAttackOrderPatch.Install(harmony);
+            FirearmReachRuntime.InstallAutomaticAttackRange(harmony);
             RangedSpellstrikeReload.Install(harmony);
         }
 
@@ -119,6 +120,9 @@ namespace KingmakerGunslinger.Firing
                 // firearm shot is withheld from its attack list (FirearmUseEligibility). No reload is queued for it.
                 return true;
             }
+            // Before a reload is queued for a shot that Deadeye can't pay for.
+            if (Deeds.DeadeyeIntentRuntime.RefusesOrder(executor, __1, out useReason))
+                return Reject(executor, __1, EmptyFirearmCommandDisposition.RejectDeadeyePrice, useReason, ref __result);
             if (ExactEquippedFirearmResolver.IsDualEarlyPistols(executor.Descriptor))
             {
                 // Two pistols: each scheduled attack is decided for its own pistol when the command builds its list
@@ -215,6 +219,8 @@ namespace KingmakerGunslinger.Firing
             if (disposition == EmptyFirearmCommandDisposition.RejectNoClassGrit)
                 FirearmUseEligibility.Refused(executor, "attack-construction", message,
                     NativeFirearmAttackOrder.SimulatingInput, roundLimit);
+            else if (disposition == EmptyFirearmCommandDisposition.RejectDeadeyePrice)
+                FirearmUseEligibility.Refused(executor, "deadeye-price", message, NativeFirearmAttackOrder.SimulatingInput);
             else if (ModContext.TryGet(out context))
                 context.Logger.Info("firearms", "attack.command-rejected",
                     message + " disposition=" + disposition);

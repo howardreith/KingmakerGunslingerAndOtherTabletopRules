@@ -1,6 +1,6 @@
 {
   "name": "deadeye-armed-range-baseline",
-  "description": "Matched unarmed and armed Deadeye orders through the turn-based hover prediction and native click, with boundary, two-pistol, musket, sight and real-time controls on the unrepaired product (recorded without expectations).",
+  "description": "For builds up to v0.0.223; gs06-range judges the later rule. Matched unarmed and armed Deadeye orders through the turn-based hover prediction and native click, with boundary, two-pistol, musket, sight and real-time controls on the unrepaired product (recorded without expectations).",
   "ownerMods": [],
   "fixtureSaves": [
     "KMCS_AFTER_NORMAL_012_MODONLY.zks"

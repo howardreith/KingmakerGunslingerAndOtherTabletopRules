@@ -13,6 +13,7 @@ using KingmakerGunslinger.Diagnostics;
 using KingmakerGunslinger.Firearms;
 using KingmakerGunslinger.GunChemist;
 using KingmakerGunslinger.Misfires;
+using KingmakerGunslinger.Rules;
 
 namespace KingmakerGunslinger.Firing
 {
@@ -74,6 +75,15 @@ namespace KingmakerGunslinger.Firing
                 return Evaluate(ability.Caster, Reloading.AutomaticReloadScope.Active, out firearm);
         }
 
+        /// <summary>The firearm this order would fire, or null.</summary>
+        internal static ItemEntityWeapon SelectedWeapon(AbilityData ability)
+        {
+            string ignored;
+            ExactEquippedFirearmContext firearm;
+            using (DualPistolCommandScope.Enter(ability))
+                return ExactEquippedFirearmResolver.TryResolveSelected(ability.Caster, out firearm, out ignored) && firearm != null ? firearm.Weapon : null;
+        }
+
         internal static bool Execute(AbilityExecutionContext context, UnitEntityData target)
         {
             if (context == null || context.Caster == null || target == null) throw new ArgumentNullException("context");
@@ -87,6 +97,19 @@ namespace KingmakerGunslinger.Firing
             }
 
             ItemEntityWeapon weapon = firearm.Weapon;
+            // The target may have moved after the order was given. An armed Steady Aim helps only one of the two shots.
+            FirearmRangeBand range = FirearmRangeBandRuntime.Measure(shooter, target, weapon, 0);
+            if (range != null && !range.InRange)
+            {
+                FirearmUseEligibility.Refused(shooter, "fire-both-range", FirearmRangeText.OutOfRange(range), false);
+                return false;
+            }
+            string price;
+            if (Deeds.DeadeyeIntentRuntime.RefusesShot(shooter, target, weapon, out price))
+            {
+                FirearmUseEligibility.Refused(shooter, "deadeye-price", price, false);
+                return false;
+            }
             FirearmState before = firearm.Firearm.Repository.State;
             var volley = new Volley { Shooter = shooter, Weapon = weapon, Condition = firearm.EffectiveCondition };
             var shots = new[] { before.NextBarrel, 1 - before.NextBarrel }.Select(barrel => new Shot

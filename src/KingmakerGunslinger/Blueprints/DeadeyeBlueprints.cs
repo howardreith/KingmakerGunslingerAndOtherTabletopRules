@@ -79,7 +79,7 @@ namespace KingmakerGunslinger.Blueprints
             BlueprintUnitFactAccess.Resolve().Configure(result,
                 LocalizationService.Create("KMG.Deadeye.Armed.Name", "Deadeye"),
                 LocalizationService.Create("KMG.Deadeye.Armed.Description",
-                    "Your next firearm attack within 1 round targets touch AC, even beyond the first range increment. If it is an ordinary attack with an early firearm, you can make it from up to two range increments away. If the target is beyond the first range increment and only this longer reach makes the shot possible, the attack roll takes a –2 penalty."), null);
+                    "Your next shot with an early firearm within 1 round targets touch AC up to two range increments away. Its grit is already paid."), null);
             return result;
         }
 
@@ -91,7 +91,10 @@ namespace KingmakerGunslinger.Blueprints
             BlueprintUnitFactAccess.Resolve().Configure(result,
                 LocalizationService.Create("KMG.Deadeye.Ability.Name", "Deadeye"),
                 LocalizationService.Create("KMG.Deadeye.Ability.Description",
-                    "As a free action, spend 1 grit. Your next firearm attack within 1 round targets touch AC, even beyond the first range increment. If it is an ordinary attack with an early firearm, you can make it from up to two range increments away. If the target is beyond the first range increment and only this longer reach makes the shot possible, the attack roll takes a –2 penalty."), null);
+                    "As a free action, prepare your next shot. If you make it with an early firearm within 1 round, it targets touch AC at any range. " +
+                    "When you fire, the shot costs 1 grit for each range increment after the first. " +
+                    "You need at least 1 grit to use this deed. If you don't have enough grit for a shot, you don't make it. " +
+                    "You can cancel Deadeye at no cost and make an ordinary attack."), null);
             result.Type = AbilityType.Extraordinary;
             result.Range = AbilityRange.Personal;
             result.CanTargetSelf = true;
@@ -109,6 +112,7 @@ namespace KingmakerGunslinger.Blueprints
                 "KMG.Deadeye.Ability.SavingThrow", "None");
             var apply = new ContextActionApplyBuff
             {
+                // DeadeyeIntent replaces this with the unpaid state before a save can be loaded.
                 Buff = armedBuff,
                 // Kingmaker evaluates the dice count as well as the bonus.
                 // Without it the duration cannot be calculated, the action
@@ -144,7 +148,10 @@ namespace KingmakerGunslinger.Blueprints
             BlueprintUnitFactAccess.Resolve().Configure(result,
                 LocalizationService.Create("KMG.Deadeye.Feature.Name", "Deadeye"),
                 LocalizationService.Create("KMG.Deadeye.Feature.Description",
-                    "As a free action, spend 1 grit. Your next firearm attack within 1 round targets touch AC, even beyond the first range increment. If it is an ordinary attack with an early firearm, you can make it from up to two range increments away. If the target is beyond the first range increment and only this longer reach makes the shot possible, the attack roll takes a –2 penalty."), null);
+                    "As a free action, prepare your next shot. If you make it with an early firearm within 1 round, it targets touch AC at any range. " +
+                    "When you fire, the shot costs 1 grit for each range increment after the first. " +
+                    "You need at least 1 grit to use this deed. If you don't have enough grit for a shot, you don't make it. " +
+                    "You can cancel Deadeye at no cost and make an ordinary attack."), null);
             return result;
         }
 

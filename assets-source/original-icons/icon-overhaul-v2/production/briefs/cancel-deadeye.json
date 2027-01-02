@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "key": "cancel-deadeye",
+  "behavior": "As a free action, Deadeye is ended before its shot, at no cost.",
+  "implementationReferences": [
+    "src/KingmakerGunslinger/Deeds/DeadeyeIntent.cs",
+    "src/KingmakerGunslinger/Deeds/DeadeyeIntentRuntime.cs"
+  ],
+  "source": "assets-source/original-icons/icon-overhaul-v2/production/sources/cancel-deadeye.png",
+  "sourceSha256": "1511b7867410f7e4b096933979e9c3b6dcbc7ac30632bbd755d23352a779dd34",
+  "tool": "tools/icon-art/New-CancelDeadeyeEmblem.ps1 (System.Drawing vector drawing; no image model)",
+  "referenceImages": [
+    {
+      "path": "assets/game/icons/rapid-reload.png",
+      "role": "Ring geometry, weight and ink; no copied pixels."
+    }
+  ],
+  "prompt": "Vector drawing: a sight on a target, crossed out by one diagonal bar.",
+  "visualStatus": "awaiting-owner-production-review",
+  "subjectAndSilhouette": "A round sight with four marks and a diagonal bar over it. Single #A6533F ink inside the approved Rapid Reload ring geometry.",
+  "artFamily": "combat-emblem",
+  "reviewGroup": "deadeye-price",
+  "confusedWith": [
+    "use-off-hand-pistol",
+    "switch-barrel"
+  ],
+  "uiSurfaces": [
+    "action bar / tooltip"
+  ],
+  "exportProfile": "combat-emblem-64",
+  "forbiddenInterpretations": [
+    "No baked active, selected, disabled or count overlay.",
+    "No assertion of owner visual approval."
+  ]
+}

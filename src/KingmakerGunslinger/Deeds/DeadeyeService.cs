@@ -5,14 +5,16 @@ using KingmakerGunslinger.Rules;
 namespace KingmakerGunslinger.Deeds
 {
     /// <summary>
-    /// Pure Deadeye range policy for an armed shot. It authorizes only the
-    /// touch-AC delta beyond the first range increment. Kingmaker has no range
-    /// penalty of its own; DeadeyeReachPolicy decides the one for a shot that
-    /// only the armed reach makes possible. This service decides
-    /// no cost: arming is paid once at activation (DeadeyeCostPolicy).
+    /// Range policy for a shot that was armed and paid for before the price
+    /// moved to the shot (an older save). It authorizes only the touch-AC
+    /// delta beyond the first range increment. The attack penalty of the
+    /// shot's range is FirearmRangeBandPolicy's. It decides no cost.
     /// </summary>
     internal sealed class DeadeyeService
     {
+        /// <summary>How many range increments the flat price paid at arming covers.</summary>
+        internal const int PaidIncrements = 2;
+
         internal DeadeyeDecision Evaluate(DeadeyeRequest request)
         {
             if (request == null) throw new ArgumentNullException(nameof(request));
@@ -48,7 +50,8 @@ namespace KingmakerGunslinger.Deeds
 
             if (increment <= 1)
                 return Reject(DeadeyeStatus.WithinFirstIncrement, increment);
-            return new DeadeyeDecision(DeadeyeStatus.Eligible, increment);
+            return increment > PaidIncrements ? Reject(DeadeyeStatus.BeyondPaidReach, increment)
+                : new DeadeyeDecision(DeadeyeStatus.Eligible, increment);
         }
 
         private static DeadeyeDecision Reject(DeadeyeStatus status, int increment)

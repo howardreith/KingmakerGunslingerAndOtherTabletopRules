@@ -157,7 +157,7 @@ namespace KingmakerGunslinger.DomainTests
             {
                 "Firearm: Touch AC (14 ft.).",
                 "Firearm: Normal AC (35 ft.).",
-                "Firearm: Touch AC (Deadeye).",
+                "Firearm: Touch AC with Deadeye (47 ft., range increment 3, –4).",
                 "Acadamae Graduate: Fortitude 18 vs DC 16 - success.",
                 "Acadamae Graduate: Fortitude 12 vs DC 16 - failed; Fatigued.",
                 "Pistol: Broken (misfire)."

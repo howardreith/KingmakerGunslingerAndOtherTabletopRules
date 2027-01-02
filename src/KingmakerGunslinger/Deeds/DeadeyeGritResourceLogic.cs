@@ -1,4 +1,3 @@
-using System;
 using Kingmaker.Blueprints;
 using Kingmaker.UnitLogic.Abilities;
 using Kingmaker.UnitLogic.Abilities.Components;
@@ -7,15 +6,8 @@ using UnityEngine;
 namespace KingmakerGunslinger.Deeds
 {
     /// <summary>
-    /// The registered Deadeye ability's grit component: availability, the
-    /// displayed and native-checked cost and the debit all come from
-    /// DeadeyeCostPolicy (one ordinary grit, adjusted by True Grit). The
-    /// native resource logic spends when the activation commits; the armed
-    /// state itself is applied by the ability's native apply-buff action.
-    /// Before POL-02 the availability and displayed cost fell through to the
-    /// native custom-cost fallback (a logged error and a cost of 1), and an
-    /// unregistered DeadeyeAbilityLogic class carried a second copy of the
-    /// cost; that class is removed.
+    /// The grit component of the Deadeye button. Arming needs at least 1 grit and spends none (DeadeyeCostPolicy); the shot is paid
+    /// by DeadeyeRuntime. The button shows no number: how many shots the remaining grit buys depends on their range.
     /// </summary>
     internal sealed class DeadeyeGritResourceLogic : AbilityResourceLogic
     {
@@ -23,37 +15,27 @@ namespace KingmakerGunslinger.Deeds
         {
             var value = ScriptableObject.CreateInstance<DeadeyeGritResourceLogic>();
             value.name = "$KMG_DeadeyeNativeGrit";
-            value.RequiredResource = grit; value.IsSpendResource = true;
-            value.CostIsCustom = true; value.Amount = 0;
+            value.RequiredResource = grit;
+            value.IsSpendResource = false;
+            value.CostIsCustom = true;
+            value.Amount = 0;
             return value;
-        }
-
-        private static TrueGritDecision Arming(AbilityData ability)
-        {
-            return TrueGritRuntime.Evaluate(ability.Caster, TrueGritDeed.Deadeye,
-                DeadeyeCostPolicy.OrdinaryArmingCost, false);
         }
 
         public override bool IsAvailableFor(AbilityData ability)
         {
-            return ability != null && ability.Caster != null && RequiredResource != null &&
-                Arming(ability).Available;
+            return ability != null && ability.Caster != null && RequiredResource != null && DeadeyeIntent.Ready &&
+                DeadeyeCostPolicy.MayArm(ability.Caster.Resources.GetResourceAmount(RequiredResource), DeadeyeIntentRuntime.IsArmed(ability.Caster));
         }
 
-        public override int CalculateCost(AbilityData ability)
+        public override string GetReason()
         {
-            if (ability == null || ability.Caster == null) return DeadeyeCostPolicy.OrdinaryArmingCost;
-            return Arming(ability).NativeCheckCost;
+            return "Deadeye needs at least 1 grit and can't be armed twice.";
         }
 
-        public override void Spend(AbilityData ability)
-        {
-            if (ability == null || ability.Caster == null) return;
-            TrueGritDecision cost = Arming(ability);
-            if (!cost.Available || ability.Caster.Resources.GetResourceAmount(
-                    RequiredResource) < cost.EffectiveCost)
-                throw new InvalidOperationException("Deadeye requires enough Grit.");
-            ability.Caster.Resources.Spend(RequiredResource, cost.EffectiveCost);
-        }
+        // The game divides the remaining resource by this number, so it must never be 0.
+        public override int CalculateCost(AbilityData ability) { return 1; }
+
+        public override void Spend(AbilityData ability) { }
     }
 }

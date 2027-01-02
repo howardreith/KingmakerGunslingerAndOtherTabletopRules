@@ -17,9 +17,13 @@ namespace KingmakerGunslinger.Firearms
             string window = definition.Era == FirearmEra.Advanced
                 ? "its first five range increments"
                 : "its first range increment";
-            return string.Format(CultureInfo.InvariantCulture,
+            string penetration = string.Format(CultureInfo.InvariantCulture,
                 "{0} target touch AC within {2} (normally {1:0} ft.) and normal AC at greater distances.",
                 attacks, range, window);
+            if (!FirearmRangeBandPolicy.Applies(definition)) return penetration;
+            return penetration + string.Format(CultureInfo.InvariantCulture,
+                " They reach up to five range increments ({0:0} ft.) and take a –2 penalty on the attack roll for each increment after the first.",
+                FirearmRangeBandPolicy.ReachMeters(definition, 0) / FirearmArmorClassService.MetersPerFoot);
         }
     }
 }

@@ -89,6 +89,20 @@ namespace KingmakerGunslinger.Archetypes
                 0, true).Available;
         }
 
+        /// <summary>What the armed state will add to the increment of this unit's next shot with this firearm. Nothing is used up.</summary>
+        internal static int ArmedBonusFeet(UnitEntityData shooter, FirearmDefinition definition)
+        {
+            GunslingerClassBlueprintSet gunslinger = BlueprintBootstrap.GunslingerClass;
+            MusketMasterBlueprintSet musketMaster = gunslinger == null ? null : gunslinger.MusketMaster;
+            if (musketMaster == null || musketMaster.SteadyAimArmed == null || definition == null || shooter == null ||
+                shooter.Descriptor == null) return 0;
+            Buff armed = BuffScan.First(shooter.Descriptor.Buffs, musketMaster.SteadyAimArmed);
+            SteadyAimAttackHandler references = armed == null ? null :
+                armed.Blueprint.ComponentsArray.OfType<SteadyAimAttackHandler>().FirstOrDefault();
+            return references == null ? 0 : SteadyAimPolicy.ResolveShot(true, true, true, 1, definition.Kind, false,
+                HasRequiredGrit(shooter.Descriptor, references.Grit, references.TrueGritChoice)).RangeBonusFeet;
+        }
+
         /// <summary>
         /// Resolves the armed state against one attack roll, from the
         /// RuleAttackRoll.OnTrigger prefix. It runs after the discharge step,

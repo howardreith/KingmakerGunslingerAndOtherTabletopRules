@@ -1005,10 +1005,10 @@
     <Compile Include="Deeds\DeadeyeDecision.cs" />
     <Compile Include="Deeds\DeadeyeGritResourceLogic.cs" />
     <Compile Include="Deeds\DeadeyeCostPolicy.cs" />
+    <Compile Include="Deeds\DeadeyeIntent.cs" />
+    <Compile Include="Deeds\DeadeyeIntentRuntime.cs" />
     <Compile Include="Deeds\DeadeyeRuntime.cs" />
     <Compile Include="Deeds\DeadeyeRuntimeDiagnostics.cs" />
-    <Compile Include="Deeds\DeadeyeReachPolicy.cs" />
-    <Compile Include="Deeds\DeadeyeReachRuntime.cs" />
     <Compile Include="Deeds\DeadeyeRequest.cs" />
     <Compile Include="Deeds\DeadeyeService.cs" />
     <Compile Include="Deeds\DeadeyeStatus.cs" />
@@ -1635,6 +1635,11 @@
     <Compile Include="Rules\FirearmArmorClassService.cs" />
     <Compile Include="Rules\FirearmPenetrationRangePolicy.cs" />
     <Compile Include="Rules\EffectiveFirearmRangePolicy.cs" />
+    <Compile Include="Rules\FirearmRangeBandPolicy.cs" />
+    <Compile Include="Rules\FirearmRangeBandRuntime.cs" />
+    <Compile Include="Rules\FirearmRangeText.cs" />
+    <Compile Include="Firing\FirearmReachRuntime.cs" />
+    <Compile Include="Firing\FirearmShotLabel.cs" />
     <Compile Include="Rules\EffectiveFirearmRangeRuntime.cs" />
     <Compile Include="Rules\SteadyAimPolicy.cs" />
     <Compile Include="Rules\KingmakerArmorClassAccess.cs" />

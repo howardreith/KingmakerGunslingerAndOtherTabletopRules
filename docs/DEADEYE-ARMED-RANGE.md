@@ -1,5 +1,8 @@
 # Armed Deadeye shots can start from two range increments away
 
+> **Superseded on 2027-01-01 (GS06 and GS07, development branch).** Every direct shot with an early firearm now reaches five range increments, armed or not,
+> and distance is measured between the units' edges. See [the expansion record](GUNSLINGER-EXPANSION-RECORD.md). This page describes v0.0.217 to v0.0.223.
+
 Status: merged through #307 and released in v0.0.217.
 
 A player reported that, in turn-based combat, a pistol shooter 23 ft from an enemy walked into the pistol's 20 ft range before firing, with Deadeye armed as well as without it. The report is reproduced on master `c8171700f` and repaired. Deadeye's cost and duration are unchanged ([cost policy](GUNSLINGER-DEADEYE-COST-POLICY.md)).

@@ -8,7 +8,7 @@ namespace KingmakerGunslinger.Rules
     {
         internal static string Format(FirearmDefinition definition,
             double distanceMeters, double penetrationRangeFeet,
-            bool usesTouchArmorClass, string reason)
+            bool usesTouchArmorClass, string reason, FirearmRangeBand band = null)
         {
             if (definition == null) throw new ArgumentNullException("definition");
             if (double.IsNaN(distanceMeters) || double.IsInfinity(distanceMeters) ||
@@ -17,13 +17,11 @@ namespace KingmakerGunslinger.Rules
                 double.IsInfinity(penetrationRangeFeet) ||
                 penetrationRangeFeet <= 0d)
                 throw new ArgumentOutOfRangeException("penetrationRangeFeet");
-            if (string.Equals(reason, "touch-ac-deadeye",
-                    StringComparison.Ordinal))
-                return "Firearm: Touch AC (Deadeye).";
-            return string.Format(CultureInfo.InvariantCulture,
-                "Firearm: {0} AC ({1:0.#} ft.).",
-                usesTouchArmorClass ? "Touch" : "Normal",
-                distanceMeters / FirearmArmorClassService.MetersPerFoot);
+            string defense = !usesTouchArmorClass ? "Normal AC" : string.Equals(reason, "touch-ac-deadeye",
+                StringComparison.Ordinal) ? "Touch AC with Deadeye" : "Touch AC";
+            return "Firearm: " + defense + " (" + (band == null
+                ? string.Format(CultureInfo.InvariantCulture, "{0:0.#} ft.", distanceMeters / FirearmArmorClassService.MetersPerFoot)
+                : FirearmRangeText.Shot(band)) + ").";
         }
     }
 }

@@ -7327,7 +7327,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                         new DeadeyeRequest(true, true, 1, musketDefinition,
                             18.5d, 10));
                     steadyDeadeyeRange = deadeye.Status == DeadeyeStatus.Eligible &&
-                        deadeye.RangeIncrement == 2 && DeadeyeCostPolicy.OrdinaryArmingCost == 1;
+                        deadeye.RangeIncrement == 2 && DeadeyeCostPolicy.BaseCost(deadeye.RangeIncrement) == 1;
                 }
                 transferUnit = new Kingmaker.UI.LevelUp.ChargenUnit(
                     BlueprintRoot.Instance.DefaultPlayerCharacter).Unit;
@@ -26349,6 +26349,9 @@ namespace KingmakerGunslinger.RuntimeTesting
             UnitEntityData attacker, UnitEntityData target,
             double desiredDistanceMeters)
         {
+            // Range is measured between the units' edges: both radii come on top of the requested gap.
+            double radii = attacker.Corpulence + target.Corpulence;
+            desiredDistanceMeters += radii;
             SetExactProperty(attacker, "Position", Vector3.zero);
             Vector3 targetPosition = new Vector3((float)desiredDistanceMeters,
                 0f, 0f);
@@ -26361,7 +26364,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                     throw new InvalidOperationException(
                         "Authoritative DistanceTo was unavailable.");
                 double difference = desiredDistanceMeters - actual;
-                if (Math.Abs(difference) <= 0.00001d) return actual;
+                if (Math.Abs(difference) <= 0.00001d) return actual - radii;
                 targetPosition.x += (float)difference;
                 SetExactProperty(target, "Position", targetPosition);
             }
@@ -26369,7 +26372,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                     out actual))
                 throw new InvalidOperationException(
                     "Authoritative DistanceTo was unavailable after positioning.");
-            return actual;
+            return actual - radii;
         }
 
         private static void ArmFocusedAimForRuntime(

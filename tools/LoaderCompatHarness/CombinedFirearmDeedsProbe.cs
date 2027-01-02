@@ -155,7 +155,7 @@ namespace KmgLoaderCompatHarness
                 row["resolvedCenterBand"] = band;
                 row["expectedCenterBand"] = scenario.ExpectedBand;
                 row["steadyAimContributedRange"] = bonus != 0;
-                row["deadeyeContributedTouch"] = (string)roll["productArmorClassMessage"] == "Firearm: Touch AC (Deadeye).";
+                row["deadeyeContributedTouch"] = ((string)roll["productArmorClassMessage"] ?? "").StartsWith("Firearm: Touch AC with Deadeye", StringComparison.Ordinal);
                 Expect((bool)roll["armedWhenRollStarted"] == scenario.SteadyAim &&
                     (bool)roll["secondaryArmedWhenRollStarted"] == scenario.Deadeye &&
                     !(bool)roll["armedWhenRollEnded"] && !(bool)roll["secondaryArmedWhenRollEnded"] &&

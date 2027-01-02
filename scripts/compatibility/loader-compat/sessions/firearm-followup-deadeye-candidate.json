@@ -1,6 +1,6 @@
 {
   "name": "firearm-followup-deadeye-candidate",
-  "description": "Deadeye armed range and its action cost on the follow-up build.",
+  "description": "For builds up to v0.0.223; gs06-range judges the later rule. Deadeye armed range and its action cost on the follow-up build.",
   "ownerMods": [],
   "fixtureSaves": [
     "KMCS_AFTER_NORMAL_012_MODONLY.zks"

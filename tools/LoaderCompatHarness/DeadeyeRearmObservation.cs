@@ -37,7 +37,8 @@ namespace KmgLoaderCompatHarness
 
         internal static bool AttributedTouch(double distanceFeet, int baseFeet, int bonusFeet, string reason)
         {
-            return distanceFeet > (double)baseFeet + bonusFeet && reason == "Firearm: Touch AC (Deadeye).";
+            return distanceFeet > (double)baseFeet + bonusFeet && reason != null &&
+                reason.StartsWith("Firearm: Touch AC with Deadeye", System.StringComparison.Ordinal);
         }
 
         internal static DeadeyeReplacementTiming ClassifyReplacementTiming(long orderedAt, long originalDeadline,

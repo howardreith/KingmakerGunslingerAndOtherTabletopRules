@@ -44,6 +44,9 @@ namespace KingmakerGunslinger.Blueprints
             // Registered on the first UMM update by DoubleBarreledFirearms, which applies these itself through ApplyLate.
             internal bool IsLateDoubleBarreled => Symbol == "KMG.Firearms.SwitchBarrel" || Symbol == "KMG.Firearms.FireBothBarrels" || Symbol.StartsWith("KMG.Firearms.DoubleBarreled", StringComparison.Ordinal);
 
+            // Registered on the first UMM update by DeadeyeIntent, which applies it itself through ApplyLate.
+            internal bool IsLateDeadeye => Symbol == "KMG.Deeds.DeadeyeCancelAbility";
+
             internal BlueprintScriptableObject Resolve(LibraryScriptableObject library,
                 BlueprintManifest manifest)
             {
@@ -281,6 +284,7 @@ namespace KingmakerGunslinger.Blueprints
             new Binding("KMG.Firearms.DoubleBarreledMusketItem", "double-barreled-musket", typeof(BlueprintItemWeapon)),
             new Binding("KMG.Firearms.SwitchBarrel", "switch-barrel", typeof(BlueprintAbility)),
             new Binding("KMG.Firearms.FireBothBarrels", "fire-both-barrels", typeof(BlueprintAbility)),
+            new Binding("KMG.Deeds.DeadeyeCancelAbility", "cancel-deadeye", typeof(BlueprintAbility)),
             new Binding("KMG.Spells.BlackTentacles.Spell", "black-tentacles", typeof(BlueprintAbility)),
             new Binding("KMG.Spells.BlackTentacles.Control", "black-tentacles", typeof(BlueprintBuff)),
             new Binding("KMG.Spells.BlackTentacles.Terrain", "black-tentacles", typeof(BlueprintBuff)),
@@ -301,7 +305,7 @@ namespace KingmakerGunslinger.Blueprints
             if (library == null || manifest == null) throw new ArgumentNullException("library/manifest");
             // Preserve the existing independent Teleportation registration failure
             // boundary. An OFF module still registers its save-hydration identities.
-            var targets = Entries.Where(value => !value.IsTurnUndead && !value.IsLateDualPistols && !value.IsLateDoubleBarreled && !value.IsLateGunChemist && !value.IsLateBlackTentacles && (!value.IsCharacterTrait || KingmakerGunslinger.ElementalRaces.ElementalCharacterTraitPublicationCoordinator.GraphRegistered) && (!value.IsStrategic || strategicIdentitiesRegistered) &&
+            var targets = Entries.Where(value => !value.IsTurnUndead && !value.IsLateDualPistols && !value.IsLateDoubleBarreled && !value.IsLateDeadeye && !value.IsLateGunChemist && !value.IsLateBlackTentacles && (!value.IsCharacterTrait || KingmakerGunslinger.ElementalRaces.ElementalCharacterTraitPublicationCoordinator.GraphRegistered) && (!value.IsStrategic || strategicIdentitiesRegistered) &&
                     (!value.IsMagicCircle || KingmakerGunslinger.Bootstrap.BlueprintBootstrap.MagicCircles != null))
                 .Select(value => new { Blueprint = value.Resolve(library, manifest),
                     Icon = ProjectAssetIcons.RequireIcon(value.Key) }).ToArray();
@@ -350,14 +354,14 @@ namespace KingmakerGunslinger.Blueprints
         }
 
         /// <summary>
-        /// Applies the exact late dual-pistols or double-barreled bindings for the named symbols once the calling module has registered and
+        /// Applies the exact late dual-pistols, double-barreled or Deadeye bindings for the named symbols once the calling module has registered and
         /// configured them (replacing its native donor sprite). Unregistered symbols are skipped.
         /// </summary>
         internal static void ApplyLate(BlueprintRegistry registry, params string[] symbols)
         {
             if (registry == null) throw new ArgumentNullException(nameof(registry));
             var wanted = new HashSet<string>(symbols ?? new string[0], StringComparer.Ordinal);
-            var targets = Entries.Where(value => (value.IsLateDualPistols || value.IsLateDoubleBarreled) && wanted.Contains(value.Symbol))
+            var targets = Entries.Where(value => (value.IsLateDualPistols || value.IsLateDoubleBarreled || value.IsLateDeadeye) && wanted.Contains(value.Symbol))
                 .Select(value => new { Blueprint = registry.FindRegistered(value.Symbol), value.Key })
                 .Where(value => value.Blueprint != null)
                 .Select(value => new KeyValuePair<BlueprintScriptableObject, UnityEngine.Sprite>(
