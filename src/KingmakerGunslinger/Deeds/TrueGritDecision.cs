@@ -15,15 +15,17 @@ namespace KingmakerGunslinger.Deeds
         internal bool RequiresPositiveGrit { get; private set; }
 
         /// <summary>
-        /// The cost a native resource check (HasEnoughResource) must see. The
-        /// native check only compares a cost with the pool, so a reduced cost
-        /// that is not available (0 while grit is 0) reports at least one
-        /// grit, which that check then refuses; an available cost is spent as
-        /// is (0 with True Grit while grit is above 0).
+        /// The cost the game's own code must see, never below one grit. The
+        /// action bar divides the grit pool by it to get the number on the
+        /// button (AbilityData.GetAvailableForCastCount), so 0 would throw
+        /// every time the button is drawn or clicked; and the native check
+        /// (HasEnoughResource) only compares it with the pool, so 0 would
+        /// pass at 0 grit. What is charged is EffectiveCost, which is 0 with
+        /// True Grit: the grit components' Spend reads that one.
         /// </summary>
         internal int NativeCheckCost
         {
-            get { return Available ? EffectiveCost : System.Math.Max(1, EffectiveCost); }
+            get { return System.Math.Max(1, EffectiveCost); }
         }
     }
 }

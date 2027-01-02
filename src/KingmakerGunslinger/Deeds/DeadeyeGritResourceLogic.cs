@@ -8,7 +8,7 @@ namespace KingmakerGunslinger.Deeds
 {
     /// <summary>
     /// The registered Deadeye ability's grit component: availability, the
-    /// displayed and native-checked cost and the debit all come from
+    /// native-checked cost behind the button's counter and the debit all come from
     /// DeadeyeCostPolicy (one ordinary grit, adjusted by True Grit). The
     /// native resource logic spends when the activation commits; the armed
     /// state itself is applied by the ability's native apply-buff action.

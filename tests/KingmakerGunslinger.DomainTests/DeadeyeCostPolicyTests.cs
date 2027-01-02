@@ -48,6 +48,7 @@ namespace KingmakerGunslinger.DomainTests
             TrueGritDecision selected = DeadeyeCostPolicy.Arming(1, true);
             Assertions.True(selected.Available && selected.EffectiveCost == 0,
                 "True Grit (Deadeye) arms for no grit while the caster has some.");
+            Assertions.Equal(1, selected.NativeCheckCost, "The number on the button is the grit divided by this cost.");
             TrueGritDecision empty = DeadeyeCostPolicy.Arming(0, true);
             Assertions.False(empty.Available, "True Grit still needs positive grit to arm.");
             Assertions.Equal(1, empty.NativeCheckCost, "The native check keeps one grit while it is unavailable.");

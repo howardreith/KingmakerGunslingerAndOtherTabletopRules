@@ -22,8 +22,8 @@ registered ability (`KMG.Deeds.GunslingerDodgeProneAbility`) has four components
 
 | Component | What it does |
 |---|---|
-| `AbilityResourceLogic` | the native grit transaction, custom cost |
-| `DodgeGritCostCalculator` | the cost: 1, or 0 with True Grit selected while grit is above 0 |
+| `DodgeGritResourceLogic` (until case S05-C the plain `AbilityResourceLogic`) | the native grit transaction, custom cost; charges nothing when True Grit makes the use free |
+| `DodgeGritCostCalculator` | the cost that the game checks and counts with: 1 (until case S05-C also 0 with True Grit, which broke the button) |
 | `AbilityCasterHasNoFacts` | unavailable while the Dodge buff is already on the caster |
 | `AbilityEffectRunAction` with `ContextActionApplyBuff` | applies the timed buff to the caster for one round |
 

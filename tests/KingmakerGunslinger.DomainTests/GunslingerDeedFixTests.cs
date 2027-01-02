@@ -248,13 +248,24 @@ namespace KingmakerGunslinger.DomainTests
                 "The confirmation runs once, after the firearm AC frame is pushed.");
         }
 
-        // The native resource check compares a cost with the pool only, so a
-        // True Grit cost reduced to 0 must still fail it at 0 grit (the Dodge
-        // cost calculator reports NativeCheckCost).
+        // The game compares this cost with the pool and, for the number on the
+        // button, divides the pool by it. So a True Grit cost reduced to 0 must
+        // still fail the check at 0 grit, and must never reach the game as 0.
         internal static void TrueGritNativeCheckCost()
         {
-            Assertions.Equal(0, TrueGrit(1, 1, true).NativeCheckCost,
-                "An available reduced cost is spent as 0.");
+            foreach (bool selected in new[] { false, true })
+                for (int ordinary = 1; ordinary <= 3; ordinary++)
+                    for (int current = 0; current <= 5; current++)
+                    {
+                        TrueGritDecision decision = TrueGrit(current, ordinary, selected);
+                        Assertions.True(decision.NativeCheckCost >= 1,
+                            "The game divides the pool by this cost, so it is never 0.");
+                        Assertions.Equal(decision.Available, current >= decision.NativeCheckCost,
+                            "The game's own check agrees with the deed's.");
+                    }
+            TrueGritDecision free = TrueGrit(4, 1, true);
+            Assertions.True(free.Available && free.EffectiveCost == 0 && 4 / free.NativeCheckCost == 4,
+                "With True Grit a one-grit deed is charged 0 while its counter shows the grit left.");
             Assertions.Equal(1, TrueGrit(0, 1, true).NativeCheckCost,
                 "A reduced cost at 0 grit must fail the native check (report 1).");
             Assertions.Equal(1, TrueGrit(1, 1, false).NativeCheckCost,

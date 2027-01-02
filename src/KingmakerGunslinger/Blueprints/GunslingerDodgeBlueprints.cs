@@ -117,7 +117,7 @@ namespace KingmakerGunslinger.Blueprints
             result.LocalizedSavingThrow = LocalizationService.Create(
                 "KMG.Dodge.Prone.SavingThrow", "None");
 
-            var resource = ScriptableObject.CreateInstance<AbilityResourceLogic>();
+            var resource = ScriptableObject.CreateInstance<DodgeGritResourceLogic>();
             resource.name = "$KMG_GunslingerDodge_NativeGrit";
             resource.RequiredResource = grit;
             resource.IsSpendResource = true;
@@ -184,8 +184,8 @@ namespace KingmakerGunslinger.Blueprints
             BlueprintFeature marker, BlueprintBuff acBuff,
             BlueprintAbilityResource grit)
         {
-            AbilityResourceLogic resource = ability.ComponentsArray
-                .OfType<AbilityResourceLogic>().Single();
+            DodgeGritResourceLogic resource = ability.ComponentsArray
+                .OfType<DodgeGritResourceLogic>().Single();
             DodgeGritCostCalculator calculator = ability.ComponentsArray
                 .OfType<DodgeGritCostCalculator>().Single();
             AbilityCasterHasNoFacts availability = ability.ComponentsArray

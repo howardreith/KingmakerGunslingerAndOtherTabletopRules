@@ -34447,9 +34447,15 @@ namespace KingmakerGunslinger.RuntimeTesting
                         .Available;
                     attacker.Descriptor.Resources.Restore(
                         gunslinger.Grit.Resource, 1);
+                    // The button's counter divides the pool by this cost, so
+                    // it is 1 although the use itself charges nothing.
                     dodgeNativeFreeAtOne = dodgeResource != null &&
                         dodgeResource.IsAvailableFor(dodgeData) &&
-                        dodgeResource.CalculateCost(dodgeData) == 0;
+                        dodgeResource.CalculateCost(dodgeData) == 1;
+                    if (dodgeNativeFreeAtOne) dodgeResource.Spend(dodgeData);
+                    dodgeNativeFreeAtOne = dodgeNativeFreeAtOne &&
+                        attacker.Descriptor.Resources.GetResourceAmount(
+                            gunslinger.Grit.Resource) == 1;
                     TrueGritDecision focused = TrueGritRuntime.Evaluate(
                         attacker.Descriptor, TrueGritDeed.FocusedAim, 1, false);
                     TrueGritDecision twin = TrueGritRuntime.Evaluate(

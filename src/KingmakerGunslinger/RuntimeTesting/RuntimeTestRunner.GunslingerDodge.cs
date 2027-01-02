@@ -407,7 +407,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                     value == null ? "<null>" : value.GetType().Name).ToArray();
                 bool liveComponents = components.SequenceEqual(new[]
                 {
-                    typeof(AbilityResourceLogic).Name, typeof(DodgeGritCostCalculator).Name,
+                    typeof(DodgeGritResourceLogic).Name, typeof(DodgeGritCostCalculator).Name,
                     typeof(AbilityCasterHasNoFacts).Name, typeof(AbilityEffectRunAction).Name
                 });
                 DodgeAssert("dodge-registered-ability",
