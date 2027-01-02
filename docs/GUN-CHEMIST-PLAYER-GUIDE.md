@@ -2,7 +2,8 @@
 
 The Gun Chemist is an Alchemist archetype for firearms. It trades bombs for alchemical ordnance loaded into your gun,
 and it makes two special cartridges by hand. This guide covers the first craft, the first infusion and what happens
-when an infusion runs out.
+when an infusion runs out. For the rules of all firearms, such as Broken guns and range, see the
+[Gunslinger player guide](GUNSLINGER-PLAYER-GUIDE.md).
 
 ## Getting started
 
@@ -12,8 +13,8 @@ when an infusion runs out.
   **Toxicant / Gun Chemist**. You infuse ammunition and make a toxin, each with its own daily uses. You have neither
   bombs nor mutagen. It is the only combination for the Gun Chemist, and a character who takes it needs both mods from
   then on.
-- **Your starter.** Like a Gunslinger, a new Gun Chemist receives one battered pistol with powder, balls and a
-  Gunsmith's Kit. It is one starter per character, shared with Gunslinger levels.
+- **Your starter.** A new Gun Chemist receives one battered pistol with powder, balls and a Gunsmith's Kit. There is one starter per
+  character, shared with Gunslinger levels.
 - **Firing.** The Alchemical Ordnance feature lets you fire even when your daily pool is empty. A companion with
   proficiency alone can equip and reload. To fire, including Scatter Shot, that companion needs class grit or Alchemical Ordnance.
 

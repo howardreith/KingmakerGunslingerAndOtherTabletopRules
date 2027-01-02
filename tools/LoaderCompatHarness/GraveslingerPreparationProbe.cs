@@ -164,7 +164,7 @@ namespace KmgLoaderCompatHarness
             BlueprintAbilityResource grit = Blueprint<BlueprintAbilityResource>("grit");
             var ammunition = new AmmunitionScope();
             repairReleases.Add(ammunition.Dispose);
-            UnitEntityData one = GraveMaker("Grave One", 1, 10, Near(2f, 0f), Graveslinger), two = GraveMaker("Grave Two", 6, 18, Near(2f, 1.2f), Graveslinger),
+            UnitEntityData one = GraveMaker("Grave One", 1, 8, Near(2f, 0f), Graveslinger), two = GraveMaker("Grave Two", 7, 16, Near(2f, 1.2f), Graveslinger),
                 plain = GraveMaker("Grave Plain", 6, 18, Near(2f, -1.2f), null), stranger = Gunslinger("GraveStranger", Near(3f, 2f), 6, 18, Graveslinger);
             stranger.IsBrainActive = false;
             yield return Until("the makers", () => { game.IsPaused = false; return new[] { one, two, plain, stranger }.All(unit => unit.IsInState); }, 15);

@@ -1,5 +1,7 @@
 # Dual pistols
 
+For the rules of all firearms, start with the [Gunslinger player guide](GUNSLINGER-PLAYER-GUIDE.md).
+
 Released in v0.0.205. The Pistolero playtest repairs released in v0.0.206 change who can fire a firearm and retire
 Amateur Gunslinger; this guide describes the repaired behavior. It covers how fighting with an early pistol in each hand
 works, which feats support it, and what Kingmaker cannot represent. Native verification status is in
@@ -8,17 +10,20 @@ works, which feats support it, and what Kingmaker cannot represent. Native verif
 ## What counts as a pistol here
 
 Any weapon whose firearm definition is an early pistol: the mundane pistol, Pistol +1 to +5, Reliable Pistol +1 to +5,
-Duelist's Rebuttal, The Last Word and Dead Reckoning. Revolvers, muskets, blunderbusses and rifles are not part of this
+Duelist's Rebuttal, The Last Word and Dead Reckoning. On the Gunslinger expansion's review branch the double-barreled pistol counts as
+well, with two rounds of its own. Revolvers, muskets, blunderbusses and rifles are not part of this
 feature and keep their existing behavior.
 
 ## Who can fire
 
-Firing any of this mod's firearms requires the **grit class feature**: at least one Gunslinger level, including the
-Pistolero, Musket Master and Mysterious Stranger archetypes (the Mysterious Stranger's alternate grit counts). Owning
-the feature is enough at zero grit points; a deed or feat that spends grit still needs a point. A character without it
-(for example a fighter with Exotic Weapon Proficiency (Firearms)) can carry, equip, trade and reload
-a firearm, but cannot fire it. The warning is "*Name* cannot fire *firearm*: firing a firearm requires the grit class
-feature (a Gunslinger level)."
+Firing any of this mod's firearms requires one of two class features:
+
+- **Grit**: at least one Gunslinger level, in any archetype. The Mysterious Stranger's alternate grit counts.
+- **Alchemical Ordnance**: a [Gun Chemist](GUN-CHEMIST-PLAYER-GUIDE.md).
+
+Owning the feature is enough with no grit or ordnance left; a deed or feat that spends grit still needs a point. A character with neither
+(for example a fighter with Exotic Weapon Proficiency (Firearms)) can carry, equip, trade and reload a firearm, but cannot fire it. The warning
+names the two features.
 
 The rule restricts the shot, not the character's other attacks:
 
@@ -170,8 +175,8 @@ or a Gunslinger bonus feat.
 
 ## Amateur Gunslinger (retired)
 
-Amateur Gunslinger and its keep/trade choice at the first Gunslinger level are no longer offered: the grit class
-feature is required (see "Who can fire"). A new Gunslinger's first level has no trade row and loses no feat choice.
+Amateur Gunslinger and its keep/trade choice at the first Gunslinger level are no longer offered: firing needs a class
+feature (see "Who can fire"). A new Gunslinger's first level has no trade row and loses no feat choice.
 When a save made with v0.0.205 loads, the mod removes only what Amateur Gunslinger granted:
 
 - the Amateur Gunslinger feat, the deed chosen through it when nothing else grants that deed (a class deed stays), and

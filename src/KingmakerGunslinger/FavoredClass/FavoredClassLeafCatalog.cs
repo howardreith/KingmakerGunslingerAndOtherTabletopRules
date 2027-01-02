@@ -298,6 +298,27 @@ namespace KingmakerGunslinger.FavoredClass
                 "−1 to the misfire value of blunderbusses"),
         };
 
+        /// <summary>
+        /// The double-barreled firearms. They are registered after the main content, so their counters are no part of the
+        /// released block of identities and have a prefix of their own.
+        /// </summary>
+        private static readonly FavoredClassTargetSpec[] DoubleBarreledTargets =
+        {
+            new FavoredClassTargetSpec("DoubleBarreledPistol", "Double-Barreled Pistol", "−1 to the misfire value of double-barreled pistols"),
+            new FavoredClassTargetSpec("DoubleBarreledMusket", "Double-Barreled Musket", "−1 to the misfire value of double-barreled muskets"),
+        };
+
+        internal const string DoubleBarreledPrefix = "KMG.DoubleBarreled.FavoredMisfire.";
+
+        internal static IList<FavoredClassLeafSpec> DoubleBarreledLeaves()
+        {
+            FavoredClassEffectSpec effect = FavoredClassCatalog.Effect(FavoredClassCatalog.EffectMisfire);
+            FavoredClassLeafFamily family = Family(effect.Id);
+            return DoubleBarreledTargets.SelectMany(target => new[] { FavoredClassInvestmentRole.Partial, FavoredClassInvestmentRole.Full }
+                .Select(role => Leaf(effect, family, target, role, DoubleBarreledPrefix + target.Key +
+                    (role == FavoredClassInvestmentRole.Full ? ".Full" : ".Partial")))).ToList().AsReadOnly();
+        }
+
         /// <summary>Effects whose leaves this candidate registers, in registration order.</summary>
         internal static IList<string> ImplementedEffects
         {
@@ -391,7 +412,7 @@ namespace KingmakerGunslinger.FavoredClass
 
         private static FavoredClassLeafSpec Leaf(FavoredClassEffectSpec effect,
             FavoredClassLeafFamily family, FavoredClassTargetSpec target,
-            FavoredClassInvestmentRole role)
+            FavoredClassInvestmentRole role, string symbol = null)
         {
             FavoredClassRate rate = effect.Rate;
             int ranks = role == FavoredClassInvestmentRole.Full
@@ -401,7 +422,7 @@ namespace KingmakerGunslinger.FavoredClass
             string name = "Favored Class: " + title +
                 (role == FavoredClassInvestmentRole.Partial ? " (partial)" : string.Empty);
             return new FavoredClassLeafSpec(
-                Symbol(family.SymbolKey, target == null ? null : target.Key, role), effect.Id,
+                symbol ?? Symbol(family.SymbolKey, target == null ? null : target.Key, role), effect.Id,
                 target == null ? null : target.Key, role, ranks, name,
                 Describe(effect, family, target, role));
         }

@@ -27,10 +27,11 @@ namespace KingmakerGunslinger.FavoredClass.Mechanics
                 unit.Progression.Features.GetRank(pair.Full));
         }
 
-        /// <summary>G01/G18: the wielder's earned reduction for one canonical firearm type.</summary>
+        /// <summary>G01/G18: the wielder's earned reduction for one firearm type.</summary>
         internal static int MisfireReduction(UnitEntityData wielder, FirearmKind kind)
         {
-            if (wielder == null || !OfficialFirearmSupport.IsOfficial(kind))
+            // A type without a counter of its own has no reduction.
+            if (wielder == null)
                 return 0;
             return For(wielder.Descriptor, FavoredClassCatalog.EffectMisfire, kind.ToString());
         }

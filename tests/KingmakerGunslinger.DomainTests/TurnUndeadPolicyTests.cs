@@ -72,7 +72,7 @@ namespace KingmakerGunslinger.DomainTests
             int stacking = SummoningCurrentSurface.GunChemistStackingLedgerIdentityCount;
             int fighter = SummoningCurrentSurface.FighterFirearmsLedgerIdentityCount;
             int lastFeats = SummoningCurrentSurface.SnapShotLedgerIdentityCount + SummoningCurrentSurface.SwordAndPistolLedgerIdentityCount +
-                SummoningCurrentSurface.GraveslingerLedgerIdentityCount;
+                SummoningCurrentSurface.GraveslingerLedgerIdentityCount + SummoningCurrentSurface.DoubleBarreledChoicesLedgerIdentityCount;
             int laterAppends = lastFeats + dualPistols + gunChemist + blackTentacles + heirloom + stacking + fighter +
                 SummoningCurrentSurface.StartingFirearmChoiceLedgerIdentityCount +
                 SummoningCurrentSurface.DoubleBarreledFirearmLedgerIdentityCount +
@@ -107,7 +107,7 @@ namespace KingmakerGunslinger.DomainTests
                 manifest.Skip(manifest.Length - lastFeats - SummoningCurrentSurface.SignatureDeedLedgerIdentityCount)
                     .Take(SummoningCurrentSurface.SignatureDeedLedgerIdentityCount)
                     .All(value => (string)value["milestone"] == "Signature Deed") &&
-                manifest.Skip(manifest.Length - lastFeats).Select(value => (string)value["milestone"]).Distinct().SequenceEqual(new[] { "Snap Shot", "Sword and Pistol", "Graveslinger" }),
+                manifest.Skip(manifest.Length - lastFeats).Select(value => (string)value["milestone"]).Distinct().SequenceEqual(new[] { "Snap Shot", "Sword and Pistol", "Graveslinger", "Gunslinger expansion" }),
                 "Turn Undead identities are the exact append-only block before the later dual-pistols, Gun Chemist, Black Tentacles, Heirloom Weapon, Gun Chemist stacking, Fighter firearms training, starting firearm, double-barreled firearm, Deadeye, Signature Deed and later feat appends.");
             Assertions.Equal(11, symbols.Distinct(StringComparer.Ordinal).Count(),
                 "Source-specific child identities never share a symbol.");

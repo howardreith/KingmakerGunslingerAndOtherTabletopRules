@@ -1,7 +1,7 @@
 # Armed Deadeye shots can start from two range increments away
 
 > **Superseded on 2027-01-01 (GS06 and GS07, development branch).** Every direct shot with an early firearm now reaches five range increments, armed or not,
-> and distance is measured between the units' edges. See [the expansion record](GUNSLINGER-EXPANSION-RECORD.md). This page describes v0.0.217 to v0.0.223.
+> and distance is measured between the units' edges. Players: see the [Gunslinger player guide](GUNSLINGER-PLAYER-GUIDE.md#range). Details: [the expansion record](GUNSLINGER-EXPANSION-RECORD.md). This page describes v0.0.217 to v0.0.223.
 
 Status: merged through #307 and released in v0.0.217.
 

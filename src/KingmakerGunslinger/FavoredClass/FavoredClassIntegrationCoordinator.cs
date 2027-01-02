@@ -110,6 +110,8 @@ namespace KingmakerGunslinger.FavoredClass
             // Waiting for our own registration is not an unsupported host and
             // must not consume the optional host's bounded retry allowance.
             if (context != null && !BlueprintBootstrap.IsInitialized && !context.IsFailed) return;
+            // Their misfire counters join the list before it is offered, whichever part updates first.
+            Firearms.DoubleBarreledFirearms.EnsureRegistered();
             if (!TryResolveAndPublish("first-update-after-load-dictionary")) return;
             lock (Gate) _attached = false;
             if (context != null) context.ModEntry.OnUpdate -= FirstUpdate;

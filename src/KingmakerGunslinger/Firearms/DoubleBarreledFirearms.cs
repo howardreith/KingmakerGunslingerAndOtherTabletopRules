@@ -96,6 +96,11 @@ namespace KingmakerGunslinger.Firearms
                     DoubleBarreledFamilies.Publish(families, _context.FeatureModules.Active.Gunslinger);
                     if (_context.FeatureModules.Active.Gunslinger) Classes.GunTrainingMakeUp.Publish(makeUp);
                     BlueprintBootstrap.ProgressionWeapons.Extend(magic.Where(value => value.OfferedByProgression).ToArray());
+                    // Last, because these only add choices that two other mods offer. Without them the firearms still work.
+                    Offer("favored-class", () => FavoredClass.FavoredClassBlueprints.RegisterDoubleBarreled(registry, library,
+                        BlueprintBootstrap.GunslingerClass, BlueprintBootstrap.FavoredClassLeaves, families));
+                    Offer("martial-performance", () => Compatibility.CustomWeaponMartialPerformancePublication.RegisterDoubleBarreled(
+                        library, registry, families, _context.FeatureModules.Active.Gunslinger));
                 }
                 catch
                 {
@@ -113,6 +118,16 @@ namespace KingmakerGunslinger.Firearms
                 Status = "failed: " + exception.GetType().Name;
                 _context.Logger.Failure(Phase, "initialize.failed",
                     "Double-barreled firearms are not available. Every other firearm is unchanged.", exception);
+            }
+        }
+
+        private static void Offer(string what, Action action)
+        {
+            try { action(); }
+            catch (Exception exception)
+            {
+                _context.Logger.Failure(Phase, what + ".unavailable",
+                    "The double-barreled firearms are missing from one list of choices. Nothing else changes.", exception);
             }
         }
 

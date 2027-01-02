@@ -3,12 +3,23 @@
 > Draft of the Gunslinger expansion, on a review branch. It is not in any released version yet. What has been tested, and how, is in the
 > [record of each step](GUNSLINGER-EXPANSION-RECORD.md).
 
-Other guides: [two pistols](DUAL-PISTOLS.md), [Gun Chemist](GUN-CHEMIST-PLAYER-GUIDE.md), [Fighter firearms training](FIGHTER-FIREARMS-TRAINING.md).
+Start here for firearms. More on single subjects: [two pistols](DUAL-PISTOLS.md), [Gun Chemist](GUN-CHEMIST-PLAYER-GUIDE.md),
+[Fighter firearms training](FIGHTER-FIREARMS-TRAINING.md).
+
+| I want to | See |
+| --- | --- |
+| know what changes in my old save | [Older saves](#older-saves) |
+| choose or repair a gun | [Your starting firearm](#your-starting-firearm), [When your gun breaks](#when-your-gun-breaks) |
+| use two barrels | [Double-barreled firearms](#double-barreled-firearms) |
+| shoot farther, or hit touch AC | [Range](#range), [Deadeye](#deadeye) |
+| fight with a blade and a pistol | [Snap Shot](#snap-shot), [Sword and Pistol](#sword-and-pistol) |
+| hunt ghosts | [Graveslinger](#graveslinger) |
+| know what my other mods change | [With other mods](#with-other-mods) |
 
 ## Who can fire
 
-You need class grit (Gunslinger levels) or the Gun Chemist's Alchemical Ordnance. Proficiency alone lets a companion hold and reload a gun, not fire
-it. An empty grit pool does not stop ordinary shots.
+Anyone with Gunslinger levels, and every Gun Chemist. Proficiency alone lets a companion hold and reload a gun, not fire it. That includes a Fighter
+with firearms training. An empty grit pool or no ordnance left does not stop ordinary shots.
 
 ## Your starting firearm
 
@@ -39,6 +50,7 @@ A misfire on a sound gun breaks it. You can keep firing a Broken gun, at a price
 | Broken | −2 | −2 | only on a natural 20, ×2 | 4 higher, or 2 higher with the matching Gun Training | Quick Clear in a fight; Repair Firearm outside combat; or a full rest |
 | Someone else's battered starter, sound | as Broken | as Broken | as Broken | as Broken | give it back, or use your own |
 | Someone else's battered starter, Broken | cannot fire or reload | - | - | - | its owner can clear or repair it |
+| Repaired | normal | normal | the gun's own | the gun's own | nothing: it is as good as before |
 | Wrecked (a second misfire, which also explodes) | cannot fire or reload | - | - | - | a full rest with a Gunsmith's Kit and a party member with Gunsmithing |
 
 - **Scatter.** The cone has its own −2 on every attack roll. A Broken blunderbuss takes the Broken −2 as well, and each target takes 2 less weapon damage.
@@ -113,6 +125,16 @@ takes 2 off the attack roll. Distance is measured from edge to edge, so it is sh
 - Scatter cones, Dragon's Breath cartridges, reactions, charges and deeds such as Dead Shot and Targeting keep their own ranges. So do advanced
   firearms, bows and crossbows.
 - Fire Both Barrels reaches as far as an ordinary shot. Both shots take the range penalty.
+
+**Why was my shot refused?**
+
+| You read | It means | What to do |
+| --- | --- | --- |
+| out of range (100 ft.), beside the pointer | The target is beyond the fifth increment | Attack anyway: you walk into range first |
+| The target is out of range. This firearm reaches 100 feet. | It moved away before you fired both barrels. Nothing was used up | Give the order again |
+| Deadeye needs 2 grit for this shot (range increment 3). You have 1. | Deadeye is armed and you can't pay for it at this distance | Cancel Deadeye, or move closer |
+| Load both barrels first. | Fire Both Barrels needs two rounds | Reload the empty barrel |
+| Both rounds are infused. Only one infused shot can be fired each round. | A Gun Chemist's limit | Attack as usual: one round now, the other next round |
 
 ## Deadeye
 
@@ -221,6 +243,32 @@ undead.
 **Example.** You are a level 7 Graveslinger with Wisdom 16. You prepare 10 bullets from your 25 Lead Balls and keep 15. You hit a ghost for full damage,
 and it fails its save (DC 16). Your fighter's ordinary sword now does half damage to it instead of none, and your wizard's Scorching Ray does full damage.
 
+## Older saves
+
+Keep a copy of your save before you update. Your firearms, feats and choices stay as they are. What is new:
+
+- **Your starting firearm** stays, broken or not. You are not asked to choose again.
+- **A loaded gun** stays loaded.
+- **The fourth Gun Training.** See [Missed Gun Training](#gun-training-and-feats-with-five-gun-types).
+- **Deadeye.** If you had armed it, that shot is already paid for.
+- **Shops.** The double-barreled firearms are added once, also to merchants you have already visited.
+- **Distances.** Your attacks start from farther away than before. If you want to be close, move first.
+- **A Broken musket or blunderbuss** now takes the −2 and the smaller critical too. Before, only a Broken pistol did.
+- **Going back** to an older version of this mod is not supported for a save that has used any of the new things.
+
+## With other mods
+
+None of these mods is needed.
+
+| Mod | What changes |
+| --- | --- |
+| Call of the Wild | Its Snap Shot is used instead of this one. Martial Performance offers both double-barreled firearms, each for that one type |
+| Favored Class | A dwarf Gunslinger can also take the bonus that lowers a misfire value for a double-barreled pistol or musket, each on its own |
+| Better Vendors | Sells the double-barreled firearms at +1 to +5 and as Reliable +1 to +5 |
+| Craft Magic Items | Can enchant the double-barreled firearms |
+
+If you remove a mod that a character depends on, the save may not load as before. That is true for these mods as for any other.
+
 ## Gun Training and feats with five gun types
 
 Gun Training, Weapon Focus (and the feats after it) and Rapid Reload count for one exact type: a pistol choice does not cover the double-barreled
@@ -232,18 +280,24 @@ It works once. You can also leave it for later.
 
 ## Differences from the tabletop rules
 
+**Reason** says what kind of difference it is. *Engine limit*: Kingmaker can't do it, or has no such thing. *Design choice*: this mod does it on purpose.
+*Open*: not settled yet.
+
 | Rule | Tabletop | Kingmaker | Reason | Example |
 | --- | --- | --- | --- | --- |
+| Who can fire | Anyone. Without proficiency at −4 | Only with Gunslinger levels or as a Gun Chemist | Design choice: firearms belong to these classes | A Fighter with proficiency can reload your musket, not fire it |
+| Starting firearm | One battered firearm of your choice | Choice of pistol, musket or blunderbuss, once per character. Specialists get theirs | Design choice: Gunslinger and Gun Chemist share one starter | Taking Gun Chemist after Gunslinger gives no second one |
+| A battered starter in other hands | Counts as Broken for everyone but its owner | The same | No difference | Your companion fires your starter at −2 |
 | Broken | −2 on attack and damage, critical only on 20 at ×2, misfire +4 | The same, for every gun you can get | No difference | A Broken musket with +7 to hit attacks at +5 and does 1d12−2 |
 | Repair | An hour of work with a kit | Repair Firearm is one full-round action outside combat; a full rest repairs everything | Design choice: no waiting | Break your pistol in a fight, win, repair it, walk on |
-| Two barrels | Each barrel is loaded and fired on its own | The same; the round loaded first fires first unless you use Switch Barrel | Kingmaker has no choice of barrel in its attack order | Load paper, then a ball: the paper cartridge fires first |
-| Starting firearm | One battered firearm of your choice | Choice of pistol, musket or blunderbuss, once per character | The other types are not in the game | Retrain into Gunslinger a second time: no second gun |
-| A battered starter in other hands | Counts as Broken for everyone but its owner | The same | No difference | Your companion fires your starter at −2 |
+| Two barrels | You choose the barrel for each shot | The round loaded first fires first, unless you use Switch Barrel | Design choice: an attack order needs no extra question | Load paper, then a ball: the paper cartridge fires first |
+| Both barrels at once | One attack action, two attacks at −4 | Fire Both Barrels, a standard action of its own, always exactly two shots | Design choice: it is never mixed with a full attack | +9 to hit: two attacks at +5 |
 | Range | Five increments, −2 for each after the first | The same, measured from edge to edge | No difference | A pistol shot at 50 feet takes −4 |
-| Deadeye | 1 grit for each increment after the first, touch AC | The same. You arm it first, and the shot pays | Kingmaker asks for the deed before the target | A pistol shot at 50 feet costs 2 grit |
+| Deeds at long range | Dead Shot and Targeting reach as far as the gun | One increment, as before | Open | Targeting with a pistol works to 20 feet |
+| Deadeye | 1 grit for each increment after the first, touch AC | The same. You arm it first, and the shot pays | Design choice: in real time there is no moment to ask at the shot | A pistol shot at 50 feet costs 2 grit |
 | Signature Deed | Once per round, the chosen deed costs 1 less grit, if you have at least 1 | The same | No difference | Two Quick Clears as move actions in one round cost 1 grit |
-| Snap Shot | You threaten 5 feet with a ranged weapon you have Weapon Focus with | The same, for the weapon in your main hand | Kingmaker gives each character one threatening hand | A pistol in the off hand beside a sword makes no reaction shots |
-| Sword and Pistol | While fighting with two weapons, shots don't provoke from foes you threaten with the melee weapon | The same. It counts for the shots of a full attack | That is when Kingmaker applies two-weapon fighting | One single shot with a sword in the other hand provokes as usual |
+| Snap Shot | You threaten 5 feet with a ranged weapon you have Weapon Focus with | The same, for the weapon in your main hand | Engine limit: each character has one threatening hand | A pistol in the off hand beside a sword makes no reaction shots |
+| Sword and Pistol | While fighting with two weapons, shots don't provoke from foes you threaten with the melee weapon | The same. It counts for the shots of a full attack | Engine limit: only a full attack is two-weapon fighting | One single shot with a sword in the other hand provokes as usual |
 | Ghostbane Shot | Prepared once a day, 24 hours, ghost touch against incorporeal undead for their maker | The same. Each stack and each barrel remembers its maker and its time | No difference | A bullet you lend is an ordinary one for the borrower |
-| Supernatural Awareness | You can act in a surprise round caused by haunts or incorporeal undead | Incorporeal undead only, and only in turn-based combat | Kingmaker has no haunts, and real-time combat has no surprise round | Ghosts ambush you: you act, your companions don't |
-| Ectoplasmic Anchor | The target is semicorporeal for 1 round and can't pass through solid objects | Semicorporeal for 1 round | Incorporeal creatures in Kingmaker never pass through walls | A held ghost takes half damage from a plain sword |
+| Supernatural Awareness | You can act in a surprise round caused by haunts or incorporeal undead | Incorporeal undead only, and only in turn-based combat | Engine limit: no haunts, and no surprise round in real time | Ghosts ambush you: you act, your companions don't |
+| Ectoplasmic Anchor | The target is semicorporeal for 1 round and can't pass through solid objects | Semicorporeal for 1 round | Engine limit: incorporeal creatures never pass through walls here | A held ghost takes half damage from a plain sword |

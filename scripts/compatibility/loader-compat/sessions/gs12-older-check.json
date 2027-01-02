@@ -1,0 +1,105 @@
+{
+  "name": "gs12-older-check",
+  "description": "Gunslinger expansion GS12-B: the save written by gs12-older-setup on v0.0.223, loaded twice in the new build. Needs that save as its fixture.",
+  "ownerMods": [],
+  "fixtureSaves": [
+    "Manual_1_gs12old.zks"
+  ],
+  "launches": [
+    {
+      "label": "first",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]",
+          "[double-barreled-firearms][initialize.complete]",
+          "[deadeye][initialize.complete]",
+          "[graveslinger][initialize.complete]"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]",
+          "TypeInitializationException",
+          "[double-barreled-firearms][favored-class.unavailable]",
+          "[double-barreled-firearms][martial-performance.unavailable]"
+        ]
+      },
+      "harness": {
+        "save": "Manual_1_gs12old.zks",
+        "steps": [
+          {
+            "op": "expectLoadedFrom",
+            "match": "gs12old"
+          },
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "olderLoaded",
+            "match": "olderLoaded",
+            "invariants": {
+              "class": "abca4797366d4df0831a418eee39069a",
+              "grit": "9876b3e744dd422b9c259d19861ad222",
+              "visit": "first",
+              "ability": "984386dce5bf4788b508e9f61c7568e5",
+              "buff": "3a6a3c0bd03e4814aca9c54026cb9444",
+              "paidBuff": "88ca4220e3944b65b2b9fb3afea35b08"
+            },
+            "timeoutSeconds": 600,
+            "continueOnFailure": true
+          },
+          {
+            "op": "saveGame",
+            "label": "gs12again",
+            "timeoutSeconds": 120
+          }
+        ]
+      }
+    },
+    {
+      "label": "again",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]",
+          "[double-barreled-firearms][initialize.complete]",
+          "[deadeye][initialize.complete]",
+          "[graveslinger][initialize.complete]"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]",
+          "TypeInitializationException",
+          "[double-barreled-firearms][favored-class.unavailable]",
+          "[double-barreled-firearms][martial-performance.unavailable]"
+        ]
+      },
+      "harness": {
+        "save": "$written:gs12again",
+        "steps": [
+          {
+            "op": "expectLoadedFrom",
+            "match": "gs12again"
+          },
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "olderLoaded-again",
+            "match": "olderLoaded",
+            "invariants": {
+              "class": "abca4797366d4df0831a418eee39069a",
+              "grit": "9876b3e744dd422b9c259d19861ad222",
+              "visit": "again",
+              "ability": "984386dce5bf4788b508e9f61c7568e5",
+              "buff": "3a6a3c0bd03e4814aca9c54026cb9444",
+              "paidBuff": "88ca4220e3944b65b2b9fb3afea35b08"
+            },
+            "timeoutSeconds": 300,
+            "continueOnFailure": true
+          }
+        ]
+      }
+    }
+  ]
+}

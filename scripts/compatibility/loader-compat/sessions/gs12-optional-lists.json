@@ -1,0 +1,57 @@
+{
+  "name": "gs12-optional-lists",
+  "description": "Gunslinger expansion GS12-D: with Call of the Wild and Favored Class, Martial Performance and the favored class misfire bonus offer both double-barreled firearms, and each helps only its own firearm.",
+  "ownerMods": [
+    "CallOfTheWild",
+    "RacesUnleashed",
+    "TweakOrTreat",
+    "ZFavoredClass",
+    "WeaponFocusPlus"
+  ],
+  "fixtureSaves": [
+    "KMCS_AFTER_NORMAL_012_MODONLY.zks"
+  ],
+  "launches": [
+    {
+      "label": "lists",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]",
+          "[double-barreled-firearms][initialize.complete]",
+          "[deadeye][initialize.complete]",
+          "[graveslinger][initialize.complete]"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]",
+          "TypeInitializationException",
+          "[double-barreled-firearms][favored-class.unavailable]",
+          "[double-barreled-firearms][martial-performance.unavailable]"
+        ]
+      },
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "expectMods",
+            "match": "KingmakerGunslinger,CallOfTheWild,RacesUnleashed,TweakOrTreat,ZFavoredClass,WeaponFocusPlus,KmgLoaderCompatHarness"
+          },
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "optionalLists",
+            "match": "optionalLists",
+            "invariants": {
+              "class": "abca4797366d4df0831a418eee39069a",
+              "grit": "9876b3e744dd422b9c259d19861ad222"
+            },
+            "timeoutSeconds": 900,
+            "continueOnFailure": true
+          }
+        ]
+      }
+    }
+  ]
+}
