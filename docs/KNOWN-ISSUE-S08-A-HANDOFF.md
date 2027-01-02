@@ -1,16 +1,17 @@
 # Known issue S08-A: a failed armed-Deadeye probe left things behind in the game
 
-1 January 2027, branch `codex/ki-s08a-probe-cleanup`. Disposition: `TEST_FIXED`. Corrected after review round 1.
+1 January 2027, branch `codex/ki-s08a-probe-cleanup`. Disposition: `TEST_FIXED`. Corrected after review rounds 1 and 2.
 
 Players are not affected. Only the test harness changes.
 
 ## Scope
 
 - Base: `master` at `2b7528ee5fc65dfc7e5236d84435a93b3222e2a3` (v0.0.223), merged into this branch; intake was at `bfa1090a6` (v0.0.222).
-- **Excluded**, and left alone: #303 (Eldritch Archer Ranged Spellstrike) and #331 (CMI Supplement). Open pull requests, second check on 1 January 2027, 08:25 (all drafts;
-  `master` unchanged at `2b7528ee5`): #303 (`664ef57df`), #331 (`6cbb4ec00`), #332 (`fba749676`), #333 (`3080939da`), #334 (`302c69a37`), #335 (`d1e2ee1c5`),
-  #336 (`396b45f2c`), #337 (`3a674eddf`), #338 (`ffc9a392a`), #339 (`231374760`), #341 (`d9d8d7d99`), #342 (`393deb3e3`), #344 (`fa1ddca94`).
-- Shared file: the harness's list of scripts and shared cleanup (`DeedLifecycleProbes.cs`) with #303, #331, #336, #339, #342 and #344. None of them changes
+- **Excluded**, and left alone: #303 (Eldritch Archer Ranged Spellstrike) and #331 (CMI Supplement).
+- **Ownership at intake** (31 December 2026): the open drafts were #303, #329 and #331. #329 has landed since, as v0.0.223.
+- **Ownership at handoff** (1 January 2027, 21:26, `master` at `2b7528ee5`): the open drafts of others were #303 (`664ef57df`), #331 (`3e0ad71f6`), #341 (`ed3ec0500`), #349 (`fbd26cbd3`), #350
+  (`b65958930`) and #351 (`d56f29362`); the drafts of this mission were #332 to #339, #342 and #344 to #348.
+- Shared file: the harness's list of scripts and shared cleanup (`DeedLifecycleProbes.cs`) with #303, #331, #336, #339, #341, #342, #344, #345, #347, #349 and #350. None of them changes
   how this probe is ended.
 - v0.0.223 (#329) already repaired one of the three gaps: a script that is stopped at a wait now ends first. This branch uses that repair and
   adds the other two.
@@ -32,17 +33,25 @@ The session `deadeye-probe-cleanup` no longer runs one probe inside another. Eve
 ends. The step after it compares the game with the state before the faults: creatures, which of them have no behavior, creatures that
 only wait to be created, subscriptions, the temporary wall, the turn-based setting, the fight and the pause.
 
-DATA, run `20270101T131805Z`, released mod 0.0.223, loader 0.31.1, test mod of commit `1c4a0f3a3`: **pass**, all three launches (187, 93 and 92 s). In the second and
-third the harness has to fail, and the session checks with which message.
+DATA, run `20270102T010309Z`, released mod 0.0.223, loader 0.31.1, test mod of commit `1ce572dd1`: **pass**, all five launches (199, 104, 103, 104 and 99 s).
 
-| How the probe ends | In the game at that moment | At once afterwards, and one second later |
+**First launch.** Each time the next step compares twice: at once, and after the game has run for another second.
+
+| How the probe ends | In the game at that moment | Found by both comparisons |
 |---|---|---|
 | Its setup fails | 24 creatures without behavior, 2 new ones in the queue | Nothing left, both new ones registered nowhere |
 | An error in mid-step | 26 without behavior, 2 new ones, the wall, the subscription, turn-based mode, a fight | Nothing left |
 | The runner's time limit | 24 without behavior, 2 new ones, the wall, the subscription, turn-based mode, a fight | Nothing left |
 | It succeeds, as an ordinary case after the three faults | - | Nothing left |
-| It succeeds, one release fails (own launch) | 26 without behavior, 2 new ones, the wall, the subscription, turn-based mode, a fight | Everything else given back; "not restored"; the next step did not run |
-| An error in mid-step, one release fails (own launch) | The same | The same, and the error is still the first thing reported |
+
+**Four launches that have to stop.** The harness has to fail in each, and the session checks with which message and that the next step did not run.
+
+| What goes wrong | Who finds it, and when | Result |
+|---|---|---|
+| The probe succeeds, and one release fails | One comparison while the probe is being ended, none later | Everything else given back; "not restored" |
+| An error in mid-step, and one release fails | The same | The same, and the error is still the first thing reported |
+| A release forgets one creature and reports nothing | The next step, twice | The forgotten creature is named both times; "not restored", although that step may go on after an ordinary failure |
+| The comparison itself cannot be made | The next step | "The comparison did not finish"; "not restored" |
 
 - **The time limit is the runner's.** The step has 45 seconds and waits at its stall point; the runner reports `step timeout after 45s` and ends the probe. The
   comparison also demands that the stall point was reached, so an earlier, unrelated timeout fails.
@@ -50,6 +59,8 @@ third the harness has to fail, and the session checks with which message.
   one there on purpose: the comparison must name it, and must be clean after its removal. The creatures of each fault are then looked up by their identity.
 - **A release that fails.** In two launches the release of the turn-based mode is made to fail, once after an ordinary end and once after an error. Each time
   the other releases still run, the first error is kept, the failure is reported, and the runner does not start the next step.
+- **A comparison that finds something.** It counts as a failed release of its own step, and so does one that does not finish. An ordinary wrong result of a test does not:
+  there the launch goes on and fails at its end.
 - Some guests of this area walk out by themselves; one did while no probe ran, and four more by the end. The first step watches the area with no probe.
   The comparison names those who leave and accepts only that: a dead one, or a new one that stays, fails.
 - The test mod was rebuilt from the committed source and is byte for byte the one that ran; the receipt is in the evidence.
@@ -57,9 +68,11 @@ third the harness has to fail, and the session checks with which message.
   before (this includes the resolution), the transaction is completed. The sessions used disposable copies of the game.
 - All values: [evidence](../evidence/known-issues/s08-a-probe-cleanup.json). Wide gate (`-Filter .`): 0 failures; the count is in the controller's record.
 
-## Earlier runs, with the first control
+## Earlier runs
 
-They ran one probe inside another and ended the inner one directly at its stall point. So they show the cleanup of the probe, and not the runner's own timeout.
+Round 2 (DATA, `20270101T131805Z`, test mod of `1c4a0f3a3`, 187, 93 and 92 s) passed with the first three launches. Its comparison did not yet stop a launch that it found unclean.
+
+The runs below are older. They ran one probe inside another and ended the inner one directly at its stall point. So they show the cleanup of the probe, and not the runner's own timeout.
 
 | | Old cleanup, released 0.0.222 | First control, released 0.0.223 |
 |---|---|---|
