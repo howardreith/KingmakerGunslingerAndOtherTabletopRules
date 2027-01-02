@@ -3,7 +3,7 @@
 Mission: [CMI-SUPPLEMENT-COMPATIBILITY-MISSION.md](missions/CMI-SUPPLEMENT-COMPATIBILITY-MISSION.md).
 Base: `bfa1090a6518b9b006ddb6ea8ab914bfd60a026f` (v0.0.222). v0.0.223 (`2b7528ee5`) is merged in; it changes nothing in the crafting support.
 
-Status, 2027-01-01: **open**. The findings of review round 2 (candidate `7032d1185`) are repaired; the sessions with the repaired code are not all done.
+Status, 2027-01-02: **open**. The findings of review round 2 (candidate `7032d1185`) are repaired; the sessions with the repaired code are not all done.
 
 Profiles: **S** Supplement 2.0 with Call of the Wild. **O** original Craft Magic
 Items 2.1.0. **T** neither. **X** Supplement 1.2.1 Test Copy.
@@ -185,7 +185,7 @@ sessions: `supplement-saved` and `crafted-saved`.
 | C17, C25, C26 | `craftedKeptSaveSetup`, `craftedKeptSaveCheck` | Three infusions that the Gun Chemist pays for in one round, without getting uses back in between, count against the uses. One of them is fired in that round and takes the round's one infused shot. The record of the others keeps every field, its deadline and the uses through a change of wielder and gear, an upgrade, a save and a restart. The chemist fires one gun, a Gunslinger who paid for nothing the other, each once and with the dice and bonuses that were paid for; a second shot delivers nothing. The order for one of two identical changed katanas finishes once, with the item that waited in it. |
 | C08, C17 | `craftedKeptSaveCheck` | The saved Mountain-Sunder itself reaches three neighbors with Cleave and deals one packet of force damage a round. |
 | C14, C17 | `craftedKeptSaveSetup`, `craftedKeptSaveCheck` (S) | The slot of the saved pistol and of the saved katana in the open inventory shows the donor's picture before the save and after the restart. |
-| C23 | `craftedNextTurn` | In turn-based mode Boughkeeper's bonus lasts through the turns of others and is gone when the wielder's own next turn starts, for the original and its copies alike. |
+| C23 | `craftedNextTurn` | In turn-based mode Boughkeeper's bonus lasts through the turns of others and is gone when the wielder's own turn in the next round starts, for the original and its copies alike, and always as long as an effect of 6 s of the game itself. Both orders are played: the target after the wielders, and before them. (Corrected after laptop run 53293618070: the first version took the wielder's first turn after the hit, and failed when the target happened to act first.) |
 | C09 | `craftedNamedWeapons` (forms) | The bonus of each copy is present before a form that puts the weapon away, 0 in it, and present again after it. |
 | C27 | `fighterFirearmOrdnance` with changed guns | Trained and untrained damage of a modified gun with an infusion, a Flare or Dragon's Breath cartridge or both differ as they do for an ordinary gun, also for an upgraded pistol that is Flaming. |
 
@@ -249,7 +249,7 @@ Changed after `20270101T235231Z` (DATA, `supplement-fighter`, FAIL 0 of 1), befo
 
 ## Results
 
-Product code: `edcae03f4`. Later commits change tests, sessions and records only. Earlier sessions tested code that the reviews changed. They are
+Product code: `8e38c5991`. Later commits change tests, sessions and records only. Earlier sessions tested code that the reviews changed. They are
 listed under "Failed and replaced runs" and are not results here.
 
 Three kinds of evidence, kept apart: **N** is the running game (the sessions below), **D** is the domain suite and the gates, which never
@@ -266,22 +266,21 @@ Game 2.1.7b in the isolated game copy, Unity Mod Manager 0.31.1, Harmony 2.3.1.1
 
 | Ref | Session record | Mods | Result |
 | --- | --- | --- | --- |
-| T1 | `20270101T234328Z-umm-0.31.1-no-crafting-mod` | T | PASS, 1 of 1 launches, 122 s |
-| S1 | `20270101T225812Z-umm-0.31.1-supplement-weapons` | S | PASS, 3 of 3 launches, 816 s |
-| S2 | `20270102T002603Z-umm-0.31.1-supplement-menu` | S | PASS, 3 of 3 launches, 399 s |
-| O7 | `20270101T235809Z-umm-0.31.1-crafted-weapons-cotw` | O with Call of the Wild | PASS, 2 of 2 launches, 526 s |
-| S3 | `20270102T000732Z-umm-0.31.1-supplement-switch`, with the save that O7 wrote | S | PASS, 1 of 1 launches, 191 s |
-| S4 | `20270101T222118Z-umm-0.31.1-supplement-operations` | S | PASS, 6 of 6 launches, 1,443 s |
-| S5 | `20270101T224553Z-umm-0.31.1-supplement-failures` | S | PASS, 5 of 5 launches, 709 s |
-| S6 | `20270101T231219Z-umm-0.31.1-supplement-neighbors` | S | FAIL, 5 of 6 launches, 1,534 s. The first launch failed through a mistake in the test and is repeated as S10; the other five count |
-| S7 | `20270101T220623Z-umm-0.31.1-supplement-modules` | S | PASS, 6 of 6 launches, 862 s |
-| S8 | `20270101T215723Z-umm-0.31.1-supplement-saved` | S | PASS, 3 of 3 launches, 510 s |
-| S9 | `20270101T215414Z-umm-0.31.1-supplement-clicks` | S | PASS, 1 of 1 launches, 148 s |
-| S10 | `20270102T001950Z-umm-0.31.1-supplement-fighter` | S | PASS, 1 of 1 launches, 343 s |
+| T1 | `no-crafting-mod` | T | waiting |
+| S1 | `supplement-weapons` | S | waiting |
+| S2 | `supplement-menu` | S | waiting |
+| O7 | `crafted-weapons-cotw` | O with Call of the Wild | waiting |
+| S3 | `supplement-switch`, with the save that O7 wrote | S | waiting |
+| S4 | `supplement-operations` | S | waiting |
+| S5 | `supplement-failures` | S | waiting |
+| S6 | `supplement-neighbors` | S | waiting |
+| S7 | `supplement-modules` | S | waiting |
+| S8 | `supplement-saved` | S | waiting |
+| S9 | `supplement-clicks` | S | waiting |
 | OW | `20270101T063739Z-umm-0.31.1-older-release-write`: released v0.0.222 writes a save | O with Call of the Wild | FAIL as expected: v0.0.222 dropped the paid infusion. The save is the input of OR and SR |
-| OR | `20270102T001117Z-umm-0.31.1-older-release-read`: this version reads that save | O with Call of the Wild | PASS, 1 of 1 launches, 209 s |
-| SR | `20270102T001518Z-umm-0.31.1-older-release-read-supplement`: this version reads that save | S | PASS, 1 of 1 launches, 210 s |
-| O6 | `20270101T234601Z-umm-0.31.1-cmi-bugfixes` | O with Kingmaker Bugfixes 1.3.3 | PASS, 4 of 4 launches, 337 s |
+| OR | `older-release-read`: this version reads that save | O with Call of the Wild | waiting |
+| SR | `older-release-read-supplement`: this version reads that save | S | waiting |
+| O6 | `cmi-bugfixes` | O with Kingmaker Bugfixes 1.3.3 | waiting |
 
 ### Sessions on the laptop
 
@@ -289,13 +288,13 @@ HOWARD-LAPTOP, its own build of the named commit, whose product code is the same
 
 | Ref | Run | Commit | Mods | kmtest |
 | --- | --- | --- | --- | --- |
-| O1 | `crafted-operations` | | O with Call of the Wild | waiting |
-| O2 | `crafted-failures` | | O with Call of the Wild | waiting |
-| O3 | `crafted-weapons-neighbors` | | O with Call of the Wild | waiting |
-| O4 | `crafted-weapons` | | O alone | waiting |
-| O8 | 53214898968 `crafted-saved` | `edcae03f4` | O with Call of the Wild | pass, 2 of 2 launches, 341 s |
-| O9 | 53205322507 `crafted-clicks` | `edcae03f4` | O with Call of the Wild | pass, 1 of 1 launches, 162 s |
-| T2 | `alone` | | T | waiting |
+| O1 | 53240735983 `crafted-operations` | `f494b4a9a` | O with Call of the Wild | pass, 6 of 6 launches, 1,180 s |
+| O2 | 53287015937 `crafted-failures` | `47551c7f5` | O with Call of the Wild | pass, 5 of 5 launches, 765 s |
+| O3 | 53269988286 `crafted-weapons-neighbors` | `f494b4a9a` | O with Call of the Wild | pass, 5 of 5 launches, 1,003 s |
+| O4 | 53265684940 `crafted-weapons` | `f494b4a9a` | O alone | pass, 2 of 2 launches, 361 s |
+| O8 | `crafted-saved` | | O with Call of the Wild | waiting |
+| O9 | 53255616427 `crafted-clicks` | `f494b4a9a` | O with Call of the Wild | pass, 1 of 1 launches, 161 s |
+| T2 | 53278725248 `alone` | `f494b4a9a` | T | test-failed, 9 of 11 launches, 942 s |
 
 ### Released v0.0.222 with the Supplement
 
@@ -321,30 +320,19 @@ extracts have them in full, with the sources' own hashes. The order is the order
 
 | Session | Result | Loader | Mods in load order | TRE DLL | Test harness | Afterwards |
 | --- | --- | --- | --- | --- | --- | --- |
-| `20270101T234328Z-umm-0.31.1-no-crafting-mod` | PASS, 1 of 1 | UMM 0.31.1, Harmony 2.3.1.1 | KingmakerGunslinger | `35f534f359e6` | `eb2e7c55ff36` | restored, verified, lease completed |
-| `20270101T225812Z-umm-0.31.1-supplement-weapons` | PASS, 3 of 3 | UMM 0.31.1, Harmony 2.3.1.1 | CallOfTheWild > CraftMagicItemsSupplement > KingmakerGunslinger > ZFavoredClass | `35f534f359e6` | `eb2e7c55ff36` | restored, verified, lease completed |
-| `20270102T002603Z-umm-0.31.1-supplement-menu` | PASS, 3 of 3 | UMM 0.31.1, Harmony 2.3.1.1 | CallOfTheWild > CraftMagicItemsSupplement > KingmakerGunslinger > ZFavoredClass | `35f534f359e6` | `0b0f81a00229` | restored, verified, lease completed |
-| `20270101T235809Z-umm-0.31.1-crafted-weapons-cotw` | PASS, 2 of 2 | UMM 0.31.1, Harmony 2.3.1.1 | CallOfTheWild > CraftMagicItems > KingmakerGunslinger > ZFavoredClass | `35f534f359e6` | `52b55ea7faaa` | restored, verified, lease completed |
-| `20270102T000732Z-umm-0.31.1-supplement-switch` | PASS, 1 of 1 | UMM 0.31.1, Harmony 2.3.1.1 | CallOfTheWild > CraftMagicItemsSupplement > KingmakerGunslinger > ZFavoredClass | `35f534f359e6` | `52b55ea7faaa` | restored, verified, lease completed |
-| `20270101T222118Z-umm-0.31.1-supplement-operations` | PASS, 6 of 6 | UMM 0.31.1, Harmony 2.3.1.1 | CallOfTheWild > CraftMagicItemsSupplement > KingmakerGunslinger > ZFavoredClass | `35f534f359e6` | `eb2e7c55ff36` | restored, verified, lease completed |
-| `20270101T224553Z-umm-0.31.1-supplement-failures` | PASS, 5 of 5 | UMM 0.31.1, Harmony 2.3.1.1 | CallOfTheWild > CraftMagicItemsSupplement > KingmakerGunslinger > ZFavoredClass; then CallOfTheWild > CraftMagicItemsSupplement (off) > KingmakerGunslinger > ZFavoredClass | `35f534f359e6` | `eb2e7c55ff36` | restored, verified, lease completed |
-| `20270101T231219Z-umm-0.31.1-supplement-neighbors` | FAIL, 5 of 6 | UMM 0.31.1, Harmony 2.3.1.1 | CallOfTheWild > CraftMagicItemsSupplement > KingmakerGunslinger > ZFavoredClass | `35f534f359e6` | `eb2e7c55ff36` | restored, verified, lease completed |
-| `20270101T220623Z-umm-0.31.1-supplement-modules` | PASS, 6 of 6 | UMM 0.31.1, Harmony 2.3.1.1 | CallOfTheWild > CraftMagicItemsSupplement > KingmakerGunslinger > ZFavoredClass | `35f534f359e6` | `eb2e7c55ff36` | restored, verified, lease completed |
-| `20270101T215723Z-umm-0.31.1-supplement-saved` | PASS, 3 of 3 | UMM 0.31.1, Harmony 2.3.1.1 | CallOfTheWild > CraftMagicItemsSupplement > KingmakerGunslinger > ZFavoredClass | `35f534f359e6` | `eb2e7c55ff36` | restored, verified, lease completed |
-| `20270101T215414Z-umm-0.31.1-supplement-clicks` | PASS, 1 of 1 | UMM 0.31.1, Harmony 2.3.1.1 | CallOfTheWild > CraftMagicItemsSupplement > KingmakerGunslinger > ZFavoredClass | `35f534f359e6` | `eb2e7c55ff36` | restored, verified, lease completed |
-| `20270102T001950Z-umm-0.31.1-supplement-fighter` | PASS, 1 of 1 | UMM 0.31.1, Harmony 2.3.1.1 | CallOfTheWild > CraftMagicItemsSupplement > KingmakerGunslinger > ZFavoredClass | `35f534f359e6` | `0b0f81a00229` | restored, verified, lease completed |
-| `20270102T001117Z-umm-0.31.1-older-release-read` | PASS, 1 of 1 | UMM 0.31.1, Harmony 2.3.1.1 | CallOfTheWild > CraftMagicItems > KingmakerGunslinger > ZFavoredClass | `35f534f359e6` | `52b55ea7faaa` | restored, verified, lease completed |
-| `20270102T001518Z-umm-0.31.1-older-release-read-supplement` | PASS, 1 of 1 | UMM 0.31.1, Harmony 2.3.1.1 | CallOfTheWild > CraftMagicItemsSupplement > KingmakerGunslinger > ZFavoredClass | `35f534f359e6` | `52b55ea7faaa` | restored, verified, lease completed |
-| `20270101T234601Z-umm-0.31.1-cmi-bugfixes` | PASS, 4 of 4 | UMM 0.31.1, Harmony 2.3.1.1 | CraftMagicItems > KingmakerBugfixes > KingmakerGunslinger | `35f534f359e6` | `eb2e7c55ff36` | restored, verified, lease completed |
-| `20270101T234358Z-umm-0.32.4-crafted-saved` | PASS, 2 of 2 | UMM 0.32.4, Harmony 2.3.6 | CallOfTheWild > CraftMagicItems > KingmakerGunslinger > ZFavoredClass | `801788b6a27f` | `bc259045476d` | restored, verified, lease completed |
-| `20270101T223845Z-umm-0.32.4-crafted-clicks` | PASS, 1 of 1 | UMM 0.32.4, Harmony 2.3.6 | CallOfTheWild > CraftMagicItems > KingmakerGunslinger > ZFavoredClass | `801788b6a27f` | `bc259045476d` | restored, verified, lease completed |
+| `20270102T040508Z-umm-0.32.4-crafted-operations` | PASS, 6 of 6 | UMM 0.32.4, Harmony 2.3.6 | CallOfTheWild > CraftMagicItems > KingmakerGunslinger > ZFavoredClass | `5646eea33f22` | `6b1194f8ff8f` | restored, verified, lease completed |
+| `20270102T113916Z-umm-0.32.4-crafted-failures` | PASS, 5 of 5 | UMM 0.32.4, Harmony 2.3.6 | CallOfTheWild > CraftMagicItems > KingmakerGunslinger > ZFavoredClass; then CallOfTheWild > CraftMagicItems (off) > KingmakerGunslinger > ZFavoredClass | `440f8ae2cb17` | `7359f208fed7` | restored, verified, lease completed |
+| `20270102T084241Z-umm-0.32.4-crafted-weapons-neighbors` | PASS, 5 of 5 | UMM 0.32.4, Harmony 2.3.6 | CallOfTheWild > CraftMagicItems > KingmakerGunslinger > ZFavoredClass | `5646eea33f22` | `6b1194f8ff8f` | restored, verified, lease completed |
+| `20270102T075845Z-umm-0.32.4-crafted-weapons` | PASS, 2 of 2 | UMM 0.32.4, Harmony 2.3.6 | CraftMagicItems > KingmakerGunslinger | `5646eea33f22` | `6b1194f8ff8f` | restored, verified, lease completed |
+| `20270102T062020Z-umm-0.32.4-crafted-clicks` | PASS, 1 of 1 | UMM 0.32.4, Harmony 2.3.6 | CallOfTheWild > CraftMagicItems > KingmakerGunslinger > ZFavoredClass | `5646eea33f22` | `6b1194f8ff8f` | restored, verified, lease completed |
+| `20270102T100610Z-umm-0.32.4-alone` | FAIL, 9 of 11 | UMM 0.32.4, Harmony 2.3.6 | KingmakerGunslinger | `5646eea33f22` | `6b1194f8ff8f` | restored, verified, lease completed |
 | `20270101T063739Z-umm-0.31.1-older-release-write` | FAIL, 0 of 1 | UMM 0.31.1, Harmony 2.3.1.1 | CallOfTheWild > CraftMagicItems > KingmakerGunslinger > ZFavoredClass | `eaae583afab2` | `3a6861802e2f` | restored, verified, lease completed |
 | `20270101T063023Z-umm-0.31.1-supplement-baseline` | FAIL, 0 of 4 | UMM 0.31.1, Harmony 2.3.1.1 | CallOfTheWild > CraftMagicItemsSupplement > KingmakerGunslinger > ZFavoredClass | `eaae583afab2` | `3a6861802e2f` | restored, verified, lease completed |
 
 ### Identities
 
-- DATA candidate `edcae03f4`: package `60b0dd358cedb3396ef1003783d73cd4cbe57457a8ac24dc5efbcc6d768c0b69`, DLL `35f534f359e64b76cafa6eb4a62d27c64fc9e27a6aedf830e1f2ce2f5497ee8d`.
-- Test harness on DATA: `eb2e7c55ff36` (no-crafting-mod, supplement-weapons, supplement-operations, supplement-failures, supplement-neighbors, supplement-modules, supplement-saved, supplement-clicks, cmi-bugfixes); `0b0f81a00229` (supplement-menu, supplement-fighter); `52b55ea7faaa` (crafted-weapons-cotw, supplement-switch, older-release-read, older-release-read-supplement).
+- DATA candidate `8e38c5991`: package `db16384c97b78d4b1fde4f01dcb50854839780744e56f4e5d94f0feffe644bf6`, DLL `9112b26234f1c57e7599650d24d7917157f4c20c80f0e87608ebdb7264f8fe98`. After the build, and before any session, a mistaken command of the developer overwrote the package file. It was assembled again with the repository's package tool from the build's own staged files; its SHA-256 equals the one in the build's receipt.
+- Test harness on DATA: .
 - The laptop built the product itself for each run; its package and DLL hashes are in the extracts.
 - Supplement 2.0: archive `3d1343ffa8d3cea653fdb8f8f2a4992141514e3f348621400910826f171abdb9` (167,830 bytes), DLL `9e11c57215ea2cd027b6983e00ff6506b4f135b8699f1e08a548f2e110f01d9f`, module version ID `5d7629a9-8a07-4052-8201-4144da35dd0c`.
 - Craft Magic Items 2.1.0: on DATA `f7c06f32f18932e67bd8e36fa380bf593ec1e88a262c9f9ddb0812bc1d8b209a`, module version ID `7037fb10-06b7-47b8-8334-2127f6eccdb0`. The laptop has another build of 2.1.0, `4ae2da61470350b31beef162717a604c9ccd322f66193917944ea4a9596e392d`, module version ID `0044a45b-3bca-439e-86c5-a6aa4d42855e`.
@@ -352,7 +340,7 @@ extracts have them in full, with the sources' own hashes. The order is the order
 
 ### Offline checks (DATA)
 
-- Complete domain suite on the product code of `edcae03f4`: 3,645 registered, 0 failed, 1 not applicable (symbolic link), 157.2 s. The sealed v0.0.222 source check refuses any unreleased branch, so the suite ran without it; the candidate build passed its development form.
+- Complete domain suite on the product code of `8e38c5991`: 3,645 registered, 0 failed, 1 not applicable (symbolic link), 134.2 s. The sealed v0.0.222 source check refuses any unreleased branch, so the suite ran without it; the candidate build passed its development form.
 - Focused gates, each exit 0: `craft-magic-items` (29), `gun-chemist` (92), `eastern-weapons` (18), `elven-branched-spear` (30), `fighter-firearms` (5).
 - Loader safety tests: 339 passed, 0 failed.
 
@@ -363,30 +351,30 @@ extracts have them in full, with the sources' own hashes. The order is the order
 | C01 | One active, error-free provider: folder, version, file hash, module version ID and the entry method that ran. The staged Supplement is the complete recorded distribution | N: all S and O sessions | OPEN | OPEN | |
 | C02 | Provider accepted; same catalog as with O; support returns after the mod is switched off and on, twice. v0.0.222 had none of it | N: S2, baseline | OPEN | not applicable | |
 | C03 | O crafts, saves and reloads. T: named weapons work, no crafting support exists and nothing of it is logged | N: O1-O4, O6-O9, T1, T2 | not applicable | OPEN | Two older failures of T, below |
-| C04 | One graph after repeated finalization. A foreign entry under one of this mod's weapon types stops the support, stays, and nothing of this mod is left behind; without it the next attempt is complete. A provider off at the start, reported as failed, or with a changed window. If a member that the guard needs is missing or there twice, only the operations that need it stop, and the reason is shown | N: S2, S5, O2; D | OPEN | OPEN | |
+| C04 | One graph after repeated finalization. A foreign entry under one of this mod's weapon types stops the support, stays, and nothing of this mod is left behind; without it the next attempt is complete. A provider off at the start, reported as failed, or with a changed window. If a member that the guard needs is missing or there twice, only the operations that need it stop, and the reason is shown | N: S2, S5, O2; D | OPEN | OPEN | The crafting mod itself is not altered: this mod's lookup is made not to find the member. Two members were tried as present twice. Four were not tried at all (`IsPlayerInCapital`, `LastUpdated`, `LastMessage`, `GetBondedItemComponentForCaster`) |
 | C05 | +2 initiative for original, copy and second copy, each with its own wielder; after a restart, a new look and as a longsword | N: S1, S3, T1, O3, O4, O7 | OPEN | OPEN | |
 | C06 | Nothing from a miss or an ordinary hit; +1 AC after a critical hit; over after its round; the same with a new look and as a longsword | N: S1, S3, T1, O3, O4, O7 | OPEN | OPEN | |
 | C07 | +1 AC in one hand, gone in two; +2 damage in two hands from its own feature, 0 in one; also beside a wakizashi. A longsword has no one-handed katana penalty | N: S1, S3, T1, O3, O4, O7 | OPEN | OPEN | |
 | C08 | Cleave reaches one more neighbor with original and copy; with Greater Cleave every neighbor and no more. Force damage is one packet of 1 to 6, once a round. A Mountain-Sunder finished before a save does both after the restart | N: S1, S8, T1, O3, O4, O7, O8 | OPEN | OPEN | |
-| C09 | Definitions and an untouched twin do not change. Bonus off in another weapon set and while a form puts the weapon away, back after it. Unfixed Form, the Heirloom traits and an upgraded longspear behave like their originals. Valid IDs of crafted copies count as the named weapon, damaged ones do not, and the ability of a weapon in hand follows that | N: S1, S8, T1, O3, O4, O7 | OPEN | OPEN | |
+| C09 | Definitions and an untouched twin do not change. Bonus off in another weapon set and while a form puts the weapon away, back after it. Unfixed Form, the Heirloom traits and an upgraded longspear behave like their originals. Valid IDs of crafted copies count as the named weapon, damaged ones do not, and the ability of a worn weapon follows that | N: S1, S8, T1, O3, O4, O7, O8 | OPEN | OPEN | For six damaged IDs the worn weapon is made by the test, because the crafting mod's own pattern hangs on them |
 | C10 | The window lists Pistol, Musket and Blunderbuss as new firearms. A Pistol was ordered there, worked on by ordinary days and rests, and delivered for the shown price. A new Musket or Blunderbuss was only listed, not ordered. An owned Advanced Rifle can be upgraded, neither it nor the Advanced Revolver made. Named weapons can only be upgraded. Made without the menu, a named or advanced weapon is refused at the handover and nothing changes | N: S2, S4, S5, S7, S9, O1, O2, O3, O6, O9; D | OPEN | OPEN | |
 | C11 | Ammunition batches from the window, at once and timed; a cancelled one refunded; an older project moved to target 5 once. Ordered with real clicks; an order that fails returns its price and the next one works | N: S2, S4, S9, O1, O6, O9; D | OPEN | OPEN | |
 | C12 | Reliable costs what the window says, and a natural 1 does not break the copy. Refused on a non-firearm. None of the three internal marks in the tooltip | N: S1, S4, O1, O6 | OPEN | OPEN | |
 | C13 | Battered owner and scrap price kept through two upgrades; one condition worse in other hands. Misfire breaks the copy, an upgrade leaves it Broken, reload and repair work, it fires | N: S1, S4, O1, O3, O4, O7 | OPEN | OPEN | |
-| C14 | A gun is offered only its own type's looks. Free; round, infusion, condition, owner and qualities unchanged; after a restart the donor's exact model and picture in the bag, in the hand and in an attack, one model at a time. The saved pistol and katana themselves were opened in the inventory before the save and after the restart | N: S1, S4, S8 | OPEN | not applicable | [Pictures](evidence/cmi-supplement/new-looks.jpg) of the same test on the code of the last review (`20270101T070518Z`), pistol above, katana below: ordinary look, new look, attack, then turned. They support the presentation only |
-| C15 | Gun to gun keeps round, infusion, condition and owner. Refused before payment: a cartridge that does not fit, and a loaded, broken or battered gun into another kind of weapon. Reliable and Seeking left off and named in the preview. Converted weapons fight like weapons that were always of that type. Wayfarer's Oath became a Pistol, a Musket and a Blunderbuss and kept its name, note and ability | N: S1, S4, S8 | OPEN | not applicable | The price of changing families is the owner's decision |
-| C16 | Errors thrown at each point inside the crafting mod's own paid button, conversion window and timed work: before delivery everything is back exactly and no success is reported; after delivery the item stays, paid and reported once. If putting the original back fails as well, item, slot, bond, gold and project are as the message says, also after another try or a cancellation. An unclear record is refused before payment | N: S5, O2; D | OPEN | OPEN | |
+| C14 | A gun is offered only its own type's looks. Free; round, infusion, condition, owner and qualities unchanged; after a restart the donor's exact model and picture in the bag, in the hand and in an attack, one model at a time. A saved pistol and katana were opened in the inventory before the save and after the restart | N: S1, S4, S8 | OPEN | not applicable | Two pairs made in the same way: inventory pictures of the pair of S8, hand and attack of the pair of S1. [Pictures](evidence/cmi-supplement/new-looks.jpg) of the same test on the code of the last review (`20270101T070518Z`), pistol above, katana below: ordinary look, new look, attack, then turned. They support the presentation only |
+| C15 | Gun to gun keeps round, infusion, condition and owner. Refused before payment: a cartridge that does not fit, and a loaded, broken or battered gun into another kind of weapon. Reliable and Seeking left off and named in the preview. Converted weapons fight like weapons that were always of that type. Wayfarer's Oath became a Pistol, a Musket and a Blunderbuss and kept its name, note and ability. Every named weapon stayed upgradeable after a new look and a new type. A pistol in the off hand becomes a musket in the main hand | N: S1, S4, S8 | OPEN | not applicable | The price of changing families is the owner's decision |
+| C16 | Errors thrown at each point inside the crafting mod's own paid button, conversion window and timed work: before delivery everything is back exactly and no success is reported; after delivery the item stays, paid and reported once. If putting the original back fails as well, item, slot, bond, gold and project are as the message says, also after another try or a cancellation. An unclear record, and a bonded weapon out of reach, are refused before payment | N: S4, S5, O1, O2; D | OPEN | OPEN | With a failed undo the sessions end only in "put back" and "in the inventory". "Could not be replaced cleanly" is reached with a forced answer, "could not be put back" only in the domain test |
 | C17 | Copies, looks, a reforged katana, a paid infusion, a repaired pistol and waiting projects are right in a fresh process. From a v0.0.222 save the copies give their bonuses; its project for a stashed pistol waits, takes no other pistol, and pays back its price | N: S1, S3, S4, S5, S8, OR, SR, O1-O4, O7, O8 | OPEN | OPEN | |
-| C18 | Every copy counts as owned in bag, stash and weapon set; an unrelated one does not; the recorded recovery still refuses. An upgraded Moonlit Fork taken, lost, kept or put back is never placed a second time in either Hodag Lair chest | N: S1, S4, O1, O3, O4, O7; D | OPEN | OPEN | |
+| C18 | Every copy counts as owned in bag, stash and weapon set; an unrelated one does not; the recorded recovery still refuses. An upgraded Moonlit Fork taken, lost, kept or put back is never placed a second time in either Hodag Lair chest | N: S1, S4, S8, O1, O3, O4, O7; D | OPEN | OPEN | |
 | C19 | Longsword, armor, shield, and scrolls of two of this mod's spells made normally. With Gunslinger, Eastern Weapons or Elven Branched Spears off, only that module's new items are missing, also after a restart | N: S1, S4, S7, O1, O3, O4, O7; D | OPEN | OPEN | With O only Eastern Weapons was switched off |
 | C20 | A save from O works with S. On a disposable fixture the Supplement's bulk removal takes only what it made, also from the hand and from another weapon set, ends and refunds the project of the weapon in hand, and leaves nothing pointing at a removed item. Other items and the recorded recovery stay | N: S1, S3, SR | OPEN | not applicable | X (1.2.1 Test Copy) was not available: NOT RUN |
 | C21 | Gates, suite and sessions above | D, N | PARTIAL | PARTIAL | Independent review |
 | C22 | Every session restored and verified | N: all | PARTIAL | PARTIAL | Review and remote handoff |
-| C23 | Nothing from an ordinary hit; +1 AC after an opportunity hit; it lasts through the turns of others and ends when the wielder's own next turn starts, like an effect of the game itself; the same with a new look and as a longspear | N: S1, S3, S8, T1, O3, O4, O7, O8 | OPEN | OPEN | |
+| C23 | Nothing from an ordinary hit; +1 AC after an opportunity hit; it lasts through the turns of others and ends when the wielder's own turn in the next round starts, like an effect of 6 s of the game itself, in both turn orders; also as a longspear. With a new look it is there 4 s after the hit and gone after 7 s | N: S1, S3, S8, T1, O3, O4, O7, O8 | OPEN | OPEN | Won in real time just before the fight changes to turns, or in a round before the wielder's own turn, the bonus lasts one turn longer than its description says, also with the unmodified weapon |
 | C24 | Of two pistols, both loaded, only the chosen one is replaced, in its place, also when hands or the off-hand choice change between order and delivery, or when it was broken. The other keeps its round and condition. Both loads are the same before the save, after the restart and after the work, like those of a pair that nobody touches. Each then fires and reloads by itself. A project whose pistol is missing waits without owed days | N: S4, S5, O1, O2 | OPEN | OPEN | |
-| C25 | Lead, Flare and Dragon's Breath stay loaded through every operation and are fired from upgraded, restyled and reforged guns. No recipe and no resale for the two cartridges | N: S4, S6, S10, O1, O3 | OPEN | OPEN | |
-| C26 | An infusion that a level 12 Gun Chemist paid for, with and without Blinding Bomb and a bomb ring, is the same record with the same deadline after each operation, and a hit, a miss and a misfire spend it once like the untouched gun. The oldest record format is kept. One that runs out is gone and its round stays. Paid for by one character, then upgraded, saved and loaded, it is fired once by another with the dice, bonus and gear that were paid for | N: S4, S8, O1, O8 | OPEN | OPEN | |
-| C27 | Fighter training, Gloves of Dueling, Gun Training and Snap Shot work with upgraded and reforged guns; nothing of it on a crossbow. A weapon made from a gun follows its new type. A trained and an untrained Fighter with the same infusion and cartridge differ only in the weapon's own attack and damage | N: S4, S6, S10, O3, O4, O7 | OPEN | OPEN | |
+| C25 | Lead and Flare stay loaded through every operation and are fired from upgraded, restyled and reforged guns. Dragon's Breath stays loaded through an upgrade at once and by work, and is fired as a cone. No recipe and no resale for the two cartridges | N: S4, S6, O1, O3 | OPEN | OPEN | The Supplement has no other look for a musket or a blunderbuss |
+| C26 | An infusion that a level 12 Gun Chemist paid for, with and without Blinding Bomb and a bomb ring, is the same record with the same deadline after each operation, and a hit, a miss and a misfire spend it once like the untouched gun. Three paid in one round count against the uses, and a shot takes that round's one infused shot. The oldest record format is kept. One that runs out is gone and its round stays. Paid for by one character, then upgraded, saved and loaded, it is fired once by another with the dice, bonus and gear that were paid for | N: S4, S8, O1, O8 | OPEN | OPEN | With Blinding Bomb only a hit was compared, and with reforged guns only that the round is spent once |
+| C27 | Fighter training, Gloves of Dueling, Gun Training and Snap Shot work with upgraded and reforged guns; nothing of it on a crossbow. A weapon made from a gun follows its new type. A trained and an untrained Fighter with the same infusion and cartridge differ only in the weapon's own attack and damage | N: S4, S6, O3, O4, O7 | OPEN | OPEN | |
 
 ### The two older failures of T
 
@@ -397,7 +385,7 @@ times differ. So this change did not cause them. They are not repaired here.
 
 ### Failed and replaced runs
 
-Nothing here is a result for the final code, except five launches of S6. The records stay in the evidence folder, and extracts of the runs on `7af94fca6` and later are in
+Nothing here is a result for the final code. The records stay in the evidence folder, and extracts of the runs on `7af94fca6` and later are in
 [`docs/evidence/cmi-supplement/`](evidence/cmi-supplement/).
 
 | Record | Code | What failed |
@@ -427,9 +415,16 @@ Nothing here is a result for the final code, except five launches of S6. The rec
 | `20270101T201350Z-umm-0.31.1-supplement-failures` | `3e5641c3b` | Passed. Replaced, because the next row changed the product |
 | `20270101T212108Z-umm-0.31.1-supplement-clicks` (0 of 1) | `3e5641c3b` | A defect in the product, repaired: a failed ammunition order removed this mod's entries. The rest were mistakes in the test |
 | `20270101T212430Z-umm-0.31.1-supplement-saved` (2 of 3) | `3e5641c3b` | The turns of the next-turn check started at different moments |
-| `20270101T231219Z-umm-0.31.1-supplement-neighbors` (S6, 5 of 6) | `edcae03f4` | One launch, `reforged-guns-fighter`: a mistake in the test, repeated as S10. The others are results |
+| `20270101T231219Z-umm-0.31.1-supplement-neighbors` (S6, 5 of 6) | `edcae03f4` | One launch, `reforged-guns-fighter`: a mistake in the test |
 | `20270101T233824Z-umm-0.31.1-supplement-menu` (2 of 3) | `edcae03f4` | The third launch ended after 13 s, before any mod was loaded: Windows could not load the game's own `steam_api64.dll` at that moment. No check had run. The session was repeated |
 | `20270101T235231Z-umm-0.31.1-supplement-fighter` (0 of 1) | `edcae03f4` | The same mistake again in a second place: the cartridge had also dazzled the waiting shooter |
+| `20270101T215414Z` to `20270102T002603Z` (S1 to S5, S7 to S9, T1, O6, O7, OR, SR and the repeated menu, switch and fighter sessions) and laptop 53205322507 (`crafted-clicks`), 53214898968 (`crafted-saved`) | `edcae03f4` | Passed. Replaced, because the independent check before round 3 found the defects repaired in `8e38c5991`. None of these sessions had shown them |
+| Laptop 53129641477 `alone` (kmtest `test-failed`, 9 of 11) | `6250669e5` | The two older failures, as above. Repeated on the final code as T2 |
+| Laptop 53220910598 `crafted-weapons-neighbors` (kmtest `test-failed`, 4 of 5) | `7fe9c77dd` | `upgraded-guns-fighter`: turn-based mode is on by default on the laptop, and the test runner switched it off for other tests only. The game then stood still in its menu mode. That a tutorial window opened it is a conclusion from the code; the log does not say so |
+| Laptop 53232694689 `crafted-operations` (kmtest `test-failed`, 5 of 6) | `4b8525987` | `further-changes`: the test ordered the bonding ritual with a caster level that the crafting mod does not use, so the ritual never ended |
+| Laptop 53248079469 `crafted-failures` (kmtest `test-failed`, 4 of 5) | `f494b4a9a` | `changed-provider`: the test expected one line a rest where two paid pistol projects wait with the same words |
+| Laptop 53261529811 `crafted-saved` (kmtest `test-failed`, 0 of 2) | `f494b4a9a` | The test fired a shot before saving and took only the shooter and the target out of the fight; the game does not save while another party member is still in it. Nothing was saved, so the second launch did not start |
+| Laptop 53293618070 `crafted-saved` (kmtest `test-failed`, 1 of 2) | `47551c7f5` | `craftedNextTurn`: the target happened to act before the wielders, and the test took their turn in the same round for the turn in which the bonus must end. Original, copy and the game's own effect of 6 s behaved alike. Both turn orders are now played |
 
 ### Found and repaired
 
@@ -469,5 +464,5 @@ Found by an independent check before review round 3 and repaired in `8e38c5991`:
 - A firearm that was dropped, saved, reloaded and picked up again may not be recognized by its project. Cancel the project for a refund.
 - The Supplement can turn a gun into any other weapon and back for the plain price of the new type. This change keeps that rule; it is the owner's decision.
 - v0.0.222 itself dropped a paid infusion during an upgrade. This version cannot bring back one that is already gone.
-- Boughkeeper's bonus ends by the game's clock. If it was won in real time just before the fight changed to turns, it may last one turn longer. The unmodified weapon does the same.
+- Boughkeeper's bonus ends by the game's clock. If it was won in real time just before the fight changed to turns, it may last one turn longer. Won in a round before the wielder's own turn, it also outlasts that turn, because all turns of a round start at the same moment of that clock. The unmodified weapon and the game's own effects of 6 s do the same; its description says "until the start of your next turn".
 - If an upgrade fails and the original does not fit back into its slot, it is in the inventory, no longer equipped. If it cannot be put back at all, only a message says so.
