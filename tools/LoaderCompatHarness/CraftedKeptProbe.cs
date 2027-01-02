@@ -127,7 +127,8 @@ namespace KmgLoaderCompatHarness
                     Game.Instance.IsPaused = true;
                     main.Stats.AdditionalAttackBonus.BaseValue -= 60;
                     observer.Shooters.Remove(main);
-                    foreach (UnitEntityData one in new[] { main, mark }) { one.Commands.InterruptAll(true); one.CombatState.LeaveCombat(); }
+                    // The whole party joined this fight, and the game does not save while one of them is still in it.
+                    foreach (UnitEntityData one in Game.Instance.State.Units.Where(value => value.IsInCombat).ToList()) { one.Commands.InterruptAll(true); one.CombatState.LeaveCombat(); }
                     TakeAway(mark);
                     Game.Instance.Player.UpdateIsInCombat();
                     EmptyHands(main);
@@ -201,6 +202,7 @@ namespace KmgLoaderCompatHarness
             }
             arcana.BaseValue = skill;
             Game.Instance.IsPaused = true;
+            Expect(Game.Instance.SaveManager.IsSaveAllowed(), "the game does not allow saving now; party in combat: " + Game.Instance.Player.IsInCombat);
             state["allowance"] = Allowance(main);
             state["money"] = Game.Instance.Player.Money;
             state["clock"] = Game.Instance.TimeController.GameTime.Ticks;
