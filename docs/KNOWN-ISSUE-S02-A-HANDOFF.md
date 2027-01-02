@@ -13,8 +13,8 @@ and attacks unarmed. The game does this without this mod as well. Switch to anot
 - **Ownership at intake** (31 December 2026, `master` at `bfa1090a6`): the open drafts were #303, #329 and #331. #329 (performance) has landed since, as
   v0.0.223. It changed two files of this branch: one accepted version number in
   `Invoke-LoaderCompatSession.ps1`, and some lines of `Test-LoaderCompatSafety.ps1`. Both changes are merged here, and neither concerns weapons or forms.
-- **Ownership at handoff** (1 January 2027, 21:42, `master` at `2b7528ee5`): the open drafts of others were #303 (`664ef57df`), #331 (`3e0ad71f6`), #341 (`ed3ec0500`), #349 (`fbd26cbd3`, Broken
-  penalties for early firearms), #350 (`b65958930`, starting firearm choice) and #351 (`d56f29362`, double-barreled firearms); the drafts of this mission were #332 to #339, #342 to #345, #347 and #348.
+- **Ownership at handoff** (1 January 2027, 23:59, `master` at `2b7528ee5`): the open drafts of others were #303 (`664ef57df`), #331 (`f494b4a9a`), #341 (`ed3ec0500`), #349 (`7416204a1`, Broken
+  penalties for early firearms), #350 (`6c89e3fb9`, starting firearm choice), #351 to #353 (`7ac18dae5`, `181a2a196`, `3bf2910d3`, double-barreled firearms), #354 (`af082c09d`, range increments and Deadeye) and #355 (`ef83a1dd7`, Signature Deed); the drafts of this mission were #332 to #339, #342 to #345, #347 and #348.
   Shared files, all of them test tools: `HarnessRunner.cs` with #303 and #341; `Invoke-LoaderCompatSession.ps1`, `LoaderCompat.Common.ps1` and
   `Test-LoaderCompatSafety.ps1` with #331 and #341. #341 (Stolen Lands Fixes)
   concerns that mod's load order, Daze and options; its code and documents do not touch forms or weapon slots.
@@ -81,17 +81,20 @@ The purpose is part of the package's admission: the runner refuses a development
 
 - `withoutProduct` has to be `true` or `false`; anything else is refused. With `true`, the session may name no other mods and no product scenario, and may use only steps that use the game's own types.
 - The game gets no other argument than a language. It takes the last request that it is given, so a second one could have named another save.
+- No step may be one that is expected to fail. The test mod reports such a step as done, so a save that timed out would look finished.
+- No two saves may have the same label, also not in another case: Windows does not tell `KMGFORM1` from `kmgform1` in a file name.
 - A starting save has to be listed with its SHA-256. The one listed save, `KMCS_AFTER_NORMAL_012_MODONLY.zks`, contains none of the 8,035 identifiers in the mod's manifest.
 
 While the session runs:
 
 - A launch passes only if the test mod was the one active mod. Any other mod, or a missing report, fails it.
-- A save that the session wrote is loaded only if its writer is confirmed: that launch had no problem, only the test mod was active, its own report says that the save was completed, and the file is
-  still the same by SHA-256. Otherwise the next launch does not start, even if the file is there.
+- A save that the session wrote is loaded only if its writer is confirmed: that launch had no problem, only the test mod was active, its own report says that the save was completed
+  and names no failure, expected or not, and the file is still the same by SHA-256. The label has to match exactly. A later launch that was to write the same label in any case takes the
+  earlier confirmation away, even if it is not confirmed itself. Otherwise the next launch does not start, even if the file is there.
 
-43 named offline checks cover this. The check of the writer was also given the records of four real runs on DATA. It releases the save of the two that ran without the mod and
-withholds the save of the two in which the mod had been loaded by mistake (`20261231T205003Z`, `20261231T221027Z`); those two readers would not start any more. In round 2, before these two
-checks, the three sessions above passed with the language as their only argument, and every one of their launches reported the right mods. The option takes the mod out of the disposable game copy and never touches an existing player save.
+52 named offline checks cover this, among them a confirmed writer followed by an unconfirmed one whose label differs only in case, and a fresh file with a passed report whose save had timed out as expected. The check of the writer was also given the records of four real runs on DATA. It releases the save of the two that ran without the mod and
+withholds the save of the two in which the mod had been loaded by mistake (`20261231T205003Z`, `20261231T221027Z`); those two readers would not start any more. With the final runner the session without the mod was run once more on the old laptop (job 53244765758, `20270102T045155Z`): pass, 123 s, 114 s, 119 s; its second launch loaded the save of the first, whose writer was confirmed.
+In round 2, before these checks, the three sessions above passed with the language as their only argument, and every one of their launches reported the right mods. The option takes the mod out of the disposable game copy and never touches an existing player save.
 
 **Earlier runs, kept as they were.** None of them decides anything above.
 
