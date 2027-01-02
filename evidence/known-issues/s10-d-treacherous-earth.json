@@ -1776,8 +1776,5203 @@
     }
    ]
   },
-  "after": {
-   "what": "Old laptop. This branch.",
+  "round2": {
+   "what": "Old laptop. This branch: created and retrained Oread, and a setup broken off on purpose.",
+   "kmtestRun": "53231182976",
+   "run": "20270102T022316Z-umm-0.32.4-oread-treacherous-earth",
+   "session": "oread-treacherous-earth",
+   "machine": "old laptop",
+   "summarySha256": "8b883ee7054df06279a73bbc9702709b3c51217749f2e24053e04fe92b6646eb",
+   "package": {
+    "mode": "development",
+    "version": "0.0.223",
+    "producerCommit": "b95d621bec8f3a1b44b480dbefe12e306effa411",
+    "packageSha256": "e3d3f5b3eebbf9cf1f5e737bd8b0425a0dfa843909edaab3f5fbee29d89c2f4d",
+    "dllSha256": "55fe0a389c85b9ec3007b396d9e2bee62c3aa7946cc12702bebc02f966f5a07a"
+   },
+   "loader": "umm-0.32.4",
+   "mods": {
+    "KingmakerGunslinger": {
+     "dllSha256": "55fe0a389c85b9ec3007b396d9e2bee62c3aa7946cc12702bebc02f966f5a07a"
+    },
+    "KmgLoaderCompatHarness": {
+     "dllSha256": "9bc6f417fd4069f55bbb0d7652aac242de28e96bb194f1fbffa87f533ae12597"
+    }
+   },
+   "result": "pass",
+   "restoration": {
+    "transactionSucceeded": true,
+    "registryRestored": true,
+    "ownerIntegrity": "verified",
+    "ownerSaveFiles": 118,
+    "ownerSavesUnchanged": true,
+    "ownerInstallUnchanged": true,
+    "registry": {
+     "status": "verified",
+     "sha256Before": "a440f5e6a144be615cd0596b85f338c2c732b16b3e63a16f0854e884089d19c5",
+     "sha256After": "a440f5e6a144be615cd0596b85f338c2c732b16b3e63a16f0854e884089d19c5"
+    }
+   },
+   "launches": [
+    {
+     "label": "01-oread-broken-off",
+     "seconds": 94,
+     "verdict": "PASS",
+     "problems": [],
+     "harness": "passed",
+     "log": {
+      "present": [
+       "[blueprints][initialize.complete] x1"
+      ],
+      "absent": [
+       "[initialize.root-cause] x0",
+       "[initialize.failed] x0"
+      ],
+      "once": []
+     },
+     "activeMods": [
+      "KingmakerGunslinger 0.0.223",
+      "KmgLoaderCompatHarness 0.1.0"
+     ],
+     "harnessResultSha256": "7220b6a028a7c57964fe5e177e880d0efbdacdb5ef1274974884586732e719ae",
+     "steps": [
+      {
+       "step": "expectMods(KingmakerGunslinger,KmgLoaderCompatHarness)",
+       "label": null,
+       "status": "Done",
+       "failure": null
+      },
+      {
+       "step": "kmgDeedLifecycle[oreadTreacherousBroken](oreadTreacherousSetup)",
+       "label": null,
+       "status": "Done",
+       "failure": null
+      },
+      {
+       "step": "kmgDeedLifecycle[oreadTreacherousAfterFault](oreadTreacherousAfterFault)",
+       "label": null,
+       "status": "Done",
+       "failure": null
+      }
+     ],
+     "observations": {
+      "conditions": {},
+      "modsWithLoadErrors": [],
+      "kmgDeedLifecycle_oreadTreacherousBroken": {
+       "screenshots": [],
+       "script": "oreadTreacherousSetup",
+       "gameMode": "Default",
+       "turnBasedSetting": true,
+       "oread": {
+        "intoOread": {
+         "preconditions": {
+          "inCombat": false,
+          "screenPresent": true,
+          "screenShown": false,
+          "controllerOpen": false,
+          "raceKnown": true
+         },
+         "levelBefore": 1,
+         "experienceBefore": 0,
+         "experienceRaisedTo": null,
+         "preparation": {
+          "mode": "Respec",
+          "favoredClassSelectionOpen": false,
+          "picks": [
+           {
+            "selection": "e115e1e0a17a4aceb001000000000002",
+            "feature": "e115e1e0a17a4aceb001000000000008",
+            "param": null,
+            "selectionPresent": true,
+            "offered": true,
+            "selected": true
+           },
+           {
+            "selection": "e117e1e0a17a4acec001000000000004",
+            "feature": "e117e1e0a17a4acec001000000000014",
+            "param": null,
+            "selectionPresent": true,
+            "offered": true,
+            "selected": true
+           },
+           {
+            "selection": "e117e1e0a17a4acec001000000000005",
+            "feature": "e117e1e0a17a4acec001000000000015",
+            "param": null,
+            "selectionPresent": true,
+            "offered": true,
+            "selected": true
+           },
+           {
+            "selection": "e117e1e0a17a4acec001000000000006",
+            "feature": "e117e1e0a17a4acec001000000000031",
+            "param": null,
+            "selectionPresent": true,
+            "offered": true,
+            "selected": true
+           }
+          ],
+          "filled": {
+           "skillPointsRemaining": 0,
+           "attributePoints": 0,
+           "resolved": [
+            "Alignment=TrueNeutral",
+            "KMG_MostlyHuman_Oread_Selection=KMG_MostlyHuman_Oread_Standard",
+            "BasicFeatSelection=CombatCasting",
+            "FighterFeatSelection=ShieldedCaster"
+           ]
+          },
+          "complete": true
+         },
+         "nativeDrive": {
+          "mode": "Respec",
+          "complete": true
+         },
+         "invoked": true,
+         "committed": true,
+         "callbacks": 1,
+         "sameCharacter": true,
+         "replacedUnitObject": false,
+         "classLevelAfter": 1,
+         "characterLevelAfter": 1
+        },
+        "oreadState": {
+         "unit": "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+         "race": "KMG_ElementalRaces_Oread_Race",
+         "raceGuid": "7ef60bcda0204429bf4859e2faa3cbf8",
+         "raceId": "Aasimar",
+         "racialFeatures": {
+          "KMG_ElementalRaces_Oread_AcidAffinity": 1,
+          "KMG_ElementalRaces_Oread_AcidResistance": 1,
+          "KMG_ElementalRaces_Oread_HeritageSelection": 1,
+          "KMG_ElementalRaces_Oread_Heritage_General": 1,
+          "KMG_ElementalRaces_Oread_Race": 1,
+          "KMG_ElementalRaces_Traits_Oread_ElementalAffinitySelection": 1,
+          "KMG_ElementalRaces_Traits_Oread_ElementalAffinity_Retain": 1,
+          "KMG_ElementalRaces_Traits_Oread_EnergyResistanceSelection": 1,
+          "KMG_ElementalRaces_Traits_Oread_EnergyResistance_Retain": 1,
+          "KMG_ElementalRaces_Traits_Oread_RacialSpellLikeAbilitySelection": 1,
+          "KMG_ElementalRaces_Traits_Oread_TreacherousEarth": 1,
+          "KMG_ElementalRaces_Traits_Oread_TreacherousEarth_Provider": 1
+         },
+         "treacherousAbility": 1,
+         "treacherousUses": 1,
+         "stoneFistAbility": 0,
+         "stoneFistUses": -1,
+         "treacherousChosen": 1,
+         "retainedChosen": 0,
+         "areas": 0
+        },
+        "interrupted": {
+         "silenced": 25,
+         "actingMeanwhile": 0
+        }
+       },
+       "silencedUnits": 25,
+       "buffEvents": [],
+       "attackRollsOnWatchedUnits": [],
+       "damageOnWatchedUnits": [],
+       "pausesLifted": 0,
+       "gameModeAtEnd": "Default",
+       "findings": [],
+       "endedBecause": "System.InvalidOperationException: injected fault after silencing\r\n  at KmgLoaderCompatHarness.DeedLifecycleProbe+<UseTreacherous>d__1641.MoveNext () [0x001b8] in <1a374bc8e29046ad8321b2780f6f4f57>:0 \r\n  at KmgLoaderCompatHarness.DeedLifecycleProbe+<OreadTreacherousSetup>d__1639.MoveNext () [0x00386] in <1a374bc8e29046ad8321b2780f6f4f57>:0 \r\n  at KmgLoaderCompatHarness.DeedLifecycleProbe.Step () [0x02ffb] in <1a374bc8e29046ad8321b2780f6f4f57>:0 ",
+       "turnBasedCombat": false,
+       "termination": {
+        "step": "1|kmgDeedLifecycle_oreadTreacherousBroken",
+        "testFailure": "System.InvalidOperationException: injected fault after silencing\r\n  at KmgLoaderCompatHarness.DeedLifecycleProbe+<UseTreacherous>d__1641.MoveNext () [0x001b8] in <1a374bc8e29046ad8321b2780f6f4f57>:0 \r\n  at KmgLoaderCompatHarness.DeedLifecycleProbe+<OreadTreacherousSetup>d__1639.MoveNext () [0x00386] in <1a374bc8e29046ad8321b2780f6f4f57>:0 \r\n  at KmgLoaderCompatHarness.DeedLifecycleProbe.Step () [0x02ffb] in <1a374bc8e29046ad8321b2780f6f4f57>:0 ",
+        "passed": false,
+        "isolationRestored": true,
+        "cleanupAttempted": [
+         "suspended script",
+         "what the script owns",
+         "magic circle scroll state",
+         "reporter repairs state",
+         "native projectile reader",
+         "projectile camera",
+         "event subscription",
+         "forced natural roll",
+         "pause",
+         "blueprint clone 1 of 1"
+        ],
+        "cleanupFailures": []
+       }
+      },
+      "kmgDeedLifecycle_oreadTreacherousAfterFault": {
+       "screenshots": [],
+       "script": "oreadTreacherousAfterFault",
+       "gameMode": "Pause",
+       "turnBasedSetting": false,
+       "afterFault": {
+        "silencedAtFault": 25,
+        "actingBefore": 25,
+        "actingNow": 25,
+        "stillSilent": [],
+        "spawnedAtFault": 1,
+        "spawnedLeft": []
+       },
+       "buffEvents": [],
+       "attackRollsOnWatchedUnits": [],
+       "damageOnWatchedUnits": [],
+       "pausesLifted": 0,
+       "gameModeAtEnd": "Pause",
+       "findings": [],
+       "endedBecause": "",
+       "turnBasedCombat": false,
+       "termination": {
+        "step": "2|kmgDeedLifecycle_oreadTreacherousAfterFault",
+        "testFailure": "",
+        "passed": true,
+        "isolationRestored": true,
+        "cleanupAttempted": [
+         "suspended script",
+         "what the script owns",
+         "magic circle scroll state",
+         "reporter repairs state",
+         "native projectile reader",
+         "projectile camera",
+         "event subscription",
+         "forced natural roll",
+         "pause"
+        ],
+        "cleanupFailures": []
+       }
+      }
+     }
+    },
+    {
+     "label": "02-oread",
+     "seconds": 119,
+     "verdict": "PASS",
+     "problems": [],
+     "harness": "passed",
+     "log": {
+      "present": [
+       "[blueprints][initialize.complete] x1"
+      ],
+      "absent": [
+       "[initialize.root-cause] x0",
+       "[initialize.failed] x0"
+      ],
+      "once": []
+     },
+     "activeMods": [
+      "KingmakerGunslinger 0.0.223",
+      "KmgLoaderCompatHarness 0.1.0"
+     ],
+     "harnessResultSha256": "3299dd39fc9b42038abb73a96d4054a0d70719bdc195a023e3e85a95ef3db635",
+     "steps": [
+      {
+       "step": "expectMods(KingmakerGunslinger,KmgLoaderCompatHarness)",
+       "label": null,
+       "status": "Done",
+       "failure": null
+      },
+      {
+       "step": "kmgDeedLifecycle[oreadTreacherousSetup](oreadTreacherousSetup)",
+       "label": null,
+       "status": "Done",
+       "failure": null
+      },
+      {
+       "step": "saveGame[kioread]",
+       "label": null,
+       "status": "Done",
+       "failure": null
+      }
+     ],
+     "observations": {
+      "conditions": {},
+      "modsWithLoadErrors": [],
+      "kmgDeedLifecycle_oreadTreacherousSetup": {
+       "screenshots": [],
+       "script": "oreadTreacherousSetup",
+       "gameMode": "Default",
+       "turnBasedSetting": false,
+       "oread": {
+        "intoAasimar": {
+         "preconditions": {
+          "inCombat": false,
+          "screenPresent": true,
+          "screenShown": false,
+          "controllerOpen": false,
+          "raceKnown": true
+         },
+         "levelBefore": 1,
+         "experienceBefore": 0,
+         "experienceRaisedTo": null,
+         "preparation": {
+          "mode": "Respec",
+          "favoredClassSelectionOpen": false,
+          "picks": [],
+          "filled": {
+           "skillPointsRemaining": 0,
+           "attributePoints": 0,
+           "resolved": [
+            "Alignment=TrueNeutral",
+            "AasimarHeritageSelection=AzataHeritage",
+            "BasicFeatSelection=CombatCasting",
+            "FighterFeatSelection=ShieldedCaster"
+           ]
+          },
+          "complete": true
+         },
+         "nativeDrive": {
+          "mode": "Respec",
+          "complete": true
+         },
+         "invoked": true,
+         "committed": true,
+         "callbacks": 1,
+         "sameCharacter": true,
+         "replacedUnitObject": false,
+         "classLevelAfter": 1,
+         "characterLevelAfter": 1
+        },
+        "aasimar": {
+         "unit": "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+         "race": "AasimarRace",
+         "raceGuid": "b7f02ba92b363064fb873963bec275ee",
+         "raceId": "Aasimar",
+         "racialFeatures": {},
+         "treacherousAbility": 0,
+         "treacherousUses": -1,
+         "stoneFistAbility": 0,
+         "stoneFistUses": -1,
+         "treacherousChosen": 0,
+         "retainedChosen": 0,
+         "areas": 0
+        },
+        "aasimarPrerequisites": {
+         "FeatureWingsAngel needs AasimarRace": true,
+         "KMG_ElementalRaces_Feats_ElementalStrike needs KMG_ElementalRaces_Oread_Race": false
+        },
+        "intoOread": {
+         "preconditions": {
+          "inCombat": false,
+          "screenPresent": true,
+          "screenShown": false,
+          "controllerOpen": false,
+          "raceKnown": true
+         },
+         "levelBefore": 1,
+         "experienceBefore": 0,
+         "experienceRaisedTo": null,
+         "preparation": {
+          "mode": "Respec",
+          "favoredClassSelectionOpen": false,
+          "picks": [
+           {
+            "selection": "e115e1e0a17a4aceb001000000000002",
+            "feature": "e115e1e0a17a4aceb001000000000008",
+            "param": null,
+            "selectionPresent": true,
+            "offered": true,
+            "selected": true
+           },
+           {
+            "selection": "e117e1e0a17a4acec001000000000004",
+            "feature": "e117e1e0a17a4acec001000000000014",
+            "param": null,
+            "selectionPresent": true,
+            "offered": true,
+            "selected": true
+           },
+           {
+            "selection": "e117e1e0a17a4acec001000000000005",
+            "feature": "e117e1e0a17a4acec001000000000015",
+            "param": null,
+            "selectionPresent": true,
+            "offered": true,
+            "selected": true
+           },
+           {
+            "selection": "e117e1e0a17a4acec001000000000006",
+            "feature": "e117e1e0a17a4acec001000000000031",
+            "param": null,
+            "selectionPresent": true,
+            "offered": true,
+            "selected": true
+           }
+          ],
+          "filled": {
+           "skillPointsRemaining": 0,
+           "attributePoints": 0,
+           "resolved": [
+            "Alignment=TrueNeutral",
+            "KMG_MostlyHuman_Oread_Selection=KMG_MostlyHuman_Oread_Standard",
+            "BasicFeatSelection=CombatCasting",
+            "FighterFeatSelection=ShieldedCaster"
+           ]
+          },
+          "complete": true
+         },
+         "nativeDrive": {
+          "mode": "Respec",
+          "complete": true
+         },
+         "invoked": true,
+         "committed": true,
+         "callbacks": 1,
+         "sameCharacter": true,
+         "replacedUnitObject": false,
+         "classLevelAfter": 1,
+         "characterLevelAfter": 1
+        },
+        "oreadState": {
+         "unit": "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+         "race": "KMG_ElementalRaces_Oread_Race",
+         "raceGuid": "7ef60bcda0204429bf4859e2faa3cbf8",
+         "raceId": "Aasimar",
+         "racialFeatures": {
+          "KMG_ElementalRaces_Oread_AcidAffinity": 1,
+          "KMG_ElementalRaces_Oread_AcidResistance": 1,
+          "KMG_ElementalRaces_Oread_HeritageSelection": 1,
+          "KMG_ElementalRaces_Oread_Heritage_General": 1,
+          "KMG_ElementalRaces_Oread_Race": 1,
+          "KMG_ElementalRaces_Traits_Oread_ElementalAffinitySelection": 1,
+          "KMG_ElementalRaces_Traits_Oread_ElementalAffinity_Retain": 1,
+          "KMG_ElementalRaces_Traits_Oread_EnergyResistanceSelection": 1,
+          "KMG_ElementalRaces_Traits_Oread_EnergyResistance_Retain": 1,
+          "KMG_ElementalRaces_Traits_Oread_RacialSpellLikeAbilitySelection": 1,
+          "KMG_ElementalRaces_Traits_Oread_TreacherousEarth": 1,
+          "KMG_ElementalRaces_Traits_Oread_TreacherousEarth_Provider": 1
+         },
+         "treacherousAbility": 1,
+         "treacherousUses": 1,
+         "stoneFistAbility": 0,
+         "stoneFistUses": -1,
+         "treacherousChosen": 1,
+         "retainedChosen": 0,
+         "areas": 0
+        },
+        "wrongStatesSeen": {
+         "treacherousUses=0": [
+          "treacherousUses=0, expected 1"
+         ],
+         "stoneFistUses=1": [
+          "stoneFistUses=1, expected -1"
+         ],
+         "stoneFistAbility=1": [
+          "stoneFistAbility=1, expected 0"
+         ],
+         "treacherousAbility=2": [
+          "treacherousAbility=2, expected 1"
+         ],
+         "retainedChosen=1": [
+          "retainedChosen=1, expected 0"
+         ],
+         "areas=1": [
+          "areas=1, expected 0"
+         ]
+        },
+        "oreadPrerequisites": {
+         "FeatureWingsAngel needs AasimarRace": false,
+         "KMG_ElementalRaces_Feats_ElementalStrike needs KMG_ElementalRaces_Oread_Race": true
+        },
+        "creation": {
+         "mode": "CharGen",
+         "level": 1,
+         "racesOffered": [
+          "HumanRace",
+          "ElfRace",
+          "DwarfRace",
+          "GnomeRace",
+          "HalflingRace",
+          "HalfElfRace",
+          "HalfOrcRace",
+          "AasimarRace",
+          "TieflingRace",
+          "KMG_ElementalRaces_Ifrit_Race",
+          "KMG_ElementalRaces_Oread_Race",
+          "KMG_ElementalRaces_Sylph_Race",
+          "KMG_ElementalRaces_Undine_Race"
+         ],
+         "pages": [
+          "Portrait",
+          "Race",
+          "ClassInChargen",
+          "Determinator",
+          "Abilities"
+         ],
+         "choices": [
+          {
+           "page": "Determinator",
+           "selection": "KMG_ElementalRaces_Oread_HeritageSelection",
+           "named": true,
+           "offered": [
+            "KMG_ElementalRaces_Oread_Heritage_General",
+            "KMG_ElementalRaces_Oread_Heritage_Gemsoul",
+            "KMG_ElementalRaces_Oread_Heritage_Ironsoul"
+           ],
+           "chosen": "KMG_ElementalRaces_Oread_Heritage_General",
+           "taken": true
+          },
+          {
+           "page": "Determinator",
+           "selection": "KMG_ElementalRaces_Traits_Oread_EnergyResistanceSelection",
+           "named": true,
+           "offered": [
+            "KMG_ElementalRaces_Traits_Oread_EnergyResistance_Retain",
+            "KMG_ElementalRaces_Traits_Oread_GraniteSkin"
+           ],
+           "chosen": "KMG_ElementalRaces_Traits_Oread_EnergyResistance_Retain",
+           "taken": true
+          },
+          {
+           "page": "Determinator",
+           "selection": "KMG_ElementalRaces_Traits_Oread_ElementalAffinitySelection",
+           "named": true,
+           "offered": [
+            "KMG_ElementalRaces_Traits_Oread_ElementalAffinity_Retain",
+            "KMG_ElementalRaces_Traits_Oread_CrystallineForm",
+            "KMG_ElementalRaces_Traits_Oread_EarthInsight",
+            "KMG_ElementalRaces_Traits_Oread_StoneInTheBlood"
+           ],
+           "chosen": "KMG_ElementalRaces_Traits_Oread_ElementalAffinity_Retain",
+           "taken": true
+          },
+          {
+           "page": "Determinator",
+           "selection": "KMG_ElementalRaces_Traits_Oread_RacialSpellLikeAbilitySelection",
+           "named": true,
+           "offered": [
+            "KMG_ElementalRaces_Traits_Oread_RacialSpellLikeAbility_Retain",
+            "KMG_ElementalRaces_Traits_Oread_TreacherousEarth"
+           ],
+           "chosen": "KMG_ElementalRaces_Traits_Oread_TreacherousEarth",
+           "taken": true
+          },
+          {
+           "page": "Determinator",
+           "selection": "KMG_MostlyHuman_Oread_Selection",
+           "named": false,
+           "offered": [
+            "KMG_MostlyHuman_Oread_Standard",
+            "KMG_MostlyHuman_Oread_Trait"
+           ],
+           "chosen": "KMG_MostlyHuman_Oread_Standard",
+           "taken": true
+          },
+          {
+           "page": "Abilities",
+           "selection": "BasicFeatSelection",
+           "named": false,
+           "offered": [
+            "KMG_ElementalRaces_Feats_ElementalStrike",
+            "KMG_QuickDraw_Feat",
+            "Alertness",
+            "ArcaneArmorTraining",
+            "ArmorFocusSelection",
+            "BlindFight",
+            "CombatCasting",
+            "CombatReflexes",
+            "DeadlyAimFeature",
+            "Deceitful",
+            "DefensiveCombatTraining",
+            "DeftHands",
+            "Diehard",
+            "Dodge",
+            "Endurance",
+            "GreatFortitude",
+            "Improved Initiative",
+            "ImprovedUnarmedStrike",
+            "IntimidatingProwess",
+            "IronWill",
+            "LightningReflexes",
+            "EmpowerSpellFeat",
+            "ExtendSpellFeat",
+            "HeightenSpellFeat",
+            "MaximizeSpellFeat",
+            "QuickenSpellFeat",
+            "ReachSpellFeat",
+            "Persuasive",
+            "PointBlankShot",
+            "ExoticWeaponProficiencySelection",
+            "RapidShotFeature",
+            "ShieldBashFeature",
+            "ShieldFocus",
+            "SkillFocusSelection",
+            "ElementalFocusSelection",
+            "SpellFocus",
+            "SpellPenetration",
+            "Stealthy",
+            "AlliedSpellcaster",
+            "CoordinatedDefense",
+            "CoordinatedManeuvers",
+            "PreciseStrike",
+            "ShakeItOff",
+            "ShieldedCaster",
+            "ShieldWall",
+            "ThrowAnything",
+            "Toughness",
+            "TwoWeaponFighting",
+            "WeaponFinesse",
+            "WeaponFocus"
+           ],
+           "chosen": "CombatCasting",
+           "taken": true
+          },
+          {
+           "page": "Abilities",
+           "selection": "FighterFeatSelection",
+           "named": false,
+           "offered": [
+            "KMG_ElementalRaces_Feats_ElementalStrike",
+            "KMG_QuickDraw_Feat",
+            "ArcaneArmorTraining",
+            "ArmorFocusSelection",
+            "BlindFight",
+            "CombatReflexes",
+            "DeadlyAimFeature",
+            "DefensiveCombatTraining",
+            "Dodge",
+            "Endurance",
+            "Improved Initiative",
+            "ImprovedUnarmedStrike",
+            "IntimidatingProwess",
+            "PointBlankShot",
+            "ExoticWeaponProficiencySelection",
+            "RapidShotFeature",
+            "ShieldBashFeature",
+            "ShieldFocus",
+            "AlliedSpellcaster",
+            "CoordinatedDefense",
+            "CoordinatedManeuvers",
+            "PreciseStrike",
+            "ShieldedCaster",
+            "ShieldWall",
+            "TwoWeaponFighting",
+            "WeaponFinesse",
+            "WeaponFocus"
+           ],
+           "chosen": "ShieldedCaster",
+           "taken": true
+          }
+         ],
+         "raceSelected": "7ef60bcda0204429bf4859e2faa3cbf8",
+         "namedChoicesNotOffered": [],
+         "complete": true,
+         "callbacks": 1,
+         "newCharacters": 1,
+         "screenClosed": true,
+         "name": "Probe Oread",
+         "unit": "6efeca85-e7e7-4d38-91fc-649baea21bb2",
+         "classLevel": 1,
+         "characterLevel": 1,
+         "inParty": true,
+         "hasView": true
+        },
+        "createdState": {
+         "unit": "6efeca85-e7e7-4d38-91fc-649baea21bb2",
+         "race": "KMG_ElementalRaces_Oread_Race",
+         "raceGuid": "7ef60bcda0204429bf4859e2faa3cbf8",
+         "raceId": "Aasimar",
+         "racialFeatures": {
+          "KMG_ElementalRaces_Oread_AcidAffinity": 1,
+          "KMG_ElementalRaces_Oread_AcidResistance": 1,
+          "KMG_ElementalRaces_Oread_HeritageSelection": 1,
+          "KMG_ElementalRaces_Oread_Heritage_General": 1,
+          "KMG_ElementalRaces_Oread_Race": 1,
+          "KMG_ElementalRaces_Traits_Oread_ElementalAffinitySelection": 1,
+          "KMG_ElementalRaces_Traits_Oread_ElementalAffinity_Retain": 1,
+          "KMG_ElementalRaces_Traits_Oread_EnergyResistanceSelection": 1,
+          "KMG_ElementalRaces_Traits_Oread_EnergyResistance_Retain": 1,
+          "KMG_ElementalRaces_Traits_Oread_RacialSpellLikeAbilitySelection": 1,
+          "KMG_ElementalRaces_Traits_Oread_TreacherousEarth": 1,
+          "KMG_ElementalRaces_Traits_Oread_TreacherousEarth_Provider": 1
+         },
+         "treacherousAbility": 1,
+         "treacherousUses": 1,
+         "stoneFistAbility": 0,
+         "stoneFistUses": -1,
+         "treacherousChosen": 1,
+         "retainedChosen": 0,
+         "areas": 0
+        },
+        "createdPrerequisites": {
+         "FeatureWingsAngel needs AasimarRace": false,
+         "KMG_ElementalRaces_Feats_ElementalStrike needs KMG_ElementalRaces_Oread_Race": true
+        },
+        "retrained": {
+         "silenced": 26,
+         "actingMeanwhile": 0,
+         "standing": [
+          {
+           "taken": true,
+           "aboveWalkable": 0.155,
+           "besideWalkable": 0.0,
+           "unit": "StartGamePregenFighterUnit",
+           "onFloor": true,
+           "aboveFloor": 0.452
+          },
+          {
+           "taken": true,
+           "aboveWalkable": -0.215,
+           "besideWalkable": 0.0,
+           "unit": "Linzi_Neutral",
+           "onFloor": true,
+           "aboveFloor": 0.0
+          },
+          {
+           "taken": true,
+           "aboveWalkable": -0.295,
+           "besideWalkable": 0.0,
+           "unit": "Amiri_Neutral",
+           "onFloor": true,
+           "aboveFloor": -0.002
+          },
+          {
+           "taken": true,
+           "aboveWalkable": -0.288,
+           "besideWalkable": 0.036,
+           "unit": "Tertuccio_StartPrologue",
+           "onFloor": true,
+           "aboveFloor": 0.0
+          },
+          {
+           "taken": true,
+           "aboveWalkable": -0.373,
+           "besideWalkable": 0.0,
+           "unit": "Harrim_Neutral",
+           "onFloor": true,
+           "aboveFloor": 0.007
+          },
+          {
+           "taken": true,
+           "aboveWalkable": -0.241,
+           "besideWalkable": 0.0,
+           "unit": "Jaethal_Neutral",
+           "onFloor": true,
+           "aboveFloor": 0.0
+          },
+          {
+           "taken": true,
+           "aboveWalkable": -0.418,
+           "besideWalkable": 0.0,
+           "unit": "Kanerah_Capital_prologue",
+           "onFloor": true,
+           "aboveFloor": 0.001
+          },
+          {
+           "taken": true,
+           "aboveWalkable": -0.313,
+           "besideWalkable": 0.0,
+           "unit": "Valerie_Neutral",
+           "onFloor": true,
+           "aboveFloor": 0.071
+          },
+          {
+           "taken": true,
+           "aboveWalkable": -0.027,
+           "besideWalkable": 0.014,
+           "unit": "Kesten_StartPrologue",
+           "onFloor": true,
+           "aboveFloor": 0.287
+          },
+          {
+           "taken": true,
+           "aboveWalkable": -0.477,
+           "besideWalkable": 0.06,
+           "unit": "RestovThroneGuard_Prologue",
+           "onFloor": true,
+           "aboveFloor": 0.038
+          },
+          {
+           "taken": true,
+           "aboveWalkable": -0.48,
+           "besideWalkable": 0.102,
+           "unit": "RestovThroneGuard_Prologue",
+           "onFloor": true,
+           "aboveFloor": 0.038
+          },
+          {
+           "taken": true,
+           "aboveWalkable": -0.06,
+           "besideWalkable": 0.0,
+           "unit": "RestovThroneGuard_Prologue",
+           "onFloor": true,
+           "aboveFloor": 0.0
+          },
+          {
+           "taken": true,
+           "aboveWalkable": -0.061,
+           "besideWalkable": 0.0,
+           "unit": "RestovThroneGuard_Prologue",
+           "onFloor": true,
+           "aboveFloor": 0.0
+          },
+          {
+           "taken": true,
+           "aboveWalkable": -0.238,
+           "besideWalkable": 0.0,
+           "unit": "StartAdventurer_1",
+           "onFloor": true,
+           "aboveFloor": 0.003
+          },
+          {
+           "taken": true,
+           "aboveWalkable": -0.435,
+           "besideWalkable": 0.06,
+           "unit": "StartAdventurer_2",
+           "onFloor": true,
+           "aboveFloor": 0.0
+          },
+          {
+           "taken": true,
+           "aboveWalkable": -0.003,
+           "besideWalkable": 0.0,
+           "unit": "StartAdventurer_3",
+           "onFloor": true,
+           "aboveFloor": 0.0
+          },
+          {
+           "taken": true,
+           "aboveWalkable": -0.265,
+           "besideWalkable": 0.127,
+           "unit": "StartAdventurer_4",
+           "onFloor": true,
+           "aboveFloor": -0.002
+          },
+          {
+           "taken": true,
+           "aboveWalkable": -0.241,
+           "besideWalkable": 0.0,
+           "unit": "StartAdventurer_5",
+           "onFloor": true,
+           "aboveFloor": 0.0
+          },
+          {
+           "taken": true,
+           "aboveWalkable": -0.24,
+           "besideWalkable": 0.0,
+           "unit": "StartAdventurer_6",
+           "onFloor": true,
+           "aboveFloor": 0.0
+          },
+          {
+           "taken": true,
+           "aboveWalkable": -0.464,
+           "besideWalkable": 0.045,
+           "unit": "StartAdventurer_7",
+           "onFloor": true,
+           "aboveFloor": 0.0
+          },
+          {
+           "taken": true,
+           "aboveWalkable": -0.24,
+           "besideWalkable": 0.0,
+           "unit": "StartAdventurer_8",
+           "onFloor": true,
+           "aboveFloor": 0.0
+          },
+          {
+           "taken": true,
+           "aboveWalkable": -0.215,
+           "besideWalkable": 0.0,
+           "unit": "StartAdventurer_9",
+           "onFloor": true,
+           "aboveFloor": 0.0
+          },
+          {
+           "taken": true,
+           "aboveWalkable": -0.242,
+           "besideWalkable": 0.0,
+           "unit": "StartAdventurer_10",
+           "onFloor": true,
+           "aboveFloor": 0.0
+          },
+          {
+           "taken": true,
+           "aboveWalkable": -0.364,
+           "besideWalkable": 0.0,
+           "unit": "JamandiAldori_StartPrologue",
+           "onFloor": true,
+           "aboveFloor": 0.0
+          },
+          {
+           "taken": true,
+           "aboveWalkable": -0.172,
+           "besideWalkable": 0.0,
+           "unit": "IosephSellemius__StartPrologue",
+           "onFloor": true,
+           "aboveFloor": 0.082
+          },
+          {
+           "taken": true,
+           "aboveWalkable": -0.215,
+           "besideWalkable": 0.003,
+           "unit": "CustomCompanion",
+           "onFloor": true,
+           "aboveFloor": 0.0
+          }
+         ],
+         "surveys": [
+          {
+           "caster": {
+            "taken": true,
+            "aboveWalkable": 0.155,
+            "besideWalkable": 0.0
+           },
+           "reach": 1.61,
+           "spots": 72,
+           "withFloor": 72,
+           "targetable": 69,
+           "aimedAt": {
+            "a place on the floor": {
+             "accepted": 33,
+             "all": 33
+            },
+            "another creature's place": {
+             "accepted": 12,
+             "all": 15
+            },
+            "the caster's own place": {
+             "accepted": 24,
+             "all": 24
+            }
+           },
+           "touched": {
+            "Floor, layer 8": "1 of 1",
+            "another creature": "12 of 15",
+            "cover_01, layer 0": "18 of 18",
+            "cover_03, layer 0": "14 of 14",
+            "the caster": "24 of 24"
+           },
+           "refusals": {
+            "out of reach": 3
+           },
+           "unexplained": 0,
+           "takenForGround": 72,
+           "rows": {
+            "length": 72,
+            "first": [
+             {
+              "taken": true,
+              "aboveWalkable": 0.155,
+              "besideWalkable": 0.0,
+              "floor": true,
+              "canTarget": true,
+              "refusedFor": [],
+              "touched": "the caster",
+              "aimedAt": "the caster's own place",
+              "distance": 0.45
+             },
+             {
+              "taken": true,
+              "aboveWalkable": 0.155,
+              "besideWalkable": 0.0,
+              "floor": true,
+              "canTarget": true,
+              "refusedFor": [],
+              "touched": "the caster",
+              "aimedAt": "the caster's own place",
+              "distance": 0.45
+             },
+             {
+              "taken": true,
+              "aboveWalkable": 0.155,
+              "besideWalkable": 0.0,
+              "floor": true,
+              "canTarget": true,
+              "refusedFor": [],
+              "touched": "the caster",
+              "aimedAt": "the caster's own place",
+              "distance": 0.45
+             },
+             {
+              "taken": true,
+              "aboveWalkable": 0.155,
+              "besideWalkable": 0.0,
+              "floor": true,
+              "canTarget": true,
+              "refusedFor": [],
+              "touched": "the caster",
+              "aimedAt": "the caster's own place",
+              "distance": 0.45
+             },
+             {
+              "taken": true,
+              "aboveWalkable": 0.155,
+              "besideWalkable": 0.0,
+              "floor": true,
+              "canTarget": true,
+              "refusedFor": [],
+              "touched": "the caster",
+              "aimedAt": "the caster's own place",
+              "distance": 0.45
+             },
+             {
+              "taken": true,
+              "aboveWalkable": 0.155,
+              "besideWalkable": 0.0,
+              "floor": true,
+              "canTarget": true,
+              "refusedFor": [],
+              "touched": "the caster",
+              "aimedAt": "the caster's own place",
+              "distance": 0.45
+             },
+             {
+              "taken": true,
+              "aboveWalkable": 0.155,
+              "besideWalkable": 0.0,
+              "floor": true,
+              "canTarget": true,
+              "refusedFor": [],
+              "touched": "the caster",
+              "aimedAt": "the caster's own place",
+              "distance": 0.45
+             },
+             {
+              "taken": true,
+              "aboveWalkable": 0.155,
+              "besideWalkable": 0.0,
+              "floor": true,
+              "canTarget": true,
+              "refusedFor": [],
+              "touched": "the caster",
+              "aimedAt": "the caster's own place",
+              "distance": 0.45
+             },
+             {
+              "taken": true,
+              "aboveWalkable": 0.155,
+              "besideWalkable": 0.0,
+              "floor": true,
+              "canTarget": true,
+              "refusedFor": [],
+              "touched": "the caster",
+              "aimedAt": "the caster's own place",
+              "distance": 0.45
+             },
+             {
+              "taken": true,
+              "aboveWalkable": 0.155,
+              "besideWalkable": 0.0,
+              "floor": true,
+              "canTarget": true,
+              "refusedFor": [],
+              "touched": "the caster",
+              "aimedAt": "the caster's own place",
+              "distance": 0.45
+             },
+             {
+              "taken": true,
+              "aboveWalkable": 0.155,
+              "besideWalkable": 0.0,
+              "floor": true,
+              "canTarget": true,
+              "refusedFor": [],
+              "touched": "the caster",
+              "aimedAt": "the caster's own place",
+              "distance": 0.45
+             },
+             {
+              "taken": true,
+              "aboveWalkable": 0.155,
+              "besideWalkable": 0.0,
+              "floor": true,
+              "canTarget": true,
+              "refusedFor": [],
+              "touched": "the caster",
+              "aimedAt": "the caster's own place",
+              "distance": 0.45
+             }
+            ]
+           },
+           "metersFromHome": 0.0,
+           "casterAboveFloor": 0.452
+          },
+          {
+           "caster": {
+            "taken": true,
+            "aboveWalkable": -0.228,
+            "besideWalkable": 0.0
+           },
+           "reach": 1.61,
+           "spots": 72,
+           "withFloor": 72,
+           "targetable": 72,
+           "aimedAt": {
+            "a place on the floor": {
+             "accepted": 43,
+             "all": 43
+            },
+            "another creature's place": {
+             "accepted": 5,
+             "all": 5
+            },
+            "the caster's own place": {
+             "accepted": 24,
+             "all": 24
+            }
+           },
+           "touched": {
+            "Floor, layer 8": "43 of 43",
+            "another creature": "5 of 5",
+            "the caster": "24 of 24"
+           },
+           "refusals": {},
+           "unexplained": 0,
+           "takenForGround": 72,
+           "rows": {
+            "length": 72,
+            "first": [
+             {
+              "taken": true,
+              "aboveWalkable": -0.228,
+              "besideWalkable": 0.0,
+              "floor": true,
+              "canTarget": true,
+              "refusedFor": [],
+              "touched": "the caster",
+              "aimedAt": "the caster's own place",
+              "distance": 0.0
+             },
+             {
+              "taken": true,
+              "aboveWalkable": -0.228,
+              "besideWalkable": 0.0,
+              "floor": true,
+              "canTarget": true,
+              "refusedFor": [],
+              "touched": "the caster",
+              "aimedAt": "the caster's own place",
+              "distance": 0.0
+             },
+             {
+              "taken": true,
+              "aboveWalkable": -0.228,
+              "besideWalkable": 0.0,
+              "floor": true,
+              "canTarget": true,
+              "refusedFor": [],
+              "touched": "the caster",
+              "aimedAt": "the caster's own place",
+              "distance": 0.0
+             },
+             {
+              "taken": true,
+              "aboveWalkable": -0.228,
+              "besideWalkable": 0.0,
+              "floor": true,
+              "canTarget": true,
+              "refusedFor": [],
+              "touched": "the caster",
+              "aimedAt": "the caster's own place",
+              "distance": 0.0
+             },
+             {
+              "taken": true,
+              "aboveWalkable": -0.228,
+              "besideWalkable": 0.0,
+              "floor": true,
+              "canTarget": true,
+              "refusedFor": [],
+              "touched": "the caster",
+              "aimedAt": "the caster's own place",
+              "distance": 0.0
+             },
+             {
+              "taken": true,
+              "aboveWalkable": -0.228,
+              "besideWalkable": 0.0,
+              "floor": true,
+              "canTarget": true,
+              "refusedFor": [],
+              "touched": "the caster",
+              "aimedAt": "the caster's own place",
+              "distance": 0.0
+             },
+             {
+              "taken": true,
+              "aboveWalkable": -0.228,
+              "besideWalkable": 0.0,
+              "floor": true,
+              "canTarget": true,
+              "refusedFor": [],
+              "touched": "the caster",
+              "aimedAt": "the caster's own place",
+              "distance": 0.0
+             },
+             {
+              "taken": true,
+              "aboveWalkable": -0.228,
+              "besideWalkable": 0.0,
+              "floor": true,
+              "canTarget": true,
+              "refusedFor": [],
+              "touched": "the caster",
+              "aimedAt": "the caster's own place",
+              "distance": 0.0
+             },
+             {
+              "taken": true,
+              "aboveWalkable": -0.228,
+              "besideWalkable": 0.0,
+              "floor": true,
+              "canTarget": true,
+              "refusedFor": [],
+              "touched": "the caster",
+              "aimedAt": "the caster's own place",
+              "distance": 0.0
+             },
+             {
+              "taken": true,
+              "aboveWalkable": -0.228,
+              "besideWalkable": 0.0,
+              "floor": true,
+              "canTarget": true,
+              "refusedFor": [],
+              "touched": "the caster",
+              "aimedAt": "the caster's own place",
+              "distance": 0.0
+             },
+             {
+              "taken": true,
+              "aboveWalkable": -0.228,
+              "besideWalkable": 0.0,
+              "floor": true,
+              "canTarget": true,
+              "refusedFor": [],
+              "touched": "the caster",
+              "aimedAt": "the caster's own place",
+              "distance": 0.0
+             },
+             {
+              "taken": true,
+              "aboveWalkable": -0.228,
+              "besideWalkable": 0.0,
+              "floor": true,
+              "canTarget": true,
+              "refusedFor": [],
+              "touched": "the caster",
+              "aimedAt": "the caster's own place",
+              "distance": 0.0
+             }
+            ]
+           },
+           "metersFromHome": 4.0,
+           "casterAboveFloor": 0.0
+          },
+          {
+           "caster": {
+            "taken": true,
+            "aboveWalkable": -0.461,
+            "besideWalkable": 0.0
+           },
+           "reach": 1.61,
+           "spots": 72,
+           "withFloor": 72,
+           "targetable": 69,
+           "aimedAt": {
+            "a place on the floor": {
+             "accepted": 39,
+             "all": 39
+            },
+            "another creature's place": {
+             "accepted": 6,
+             "all": 9
+            },
+            "the caster's own place": {
+             "accepted": 24,
+             "all": 24
+            }
+           },
+           "touched": {
+            "Floor, layer 8": "34 of 34",
+            "Stears, layer 8": "5 of 5",
+            "another creature": "6 of 9",
+            "the caster": "24 of 24"
+           },
+           "refusals": {
+            "out of reach": 3
+           },
+           "unexplained": 0,
+           "takenForGround": 72,
+           "rows": {
+            "length": 72,
+            "first": [
+             {
+              "taken": true,
+              "aboveWalkable": -0.461,
+              "besideWalkable": 0.0,
+              "floor": true,
+              "canTarget": true,
+              "refusedFor": [],
+              "touched": "the caster",
+              "aimedAt": "the caster's own place",
+              "distance": 0.0
+             },
+             {
+              "taken": true,
+              "aboveWalkable": -0.461,
+              "besideWalkable": 0.0,
+              "floor": true,
+              "canTarget": true,
+              "refusedFor": [],
+              "touched": "the caster",
+              "aimedAt": "the caster's own place",
+              "distance": 0.0
+             },
+             {
+              "taken": true,
+              "aboveWalkable": -0.461,
+              "besideWalkable": 0.0,
+              "floor": true,
+              "canTarget": true,
+              "refusedFor": [],
+              "touched": "the caster",
+              "aimedAt": "the caster's own place",
+              "distance": 0.0
+             },
+             {
+              "taken": true,
+              "aboveWalkable": -0.461,
+              "besideWalkable": 0.0,
+              "floor": true,
+              "canTarget": true,
+              "refusedFor": [],
+              "touched": "the caster",
+              "aimedAt": "the caster's own place",
+              "distance": 0.0
+             },
+             {
+              "taken": true,
+              "aboveWalkable": -0.461,
+              "besideWalkable": 0.0,
+              "floor": true,
+              "canTarget": true,
+              "refusedFor": [],
+              "touched": "the caster",
+              "aimedAt": "the caster's own place",
+              "distance": 0.0
+             },
+             {
+              "taken": true,
+              "aboveWalkable": -0.461,
+              "besideWalkable": 0.0,
+              "floor": true,
+              "canTarget": true,
+              "refusedFor": [],
+              "touched": "the caster",
+              "aimedAt": "the caster's own place",
+              "distance": 0.0
+             },
+             {
+              "taken": true,
+              "aboveWalkable": -0.461,
+              "besideWalkable": 0.0,
+              "floor": true,
+              "canTarget": true,
+              "refusedFor": [],
+              "touched": "the caster",
+              "aimedAt": "the caster's own place",
+              "distance": 0.0
+             },
+             {
+              "taken": true,
+              "aboveWalkable": -0.461,
+              "besideWalkable": 0.0,
+              "floor": true,
+              "canTarget": true,
+              "refusedFor": [],
+              "touched": "the caster",
+              "aimedAt": "the caster's own place",
+              "distance": 0.0
+             },
+             {
+              "taken": true,
+              "aboveWalkable": -0.461,
+              "besideWalkable": 0.0,
+              "floor": true,
+              "canTarget": true,
+              "refusedFor": [],
+              "touched": "the caster",
+              "aimedAt": "the caster's own place",
+              "distance": 0.0
+             },
+             {
+              "taken": true,
+              "aboveWalkable": -0.461,
+              "besideWalkable": 0.0,
+              "floor": true,
+              "canTarget": true,
+              "refusedFor": [],
+              "touched": "the caster",
+              "aimedAt": "the caster's own place",
+              "distance": 0.0
+             },
+             {
+              "taken": true,
+              "aboveWalkable": -0.461,
+              "besideWalkable": 0.0,
+              "floor": true,
+              "canTarget": true,
+              "refusedFor": [],
+              "touched": "the caster",
+              "aimedAt": "the caster's own place",
+              "distance": 0.0
+             },
+             {
+              "taken": true,
+              "aboveWalkable": -0.461,
+              "besideWalkable": 0.0,
+              "floor": true,
+              "canTarget": true,
+              "refusedFor": [],
+              "touched": "the caster",
+              "aimedAt": "the caster's own place",
+              "distance": 0.0
+             }
+            ]
+           },
+           "metersFromHome": 4.0,
+           "casterAboveFloor": 0.0
+          },
+          {
+           "caster": {
+            "taken": true,
+            "aboveWalkable": -0.504,
+            "besideWalkable": 0.0
+           },
+           "reach": 1.61,
+           "spots": 72,
+           "withFloor": 72,
+           "targetable": 72,
+           "aimedAt": {
+            "a place on the floor": {
+             "accepted": 59,
+             "all": 59
+            },
+            "the caster's own place": {
+             "accepted": 13,
+             "all": 13
+            }
+           },
+           "touched": {
+            "Stears, layer 8": "27 of 27",
+            "cover_01, layer 0": "30 of 30",
+            "pPlane1, layer 0": "1 of 1",
+            "steps6, layer 8": "1 of 1",
+            "the caster": "13 of 13"
+           },
+           "refusals": {},
+           "unexplained": 0,
+           "takenForGround": 72,
+           "rows": {
+            "length": 72,
+            "first": [
+             {
+              "taken": true,
+              "aboveWalkable": -0.504,
+              "besideWalkable": 0.0,
+              "floor": true,
+              "canTarget": true,
+              "refusedFor": [],
+              "touched": "the caster",
+              "aimedAt": "the caster's own place",
+              "distance": 0.0
+             },
+             {
+              "taken": true,
+              "aboveWalkable": -0.504,
+              "besideWalkable": 0.0,
+              "floor": true,
+              "canTarget": true,
+              "refusedFor": [],
+              "touched": "the caster",
+              "aimedAt": "the caster's own place",
+              "distance": 0.0
+             },
+             {
+              "taken": true,
+              "aboveWalkable": -0.504,
+              "besideWalkable": 0.0,
+              "floor": true,
+              "canTarget": true,
+              "refusedFor": [],
+              "touched": "the caster",
+              "aimedAt": "the caster's own place",
+              "distance": 0.0
+             },
+             {
+              "taken": true,
+              "aboveWalkable": -0.504,
+              "besideWalkable": 0.0,
+              "floor": true,
+              "canTarget": true,
+              "refusedFor": [],
+              "touched": "the caster",
+              "aimedAt": "the caster's own place",
+              "distance": 0.0
+             },
+             {
+              "taken": true,
+              "aboveWalkable": -0.504,
+              "besideWalkable": 0.0,
+              "floor": true,
+              "canTarget": true,
+              "refusedFor": [],
+              "touched": "the caster",
+              "aimedAt": "the caster's own place",
+              "distance": 0.0
+             },
+             {
+              "taken": true,
+              "aboveWalkable": -0.504,
+              "besideWalkable": 0.0,
+              "floor": true,
+              "canTarget": true,
+              "refusedFor": [],
+              "touched": "the caster",
+              "aimedAt": "the caster's own place",
+              "distance": 0.0
+             },
+             {
+              "taken": true,
+              "aboveWalkable": -0.504,
+              "besideWalkable": 0.0,
+              "floor": true,
+              "canTarget": true,
+              "refusedFor": [],
+              "touched": "the caster",
+              "aimedAt": "the caster's own place",
+              "distance": 0.0
+             },
+             {
+              "taken": true,
+              "aboveWalkable": -0.525,
+              "besideWalkable": 0.105,
+              "floor": true,
+              "canTarget": true,
+              "refusedFor": [],
+              "touched": "Stears, layer 8",
+              "aimedAt": "a place on the floor",
+              "distance": 0.5
+             },
+             {
+              "taken": true,
+              "aboveWalkable": -0.505,
+              "besideWalkable": 0.0,
+              "floor": true,
+              "canTarget": true,
+              "refusedFor": [],
+              "touched": "Stears, layer 8",
+              "aimedAt": "a place on the floor",
+              "distance": 0.51
+             },
+             {
+              "taken": true,
+              "aboveWalkable": -0.272,
+              "besideWalkable": 0.0,
+              "floor": true,
+              "canTarget": true,
+              "refusedFor": [],
+              "touched": "cover_01, layer 0",
+              "aimedAt": "a place on the floor",
+              "distance": 0.61
+             },
+             {
+              "taken": true,
+              "aboveWalkable": -0.255,
+              "besideWalkable": 0.0,
+              "floor": true,
+              "canTarget": true,
+              "refusedFor": [],
+              "touched": "cover_01, layer 0",
+              "aimedAt": "a place on the floor",
+              "distance": 0.62
+             },
+             {
+              "taken": true,
+              "aboveWalkable": -0.253,
+              "besideWalkable": 0.0,
+              "floor": true,
+              "canTarget": true,
+              "refusedFor": [],
+              "touched": "cover_01, layer 0",
+              "aimedAt": "a place on the floor",
+              "distance": 0.62
+             }
+            ]
+           },
+           "metersFromHome": 4.0,
+           "casterAboveFloor": 0.0
+          },
+          {
+           "caster": {
+            "taken": true,
+            "aboveWalkable": -0.609,
+            "besideWalkable": 0.0
+           },
+           "reach": 1.61,
+           "spots": 72,
+           "withFloor": 72,
+           "targetable": 71,
+           "aimedAt": {
+            "a place on the floor": {
+             "accepted": 40,
+             "all": 40
+            },
+            "another creature's place": {
+             "accepted": 7,
+             "all": 8
+            },
+            "the caster's own place": {
+             "accepted": 24,
+             "all": 24
+            }
+           },
+           "touched": {
+            "Floor, layer 8": "32 of 32",
+            "Stears, layer 8": "8 of 8",
+            "another creature": "7 of 8",
+            "the caster": "24 of 24"
+           },
+           "refusals": {
+            "out of reach": 1
+           },
+           "unexplained": 0,
+           "takenForGround": 72,
+           "rows": {
+            "length": 72,
+            "first": [
+             {
+              "taken": true,
+              "aboveWalkable": -0.609,
+              "besideWalkable": 0.0,
+              "floor": true,
+              "canTarget": true,
+              "refusedFor": [],
+              "touched": "the caster",
+              "aimedAt": "the caster's own place",
+              "distance": 0.0
+             },
+             {
+              "taken": true,
+              "aboveWalkable": -0.609,
+              "besideWalkable": 0.0,
+              "floor": true,
+              "canTarget": true,
+              "refusedFor": [],
+              "touched": "the caster",
+              "aimedAt": "the caster's own place",
+              "distance": 0.0
+             },
+             {
+              "taken": true,
+              "aboveWalkable": -0.609,
+              "besideWalkable": 0.0,
+              "floor": true,
+              "canTarget": true,
+              "refusedFor": [],
+              "touched": "the caster",
+              "aimedAt": "the caster's own place",
+              "distance": 0.0
+             },
+             {
+              "taken": true,
+              "aboveWalkable": -0.609,
+              "besideWalkable": 0.0,
+              "floor": true,
+              "canTarget": true,
+              "refusedFor": [],
+              "touched": "the caster",
+              "aimedAt": "the caster's own place",
+              "distance": 0.0
+             },
+             {
+              "taken": true,
+              "aboveWalkable": -0.609,
+              "besideWalkable": 0.0,
+              "floor": true,
+              "canTarget": true,
+              "refusedFor": [],
+              "touched": "the caster",
+              "aimedAt": "the caster's own place",
+              "distance": 0.0
+             },
+             {
+              "taken": true,
+              "aboveWalkable": -0.609,
+              "besideWalkable": 0.0,
+              "floor": true,
+              "canTarget": true,
+              "refusedFor": [],
+              "touched": "the caster",
+              "aimedAt": "the caster's own place",
+              "distance": 0.0
+             },
+             {
+              "taken": true,
+              "aboveWalkable": -0.609,
+              "besideWalkable": 0.0,
+              "floor": true,
+              "canTarget": true,
+              "refusedFor": [],
+              "touched": "the caster",
+              "aimedAt": "the caster's own place",
+              "distance": 0.0
+             },
+             {
+              "taken": true,
+              "aboveWalkable": -0.609,
+              "besideWalkable": 0.0,
+              "floor": true,
+              "canTarget": true,
+              "refusedFor": [],
+              "touched": "the caster",
+              "aimedAt": "the caster's own place",
+              "distance": 0.0
+             },
+             {
+              "taken": true,
+              "aboveWalkable": -0.609,
+              "besideWalkable": 0.0,
+              "floor": true,
+              "canTarget": true,
+              "refusedFor": [],
+              "touched": "the caster",
+              "aimedAt": "the caster's own place",
+              "distance": 0.0
+             },
+             {
+              "taken": true,
+              "aboveWalkable": -0.609,
+              "besideWalkable": 0.0,
+              "floor": true,
+              "canTarget": true,
+              "refusedFor": [],
+              "touched": "the caster",
+              "aimedAt": "the caster's own place",
+              "distance": 0.0
+             },
+             {
+              "taken": true,
+              "aboveWalkable": -0.609,
+              "besideWalkable": 0.0,
+              "floor": true,
+              "canTarget": true,
+              "refusedFor": [],
+              "touched": "the caster",
+              "aimedAt": "the caster's own place",
+              "distance": 0.0
+             },
+             {
+              "taken": true,
+              "aboveWalkable": -0.609,
+              "besideWalkable": 0.0,
+              "floor": true,
+              "canTarget": true,
+              "refusedFor": [],
+              "touched": "the caster",
+              "aimedAt": "the caster's own place",
+              "distance": 0.0
+             }
+            ]
+           },
+           "metersFromHome": 4.0,
+           "casterAboveFloor": 0.0
+          },
+          {
+           "caster": {
+            "taken": true,
+            "aboveWalkable": -0.239,
+            "besideWalkable": 0.0
+           },
+           "reach": 1.61,
+           "spots": 72,
+           "withFloor": 72,
+           "targetable": 72,
+           "aimedAt": {
+            "a place on the floor": {
+             "accepted": 43,
+             "all": 43
+            },
+            "another creature's place": {
+             "accepted": 8,
+             "all": 8
+            },
+            "the caster's own place": {
+             "accepted": 21,
+             "all": 21
+            }
+           },
+           "touched": {
+            "Floor, layer 8": "43 of 43",
+            "another creature": "8 of 8",
+            "the caster": "21 of 21"
+           },
+           "refusals": {},
+           "unexplained": 0,
+           "takenForGround": 72,
+           "rows": {
+            "length": 72,
+            "first": [
+             {
+              "taken": true,
+              "aboveWalkable": -0.239,
+              "besideWalkable": 0.0,
+              "floor": true,
+              "canTarget": true,
+              "refusedFor": [],
+              "touched": "the caster",
+              "aimedAt": "the caster's own place",
+              "distance": 0.0
+             },
+             {
+              "taken": true,
+              "aboveWalkable": -0.239,
+              "besideWalkable": 0.0,
+              "floor": true,
+              "canTarget": true,
+              "refusedFor": [],
+              "touched": "the caster",
+              "aimedAt": "the caster's own place",
+              "distance": 0.0
+             },
+             {
+              "taken": true,
+              "aboveWalkable": -0.239,
+              "besideWalkable": 0.0,
+              "floor": true,
+              "canTarget": true,
+              "refusedFor": [],
+              "touched": "the caster",
+              "aimedAt": "the caster's own place",
+              "distance": 0.0
+             },
+             {
+              "taken": true,
+              "aboveWalkable": -0.239,
+              "besideWalkable": 0.0,
+              "floor": true,
+              "canTarget": true,
+              "refusedFor": [],
+              "touched": "the caster",
+              "aimedAt": "the caster's own place",
+              "distance": 0.0
+             },
+             {
+              "taken": true,
+              "aboveWalkable": -0.239,
+              "besideWalkable": 0.0,
+              "floor": true,
+              "canTarget": true,
+              "refusedFor": [],
+              "touched": "the caster",
+              "aimedAt": "the caster's own place",
+              "distance": 0.0
+             },
+             {
+              "taken": true,
+              "aboveWalkable": -0.239,
+              "besideWalkable": 0.0,
+              "floor": true,
+              "canTarget": true,
+              "refusedFor": [],
+              "touched": "the caster",
+              "aimedAt": "the caster's own place",
+              "distance": 0.0
+             },
+             {
+              "taken": true,
+              "aboveWalkable": -0.239,
+              "besideWalkable": 0.0,
+              "floor": true,
+              "canTarget": true,
+              "refusedFor": [],
+              "touched": "the caster",
+              "aimedAt": "the caster's own place",
+              "distance": 0.0
+             },
+             {
+              "taken": true,
+              "aboveWalkable": -0.239,
+              "besideWalkable": 0.0,
+              "floor": true,
+              "canTarget": true,
+              "refusedFor": [],
+              "touched": "the caster",
+              "aimedAt": "the caster's own place",
+              "distance": 0.0
+             },
+             {
+              "taken": true,
+              "aboveWalkable": -0.241,
+              "besideWalkable": 0.0,
+              "floor": true,
+              "canTarget": true,
+              "refusedFor": [],
+              "touched": "another creature",
+              "aimedAt": "another creature's place",
+              "distance": 0.91
+             },
+             {
+              "taken": true,
+              "aboveWalkable": -0.241,
+              "besideWalkable": 0.0,
+              "floor": true,
+              "canTarget": true,
+              "refusedFor": [],
+              "touched": "another creature",
+              "aimedAt": "another creature's place",
+              "distance": 0.91
+             },
+             {
+              "taken": true,
+              "aboveWalkable": -0.241,
+              "besideWalkable": 0.0,
+              "floor": true,
+              "canTarget": true,
+              "refusedFor": [],
+              "touched": "another creature",
+              "aimedAt": "another creature's place",
+              "distance": 0.91
+             },
+             {
+              "taken": true,
+              "aboveWalkable": -0.239,
+              "besideWalkable": 0.0,
+              "floor": true,
+              "canTarget": true,
+              "refusedFor": [],
+              "touched": "the caster",
+              "aimedAt": "the caster's own place",
+              "distance": 0.0
+             }
+            ]
+           },
+           "metersFromHome": 4.0,
+           "casterAboveFloor": 0.0
+          },
+          {
+           "caster": {
+            "taken": true,
+            "aboveWalkable": -0.215,
+            "besideWalkable": 0.0
+           },
+           "reach": 1.61,
+           "spots": 72,
+           "withFloor": 72,
+           "targetable": 72,
+           "aimedAt": {
+            "a place on the floor": {
+             "accepted": 48,
+             "all": 48
+            },
+            "another creature's place": {
+             "accepted": 9,
+             "all": 9
+            },
+            "the caster's own place": {
+             "accepted": 15,
+             "all": 15
+            }
+           },
+           "touched": {
+            "Floor, layer 8": "3 of 3",
+            "another creature": "9 of 9",
+            "cover_03, layer 0": "45 of 45",
+            "the caster": "15 of 15"
+           },
+           "refusals": {},
+           "unexplained": 0,
+           "takenForGround": 72,
+           "rows": {
+            "length": 72,
+            "first": [
+             {
+              "taken": true,
+              "aboveWalkable": -0.215,
+              "besideWalkable": 0.0,
+              "floor": true,
+              "canTarget": true,
+              "refusedFor": [],
+              "touched": "another creature",
+              "aimedAt": "another creature's place",
+              "distance": 0.39
+             },
+             {
+              "taken": true,
+              "aboveWalkable": -0.215,
+              "besideWalkable": 0.0,
+              "floor": true,
+              "canTarget": true,
+              "refusedFor": [],
+              "touched": "the caster",
+              "aimedAt": "the caster's own place",
+              "distance": 0.0
+             },
+             {
+              "taken": true,
+              "aboveWalkable": -0.215,
+              "besideWalkable": 0.0,
+              "floor": true,
+              "canTarget": true,
+              "refusedFor": [],
+              "touched": "the caster",
+              "aimedAt": "the caster's own place",
+              "distance": 0.0
+             },
+             {
+              "taken": true,
+              "aboveWalkable": -0.215,
+              "besideWalkable": 0.0,
+              "floor": true,
+              "canTarget": true,
+              "refusedFor": [],
+              "touched": "the caster",
+              "aimedAt": "the caster's own place",
+              "distance": 0.0
+             },
+             {
+              "taken": true,
+              "aboveWalkable": -0.215,
+              "besideWalkable": 0.0,
+              "floor": true,
+              "canTarget": true,
+              "refusedFor": [],
+              "touched": "the caster",
+              "aimedAt": "the caster's own place",
+              "distance": 0.0
+             },
+             {
+              "taken": true,
+              "aboveWalkable": -0.215,
+              "besideWalkable": 0.0,
+              "floor": true,
+              "canTarget": true,
+              "refusedFor": [],
+              "touched": "the caster",
+              "aimedAt": "the caster's own place",
+              "distance": 0.0
+             },
+             {
+              "taken": true,
+              "aboveWalkable": -0.215,
+              "besideWalkable": 0.0,
+              "floor": true,
+              "canTarget": true,
+              "refusedFor": [],
+              "touched": "the caster",
+              "aimedAt": "the caster's own place",
+              "distance": 0.0
+             },
+             {
+              "taken": true,
+              "aboveWalkable": -0.215,
+              "besideWalkable": 0.0,
+              "floor": true,
+              "canTarget": true,
+              "refusedFor": [],
+              "touched": "the caster",
+              "aimedAt": "the caster's own place",
+              "distance": 0.0
+             },
+             {
+              "taken": true,
+              "aboveWalkable": -0.215,
+              "besideWalkable": 0.0,
+              "floor": true,
+              "canTarget": true,
+              "refusedFor": [],
+              "touched": "the caster",
+              "aimedAt": "the caster's own place",
+              "distance": 0.0
+             },
+             {
+              "taken": true,
+              "aboveWalkable": -0.215,
+              "besideWalkable": 0.0,
+              "floor": true,
+              "canTarget": true,
+              "refusedFor": [],
+              "touched": "the caster",
+              "aimedAt": "the caster's own place",
+              "distance": 0.0
+             },
+             {
+              "taken": true,
+              "aboveWalkable": -0.215,
+              "besideWalkable": 0.0,
+              "floor": true,
+              "canTarget": true,
+              "refusedFor": [],
+              "touched": "the caster",
+              "aimedAt": "the caster's own place",
+              "distance": 0.0
+             },
+             {
+              "taken": true,
+              "aboveWalkable": -0.215,
+              "besideWalkable": 0.0,
+              "floor": true,
+              "canTarget": true,
+              "refusedFor": [],
+              "touched": "the caster",
+              "aimedAt": "the caster's own place",
+              "distance": 0.0
+             }
+            ]
+           },
+           "metersFromHome": 4.0,
+           "casterAboveFloor": 0.0
+          }
+         ],
+         "cast": {
+          "usesBefore": 1,
+          "insideBefore": {
+           "terrainBuffs": 0,
+           "difficultTerrain": false
+          },
+          "outsideBefore": {
+           "terrainBuffs": 0,
+           "difficultTerrain": false
+          },
+          "action": "Standard",
+          "orders": [
+           {
+            "canTarget": true,
+            "available": true,
+            "approachRadius": 1.61,
+            "closeEnough": true,
+            "course": [
+             {
+              "started": true,
+              "acted": true,
+              "finished": true,
+              "result": "Success",
+              "canAct": true,
+              "mode": "Default",
+              "stillHeld": false,
+              "otherCommands": [],
+              "seconds": 43235.87
+             }
+            ]
+           }
+          ],
+          "commandResult": "Success",
+          "commandFinished": true,
+          "deliveryEnded": true,
+          "standardCooldown": 0.0,
+          "usesAfter": 0,
+          "areas": [
+           {
+            "id": "f5a7a0b5-20bf-4e34-9cb0-dfdb1d211eb4",
+            "position": "(20.01, 1.41, -1.45)"
+           }
+          ],
+          "aimedAt": "(20.01, 1.41, -1.45)",
+          "insideAfter": {
+           "terrainBuffs": 1,
+           "difficultTerrain": true
+          },
+          "outsideAfter": {
+           "terrainBuffs": 0,
+           "difficultTerrain": false
+          },
+          "availableAgain": false
+         }
+        },
+        "retrainedAfterUse": {
+         "unit": "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+         "race": "KMG_ElementalRaces_Oread_Race",
+         "raceGuid": "7ef60bcda0204429bf4859e2faa3cbf8",
+         "raceId": "Aasimar",
+         "racialFeatures": {
+          "KMG_ElementalRaces_Oread_AcidAffinity": 1,
+          "KMG_ElementalRaces_Oread_AcidResistance": 1,
+          "KMG_ElementalRaces_Oread_HeritageSelection": 1,
+          "KMG_ElementalRaces_Oread_Heritage_General": 1,
+          "KMG_ElementalRaces_Oread_Race": 1,
+          "KMG_ElementalRaces_Traits_Oread_ElementalAffinitySelection": 1,
+          "KMG_ElementalRaces_Traits_Oread_ElementalAffinity_Retain": 1,
+          "KMG_ElementalRaces_Traits_Oread_EnergyResistanceSelection": 1,
+          "KMG_ElementalRaces_Traits_Oread_EnergyResistance_Retain": 1,
+          "KMG_ElementalRaces_Traits_Oread_RacialSpellLikeAbilitySelection": 1,
+          "KMG_ElementalRaces_Traits_Oread_TreacherousEarth": 1,
+          "KMG_ElementalRaces_Traits_Oread_TreacherousEarth_Provider": 1
+         },
+         "treacherousAbility": 1,
+         "treacherousUses": 0,
+         "stoneFistAbility": 0,
+         "stoneFistUses": -1,
+         "treacherousChosen": 1,
+         "retainedChosen": 0,
+         "areas": 0
+        },
+        "created": {
+         "silenced": 24,
+         "actingMeanwhile": 0,
+         "standing": [
+          {
+           "taken": true,
+           "aboveWalkable": -0.215,
+           "besideWalkable": 0.003,
+           "unit": "StartGamePregenFighterUnit",
+           "onFloor": true,
+           "aboveFloor": 0.0
+          },
+          {
+           "taken": true,
+           "aboveWalkable": -0.215,
+           "besideWalkable": 0.0,
+           "unit": "Linzi_Neutral",
+           "onFloor": true,
+           "aboveFloor": 0.0
+          },
+          {
+           "taken": true,
+           "aboveWalkable": -0.295,
+           "besideWalkable": 0.0,
+           "unit": "Amiri_Neutral",
+           "onFloor": true,
+           "aboveFloor": -0.002
+          },
+          {
+           "taken": true,
+           "aboveWalkable": -0.288,
+           "besideWalkable": 0.036,
+           "unit": "Tertuccio_StartPrologue",
+           "onFloor": true,
+           "aboveFloor": 0.0
+          },
+          {
+           "taken": true,
+           "aboveWalkable": -0.373,
+           "besideWalkable": 0.0,
+           "unit": "Harrim_Neutral",
+           "onFloor": true,
+           "aboveFloor": 0.007
+          },
+          {
+           "taken": true,
+           "aboveWalkable": -0.241,
+           "besideWalkable": 0.0,
+           "unit": "Jaethal_Neutral",
+           "onFloor": true,
+           "aboveFloor": 0.0
+          },
+          {
+           "taken": true,
+           "aboveWalkable": -0.418,
+           "besideWalkable": 0.0,
+           "unit": "Kanerah_Capital_prologue",
+           "onFloor": true,
+           "aboveFloor": 0.001
+          },
+          {
+           "taken": true,
+           "aboveWalkable": -0.313,
+           "besideWalkable": 0.0,
+           "unit": "Valerie_Neutral",
+           "onFloor": true,
+           "aboveFloor": 0.071
+          },
+          {
+           "taken": true,
+           "aboveWalkable": -0.027,
+           "besideWalkable": 0.014,
+           "unit": "Kesten_StartPrologue",
+           "onFloor": true,
+           "aboveFloor": 0.287
+          },
+          {
+           "taken": true,
+           "aboveWalkable": -0.477,
+           "besideWalkable": 0.06,
+           "unit": "RestovThroneGuard_Prologue",
+           "onFloor": true,
+           "aboveFloor": 0.038
+          },
+          {
+           "taken": true,
+           "aboveWalkable": -0.48,
+           "besideWalkable": 0.102,
+           "unit": "RestovThroneGuard_Prologue",
+           "onFloor": true,
+           "aboveFloor": 0.038
+          },
+          {
+           "taken": true,
+           "aboveWalkable": -0.06,
+           "besideWalkable": 0.0,
+           "unit": "RestovThroneGuard_Prologue",
+           "onFloor": true,
+           "aboveFloor": 0.0
+          },
+          {
+           "taken": true,
+           "aboveWalkable": -0.061,
+           "besideWalkable": 0.0,
+           "unit": "RestovThroneGuard_Prologue",
+           "onFloor": true,
+           "aboveFloor": 0.0
+          },
+          {
+           "taken": true,
+           "aboveWalkable": -0.238,
+           "besideWalkable": 0.0,
+           "unit": "StartAdventurer_1",
+           "onFloor": true,
+           "aboveFloor": 0.003
+          },
+          {
+           "taken": true,
+           "aboveWalkable": -0.435,
+           "besideWalkable": 0.06,
+           "unit": "StartAdventurer_2",
+           "onFloor": true,
+           "aboveFloor": 0.0
+          },
+          {
+           "taken": true,
+           "aboveWalkable": -0.425,
+           "besideWalkable": 0.0,
+           "unit": "StartAdventurer_4",
+           "onFloor": true,
+           "aboveFloor": 0.038
+          },
+          {
+           "taken": true,
+           "aboveWalkable": -0.241,
+           "besideWalkable": 0.0,
+           "unit": "StartAdventurer_5",
+           "onFloor": true,
+           "aboveFloor": 0.0
+          },
+          {
+           "taken": true,
+           "aboveWalkable": -0.24,
+           "besideWalkable": 0.0,
+           "unit": "StartAdventurer_6",
+           "onFloor": true,
+           "aboveFloor": 0.0
+          },
+          {
+           "taken": true,
+           "aboveWalkable": -0.464,
+           "besideWalkable": 0.045,
+           "unit": "StartAdventurer_7",
+           "onFloor": true,
+           "aboveFloor": 0.0
+          },
+          {
+           "taken": true,
+           "aboveWalkable": -0.215,
+           "besideWalkable": 0.0,
+           "unit": "StartAdventurer_9",
+           "onFloor": true,
+           "aboveFloor": 0.0
+          },
+          {
+           "taken": true,
+           "aboveWalkable": -0.242,
+           "besideWalkable": 0.0,
+           "unit": "StartAdventurer_10",
+           "onFloor": true,
+           "aboveFloor": 0.0
+          },
+          {
+           "taken": true,
+           "aboveWalkable": -0.364,
+           "besideWalkable": 0.0,
+           "unit": "JamandiAldori_StartPrologue",
+           "onFloor": true,
+           "aboveFloor": 0.0
+          },
+          {
+           "taken": true,
+           "aboveWalkable": -0.172,
+           "besideWalkable": 0.0,
+           "unit": "IosephSellemius__StartPrologue",
+           "onFloor": true,
+           "aboveFloor": 0.082
+          },
+          {
+           "taken": true,
+           "aboveWalkable": -0.215,
+           "besideWalkable": 0.003,
+           "unit": "CustomCompanion",
+           "onFloor": true,
+           "aboveFloor": 0.0
+          }
+         ],
+         "surveys": [
+          {
+           "caster": {
+            "taken": true,
+            "aboveWalkable": -0.215,
+            "besideWalkable": 0.003
+           },
+           "reach": 1.61,
+           "spots": 72,
+           "withFloor": 72,
+           "targetable": 70,
+           "aimedAt": {
+            "a place on the floor": {
+             "accepted": 38,
+             "all": 38
+            },
+            "another creature's place": {
+             "accepted": 22,
+             "all": 24
+            },
+            "the caster's own place": {
+             "accepted": 10,
+             "all": 10
+            }
+           },
+           "touched": {
+            "Floor, layer 8": "16 of 16",
+            "another creature": "22 of 24",
+            "cover_01, layer 0": "12 of 12",
+            "cover_03, layer 0": "10 of 10",
+            "the caster": "10 of 10"
+           },
+           "refusals": {
+            "out of reach": 2
+           },
+           "unexplained": 0,
+           "takenForGround": 72,
+           "rows": {
+            "length": 72,
+            "first": [
+             {
+              "taken": true,
+              "aboveWalkable": -0.215,
+              "besideWalkable": 0.003,
+              "floor": true,
+              "canTarget": true,
+              "refusedFor": [],
+              "touched": "the caster",
+              "aimedAt": "the caster's own place",
+              "distance": 0.0
+             },
+             {
+              "taken": true,
+              "aboveWalkable": -0.215,
+              "besideWalkable": 0.003,
+              "floor": true,
+              "canTarget": true,
+              "refusedFor": [],
+              "touched": "the caster",
+              "aimedAt": "the caster's own place",
+              "distance": 0.0
+             },
+             {
+              "taken": true,
+              "aboveWalkable": -0.288,
+              "besideWalkable": 0.036,
+              "floor": true,
+              "canTarget": true,
+              "refusedFor": [],
+              "touched": "another creature",
+              "aimedAt": "another creature's place",
+              "distance": 0.36
+             },
+             {
+              "taken": true,
+              "aboveWalkable": -0.288,
+              "besideWalkable": 0.036,
+              "floor": true,
+              "canTarget": true,
+              "refusedFor": [],
+              "touched": "another creature",
+              "aimedAt": "another creature's place",
+              "distance": 0.36
+             },
+             {
+              "taken": true,
+              "aboveWalkable": -0.288,
+              "besideWalkable": 0.036,
+              "floor": true,
+              "canTarget": true,
+              "refusedFor": [],
+              "touched": "another creature",
+              "aimedAt": "another creature's place",
+              "distance": 0.36
+             },
+             {
+              "taken": true,
+              "aboveWalkable": -0.288,
+              "besideWalkable": 0.036,
+              "floor": true,
+              "canTarget": true,
+              "refusedFor": [],
+              "touched": "another creature",
+              "aimedAt": "another creature's place",
+              "distance": 0.36
+             },
+             {
+              "taken": true,
+              "aboveWalkable": -0.288,
+              "besideWalkable": 0.036,
+              "floor": true,
+              "canTarget": true,
+              "refusedFor": [],
+              "touched": "another creature",
+              "aimedAt": "another creature's place",
+              "distance": 0.36
+             },
+             {
+              "taken": true,
+              "aboveWalkable": -0.288,
+              "besideWalkable": 0.036,
+              "floor": true,
+              "canTarget": true,
+              "refusedFor": [],
+              "touched": "another creature",
+              "aimedAt": "another creature's place",
+              "distance": 0.36
+             },
+             {
+              "taken": true,
+              "aboveWalkable": -0.288,
+              "besideWalkable": 0.036,
+              "floor": true,
+              "canTarget": true,
+              "refusedFor": [],
+              "touched": "another creature",
+              "aimedAt": "another creature's place",
+              "distance": 0.36
+             },
+             {
+              "taken": true,
+              "aboveWalkable": -0.288,
+              "besideWalkable": 0.036,
+              "floor": true,
+              "canTarget": true,
+              "refusedFor": [],
+              "touched": "another creature",
+              "aimedAt": "another creature's place",
+              "distance": 0.36
+             },
+             {
+              "taken": true,
+              "aboveWalkable": -0.288,
+              "besideWalkable": 0.036,
+              "floor": true,
+              "canTarget": true,
+              "refusedFor": [],
+              "touched": "another creature",
+              "aimedAt": "another creature's place",
+              "distance": 0.36
+             },
+             {
+              "taken": true,
+              "aboveWalkable": -0.288,
+              "besideWalkable": 0.036,
+              "floor": true,
+              "canTarget": true,
+              "refusedFor": [],
+              "touched": "another creature",
+              "aimedAt": "another creature's place",
+              "distance": 0.36
+             }
+            ]
+           },
+           "metersFromHome": 0.0,
+           "casterAboveFloor": 0.0
+          },
+          {
+           "caster": {
+            "taken": true,
+            "aboveWalkable": -0.241,
+            "besideWalkable": 0.0
+           },
+           "reach": 1.61,
+           "spots": 72,
+           "withFloor": 72,
+           "targetable": 72,
+           "aimedAt": {
+            "a place on the floor": {
+             "accepted": 48,
+             "all": 48
+            },
+            "the caster's own place": {
+             "accepted": 24,
+             "all": 24
+            }
+           },
+           "touched": {
+            "Floor, layer 8": "48 of 48",
+            "the caster": "24 of 24"
+           },
+           "refusals": {},
+           "unexplained": 0,
+           "takenForGround": 72,
+           "rows": {
+            "length": 72,
+            "first": [
+             {
+              "taken": true,
+              "aboveWalkable": -0.241,
+              "besideWalkable": 0.0,
+              "floor": true,
+              "canTarget": true,
+              "refusedFor": [],
+              "touched": "the caster",
+              "aimedAt": "the caster's own place",
+              "distance": 0.0
+             },
+             {
+              "taken": true,
+              "aboveWalkable": -0.241,
+              "besideWalkable": 0.0,
+              "floor": true,
+              "canTarget": true,
+              "refusedFor": [],
+              "touched": "the caster",
+              "aimedAt": "the caster's own place",
+              "distance": 0.0
+             },
+             {
+              "taken": true,
+              "aboveWalkable": -0.241,
+              "besideWalkable": 0.0,
+              "floor": true,
+              "canTarget": true,
+              "refusedFor": [],
+              "touched": "the caster",
+              "aimedAt": "the caster's own place",
+              "distance": 0.0
+             },
+             {
+              "taken": true,
+              "aboveWalkable": -0.241,
+              "besideWalkable": 0.0,
+              "floor": true,
+              "canTarget": true,
+              "refusedFor": [],
+              "touched": "the caster",
+              "aimedAt": "the caster's own place",
+              "distance": 0.0
+             },
+             {
+              "taken": true,
+              "aboveWalkable": -0.241,
+              "besideWalkable": 0.0,
+              "floor": true,
+              "canTarget": true,
+              "refusedFor": [],
+              "touched": "the caster",
+              "aimedAt": "the caster's own place",
+              "distance": 0.0
+             },
+             {
+              "taken": true,
+              "aboveWalkable": -0.241,
+              "besideWalkable": 0.0,
+              "floor": true,
+              "canTarget": true,
+              "refusedFor": [],
+              "touched": "the caster",
+              "aimedAt": "the caster's own place",
+              "distance": 0.0
+             },
+             {
+              "taken": true,
+              "aboveWalkable": -0.241,
+              "besideWalkable": 0.0,
+              "floor": true,
+              "canTarget": true,
+              "refusedFor": [],
+              "touched": "the caster",
+              "aimedAt": "the caster's own place",
+              "distance": 0.0
+             },
+             {
+              "taken": true,
+              "aboveWalkable": -0.241,
+              "besideWalkable": 0.0,
+              "floor": true,
+              "canTarget": true,
+              "refusedFor": [],
+              "touched": "the caster",
+              "aimedAt": "the caster's own place",
+              "distance": 0.0
+             },
+             {
+              "taken": true,
+              "aboveWalkable": -0.241,
+              "besideWalkable": 0.0,
+              "floor": true,
+              "canTarget": true,
+              "refusedFor": [],
+              "touched": "the caster",
+              "aimedAt": "the caster's own place",
+              "distance": 0.0
+             },
+             {
+              "taken": true,
+              "aboveWalkable": -0.241,
+              "besideWalkable": 0.0,
+              "floor": true,
+              "canTarget": true,
+              "refusedFor": [],
+              "touched": "the caster",
+              "aimedAt": "the caster's own place",
+              "distance": 0.0
+             },
+             {
+              "taken": true,
+              "aboveWalkable": -0.241,
+              "besideWalkable": 0.0,
+              "floor": true,
+              "canTarget": true,
+              "refusedFor": [],
+              "touched": "the caster",
+              "aimedAt": "the caster's own place",
+              "distance": 0.0
+             },
+             {
+              "taken": true,
+              "aboveWalkable": -0.241,
+              "besideWalkable": 0.0,
+              "floor": true,
+              "canTarget": true,
+              "refusedFor": [],
+              "touched": "the caster",
+              "aimedAt": "the caster's own place",
+              "distance": 0.0
+             }
+            ]
+           },
+           "metersFromHome": 4.0,
+           "casterAboveFloor": 0.0
+          },
+          {
+           "caster": {
+            "taken": true,
+            "aboveWalkable": -0.48,
+            "besideWalkable": 0.0
+           },
+           "reach": 1.61,
+           "spots": 72,
+           "withFloor": 72,
+           "targetable": 70,
+           "aimedAt": {
+            "a place on the floor": {
+             "accepted": 39,
+             "all": 39
+            },
+            "another creature's place": {
+             "accepted": 7,
+             "all": 9
+            },
+            "the caster's own place": {
+             "accepted": 24,
+             "all": 24
+            }
+           },
+           "touched": {
+            "Floor, layer 8": "36 of 36",
+            "Stears, layer 8": "3 of 3",
+            "another creature": "7 of 9",
+            "the caster": "24 of 24"
+           },
+           "refusals": {
+            "out of reach": 2
+           },
+           "unexplained": 0,
+           "takenForGround": 72,
+           "rows": {
+            "length": 72,
+            "first": [
+             {
+              "taken": true,
+              "aboveWalkable": -0.48,
+              "besideWalkable": 0.0,
+              "floor": true,
+              "canTarget": true,
+              "refusedFor": [],
+              "touched": "the caster",
+              "aimedAt": "the caster's own place",
+              "distance": 0.0
+             },
+             {
+              "taken": true,
+              "aboveWalkable": -0.48,
+              "besideWalkable": 0.0,
+              "floor": true,
+              "canTarget": true,
+              "refusedFor": [],
+              "touched": "the caster",
+              "aimedAt": "the caster's own place",
+              "distance": 0.0
+             },
+             {
+              "taken": true,
+              "aboveWalkable": -0.48,
+              "besideWalkable": 0.0,
+              "floor": true,
+              "canTarget": true,
+              "refusedFor": [],
+              "touched": "the caster",
+              "aimedAt": "the caster's own place",
+              "distance": 0.0
+             },
+             {
+              "taken": true,
+              "aboveWalkable": -0.48,
+              "besideWalkable": 0.0,
+              "floor": true,
+              "canTarget": true,
+              "refusedFor": [],
+              "touched": "the caster",
+              "aimedAt": "the caster's own place",
+              "distance": 0.0
+             },
+             {
+              "taken": true,
+              "aboveWalkable": -0.48,
+              "besideWalkable": 0.0,
+              "floor": true,
+              "canTarget": true,
+              "refusedFor": [],
+              "touched": "the caster",
+              "aimedAt": "the caster's own place",
+              "distance": 0.0
+             },
+             {
+              "taken": true,
+              "aboveWalkable": -0.48,
+              "besideWalkable": 0.0,
+              "floor": true,
+              "canTarget": true,
+              "refusedFor": [],
+              "touched": "the caster",
+              "aimedAt": "the caster's own place",
+              "distance": 0.0
+             },
+             {
+              "taken": true,
+              "aboveWalkable": -0.48,
+              "besideWalkable": 0.0,
+              "floor": true,
+              "canTarget": true,
+              "refusedFor": [],
+              "touched": "the caster",
+              "aimedAt": "the caster's own place",
+              "distance": 0.0
+             },
+             {
+              "taken": true,
+              "aboveWalkable": -0.48,
+              "besideWalkable": 0.0,
+              "floor": true,
+              "canTarget": true,
+              "refusedFor": [],
+              "touched": "the caster",
+              "aimedAt": "the caster's own place",
+              "distance": 0.0
+             },
+             {
+              "taken": true,
+              "aboveWalkable": -0.48,
+              "besideWalkable": 0.0,
+              "floor": true,
+              "canTarget": true,
+              "refusedFor": [],
+              "touched": "the caster",
+              "aimedAt": "the caster's own place",
+              "distance": 0.0
+             },
+             {
+              "taken": true,
+              "aboveWalkable": -0.48,
+              "besideWalkable": 0.0,
+              "floor": true,
+              "canTarget": true,
+              "refusedFor": [],
+              "touched": "the caster",
+              "aimedAt": "the caster's own place",
+              "distance": 0.0
+             },
+             {
+              "taken": true,
+              "aboveWalkable": -0.48,
+              "besideWalkable": 0.0,
+              "floor": true,
+              "canTarget": true,
+              "refusedFor": [],
+              "touched": "the caster",
+              "aimedAt": "the caster's own place",
+              "distance": 0.0
+             },
+             {
+              "taken": true,
+              "aboveWalkable": -0.48,
+              "besideWalkable": 0.0,
+              "floor": true,
+              "canTarget": true,
+              "refusedFor": [],
+              "touched": "the caster",
+              "aimedAt": "the caster's own place",
+              "distance": 0.0
+             }
+            ]
+           },
+           "metersFromHome": 4.0,
+           "casterAboveFloor": 0.0
+          },
+          {
+           "caster": {
+            "taken": true,
+            "aboveWalkable": -0.497,
+            "besideWalkable": 0.0
+           },
+           "reach": 1.61,
+           "spots": 72,
+           "withFloor": 72,
+           "targetable": 72,
+           "aimedAt": {
+            "a place on the floor": {
+             "accepted": 59,
+             "all": 59
+            },
+            "the caster's own place": {
+             "accepted": 13,
+             "all": 13
+            }
+           },
+           "touched": {
+            "Floor, layer 8": "2 of 2",
+            "Stears, layer 8": "27 of 27",
+            "cover_01, layer 0": "17 of 17",
+            "pPlane1, layer 0": "6 of 6",
+            "steps6, layer 8": "7 of 7",
+            "the caster": "13 of 13"
+           },
+           "refusals": {},
+           "unexplained": 0,
+           "takenForGround": 72,
+           "rows": {
+            "length": 72,
+            "first": [
+             {
+              "taken": true,
+              "aboveWalkable": -0.497,
+              "besideWalkable": 0.0,
+              "floor": true,
+              "canTarget": true,
+              "refusedFor": [],
+              "touched": "the caster",
+              "aimedAt": "the caster's own place",
+              "distance": 0.0
+             },
+             {
+              "taken": true,
+              "aboveWalkable": -0.497,
+              "besideWalkable": 0.0,
+              "floor": true,
+              "canTarget": true,
+              "refusedFor": [],
+              "touched": "the caster",
+              "aimedAt": "the caster's own place",
+              "distance": 0.0
+             },
+             {
+              "taken": true,
+              "aboveWalkable": -0.497,
+              "besideWalkable": 0.0,
+              "floor": true,
+              "canTarget": true,
+              "refusedFor": [],
+              "touched": "the caster",
+              "aimedAt": "the caster's own place",
+              "distance": 0.0
+             },
+             {
+              "taken": true,
+              "aboveWalkable": -0.497,
+              "besideWalkable": 0.0,
+              "floor": true,
+              "canTarget": true,
+              "refusedFor": [],
+              "touched": "the caster",
+              "aimedAt": "the caster's own place",
+              "distance": 0.0
+             },
+             {
+              "taken": true,
+              "aboveWalkable": -0.497,
+              "besideWalkable": 0.0,
+              "floor": true,
+              "canTarget": true,
+              "refusedFor": [],
+              "touched": "the caster",
+              "aimedAt": "the caster's own place",
+              "distance": 0.0
+             },
+             {
+              "taken": true,
+              "aboveWalkable": -0.497,
+              "besideWalkable": 0.0,
+              "floor": true,
+              "canTarget": true,
+              "refusedFor": [],
+              "touched": "the caster",
+              "aimedAt": "the caster's own place",
+              "distance": 0.0
+             },
+             {
+              "taken": true,
+              "aboveWalkable": -0.497,
+              "besideWalkable": 0.0,
+              "floor": true,
+              "canTarget": true,
+              "refusedFor": [],
+              "touched": "the caster",
+              "aimedAt": "the caster's own place",
+              "distance": 0.0
+             },
+             {
+              "taken": true,
+              "aboveWalkable": -0.479,
+              "besideWalkable": 0.102,
+              "floor": true,
+              "canTarget": true,
+              "refusedFor": [],
+              "touched": "Stears, layer 8",
+              "aimedAt": "a place on the floor",
+              "distance": 0.5
+             },
+             {
+              "taken": true,
+              "aboveWalkable": -0.454,
+              "besideWalkable": 0.096,
+              "floor": true,
+              "canTarget": true,
+              "refusedFor": [],
+              "touched": "Stears, layer 8",
+              "aimedAt": "a place on the floor",
+              "distance": 0.51
+             },
+             {
+              "taken": true,
+              "aboveWalkable": -0.253,
+              "besideWalkable": 0.0,
+              "floor": true,
+              "canTarget": true,
+              "refusedFor": [],
+              "touched": "steps6, layer 8",
+              "aimedAt": "a place on the floor",
+              "distance": 0.6
+             },
+             {
+              "taken": true,
+              "aboveWalkable": -0.253,
+              "besideWalkable": 0.0,
+              "floor": true,
+              "canTarget": true,
+              "refusedFor": [],
+              "touched": "steps6, layer 8",
+              "aimedAt": "a place on the floor",
+              "distance": 0.6
+             },
+             {
+              "taken": true,
+              "aboveWalkable": -0.287,
+              "besideWalkable": 0.0,
+              "floor": true,
+              "canTarget": true,
+              "refusedFor": [],
+              "touched": "steps6, layer 8",
+              "aimedAt": "a place on the floor",
+              "distance": 0.6
+             }
+            ]
+           },
+           "metersFromHome": 4.0,
+           "casterAboveFloor": 0.0
+          },
+          {
+           "caster": {
+            "taken": true,
+            "aboveWalkable": -0.612,
+            "besideWalkable": 0.0
+           },
+           "reach": 1.61,
+           "spots": 72,
+           "withFloor": 72,
+           "targetable": 72,
+           "aimedAt": {
+            "a place on the floor": {
+             "accepted": 41,
+             "all": 41
+            },
+            "another creature's place": {
+             "accepted": 8,
+             "all": 8
+            },
+            "the caster's own place": {
+             "accepted": 23,
+             "all": 23
+            }
+           },
+           "touched": {
+            "Floor, layer 8": "22 of 22",
+            "Stears, layer 8": "8 of 8",
+            "another creature": "8 of 8",
+            "cover_01, layer 0": "11 of 11",
+            "the caster": "23 of 23"
+           },
+           "refusals": {},
+           "unexplained": 0,
+           "takenForGround": 72,
+           "rows": {
+            "length": 72,
+            "first": [
+             {
+              "taken": true,
+              "aboveWalkable": -0.612,
+              "besideWalkable": 0.0,
+              "floor": true,
+              "canTarget": true,
+              "refusedFor": [],
+              "touched": "the caster",
+              "aimedAt": "the caster's own place",
+              "distance": 0.0
+             },
+             {
+              "taken": true,
+              "aboveWalkable": -0.612,
+              "besideWalkable": 0.0,
+              "floor": true,
+              "canTarget": true,
+              "refusedFor": [],
+              "touched": "the caster",
+              "aimedAt": "the caster's own place",
+              "distance": 0.0
+             },
+             {
+              "taken": true,
+              "aboveWalkable": -0.612,
+              "besideWalkable": 0.0,
+              "floor": true,
+              "canTarget": true,
+              "refusedFor": [],
+              "touched": "the caster",
+              "aimedAt": "the caster's own place",
+              "distance": 0.0
+             },
+             {
+              "taken": true,
+              "aboveWalkable": -0.612,
+              "besideWalkable": 0.0,
+              "floor": true,
+              "canTarget": true,
+              "refusedFor": [],
+              "touched": "the caster",
+              "aimedAt": "the caster's own place",
+              "distance": 0.0
+             },
+             {
+              "taken": true,
+              "aboveWalkable": -0.612,
+              "besideWalkable": 0.0,
+              "floor": true,
+              "canTarget": true,
+              "refusedFor": [],
+              "touched": "the caster",
+              "aimedAt": "the caster's own place",
+              "distance": 0.0
+             },
+             {
+              "taken": true,
+              "aboveWalkable": -0.612,
+              "besideWalkable": 0.0,
+              "floor": true,
+              "canTarget": true,
+              "refusedFor": [],
+              "touched": "the caster",
+              "aimedAt": "the caster's own place",
+              "distance": 0.0
+             },
+             {
+              "taken": true,
+              "aboveWalkable": -0.612,
+              "besideWalkable": 0.0,
+              "floor": true,
+              "canTarget": true,
+              "refusedFor": [],
+              "touched": "the caster",
+              "aimedAt": "the caster's own place",
+              "distance": 0.0
+             },
+             {
+              "taken": true,
+              "aboveWalkable": -0.612,
+              "besideWalkable": 0.0,
+              "floor": true,
+              "canTarget": true,
+              "refusedFor": [],
+              "touched": "the caster",
+              "aimedAt": "the caster's own place",
+              "distance": 0.0
+             },
+             {
+              "taken": true,
+              "aboveWalkable": -0.612,
+              "besideWalkable": 0.0,
+              "floor": true,
+              "canTarget": true,
+              "refusedFor": [],
+              "touched": "the caster",
+              "aimedAt": "the caster's own place",
+              "distance": 0.0
+             },
+             {
+              "taken": true,
+              "aboveWalkable": -0.612,
+              "besideWalkable": 0.0,
+              "floor": true,
+              "canTarget": true,
+              "refusedFor": [],
+              "touched": "the caster",
+              "aimedAt": "the caster's own place",
+              "distance": 0.0
+             },
+             {
+              "taken": true,
+              "aboveWalkable": -0.612,
+              "besideWalkable": 0.0,
+              "floor": true,
+              "canTarget": true,
+              "refusedFor": [],
+              "touched": "the caster",
+              "aimedAt": "the caster's own place",
+              "distance": 0.0
+             },
+             {
+              "taken": true,
+              "aboveWalkable": -0.612,
+              "besideWalkable": 0.0,
+              "floor": true,
+              "canTarget": true,
+              "refusedFor": [],
+              "touched": "the caster",
+              "aimedAt": "the caster's own place",
+              "distance": 0.0
+             }
+            ]
+           },
+           "metersFromHome": 4.0,
+           "casterAboveFloor": 0.0
+          },
+          {
+           "caster": {
+            "taken": true,
+            "aboveWalkable": -0.242,
+            "besideWalkable": 0.0
+           },
+           "reach": 1.61,
+           "spots": 72,
+           "withFloor": 72,
+           "targetable": 72,
+           "aimedAt": {
+            "a place on the floor": {
+             "accepted": 44,
+             "all": 44
+            },
+            "another creature's place": {
+             "accepted": 12,
+             "all": 12
+            },
+            "the caster's own place": {
+             "accepted": 16,
+             "all": 16
+            }
+           },
+           "touched": {
+            "Floor, layer 8": "32 of 32",
+            "another creature": "12 of 12",
+            "cover_03, layer 0": "12 of 12",
+            "the caster": "16 of 16"
+           },
+           "refusals": {},
+           "unexplained": 0,
+           "takenForGround": 72,
+           "rows": {
+            "length": 72,
+            "first": [
+             {
+              "taken": true,
+              "aboveWalkable": -0.241,
+              "besideWalkable": 0.0,
+              "floor": true,
+              "canTarget": true,
+              "refusedFor": [],
+              "touched": "another creature",
+              "aimedAt": "another creature's place",
+              "distance": 0.53
+             },
+             {
+              "taken": true,
+              "aboveWalkable": -0.242,
+              "besideWalkable": 0.0,
+              "floor": true,
+              "canTarget": true,
+              "refusedFor": [],
+              "touched": "the caster",
+              "aimedAt": "the caster's own place",
+              "distance": 0.0
+             },
+             {
+              "taken": true,
+              "aboveWalkable": -0.242,
+              "besideWalkable": 0.0,
+              "floor": true,
+              "canTarget": true,
+              "refusedFor": [],
+              "touched": "the caster",
+              "aimedAt": "the caster's own place",
+              "distance": 0.0
+             },
+             {
+              "taken": true,
+              "aboveWalkable": -0.242,
+              "besideWalkable": 0.0,
+              "floor": true,
+              "canTarget": true,
+              "refusedFor": [],
+              "touched": "the caster",
+              "aimedAt": "the caster's own place",
+              "distance": 0.0
+             },
+             {
+              "taken": true,
+              "aboveWalkable": -0.242,
+              "besideWalkable": 0.0,
+              "floor": true,
+              "canTarget": true,
+              "refusedFor": [],
+              "touched": "the caster",
+              "aimedAt": "the caster's own place",
+              "distance": 0.0
+             },
+             {
+              "taken": true,
+              "aboveWalkable": -0.242,
+              "besideWalkable": 0.0,
+              "floor": true,
+              "canTarget": true,
+              "refusedFor": [],
+              "touched": "the caster",
+              "aimedAt": "the caster's own place",
+              "distance": 0.0
+             },
+             {
+              "taken": true,
+              "aboveWalkable": -0.242,
+              "besideWalkable": 0.0,
+              "floor": true,
+              "canTarget": true,
+              "refusedFor": [],
+              "touched": "the caster",
+              "aimedAt": "the caster's own place",
+              "distance": 0.0
+             },
+             {
+              "taken": true,
+              "aboveWalkable": -0.242,
+              "besideWalkable": 0.0,
+              "floor": true,
+              "canTarget": true,
+              "refusedFor": [],
+              "touched": "the caster",
+              "aimedAt": "the caster's own place",
+              "distance": 0.0
+             },
+             {
+              "taken": true,
+              "aboveWalkable": -0.242,
+              "besideWalkable": 0.0,
+              "floor": true,
+              "canTarget": true,
+              "refusedFor": [],
+              "touched": "the caster",
+              "aimedAt": "the caster's own place",
+              "distance": 0.0
+             },
+             {
+              "taken": true,
+              "aboveWalkable": -0.242,
+              "besideWalkable": 0.0,
+              "floor": true,
+              "canTarget": true,
+              "refusedFor": [],
+              "touched": "the caster",
+              "aimedAt": "the caster's own place",
+              "distance": 0.0
+             },
+             {
+              "taken": true,
+              "aboveWalkable": -0.242,
+              "besideWalkable": 0.0,
+              "floor": true,
+              "canTarget": true,
+              "refusedFor": [],
+              "touched": "the caster",
+              "aimedAt": "the caster's own place",
+              "distance": 0.0
+             },
+             {
+              "taken": true,
+              "aboveWalkable": -0.242,
+              "besideWalkable": 0.0,
+              "floor": true,
+              "canTarget": true,
+              "refusedFor": [],
+              "touched": "the caster",
+              "aimedAt": "the caster's own place",
+              "distance": 0.0
+             }
+            ]
+           },
+           "metersFromHome": 4.0,
+           "casterAboveFloor": 0.0
+          },
+          {
+           "caster": {
+            "taken": true,
+            "aboveWalkable": -0.215,
+            "besideWalkable": 0.0
+           },
+           "reach": 1.61,
+           "spots": 72,
+           "withFloor": 72,
+           "targetable": 70,
+           "aimedAt": {
+            "a place on the floor": {
+             "accepted": 46,
+             "all": 46
+            },
+            "another creature's place": {
+             "accepted": 0,
+             "all": 2
+            },
+            "the caster's own place": {
+             "accepted": 24,
+             "all": 24
+            }
+           },
+           "touched": {
+            "Floor, layer 8": "22 of 22",
+            "another creature": "0 of 2",
+            "cover_03, layer 0": "24 of 24",
+            "the caster": "24 of 24"
+           },
+           "refusals": {
+            "out of reach": 2
+           },
+           "unexplained": 0,
+           "takenForGround": 72,
+           "rows": {
+            "length": 72,
+            "first": [
+             {
+              "taken": true,
+              "aboveWalkable": -0.215,
+              "besideWalkable": 0.0,
+              "floor": true,
+              "canTarget": true,
+              "refusedFor": [],
+              "touched": "the caster",
+              "aimedAt": "the caster's own place",
+              "distance": 0.0
+             },
+             {
+              "taken": true,
+              "aboveWalkable": -0.215,
+              "besideWalkable": 0.0,
+              "floor": true,
+              "canTarget": true,
+              "refusedFor": [],
+              "touched": "the caster",
+              "aimedAt": "the caster's own place",
+              "distance": 0.0
+             },
+             {
+              "taken": true,
+              "aboveWalkable": -0.215,
+              "besideWalkable": 0.0,
+              "floor": true,
+              "canTarget": true,
+              "refusedFor": [],
+              "touched": "the caster",
+              "aimedAt": "the caster's own place",
+              "distance": 0.0
+             },
+             {
+              "taken": true,
+              "aboveWalkable": -0.215,
+              "besideWalkable": 0.0,
+              "floor": true,
+              "canTarget": true,
+              "refusedFor": [],
+              "touched": "the caster",
+              "aimedAt": "the caster's own place",
+              "distance": 0.0
+             },
+             {
+              "taken": true,
+              "aboveWalkable": -0.215,
+              "besideWalkable": 0.0,
+              "floor": true,
+              "canTarget": true,
+              "refusedFor": [],
+              "touched": "the caster",
+              "aimedAt": "the caster's own place",
+              "distance": 0.0
+             },
+             {
+              "taken": true,
+              "aboveWalkable": -0.215,
+              "besideWalkable": 0.0,
+              "floor": true,
+              "canTarget": true,
+              "refusedFor": [],
+              "touched": "the caster",
+              "aimedAt": "the caster's own place",
+              "distance": 0.0
+             },
+             {
+              "taken": true,
+              "aboveWalkable": -0.215,
+              "besideWalkable": 0.0,
+              "floor": true,
+              "canTarget": true,
+              "refusedFor": [],
+              "touched": "the caster",
+              "aimedAt": "the caster's own place",
+              "distance": 0.0
+             },
+             {
+              "taken": true,
+              "aboveWalkable": -0.215,
+              "besideWalkable": 0.0,
+              "floor": true,
+              "canTarget": true,
+              "refusedFor": [],
+              "touched": "the caster",
+              "aimedAt": "the caster's own place",
+              "distance": 0.0
+             },
+             {
+              "taken": true,
+              "aboveWalkable": -0.215,
+              "besideWalkable": 0.0,
+              "floor": true,
+              "canTarget": true,
+              "refusedFor": [],
+              "touched": "the caster",
+              "aimedAt": "the caster's own place",
+              "distance": 0.0
+             },
+             {
+              "taken": true,
+              "aboveWalkable": -0.215,
+              "besideWalkable": 0.0,
+              "floor": true,
+              "canTarget": true,
+              "refusedFor": [],
+              "touched": "the caster",
+              "aimedAt": "the caster's own place",
+              "distance": 0.0
+             },
+             {
+              "taken": true,
+              "aboveWalkable": -0.215,
+              "besideWalkable": 0.0,
+              "floor": true,
+              "canTarget": true,
+              "refusedFor": [],
+              "touched": "the caster",
+              "aimedAt": "the caster's own place",
+              "distance": 0.0
+             },
+             {
+              "taken": true,
+              "aboveWalkable": -0.215,
+              "besideWalkable": 0.0,
+              "floor": true,
+              "canTarget": true,
+              "refusedFor": [],
+              "touched": "the caster",
+              "aimedAt": "the caster's own place",
+              "distance": 0.0
+             }
+            ]
+           },
+           "metersFromHome": 4.0,
+           "casterAboveFloor": 0.0
+          }
+         ],
+         "cast": {
+          "usesBefore": 1,
+          "insideBefore": {
+           "terrainBuffs": 0,
+           "difficultTerrain": false
+          },
+          "outsideBefore": {
+           "terrainBuffs": 0,
+           "difficultTerrain": false
+          },
+          "action": "Standard",
+          "orders": [
+           {
+            "canTarget": true,
+            "available": true,
+            "approachRadius": 1.61,
+            "closeEnough": true,
+            "course": [
+             {
+              "started": true,
+              "acted": true,
+              "finished": true,
+              "result": "Success",
+              "canAct": true,
+              "mode": "Default",
+              "stillHeld": false,
+              "otherCommands": [],
+              "seconds": 43240.75
+             }
+            ]
+           }
+          ],
+          "commandResult": "Success",
+          "commandFinished": true,
+          "deliveryEnded": true,
+          "standardCooldown": 0.0,
+          "usesAfter": 0,
+          "areas": [
+           {
+            "id": "9a74c271-a54c-4df9-9f9d-7bcc30103824",
+            "position": "(21.51, 1.41, -1.45)"
+           }
+          ],
+          "aimedAt": "(21.51, 1.41, -1.45)",
+          "insideAfter": {
+           "terrainBuffs": 1,
+           "difficultTerrain": true
+          },
+          "outsideAfter": {
+           "terrainBuffs": 0,
+           "difficultTerrain": false
+          },
+          "availableAgain": false
+         }
+        },
+        "beforeSave": {
+         "unit": "6efeca85-e7e7-4d38-91fc-649baea21bb2",
+         "race": "KMG_ElementalRaces_Oread_Race",
+         "raceGuid": "7ef60bcda0204429bf4859e2faa3cbf8",
+         "raceId": "Aasimar",
+         "racialFeatures": {
+          "KMG_ElementalRaces_Oread_AcidAffinity": 1,
+          "KMG_ElementalRaces_Oread_AcidResistance": 1,
+          "KMG_ElementalRaces_Oread_HeritageSelection": 1,
+          "KMG_ElementalRaces_Oread_Heritage_General": 1,
+          "KMG_ElementalRaces_Oread_Race": 1,
+          "KMG_ElementalRaces_Traits_Oread_ElementalAffinitySelection": 1,
+          "KMG_ElementalRaces_Traits_Oread_ElementalAffinity_Retain": 1,
+          "KMG_ElementalRaces_Traits_Oread_EnergyResistanceSelection": 1,
+          "KMG_ElementalRaces_Traits_Oread_EnergyResistance_Retain": 1,
+          "KMG_ElementalRaces_Traits_Oread_RacialSpellLikeAbilitySelection": 1,
+          "KMG_ElementalRaces_Traits_Oread_TreacherousEarth": 1,
+          "KMG_ElementalRaces_Traits_Oread_TreacherousEarth_Provider": 1
+         },
+         "treacherousAbility": 1,
+         "treacherousUses": 0,
+         "stoneFistAbility": 0,
+         "stoneFistUses": -1,
+         "treacherousChosen": 1,
+         "retainedChosen": 0,
+         "areas": 1
+        }
+       },
+       "silencedUnits": 24,
+       "buffEvents": [],
+       "attackRollsOnWatchedUnits": [],
+       "damageOnWatchedUnits": [],
+       "pausesLifted": 0,
+       "gameModeAtEnd": "Default",
+       "findings": [],
+       "endedBecause": "",
+       "turnBasedCombat": false,
+       "termination": {
+        "step": "1|kmgDeedLifecycle_oreadTreacherousSetup",
+        "testFailure": "",
+        "passed": true,
+        "isolationRestored": true,
+        "cleanupAttempted": [
+         "suspended script",
+         "what the script owns",
+         "magic circle scroll state",
+         "reporter repairs state",
+         "native projectile reader",
+         "projectile camera",
+         "event subscription",
+         "forced natural roll",
+         "pause",
+         "blueprint clone 1 of 4",
+         "blueprint clone 2 of 4",
+         "blueprint clone 3 of 4",
+         "blueprint clone 4 of 4"
+        ],
+        "cleanupFailures": []
+       }
+      }
+     }
+    },
+    {
+     "label": "03-oread-loaded",
+     "seconds": 95,
+     "verdict": "PASS",
+     "problems": [],
+     "harness": "passed",
+     "log": {
+      "present": [
+       "[blueprints][initialize.complete] x1"
+      ],
+      "absent": [
+       "[initialize.root-cause] x0",
+       "[initialize.failed] x0"
+      ],
+      "once": []
+     },
+     "activeMods": [
+      "KingmakerGunslinger 0.0.223",
+      "KmgLoaderCompatHarness 0.1.0"
+     ],
+     "harnessResultSha256": "b995a1037d772caffec322dc63f383697c9e0030c00e512be5f01f8a055e4a57",
+     "steps": [
+      {
+       "step": "expectMods(KingmakerGunslinger,KmgLoaderCompatHarness)",
+       "label": null,
+       "status": "Done",
+       "failure": null
+      },
+      {
+       "step": "expectLoadedFrom(kioread)",
+       "label": null,
+       "status": "Done",
+       "failure": null
+      },
+      {
+       "step": "kmgDeedLifecycle[oreadTreacherousLoaded](oreadTreacherousLoaded)",
+       "label": null,
+       "status": "Done",
+       "failure": null
+      }
+     ],
+     "observations": {
+      "conditions": {},
+      "modsWithLoadErrors": [],
+      "kmgDeedLifecycle_oreadTreacherousLoaded": {
+       "screenshots": [],
+       "script": "oreadTreacherousLoaded",
+       "gameMode": "Default",
+       "turnBasedSetting": false,
+       "oreadLoaded": {
+        "loaded": {
+         "unit": "6efeca85-e7e7-4d38-91fc-649baea21bb2",
+         "race": "KMG_ElementalRaces_Oread_Race",
+         "raceGuid": "7ef60bcda0204429bf4859e2faa3cbf8",
+         "raceId": "Aasimar",
+         "racialFeatures": {
+          "KMG_ElementalRaces_Oread_AcidAffinity": 1,
+          "KMG_ElementalRaces_Oread_AcidResistance": 1,
+          "KMG_ElementalRaces_Oread_HeritageSelection": 1,
+          "KMG_ElementalRaces_Oread_Heritage_General": 1,
+          "KMG_ElementalRaces_Oread_Race": 1,
+          "KMG_ElementalRaces_Traits_Oread_ElementalAffinitySelection": 1,
+          "KMG_ElementalRaces_Traits_Oread_ElementalAffinity_Retain": 1,
+          "KMG_ElementalRaces_Traits_Oread_EnergyResistanceSelection": 1,
+          "KMG_ElementalRaces_Traits_Oread_EnergyResistance_Retain": 1,
+          "KMG_ElementalRaces_Traits_Oread_RacialSpellLikeAbilitySelection": 1,
+          "KMG_ElementalRaces_Traits_Oread_TreacherousEarth": 1,
+          "KMG_ElementalRaces_Traits_Oread_TreacherousEarth_Provider": 1
+         },
+         "treacherousAbility": 1,
+         "treacherousUses": 0,
+         "stoneFistAbility": 0,
+         "stoneFistUses": -1,
+         "treacherousChosen": 1,
+         "retainedChosen": 0,
+         "areas": 1
+        },
+        "retrainedLoaded": {
+         "unit": "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+         "race": "KMG_ElementalRaces_Oread_Race",
+         "raceGuid": "7ef60bcda0204429bf4859e2faa3cbf8",
+         "raceId": "Aasimar",
+         "racialFeatures": {
+          "KMG_ElementalRaces_Oread_AcidAffinity": 1,
+          "KMG_ElementalRaces_Oread_AcidResistance": 1,
+          "KMG_ElementalRaces_Oread_HeritageSelection": 1,
+          "KMG_ElementalRaces_Oread_Heritage_General": 1,
+          "KMG_ElementalRaces_Oread_Race": 1,
+          "KMG_ElementalRaces_Traits_Oread_ElementalAffinitySelection": 1,
+          "KMG_ElementalRaces_Traits_Oread_ElementalAffinity_Retain": 1,
+          "KMG_ElementalRaces_Traits_Oread_EnergyResistanceSelection": 1,
+          "KMG_ElementalRaces_Traits_Oread_EnergyResistance_Retain": 1,
+          "KMG_ElementalRaces_Traits_Oread_RacialSpellLikeAbilitySelection": 1,
+          "KMG_ElementalRaces_Traits_Oread_TreacherousEarth": 1,
+          "KMG_ElementalRaces_Traits_Oread_TreacherousEarth_Provider": 1
+         },
+         "treacherousAbility": 1,
+         "treacherousUses": 0,
+         "stoneFistAbility": 0,
+         "stoneFistUses": -1,
+         "treacherousChosen": 1,
+         "retainedChosen": 0,
+         "areas": 0
+        },
+        "retrainedOut": {
+         "preconditions": {
+          "inCombat": false,
+          "screenPresent": true,
+          "screenShown": false,
+          "controllerOpen": false,
+          "raceKnown": true
+         },
+         "levelBefore": 1,
+         "experienceBefore": 0,
+         "experienceRaisedTo": null,
+         "preparation": {
+          "mode": "Respec",
+          "favoredClassSelectionOpen": false,
+          "picks": [
+           {
+            "selection": "e115e1e0a17a4aceb001000000000002",
+            "feature": "e115e1e0a17a4aceb001000000000008",
+            "param": null,
+            "selectionPresent": true,
+            "offered": true,
+            "selected": true
+           },
+           {
+            "selection": "e117e1e0a17a4acec001000000000004",
+            "feature": "e117e1e0a17a4acec001000000000014",
+            "param": null,
+            "selectionPresent": true,
+            "offered": true,
+            "selected": true
+           },
+           {
+            "selection": "e117e1e0a17a4acec001000000000005",
+            "feature": "e117e1e0a17a4acec001000000000015",
+            "param": null,
+            "selectionPresent": true,
+            "offered": true,
+            "selected": true
+           },
+           {
+            "selection": "e117e1e0a17a4acec001000000000006",
+            "feature": "e117e1e0a17a4acec001000000000016",
+            "param": null,
+            "selectionPresent": true,
+            "offered": true,
+            "selected": true
+           }
+          ],
+          "filled": {
+           "skillPointsRemaining": 0,
+           "attributePoints": 0,
+           "resolved": [
+            "Alignment=TrueNeutral",
+            "KMG_MostlyHuman_Oread_Selection=KMG_MostlyHuman_Oread_Standard",
+            "BasicFeatSelection=CombatCasting",
+            "FighterFeatSelection=ShieldedCaster"
+           ]
+          },
+          "complete": true
+         },
+         "nativeDrive": {
+          "mode": "Respec",
+          "complete": true
+         },
+         "invoked": true,
+         "committed": true,
+         "callbacks": 1,
+         "sameCharacter": true,
+         "replacedUnitObject": false,
+         "classLevelAfter": 1,
+         "characterLevelAfter": 1
+        },
+        "retrainedOutState": {
+         "unit": "6efeca85-e7e7-4d38-91fc-649baea21bb2",
+         "race": "KMG_ElementalRaces_Oread_Race",
+         "raceGuid": "7ef60bcda0204429bf4859e2faa3cbf8",
+         "raceId": "Aasimar",
+         "racialFeatures": {
+          "KMG_ElementalRaces_Oread_AcidAffinity": 1,
+          "KMG_ElementalRaces_Oread_AcidResistance": 1,
+          "KMG_ElementalRaces_Oread_HeritageSelection": 1,
+          "KMG_ElementalRaces_Oread_Heritage_General": 1,
+          "KMG_ElementalRaces_Oread_Race": 1,
+          "KMG_ElementalRaces_Oread_StoneFistFeature": 1,
+          "KMG_ElementalRaces_Traits_Oread_ElementalAffinitySelection": 1,
+          "KMG_ElementalRaces_Traits_Oread_ElementalAffinity_Retain": 1,
+          "KMG_ElementalRaces_Traits_Oread_EnergyResistanceSelection": 1,
+          "KMG_ElementalRaces_Traits_Oread_EnergyResistance_Retain": 1,
+          "KMG_ElementalRaces_Traits_Oread_RacialSpellLikeAbilitySelection": 1,
+          "KMG_ElementalRaces_Traits_Oread_RacialSpellLikeAbility_Retain": 1
+         },
+         "treacherousAbility": 0,
+         "treacherousUses": -1,
+         "stoneFistAbility": 1,
+         "stoneFistUses": 1,
+         "treacherousChosen": 0,
+         "retainedChosen": 1,
+         "areas": 0
+        },
+        "retrainedBack": {
+         "preconditions": {
+          "inCombat": false,
+          "screenPresent": true,
+          "screenShown": false,
+          "controllerOpen": false,
+          "raceKnown": true
+         },
+         "levelBefore": 1,
+         "experienceBefore": 0,
+         "experienceRaisedTo": null,
+         "preparation": {
+          "mode": "Respec",
+          "favoredClassSelectionOpen": false,
+          "picks": [
+           {
+            "selection": "e115e1e0a17a4aceb001000000000002",
+            "feature": "e115e1e0a17a4aceb001000000000008",
+            "param": null,
+            "selectionPresent": true,
+            "offered": true,
+            "selected": true
+           },
+           {
+            "selection": "e117e1e0a17a4acec001000000000004",
+            "feature": "e117e1e0a17a4acec001000000000014",
+            "param": null,
+            "selectionPresent": true,
+            "offered": true,
+            "selected": true
+           },
+           {
+            "selection": "e117e1e0a17a4acec001000000000005",
+            "feature": "e117e1e0a17a4acec001000000000015",
+            "param": null,
+            "selectionPresent": true,
+            "offered": true,
+            "selected": true
+           },
+           {
+            "selection": "e117e1e0a17a4acec001000000000006",
+            "feature": "e117e1e0a17a4acec001000000000031",
+            "param": null,
+            "selectionPresent": true,
+            "offered": true,
+            "selected": true
+           }
+          ],
+          "filled": {
+           "skillPointsRemaining": 0,
+           "attributePoints": 0,
+           "resolved": [
+            "Alignment=TrueNeutral",
+            "KMG_MostlyHuman_Oread_Selection=KMG_MostlyHuman_Oread_Standard",
+            "BasicFeatSelection=CombatCasting",
+            "FighterFeatSelection=ShieldedCaster"
+           ]
+          },
+          "complete": true
+         },
+         "nativeDrive": {
+          "mode": "Respec",
+          "complete": true
+         },
+         "invoked": true,
+         "committed": true,
+         "callbacks": 1,
+         "sameCharacter": true,
+         "replacedUnitObject": false,
+         "classLevelAfter": 1,
+         "characterLevelAfter": 1
+        },
+        "retrainedBackState": {
+         "unit": "6efeca85-e7e7-4d38-91fc-649baea21bb2",
+         "race": "KMG_ElementalRaces_Oread_Race",
+         "raceGuid": "7ef60bcda0204429bf4859e2faa3cbf8",
+         "raceId": "Aasimar",
+         "racialFeatures": {
+          "KMG_ElementalRaces_Oread_AcidAffinity": 1,
+          "KMG_ElementalRaces_Oread_AcidResistance": 1,
+          "KMG_ElementalRaces_Oread_HeritageSelection": 1,
+          "KMG_ElementalRaces_Oread_Heritage_General": 1,
+          "KMG_ElementalRaces_Oread_Race": 1,
+          "KMG_ElementalRaces_Traits_Oread_ElementalAffinitySelection": 1,
+          "KMG_ElementalRaces_Traits_Oread_ElementalAffinity_Retain": 1,
+          "KMG_ElementalRaces_Traits_Oread_EnergyResistanceSelection": 1,
+          "KMG_ElementalRaces_Traits_Oread_EnergyResistance_Retain": 1,
+          "KMG_ElementalRaces_Traits_Oread_RacialSpellLikeAbilitySelection": 1,
+          "KMG_ElementalRaces_Traits_Oread_TreacherousEarth": 1,
+          "KMG_ElementalRaces_Traits_Oread_TreacherousEarth_Provider": 1
+         },
+         "treacherousAbility": 1,
+         "treacherousUses": 0,
+         "stoneFistAbility": 0,
+         "stoneFistUses": -1,
+         "treacherousChosen": 1,
+         "retainedChosen": 0,
+         "areas": 0
+        },
+        "afterRest": {
+         "unit": "6efeca85-e7e7-4d38-91fc-649baea21bb2",
+         "race": "KMG_ElementalRaces_Oread_Race",
+         "raceGuid": "7ef60bcda0204429bf4859e2faa3cbf8",
+         "raceId": "Aasimar",
+         "racialFeatures": {
+          "KMG_ElementalRaces_Oread_AcidAffinity": 1,
+          "KMG_ElementalRaces_Oread_AcidResistance": 1,
+          "KMG_ElementalRaces_Oread_HeritageSelection": 1,
+          "KMG_ElementalRaces_Oread_Heritage_General": 1,
+          "KMG_ElementalRaces_Oread_Race": 1,
+          "KMG_ElementalRaces_Traits_Oread_ElementalAffinitySelection": 1,
+          "KMG_ElementalRaces_Traits_Oread_ElementalAffinity_Retain": 1,
+          "KMG_ElementalRaces_Traits_Oread_EnergyResistanceSelection": 1,
+          "KMG_ElementalRaces_Traits_Oread_EnergyResistance_Retain": 1,
+          "KMG_ElementalRaces_Traits_Oread_RacialSpellLikeAbilitySelection": 1,
+          "KMG_ElementalRaces_Traits_Oread_TreacherousEarth": 1,
+          "KMG_ElementalRaces_Traits_Oread_TreacherousEarth_Provider": 1
+         },
+         "treacherousAbility": 1,
+         "treacherousUses": 1,
+         "stoneFistAbility": 0,
+         "stoneFistUses": -1,
+         "treacherousChosen": 1,
+         "retainedChosen": 0,
+         "areas": 0
+        }
+       },
+       "buffEvents": [],
+       "attackRollsOnWatchedUnits": [],
+       "damageOnWatchedUnits": [],
+       "pausesLifted": 0,
+       "gameModeAtEnd": "Default",
+       "findings": [],
+       "endedBecause": "",
+       "turnBasedCombat": false,
+       "termination": {
+        "step": "2|kmgDeedLifecycle_oreadTreacherousLoaded",
+        "testFailure": "",
+        "passed": true,
+        "isolationRestored": true,
+        "cleanupAttempted": [
+         "suspended script",
+         "what the script owns",
+         "magic circle scroll state",
+         "reporter repairs state",
+         "native projectile reader",
+         "projectile camera",
+         "event subscription",
+         "forced natural roll",
+         "pause"
+        ],
+        "cleanupFailures": []
+       }
+      }
+     }
+    }
+   ]
+  },
+  "round2Ground": {
+   "what": "Old laptop. The test area of triangles in a game copy; records saves and registry.",
+   "kmtestRun": "53218038336",
+   "run": "20270102T001937Z-umm-0.32.4-s10d-ground",
+   "session": "s10d-ground",
+   "machine": "old laptop",
+   "summarySha256": "b6dc8c62541e86490888b1e1db6cd2c21b4034459f90460285e7754fe34f0bdd",
+   "package": {
+    "mode": "development",
+    "version": "0.0.223",
+    "producerCommit": "b95d621bec8f3a1b44b480dbefe12e306effa411",
+    "packageSha256": "e3d3f5b3eebbf9cf1f5e737bd8b0425a0dfa843909edaab3f5fbee29d89c2f4d",
+    "dllSha256": "55fe0a389c85b9ec3007b396d9e2bee62c3aa7946cc12702bebc02f966f5a07a"
+   },
+   "loader": "umm-0.32.4",
+   "mods": {
+    "KingmakerGunslinger": {
+     "dllSha256": "55fe0a389c85b9ec3007b396d9e2bee62c3aa7946cc12702bebc02f966f5a07a"
+    },
+    "KmgLoaderCompatHarness": {
+     "dllSha256": "9bc6f417fd4069f55bbb0d7652aac242de28e96bb194f1fbffa87f533ae12597"
+    }
+   },
+   "result": "pass",
+   "restoration": {
+    "transactionSucceeded": true,
+    "registryRestored": true,
+    "ownerIntegrity": "verified",
+    "ownerSaveFiles": 118,
+    "ownerSavesUnchanged": true,
+    "ownerInstallUnchanged": true,
+    "registry": {
+     "status": "verified",
+     "sha256Before": "a440f5e6a144be615cd0596b85f338c2c732b16b3e63a16f0854e884089d19c5",
+     "sha256After": "a440f5e6a144be615cd0596b85f338c2c732b16b3e63a16f0854e884089d19c5"
+    }
+   },
+   "launches": [
+    {
+     "label": "01-ground",
+     "seconds": 84,
+     "verdict": "PASS",
+     "problems": [],
+     "harness": null,
+     "log": null,
+     "activeMods": [
+      "KingmakerGunslinger 0.0.223",
+      "KmgLoaderCompatHarness 0.1.0"
+     ],
+     "product": {
+      "resultSha256": "e46d0f63db3ba3b8195e24c30ac381cb3293828fbabed842cbd418be87a70193",
+      "scenario": "disposable-elemental-treacherous-earth",
+      "status": "PASS",
+      "assertions": [
+       {
+        "name": "elemental-nereid-native-movement-physical-ground",
+        "expected": "exact source-owned supernatural fascination graph behavior",
+        "observed": "native physics collider and navigation use the same request-owned plane at y=0",
+        "status": "PASS"
+       },
+       {
+        "name": "elemental-nereid-native-movement-navigation",
+        "expected": "exact source-owned supernatural fascination graph behavior",
+        "observed": "scanned disposable native graph;triangles=22;walkable=22;nearest=(0.0, 0.0, 0.0)|(0.0, 0.0, 6.0)|(0.0, 0.0, 8.0);native awake units registered; no authored terrain was changed",
+        "status": "PASS"
+       },
+       {
+        "name": "elemental-treacherous-ground-flat-and-point-only",
+        "expected": "owned native difficult-terrain graph behavior",
+        "observed": "unmodified production checker accepts real ground and rejects a creature target",
+        "status": "PASS"
+       },
+       {
+        "name": "elemental-treacherous-ground-contact-height-and-invalid-controls",
+        "expected": "owned native difficult-terrain graph behavior",
+        "observed": "contact is a verified 3D triangle point; floating, below-floor, nonfinite and off-mesh points fail closed",
+        "status": "PASS"
+       },
+       {
+        "name": "elemental-treacherous-ground-hovering-place-lands-on-the-floor",
+        "expected": "owned native difficult-terrain graph behavior",
+        "observed": "a place .4 m above the floor is accepted, and its patch lies on the floor; floor=(1.000, 0.000, 0.000)",
+        "status": "PASS"
+       },
+       {
+        "name": "elemental-treacherous-ground-just-below-the-floor",
+        "expected": "owned native difficult-terrain graph behavior",
+        "observed": ".09 m below the surface still counts as the floor, .11 m below does not; accepted=True/False at (12.0, 0.0, 6.0)",
+        "status": "PASS"
+       },
+       {
+        "name": "elemental-treacherous-ground-walkable-triangles-beside-the-floor",
+        "expected": "owned native difficult-terrain graph behavior",
+        "observed": "authored areas: triangles a good half metre above or below the floor still make it walkable ground; 1.4 m is another level;accepted above=floor,patch;below=floor,patch;another level=;triangles moved by +0.6 at (0.0, 0.0, 0.0)|-0.6 at (12.0, 0.0, 6.0)|+1.4 at (6.0, 0.0, 10.0);left out for another floor there=-0.6 at (6.0, 0.0, 10.0): BLACK (layer 0) at height -0.52|-0.6 at (-6.0, 0.0, 10.0): BLACK (layer 0) at height -0.52|-0.11 at (6.0, 0.0, 10.0): BLACK (layer 0) at height -0.52|-0.11 at (-6.0, 0.0, 10.0): BLACK (layer 0) at height -0.52",
+        "status": "PASS"
+       },
+       {
+        "name": "elemental-treacherous-ground-hovering-caster-over-lowered-triangles",
+        "expected": "owned native difficult-terrain graph behavior",
+        "observed": "caster .45 m above the floor, triangles -0.6 m;contact with a triangle=False;floor=True;place .45 m up=True;place .55 m up=False;patch lies at (13.000, 0.000, 6.000)",
+        "status": "PASS"
+       },
+       {
+        "name": "elemental-treacherous-ground-area-hovering-occupant",
+        "expected": "owned native difficult-terrain graph behavior",
+        "observed": "a creature .45 m above the patch's floor has difficult terrain;patch=(13.000, 0.000, 6.000);creature=(13.000, 0.450, 6.500);inside=True;slowed=True",
+        "status": "PASS"
+       },
+       {
+        "name": "elemental-treacherous-ground-area-real-flight-stays-immune",
+        "expected": "owned native difficult-terrain graph behavior",
+        "observed": "the same place with the released Wings of Air;inside=True;slowed=False",
+        "status": "PASS"
+       },
+       {
+        "name": "elemental-treacherous-ground-nearer-triangle-beside-an-offset-landing",
+        "expected": "owned native difficult-terrain graph behavior",
+        "observed": "the landing's triangles lie .6 m above its floor, the platform's .55 m beside the aimed point;nearest is straight above=False;from the landing=True;across the gap=False",
+        "status": "PASS"
+       },
+       {
+        "name": "elemental-treacherous-ground-floor-without-triangles-beside-an-edge",
+        "expected": "owned native difficult-terrain graph behavior",
+        "observed": "floor where no walkable triangle lies above or below, .25 m from the next one;past the edge=False;inside the edge=True",
+        "status": "PASS"
+       },
+       {
+        "name": "elemental-treacherous-ground-offset-slope-beside-a-seam",
+        "expected": "owned native difficult-terrain graph behavior",
+        "observed": "slope of 1 in 2 joined to a flat floor;slope beside the seam=True;flat beside the seam=True;steeper place=True;under the slope=False;nearest is straight above the place on the slope=True",
+        "status": "PASS"
+       },
+       {
+        "name": "elemental-treacherous-ground-black-tentacles-storey-rule-kept",
+        "expected": "owned native difficult-terrain graph behavior",
+        "observed": "both ends of a connected slope, 1.9 m apart in height / two separate floors;Black Tentacles with contact=True/False, with raised triangles=False/False;Treacherous Earth=True/False, True/False;the spell keeps its released contact rule, this ability has its own",
+        "status": "PASS"
+       },
+       {
+        "name": "elemental-treacherous-ground-native-touch-boundary",
+        "expected": "owned native difficult-terrain graph behavior",
+        "observed": "native touch approach distance=1.6096; no long-range placement",
+        "status": "PASS"
+       },
+       {
+        "name": "elemental-treacherous-ground-stacked-floor-native-negative-control",
+        "expected": "owned native difficult-terrain graph behavior",
+        "observed": "native XZ linecast alone reports clear; production terminal-height validation rejects the other floor",
+        "status": "PASS"
+       },
+       {
+        "name": "elemental-treacherous-ground-upper-floor-positive",
+        "expected": "owned native difficult-terrain graph behavior",
+        "observed": "upper walkable floor is selectable from that floor; the floor below remains ineligible",
+        "status": "PASS"
+       },
+       {
+        "name": "elemental-treacherous-ground-gap-and-disconnected-landing",
+        "expected": "owned native difficult-terrain graph behavior",
+        "observed": "no ground in gap; nearby landing has no unblocked direct local ground path",
+        "status": "PASS"
+       },
+       {
+        "name": "elemental-treacherous-ground-hovering-caster-and-disconnected-landing",
+        "expected": "owned native difficult-terrain graph behavior",
+        "observed": "a caster .45 m above the upper floor reaches that floor, but neither the separate landing nor the floor below",
+        "status": "PASS"
+       },
+       {
+        "name": "elemental-treacherous-ground-bridge-portals",
+        "expected": "owned native difficult-terrain graph behavior",
+        "observed": "connected bridge triangles preserve height; the ground beneath the bridge is a negative control",
+        "status": "PASS"
+       },
+       {
+        "name": "elemental-treacherous-ground-slope-positive-and-height-negative",
+        "expected": "owned native difficult-terrain graph behavior",
+        "observed": "native 3D sloped surface is accepted at its actual height, without a nearest-floor guess",
+        "status": "PASS"
+       },
+       {
+        "name": "elemental-treacherous-ground-native-nonwalkable-control",
+        "expected": "owned native difficult-terrain graph behavior",
+        "observed": "interior of a nonwalkable native triangle cannot be legalized by closeness or visibility",
+        "status": "PASS"
+       },
+       {
+        "name": "elemental-treacherous-ground-native-line-of-effect-blocked",
+        "expected": "owned native difficult-terrain graph behavior",
+        "observed": "native wall geometry blocks a nearby otherwise valid ground target",
+        "status": "PASS"
+       },
+       {
+        "name": "elemental-treacherous-ground-native-line-of-effect-restored",
+        "expected": "owned native difficult-terrain graph behavior",
+        "observed": "removing the request-owned wall restores eligibility without changing navigation or the blueprint",
+        "status": "PASS"
+       },
+       {
+        "name": "elemental-treacherous-ground-obstruction-exact-restoration",
+        "expected": "owned native difficult-terrain graph behavior",
+        "observed": "exact native geometry references, update time and scratch entries restored",
+        "status": "PASS"
+       },
+       {
+        "name": "elemental-treacherous-ground-area-other-floor-excluded",
+        "expected": "owned native difficult-terrain graph behavior",
+        "observed": "native cylinder includes the other floor; owned terrain logic rejects it",
+        "status": "PASS"
+       },
+       {
+        "name": "elemental-treacherous-ground-area-hovering-over-other-floor-excluded",
+        "expected": "owned native difficult-terrain graph behavior",
+        "observed": "a creature .45 m above the other floor belongs to that floor",
+        "status": "PASS"
+       },
+       {
+        "name": "elemental-treacherous-ground-area-return-to-source-floor",
+        "expected": "owned native difficult-terrain graph behavior",
+        "observed": "returning to the patch's actual floor restores exactly one owned terrain fact",
+        "status": "PASS"
+       },
+       {
+        "name": "elemental-treacherous-ground-area-floor-transition-ownership",
+        "expected": "owned native difficult-terrain graph behavior",
+        "observed": "moving between overlapping cylinders removes only the previous floor's terrain source",
+        "status": "PASS"
+       },
+       {
+        "name": "elemental-treacherous-ground-area-other-source-expiry",
+        "expected": "owned native difficult-terrain graph behavior",
+        "observed": "expiring the lower area preserves the legitimate upper area",
+        "status": "PASS"
+       },
+       {
+        "name": "elemental-treacherous-ground-area-final-cleanup",
+        "expected": "owned native difficult-terrain graph behavior",
+        "observed": "both source areas expired; no terrain fact remains",
+        "status": "PASS"
+       },
+       {
+        "name": "elemental-nereid-native-movement-navigation-restored",
+        "expected": "exact source-owned supernatural fascination graph behavior",
+        "observed": "temporary native graph destroyed and exact awake-unit list restored",
+        "status": "PASS"
+       },
+       {
+        "name": "elemental-treacherous-ground-fixture-exact-restoration",
+        "expected": "owned native difficult-terrain graph behavior",
+        "observed": "native fixture errors=0; exceptions=0; exact units/areas/navigation/player restoration",
+        "status": "PASS"
+       },
+       {
+        "name": "elemental-nereid-native-movement-physical-ground",
+        "expected": "exact source-owned supernatural fascination graph behavior",
+        "observed": "native physics collider and navigation use the same request-owned plane at y=0",
+        "status": "PASS"
+       },
+       {
+        "name": "elemental-nereid-native-movement-navigation",
+        "expected": "exact source-owned supernatural fascination graph behavior",
+        "observed": "scanned disposable native graph;triangles=2;walkable=2;nearest=(0.0, 0.0, 0.0)|(0.0, 0.0, 6.0)|(0.0, 0.0, 8.0);native awake units registered; no authored terrain was changed",
+        "status": "PASS"
+       },
+       {
+        "name": "elemental-treacherous-published-owned-ground-effect",
+        "expected": "owned native difficult-terrain graph behavior",
+        "observed": "published owned effect graph and unmodified native ground checker; effect-only qualification scope",
+        "status": "PASS"
+       },
+       {
+        "name": "elemental-treacherous-native-terrain-effect",
+        "expected": "owned native difficult-terrain graph behavior",
+        "observed": "native movement speed=3.048->1.524;no damage/prone/entangle",
+        "status": "PASS"
+       },
+       {
+        "name": "elemental-treacherous-fixed-location-and-owner",
+        "expected": "owned native difficult-terrain graph behavior",
+        "observed": "native fixed area position, caster context and owned terrain fact match",
+        "status": "PASS"
+       },
+       {
+        "name": "elemental-treacherous-radius-outside",
+        "expected": "owned native difficult-terrain graph behavior",
+        "observed": "outside ten feet plus native body boundary restores speed",
+        "status": "PASS"
+       },
+       {
+        "name": "elemental-treacherous-radius-inside",
+        "expected": "owned native difficult-terrain graph behavior",
+        "observed": "inside the native ten-foot shape applies difficult terrain",
+        "status": "PASS"
+       },
+       {
+        "name": "elemental-treacherous-native-overlap",
+        "expected": "owned native difficult-terrain graph behavior",
+        "observed": "two independently owned terrain facts; native speed penalty does not multiply",
+        "status": "PASS"
+       },
+       {
+        "name": "elemental-treacherous-one-source-expiration",
+        "expected": "owned native difficult-terrain graph behavior",
+        "observed": "ending one source preserves the other source and its native terrain effect",
+        "status": "PASS"
+       },
+       {
+        "name": "elemental-treacherous-native-feather-step",
+        "expected": "owned native difficult-terrain graph behavior",
+        "observed": "exact released Sylph Feather Step buff preserves normal native movement speed",
+        "status": "PASS"
+       },
+       {
+        "name": "elemental-treacherous-duration-before-deadline",
+        "expected": "owned native difficult-terrain graph behavior",
+        "observed": "two total levels retain terrain immediately before two minutes",
+        "status": "PASS"
+       },
+       {
+        "name": "elemental-treacherous-duration-after-deadline",
+        "expected": "owned native difficult-terrain graph behavior",
+        "observed": "native fixed-area timer ends without restarting or leaving a terrain fact",
+        "status": "PASS"
+       },
+       {
+        "name": "elemental-treacherous-trait-removal-ownership",
+        "expected": "owned native difficult-terrain graph behavior",
+        "observed": "exact trait removal ends only the caster's owned patch",
+        "status": "PASS"
+       },
+       {
+        "name": "elemental-nereid-native-movement-navigation-restored",
+        "expected": "exact source-owned supernatural fascination graph behavior",
+        "observed": "temporary native graph destroyed and exact awake-unit list restored",
+        "status": "PASS"
+       },
+       {
+        "name": "elemental-nereid-native-movement-physical-ground",
+        "expected": "exact source-owned supernatural fascination graph behavior",
+        "observed": "native physics collider and navigation use the same request-owned plane at y=0",
+        "status": "PASS"
+       },
+       {
+        "name": "elemental-nereid-native-movement-navigation",
+        "expected": "exact source-owned supernatural fascination graph behavior",
+        "observed": "scanned disposable native graph;triangles=2;walkable=2;nearest=(0.0, 0.0, 0.0)|(0.0, 0.0, 6.0)|(0.0, 0.0, 8.0);native awake units registered; no authored terrain was changed",
+        "status": "PASS"
+       },
+       {
+        "name": "elemental-treacherous-native-traverse-ordinary",
+        "expected": "owned native difficult-terrain graph behavior",
+        "observed": "nativeMovementTicks=27;deltaSeconds=.05;distance=4.1148;progressAlongSegment=4.1148;position=(0.0, 0.0, 1.8);end=(0.0, 0.0, 2.3);nativeMoving=True;speedMps=3.048;difficultTerrain=False",
+        "status": "PASS"
+       },
+       {
+        "name": "elemental-treacherous-native-traverse-one-patch",
+        "expected": "owned native difficult-terrain graph behavior",
+        "observed": "nativeMovementTicks=53;deltaSeconds=.05;distance=4.0386;progressAlongSegment=4.0386;position=(0.0, 0.0, 1.7);end=(0.0, 0.0, 2.3);nativeMoving=True;speedMps=1.524;difficultTerrain=True",
+        "status": "PASS"
+       },
+       {
+        "name": "elemental-treacherous-native-traverse-overlap",
+        "expected": "owned native difficult-terrain graph behavior",
+        "observed": "nativeMovementTicks=53;deltaSeconds=.05;distance=4.0386;progressAlongSegment=4.0386;position=(0.0, 0.0, 1.7);end=(0.0, 0.0, 2.3);nativeMoving=True;speedMps=1.524;difficultTerrain=True",
+        "status": "PASS"
+       },
+       {
+        "name": "elemental-treacherous-native-traverse-one-source-ended",
+        "expected": "owned native difficult-terrain graph behavior",
+        "observed": "nativeMovementTicks=53;deltaSeconds=.05;distance=4.0386;progressAlongSegment=4.0386;position=(0.0, 0.0, 1.7);end=(0.0, 0.0, 2.3);nativeMoving=True;speedMps=1.524;difficultTerrain=True",
+        "status": "PASS"
+       },
+       {
+        "name": "elemental-treacherous-native-traverse-feather-step",
+        "expected": "owned native difficult-terrain graph behavior",
+        "observed": "nativeMovementTicks=27;deltaSeconds=.05;distance=4.1148;progressAlongSegment=4.1148;position=(0.0, 0.0, 1.8);end=(0.0, 0.0, 2.3);nativeMoving=True;speedMps=3.048;difficultTerrain=False",
+        "status": "PASS"
+       },
+       {
+        "name": "elemental-treacherous-native-traverse-released-flight",
+        "expected": "owned native difficult-terrain graph behavior",
+        "observed": "nativeMovementTicks=27;deltaSeconds=.05;distance=4.1148;progressAlongSegment=4.1148;position=(0.0, 0.0, 1.8);end=(0.0, 0.0, 2.3);nativeMoving=True;speedMps=3.048;difficultTerrain=False",
+        "status": "PASS"
+       },
+       {
+        "name": "elemental-treacherous-native-terrain-movement-cost-and-immunities",
+        "expected": "owned native difficult-terrain graph behavior",
+        "observed": "same measured 4m segment along a native 4.6m path;ordinary=27;terrain=53;overlap=53;oneEnded=53;feather=27;flight=27;tick counts include native acceleration; no path search or material classification is asserted",
+        "status": "PASS"
+       },
+       {
+        "name": "elemental-nereid-native-movement-navigation-restored",
+        "expected": "exact source-owned supernatural fascination graph behavior",
+        "observed": "temporary native graph destroyed and exact awake-unit list restored",
+        "status": "PASS"
+       },
+       {
+        "name": "elemental-treacherous-native-terrain-movement-cleanup",
+        "expected": "owned native difficult-terrain graph behavior",
+        "observed": "exact owned actor placement restored and all owned terrain/immunity facts ended",
+        "status": "PASS"
+       },
+       {
+        "name": "elemental-treacherous-exact-cleanup",
+        "expected": "owned native difficult-terrain graph behavior",
+        "observed": "native errors=0;exceptions=0;world/areas/player/clock restored",
+        "status": "PASS"
+       },
+       {
+        "name": "elemental-nereid-native-movement-physical-ground",
+        "expected": "exact source-owned supernatural fascination graph behavior",
+        "observed": "native physics collider and navigation use the same request-owned plane at y=0",
+        "status": "PASS"
+       },
+       {
+        "name": "elemental-nereid-native-movement-navigation",
+        "expected": "exact source-owned supernatural fascination graph behavior",
+        "observed": "scanned disposable native graph;triangles=2;walkable=2;nearest=(0.0, 0.0, 0.0)|(0.0, 0.0, 6.0)|(0.0, 0.0, 8.0);native awake units registered; no authored terrain was changed",
+        "status": "PASS"
+       },
+       {
+        "name": "elemental-treacherous-rtwp-native-touch-placement",
+        "expected": "owned native difficult-terrain graph behavior",
+        "observed": "production targeting rejects the distant/floating points before queuing; accepted and canceled native commands are tested below",
+        "status": "PASS"
+       },
+       {
+        "name": "elemental-treacherous-rtwp-cancel-before-commit",
+        "expected": "owned native difficult-terrain graph behavior",
+        "observed": "native queued cancellation preserves all action channels and daily use",
+        "status": "PASS"
+       },
+       {
+        "name": "elemental-treacherous-rtwp-native-standard-commit",
+        "expected": "owned native difficult-terrain graph behavior",
+        "observed": "before=0,0,0;committed=6,0,0;expectedStandard=6;started=True;acted=True",
+        "status": "PASS"
+       },
+       {
+        "name": "elemental-treacherous-rtwp-native-fixed-area-commit",
+        "expected": "owned native difficult-terrain graph behavior",
+        "observed": "single accepted native command creates exactly one owned fixed patch, charges one use and preserves action charges",
+        "status": "PASS"
+       },
+       {
+        "name": "elemental-treacherous-rtwp-ordinary-rest",
+        "expected": "owned native difficult-terrain graph behavior",
+        "observed": "native ordinary rest restores exactly one daily use after the accepted command",
+        "status": "PASS"
+       },
+       {
+        "name": "elemental-nereid-native-movement-navigation-restored",
+        "expected": "exact source-owned supernatural fascination graph behavior",
+        "observed": "temporary native graph destroyed and exact awake-unit list restored",
+        "status": "PASS"
+       },
+       {
+        "name": "elemental-treacherous-rtwp-lifetime",
+        "expected": "owned native difficult-terrain graph behavior",
+        "observed": "nativeErrors=0;nativeExceptions=0",
+        "status": "PASS"
+       },
+       {
+        "name": "elemental-nereid-native-movement-physical-ground",
+        "expected": "exact source-owned supernatural fascination graph behavior",
+        "observed": "native physics collider and navigation use the same request-owned plane at y=0",
+        "status": "PASS"
+       },
+       {
+        "name": "elemental-nereid-native-movement-navigation",
+        "expected": "exact source-owned supernatural fascination graph behavior",
+        "observed": "scanned disposable native graph;triangles=2;walkable=2;nearest=(0.0, 0.0, 0.0)|(0.0, 0.0, 6.0)|(0.0, 0.0, 8.0);native awake units registered; no authored terrain was changed",
+        "status": "PASS"
+       },
+       {
+        "name": "elemental-treacherous-turn-based-native-touch-placement",
+        "expected": "owned native difficult-terrain graph behavior",
+        "observed": "production targeting rejects the distant/floating points before queuing; accepted and canceled native commands are tested below",
+        "status": "PASS"
+       },
+       {
+        "name": "elemental-treacherous-turn-based-cancel-before-commit",
+        "expected": "owned native difficult-terrain graph behavior",
+        "observed": "native queued cancellation preserves all action channels and daily use",
+        "status": "PASS"
+       },
+       {
+        "name": "elemental-treacherous-turn-based-native-standard-commit",
+        "expected": "owned native difficult-terrain graph behavior",
+        "observed": "before=0,0,0;committed=6,0,0;expectedStandard=6;started=True;acted=True",
+        "status": "PASS"
+       },
+       {
+        "name": "elemental-treacherous-turn-based-native-fixed-area-commit",
+        "expected": "owned native difficult-terrain graph behavior",
+        "observed": "single accepted native command creates exactly one owned fixed patch, charges one use and preserves action charges",
+        "status": "PASS"
+       },
+       {
+        "name": "elemental-treacherous-turn-based-ordinary-rest",
+        "expected": "owned native difficult-terrain graph behavior",
+        "observed": "native ordinary rest restores exactly one daily use after the accepted command",
+        "status": "PASS"
+       },
+       {
+        "name": "elemental-nereid-native-movement-navigation-restored",
+        "expected": "exact source-owned supernatural fascination graph behavior",
+        "observed": "temporary native graph destroyed and exact awake-unit list restored",
+        "status": "PASS"
+       },
+       {
+        "name": "elemental-treacherous-turn-based-lifetime",
+        "expected": "owned native difficult-terrain graph behavior",
+        "observed": "nativeErrors=0;nativeExceptions=0",
+        "status": "PASS"
+       },
+       {
+        "name": "elemental-treacherous-production-ground-checker-unchanged",
+        "expected": "owned native difficult-terrain graph behavior",
+        "observed": "native commands use the unmodified published production checker",
+        "status": "PASS"
+       },
+       {
+        "name": "elemental-treacherous-tutorial-flag-restored",
+        "expected": "owned native difficult-terrain graph behavior",
+        "observed": "exact native main-menu Player flag keys and values restored; no save was loaded",
+        "status": "PASS"
+       },
+       {
+        "name": "elemental-treacherous-action-fixture-cleanup",
+        "expected": "owned native difficult-terrain graph behavior",
+        "observed": "exact world and native controller references restored",
+        "status": "PASS"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "round2GroundFirst": {
+   "what": "Old laptop, 3fb039993. Two checks failed by a fault of the test: a moved creature was not filed in the scene's grid.",
+   "kmtestRun": "53211049352",
+   "run": "20270101T232549Z-umm-0.32.4-s10d-ground",
+   "session": "s10d-ground",
+   "machine": "old laptop",
+   "summarySha256": "d7eb51dc5436787704ddb7da6f8e5801b16440d66bb703b1c22b386b2e95e6a3",
+   "package": {
+    "mode": "development",
+    "version": "0.0.223",
+    "producerCommit": "3fb039993c40cb7fd9d27464e10a8a9de09ba233",
+    "packageSha256": "6e457b4be3ee52b95a52bb43983cb616a90fe11f5a57e3746a18a118fe5378a6",
+    "dllSha256": "26e2ca29b1c90fb81c5b2c6bb7492acd7500352e3294ceb32a1b62dabb78ecc1"
+   },
+   "loader": "umm-0.32.4",
+   "mods": {
+    "KingmakerGunslinger": {
+     "dllSha256": "26e2ca29b1c90fb81c5b2c6bb7492acd7500352e3294ceb32a1b62dabb78ecc1"
+    },
+    "KmgLoaderCompatHarness": {
+     "dllSha256": "9bc6f417fd4069f55bbb0d7652aac242de28e96bb194f1fbffa87f533ae12597"
+    }
+   },
+   "result": "fail",
+   "restoration": {
+    "transactionSucceeded": true,
+    "registryRestored": true,
+    "ownerIntegrity": "verified",
+    "ownerSaveFiles": 118,
+    "ownerSavesUnchanged": true,
+    "ownerInstallUnchanged": true,
+    "registry": {
+     "status": "verified",
+     "sha256Before": "a440f5e6a144be615cd0596b85f338c2c732b16b3e63a16f0854e884089d19c5",
+     "sha256After": "a440f5e6a144be615cd0596b85f338c2c732b16b3e63a16f0854e884089d19c5"
+    }
+   },
+   "launches": [
+    {
+     "label": "01-ground",
+     "seconds": 84,
+     "verdict": "FAIL",
+     "problems": [
+      "product disposable-elemental-treacherous-earth: FAIL"
+     ],
+     "harness": null,
+     "log": null,
+     "activeMods": [
+      "KingmakerGunslinger 0.0.223",
+      "KmgLoaderCompatHarness 0.1.0"
+     ],
+     "product": {
+      "resultSha256": "412e600350edef9a249e97ef8d47e569c79e9d3aa1a055de1a6867eef6324285",
+      "scenario": "disposable-elemental-treacherous-earth",
+      "status": "FAIL",
+      "assertions": [
+       {
+        "name": "elemental-nereid-native-movement-physical-ground",
+        "expected": "exact source-owned supernatural fascination graph behavior",
+        "observed": "native physics collider and navigation use the same request-owned plane at y=0",
+        "status": "PASS"
+       },
+       {
+        "name": "elemental-nereid-native-movement-navigation",
+        "expected": "exact source-owned supernatural fascination graph behavior",
+        "observed": "scanned disposable native graph;triangles=22;walkable=22;nearest=(0.0, 0.0, 0.0)|(0.0, 0.0, 6.0)|(0.0, 0.0, 8.0);native awake units registered; no authored terrain was changed",
+        "status": "PASS"
+       },
+       {
+        "name": "elemental-treacherous-ground-flat-and-point-only",
+        "expected": "owned native difficult-terrain graph behavior",
+        "observed": "unmodified production checker accepts real ground and rejects a creature target",
+        "status": "PASS"
+       },
+       {
+        "name": "elemental-treacherous-ground-contact-height-and-invalid-controls",
+        "expected": "owned native difficult-terrain graph behavior",
+        "observed": "contact is a verified 3D triangle point; floating, below-floor, nonfinite and off-mesh points fail closed",
+        "status": "PASS"
+       },
+       {
+        "name": "elemental-treacherous-ground-hovering-place-lands-on-the-floor",
+        "expected": "owned native difficult-terrain graph behavior",
+        "observed": "a place .4 m above the floor is accepted, and its patch lies on the floor; floor=(1.000, 0.000, 0.000)",
+        "status": "PASS"
+       },
+       {
+        "name": "elemental-treacherous-ground-just-below-the-floor",
+        "expected": "owned native difficult-terrain graph behavior",
+        "observed": ".09 m below the surface still counts as the floor, .11 m below does not; accepted=True/False at (12.0, 0.0, 6.0)",
+        "status": "PASS"
+       },
+       {
+        "name": "elemental-treacherous-ground-walkable-triangles-beside-the-floor",
+        "expected": "owned native difficult-terrain graph behavior",
+        "observed": "authored areas: triangles a good half metre above or below the floor still make it walkable ground; 1.4 m is another level;accepted above=floor,patch;below=floor,patch;another level=;triangles moved by +0.6 at (0.0, 0.0, 0.0)|-0.6 at (12.0, 0.0, 6.0)|+1.4 at (6.0, 0.0, 10.0);left out for another floor there=-0.6 at (6.0, 0.0, 10.0): BLACK (layer 0) at height -0.52|-0.6 at (-6.0, 0.0, 10.0): BLACK (layer 0) at height -0.52|-0.11 at (6.0, 0.0, 10.0): BLACK (layer 0) at height -0.52|-0.11 at (-6.0, 0.0, 10.0): BLACK (layer 0) at height -0.52",
+        "status": "PASS"
+       },
+       {
+        "name": "elemental-treacherous-ground-hovering-caster-over-lowered-triangles",
+        "expected": "owned native difficult-terrain graph behavior",
+        "observed": "caster .45 m above the floor, triangles -0.6 m;contact with a triangle=False;floor=True;place .45 m up=True;place .55 m up=False;patch lies at (13.000, 0.000, 6.000)",
+        "status": "PASS"
+       },
+       {
+        "name": "elemental-treacherous-ground-area-hovering-occupant",
+        "expected": "owned native difficult-terrain graph behavior",
+        "observed": "a creature .45 m above the patch's floor has difficult terrain;patch=(13.000, 0.000, 6.000);creature=(13.000, 0.450, 6.500);slowed=False",
+        "status": "FAIL"
+       },
+       {
+        "name": "elemental-treacherous-ground-area-real-flight-stays-immune",
+        "expected": "owned native difficult-terrain graph behavior",
+        "observed": "the same place with the released Wings of Air: inside, and not slowed",
+        "status": "FAIL"
+       },
+       {
+        "name": "elemental-treacherous-ground-nearer-triangle-beside-an-offset-landing",
+        "expected": "owned native difficult-terrain graph behavior",
+        "observed": "the landing's triangles lie .6 m above its floor, the platform's .55 m beside the aimed point;nearest is straight above=False;from the landing=True;across the gap=False",
+        "status": "PASS"
+       },
+       {
+        "name": "elemental-treacherous-ground-floor-without-triangles-beside-an-edge",
+        "expected": "owned native difficult-terrain graph behavior",
+        "observed": "floor where no walkable triangle lies above or below, .25 m from the next one;past the edge=False;inside the edge=True",
+        "status": "PASS"
+       },
+       {
+        "name": "elemental-treacherous-ground-offset-slope-beside-a-seam",
+        "expected": "owned native difficult-terrain graph behavior",
+        "observed": "slope of 1 in 2 joined to a flat floor;slope beside the seam=True;flat beside the seam=True;steeper place=True;under the slope=False;nearest is straight above the place on the slope=True",
+        "status": "PASS"
+       },
+       {
+        "name": "elemental-treacherous-ground-black-tentacles-storey-rule-kept",
+        "expected": "owned native difficult-terrain graph behavior",
+        "observed": "both ends of a connected slope, 1.9 m apart in height / two separate floors;Black Tentacles with contact=True/False, with raised triangles=False/False;Treacherous Earth=True/False, True/False;the spell keeps its released contact rule, this ability has its own",
+        "status": "PASS"
+       },
+       {
+        "name": "elemental-treacherous-ground-native-touch-boundary",
+        "expected": "owned native difficult-terrain graph behavior",
+        "observed": "native touch approach distance=1.6096; no long-range placement",
+        "status": "PASS"
+       },
+       {
+        "name": "elemental-treacherous-ground-stacked-floor-native-negative-control",
+        "expected": "owned native difficult-terrain graph behavior",
+        "observed": "native XZ linecast alone reports clear; production terminal-height validation rejects the other floor",
+        "status": "PASS"
+       },
+       {
+        "name": "elemental-treacherous-ground-upper-floor-positive",
+        "expected": "owned native difficult-terrain graph behavior",
+        "observed": "upper walkable floor is selectable from that floor; the floor below remains ineligible",
+        "status": "PASS"
+       },
+       {
+        "name": "elemental-treacherous-ground-gap-and-disconnected-landing",
+        "expected": "owned native difficult-terrain graph behavior",
+        "observed": "no ground in gap; nearby landing has no unblocked direct local ground path",
+        "status": "PASS"
+       },
+       {
+        "name": "elemental-treacherous-ground-hovering-caster-and-disconnected-landing",
+        "expected": "owned native difficult-terrain graph behavior",
+        "observed": "a caster .45 m above the upper floor reaches that floor, but neither the separate landing nor the floor below",
+        "status": "PASS"
+       },
+       {
+        "name": "elemental-treacherous-ground-bridge-portals",
+        "expected": "owned native difficult-terrain graph behavior",
+        "observed": "connected bridge triangles preserve height; the ground beneath the bridge is a negative control",
+        "status": "PASS"
+       },
+       {
+        "name": "elemental-treacherous-ground-slope-positive-and-height-negative",
+        "expected": "owned native difficult-terrain graph behavior",
+        "observed": "native 3D sloped surface is accepted at its actual height, without a nearest-floor guess",
+        "status": "PASS"
+       },
+       {
+        "name": "elemental-treacherous-ground-native-nonwalkable-control",
+        "expected": "owned native difficult-terrain graph behavior",
+        "observed": "interior of a nonwalkable native triangle cannot be legalized by closeness or visibility",
+        "status": "PASS"
+       },
+       {
+        "name": "elemental-treacherous-ground-native-line-of-effect-blocked",
+        "expected": "owned native difficult-terrain graph behavior",
+        "observed": "native wall geometry blocks a nearby otherwise valid ground target",
+        "status": "PASS"
+       },
+       {
+        "name": "elemental-treacherous-ground-native-line-of-effect-restored",
+        "expected": "owned native difficult-terrain graph behavior",
+        "observed": "removing the request-owned wall restores eligibility without changing navigation or the blueprint",
+        "status": "PASS"
+       },
+       {
+        "name": "elemental-treacherous-ground-obstruction-exact-restoration",
+        "expected": "owned native difficult-terrain graph behavior",
+        "observed": "exact native geometry references, update time and scratch entries restored",
+        "status": "PASS"
+       },
+       {
+        "name": "elemental-treacherous-ground-area-other-floor-excluded",
+        "expected": "owned native difficult-terrain graph behavior",
+        "observed": "native cylinder includes the other floor; owned terrain logic rejects it",
+        "status": "PASS"
+       },
+       {
+        "name": "elemental-treacherous-ground-area-hovering-over-other-floor-excluded",
+        "expected": "owned native difficult-terrain graph behavior",
+        "observed": "a creature .45 m above the other floor belongs to that floor",
+        "status": "PASS"
+       },
+       {
+        "name": "elemental-treacherous-ground-area-return-to-source-floor",
+        "expected": "owned native difficult-terrain graph behavior",
+        "observed": "returning to the patch's actual floor restores exactly one owned terrain fact",
+        "status": "PASS"
+       },
+       {
+        "name": "elemental-treacherous-ground-area-floor-transition-ownership",
+        "expected": "owned native difficult-terrain graph behavior",
+        "observed": "moving between overlapping cylinders removes only the previous floor's terrain source",
+        "status": "PASS"
+       },
+       {
+        "name": "elemental-treacherous-ground-area-other-source-expiry",
+        "expected": "owned native difficult-terrain graph behavior",
+        "observed": "expiring the lower area preserves the legitimate upper area",
+        "status": "PASS"
+       },
+       {
+        "name": "elemental-treacherous-ground-area-final-cleanup",
+        "expected": "owned native difficult-terrain graph behavior",
+        "observed": "both source areas expired; no terrain fact remains",
+        "status": "PASS"
+       },
+       {
+        "name": "elemental-nereid-native-movement-navigation-restored",
+        "expected": "exact source-owned supernatural fascination graph behavior",
+        "observed": "temporary native graph destroyed and exact awake-unit list restored",
+        "status": "PASS"
+       },
+       {
+        "name": "elemental-treacherous-ground-fixture-exact-restoration",
+        "expected": "owned native difficult-terrain graph behavior",
+        "observed": "native fixture errors=0; exceptions=0; exact units/areas/navigation/player restoration",
+        "status": "PASS"
+       },
+       {
+        "name": "elemental-nereid-native-movement-physical-ground",
+        "expected": "exact source-owned supernatural fascination graph behavior",
+        "observed": "native physics collider and navigation use the same request-owned plane at y=0",
+        "status": "PASS"
+       },
+       {
+        "name": "elemental-nereid-native-movement-navigation",
+        "expected": "exact source-owned supernatural fascination graph behavior",
+        "observed": "scanned disposable native graph;triangles=2;walkable=2;nearest=(0.0, 0.0, 0.0)|(0.0, 0.0, 6.0)|(0.0, 0.0, 8.0);native awake units registered; no authored terrain was changed",
+        "status": "PASS"
+       },
+       {
+        "name": "elemental-treacherous-published-owned-ground-effect",
+        "expected": "owned native difficult-terrain graph behavior",
+        "observed": "published owned effect graph and unmodified native ground checker; effect-only qualification scope",
+        "status": "PASS"
+       },
+       {
+        "name": "elemental-treacherous-native-terrain-effect",
+        "expected": "owned native difficult-terrain graph behavior",
+        "observed": "native movement speed=3.048->1.524;no damage/prone/entangle",
+        "status": "PASS"
+       },
+       {
+        "name": "elemental-treacherous-fixed-location-and-owner",
+        "expected": "owned native difficult-terrain graph behavior",
+        "observed": "native fixed area position, caster context and owned terrain fact match",
+        "status": "PASS"
+       },
+       {
+        "name": "elemental-treacherous-radius-outside",
+        "expected": "owned native difficult-terrain graph behavior",
+        "observed": "outside ten feet plus native body boundary restores speed",
+        "status": "PASS"
+       },
+       {
+        "name": "elemental-treacherous-radius-inside",
+        "expected": "owned native difficult-terrain graph behavior",
+        "observed": "inside the native ten-foot shape applies difficult terrain",
+        "status": "PASS"
+       },
+       {
+        "name": "elemental-treacherous-native-overlap",
+        "expected": "owned native difficult-terrain graph behavior",
+        "observed": "two independently owned terrain facts; native speed penalty does not multiply",
+        "status": "PASS"
+       },
+       {
+        "name": "elemental-treacherous-one-source-expiration",
+        "expected": "owned native difficult-terrain graph behavior",
+        "observed": "ending one source preserves the other source and its native terrain effect",
+        "status": "PASS"
+       },
+       {
+        "name": "elemental-treacherous-native-feather-step",
+        "expected": "owned native difficult-terrain graph behavior",
+        "observed": "exact released Sylph Feather Step buff preserves normal native movement speed",
+        "status": "PASS"
+       },
+       {
+        "name": "elemental-treacherous-duration-before-deadline",
+        "expected": "owned native difficult-terrain graph behavior",
+        "observed": "two total levels retain terrain immediately before two minutes",
+        "status": "PASS"
+       },
+       {
+        "name": "elemental-treacherous-duration-after-deadline",
+        "expected": "owned native difficult-terrain graph behavior",
+        "observed": "native fixed-area timer ends without restarting or leaving a terrain fact",
+        "status": "PASS"
+       },
+       {
+        "name": "elemental-treacherous-trait-removal-ownership",
+        "expected": "owned native difficult-terrain graph behavior",
+        "observed": "exact trait removal ends only the caster's owned patch",
+        "status": "PASS"
+       },
+       {
+        "name": "elemental-nereid-native-movement-navigation-restored",
+        "expected": "exact source-owned supernatural fascination graph behavior",
+        "observed": "temporary native graph destroyed and exact awake-unit list restored",
+        "status": "PASS"
+       },
+       {
+        "name": "elemental-nereid-native-movement-physical-ground",
+        "expected": "exact source-owned supernatural fascination graph behavior",
+        "observed": "native physics collider and navigation use the same request-owned plane at y=0",
+        "status": "PASS"
+       },
+       {
+        "name": "elemental-nereid-native-movement-navigation",
+        "expected": "exact source-owned supernatural fascination graph behavior",
+        "observed": "scanned disposable native graph;triangles=2;walkable=2;nearest=(0.0, 0.0, 0.0)|(0.0, 0.0, 6.0)|(0.0, 0.0, 8.0);native awake units registered; no authored terrain was changed",
+        "status": "PASS"
+       },
+       {
+        "name": "elemental-treacherous-native-traverse-ordinary",
+        "expected": "owned native difficult-terrain graph behavior",
+        "observed": "nativeMovementTicks=27;deltaSeconds=.05;distance=4.1148;progressAlongSegment=4.1148;position=(0.0, 0.0, 1.8);end=(0.0, 0.0, 2.3);nativeMoving=True;speedMps=3.048;difficultTerrain=False",
+        "status": "PASS"
+       },
+       {
+        "name": "elemental-treacherous-native-traverse-one-patch",
+        "expected": "owned native difficult-terrain graph behavior",
+        "observed": "nativeMovementTicks=53;deltaSeconds=.05;distance=4.0386;progressAlongSegment=4.0386;position=(0.0, 0.0, 1.7);end=(0.0, 0.0, 2.3);nativeMoving=True;speedMps=1.524;difficultTerrain=True",
+        "status": "PASS"
+       },
+       {
+        "name": "elemental-treacherous-native-traverse-overlap",
+        "expected": "owned native difficult-terrain graph behavior",
+        "observed": "nativeMovementTicks=53;deltaSeconds=.05;distance=4.0386;progressAlongSegment=4.0386;position=(0.0, 0.0, 1.7);end=(0.0, 0.0, 2.3);nativeMoving=True;speedMps=1.524;difficultTerrain=True",
+        "status": "PASS"
+       },
+       {
+        "name": "elemental-treacherous-native-traverse-one-source-ended",
+        "expected": "owned native difficult-terrain graph behavior",
+        "observed": "nativeMovementTicks=53;deltaSeconds=.05;distance=4.0386;progressAlongSegment=4.0386;position=(0.0, 0.0, 1.7);end=(0.0, 0.0, 2.3);nativeMoving=True;speedMps=1.524;difficultTerrain=True",
+        "status": "PASS"
+       },
+       {
+        "name": "elemental-treacherous-native-traverse-feather-step",
+        "expected": "owned native difficult-terrain graph behavior",
+        "observed": "nativeMovementTicks=27;deltaSeconds=.05;distance=4.1148;progressAlongSegment=4.1148;position=(0.0, 0.0, 1.8);end=(0.0, 0.0, 2.3);nativeMoving=True;speedMps=3.048;difficultTerrain=False",
+        "status": "PASS"
+       },
+       {
+        "name": "elemental-treacherous-native-traverse-released-flight",
+        "expected": "owned native difficult-terrain graph behavior",
+        "observed": "nativeMovementTicks=27;deltaSeconds=.05;distance=4.1148;progressAlongSegment=4.1148;position=(0.0, 0.0, 1.8);end=(0.0, 0.0, 2.3);nativeMoving=True;speedMps=3.048;difficultTerrain=False",
+        "status": "PASS"
+       },
+       {
+        "name": "elemental-treacherous-native-terrain-movement-cost-and-immunities",
+        "expected": "owned native difficult-terrain graph behavior",
+        "observed": "same measured 4m segment along a native 4.6m path;ordinary=27;terrain=53;overlap=53;oneEnded=53;feather=27;flight=27;tick counts include native acceleration; no path search or material classification is asserted",
+        "status": "PASS"
+       },
+       {
+        "name": "elemental-nereid-native-movement-navigation-restored",
+        "expected": "exact source-owned supernatural fascination graph behavior",
+        "observed": "temporary native graph destroyed and exact awake-unit list restored",
+        "status": "PASS"
+       },
+       {
+        "name": "elemental-treacherous-native-terrain-movement-cleanup",
+        "expected": "owned native difficult-terrain graph behavior",
+        "observed": "exact owned actor placement restored and all owned terrain/immunity facts ended",
+        "status": "PASS"
+       },
+       {
+        "name": "elemental-treacherous-exact-cleanup",
+        "expected": "owned native difficult-terrain graph behavior",
+        "observed": "native errors=0;exceptions=0;world/areas/player/clock restored",
+        "status": "PASS"
+       },
+       {
+        "name": "elemental-nereid-native-movement-physical-ground",
+        "expected": "exact source-owned supernatural fascination graph behavior",
+        "observed": "native physics collider and navigation use the same request-owned plane at y=0",
+        "status": "PASS"
+       },
+       {
+        "name": "elemental-nereid-native-movement-navigation",
+        "expected": "exact source-owned supernatural fascination graph behavior",
+        "observed": "scanned disposable native graph;triangles=2;walkable=2;nearest=(0.0, 0.0, 0.0)|(0.0, 0.0, 6.0)|(0.0, 0.0, 8.0);native awake units registered; no authored terrain was changed",
+        "status": "PASS"
+       },
+       {
+        "name": "elemental-treacherous-rtwp-native-touch-placement",
+        "expected": "owned native difficult-terrain graph behavior",
+        "observed": "production targeting rejects the distant/floating points before queuing; accepted and canceled native commands are tested below",
+        "status": "PASS"
+       },
+       {
+        "name": "elemental-treacherous-rtwp-cancel-before-commit",
+        "expected": "owned native difficult-terrain graph behavior",
+        "observed": "native queued cancellation preserves all action channels and daily use",
+        "status": "PASS"
+       },
+       {
+        "name": "elemental-treacherous-rtwp-native-standard-commit",
+        "expected": "owned native difficult-terrain graph behavior",
+        "observed": "before=0,0,0;committed=6,0,0;expectedStandard=6;started=True;acted=True",
+        "status": "PASS"
+       },
+       {
+        "name": "elemental-treacherous-rtwp-native-fixed-area-commit",
+        "expected": "owned native difficult-terrain graph behavior",
+        "observed": "single accepted native command creates exactly one owned fixed patch, charges one use and preserves action charges",
+        "status": "PASS"
+       },
+       {
+        "name": "elemental-treacherous-rtwp-ordinary-rest",
+        "expected": "owned native difficult-terrain graph behavior",
+        "observed": "native ordinary rest restores exactly one daily use after the accepted command",
+        "status": "PASS"
+       },
+       {
+        "name": "elemental-nereid-native-movement-navigation-restored",
+        "expected": "exact source-owned supernatural fascination graph behavior",
+        "observed": "temporary native graph destroyed and exact awake-unit list restored",
+        "status": "PASS"
+       },
+       {
+        "name": "elemental-treacherous-rtwp-lifetime",
+        "expected": "owned native difficult-terrain graph behavior",
+        "observed": "nativeErrors=0;nativeExceptions=0",
+        "status": "PASS"
+       },
+       {
+        "name": "elemental-nereid-native-movement-physical-ground",
+        "expected": "exact source-owned supernatural fascination graph behavior",
+        "observed": "native physics collider and navigation use the same request-owned plane at y=0",
+        "status": "PASS"
+       },
+       {
+        "name": "elemental-nereid-native-movement-navigation",
+        "expected": "exact source-owned supernatural fascination graph behavior",
+        "observed": "scanned disposable native graph;triangles=2;walkable=2;nearest=(0.0, 0.0, 0.0)|(0.0, 0.0, 6.0)|(0.0, 0.0, 8.0);native awake units registered; no authored terrain was changed",
+        "status": "PASS"
+       },
+       {
+        "name": "elemental-treacherous-turn-based-native-touch-placement",
+        "expected": "owned native difficult-terrain graph behavior",
+        "observed": "production targeting rejects the distant/floating points before queuing; accepted and canceled native commands are tested below",
+        "status": "PASS"
+       },
+       {
+        "name": "elemental-treacherous-turn-based-cancel-before-commit",
+        "expected": "owned native difficult-terrain graph behavior",
+        "observed": "native queued cancellation preserves all action channels and daily use",
+        "status": "PASS"
+       },
+       {
+        "name": "elemental-treacherous-turn-based-native-standard-commit",
+        "expected": "owned native difficult-terrain graph behavior",
+        "observed": "before=0,0,0;committed=6,0,0;expectedStandard=6;started=True;acted=True",
+        "status": "PASS"
+       },
+       {
+        "name": "elemental-treacherous-turn-based-native-fixed-area-commit",
+        "expected": "owned native difficult-terrain graph behavior",
+        "observed": "single accepted native command creates exactly one owned fixed patch, charges one use and preserves action charges",
+        "status": "PASS"
+       },
+       {
+        "name": "elemental-treacherous-turn-based-ordinary-rest",
+        "expected": "owned native difficult-terrain graph behavior",
+        "observed": "native ordinary rest restores exactly one daily use after the accepted command",
+        "status": "PASS"
+       },
+       {
+        "name": "elemental-nereid-native-movement-navigation-restored",
+        "expected": "exact source-owned supernatural fascination graph behavior",
+        "observed": "temporary native graph destroyed and exact awake-unit list restored",
+        "status": "PASS"
+       },
+       {
+        "name": "elemental-treacherous-turn-based-lifetime",
+        "expected": "owned native difficult-terrain graph behavior",
+        "observed": "nativeErrors=0;nativeExceptions=0",
+        "status": "PASS"
+       },
+       {
+        "name": "elemental-treacherous-production-ground-checker-unchanged",
+        "expected": "owned native difficult-terrain graph behavior",
+        "observed": "native commands use the unmodified published production checker",
+        "status": "PASS"
+       },
+       {
+        "name": "elemental-treacherous-tutorial-flag-restored",
+        "expected": "owned native difficult-terrain graph behavior",
+        "observed": "exact native main-menu Player flag keys and values restored; no save was loaded",
+        "status": "PASS"
+       },
+       {
+        "name": "elemental-treacherous-action-fixture-cleanup",
+        "expected": "owned native difficult-terrain graph behavior",
+        "observed": "exact world and native controller references restored",
+        "status": "PASS"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "round1": {
+   "what": "Old laptop, 814d3d0dd. An Oread made by retraining only.",
    "kmtestRun": "53184268806",
    "run": "20270101T193748Z-umm-0.32.4-oread-treacherous-earth",
    "session": "oread-treacherous-earth",
@@ -6866,18 +12061,213 @@
   }
  ],
  "harnessSource": {
-  "sourceCommit": "814d3d0ddba3da2b53716c656081d51cc683eaa0",
-  "sourceTree": "e09de41b9c6db5fa836c62453a254d7e1ea12356",
-  "kmtestRun": "53184268806",
-  "dllSha256": "7369517069741a28fc53199b19311ffa9499bed71439133083033e3b873b5c3e",
-  "sameSourceBuiltOnDataSha256": "82b4ebf1959d6780b0c70ee0e6c7158cc3c1a1e5716452748b8d11978b82b367",
+  "sourceCommit": "b95d621bec8f3a1b44b480dbefe12e306effa411",
+  "sourceTree": "5c002d131b2d482b3334fd35a9ee97da47a2f0fd",
+  "kmtestRun": "53231182976",
+  "dllSha256": "9bc6f417fd4069f55bbb0d7652aac242de28e96bb194f1fbffa87f533ae12597",
+  "sameSourceBuiltOnDataSha256": "4d1d5fc4a7b666489b26373df63f185c5e2e2070b77f373e835f12f8f0e936c4",
   "identicalBytes": false,
-  "decompiledLines": 153005,
+  "decompiledLines": 153617,
   "differingLines": [
    "here: from = default(Vector3);",
    "here: to = default(Vector3);",
    "here: start22 = default(Vector3);"
   ],
   "note": "The laptop has a newer C# compiler than DATA. Decompiled, both builds have the same program text except for the lines listed, which the compilers add themselves."
+ },
+ "windowsAroundGuardedRuns": {
+  "what": "Old laptop. Lists that the game-copy sessions wrote at their start (every save and every file of the installation with its SHA-256, and a copy of the game's registry key), compared from the last session before each guarded run to the first one after it. The hashes of the save lists are shortened to 16 digits.",
+  "windows": [
+   {
+    "guardedRun": "53107125271",
+    "started": "2027-01-01T08:09Z",
+    "ended": "2027-01-01T08:21Z",
+    "sessionStartBefore": "20270101T074021Z",
+    "sessionStartAfter": "20270101T082300Z",
+    "saves": {
+     "files": 118,
+     "sha256OfTheListWithEveryFilesHash": [
+      "9ABC6E784B33917A",
+      "9ABC6E784B33917A"
+     ]
+    },
+    "installation": {
+     "files": 915,
+     "changed": [
+      "Log.txt"
+     ]
+    },
+    "registry": {
+     "values": 84,
+     "resolutionValuesUnchanged": 4,
+     "changed": {
+      "KingdomDifficulty": [
+       "3",
+       "1"
+      ],
+      "unity.player_session_count": [
+       "6022",
+       "6023"
+      ],
+      "unity.player_sessionid": "another random number"
+     }
+    }
+   },
+   {
+    "guardedRun": "53113969303",
+    "started": "2027-01-01T09:15Z",
+    "ended": "2027-01-01T09:29Z",
+    "sessionStartBefore": "20270101T082300Z",
+    "sessionStartAfter": "20270101T094732Z",
+    "saves": {
+     "files": 118,
+     "sha256OfTheListWithEveryFilesHash": [
+      "9ABC6E784B33917A",
+      "9ABC6E784B33917A"
+     ]
+    },
+    "installation": {
+     "files": 915,
+     "changed": [
+      "Log.txt"
+     ]
+    },
+    "registry": {
+     "values": 84,
+     "resolutionValuesUnchanged": 4,
+     "changed": {
+      "unity.player_session_count": [
+       "6023",
+       "6024"
+      ],
+      "unity.player_sessionid": "another random number"
+     }
+    }
+   },
+   {
+    "guardedRun": "53123607257",
+    "started": "2027-01-01T10:51Z",
+    "ended": "2027-01-01T11:04Z",
+    "sessionStartBefore": "20270101T101907Z",
+    "sessionStartAfter": "20270101T110534Z",
+    "saves": {
+     "files": 118,
+     "sha256OfTheListWithEveryFilesHash": [
+      "9ABC6E784B33917A",
+      "9ABC6E784B33917A"
+     ]
+    },
+    "installation": {
+     "files": 915,
+     "changed": [
+      "Log.txt"
+     ]
+    },
+    "registry": {
+     "values": 84,
+     "resolutionValuesUnchanged": 4,
+     "changed": {
+      "unity.player_session_count": [
+       "6024",
+       "6025"
+      ],
+      "unity.player_sessionid": "another random number"
+     }
+    }
+   },
+   {
+    "guardedRun": "53134450374",
+    "started": "2027-01-01T12:31Z",
+    "ended": "2027-01-01T12:45Z",
+    "sessionStartBefore": "20270101T113339Z",
+    "sessionStartAfter": "20270101T132443Z",
+    "saves": {
+     "files": 118,
+     "sha256OfTheListWithEveryFilesHash": [
+      "9ABC6E784B33917A",
+      "9ABC6E784B33917A"
+     ]
+    },
+    "installation": {
+     "files": 915,
+     "changed": [
+      "Log.txt"
+     ]
+    },
+    "registry": {
+     "values": 84,
+     "resolutionValuesUnchanged": 4,
+     "changed": {
+      "unity.player_session_count": [
+       "6025",
+       "6026"
+      ],
+      "unity.player_sessionid": "another random number"
+     }
+    }
+   },
+   {
+    "guardedRun": "53164609291",
+    "started": "2027-01-01T16:33Z",
+    "ended": "2027-01-01T16:46Z",
+    "sessionStartBefore": "20270101T162716Z",
+    "sessionStartAfter": "20270101T181235Z",
+    "saves": {
+     "files": 118,
+     "sha256OfTheListWithEveryFilesHash": [
+      "9ABC6E784B33917A",
+      "9ABC6E784B33917A"
+     ]
+    },
+    "installation": {
+     "files": 915,
+     "changed": [
+      "Log.txt"
+     ]
+    },
+    "registry": {
+     "values": 84,
+     "resolutionValuesUnchanged": 4,
+     "changed": {
+      "unity.player_session_count": [
+       "6026",
+       "6027"
+      ],
+      "unity.player_sessionid": "another random number"
+     }
+    }
+   },
+   {
+    "guardedRun": "53175286337",
+    "started": "2027-01-01T18:26Z",
+    "ended": "2027-01-01T18:39Z",
+    "sessionStartBefore": "20270101T181235Z",
+    "sessionStartAfter": "20270101T192347Z",
+    "saves": {
+     "files": 118,
+     "sha256OfTheListWithEveryFilesHash": [
+      "9ABC6E784B33917A",
+      "9ABC6E784B33917A"
+     ]
+    },
+    "installation": {
+     "files": 915,
+     "changed": [
+      "Log.txt"
+     ]
+    },
+    "registry": {
+     "values": 84,
+     "resolutionValuesUnchanged": 4,
+     "changed": {
+      "unity.player_session_count": [
+       "6027",
+       "6028"
+      ],
+      "unity.player_sessionid": "another random number"
+     }
+    }
+   }
+  ]
  }
 }
