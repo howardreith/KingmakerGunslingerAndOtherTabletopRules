@@ -44,6 +44,7 @@ namespace KmgLoaderCompatHarness
         {
             UnitEntityData main = Game.Instance.Player.MainCharacter.Value;
             BlueprintAbilityResource grit = Blueprint<BlueprintAbilityResource>("grit");
+            BlueprintFeature gritFeature = Blueprint<BlueprintFeature>("gritFeature");
             var rows = new JArray();
             Record["presses"] = rows;
             var photos = new JArray();
@@ -51,7 +52,7 @@ namespace KmgLoaderCompatHarness
             const int place = 9;
             MechanicActionBarSlot oldSlot = main.UISettings.GetSlot(place, main);
             bool hadGrit = main.Descriptor.Resources.ContainsResource(grit);
-            Expect(!hadGrit, "the main character already has grit");
+            Expect(!hadGrit && !main.Descriptor.HasFact(gritFeature), "the main character already has grit");
             int wisdom = main.Stats.Wisdom.BaseValue;
             var given = new List<Kingmaker.Blueprints.Facts.BlueprintUnitFact>();
             var states = new List<BlueprintBuff>();
@@ -59,9 +60,10 @@ namespace KmgLoaderCompatHarness
             {
                 try
                 {
-                    // The most grit a unit can hold comes from its Wisdom; the fixture's character would hold 1.
+                    // The Gunslinger's own Grit feature brings the grit and raises its maximum with Wisdom. The grit alone holds 1.
                     main.Stats.Wisdom.BaseValue = 20;
-                    main.Descriptor.Resources.Add(grit, true);
+                    given.Add(gritFeature);
+                    main.Descriptor.AddFact(gritFeature);
                     main.Descriptor.Resources.Restore(grit, 100);
                     Record["maximumGrit"] = Grit(main);
                     Expect(Grit(main) >= 3, "the fixture's character cannot hold 3 grit");
@@ -132,7 +134,7 @@ namespace KmgLoaderCompatHarness
                     foreach (Buff buff in main.Descriptor.Buffs.RawFacts.OfType<Buff>().Where(value => states.Contains(value.Blueprint)).ToArray()) buff.Remove();
                     main.UISettings.SetSlot(oldSlot, place);
                     foreach (var fact in given) if (main.Descriptor.HasFact(fact)) main.Descriptor.RemoveFact(fact);
-                    if (!hadGrit) main.Descriptor.Resources.Remove(grit);
+                    if (!hadGrit && main.Descriptor.Resources.ContainsResource(grit)) main.Descriptor.Resources.Remove(grit);
                     main.Stats.Wisdom.BaseValue = wisdom;
                     BarButton(place).Set(main);
                 }
