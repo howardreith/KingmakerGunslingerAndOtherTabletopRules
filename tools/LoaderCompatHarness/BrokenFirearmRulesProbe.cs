@@ -121,7 +121,7 @@ namespace KmgLoaderCompatHarness
                 weapon.Collection?.Remove(weapon);
                 if (++checkedItems % 12 == 0) yield return null;
             }
-            Record["itemsPerKind"] = JObject.FromObject(seen);
+            Record["itemsPerKind"] = new JObject(seen.Select(pair => new JProperty(pair.Key, pair.Value)));
             foreach (string kind in new[] { "Pistol", "Musket", "Blunderbuss" }) Expect(seen.ContainsKey(kind) && seen[kind] > 1, "no named or enchanted " + kind + " was found");
 
             // A Broken main-hand pistol must not change anything else the same unit attacks with.
@@ -164,13 +164,17 @@ namespace KmgLoaderCompatHarness
             var rows = new JObject();
             Record["shots"] = rows;
             BlueprintWeaponEnchantment keen = ResourcesLibrary.GetBlueprints<BlueprintWeaponEnchantment>()
-                .First(value => value.ComponentsArray != null && value.ComponentsArray.Any(part => part != null && part.GetType().Name == "WeaponCriticalEdgeIncrease"));
+                .Where(value => value.ComponentsArray != null && value.ComponentsArray.Length == 1 && value.ComponentsArray[0] != null &&
+                    value.ComponentsArray[0].GetType().Name == "WeaponCriticalEdgeIncrease").OrderBy(value => value.AssetGuid, StringComparer.Ordinal).First();
             Record["expandedRangeFrom"] = keen.name;
             UnitEntityData actor = Gunslinger("BrokenShots", from, 7, 14), target = SpawnHostile(actor, near);
             actor.IsBrainActive = target.IsBrainActive = false;
             target.Descriptor.State.AddCondition(UnitCondition.CantMove);
             target.Descriptor.Stats.HitPoints.AddModifier(5000, (GameLogicComponent)null, ModifierDescriptor.None);
-            actor.Descriptor.Stats.BaseAttackBonus.AddModifier(30, (GameLogicComponent)null, ModifierDescriptor.None);
+            // 7 levels and 13: the highest base attack bonus a character can have.
+            actor.Descriptor.Stats.BaseAttackBonus.AddModifier(13, (GameLogicComponent)null, ModifierDescriptor.None);
+            // The party may walk up to the target; the game's own -4 for that is not under test.
+            actor.Descriptor.AddFact(FeatureNamed("PreciseShot"));
             observer.Shooters.Add(actor);
             Fight(actor, target);
             yield return GameSeconds(0.4);
@@ -361,14 +365,23 @@ namespace KmgLoaderCompatHarness
                     Expect(!(bool)row["Wrecked, reload offered"] && (int)row["Wrecked, attack"]["rolls"] == 0, kind + ": a Wrecked gun was loaded or fired");
 
                     SetState(weapon, StateOf(0, "Broken"));
-                    foreach (UnitEntityData unit in new[] { target, owner, borrower }) { unit.Commands.InterruptAll(true); unit.CombatState.LeaveCombat(); }
-                    Game.Instance.Player.UpdateIsInCombat();
+                    target.Commands.InterruptAll(true);
+                    target.CombatState.LeaveCombat();
                     observer.Units.Remove(target);
                     RemoveWitness(target);
                     spawned.Remove(target);
+                    double left = Now();
+                    yield return Until("the end of the fight", () =>
+                    {
+                        // The whole party fights along, and the repair needs the party out of combat.
+                        foreach (UnitEntityData unit in Game.Instance.State.Units.Where(value => value.IsInCombat).ToArray()) { unit.Commands.InterruptAll(true); unit.CombatState.LeaveCombat(); }
+                        Game.Instance.Player.UpdateIsInCombat();
+                        return !Game.Instance.Player.IsInCombat || Now() > left + 6;
+                    }, 30);
                     yield return GameSeconds(0.4);
                     JObject fixedRow = Row(row, "Repair Firearm");
                     fixedRow["inCombat"] = Game.Instance.Player.IsInCombat;
+                    Expect(!Game.Instance.Player.IsInCombat, kind + ": the fight did not end before the repair");
                     command = Use(owner, repair, owner, fixedRow);
                     began = Now();
                     yield return Until("the repair of " + kind, () => command.IsFinished && (command.ExecutionProcess == null || command.ExecutionProcess.IsEnded) || Now() > began + 12, 30);
