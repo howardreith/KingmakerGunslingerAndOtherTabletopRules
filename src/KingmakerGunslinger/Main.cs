@@ -122,7 +122,9 @@ namespace KingmakerGunslinger
                 CotwSpontaneousSlotCompatibility.Install(context);
                 CotwWeaponFocusCasterCheckCompatibility.Install(context);
                 CotwFirearmFocusCompatibility.Install(context);
+                Feats.SnapShotFeat.Install(context);
                 CotwFirearmSnapShot.Install(context);
+                Feats.SwordAndPistol.Install(context);
                 Feats.FirearmPointBlankMaster.Install(context);
                 Feats.FirearmCrossbowFeatIsolation.Install(context);
                 WeaponFocusPlusCompatibility.Install(context);

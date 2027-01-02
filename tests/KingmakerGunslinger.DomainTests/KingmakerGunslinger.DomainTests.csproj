@@ -884,6 +884,8 @@
     <Compile Include="..\..\src\KingmakerGunslinger\Deeds\SignatureDeedCatalog.cs"><Link>Deeds\SignatureDeedCatalog.cs</Link></Compile>
     <Compile Include="..\..\src\KingmakerGunslinger\Deeds\SignatureDeedPolicy.cs"><Link>Deeds\SignatureDeedPolicy.cs</Link></Compile>
     <Compile Include="SignatureDeedTests.cs" />
+    <Compile Include="SwordAndPistolTests.cs" />
+    <Compile Include="..\..\src\KingmakerGunslinger\Feats\SwordAndPistolPolicy.cs"><Link>Feats\SwordAndPistolPolicy.cs</Link></Compile>
     <Compile Include="..\..\src\KingmakerGunslinger\Deeds\DeadeyeCostPolicy.cs"><Link>Deeds\DeadeyeCostPolicy.cs</Link></Compile>
     <Compile Include="DeadeyeCostPolicyTests.cs" />
     <Compile Include="..\..\src\KingmakerGunslinger\Rules\FirearmRangeBandPolicy.cs"><Link>Rules\FirearmRangeBandPolicy.cs</Link></Compile>

@@ -16,6 +16,7 @@ using Kingmaker.Items.Slots;
 using Kingmaker.UnitLogic;
 using Kingmaker.UnitLogic.Commands;
 using Kingmaker.UnitLogic.Commands.Base;
+using Kingmaker.UnitLogic.Parts;
 using Kingmaker.Utility;
 using KingmakerGunslinger.Actions;
 using KingmakerGunslinger.Bootstrap;
@@ -34,16 +35,18 @@ namespace KingmakerGunslinger.Compatibility
     /// automatic reloading on and a reload that is free now. Asking changes nothing.
     /// A reaction is allowed only for a foe the firearm threatens now, or threatened until it just left, and is refused
     /// before the game counts it otherwise. It belongs to that firearm, hand and foe: it is reloaded and fired with exactly
-    /// those or not at all. A melee weapon that reaches the foe always comes first. Nothing is installed without the provider.
+    /// those or not at all. A melee weapon that reaches the foe always comes first.
+    /// Without the provider this mod's own Snap Shot (<see cref="SnapShotFeat"/>) uses the same reactions. Its threat is then
+    /// asked here as well, also for the bows and crossbows that the provider would answer for itself.
     /// </summary>
     internal static class CotwFirearmSnapShot
     {
         private const string FeatType = "CallOfTheWild.NewFeats";
-        private const string ThreatType = "CallOfTheWild.AooMechanics.AooWithRangedWeapon";
-        private const string SnapShotGuid = "cd0f3d027f524388816392715ff65488";
+        private const string ThreatType = SnapShotFeat.ProviderThreatType;
+        private const string SnapShotGuid = SnapShotFeat.ProviderGuid;
         private const string ImprovedSnapShotGuid = "9ee609ba035a4b7db7c8e321337a2e5b";
-        private const string PointBlankShotGuid = "0da0c194d6e1d43419eb8d990b28e0ab";
-        private const string RapidShotGuid = "9c928dc570bb9e54a9649b3ebfe47a41";
+        private const string PointBlankShotGuid = SnapShotFeat.PointBlankShotGuid;
+        private const string RapidShotGuid = SnapShotFeat.RapidShotGuid;
         /// <summary>The game asks about threat every tick, so an older answer is not from the moment a foe left.</summary>
         private const double ThreatSeconds = 0.5;
         private const BindingFlags Declared = BindingFlags.Instance | BindingFlags.Static | BindingFlags.Public |
@@ -51,7 +54,7 @@ namespace KingmakerGunslinger.Compatibility
         private static ModContext _context;
         private static FieldInfo _range, _focus, _categories;
         private static PropertyInfo _hand;
-        private static bool _ready;
+        private static bool _ready, _standalone;
 
         internal static string Status { get; private set; }
 
@@ -99,6 +102,11 @@ namespace KingmakerGunslinger.Compatibility
         private static UnitCombatState _leftReach;
         private static UnitEntityData _leaving;
         private static Reaction _allowed;
+        // This mod's own feat: the ranged hand that the game is told about while it orders one reaction. The frame limits it
+        // to that moment even if the game's method fails.
+        private static WeaponSlot _rangedHand;
+        private static UnitEntityData _rangedUnit;
+        private static int _rangedFrame = -1;
 
         internal static void Install(ModContext context)
         {
@@ -118,9 +126,58 @@ namespace KingmakerGunslinger.Compatibility
         {
             if (!BlueprintBootstrap.IsInitialized && !BlueprintBootstrap.IsFailed) return;
             _context.ModEntry.OnUpdate -= Update;
-            Status = BlueprintBootstrap.IsFailed ? "blocked" :
+            Status = BlueprintBootstrap.IsFailed ? "blocked" : SnapShotFeat.Standalone ? ApplyStandalone() :
                 !_context.FeatureModules.Active.Gunslinger ? "module-off" : Apply();
             if (_ready) _context.ModEntry.OnUpdate += DropAnswers;
+        }
+
+        /// <summary>This mod's own feat. It keeps working for a character who has it when the module that offers it is off.</summary>
+        private static string ApplyStandalone()
+        {
+            var installed = new List<KeyValuePair<MethodInfo, MethodInfo>>();
+            try
+            {
+                MethodInfo engages = typeof(UnitEngagementExtension).GetMethod("IsEngage", Declared, null,
+                    new[] { typeof(UnitEntityData), typeof(UnitEntityData) }, null);
+                MethodInfo hand = typeof(UnitEngagementExtension).GetMethod("GetThreatHand", Declared, null, new[] { typeof(UnitEntityData) }, null);
+                if (engages == null || engages.ReturnType != typeof(bool) || hand == null || hand.ReturnType != typeof(WeaponSlot))
+                    throw new MissingMethodException("The native threat contract changed.");
+                Patch(installed, engages, "AfterEngage", false);
+                Patch(installed, hand, "AfterThreatHand", false);
+                PatchReactions(installed);
+                _standalone = _ready = true;
+                _context.Logger.Info("cotw-firearm-snap-shot", "installed", "own-feat;patches=" + installed.Count);
+                return "own-feat";
+            }
+            catch (Exception exception)
+            {
+                _ready = false;
+                foreach (var pair in installed) _context.Harmony.Unpatch(pair.Key, pair.Value);
+                _context.Logger.Failure("cotw-firearm-snap-shot", "refused", "Snap Shot has no effect.", exception);
+                return "incompatible";
+            }
+        }
+
+        /// <summary>The game's own attack of opportunity, from the provocation to the shot.</summary>
+        private static void PatchReactions(List<KeyValuePair<MethodInfo, MethodInfo>> installed)
+        {
+            _hand = typeof(UnitAttackOfOpportunity).GetProperty("Hand", Declared);
+            MethodInfo provoked = typeof(UnitCombatState).GetMethod("AttackOfOpportunity", Declared, null,
+                new[] { typeof(UnitEntityData), typeof(bool) }, null);
+            MethodInfo leaves = typeof(UnitCombatState).GetMethod("Disengage", Declared, null, new[] { typeof(UnitEntityData) }, null);
+            MethodInfo begins = typeof(UnitAttackOfOpportunity).GetMethod("Init", Declared, null, new[] { typeof(UnitEntityData) }, null);
+            MethodInfo tick = typeof(UnitCommand).GetMethod("Tick", Declared, null, Type.EmptyTypes, null);
+            MethodInfo action = typeof(UnitAttackOfOpportunity).GetMethod("OnAction", Declared, null, Type.EmptyTypes, null);
+            if (_hand == null || _hand.GetSetMethod(true) == null || provoked == null || provoked.ReturnType != typeof(bool) ||
+                leaves == null || begins == null || tick == null || action == null)
+                throw new MissingMethodException("The native attack-of-opportunity contract changed.");
+            Patch(installed, leaves, "BeforeDisengage", true);
+            Patch(installed, leaves, "AfterDisengage", false);
+            Patch(installed, provoked, "BeforeOpportunity", true);
+            Patch(installed, provoked, "AfterOpportunity", false);
+            Patch(installed, begins, "AfterInit", false);
+            Patch(installed, tick, "BeforeTick", true);
+            Patch(installed, action, "BeforeAction", true);
         }
 
         private static string Apply()
@@ -137,20 +194,11 @@ namespace KingmakerGunslinger.Compatibility
                 _range = threat.GetField("max_range", Declared);
                 _focus = threat.GetField("required_feature", Declared);
                 _categories = threat.GetField("weapon_categories", Declared);
-                _hand = typeof(UnitAttackOfOpportunity).GetProperty("Hand", Declared);
-                MethodInfo provoked = typeof(UnitCombatState).GetMethod("AttackOfOpportunity", Declared, null,
-                    new[] { typeof(UnitEntityData), typeof(bool) }, null);
-                MethodInfo leaves = typeof(UnitCombatState).GetMethod("Disengage", Declared, null, new[] { typeof(UnitEntityData) }, null);
-                MethodInfo begins = typeof(UnitAttackOfOpportunity).GetMethod("Init", Declared, null, new[] { typeof(UnitEntityData) }, null);
-                MethodInfo tick = typeof(UnitCommand).GetMethod("Tick", Declared, null, Type.EmptyTypes, null);
-                MethodInfo action = typeof(UnitAttackOfOpportunity).GetMethod("OnAction", Declared, null, Type.EmptyTypes, null);
                 if (asks == null || asks.ReturnType != typeof(bool) || _range == null || _range.FieldType != typeof(Feet) ||
                     _focus == null || !typeof(BlueprintFeature).IsAssignableFrom(_focus.FieldType) ||
                     _categories == null || _categories.FieldType != typeof(WeaponCategory[]) ||
-                    !typeof(OwnedGameLogicComponent<UnitDescriptor>).IsAssignableFrom(threat) ||
-                    _hand == null || _hand.GetSetMethod(true) == null || provoked == null || provoked.ReturnType != typeof(bool) ||
-                    leaves == null || begins == null || tick == null || action == null)
-                    throw new MissingMethodException("The Snap Shot or native attack-of-opportunity contract changed.");
+                    !typeof(OwnedGameLogicComponent<UnitDescriptor>).IsAssignableFrom(threat))
+                    throw new MissingMethodException("The Snap Shot contract changed.");
 
                 var shots = new[] { ResourcesLibrary.TryGetBlueprint<BlueprintFeature>(PointBlankShotGuid),
                     ResourcesLibrary.TryGetBlueprint<BlueprintFeature>(RapidShotGuid) };
@@ -165,13 +213,7 @@ namespace KingmakerGunslinger.Compatibility
                         new[] { StatType.Dexterity, StatType.BaseAttackBonus }, false);
                 }
                 Patch(installed, asks, "BeforeThreat", true);
-                Patch(installed, leaves, "BeforeDisengage", true);
-                Patch(installed, leaves, "AfterDisengage", false);
-                Patch(installed, provoked, "BeforeOpportunity", true);
-                Patch(installed, provoked, "AfterOpportunity", false);
-                Patch(installed, begins, "AfterInit", false);
-                Patch(installed, tick, "BeforeTick", true);
-                Patch(installed, action, "BeforeAction", true);
+                PatchReactions(installed);
                 _ready = true;
                 _context.Logger.Info("cotw-firearm-snap-shot", "installed", "feats=2;patches=" + installed.Count);
                 return "ready";
@@ -213,6 +255,15 @@ namespace KingmakerGunslinger.Compatibility
             ItemEntityWeapon weapon = unit == null || unit.Body == null || unit.Body.PrimaryHand == null
                 ? null : unit.Body.PrimaryHand.MaybeWeapon;
             return weapon != null && ExactEquippedFirearmResolver.IsMarkedFirearm(weapon) ? weapon : null;
+        }
+
+        /// <summary>The main-hand weapon whose reactions are judged here: a firearm and, for this mod's own feat, any ranged weapon.</summary>
+        private static ItemEntityWeapon ReactionWeapon(UnitEntityData unit)
+        {
+            ItemEntityWeapon weapon = MainHandFirearm(unit);
+            if (weapon != null || !_standalone || unit == null || SnapShotThreat.Of(unit.Descriptor) == null) return weapon;
+            weapon = unit.Body == null || unit.Body.PrimaryHand == null ? null : unit.Body.PrimaryHand.MaybeWeapon;
+            return weapon != null && weapon.Blueprint.IsRanged ? weapon : null;
         }
 
         private static double Now()
@@ -271,6 +322,8 @@ namespace KingmakerGunslinger.Compatibility
         /// <summary>Whether this wielder's main-hand firearm could make one reaction shot now. Read-only.</summary>
         internal static bool CanReact(UnitEntityData unit, ItemEntityWeapon weapon)
         {
+            if (weapon != null && !ExactEquippedFirearmResolver.IsMarkedFirearm(weapon))
+                return _standalone && SnapShotFeat.IsFocusedRangedWeapon(unit.Descriptor, weapon);
             ExactEquippedFirearmContext firearm;
             return MayShoot(unit, weapon, out firearm) &&
                 (!firearm.Firearm.Repository.State.IsEmpty || FindReload(unit, weapon) != null);
@@ -302,15 +355,40 @@ namespace KingmakerGunslinger.Compatibility
             ItemEntityWeapon weapon = MainHandFirearm(unit);
             if (weapon == null) return true;
             __result = false;
-            try
-            {
-                if (enemy != null && (unit.DistanceTo(enemy) >= unit.View.Corpulence + enemy.View.Corpulence +
-                    ((Feet)_range.GetValue(__instance)).Meters)) return false;
-                __result = CanReactThisFrame(unit, weapon) && (enemy == null || unit.HasLOS(enemy));
-                if (__result && enemy != null) Remember(unit, enemy, feat, weapon);
-            }
+            try { __result = Threatens(unit, weapon, feat, (Feet)_range.GetValue(__instance), enemy); }
             catch (Exception exception) { Fail("threat", exception); }
             return false;
+        }
+
+        private static bool Threatens(UnitEntityData unit, ItemEntityWeapon weapon, OwnedGameLogicComponent<UnitDescriptor> feat, Feet range,
+            UnitEntityData enemy)
+        {
+            if (enemy != null && unit.DistanceTo(enemy) >= unit.View.Corpulence + enemy.View.Corpulence + range.Meters) return false;
+            if (!CanReactThisFrame(unit, weapon) || enemy != null && !unit.HasLOS(enemy)) return false;
+            if (enemy != null) Remember(unit, enemy, feat, weapon);
+            return true;
+        }
+
+        // This mod's own feat: the game asks this about every nearby enemy. A melee weapon that reaches has already said yes.
+        private static void AfterEngage(UnitEntityData __0, UnitEntityData __1, ref bool __result)
+        {
+            if (__result || !_ready || __0 == null || __1 == null) return;
+            SnapShotThreat feat = SnapShotThreat.Of(__0.Descriptor);
+            if (feat == null) return;
+            try
+            {
+                ItemEntityWeapon weapon = ReactionWeapon(__0);
+                __result = weapon != null && __0.Descriptor.State.CanAct && Threatens(__0, weapon, feat, SnapShotFeat.RangeFeet.Feet(), __1) &&
+                    UnitPartConcealment.Calculate(__0, __1, false) != Concealment.Total;
+            }
+            catch (Exception exception) { Fail("threat", exception); }
+        }
+
+        // This mod's own feat: the game finds no threatening hand on an archer. It is told the ranged hand for the one reaction
+        // it is ordering, and at no other time.
+        private static void AfterThreatHand(UnitEntityData __0, ref WeaponSlot __result)
+        {
+            if (_rangedHand != null && ReferenceEquals(_rangedUnit, __0) && _rangedFrame == UnityEngine.Time.frameCount) __result = _rangedHand;
         }
 
         private static void Remember(UnitEntityData unit, UnitEntityData enemy, OwnedGameLogicComponent<UnitDescriptor> feat, ItemEntityWeapon weapon)
@@ -363,10 +441,10 @@ namespace KingmakerGunslinger.Compatibility
         // threat; without either, and without a melee weapon, it ends here, before the game counts anything.
         private static bool BeforeOpportunity(UnitCombatState __instance, UnitEntityData target, bool simulate, ref bool __result)
         {
-            _allowed = null;
+            AfterOpportunity();
             if (!_ready || __instance == null || target == null) return true;
             UnitEntityData unit = __instance.Unit;
-            ItemEntityWeapon weapon = MainHandFirearm(unit);
+            ItemEntityWeapon weapon = ReactionWeapon(unit);
             if (weapon == null) return true;
             WeaponSlot melee = unit.GetThreatHand();
             try
@@ -380,7 +458,13 @@ namespace KingmakerGunslinger.Compatibility
                 if (threat != null && unit.CanAttack(target) && CanReact(unit, weapon) &&
                     !unit.Commands.Raw.OfType<UnitAttackOfOpportunity>().Any(command => !command.IsFinished && !command.IsActed))
                 {
-                    if (!simulate) _allowed = new Reaction
+                    if (_standalone)
+                    {
+                        _rangedHand = unit.Body.PrimaryHand;
+                        _rangedUnit = unit;
+                        _rangedFrame = UnityEngine.Time.frameCount;
+                    }
+                    if (!simulate && ExactEquippedFirearmResolver.IsMarkedFirearm(weapon)) _allowed = new Reaction
                     {
                         Unit = unit, Target = target, Hand = unit.Body.PrimaryHand, Weapon = weapon, Feat = threat.Feat,
                         Supply = GunChemist.AlchemicalCartridgeRuntime.SelectedSupply(unit.Descriptor),
@@ -399,6 +483,8 @@ namespace KingmakerGunslinger.Compatibility
         private static void AfterOpportunity()
         {
             _allowed = null;
+            _rangedHand = null;
+            _rangedUnit = null;
         }
 
         /// <summary>The one command the allowed opportunity creates takes over its firearm, hand and target.</summary>

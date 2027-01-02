@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "key": "snap-shot",
+  "behavior": "A focused ranged weapon threatens within 5 feet and its reaction shots do not provoke.",
+  "implementationReferences": [
+    "src/KingmakerGunslinger/Feats/SnapShotFeat.cs",
+    "src/KingmakerGunslinger/Compatibility/CotwFirearmSnapShot.cs"
+  ],
+  "source": "assets-source/original-icons/icon-overhaul-v2/production/sources/snap-shot.png",
+  "sourceSha256": "dc002cea90ba2f24d4d1d7cdfe80f312fecc259a7cfdd16310e3d06b309fd21e",
+  "tool": "tools/icon-art/New-SnapShotEmblem.ps1 (System.Drawing vector drawing; no image model)",
+  "referenceImages": [
+    {
+      "path": "assets/game/icons/rapid-reload.png",
+      "role": "Ring geometry, weight and ink; no copied pixels."
+    }
+  ],
+  "prompt": "Vector drawing: an arrow already in a close target.",
+  "visualStatus": "awaiting-owner-production-review",
+  "subjectAndSilhouette": "One arrow pointing down into an open circle. Single #A6533F ink inside the approved Rapid Reload ring geometry.",
+  "artFamily": "combat-emblem",
+  "reviewGroup": "snap-shot",
+  "confusedWith": [
+    "signature-deed"
+  ],
+  "uiSurfaces": [
+    "level-up feat list / character sheet"
+  ],
+  "exportProfile": "combat-emblem-64",
+  "forbiddenInterpretations": [
+    "No baked active, selected, disabled or count overlay.",
+    "No assertion of owner visual approval."
+  ]
+}
