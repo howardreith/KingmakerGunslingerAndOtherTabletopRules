@@ -2675,6 +2675,14 @@ namespace KingmakerGunslinger.DomainTests
             Case("deadeye-cost.one-grit-does-not-buy-a-far-shot", DeadeyeCostPolicyTests.OneGritDoesNotBuyAFarShot),
             Case("deadeye-cost.steady-aim-lowers-the-price", DeadeyeCostPolicyTests.SteadyAimLowersThePrice),
             Case("deadeye-cost.preview-names-defense-and-price", DeadeyeCostPolicyTests.PreviewNamesDefenseAndPrice),
+            Case("signature-deed.catalog-holds-the-paid-deeds", SignatureDeedTests.CatalogHoldsThePaidDeeds),
+            Case("signature-deed.one-point-buys-two-uses", SignatureDeedTests.OnePointBuysTwoUses),
+            Case("signature-deed.true-grit-first", SignatureDeedTests.TrueGritFirst),
+            Case("signature-deed.cheat-death-leaves-one", SignatureDeedTests.CheatDeathLeavesOne),
+            Case("signature-deed.deadeye-at-fifty-feet", SignatureDeedTests.DeadeyeAtFiftyFeet),
+            Case("signature-deed.taken-once", SignatureDeedTests.TakenOnce),
+            Case("signature-deed.round-ends-at-own-turn", SignatureDeedTests.RoundEndsAtOwnTurn),
+            Case("signature-deed.every-payment-uses-the-one-price", SignatureDeedTests.EveryPaymentUsesTheOnePrice),
             Case("deadeye-cost.paid-deadeye-keeps-its-two-increments", DeadeyeCostPolicyTests.PaidDeadeyeKeepsItsTwoIncrements),
             Case("deadeye-rearm.classifies-exact-instance-and-lifetime", DeadeyeRearmObservationTests.ClassifiesExactInstanceAndLifetime),
             Case("deadeye-rearm.distinguishes-state-count-and-missing-lifetime", DeadeyeRearmObservationTests.DistinguishesStateCountAndMissingLifetime),
@@ -4000,7 +4008,7 @@ namespace KingmakerGunslinger.DomainTests
                 ThirdPlaytestSource(
                 "src/KingmakerGunslinger/Deeds/GunslingerDodgeArmorClassBonus.cs") +
                 ThirdPlaytestSource(
-                "src/KingmakerGunslinger/Deeds/DodgeGritCostCalculator.cs");
+                "src/KingmakerGunslinger/Deeds/DodgeGritResourceLogic.cs");
             Assertions.True(!source.Contains("AddCondition(UnitCondition.Prone") &&
                 source.Contains("applyBuff.Buff = armorClassBuff"),
                 "Gunslinger's Dodge still applies Prone.");
@@ -4025,7 +4033,7 @@ namespace KingmakerGunslinger.DomainTests
                 blueprints.Contains("applyBuff.IsNotDispelable = true") &&
                 blueprints.Contains("applyBuff.AsChild = false") &&
                 blueprints.Contains("result.IsClassFeature = false") &&
-                blueprints.Contains("ability.ComponentsArray.Length != 4") &&
+                blueprints.Contains("ability.ComponentsArray.Length != 3") &&
                 !blueprints.Contains(
                     "GunslingerDodgeProneAbilityLogic.Create(marker, armorClassBuff)") &&
                 modifier.Contains("internal const int Bonus = 2") &&

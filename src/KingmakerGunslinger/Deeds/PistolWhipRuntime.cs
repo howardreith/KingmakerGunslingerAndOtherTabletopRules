@@ -82,12 +82,11 @@ namespace KingmakerGunslinger.Deeds
             GunslingerClassBlueprintSet gunslinger = BlueprintBootstrap.GunslingerClass;
             TrueGritDecision trueGrit = TrueGritRuntime.Evaluate(caster,
                 TrueGritDeed.PistolWhip, decision.GritCost, false);
-            bool spent = false;
+            GritPayment payment = null;
             try
             {
-                caster.Resources.Spend(gunslinger.Grit.Resource,
-                    trueGrit.EffectiveCost);
-                spent = true;
+                payment = GritPayment.Pay(caster, gunslinger.Grit.Resource,
+                    TrueGritDeed.PistolWhip, trueGrit);
                 int enhancement = GameHelper.GetItemEnhancementBonus(firearm.Weapon);
                 var surrogate = new ItemEntityWeapon(surrogateBlueprint);
                 var attack = new RuleAttackWithWeapon(casterEntity, target,
@@ -110,9 +109,7 @@ namespace KingmakerGunslinger.Deeds
             }
             catch
             {
-                if (spent)
-                    caster.Resources.Restore(gunslinger.Grit.Resource,
-                        trueGrit.EffectiveCost);
+                if (payment != null) payment.Undo();
                 PistolWhipRuntimeDiagnostics.RecordFault();
                 throw;
             }

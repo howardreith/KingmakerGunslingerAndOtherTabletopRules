@@ -64,16 +64,13 @@ namespace KingmakerGunslinger.Deeds
             TrueGritDecision trueGrit = TrueGritRuntime.Evaluate(caster,
                 TrueGritDeed.QuickClear, decision.GritCost,
                 mode == QuickClearMode.Standard);
-            bool spent = false;
+            GritPayment payment = null;
             FirearmState before = null;
             try
             {
                 if (decision.GritCost > 0)
-                {
-                    caster.Resources.Spend(gunslinger.Grit.Resource,
-                        trueGrit.EffectiveCost);
-                    spent = true;
-                }
+                    payment = GritPayment.Pay(caster, gunslinger.Grit.Resource,
+                        TrueGritDeed.QuickClear, trueGrit);
                 var store = new FirearmItemRepairStateStore(FirearmRuntimeState.Service,
                     firearm.Weapon);
                 before = store.Read();
@@ -95,8 +92,7 @@ namespace KingmakerGunslinger.Deeds
                     if (current != before)
                         FirearmRuntimeState.Service.Set(firearm.Weapon, before);
                 }
-                if (spent) caster.Resources.Restore(gunslinger.Grit.Resource,
-                    trueGrit.EffectiveCost);
+                if (payment != null) payment.Undo();
                 QuickClearRuntimeDiagnostics.RecordFault();
                 throw;
             }

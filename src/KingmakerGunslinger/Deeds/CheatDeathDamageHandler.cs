@@ -32,9 +32,10 @@ namespace KingmakerGunslinger.Deeds
                 TrueGritDeed.CheatDeath, decision.GritCost, false);
             if (!trueGrit.Available) return;
             int damage = Owner.Unit.Damage;
+            GritPayment payment = null;
             try
             {
-                Owner.Resources.Spend(Grit, trueGrit.EffectiveCost);
+                payment = GritPayment.Pay(Owner, Grit, TrueGritDeed.CheatDeath, trueGrit);
                 if (Owner.Resources.GetResourceAmount(Grit) !=
                     grit - trueGrit.EffectiveCost)
                     throw new InvalidOperationException(
@@ -46,8 +47,7 @@ namespace KingmakerGunslinger.Deeds
             catch (Exception exception)
             {
                 Owner.Unit.Damage = damage;
-                int after = Owner.Resources.GetResourceAmount(Grit);
-                if (after < grit) Owner.Resources.Restore(Grit, grit - after);
+                if (payment != null) payment.Undo();
                 ModContext context;
                 if (ModContext.TryGet(out context))
                     context.Logger.Failure("cheat-death", "damage-handler.failed",

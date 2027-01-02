@@ -5,7 +5,7 @@ namespace KingmakerGunslinger.Deeds
 {
     /// <summary>
     /// What Deadeye costs. Arming costs nothing and needs at least 1 grit. The shot itself costs 1 grit for each range increment
-    /// after the first, less True Grit, and is paid once when the shot is made. This is the only place that decides the price, for
+    /// after the first, less True Grit and Signature Deed, and is paid once when the shot is made. This is the only place that decides the price, for
     /// the preview, the refusal and the payment. (Before this, arming cost a flat 1 grit, whatever the range.)
     /// </summary>
     internal static class DeadeyeCostPolicy
@@ -22,20 +22,21 @@ namespace KingmakerGunslinger.Deeds
             return rangeIncrement - 1;
         }
 
-        internal static TrueGritDecision Shot(int rangeIncrement, int currentGrit, bool trueGritSelected)
+        internal static TrueGritDecision Shot(int rangeIncrement, int currentGrit, bool trueGritSelected, bool signatureReady = false)
         {
-            return new TrueGritService().Evaluate(new TrueGritRequest(currentGrit, BaseCost(rangeIncrement), trueGritSelected, false));
+            return SignatureDeedPolicy.Apply(new TrueGritService().Evaluate(new TrueGritRequest(currentGrit, BaseCost(rangeIncrement),
+                trueGritSelected, false)), currentGrit, signatureReady);
         }
 
         /// <summary>
         /// The price of this shooter's next shot. A target beyond the last range increment is first approached to that increment, and
         /// the shot is priced there.
         /// </summary>
-        internal static DeadeyeShotQuote Quote(FirearmRangeBand band, int currentGrit, bool trueGritSelected)
+        internal static DeadeyeShotQuote Quote(FirearmRangeBand band, int currentGrit, bool trueGritSelected, bool signatureReady = false)
         {
             if (band == null) throw new ArgumentNullException("band");
             int increment = Math.Min(band.Number, FirearmRangeBandPolicy.MaximumIncrements);
-            return new DeadeyeShotQuote(band, increment, currentGrit, Shot(increment, currentGrit, trueGritSelected));
+            return new DeadeyeShotQuote(band, increment, currentGrit, Shot(increment, currentGrit, trueGritSelected, signatureReady));
         }
     }
 
@@ -56,7 +57,7 @@ namespace KingmakerGunslinger.Deeds
         internal TrueGritDecision Cost { get; private set; }
         internal bool AfterMoving { get { return !Band.InRange; } }
         internal bool Affordable { get { return Cost.Available; } }
-        /// <summary>The grit the shooter must have. True Grit can make a shot free, but it still asks for 1 grit in the pool.</summary>
+        /// <summary>The grit the shooter must have. True Grit or Signature Deed can make a shot free, but it still asks for 1 grit in the pool.</summary>
         internal int Needed { get { return Cost.NativeCheckCost; } }
     }
 

@@ -71,7 +71,7 @@ namespace KingmakerGunslinger.GritFeats
                 OfferFeats = offerFeats;
             }
 
-            /// <summary>Extra Grit and Gun Twirling in the native feat selections.</summary>
+            /// <summary>Extra Grit, Gun Twirling and Signature Deed in the native feat selections.</summary>
             internal bool OfferFeats { get; private set; }
         }
 

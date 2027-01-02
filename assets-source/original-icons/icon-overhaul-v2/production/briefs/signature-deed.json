@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "key": "signature-deed",
+  "behavior": "Once per round, one chosen deed costs 1 less grit.",
+  "implementationReferences": [
+    "src/KingmakerGunslinger/GritFeats/SignatureDeedBlueprints.cs",
+    "src/KingmakerGunslinger/Deeds/GritPayment.cs"
+  ],
+  "source": "assets-source/original-icons/icon-overhaul-v2/production/sources/signature-deed.png",
+  "sourceSha256": "15d170126d43aa6132509c57b7408b30822f05dfb5a2607be73fcb2ca1134643",
+  "tool": "tools/icon-art/New-SignatureDeedEmblem.ps1 (System.Drawing vector drawing; no image model)",
+  "referenceImages": [
+    {
+      "path": "assets/game/icons/rapid-reload.png",
+      "role": "Ring geometry, weight and ink; no copied pixels."
+    }
+  ],
+  "prompt": "Vector drawing: a five-pointed star over a signed flourish.",
+  "visualStatus": "awaiting-owner-production-review",
+  "subjectAndSilhouette": "A solid star above one wavy signature stroke. Single #A6533F ink inside the approved Rapid Reload ring geometry.",
+  "artFamily": "combat-emblem",
+  "reviewGroup": "signature-deed",
+  "confusedWith": [
+    "extra-grit",
+    "gun-twirling"
+  ],
+  "uiSurfaces": [
+    "buff bar / tooltip",
+    "level-up feat list / character sheet"
+  ],
+  "exportProfile": "combat-emblem-64",
+  "forbiddenInterpretations": [
+    "No baked active, selected, disabled or count overlay.",
+    "No assertion of owner visual approval."
+  ]
+}

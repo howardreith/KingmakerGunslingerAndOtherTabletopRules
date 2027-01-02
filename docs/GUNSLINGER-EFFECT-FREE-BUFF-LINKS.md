@@ -1,5 +1,8 @@
 # Effect links for the remaining deed and named-weapon buffs (DEF-02, first cut)
 
+> **Later change (GS08, 2027-01-01, development branch).** `DodgeGritResourceLogic` replaces `DodgeGritCostCalculator`. See
+> [the expansion record](GUNSLINGER-EXPANSION-RECORD.md). This page describes the releases up to v0.0.223.
+
 Status: **development repair on a review branch. Not merged, not released.** Branch
 `codex/def02-buff-effect-links`, from master `a7c34718f4`, draft PR #169. The published v0.0.191 does not contain it
 and is unchanged. Nothing here is a release qualification.

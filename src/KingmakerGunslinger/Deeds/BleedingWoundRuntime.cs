@@ -72,11 +72,12 @@ namespace KingmakerGunslinger.Deeds
             if (!decision.ConsumeMarker) return;
             attack.Initiator.Descriptor.Buffs.RemoveFact(marker);
             if (!decision.Apply) return;
+            GritPayment payment = null;
             try
             {
-                attack.Initiator.Descriptor.Resources.Spend(
+                payment = GritPayment.Pay(attack.Initiator.Descriptor,
                     BlueprintBootstrap.GunslingerClass.Grit.Resource,
-                    trueGrit.EffectiveCost);
+                    TrueGritDeed.BleedingWound, trueGrit);
                 var bleed = set.GetBleed(kind);
                 deliveryTarget.Descriptor.Buffs.AddBuff(
                     bleed, marker.Context, null);
@@ -87,9 +88,7 @@ namespace KingmakerGunslinger.Deeds
             }
             catch (Exception exception)
             {
-                attack.Initiator.Descriptor.Resources.Restore(
-                    BlueprintBootstrap.GunslingerClass.Grit.Resource,
-                    trueGrit.EffectiveCost);
+                if (payment != null) payment.Undo();
                 ModContext context;
                 if (ModContext.TryGet(out context))
                     context.Logger.Failure("bleeding-wound", "delivery.failed",

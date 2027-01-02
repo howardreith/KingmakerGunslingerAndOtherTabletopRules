@@ -407,11 +407,11 @@ namespace KingmakerGunslinger.RuntimeTesting
                     value == null ? "<null>" : value.GetType().Name).ToArray();
                 bool liveComponents = components.SequenceEqual(new[]
                 {
-                    typeof(AbilityResourceLogic).Name, typeof(DodgeGritCostCalculator).Name,
+                    typeof(DodgeGritResourceLogic).Name,
                     typeof(AbilityCasterHasNoFacts).Name, typeof(AbilityEffectRunAction).Name
                 });
                 DodgeAssert("dodge-registered-ability",
-                    "granted by the level-up path; resource logic, cost calculator, not-already-active check and run-action effect",
+                    "granted by the level-up path; resource logic, not-already-active check and run-action effect",
                     "granted=" + (ability != null) + ";components=" +
                         string.Join(",", components) + ";grit=" +
                         defender.Descriptor.Resources.GetResourceAmount(grit),

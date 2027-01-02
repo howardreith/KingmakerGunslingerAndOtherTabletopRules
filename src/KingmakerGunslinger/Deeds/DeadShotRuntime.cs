@@ -147,13 +147,12 @@ namespace KingmakerGunslinger.Deeds
                 TrueGritDeed.DeadShot, decision.GritCost, false);
             FirearmState before = firearm.Firearm.Repository.State;
             FirearmState expectedCurrent = before;
-            bool spent = false;
+            GritPayment payment = null;
             bool committed = false;
             try
             {
-                caster.Resources.Spend(gunslinger.Grit.Resource,
-                    trueGrit.EffectiveCost);
-                spent = true;
+                payment = GritPayment.Pay(caster, gunslinger.Grit.Resource,
+                    TrueGritDeed.DeadShot, trueGrit);
                 FirearmDischargeResult discharge = Discharge.Evaluate(
                     before, firearm.EffectiveCondition);
                 if (discharge.Status != FirearmDischargeStatus.Fired)
@@ -291,8 +290,7 @@ namespace KingmakerGunslinger.Deeds
             {
                 if (committed) throw;
                 TryRollback(firearm, expectedCurrent, before);
-                if (spent) caster.Resources.Restore(gunslinger.Grit.Resource,
-                    trueGrit.EffectiveCost);
+                if (payment != null) payment.Undo();
                 throw;
             }
         }

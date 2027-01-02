@@ -261,9 +261,9 @@ namespace KingmakerGunslinger.DomainTests
                 "An unselected one-cost deed costs 1.");
             Assertions.Equal(1, TrueGrit(0, 1, false).NativeCheckCost,
                 "An unselected one-cost deed at 0 grit reports 1 (refused).");
-            string source = Source("Deeds", "DodgeGritCostCalculator.cs");
-            Assertions.True(source.Contains(".NativeCheckCost;") && !source.Contains(".EffectiveCost;"),
-                "The Dodge cost calculator reports the native check cost.");
+            string source = Source("Deeds", "DodgeGritResourceLogic.cs");
+            Assertions.True(source.Contains("Price(ability).Available") && source.Contains("Math.Max(1, Price(ability).EffectiveCost)"),
+                "Gunslinger's Dodge is available by its price, and its button never divides by 0.");
         }
 
         private static TrueGritDecision TrueGrit(int current, int ordinary, bool selected)

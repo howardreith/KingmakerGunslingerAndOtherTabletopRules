@@ -17,6 +17,7 @@ using Kingmaker.Utility;
 using KingmakerGunslinger.Blueprints;
 using KingmakerGunslinger.BodyguardFeats;
 using KingmakerGunslinger.Bootstrap;
+using KingmakerGunslinger.Deeds;
 using KingmakerGunslinger.FeatureModules;
 using KingmakerGunslinger.Grit;
 using KingmakerGunslinger.QuickDraw;
@@ -27,7 +28,7 @@ using UnityModManagerNet;
 namespace KingmakerGunslinger.GritFeats
 {
     /// <summary>
-    /// The grit feats of the dual-pistol route: Gun Twirling (both benefits) and Extra Grit, both for owners of the
+    /// The grit feats: Gun Twirling (both benefits), Extra Grit and Signature Deed, all for owners of the
     /// class grit feature. Runs once on the first UMM update after every LoadDictionary postfix, so Call of the Wild's
     /// optional feint feats are resolved by exact identity whatever the load order. Phase 1 registers every
     /// save-referenced identity; phase 2 publishes into the native feat selections and rolls back alone on failure.
@@ -76,6 +77,7 @@ namespace KingmakerGunslinger.GritFeats
             internal BlueprintBuff FeintTarget;
             internal BlueprintAbilityResource Grit;
             internal BlueprintUnitFact[] ClassGrit;
+            internal SignatureDeedBlueprints.Set SignatureDeed;
         }
 
         private static string ImprovedFeintText
@@ -265,6 +267,7 @@ namespace KingmakerGunslinger.GritFeats
                 });
                 set.GunTwirling = registry.Register(GunTwirlingSymbol, () => Feature("KMG_GunTwirling_Feat", 1,
                     new[] { FeatureGroup.Feat }));
+                set.SignatureDeed = SignatureDeedBlueprints.Register(registry);
             }
             catch
             {
@@ -351,8 +354,12 @@ namespace KingmakerGunslinger.GritFeats
                 Route(combat, gunslinger.CharacterClass, "$KMG_GunTwirling_Route"), grant };
             fields.Configure(set.GunTwirling, LocalizationService.Create("KMG.Feat.GunTwirling.Name", "Gun Twirling"),
                 LocalizationService.Create("KMG.Feat.GunTwirling.Description", GunTwirlingDescription), twirlIcon);
+            SignatureDeedBlueprints.Configure(set.SignatureDeed, gunslinger, gritSources,
+                Route(combat, gunslinger.CharacterClass, "$KMG_SignatureDeed_Route"), gritIcon);
+            SignatureDeedRuntime.Configure(set.SignatureDeed.Choices, set.SignatureDeed.Used);
             // Owner-supplied emblems replace the native donor sprites above on these exact identities.
-            OwnedIconAssignments.ApplyLate(registry, GunTwirlingSymbol, FeintSymbol, FeintTargetSymbol, ExtraGritSymbol);
+            OwnedIconAssignments.ApplyLate(registry, new[] { GunTwirlingSymbol, FeintSymbol, FeintTargetSymbol, ExtraGritSymbol }
+                .Concat(SignatureDeedBlueprints.Symbols).ToArray());
 
             lock (Gate) _set = set;
 
@@ -365,8 +372,8 @@ namespace KingmakerGunslinger.GritFeats
             {
                 if (decision.OfferFeats)
                 {
-                    basicPublication = Publish(basic, "basic", new BlueprintFeature[] { set.ExtraGrit, set.GunTwirling });
-                    combatPublication = Publish(combat, "combat", new[] { set.ExtraGrit, set.GunTwirling });
+                    basicPublication = Publish(basic, "basic", new BlueprintFeature[] { set.ExtraGrit, set.GunTwirling, set.SignatureDeed.Selection });
+                    combatPublication = Publish(combat, "combat", new BlueprintFeature[] { set.ExtraGrit, set.GunTwirling, set.SignatureDeed.Selection });
                 }
             }
             catch (Exception exception)

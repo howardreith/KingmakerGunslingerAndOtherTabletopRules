@@ -2053,6 +2053,25 @@
       "approvedHash": "7215d7518fe52286b1e211d25c43dac177272269bbfbea16fcd31b795258bf7f"
     },
     {
+      "key": "signature-deed",
+      "source": "assets-source/original-icons/icon-overhaul-v2/production/sources/signature-deed.png",
+      "sourceSha256": "15d170126d43aa6132509c57b7408b30822f05dfb5a2607be73fcb2ca1134643",
+      "sourceSize": [
+        512,
+        512
+      ],
+      "export": "assets-source/original-icons/icon-overhaul-v2/production/exports/signature-deed.png",
+      "exportSha256": "4017b8159e0bef6ed8ff544bc4ff5b7d8ae716bdb24d8b493f151a6c446a2151",
+      "exportSize": [
+        64,
+        64
+      ],
+      "brief": "assets-source/original-icons/icon-overhaul-v2/production/briefs/signature-deed.json",
+      "technicalStatus": "candidate-export",
+      "visualStatus": "awaiting-owner-production-review",
+      "approvedHash": null
+    },
+    {
       "key": "smoke-affinity",
       "source": "assets-source/original-icons/icon-overhaul-v2/production/sources/smoke-affinity.png",
       "sourceSha256": "0d41386e2322ddb1370195ae4126ce14a76f80cccdf515edbc444025399d4ec1",

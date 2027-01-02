@@ -51,7 +51,7 @@ namespace KingmakerGunslinger.Deeds
         internal static DeadeyeShotQuote Price(UnitDescriptor owner, FirearmRangeBand band)
         {
             return DeadeyeCostPolicy.Quote(band, owner.Resources.GetResourceAmount(BlueprintBootstrap.GunslingerClass.Grit.Resource),
-                TrueGritRuntime.IsSelected(owner, TrueGritDeed.Deadeye));
+                TrueGritRuntime.IsSelected(owner, TrueGritDeed.Deadeye), SignatureDeedRuntime.Ready(owner, TrueGritDeed.Deadeye));
         }
 
         /// <summary>The price of the next shot with this item at this target, or null while nothing is armed or the item has no range increments.</summary>

@@ -41,15 +41,16 @@ namespace KingmakerGunslinger.Deeds
             if (!decision.SuppressExplosion) return condition;
 
             int before = currentGrit;
+            GritPayment payment = null;
             try
             {
                 var replacement = new FirearmMisfireConditionDecision(misfire,
                     condition.Before, condition.Before,
                     FirearmMisfireConditionTransition
                         .ExpertLoadingBrokenRemainsBroken);
-                attack.Initiator.Descriptor.Resources.Spend(
+                payment = GritPayment.Pay(attack.Initiator.Descriptor,
                     BlueprintBootstrap.GunslingerClass.Grit.Resource,
-                    trueGrit.EffectiveCost);
+                    TrueGritDeed.ExpertLoading, trueGrit);
                 int after = attack.Initiator.Descriptor.Resources.GetResourceAmount(
                     BlueprintBootstrap.GunslingerClass.Grit.Resource);
                 if (after != before - trueGrit.EffectiveCost)
@@ -59,12 +60,7 @@ namespace KingmakerGunslinger.Deeds
             }
             catch (Exception exception)
             {
-                int after = attack.Initiator.Descriptor.Resources.GetResourceAmount(
-                    BlueprintBootstrap.GunslingerClass.Grit.Resource);
-                if (after < before)
-                    attack.Initiator.Descriptor.Resources.Restore(
-                        BlueprintBootstrap.GunslingerClass.Grit.Resource,
-                        before - after);
+                if (payment != null) payment.Undo();
                 ModContext context;
                 if (ModContext.TryGet(out context))
                     context.Logger.Failure("expert-loading", "suppression.failed",

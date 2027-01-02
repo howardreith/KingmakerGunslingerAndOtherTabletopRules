@@ -1,5 +1,8 @@
 # Gunslinger's Dodge: the product scenario runs the real ability (INT-03)
 
+> **Later change (GS08, 2027-01-01, development branch).** `DodgeGritResourceLogic` replaces `DodgeGritCostCalculator`. See
+> [the expansion record](GUNSLINGER-EXPANSION-RECORD.md). This page describes the releases up to v0.0.223.
+
 Status: **development change on a review branch. Not merged, not released.** Branch `codex/int03-dodge-scenario`,
 stacked on draft PR #170 at its reviewed head `1ceab99e6a` (which is stacked on draft PR #169). The published
 v0.0.191 does not contain it. Nothing here is a release qualification.
