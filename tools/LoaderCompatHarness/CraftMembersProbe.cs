@@ -156,7 +156,8 @@ namespace KmgLoaderCompatHarness
                     row["announced"] = new JObject { ["pistol"] = announced(copy), ["musket"] = announced(musket), ["longsword"] = announced(better) };
                     Expect(announced(copy) == (creates ? 1 : 0) && announced(musket) == (whole ? 1 : 0) && announced(better) == 1, key + ": the player is told of something that is not finished: " + row["said"]);
                     row["toldThatItWaits"] = CraftPress.Said.Count(value => value.Contains(note(lost)));
-                    Expect(note(lost).Length > 0 && (int)row["toldThatItWaits"] == 4, key + ": a waiting order is not announced once a rest: " + row["said"]);
+                    // The new pistol waits with the same words if nothing can be made.
+                    Expect(note(lost).Length > 0 && note(fresh) == (creates ? "" : note(lost)) && (int)row["toldThatItWaits"] == (creates ? 4 : 8), key + ": a waiting order is not announced once a rest: " + row["said"]);
                     string waits = whole ? "Waiting for the original" : "You can cancel the project for a refund.";
                     Expect(note(lost).Contains(waits) && (whole || note(upgrade).Contains(waits)), key + ": a waiting order does not say so: " + row);
 
