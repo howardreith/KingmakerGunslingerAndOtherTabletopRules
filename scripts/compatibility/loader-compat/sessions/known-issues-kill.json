@@ -108,7 +108,7 @@
             "label": "after-timeout",
             "match": "knownIssueLeft",
             "invariants": {
-              "changed": "ammunition,partyInCombat,logReaders,silenced"
+              "changed": "ammunition,partyInCombat,silenced"
             },
             "timeoutSeconds": 60,
             "continueOnFailure": true

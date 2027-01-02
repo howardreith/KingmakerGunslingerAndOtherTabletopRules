@@ -255,7 +255,7 @@ namespace KmgLoaderCompatHarness
                 foreach (object wait in PhotographTracker(photos, "tracker-after-dismissal" + (Pairs("dismiss").Count() == 1 ? "" : "-" + dismissed))) yield return wait;
                 if (!leaving.Unit.IsInState) spawned.Remove(leaving.Unit);
             }
-            foreach (object wait in PortraitsAtExpiry(subjects, controller)) yield return wait;
+            foreach (object wait in PortraitsAtExpiry(subjects, controller, foe, fighters)) yield return wait;
 
             foreach (UnitEntityData unit in fighters.Concat(new[] { foe })) if (unit.IsInState) unit.CombatState.LeaveCombat();
             game.Player.UpdateIsInCombat();
@@ -283,7 +283,7 @@ namespace KmgLoaderCompatHarness
         /// Known issue S07-C: the named summons run out of their own time while the tracker is up and turns go on, as in play. Nothing is
         /// shortened or kept alive. Every change of what still holds them is kept with the frame, the round and whose turn it was.
         /// </summary>
-        private IEnumerable<object> PortraitsAtExpiry(List<PortraitSubject> subjects, CombatController controller)
+        private IEnumerable<object> PortraitsAtExpiry(List<PortraitSubject> subjects, CombatController controller, UnitEntityData foe, UnitEntityData[] fighters)
         {
             var expiring = subjects.Where(subject => Pairs("expire").Any(pair => pair.Key == subject.Label) && subject.Unit.IsInState).ToArray();
             if (!Pairs("expire").Any()) yield break;
@@ -302,10 +302,35 @@ namespace KmgLoaderCompatHarness
             float deadline = Time.realtimeSinceStartup + 420f;
             int settled = 0, afterwards = 0;
             TurnController held = null;
+            var course = new JArray();
+            Record["courseOfTheFight"] = course;
+            float nextNote = 0f;
+            int rejoined = 0, unpaused = 0;
+            Game game = Game.Instance;
             while (Time.realtimeSinceStartup < deadline && afterwards < 60)
             {
                 yield return null;
                 TurnController turn = controller.CurrentTurn;
+                // Nobody acts here, so the two sides would forget each other and the fight would end before the summons do.
+                foreach (UnitEntityData unit in fighters.Where(unit => unit.IsInState))
+                {
+                    if (!unit.Memory.Contains(foe)) unit.Memory.Add(foe);
+                    if (!foe.Memory.Contains(unit)) foe.Memory.Add(unit);
+                }
+                if (!foe.IsInCombat || !fighters[fighters.Length - 1].IsInCombat)
+                {
+                    rejoined++;
+                    foreach (UnitEntityData unit in fighters.Where(unit => unit.IsInState).Concat(new[] { foe })) if (!unit.IsInCombat) unit.JoinCombat();
+                    game.Player.UpdateIsInCombat();
+                }
+                if (game.IsPaused) { unpaused++; game.IsPaused = false; }
+                if (Time.realtimeSinceStartup > nextNote)
+                {
+                    nextNote = Time.realtimeSinceStartup + 15f;
+                    course.Add(new JObject { ["gameSeconds"] = Math.Round(Now(), 2), ["round"] = controller.RoundNumber, ["turnOf"] = turn == null ? null : turn.Unit.Blueprint.name, ["turnStatus"] = turn == null ? null : turn.Status.ToString(),
+                        ["waitingForScreen"] = controller.WaitingForUI.Value, ["partyInCombat"] = game.Player.IsInCombat, ["enemyInCombat"] = foe.IsInCombat, ["enemyAlive"] = !foe.Descriptor.State.IsDead,
+                        ["mode"] = game.CurrentMode.ToString(), ["rejoined"] = rejoined, ["pausesLifted"] = unpaused });
+                }
                 foreach (PortraitSubject subject in expiring)
                 {
                     JObject seen = Presence(subject, controller);

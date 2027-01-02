@@ -172,7 +172,7 @@ namespace KmgLoaderCompatHarness
             var facts = new List<Fact>();
             ItemEntity oldPrimary = shooter.Body.PrimaryHand.MaybeItem, oldSecondary = shooter.Body.SecondaryHand.MaybeItem;
             AbilityData oldAutoUse = shooter.AutoUseAbility;
-            int oldAttack = shooter.Stats.BaseAttackBonus.BaseValue, oldExtra = shooter.Stats.AdditionalAttackBonus.BaseValue;
+            int oldAttack = shooter.Stats.BaseAttackBonus.BaseValue, oldExtra = shooter.Stats.AdditionalAttackBonus.BaseValue, oldDamage = shooter.Stats.AdditionalDamage.BaseValue;
             using (HoldNewUnits("the enemies and the ally"))
             using (tentacles.Hold("the character's hands and numbers", () =>
             {
@@ -180,6 +180,7 @@ namespace KmgLoaderCompatHarness
                 shooter.AutoUseAbility = oldAutoUse;
                 shooter.Stats.BaseAttackBonus.BaseValue = oldAttack;
                 shooter.Stats.AdditionalAttackBonus.BaseValue = oldExtra;
+                shooter.Stats.AdditionalDamage.BaseValue = oldDamage;
                 Kingmaker.Items.Slots.ItemSlot.IgnoreLock.Retain();
                 try
                 {
@@ -214,6 +215,7 @@ namespace KmgLoaderCompatHarness
                     ally = Gunslinger("KillingAlly", shooter.Position - side * 2f, 5, 14);
                     ally.IsBrainActive = false;
                     ally.Stats.AdditionalAttackBonus.BaseValue = 100;
+                    ally.Stats.AdditionalDamage.BaseValue = 10;
                     allysWeapon = Equip(ally, Firearm("Pistol"));
                     SetRounds(allysWeapon, true);
                 }
@@ -227,10 +229,13 @@ namespace KmgLoaderCompatHarness
                 var wanted = new List<BlueprintUnitFact> { (BlueprintFeature)Member(Member(gunslinger, "Grit"), "Feature"),
                     (BlueprintAbility)ProductStatic(Bootstrap, "ReloadTestMusketAbility"), Blueprint<BlueprintAbility>("quickClear") };
                 if (item.Weapon == "Pistol") wanted.Add(Asset<BlueprintFeature>(RapidReloadPistolChoice));
+                if (!item.Bow) wanted.Add((BlueprintUnitFact)Member(ProductStatic(Bootstrap, "PaperCartridgeMode"), "Ability"));
                 foreach (BlueprintUnitFact fact in wanted.Where(fact => !shooter.Descriptor.HasFact(fact))) facts.Add(shooter.Descriptor.AddFact(fact));
                 shooter.Descriptor.Resources.Restore(Blueprint<BlueprintAbilityResource>("grit"), 5);
                 shooter.Stats.BaseAttackBonus.BaseValue = 11;
                 shooter.Stats.AdditionalAttackBonus.BaseValue = 100;
+                // At 0 hit points a creature is only down. Every hit has to take it past that.
+                if (item.Kill) shooter.Stats.AdditionalDamage.BaseValue = 10;
                 shooter.Body.SecondaryHand.RemoveItem(false);
                 weapon = Equip(shooter, item.Bow ? ResourcesLibrary.GetBlueprints<BlueprintItemWeapon>().Single(value => value.name == "StandardLongbow") : Firearm(item.Weapon));
                 shooter.View.HandsEquipment.UpdateAll();

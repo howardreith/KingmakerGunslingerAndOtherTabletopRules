@@ -21,6 +21,7 @@ using Kingmaker.UnitLogic.Abilities.Blueprints;
 using Kingmaker.UnitLogic.Buffs;
 using Kingmaker.UnitLogic.Buffs.Blueprints;
 using Kingmaker.UnitLogic.Commands;
+using Kingmaker.UnitLogic.Commands.Base;
 using Kingmaker.Utility;
 using Newtonsoft.Json.Linq;
 using UnityEngine;
@@ -51,6 +52,33 @@ namespace KmgLoaderCompatHarness
                 foreach (UnitEntityData unit in units().Where(unit => unit != null)) unit.CombatState.LeaveCombat();
                 Game.Instance.Player.UpdateIsInCombat();
             });
+        }
+
+        /// <summary>Everyone leaves the fight and stays out of it: the game itself keeps such units out of combat (IsIgnoredByCombat).</summary>
+        private IEnumerable<object> EndFight(string what, List<UnitEntityData> kept)
+        {
+            Game game = Game.Instance;
+            foreach (UnitEntityData unit in kept) unit.Descriptor.State.IsIgnoredByCombat.Retain();
+            yield return Until("the end of the fight before " + what, () =>
+            {
+                foreach (UnitEntityData unit in game.State.Units.Where(unit => unit.CombatState.IsInCombat).ToArray()) unit.CombatState.LeaveCombat();
+                game.Player.UpdateIsInCombat();
+                return !game.Player.IsInCombat;
+            }, 20);
+        }
+
+        /// <summary>A player's attack order, through the same calls as a click. After a misfire only such an order makes the character shoot on.</summary>
+        private static UnitCommand PlayerAttack(UnitEntityData actor, UnitEntityData target, Action<UnitCommand> ready = null)
+        {
+            Type orders = Product("KingmakerGunslinger.Firing.NativeFirearmAttackOrder");
+            var command = (UnitCommand)orders.GetMethod("CreateAttack", Any).Invoke(null, new object[] { actor, target });
+            if (command == null) return null;
+            if (ready != null) ready(command);
+            object invocation = orders.GetMethod("BeginInput", Any).Invoke(null, null);
+            orders.GetMethod("Submit", Any).Invoke(null, new[] { actor.Commands, command, invocation });
+            orders.GetMethod("CompleteInput", Any).Invoke(null, new[] { invocation });
+            orders.GetMethod("EndInput", Any).Invoke(null, new[] { invocation });
+            return command;
         }
 
         // ---- a script that is ended on purpose ----
@@ -190,6 +218,7 @@ namespace KmgLoaderCompatHarness
             using (tentacles.Hold("initiative reader", () => EventBus.Unsubscribe(initiative)))
             {
                 EventBus.Subscribe(initiative);
+                Func<string, string, int[]> read = (when, what) => ((JArray)Record[when]).Select(row => (int)row[what]).ToArray();
                 yield return Until("both bandits in the area", () => bandits.All(unit => unit.IsInState && unit.Descriptor.IsTurnedOn), 20);
                 foreach (UnitEntityData unit in bandits) { unit.IsBrainActive = false; unit.Commands.InterruptAll(true); }
                 Record["feature"] = bandits.All(unit => unit.Descriptor.Progression.Features.Enumerable.Any(fact => fact.Blueprint.name == "ImpatienceTickingFeature"));
@@ -198,24 +227,18 @@ namespace KmgLoaderCompatHarness
                 game.Player.UpdateIsInCombat();
                 yield return GameSeconds(0.5);
                 Record["inCombat"] = Impatience(bandits, initiative);
-                // Every fighter leaves together, as at the end of a fight; the game refuses a save in combat.
-                yield return Until("the fight to be over", () =>
-                {
-                    foreach (UnitEntityData unit in game.State.Units.Where(unit => unit.CombatState.IsInCombat).ToArray()) unit.CombatState.LeaveCombat();
-                    game.Player.UpdateIsInCombat();
-                    return !game.Player.IsInCombat && game.SaveManager.IsSaveAllowed();
-                }, 20);
+                // Every fighter leaves together, as at the end of a fight; the game refuses a save in combat. The bandits still see the
+                // party, so they are kept out of combat until the saves are made: otherwise the fight would start again at once.
+                foreach (object wait in EndFight("the save", bandits)) yield return wait;
                 Record["afterCombat"] = Impatience(bandits, initiative);
-                // The bandits still see the party, so the fight would start again by itself and the game would refuse the save.
-                double calm = Now() + 4d;
-                yield return Until("four quiet seconds", () =>
-                {
-                    foreach (UnitEntityData unit in game.State.Units.Where(unit => unit.CombatState.IsInCombat).ToArray()) unit.CombatState.LeaveCombat();
-                    game.Player.UpdateIsInCombat();
-                    return Now() >= calm && !game.Player.IsInCombat && game.SaveManager.IsSaveAllowed();
-                }, 40);
+                yield return GameSeconds(4);
                 Record["afterWaitWithoutSave"] = Impatience(bandits, initiative);
-                game.IsPaused = true;
+                Expect(read("afterCombat", "initiativeRolls").SequenceEqual(read("afterWaitWithoutSave", "initiativeRolls")), "the fight started again during the quiet seconds");
+                yield return Until("the pause and the game's leave to save", () =>
+                {
+                    if (!game.IsPaused) game.IsPaused = true;
+                    return game.IsPaused && game.SaveManager.IsSaveAllowed();
+                }, 20);
                 Buff[] newest = bandits.Select(unit => ImpatienceCopies(unit).LastOrDefault()).ToArray();
                 var removals = new RemovalReader { Unit = bandits[0] };
                 using (tentacles.Hold("removal reader", () => EventBus.Unsubscribe(removals)))
@@ -239,12 +262,12 @@ namespace KmgLoaderCompatHarness
                     }
                 }
                 foreach (object wait in SaveReaderControls()) yield return wait;
+                foreach (UnitEntityData unit in bandits) unit.Descriptor.State.IsIgnoredByCombat.Release();
                 yield return GameSeconds(1);
                 foreach (UnitEntityData unit in bandits) Fight(main, unit);
                 yield return GameSeconds(0.5);
                 Record["nextFight"] = Impatience(bandits, initiative);
                 Expect((bool)Record["feature"], "the bandits do not carry the game's Impatience feature");
-                Func<string, string, int[]> read = (when, what) => ((JArray)Record[when]).Select(row => (int)row[what]).ToArray();
                 int[] before = read("afterWaitWithoutSave", "copies");
                 Expect(read("beforeCombat", "copies").All(count => count == 0), "a bandit had the buff before the fight");
                 Expect(before.All(count => count > 0) && before.SequenceEqual(read("afterWaitWithoutSave", "initiativeRolls")), "the bandits do not have one copy for each initiative roll");
@@ -520,7 +543,7 @@ namespace KmgLoaderCompatHarness
                 {
                     new GritDeed { Name = "steadyAim", Choice = "SteadyAim" }, new GritDeed { Name = "quickClear", Choice = "QuickClear" }, new GritDeed { Name = "utilityShot", Choice = "StopBleeding" },
                     new GritDeed { Name = "startlingShot", Choice = "StartlingShot" }, new GritDeed { Name = "lightningReload", Choice = "LightningReload" },
-                    new GritDeed { Name = "deadeye", Choice = "Deadeye", Cost = 1 }, new GritDeed { Name = "stunningShot", Choice = "StunningShot", Cost = 2 }
+                    new GritDeed { Name = "deadeye", Choice = "Deadeye", Cost = 1 }, new GritDeed { Name = "dodge", Choice = "GunslingersDodge", Cost = 1 }, new GritDeed { Name = "stunningShot", Choice = "StunningShot", Cost = 2 }
                 })
                 {
                     BlueprintAbility ability = Blueprint<BlueprintAbility>(item.Name);
@@ -544,7 +567,9 @@ namespace KmgLoaderCompatHarness
                             ItemEntityWeapon weapon = Equip(actor, Firearm("Musket"));
                             SetRounds(weapon, item.Name != "lightningReload" || situation == "loaded");
                             if (item.Name == "quickClear") WriteCondition(weapon, "Broken");
-                            if (item.Name == "utilityShot") target.Descriptor.AddBuff(bleeding, actor, TimeSpan.FromMinutes(5));
+                            // Stop Bleeding takes the Gunslinger or an ally, never an enemy.
+                            UnitEntityData aimed = ability.CanTargetSelf && !ability.CanTargetEnemies ? actor : target;
+                            if (item.Name == "utilityShot") aimed.Descriptor.AddBuff(bleeding, actor, TimeSpan.FromMinutes(5));
                             int supply = situation == "no ammunition" ? 0 : 5;
                             ammunition.Exactly(supply, supply, 0);
                             actor.Descriptor.Resources.Restore(grit, 100);
@@ -553,16 +578,19 @@ namespace KmgLoaderCompatHarness
                             yield return GameSeconds(0.3);
                             var data = new AbilityData(actor.Descriptor.Abilities.GetAbility(ability));
                             row["gritBefore"] = Grit(actor);
-                            row["counterShown"] = data.GetAvailableForCastCount();
+                            // The same call as the action bar's button makes each time it is drawn and when it is clicked.
+                            var button = new Kingmaker.UI.UnitSettings.MechanicActionBarSlotAbility { Ability = data, Unit = actor };
+                            try { row["counterShown"] = button.GetResource(); } catch (Exception exception) { row["counterFault"] = exception.GetType().Name + ": " + exception.Message; }
+                            try { row["buttonCanBeUsed"] = button.IsPossibleActive; } catch (Exception exception) { row["buttonFault"] = exception.GetType().Name + ": " + exception.Message; }
                             row["buttonAllows"] = data.IsAvailable;
                             row["reason"] = data.IsAvailable ? null : data.GetUnavailableReason();
                             row["deedsOwnRuleAllows"] = ability.ComponentsArray.OfType<Kingmaker.UnitLogic.Abilities.Components.Base.IAbilityAvailabilityProvider>().Where(rule => rule.GetType().Name != "GritAbilityResourceUiLogic").All(rule => rule.IsAvailableFor(data));
                             row["weaponBefore"] = FullState(weapon);
                             row["ammunitionBefore"] = ammunition.Counts();
-                            row["targetBleeds"] = target.Descriptor.Buffs.RawFacts.OfType<Buff>().Any(buff => ReferenceEquals(buff.Blueprint, bleeding));
+                            row["targetBleeds"] = aimed.Descriptor.Buffs.RawFacts.OfType<Buff>().Any(buff => ReferenceEquals(buff.Blueprint, bleeding));
                             actor.CombatState.Cooldown.StandardAction = actor.CombatState.Cooldown.MoveAction = actor.CombatState.Cooldown.SwiftAction = 0f;
                             // The order is given also where the button is grey: what the deed itself then does is the second observation.
-                            var command = new UnitUseAbility(data, new TargetWrapper(ability.CanTargetSelf && !ability.CanTargetEnemies ? actor : target));
+                            var command = new UnitUseAbility(data, new TargetWrapper(aimed));
                             command.IgnoreCooldown(null);
                             actor.Commands.Run(command);
                             yield return Finished(command);
@@ -576,9 +604,10 @@ namespace KmgLoaderCompatHarness
                             bool armed = row["newBuffsOnActor"].Any(name => ((string)name).IndexOf(item.Choice, StringComparison.Ordinal) >= 0);
                             bool emptied = (int)row["weaponAfter"]["loadedRounds"] == 0;
                             bool effect = item.Name == "quickClear" ? (string)row["weaponAfter"]["condition"] == "Normal" :
-                                item.Name == "utilityShot" ? emptied && !target.Descriptor.Buffs.RawFacts.OfType<Buff>().Any(buff => ReferenceEquals(buff.Blueprint, bleeding)) :
+                                item.Name == "utilityShot" ? emptied && !aimed.Descriptor.Buffs.RawFacts.OfType<Buff>().Any(buff => ReferenceEquals(buff.Blueprint, bleeding)) :
                                 item.Name == "startlingShot" ? emptied && row["newBuffsOnTarget"].Any() :
-                                item.Name == "lightningReload" ? !emptied && (int)row["weaponBefore"]["loadedRounds"] == 0 && (int)row["ammunitionAfter"]["leadBalls"] == supply - 1 : armed;
+                                item.Name == "lightningReload" ? !emptied && (int)row["weaponBefore"]["loadedRounds"] == 0 && (int)row["ammunitionAfter"]["leadBalls"] == supply - 1 :
+                                item.Name == "dodge" ? row["newBuffsOnActor"].Any() : armed;
                             row["tookEffect"] = effect;
                             if (item.Name == "stunningShot" && effect)
                             {
@@ -597,6 +626,46 @@ namespace KmgLoaderCompatHarness
                     }
                     if (added) actor.Descriptor.RemoveFact(ability);
                 }
+                // Stop Bleeding for an ally: the order is taken up to the ability's own reach, and the deed asks for 5 ft between the centers.
+                var allies = new JArray();
+                Record["stopBleedingForAnAlly"] = allies;
+                BlueprintAbility stop = Blueprint<BlueprintAbility>("utilityShot");
+                actor.Descriptor.AddFact(stop);
+                foreach (float meters in new[] { 1.4f, 2f, 2.4f })
+                {
+                    var row = new JObject { ["metersBetweenCenters"] = meters };
+                    allies.Add(row);
+                    using (HoldNewUnits("the bleeding ally"))
+                    {
+                        UnitEntityData ally = SpawnFriendly("BleedingAlly", from - (to - from).normalized * meters);
+                        ally.IsBrainActive = false;
+                        yield return GameSeconds(0.5);
+                        ally.Descriptor.AddBuff(bleeding, actor, TimeSpan.FromMinutes(5));
+                        ItemEntityWeapon weapon = Equip(actor, Firearm("Musket"));
+                        SetRounds(weapon, true);
+                        actor.Descriptor.Resources.Restore(grit, 100);
+                        actor.CombatState.Cooldown.StandardAction = actor.CombatState.Cooldown.MoveAction = 0f;
+                        yield return GameSeconds(0.3);
+                        var data = new AbilityData(actor.Descriptor.Abilities.GetAbility(stop));
+                        row["reachOfTheOrderMeters"] = Math.Round(data.GetApproachDistance(ally), 3);
+                        row["distanceWhenOrdered"] = Math.Round(actor.DistanceTo(ally), 3);
+                        row["buttonAllows"] = data.IsAvailable;
+                        row["targetAccepted"] = data.CanTarget(new TargetWrapper(ally));
+                        var command = new UnitUseAbility(data, new TargetWrapper(ally));
+                        command.IgnoreCooldown(null);
+                        actor.Commands.Run(command);
+                        double began = Now();
+                        yield return Until("Stop Bleeding for an ally", () => command.IsFinished && (command.ExecutionProcess == null || command.ExecutionProcess.IsEnded) || Now() > began + 9, 40);
+                        yield return GameSeconds(0.3);
+                        row.Merge(Used(command));
+                        row["distanceAfter"] = Math.Round(actor.DistanceTo(ally), 3);
+                        row["weaponAfter"] = FullState(weapon);
+                        row["stillBleeds"] = ally.Descriptor.Buffs.RawFacts.OfType<Buff>().Any(buff => ReferenceEquals(buff.Blueprint, bleeding));
+                        actor.Commands.InterruptAll(true);
+                    }
+                }
+                actor.Descriptor.RemoveFact(stop);
+                Expect(!(bool)allies[0]["stillBleeds"] && (int)allies[0]["weaponAfter"]["loadedRounds"] == 0, "Stop Bleeding did not work on an ally within 5 ft, so the other rows mean nothing");
             }
         }
 
@@ -636,11 +705,14 @@ namespace KmgLoaderCompatHarness
             row["attackBonus"] = Rulebook.Trigger(new RuleCalculateAttackBonus(actor, target, weapon, 0)).Result;
             row["damage"] = new JArray(Rulebook.Trigger(new RuleCalculateWeaponStats(actor, weapon, null)).DamageDescription.Select(value => (object)(value.Dice + "+" + value.Bonus)).ToArray());
             int shots = observer.Shots.Count;
-            var command = new UnitAttack(target) { IsSingleAttack = true };
-            command.IgnoreCooldown(null);
-            row["attackCanStart"] = command.CanStart;
             QueueNatural(natural);
-            actor.Commands.Run(command);
+            UnitCommand command = PlayerAttack(actor, target, made =>
+            {
+                if (made is UnitAttack attack) attack.IsSingleAttack = true;
+                made.IgnoreCooldown(null);
+            });
+            row["orderedAs"] = command == null ? "no order was made" : command.GetType().Name;
+            if (command == null) { CancelNatural(); row["order"] = "refused"; row["rolls"] = 0; row["after"] = FullState(weapon); yield break; }
             double started = Now();
             yield return Until("a shot with " + weapon.Blueprint.name, () => command.IsFinished || Now() > started + 9, 40);
             CancelNatural();
@@ -725,7 +797,8 @@ namespace KmgLoaderCompatHarness
                         actor.CombatState.LeaveCombat();
                     }
                     target = null;
-                    Game.Instance.Player.UpdateIsInCombat();
+                    // The kit asks for the end of the fight.
+                    foreach (object wait in EndFight("the repair of " + kind, new List<UnitEntityData>())) yield return wait;
                     JObject repaired = Child(row, "repair");
                     if (inventory.Count(kit) == 0) inventory.Add(kit, 1);
                     int kitsBefore = inventory.Count(kit);

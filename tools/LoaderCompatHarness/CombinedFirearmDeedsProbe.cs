@@ -77,7 +77,7 @@ namespace KmgLoaderCompatHarness
             foreach (var gun in new[] { new { Kind = "Musket", Feet = 40d }, new { Kind = "Pistol", Feet = 20d }, new { Kind = "Blunderbuss", Feet = 10d } })
             {
                 foreach (double past in new[] { -2d, 0d, 2d, 3.28d, 4d })
-                    cases.Add(new DeedRangeCase(gun.Kind + " " + (gun.Feet + past) + " ft, no deed", gun.Feet + past, Size.Medium, false, false, past < 0 ? "base" : past == 2d ? "extended" : "?") { Kind = gun.Kind });
+                    cases.Add(new DeedRangeCase(gun.Kind + " " + (gun.Feet + past) + " ft, no deed", gun.Feet + past, Size.Medium, false, false, past < 0 ? "base" : past == 2d ? "extended" : past > 3.5d ? null : "?") { Kind = gun.Kind });
                 cases.Add(new DeedRangeCase(gun.Kind + " " + (gun.Feet + 2d) + " ft, Deadeye", gun.Feet + 2d, Size.Medium, false, true, "extended") { Kind = gun.Kind });
             }
             cases.AddRange(new[]
@@ -215,6 +215,8 @@ namespace KmgLoaderCompatHarness
             row["sameDeadeyeInstanceAfterCommand"] = eye != null && ReferenceEquals(eye, OnUnit(actor, deadeyeBuff));
             row["totalGritDebit"] = initialGrit - Grit(actor);
             row["geometryAfterTheShot"] = ShotGeometry.Measure(actor, target, actor.DistanceTo(target));
+            row["shooterCanMove"] = actor.Descriptor.State.CanMove;
+            row["shooterHoldsItsPlace"] = actor.HoldState;
 
             var roll = shot["roll"] as JObject;
             if (approachControl && roll == null)
@@ -257,8 +259,16 @@ namespace KmgLoaderCompatHarness
             {
                 var second = new JObject();
                 row["secondShot"] = second;
-                foreach (object wait in Shoot(actor, target, weapon, 19, second)) yield return wait;
+                // Past the gun's own reach a second shot without a deed has to come closer first, so it may not be made at all.
+                bool outOfReach = scenario.OrderedFeet > 44d;
+                foreach (object wait in Shoot(actor, target, weapon, 19, second, observeNoRollGameSeconds: outOfReach ? (double?)8 : null)) yield return wait;
                 var next = second["roll"] as JObject;
+                if (outOfReach && next == null)
+                {
+                    Expect((bool)second["boundedWithoutRoll"] && !(bool)second["commandStarted"] && (int)second["gritBefore"] == (int)second["gritAfter"], scenario.Name + ": the second order started or cost grit without a shot");
+                    row["secondShotWithin"] = "not shot: out of the gun's own reach without the deed";
+                }
+                else
                 Expect(next != null && !(bool)next["armedWhenRollStarted"] && !(bool)next["secondaryArmedWhenRollStarted"] && (int)next["rangeBonusFeet"] == 0 &&
                     (string)next["productArmorClassMessage"] != "Firearm: Touch AC (Deadeye)." && (int)second["gritBefore"] == (int)second["gritAfter"], scenario.Name + ": the second shot still had a deed's benefit or cost grit");
             }

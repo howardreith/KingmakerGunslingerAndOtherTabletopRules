@@ -422,8 +422,9 @@ namespace KmgLoaderCompatHarness
                     foreach (var selection in ResourcesLibrary.GetBlueprints<BlueprintFeatureSelection>().Where(value => value.AllFeatures != null && value.AllFeatures.Contains(part)))
                     {
                         var state = controller.State.Selections.FirstOrDefault(value => ReferenceEquals(value.Selection, selection));
+                        // A list that this level does not have is asked as the game asks a list: with a state of its own.
                         lists.Add(new JObject { ["list"] = selection.name, ["offeredAtThisLevel"] = state != null,
-                            ["rewardSelectable"] = selection.CanSelect(controller.Preview, controller.State, state, part) });
+                            ["rewardSelectable"] = selection.CanSelect(controller.Preview, controller.State, state ?? new FeatureSelectionState(null, null, selection, 0, controller.State.NextLevel), part) });
                     }
                 }
                 finally { controller.Cancel(); }

@@ -43,7 +43,8 @@
               "lightningReload": "13626eb6f20248b5934172c3270d167f",
               "deadeye": "984386dce5bf4788b508e9f61c7568e5",
               "stunningShot": "b1a5e61437714bd19ee84b10bead70a2",
-              "bleed": "7fcfa24d2dcb4044bc2fbe23a1937626"
+              "bleed": "7fcfa24d2dcb4044bc2fbe23a1937626",
+              "dodge": "9eec64400c8c47c5924552279ce45c77"
             },
             "timeoutSeconds": 480,
             "continueOnFailure": true

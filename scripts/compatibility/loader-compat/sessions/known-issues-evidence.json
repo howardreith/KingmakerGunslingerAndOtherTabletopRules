@@ -107,7 +107,8 @@
             "invariants": {
               "class": "abca4797366d4df0831a418eee39069a",
               "grit": "9876b3e744dd422b9c259d19861ad222",
-              "choices": "8b39bd79d27048dda58e0a513e529f2c,939f52fce6ec4c5d8df2bb1cf793416a"
+              "choices": "8b39bd79d27048dda58e0a513e529f2c,939f52fce6ec4c5d8df2bb1cf793416a",
+              "product": "candidate"
             },
             "timeoutSeconds": 240,
             "continueOnFailure": true
@@ -118,7 +119,8 @@
             "match": "fighterFirearmRanksAndBar",
             "invariants": {
               "class": "abca4797366d4df0831a418eee39069a",
-              "grit": "9876b3e744dd422b9c259d19861ad222"
+              "grit": "9876b3e744dd422b9c259d19861ad222",
+              "product": "candidate"
             },
             "timeoutSeconds": 240,
             "continueOnFailure": true
