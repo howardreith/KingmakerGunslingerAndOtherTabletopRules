@@ -82,6 +82,8 @@ namespace KingmakerGunslinger.Diagnostics
             // shot; before Deadeye and the AC frame, which read its range.
             Archetypes.SteadyAimRuntime.BeforeAttackRoll(
                 __instance as RuleAttackRoll);
+            Rules.FirearmRangeBandRuntime.BeforeAttackRoll(
+                __instance as RuleAttackRoll);
             DeadeyeRuntime.BeforeAttackRoll(
                 __instance as RuleAttackRoll);
             FirearmArmorClassRuntime.BeforeAttackRoll(__instance);

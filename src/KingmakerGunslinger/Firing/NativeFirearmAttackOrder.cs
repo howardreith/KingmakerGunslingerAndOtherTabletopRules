@@ -171,6 +171,12 @@ namespace KingmakerGunslinger.Firing
                 FirearmUseEligibility.Refused(actor, "auto-use-click", useReason, SimulatingInput, roundLimit);
                 return null;
             }
+            if (view != null && actor != null && Deeds.DeadeyeIntentRuntime.RefusesOrder(actor, view.EntityData, out useReason))
+            {
+                // Before the reload, which would be made only for a shot that Deadeye can't pay for.
+                FirearmUseEligibility.Refused(actor, "deadeye-price", useReason, SimulatingInput);
+                return null;
+            }
             if (view != null && actor != null && ExactEquippedFirearmResolver.IsDualEarlyPistols(actor.Descriptor) &&
                 ReferenceEquals(actor.GetAvailableAutoUseAbility(), ability))
             {

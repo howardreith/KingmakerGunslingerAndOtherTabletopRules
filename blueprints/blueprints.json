@@ -63815,6 +63815,8 @@
     {"symbol": "KMG.Firearms.ReliableDoubleBarreledMusketPlus2Item", "guid": "df5d0ada5eb3457aa3f15916451fbd5d", "plannedType": "BlueprintItemWeapon", "status": "active", "milestone": "Double-barreled firearms", "notes": "Reliable Double-Barreled Musket +2."},
     {"symbol": "KMG.Firearms.ReliableDoubleBarreledMusketPlus3Item", "guid": "3844ae6cb3ef4c1bb75a2ddc0c0fd3a1", "plannedType": "BlueprintItemWeapon", "status": "active", "milestone": "Double-barreled firearms", "notes": "Reliable Double-Barreled Musket +3."},
     {"symbol": "KMG.Firearms.ReliableDoubleBarreledMusketPlus4Item", "guid": "ba568529fafd44828378996a20d80ed4", "plannedType": "BlueprintItemWeapon", "status": "active", "milestone": "Double-barreled firearms", "notes": "Reliable Double-Barreled Musket +4."},
-    {"symbol": "KMG.Firearms.ReliableDoubleBarreledMusketPlus5Item", "guid": "a4bc42a0013f4d5a9d46865ccfefea9b", "plannedType": "BlueprintItemWeapon", "status": "active", "milestone": "Double-barreled firearms", "notes": "Reliable Double-Barreled Musket +5."}
+    {"symbol": "KMG.Firearms.ReliableDoubleBarreledMusketPlus5Item", "guid": "a4bc42a0013f4d5a9d46865ccfefea9b", "plannedType": "BlueprintItemWeapon", "status": "active", "milestone": "Double-barreled firearms", "notes": "Reliable Double-Barreled Musket +5."},
+    {"symbol": "KMG.Deeds.DeadeyeIntentBuff", "guid": "3a6a3c0bd03e4814aca9c54026cb9444", "plannedType": "BlueprintBuff", "status": "active", "milestone": "Deadeye at the shot", "notes": "Deadeye armed with nothing paid; the shot pays. KMG.Deeds.DeadeyeArmedBuff stays the state that was paid for when it was armed."},
+    {"symbol": "KMG.Deeds.DeadeyeCancelAbility", "guid": "015e32d568e74ead9c7b1cbe73da0170", "plannedType": "BlueprintAbility", "status": "active", "milestone": "Deadeye at the shot", "notes": "Free action that ends Deadeye at no cost. Granted by the armed state."}
   ]
 }

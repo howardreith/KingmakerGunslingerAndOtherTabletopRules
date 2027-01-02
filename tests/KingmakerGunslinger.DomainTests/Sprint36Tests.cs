@@ -143,15 +143,15 @@ namespace KingmakerGunslinger.DomainTests
                 "Wrecked firearm entered misfire evaluation.");
         }
 
-        // POL-02: the shot decides only the touch-AC benefit; arming costs the
-        // flat DeadeyeCostPolicy amount at activation, whatever the range.
+        // The shot's range increment sets Deadeye's price (DeadeyeCostPolicy). DeadeyeService covers a Deadeye that was
+        // paid for when it was armed, in an older save.
         private static void DeadeyeSecondIncrementCostsOne()
         {
             DeadeyeDecision result = Deadeye((20d * 0.3048d) + 0.001d);
             Assertions.Equal(DeadeyeStatus.Eligible, result.Status,
                 "Second-increment Deadeye was rejected.");
             Assertions.Equal(2, result.RangeIncrement, "Deadeye increment changed.");
-            Assertions.Equal(1, DeadeyeCostPolicy.OrdinaryArmingCost, "The ordinary arming cost is one grit.");
+            Assertions.Equal(1, DeadeyeCostPolicy.Shot(2, 5, false).EffectiveCost, "The second increment costs one grit.");
             Assertions.True(result.UsesTouchArmorClass, "Deadeye did not authorize touch AC.");
         }
 
@@ -159,9 +159,8 @@ namespace KingmakerGunslinger.DomainTests
         {
             DeadeyeDecision result = Deadeye((60d * 0.3048d) + 0.001d);
             Assertions.Equal(4, result.RangeIncrement, "Fourth increment changed.");
-            Assertions.True(result.UsesTouchArmorClass, "The fourth increment keeps the touch-AC benefit.");
-            Assertions.Equal(1, DeadeyeCostPolicy.Arming(5, false).EffectiveCost,
-                "The arming cost stays one grit at every range (flat CRPG adaptation).");
+            Assertions.Equal(DeadeyeStatus.BeyondPaidReach, result.Status, "One grit paid at arming doesn't reach the fourth increment.");
+            Assertions.Equal(3, DeadeyeCostPolicy.Shot(4, 5, false).EffectiveCost, "The fourth increment costs three grit.");
         }
 
         private static void DeadeyeFirstIncrementDoesNotSpend()
@@ -174,10 +173,10 @@ namespace KingmakerGunslinger.DomainTests
 
         private static void DeadeyeInsufficientGritFailsAtomic()
         {
-            Assertions.False(DeadeyeCostPolicy.Arming(0, false).Available, "Arming with no grit must be refused.");
-            Assertions.True(DeadeyeCostPolicy.Arming(1, false).Available, "One grit arms Deadeye.");
-            Assertions.Equal(DeadeyeStatus.Eligible, Deadeye((60d * 0.3048d) + 0.001d).Status,
-                "The shot's eligibility does not depend on the grit left after arming.");
+            Assertions.False(DeadeyeCostPolicy.MayArm(0, false), "Arming with no grit must be refused.");
+            Assertions.True(DeadeyeCostPolicy.MayArm(1, false), "One grit arms Deadeye.");
+            TrueGritDecision far = DeadeyeCostPolicy.Shot(4, 2, false);
+            Assertions.True(!far.Available && far.NativeCheckCost == 3, "Two grit don't buy a shot that costs three.");
         }
 
         private static void DeadeyeContextFailsClosed()

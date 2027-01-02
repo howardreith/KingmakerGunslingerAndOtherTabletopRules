@@ -252,7 +252,7 @@ namespace KingmakerGunslinger.Actions
             return true;
         }
 
-        private static bool TryReadDefinition(
+        internal static bool TryReadDefinition(
             ItemEntityWeapon weapon,
             out FirearmDefinition definition)
         {

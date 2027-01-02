@@ -49,7 +49,7 @@ namespace KingmakerGunslinger.Firing
             if (!__result || context == null || !AttackAction.IsInstanceOfType(__instance)) return;
             try
             {
-                if (Unavailable(context.Unit))
+                if (Unavailable(context.Unit) || Deeds.DeadeyeIntentRuntime.HoldsAutomaticAttack(context.Unit))
                 {
                     Interlocked.Increment(ref _withheld);
                     __result = false;

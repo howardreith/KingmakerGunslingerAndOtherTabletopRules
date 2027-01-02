@@ -74,6 +74,8 @@ namespace KingmakerGunslinger.Rules
                     DeadeyeRuntime.IsAuthorized(
                         ruleAttackRoll as Kingmaker.RuleSystem.Rules.RuleAttackRoll),
                     EffectiveFirearmRangeRuntime.GetBonusFeet(
+                        ruleAttackRoll as Kingmaker.RuleSystem.Rules.RuleAttackRoll),
+                    FirearmRangeBandRuntime.Of(
                         ruleAttackRoll as Kingmaker.RuleSystem.Rules.RuleAttackRoll)));
             }
             catch (Exception exception)
@@ -181,6 +183,9 @@ namespace KingmakerGunslinger.Rules
                     return;
                 }
 
+                // A direct shot uses the distance its penalty was taken from. Every other attack is measured here, also edge to edge.
+                FirearmRangeBand band = ResolveBand();
+                if (band != null) distanceMeters = band.EdgeMeters;
                 FirearmArmorClassDecision decision = FirearmArmorClassService.Select(
                     new FirearmArmorClassRequest(
                         true,
@@ -200,7 +205,7 @@ namespace KingmakerGunslinger.Rules
                     {
                         Stamp(ruleCalculateArmorClass);
                         FirearmArmorClassCombatLog.Publish(marker.Definition,
-                            distanceMeters, decision);
+                            distanceMeters, decision, band);
                     }
                     Interlocked.Increment(ref _ordinaryCount);
                     LogDecision(marker, distanceMeters, currentTargetArmorClass, decision, targetAcMember);
@@ -227,7 +232,7 @@ namespace KingmakerGunslinger.Rules
 
                 Stamp(ruleCalculateArmorClass);
                 FirearmArmorClassCombatLog.Publish(marker.Definition,
-                    distanceMeters, decision);
+                    distanceMeters, decision, band);
                 Interlocked.Increment(ref _appliedCount);
                 LogDecision(marker, distanceMeters, currentTargetArmorClass, decision, targetAcMember);
             }
@@ -278,7 +283,7 @@ namespace KingmakerGunslinger.Rules
             var rule = (RuleCalculateAC)ruleCalculateArmorClass;
             if (rule.Initiator == null || rule.Target == null || rule.Target.Descriptor == null ||
                 rule.Target.Stats == null || rule.Target.Stats.AC == null) return false;
-            distanceMeters = rule.Initiator.DistanceTo(rule.Target);
+            distanceMeters = FirearmRangeBandRuntime.EdgeMeters(rule.Initiator, rule.Target);
             if (double.IsNaN(distanceMeters) || double.IsInfinity(distanceMeters) || distanceMeters < 0d) return false;
             ordinaryArmorClass = rule.Target.Stats.AC.ModifiedValue;
             touchArmorClass = rule.Target.Stats.AC.Touch;
@@ -320,6 +325,11 @@ namespace KingmakerGunslinger.Rules
         {
             return _attackFrames != null && _attackFrames.Count != 0
                 ? _attackFrames.Peek().RangeIncrementBonusFeet : 0;
+        }
+
+        private static FirearmRangeBand ResolveBand()
+        {
+            return _attackFrames != null && _attackFrames.Count != 0 ? _attackFrames.Peek().Band : null;
         }
 
         private static bool IsStamped(object ruleCalculateArmorClass)
@@ -440,13 +450,16 @@ namespace KingmakerGunslinger.Rules
         private struct AttackFrame
         {
             internal AttackFrame(int eventIdentity, FirearmMarkerSnapshot marker,
-                bool deadeyeAuthorized, int rangeIncrementBonusFeet)
+                bool deadeyeAuthorized, int rangeIncrementBonusFeet, FirearmRangeBand band)
             {
+                Band = band;
                 EventIdentity = eventIdentity;
                 Marker = marker ?? FirearmMarkerSnapshot.NoWeapon();
                 DeadeyeAuthorized = deadeyeAuthorized;
                 RangeIncrementBonusFeet = rangeIncrementBonusFeet;
             }
+
+            internal readonly FirearmRangeBand Band;
 
             internal readonly int EventIdentity;
 

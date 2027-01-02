@@ -145,6 +145,11 @@ namespace KingmakerGunslinger.Firearms
             return ability;
         }
 
+        internal static bool IsFireBoth(BlueprintAbility ability)
+        {
+            return !ReferenceEquals(ability, null) && ReferenceEquals(ability, FireBoth);
+        }
+
         private static BlueprintAbility CreateFireBoth()
         {
             var ability = ScriptableObject.CreateInstance<BlueprintAbility>();

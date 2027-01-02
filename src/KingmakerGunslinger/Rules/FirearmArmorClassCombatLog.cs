@@ -18,13 +18,13 @@ namespace KingmakerGunslinger.Rules
         internal static string LastMessage { get { return _lastMessage; } }
 
         internal static bool Publish(FirearmDefinition definition,
-            double distanceMeters, FirearmArmorClassDecision decision)
+            double distanceMeters, FirearmArmorClassDecision decision, FirearmRangeBand band)
         {
             if (decision == null) throw new ArgumentNullException("decision");
             string message = FirearmArmorClassPresentation.Format(
                 definition, distanceMeters,
                 decision.EffectivePenetrationRangeFeet,
-                decision.UsesTouchArmorClass, decision.Reason);
+                decision.UsesTouchArmorClass, decision.Reason, band);
             _lastMessage = message;
             if (NativeCombatLog.Publish("firearms", "ac-player-log.failed",
                     message,

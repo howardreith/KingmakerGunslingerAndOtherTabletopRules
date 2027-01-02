@@ -33,7 +33,7 @@ namespace KingmakerGunslinger.DomainTests
 
         internal static void RequiresExplicitAttributionBeyondEffectiveIncrement()
         {
-            const string deadeye = "Firearm: Touch AC (Deadeye).";
+            const string deadeye = "Firearm: Touch AC with Deadeye (30 ft., range increment 2, –2).";
             Assertions.True(DeadeyeRearmObservation.AttributedTouch(43.07, 40, 0, deadeye), "The observed shot establishes Deadeye penetration.");
             Assertions.True(!DeadeyeRearmObservation.AttributedTouch(43, 40, 10, "Firearm: Touch AC (43 ft.)."),
                 "Touch AC within the extended increment can come from ordinary penetration.");

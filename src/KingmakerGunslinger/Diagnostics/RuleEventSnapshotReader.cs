@@ -108,10 +108,14 @@ namespace KingmakerGunslinger.Diagnostics
                 fields["distanceMeters"] = distanceMeters.ToString("0.###", CultureInfo.InvariantCulture);
                 if (marker.Definition != null && marker.Definition.HasFixedRangeIncrement)
                 {
-                    double incrementMeters = marker.Definition.RangeIncrementFeet * MetersPerFoot;
-                    fields["rangeIncrement"] = FirearmRangeMath.CalculateIncrement(
-                        distanceMeters,
-                        incrementMeters).ToString(CultureInfo.InvariantCulture);
+                    // The rule's own gap between the two units; Steady Aim's bonus is logged with the shot, not here.
+                    var shooter = initiator as Kingmaker.EntitySystem.Entities.UnitEntityData;
+                    var struck = target as Kingmaker.EntitySystem.Entities.UnitEntityData;
+                    double gapMeters = shooter == null || struck == null ? distanceMeters :
+                        Rules.FirearmRangeBandPolicy.EdgeMeters(distanceMeters, shooter.Corpulence, struck.Corpulence);
+                    fields["gapMeters"] = gapMeters.ToString("0.###", CultureInfo.InvariantCulture);
+                    fields["rangeIncrement"] = Rules.FirearmRangeBandPolicy.Number(gapMeters,
+                        marker.Definition.RangeIncrementFeet).ToString(CultureInfo.InvariantCulture);
                 }
                 else if (marker.Definition != null)
                 {

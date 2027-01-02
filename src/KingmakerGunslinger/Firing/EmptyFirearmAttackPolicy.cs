@@ -12,7 +12,8 @@ namespace KingmakerGunslinger.Firing
         QueueReload = 5,
         RejectInterrupted = 6,
         RejectNoClassGrit = 7,
-        UseOther = 8
+        UseOther = 8,
+        RejectDeadeyePrice = 9
     }
 
     internal static class EmptyFirearmAttackPolicy

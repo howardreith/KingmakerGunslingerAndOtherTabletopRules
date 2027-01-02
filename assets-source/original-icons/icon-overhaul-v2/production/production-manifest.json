@@ -431,6 +431,25 @@
       "approvedHash": "28b4f9a4b1b50e820e62df8426e13d814f2f7cf6a6a508f94a0479105cee4657"
     },
     {
+      "key": "cancel-deadeye",
+      "source": "assets-source/original-icons/icon-overhaul-v2/production/sources/cancel-deadeye.png",
+      "sourceSha256": "1511b7867410f7e4b096933979e9c3b6dcbc7ac30632bbd755d23352a779dd34",
+      "sourceSize": [
+        512,
+        512
+      ],
+      "export": "assets-source/original-icons/icon-overhaul-v2/production/exports/cancel-deadeye.png",
+      "exportSha256": "2cf8d593472126581bd40545d22753efedd87a2309dc6708ff3e1bac67e255a1",
+      "exportSize": [
+        64,
+        64
+      ],
+      "brief": "assets-source/original-icons/icon-overhaul-v2/production/briefs/cancel-deadeye.json",
+      "technicalStatus": "candidate-export",
+      "visualStatus": "awaiting-owner-production-review",
+      "approvedHash": null
+    },
+    {
       "key": "cartridge-savant",
       "source": "assets-source/original-icons/icon-overhaul-v2/production/sources/cartridge-savant.png",
       "sourceSha256": "c9d70887f6f47b2c4975f6f26e60210487a2d4b9e2c1baeac1a9387f98e00cc7",
