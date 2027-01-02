@@ -186,19 +186,19 @@ namespace KmgLoaderCompatHarness
         }
 
         /// <summary>
-        /// The native respec of the main character (Player.RespecCompanion), driven by the product's existing respec
+        /// The native respec of the main character, or of the given one (Player.RespecCompanion), driven by the product's existing respec
         /// handler exactly as TurnUndeadFinalPersistence.FinalRespec drives it: the fixture presenter is detached while
-        /// the handler drives the native controller (race kept, the given class at level 1, the named picks, every other
+        /// the handler drives the native controller (race kept unless one is given, the given class at level 1, the named picks, every other
         /// open choice filled deterministically), then commits through the native success callback.
         /// </summary>
         private IEnumerable<object> RespecInto(JObject rows, string key, Pick[] picks, BlueprintArchetype archetype,
-            BlueprintCharacterClass characterClass = null, Func<LevelUpController, JObject, bool> extra = null)
+            BlueprintCharacterClass characterClass = null, Func<LevelUpController, JObject, bool> extra = null, BlueprintRace newRace = null, UnitEntityData who = null)
         {
             var row = new JObject();
             rows[key] = row;
             Game game = Game.Instance;
             var screen = game.UI.CharacterBuildController;
-            UnitEntityData main = game.Player.MainCharacter.Value;
+            UnitEntityData main = who ?? game.Player.MainCharacter.Value;
             row["preconditions"] = new JObject
             {
                 ["inCombat"] = game.Player.IsInCombat, ["screenPresent"] = screen != null,
@@ -214,7 +214,7 @@ namespace KmgLoaderCompatHarness
             bool pausedBefore = game.IsPaused;
             game.IsPaused = true;
             characterClass = characterClass ?? ResourcesLibrary.TryGetBlueprint<BlueprintCharacterClass>(FighterClass);
-            BlueprintRace race = main.Descriptor.Progression.Race;
+            BlueprintRace race = newRace ?? main.Descriptor.Progression.Race;
             string name = main.CharacterName;
             int previousLevel = main.Descriptor.Progression.CharacterLevel;
             int previousExperience = main.Descriptor.Progression.Experience;
@@ -263,7 +263,7 @@ namespace KmgLoaderCompatHarness
             }
             for (int frame = 0; frame < 60 && callbacks == 0 && (bool)Member(handler, "Committed"); frame++)
                 yield return null;
-            UnitEntityData current = game.Player.MainCharacter.Value;
+            UnitEntityData current = who == null ? game.Player.MainCharacter.Value : game.Player.AllCharacters.Single(unit => unit.UniqueId == main.UniqueId);
             row["nativeDrive"] = (JObject)Member(handler, "Evidence");
             row["invoked"] = (bool)Member(handler, "Invoked");
             row["committed"] = (bool)Member(handler, "Committed");
