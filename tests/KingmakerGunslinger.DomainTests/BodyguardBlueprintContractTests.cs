@@ -103,7 +103,8 @@ namespace KingmakerGunslinger.DomainTests
                     SummoningCurrentSurface.StartingFirearmChoiceLedgerIdentityCount +
                 SummoningCurrentSurface.DoubleBarreledFirearmLedgerIdentityCount +
                 SummoningCurrentSurface.DeadeyeIntentLedgerIdentityCount +
-                SummoningCurrentSurface.SignatureDeedLedgerIdentityCount),
+                SummoningCurrentSurface.SignatureDeedLedgerIdentityCount +
+                SummoningCurrentSurface.SnapShotLedgerIdentityCount),
                 entries.Count(value => string.Equals(
                 (string)value["status"], "active", StringComparison.Ordinal)),
                 "Current active identity count changed.");

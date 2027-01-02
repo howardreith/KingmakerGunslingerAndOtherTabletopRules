@@ -63833,6 +63833,7 @@
     {"symbol": "KMG.Feats.SignatureDeed.DeathsShot", "guid": "07aa62396ee04896b882c46d8811238e", "plannedType": "BlueprintFeature", "status": "active", "milestone": "Signature Deed", "notes": "Signature Deed: Death’s Shot."},
     {"symbol": "KMG.Feats.SignatureDeed.StunningShot", "guid": "0630644b5cb0492ea27e3d6bd5847a4e", "plannedType": "BlueprintFeature", "status": "active", "milestone": "Signature Deed", "notes": "Signature Deed: Stunning Shot."},
     {"symbol": "KMG.Feats.SignatureDeed.FocusedAim", "guid": "4139b7bfebe545709070ea33eda82988", "plannedType": "BlueprintFeature", "status": "active", "milestone": "Signature Deed", "notes": "Signature Deed: Focused Aim."},
-    {"symbol": "KMG.Feats.SignatureDeed.TwinShotKnockdown", "guid": "b0518944724741d9a51dd61483917451", "plannedType": "BlueprintFeature", "status": "active", "milestone": "Signature Deed", "notes": "Signature Deed: Twin Shot Knockdown."}
+    {"symbol": "KMG.Feats.SignatureDeed.TwinShotKnockdown", "guid": "b0518944724741d9a51dd61483917451", "plannedType": "BlueprintFeature", "status": "active", "milestone": "Signature Deed", "notes": "Signature Deed: Twin Shot Knockdown."},
+    {"symbol": "KMG.Feats.SnapShot", "guid": "c474ce3922af422788cf6648601b0690", "plannedType": "BlueprintFeature", "status": "active", "milestone": "Snap Shot", "notes": "Base Snap Shot, offered only when no other mod supplies Snap Shot (Call of the Wild cd0f3d02...); always registered so a character who has it can be loaded."}
   ]
 }

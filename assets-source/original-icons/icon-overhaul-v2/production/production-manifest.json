@@ -2110,6 +2110,25 @@
       "approvedHash": "9d4b50f8156209f8e6fcaf57cba0524d893ec71aef7d217d21ae524a6517a179"
     },
     {
+      "key": "snap-shot",
+      "source": "assets-source/original-icons/icon-overhaul-v2/production/sources/snap-shot.png",
+      "sourceSha256": "dc002cea90ba2f24d4d1d7cdfe80f312fecc259a7cfdd16310e3d06b309fd21e",
+      "sourceSize": [
+        512,
+        512
+      ],
+      "export": "assets-source/original-icons/icon-overhaul-v2/production/exports/snap-shot.png",
+      "exportSha256": "9e4ab65015e1f2f60b5640bb9b0adedb69a449827775bad41d38c26f1fea276b",
+      "exportSize": [
+        64,
+        64
+      ],
+      "brief": "assets-source/original-icons/icon-overhaul-v2/production/briefs/snap-shot.json",
+      "technicalStatus": "candidate-export",
+      "visualStatus": "awaiting-owner-production-review",
+      "approvedHash": null
+    },
+    {
       "key": "solar-affinity",
       "source": "assets-source/original-icons/icon-overhaul-v2/production/sources/solar-affinity.png",
       "sourceSha256": "e9292c147abad97a80484b803feb6393ea9a24464269e8ba3bd59e4a1c96bead",

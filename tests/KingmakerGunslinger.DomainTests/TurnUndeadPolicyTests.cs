@@ -71,7 +71,8 @@ namespace KingmakerGunslinger.DomainTests
             int heirloom = SummoningCurrentSurface.HeirloomWeaponLedgerIdentityCount;
             int stacking = SummoningCurrentSurface.GunChemistStackingLedgerIdentityCount;
             int fighter = SummoningCurrentSurface.FighterFirearmsLedgerIdentityCount;
-            int laterAppends = dualPistols + gunChemist + blackTentacles + heirloom + stacking + fighter +
+            int lastFeats = SummoningCurrentSurface.SnapShotLedgerIdentityCount;
+            int laterAppends = lastFeats + dualPistols + gunChemist + blackTentacles + heirloom + stacking + fighter +
                 SummoningCurrentSurface.StartingFirearmChoiceLedgerIdentityCount +
                 SummoningCurrentSurface.DoubleBarreledFirearmLedgerIdentityCount +
                 SummoningCurrentSurface.DeadeyeIntentLedgerIdentityCount +
@@ -93,18 +94,20 @@ namespace KingmakerGunslinger.DomainTests
                 manifest.Skip(manifest.Length - laterAppends + dualPistols + gunChemist + blackTentacles + heirloom + stacking + fighter)
                     .Take(SummoningCurrentSurface.StartingFirearmChoiceLedgerIdentityCount)
                     .All(value => (string)value["milestone"] == "Starting firearm choice") &&
-                manifest.Skip(manifest.Length - SummoningCurrentSurface.SignatureDeedLedgerIdentityCount -
+                manifest.Skip(manifest.Length - lastFeats - SummoningCurrentSurface.SignatureDeedLedgerIdentityCount -
                         SummoningCurrentSurface.DeadeyeIntentLedgerIdentityCount -
                         SummoningCurrentSurface.DoubleBarreledFirearmLedgerIdentityCount)
                     .Take(SummoningCurrentSurface.DoubleBarreledFirearmLedgerIdentityCount)
                     .All(value => (string)value["milestone"] == "Double-barreled firearms") &&
-                manifest.Skip(manifest.Length - SummoningCurrentSurface.SignatureDeedLedgerIdentityCount -
+                manifest.Skip(manifest.Length - lastFeats - SummoningCurrentSurface.SignatureDeedLedgerIdentityCount -
                         SummoningCurrentSurface.DeadeyeIntentLedgerIdentityCount)
                     .Take(SummoningCurrentSurface.DeadeyeIntentLedgerIdentityCount)
                     .All(value => (string)value["milestone"] == "Deadeye at the shot") &&
-                manifest.Skip(manifest.Length - SummoningCurrentSurface.SignatureDeedLedgerIdentityCount)
-                    .All(value => (string)value["milestone"] == "Signature Deed"),
-                "Turn Undead identities are the exact append-only block before the later dual-pistols, Gun Chemist, Black Tentacles, Heirloom Weapon, Gun Chemist stacking, Fighter firearms training, starting firearm, double-barreled firearm, Deadeye and Signature Deed appends.");
+                manifest.Skip(manifest.Length - lastFeats - SummoningCurrentSurface.SignatureDeedLedgerIdentityCount)
+                    .Take(SummoningCurrentSurface.SignatureDeedLedgerIdentityCount)
+                    .All(value => (string)value["milestone"] == "Signature Deed") &&
+                manifest.Skip(manifest.Length - lastFeats).Select(value => (string)value["milestone"]).SequenceEqual(new[] { "Snap Shot" }),
+                "Turn Undead identities are the exact append-only block before the later dual-pistols, Gun Chemist, Black Tentacles, Heirloom Weapon, Gun Chemist stacking, Fighter firearms training, starting firearm, double-barreled firearm, Deadeye, Signature Deed and later feat appends.");
             Assertions.Equal(11, symbols.Distinct(StringComparer.Ordinal).Count(),
                 "Source-specific child identities never share a symbol.");
         }
