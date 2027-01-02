@@ -583,6 +583,8 @@ namespace KmgLoaderCompatHarness
                     case "visualOwnership": routine = VisualOwnership(); break;
                     case "deadeyeRearming": routine = DeadeyeRearming(); break;
                     case "deadeyeArmedRange": routine = DeadeyeArmedRange(); break;
+                    case "deadeyeCleanupBefore": routine = DeadeyeCleanupBefore(); break;
+                    case "deadeyeCleanupAfter": routine = DeadeyeCleanupAfter(); break;
                     case "blackTentaclesFirstProof": routine = BlackTentaclesFirstProof(); break;
                     case "blackTentaclesCombat": routine = BlackTentaclesCombat(); break;
                     case "blackTentaclesResidue": routine = BlackTentaclesResidue(); break;
@@ -667,10 +669,8 @@ namespace KmgLoaderCompatHarness
             releases.AddRange(ProbeCleanup.Each("unit", spawned, unit =>
             {
                 observer.Units.Remove(unit);
-                unit.Commands.InterruptAll(true);
-                // One still waiting for the engine to add it would block every unit after it.
-                Unqueue(unit);
-                unit.Dispose();
+                // Disposing alone leaves a unit in the engine's list, where later cases still find it.
+                RemoveWitness(unit);
             }));
 
             for (int index = 0; index < clones.Count; index++)
@@ -687,6 +687,7 @@ namespace KmgLoaderCompatHarness
             spawned.Clear();
             clones.Clear();
             pending = null;
+            NoteDeadeyeRelease(report);
             return report;
         }
 

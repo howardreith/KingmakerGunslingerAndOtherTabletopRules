@@ -131,12 +131,15 @@ So the unarmed click does step and full attack at 23 ft edge to edge, and no lon
 - Play alongside other gameplay mods, such as Call of the Wild or ProperFlanking2, was not tested.
 - True Grit and Steady Aim have passing domain tests. Their overlap with the longer reach was not played.
 
-## Known gaps in the test harness
+## Repaired gaps in the test harness
 
-Two cleanup gaps remain in the probe. Neither affects the product, and neither occurred in the three sessions in the table below.
+Three cleanup gaps affected the probe in the sessions below. None affects the product. No script failed or timed out in the three sessions of the table, so the first two gaps cannot have had an effect there. They could have in the three earlier sessions that failed; nobody checked, and each was a game process of its own. The third is different: the shooter of the last scope rows (`ReachSecond`) was still disposed in the old way at the end of every one of them, also after a success. It came last and the game process ended right after it, so no measured row followed it; but those sessions did not check that everything was removed. The second was repaired in v0.0.223 (PR #329), the other two later under known issue S08-A.
 
-- The fixture's units are silenced and spawned before the probe's outer `try` begins. An exception in that setup skips the probe's own restoration.
-- If a step fails or times out, the harness does not dispose the probe's iterator, so its `finally` blocks do not run. The temporary sight segment, the turn-based setting and the event subscription would then stay until the game process ends.
+- The fixture's units were silenced before the probe's outer `try` began, so an exception in the setup left them without a brain. They are now read before anything changes and restored however the script ends.
+- If a step timed out, the harness did not dispose the probe's iterator, so its `finally` blocks did not run. The temporary sight segment, the turn-based setting and the event subscription stayed until the game process ended. Releasing a probe now disposes its script first. This holds for every script of this probe class.
+- Units still spawned at that point were only disposed, which leaves them in the engine's list. They are now removed the way the probe removes them when it succeeds.
+
+The session `deadeye-probe-cleanup` makes the setup fail, throws in mid-step and lets the runner's own time limit end a waiting step. After each, the next step compares the game with the state before the faults, including units that only wait to be created. Then one ordinary case runs. Two further launches make one release fail, after an ordinary end and after an error: the other releases must still run and the launch must stop.
 
 Every session runs in a disposable game copy and process, and the session transaction restores the game's settings either way.
 

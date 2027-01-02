@@ -1,0 +1,142 @@
+{
+  "B": "2b7528ee5fc65dfc7e5236d84435a93b3222e2a3",
+  "H": "7ddf825c11732d4d49a1b0e8d3007d051be76f94",
+  "M": "2b7528ee5fc65dfc7e5236d84435a93b3222e2a3",
+  "amendment_revision": null,
+  "amendment_sha256": "none",
+  "checkpoint_id": "final",
+  "checkpoint_type": "final",
+  "fatal": false,
+  "guidance_revision": null,
+  "guidance_sha256": "none",
+  "invocation": {
+    "completed": true,
+    "duration_s": 258.8,
+    "errors": [],
+    "exit_code": 0,
+    "failed": false,
+    "observed": {
+      "approval_policy": "never",
+      "cli_version": "0.179.0",
+      "network": "restricted",
+      "observed_effort": "max",
+      "observed_model": "gpt-6.3-astra",
+      "plan_type": "pro",
+      "rollout_found": true,
+      "sandbox": "read-only",
+      "source": "Codex session rollout (CLI-recorded thread settings; not model-authored)",
+      "subagent_suspected": false,
+      "turn_efforts": [
+        "max"
+      ],
+      "turn_models": [
+        "gpt-6.3-astra"
+      ],
+      "usage": {
+        "cache_write_input_tokens": 0,
+        "cached_input_tokens": 1345366,
+        "input_tokens": 1455387,
+        "output_tokens": 8026,
+        "reasoning_output_tokens": 2114,
+        "total_tokens": 1463413
+      }
+    },
+    "requested": {
+      "effort": "max",
+      "model": "gpt-6.3-astra",
+      "sandbox": "read-only"
+    },
+    "thread_id": "01a2d444-a602-7df0-9407-9f9c4a19c22c",
+    "timed_out": false
+  },
+  "mission": {
+    "id": "known-issue-s08-a-mission",
+    "sha256": "e22228507cb5e96f6c674ee31d40d71afd18ace291adb5465ff547affa99513d"
+  },
+  "ok": true,
+  "path": "C:\\Dev\\KingmakerGunslingerLab\\agent-review-state\\kmg-codex-ki-s08a-probe-cleanup-20261231214230-9904\\rounds\\r03\\envelope-1.json",
+  "pr": 343,
+  "project_sha256": "0ffbd11cde7e42f57e7c1058d223f97a526734cb9f40c76aeef916f9cbdae5ba",
+  "protocol": "agent-review.v1",
+  "publication": "r03-review",
+  "published": [
+    {
+      "comment_id": 8297084290,
+      "of": 1,
+      "part": 1,
+      "url": "https://github.com/howardreith/KingmakerGunslingerAndOtherTabletopRules/pull/343#issuecomment-8297084290"
+    }
+  ],
+  "raw_result_if_rejected": null,
+  "reasons": [],
+  "repository": "howardreith/KingmakerGunslingerAndOtherTabletopRules",
+  "request_id": "kmg-codex-ki-s08a-probe-cleanup-20261231214230-9904-r03-eb0f7c",
+  "response_sha256": "5479105da2c3c6113a338b462871d2d67a684d8d3b64863e6d633131e4709b30",
+  "result": {
+    "candidate_commit": "7ddf825c11732d4d49a1b0e8d3007d051be76f94",
+    "checkpoint_id": "final",
+    "checkpoint_type": "final",
+    "decision": "ready_for_owner_review",
+    "decision_rationale": "All three pending findings are verified fixed. The repaired comparison propagates observed residue and incomplete observations into the cleanup report, preventing subsequent probes from running without restored isolation. The five DATA launches demonstrate the clean sequence and all four expected stops. The focused gate passed on the exact candidate, and the handoff accurately describes the observation windows and excluded work. No blocking findings remain.",
+    "evidence_assessment": {
+      "executed_verification": [
+        "Verified the controller's focused gate receipt and matching log SHA-256 for 7ddf825c11732d4d49a1b0e8d3007d051be76f94. Production compilation succeeded and 3,627 selected tests completed in 229.2 seconds overall, with 3,626 passes, zero failures and one unrelated symbolic-link test marked not applicable.",
+        "Inspected the structured native observations from DATA session 20270102T010309Z using UMM 0.31.1 and product 0.0.223. All five launches met their expected outcomes. The first exercised setup failure, mid-step failure, the runner's 45-second timeout and a subsequent ordinary case. The remaining four recorded failed isolation and stopped before the next step.",
+        "Cross-checked recorded step identities, witness registrations, immediate and delayed observations, cleanup failures and isolation outcomes against the session definitions. The retained creature matched the deliberately forgotten identity in both comparisons.",
+        "Verified that the recorded harness source tree and session definition at 1ce572dd15b5a71afe5664b3badfc6badb59c9eb are unchanged at the candidate. The recorded staged and rebuilt harness hashes match.",
+        "Checked the native restoration record for completed transaction, unchanged installation and 95 owner saves, and identical before-and-after registry hashes. Confirmed earlier failure and comparison records were preserved.",
+        "Ran read-only Git diff and whitespace checks, verified the mission hash, and compared the revised ownership description with the recorded #303 head."
+      ],
+      "inspected": [
+        "The enrolled S08-A mission, repository instructions, validation policy, review workflow, developer report, transcript guide, gate receipt and prior findings ledger.",
+        "The complete round-3 repair diff, revised handoff, session definition and committed native evidence.",
+        "DeadeyeArmedRangeProbe.cs, DeadeyeCleanupProbe.cs, DeedLifecycleProbes.cs, ProbeLifecycle.cs, HarnessRunner.cs and relevant neighboring witness-removal, registration and restoration paths."
+      ],
+      "limitations": [
+        "The read-only review did not rerun builds or native sessions. Native conclusions are bounded to the committed structured observations and recorded artifact identities. The foreground developer's full shell transcript and raw machine-local runtime files were unavailable.",
+        "The fault injections are synthetic. The current native evidence covers the named DATA fixture and cleanup behavior. The earlier OLD LAPTOP failure remains recorded and is not credited as a pass.",
+        "The comparison permits recorded living area guests to depart independently. It does not establish restoration of every aspect of game state or qualify gameplay for release.",
+        "No reviewer-created worktrees remain. The controller-owned snapshot was left in place."
+      ],
+      "required_gaps": [],
+      "source_inspection_only": [
+        "Traced residue collection and the incomplete-comparison guard through DeedLifecycleProbe.Release, CleanupReport, ProbeSlot and HarnessRunner continuation decisions.",
+        "Inspected the queue withdrawal path, engine registration reader, independent resource releases, ordinary armed-range session callers, expected-failure evaluation and outer transaction integrity checks.",
+        "Confirmed the repair leaves the launcher, product gameplay, balance rules, blueprint identities and release version unchanged."
+      ]
+    },
+    "findings": [],
+    "prior_finding_assessments": [
+      {
+        "assessment": "fix_verified",
+        "finding_id": "R1-F1",
+        "rationale": "DeadeyeCleanupProbe.cs now retains restoration discrepancies separately from ordinary assertions and adds them to CleanupReport.Failures. An unfinished comparison also produces a cleanup failure. HarnessRunner and ProbeSlot consequently refuse continuation even when continueOnFailure is enabled. DATA launch 04 identifies the deliberately forgotten creature 535ba77c-6fe4-4e1d-a12c-8bd6abb402ae twice, records isolationRestored=false and omits next-step. Launch 05 records the injected comparison exception and incomplete-comparison failure with the same stop behavior. The clean sequence and both throwing-release controls remain valid."
+      },
+      {
+        "assessment": "fix_verified",
+        "finding_id": "R2-F1",
+        "rationale": "The revised handoff separates the four twice-sampled cases from the failed-release controls. It correctly states that each throwing-release control received one comparison during termination and no delayed comparison. The corresponding native extracts contain only afterFailedRelease and end at the failing probe."
+      },
+      {
+        "assessment": "fix_verified",
+        "finding_id": "R2-F2",
+        "rationale": "The handoff now identifies excluded PR #303 as Eldritch Archer Ranged Spellstrike. This agrees with the enrolled mission and the investigation recorded at 664ef57df374f956c5dddf8a745c8c8c9cb296b4."
+      }
+    ],
+    "request_id": "kmg-codex-ki-s08a-probe-cleanup-20261231214230-9904-r03-eb0f7c",
+    "round": 3,
+    "schema_version": "agent-review.review.v1",
+    "summary": {
+      "delivered_behavior": "S08-A is supported as TEST_FIXED. The armed-range harness protects setup and releases owned resources on failure or timeout. Its cleanup control verifies restoration, stops on residue or incomplete comparisons, and demonstrates a working subsequent ordinary case. Outer transaction restoration is recorded.",
+      "pending_later_phase_work": [],
+      "remaining_owner_review": [
+        "Howie's review of draft PR #343 and any eventual merge or release decision."
+      ],
+      "scope_reviewed": "Round-3 corrections and their S08-A dependencies, including the armed-range iterator, comparison steps, shared unit cleanup, creation queue and registration checks, event subscriptions, sight segment, turn-based restoration, runner timeout and continuation, session failure expectations, transaction restoration and handoff accuracy.",
+      "unresolved_questions": []
+    }
+  },
+  "round": 3,
+  "validated_at": "2027-01-02T02:44:19Z",
+  "workflow_fingerprint": "85362faeb520f5135e8b6f164b88ed8ea42aa095f3262576fb94515527ea44b1"
+}

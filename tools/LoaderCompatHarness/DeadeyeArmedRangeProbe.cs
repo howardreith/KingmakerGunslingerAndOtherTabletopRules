@@ -175,8 +175,12 @@ namespace KmgLoaderCompatHarness
                 owner = holder.AddComponent<FogOfWarBlocker>();
                 owner.HeightMinMax = new Vector2(middle.y - 10f, middle.y + 10f);
                 Vector3 side = Vector3.Cross(along, Vector3.up).normalized * 2f;
-                LineOfSightGeometry.Instance.AddPointsList(new[] { new Vector2(middle.x - side.x, middle.z - side.z),
-                    new Vector2(middle.x + side.x, middle.z + side.z) }, false, owner);
+                try
+                {
+                    LineOfSightGeometry.Instance.AddPointsList(new[] { new Vector2(middle.x - side.x, middle.z - side.z),
+                        new Vector2(middle.x + side.x, middle.z + side.z) }, false, owner);
+                }
+                catch { Dispose(); throw; }
             }
 
             public void Dispose()
@@ -470,16 +474,51 @@ namespace KmgLoaderCompatHarness
         {
             Game game = Game.Instance;
             CombatController controller = game.TurnBasedCombatController;
-            bool wasEnabled = SettingsRoot.Instance.EnableTurnBasedMode.CurrentValue, repaired = Id("mode") == "repaired";
+            bool wasEnabled = SettingsRoot.Instance.EnableTurnBasedMode.CurrentValue;
+            // Read before anything changes: a setup that fails half way must still give every unit its brain back.
+            List<UnitEntityData> thinking = game.State.Units.Where(unit => unit != null && unit.IsBrainActive).ToList();
+            // Each is given back on its own: one that fails is reported and keeps none of the others from being given back.
+            using (tentacles.Hold("brains", () =>
+            {
+                // The cleanup control: this release forgets one creature and says nothing. Only the comparison afterwards can see it.
+                if (InjectedFault == "kept")
+                {
+                    UnitEntityData forgotten = thinking.First(unit => unit.IsPlayerFaction);
+                    thinking.Remove(forgotten);
+                    Record["forgotten"] = forgotten.UniqueId;
+                }
+                Restore(thinking);
+            }))
+            using (tentacles.Hold("turn-based mode", () =>
+            {
+                SettingsRoot.Instance.EnableTurnBasedMode.CurrentValue = wasEnabled;
+                controller.Activate();
+                Record["turnBasedRestored"] = !CombatController.IsInTurnBasedCombat() && SettingsRoot.Instance.EnableTurnBasedMode.CurrentValue == wasEnabled;
+                // The cleanup control: this release reports a failure while the brains are still waiting for theirs.
+                if (ReleaseMustFail) throw new InvalidOperationException("made to fail by the test");
+            }))
+                foreach (object wait in ArmedRangeCases(game, controller)) yield return wait;
+        }
+
+        private static void EndReachFight(params UnitEntityData[] fighters)
+        {
+            foreach (UnitEntityData unit in fighters) unit.CombatState.LeaveCombat();
+            Game.Instance.Player.UpdateIsInCombat();
+        }
+
+        private IEnumerable<object> ArmedRangeCases(Game game, CombatController controller)
+        {
+            bool repaired = Id("mode") == "repaired";
             BlueprintBuff armed = Blueprint<BlueprintBuff>("buff");
             Watch(armed);
             observer.ArmedState = armed;
             game.IsPaused = true;
-            var silenced = SilenceOthers();
+            SilenceOthers();
             if (!ReachLane(out Vector3 spot, out Vector3 away)) throw new InvalidOperationException("The fixture has no clear firing lane.");
             Record["mode"] = Id("mode");
             Record["laneMeters"] = reachLaneMeters;
             UnitEntityData actor = Gunslinger("ReachGunslinger", spot + away * 10f, 1, 20), target = SpawnHostile(actor, spot);
+            if (FaultHere("setup")) throw new InvalidOperationException("injected setup failure");
             UnitEntityData main = game.Player.MainCharacter.Value;
             actor.IsBrainActive = target.IsBrainActive = false;
             target.Descriptor.State.AddCondition(UnitCondition.CantMove);
@@ -528,14 +567,21 @@ namespace KmgLoaderCompatHarness
             cases.Add(new ReachCase { Name = "iterative-armed-23-edge", EdgeFeet = 23d, Armed = true, FreeReload = true });
             cases.Add(new ReachCase { Name = "iterative-off-27-edge", EdgeFeet = 27d, FreeReload = true });
             cases.Add(new ReachCase { Name = "iterative-off-29-edge", EdgeFeet = 29d, FreeReload = true });
+            if (InjectedFault != null) cases.RemoveAll(test => test.Name != CleanupCase);
             var ammunition = new AmmunitionScope();
             float radii = actor.View.Corpulence + target.View.Corpulence;
-            IDisposable watching = null;
-            // Wrapped around both phases, so an early exit from either one restores the fixture.
-            try
+            using (tentacles.Hold("shot reader", () => EventBus.Unsubscribe(reachWatch)))
             {
-            watching = EventBus.Subscribe(reachWatch);
-            try
+            EventBus.Subscribe(reachWatch);
+            using (tentacles.Hold("turn-based mode of the cases", () =>
+            {
+                SettingsRoot.Instance.EnableTurnBasedMode.CurrentValue = false;
+                controller.Activate();
+            }))
+            using (tentacles.Hold("fight", () => EndReachFight(actor, target, main)))
+            using (tentacles.Hold("automatic reload", () => actor.AutoUseAbility = null))
+            using (tentacles.Hold("ammunition", ammunition.Dispose))
+            using (tentacles.Hold("forced natural roll of the cases", CancelNatural))
             {
                 SettingsRoot.Instance.EnableTurnBasedMode.CurrentValue = false;
                 controller.Activate();
@@ -585,8 +631,9 @@ namespace KmgLoaderCompatHarness
                     }
                     if (test.FreeReload) ammunition.Exactly(0, 0, 6);
                     target.Descriptor.Damage = 0;
-                    foreach (object wait in WaitWitnessTurn(actor, controller, row, "turnsBefore", previous)) yield return wait;
-                    if (!WitnessTurnReady(actor, controller) || controller.CurrentTurn == previous)
+                    // An injected fault needs the wall and the fight, not the actor's turn.
+                    if (!FaultOnly) foreach (object wait in WaitWitnessTurn(actor, controller, row, "turnsBefore", previous)) yield return wait;
+                    if (!FaultOnly && (!WitnessTurnReady(actor, controller) || controller.CurrentTurn == previous))
                     {
                         findings.Add(test.Name + ": the actor never got a usable turn");
                         yield break;
@@ -598,9 +645,16 @@ namespace KmgLoaderCompatHarness
                     if (!wantsOffHand && actor.Body.SecondaryHand.HasItem) row["offHandRemovedOnTurn"] = actor.Body.SecondaryHand.RemoveItem();
                     if (wantsOffHand != actor.Body.SecondaryHand.HasItem) findings.Add(test.Name + ": the off hand does not hold what the case asks for");
                     row["mainHandOnTurn"] = actor.Body.PrimaryHand.MaybeItem?.Blueprint.name;
-                    ReachScreen screen = test.Blocked ? new ReachScreen(Vector3.Lerp(actor.Position, target.Position, 0.35f), away) : null;
-                    try { foreach (object wait in ReachOrder(test, actor, target, previous, row)) yield return wait; }
-                    finally { if (screen != null) screen.Dispose(); }
+                    ReachScreen screen = null;
+                    using (tentacles.Hold("sight wall", () => { if (screen != null) screen.Dispose(); }))
+                    {
+                        if (test.Blocked) screen = new ReachScreen(Vector3.Lerp(actor.Position, target.Position, 0.35f), away);
+                        if (FaultHere("mid-step") || FaultHere("release-after-error") || FaultHere("kept")) throw new InvalidOperationException("injected mid-step failure");
+                        // No end of its own: only the time limit of the runner's step ends this wait.
+                        if (FaultHere("timeout")) yield return Until("the injected stall", () => false, 3600);
+                        if (FaultHere("release-after-success")) yield break;
+                        foreach (object wait in ReachOrder(test, actor, target, previous, row)) yield return wait;
+                    }
                     if (test.Blocked) row["sightRestored"] = !LineOfSightGeometry.Instance.HasObstacle(spot + away * 9f + LineOfSightGeometry.EyeShift,
                         spot + LineOfSightGeometry.EyeShift);
                 }
@@ -621,6 +675,13 @@ namespace KmgLoaderCompatHarness
                     foreach (object wait in ReachCharges(actor, target, chargeArmed, row)) yield return wait;
                 }
 
+                if (InjectedFault != null)
+                {
+                    JToken measured = rows[CleanupCase];
+                    Expect(measured?["sightRestored"]?.Value<bool>() == true && measured["lineOfSightBlocked"]?.Value<bool>() == true,
+                        "the case after the faults did not measure its blocked line of sight");
+                    yield break;
+                }
                 // One armed state, every held weapon: which start radius would the native command use?
                 if (controller.CurrentTurn == previous) previous.ForceToEnd(true);
                 actor.Translocate(ObstacleAnalyzer.GetNearestNode(spot + away * 9f).clampedPosition, null);
@@ -640,20 +701,9 @@ namespace KmgLoaderCompatHarness
                 radiusRow["armedStillLive"] = LiveDeadeye(actor, armed).Length;
                 yield return ReachRealSeconds(0.1f);
             }
-            finally
-            {
-                CancelNatural();
-                ammunition.Dispose();
-                actor.AutoUseAbility = null;
-                actor.CombatState.LeaveCombat();
-                target.CombatState.LeaveCombat();
-                main.CombatState.LeaveCombat();
-                game.Player.UpdateIsInCombat();
-                SettingsRoot.Instance.EnableTurnBasedMode.CurrentValue = false;
-                controller.Activate();
-            }
 
-            try
+            using (tentacles.Hold("second fight", () => EndReachFight(actor, target, main)))
+            using (tentacles.Hold("forced natural roll in real time", CancelNatural))
             {
                 // Real time: the same click from the same distance, then an unarmed second order.
                 yield return Until("the armed state to expire", () => LiveDeadeye(actor, armed).Length == 0, 60);
@@ -699,21 +749,6 @@ namespace KmgLoaderCompatHarness
                 yield return Finished(arm);
                 scope("on");
             }
-            finally
-            {
-                CancelNatural();
-                actor.CombatState.LeaveCombat();
-                target.CombatState.LeaveCombat();
-                game.Player.UpdateIsInCombat();
-            }
-            }
-            finally
-            {
-                watching?.Dispose();
-                SettingsRoot.Instance.EnableTurnBasedMode.CurrentValue = wasEnabled;
-                controller.Activate();
-                Restore(silenced);
-                Record["turnBasedRestored"] = !CombatController.IsInTurnBasedCombat() && SettingsRoot.Instance.EnableTurnBasedMode.CurrentValue == wasEnabled;
             }
             if (repaired) JudgeReach(rows, (JObject)Record["startReachEdgeFeet"]);
             ReleaseWitness(actor, target);
