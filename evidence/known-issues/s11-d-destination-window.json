@@ -2,339 +2,1501 @@
  "case": "S11-D",
  "runs": {
   "before": {
-   "what": "The released order (v0.0.223) with the new checks.",
-   "kmtestRun": "53271371333",
+   "what": "v0.0.223's click handler with the same test and session.",
+   "run": "20270102T141934Z-umm-0.32.4-s11d-teleport",
+   "session": "s11d-teleport",
    "machine": "old laptop (HOWARD-LAPTOP)",
-   "commit": "230ead4e6e429e0b4928f323a09210dccf133906",
-   "result": "test-failed",
-   "reason": "2 of 49 assertions failed: teleportation-interaction-direct-window-stays-under-unrelated-modal, teleportation-interaction-confirmed-window-stays-under-unrelated-modal",
-   "seconds": 211,
-   "started": "2027-01-02T09:11:03.0483300Z",
-   "candidateSha256": "45DEC3E43BFE440AA28F713CDBA0625D15CABC67A7BB446C85C5BECDEA0CFD9A",
-   "loadedModVersion": "0.0.223",
-   "gitCommitInTheRunningMod": "230ead4e6e429e0b4928f323a09210dccf133906",
-   "gameVersion": "2.1.7b",
-   "runtimeResultSha256": "2c543bd2f533dd89c503596bae21b4f9e4451a690a2ec30f12069d448ff5585a",
-   "assertions": {
-    "total": 49,
-    "failed": [
-     "teleportation-interaction-direct-window-stays-under-unrelated-modal",
-     "teleportation-interaction-confirmed-window-stays-under-unrelated-modal"
-    ],
-    "names": [
-     "teleportation-interaction-vanilla-no-source",
-     "teleportation-interaction-vanilla-visible",
-     "teleportation-interaction-native-escape",
-     "teleportation-interaction-vanilla-travel-once",
-     "teleportation-interaction-vanilla-ordinary-arrival",
-     "teleportation-interaction-augmented-visible",
-     "teleportation-interaction-native-actions-retained",
-     "teleportation-interaction-reopen-viewport-stable",
-     "teleportation-interaction-reopen-camera-setting-restored",
-     "teleportation-interaction-reopen-deferred-cleanup",
-     "teleportation-interaction-native-text-control-0",
-     "teleportation-interaction-native-text-control-1",
-     "teleportation-interaction-native-text-control-2",
-     "teleportation-interaction-native-text-control-3",
-     "teleportation-interaction-native-text-control-4",
-     "teleportation-interaction-native-text-control-5",
-     "teleportation-interaction-native-text-context",
-     "teleportation-interaction-native-text-exceptions",
-     "teleportation-interaction-augmented-escape",
-     "teleportation-interaction-unvisited-native-panel",
-     "teleportation-interaction-current-point-native-path",
-     "teleportation-interaction-escape-confirmation-stable",
-     "teleportation-interaction-escape",
-     "teleportation-interaction-force-close-confirmation-stable",
-     "teleportation-interaction-force-close",
-     "teleportation-interaction-stale-destination-confirmation-stable",
-     "teleportation-interaction-stale-destination",
-     "teleportation-interaction-replacement-dialog-confirmation-stable",
-     "teleportation-interaction-native-overlap-refused",
-     "teleportation-interaction-replacement-dialog",
-     "teleportation-interaction-confirmation-rule-top-pivot",
-     "teleportation-interaction-confirmation-section-rules",
-     "teleportation-interaction-confirmation-rule-placement",
-     "teleportation-interaction-confirmation-rules-cleaned-up",
-     "teleportation-interaction-direct-blocked-by-unrelated-modal",
-     "teleportation-interaction-direct-window-stays-under-unrelated-modal",
-     "teleportation-interaction-direct-selection-resumes-after-unrelated-modal",
-     "teleportation-interaction-confirmed-blocked-by-unrelated-modal",
-     "teleportation-interaction-confirmed-window-stays-under-unrelated-modal",
-     "teleportation-interaction-confirmed-selection-resumes-after-unrelated-modal",
-     "teleportation-interaction-live-source-count",
-     "teleportation-interaction-exhausted-row-removed",
-     "teleportation-interaction-augmented-travel-once",
-     "teleportation-interaction-augmented-ordinary-arrival",
-     "teleportation-interaction-cast-after-frames",
-     "teleportation-interaction-cast-duplicate-activation",
-     "teleportation-interaction-long-source-list",
-     "teleportation-interaction-long-source-last-row-reachable",
-     "teleportation-interaction-cleanup"
-    ]
+   "summarySha256": "381b5a708c1d187a938163134866bf96126a1244e86c7b4cb181a253b1195745",
+   "package": {
+    "mode": "development",
+    "version": "0.0.223",
+    "producerCommit": "d83a19930b898c32b7a0f24f3012d5a696e46d82",
+    "packageSha256": "1ec5aca5f37c05490e6631e44316ca61e693b0a3930880f0d8f0ece2fbd5803c",
+    "dllSha256": "f518598b11e77ee381e5623d45df4c4b3997ec41e727132a3502606d40452b95"
    },
-   "clickUnderAnotherMessage": [
-    {
-     "name": "teleportation-interaction-direct-blocked-by-unrelated-modal",
-     "status": "PASS",
-     "expected": "with an unrelated modal shown, the GreaterTeleport row neither casts nor spends, the rows are withdrawn, and the modal's callback is undisturbed",
-     "observed": "cast=False;blockedResult=No;rowsRemaining=0"
+   "loader": "umm-0.32.4",
+   "mods": {
+    "BagOfTricks": {
+     "version": "1.16.4",
+     "dllSha256": "d03626594ece0f339aeef03ec7259684af7ddeb8b2edf41936f144848059a0e6"
     },
-    {
-     "name": "teleportation-interaction-direct-window-stays-under-unrelated-modal",
-     "status": "FAIL",
-     "expected": "a refused click leaves the destination window open, under the other dialog and after it",
-     "observed": "underDialog=False;afterDialog=False"
+    "CallOfTheWild": {
+     "version": "1.14.4c-2.1",
+     "dllSha256": "4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915"
     },
-    {
-     "name": "teleportation-interaction-direct-selection-resumes-after-unrelated-modal",
-     "status": "PASS",
-     "expected": "choosing the destination again offers the same row, a confirmed spell asks again, and nothing was spent",
-     "observed": "offered=True;confirmation=False"
+    "CheatMenu": {
+     "version": "1.2.3",
+     "dllSha256": "7d659eb092073ab9e059414f8bfbdfe46991cede56b394f58f7ea2bcc1ff0845"
     },
-    {
-     "name": "teleportation-interaction-confirmed-blocked-by-unrelated-modal",
-     "status": "PASS",
-     "expected": "with an unrelated modal shown, the Teleport row neither casts nor spends, the rows are withdrawn, and the modal's callback is undisturbed",
-     "observed": "cast=False;blockedResult=No;rowsRemaining=0"
+    "CraftMagicItems": {
+     "version": "2.1.0",
+     "dllSha256": "4ae2da61470350b31beef162717a604c9ccd322f66193917944ea4a9596e392d"
     },
-    {
-     "name": "teleportation-interaction-confirmed-window-stays-under-unrelated-modal",
-     "status": "FAIL",
-     "expected": "a refused click leaves the destination window open, under the other dialog and after it",
-     "observed": "underDialog=False;afterDialog=False"
+    "RacesUnleashed": {
+     "version": "1.0.11",
+     "dllSha256": "6d18168cb90ffe60931addc8ee11e42b3ef647ef0e6d4b7ce8980d44659f4cb0"
     },
+    "TweakOrTreat": {
+     "version": "1.1.0",
+     "dllSha256": "a518324e15632aba46d6c467b156a31e9afd282e9827dee3e79ad14673852b92"
+    },
+    "ZFavoredClass": {
+     "version": "1.3.1",
+     "dllSha256": "dcd3adf98d1a04c30d772381e7c56ce4beff35a98bcea165aff206a2f0aac26c"
+    },
+    "KingmakerGunslinger": {
+     "dllSha256": "f518598b11e77ee381e5623d45df4c4b3997ec41e727132a3502606d40452b95"
+    },
+    "KmgLoaderCompatHarness": {
+     "dllSha256": "aa8dd3b156588b8e8f53b5f60aa17c0ff59918e78053776fcfd3450061ef8a9f"
+    }
+   },
+   "result": "fail",
+   "restoration": {
+    "transactionSucceeded": true,
+    "registryRestored": true,
+    "ownerIntegrity": "verified",
+    "ownerSaveFiles": 118,
+    "ownerSavesUnchanged": true,
+    "ownerInstallUnchanged": true,
+    "registry": {
+     "status": "verified",
+     "sha256Before": "2fe50d8bd5adeb977fdb7923e14307c578336236633b4058c79ce695b78adc8a",
+     "sha256After": "2fe50d8bd5adeb977fdb7923e14307c578336236633b4058c79ce695b78adc8a"
+    }
+   },
+   "launches": [
     {
-     "name": "teleportation-interaction-confirmed-selection-resumes-after-unrelated-modal",
-     "status": "PASS",
-     "expected": "choosing the destination again offers the same row, a confirmed spell asks again, and nothing was spent",
-     "observed": "offered=True;confirmation=True"
+     "label": "01-teleport",
+     "seconds": 227,
+     "verdict": "FAIL",
+     "problems": [
+      "product disposable-teleportation-interaction: FAIL"
+     ],
+     "harness": "passed",
+     "log": {
+      "present": [
+       "[blueprints][initialize.complete] x1"
+      ],
+      "absent": [
+       "[initialize.root-cause] x0",
+       "[initialize.failed] x0"
+      ],
+      "once": []
+     },
+     "activeMods": [
+      "BagOfTricks 1.16.4",
+      "CallOfTheWild 1.14.4c-2.1",
+      "CheatMenu 1.2.3",
+      "CraftMagicItems 2.1.0",
+      "KingmakerGunslinger 0.0.223",
+      "KmgLoaderCompatHarness 0.1.0",
+      "RacesUnleashed 1.0.11",
+      "TweakOrTreat 1.1.0",
+      "ZFavoredClass 1.3.1"
+     ],
+     "harnessResultSha256": "11d3fd6a61e6c01080c316ae89e6c1c06b36625c1efb2089e9a423217c6e50e1",
+     "steps": [],
+     "observations": {
+      "conditions": {}
+     },
+     "product": {
+      "resultSha256": "abf6db4bedd7864ca6ccb2014de3a7667d57e8e6fd94df65898cfc914492f8ab",
+      "scenario": "disposable-teleportation-interaction",
+      "status": "FAIL",
+      "assertions": [
+       {
+        "name": "teleportation-interaction-vanilla-no-source",
+        "expected": "native panel only after actual frames; no spell UI, no movement, no familiarity increment",
+        "observed": "frameDelta=79",
+        "status": "PASS"
+       },
+       {
+        "name": "teleportation-interaction-vanilla-visible",
+        "expected": "native point panel is on screen after native camera scrolling",
+        "observed": "onScreen=True;alpha=1",
+        "status": "PASS"
+       },
+       {
+        "name": "teleportation-interaction-native-escape",
+        "expected": "native Escape dismisses the destination without travel",
+        "observed": "visible=False",
+        "status": "PASS"
+       },
+       {
+        "name": "teleportation-interaction-vanilla-travel-once",
+        "expected": "original native Travel button starts one route, without spell debit or recursive UI",
+        "observed": "startsDelta=1",
+        "status": "PASS"
+       },
+       {
+        "name": "teleportation-interaction-vanilla-ordinary-arrival",
+        "expected": "native movement completes; intermediate/target counts increase once and origin count is unchanged",
+        "observed": "ledger=1|1|00afbe29e976df24db85cda2c4c67864:2|5a69648758f7d0d49afbe2a4ef61225e:1|b78220bfcf6d25145a808aa1f1f7eee8:2",
+        "status": "PASS"
+       },
+       {
+        "name": "teleportation-interaction-augmented-visible",
+        "expected": "six usable native rows remain laid out and on screen across frames",
+        "observed": "rows=6",
+        "status": "PASS"
+       },
+       {
+        "name": "teleportation-interaction-native-actions-retained",
+        "expected": "native action order, labels, flags and serialized callbacks unchanged",
+        "observed": "same=True",
+        "status": "PASS"
+       },
+       {
+        "name": "teleportation-interaction-reopen-viewport-stable",
+        "expected": "each settled reopen measures the same native body with one container of six distinct rows",
+        "observed": "first=219.48;heights=219.47,219.47,219.47,219.47,219.47,219.47,219.47,219.47",
+        "status": "PASS"
+       },
+       {
+        "name": "teleportation-interaction-reopen-camera-setting-restored",
+        "expected": "exact original edge-scroll cache restored without invoking a settings setter or save",
+        "observed": "restored=True",
+        "status": "PASS"
+       },
+       {
+        "name": "teleportation-interaction-reopen-deferred-cleanup",
+        "expected": "reopening across deferred Unity destruction keeps exactly one container and six distinct rows",
+        "observed": "containers=1",
+        "status": "PASS"
+       },
+       {
+        "name": "teleportation-interaction-native-text-control-0",
+        "expected": "exact visible native text control, original background and resources",
+        "observed": "{\"name\":\"Cast Greater Teleport\\nHedwirg, Wizard · 1 prepared\",\"sourceKey\":\"b78220bfcf6d25145a808aa1f1f7eee8/535ba77c-6fe4-4e1d-a12c-8bd6abb402ae/5a38c9ac8607890409fcb8f6342da6f4/1\",\"spellKind\":\"GreaterTeleport\",\"spellGuid\":\"73d19adfe18743e0a2a3a21abf4af5f3\",\"sourceKind\":\"Prepared\",\"bookGuid\":\"5a38c9ac8607890409fcb8f6342da6f4\",\"casterId\":\"535ba77c-6fe4-4e1d-a12c-8bd6abb402ae\",\"uses\":1,\"labelExact\":true,\"labelTruncated\":false,\"labelOverflowing\":false,\"nativeFont\":\"NexusSerif-Regular SDF\",\"buttonActive\":true,\"buttonInteractable\":true,\"nativeImageCount\":1,\"canonicalSpellImages\":0,\"nativeImageNames\":[\"spellbook_button\"],\"nativeImagesRetained\":true,\"nativeControlCount\":2,\"nativeControlsRetained\":true,\"contextAndResourcesRetained\":true}",
+        "status": "PASS"
+       },
+       {
+        "name": "teleportation-interaction-native-text-control-1",
+        "expected": "exact visible native text control, original background and resources",
+        "observed": "{\"name\":\"Cast Greater Teleport\\nHedwirg, Sorcerer · 7 seventh-level slots\",\"sourceKey\":\"b78220bfcf6d25145a808aa1f1f7eee8/535ba77c-6fe4-4e1d-a12c-8bd6abb402ae/b3db3766a4b605040b366265e2af0e50/1\",\"spellKind\":\"GreaterTeleport\",\"spellGuid\":\"73d19adfe18743e0a2a3a21abf4af5f3\",\"sourceKind\":\"Spontaneous\",\"bookGuid\":\"b3db3766a4b605040b366265e2af0e50\",\"casterId\":\"535ba77c-6fe4-4e1d-a12c-8bd6abb402ae\",\"uses\":7,\"labelExact\":true,\"labelTruncated\":false,\"labelOverflowing\":false,\"nativeFont\":\"NexusSerif-Regular SDF\",\"buttonActive\":true,\"buttonInteractable\":true,\"nativeImageCount\":1,\"canonicalSpellImages\":0,\"nativeImageNames\":[\"spellbook_button\"],\"nativeImagesRetained\":true,\"nativeControlCount\":2,\"nativeControlsRetained\":true,\"contextAndResourcesRetained\":true}",
+        "status": "PASS"
+       },
+       {
+        "name": "teleportation-interaction-native-text-control-2",
+        "expected": "exact visible native text control, original background and resources",
+        "observed": "{\"name\":\"Cast Greater Teleport\\nLinzi · 1 prepared\",\"sourceKey\":\"b78220bfcf6d25145a808aa1f1f7eee8/1a6be110-384b-4ae3-bf19-629ca6be4cf5/5a38c9ac8607890409fcb8f6342da6f4/1\",\"spellKind\":\"GreaterTeleport\",\"spellGuid\":\"73d19adfe18743e0a2a3a21abf4af5f3\",\"sourceKind\":\"Prepared\",\"bookGuid\":\"5a38c9ac8607890409fcb8f6342da6f4\",\"casterId\":\"1a6be110-384b-4ae3-bf19-629ca6be4cf5\",\"uses\":1,\"labelExact\":true,\"labelTruncated\":false,\"labelOverflowing\":false,\"nativeFont\":\"NexusSerif-Regular SDF\",\"buttonActive\":true,\"buttonInteractable\":true,\"nativeImageCount\":1,\"canonicalSpellImages\":0,\"nativeImageNames\":[\"spellbook_button\"],\"nativeImagesRetained\":true,\"nativeControlCount\":2,\"nativeControlsRetained\":true,\"contextAndResourcesRetained\":true}",
+        "status": "PASS"
+       },
+       {
+        "name": "teleportation-interaction-native-text-control-3",
+        "expected": "exact visible native text control, original background and resources",
+        "observed": "{\"name\":\"Cast Teleport\\nHedwirg, Wizard · 2 prepared\",\"sourceKey\":\"b78220bfcf6d25145a808aa1f1f7eee8/535ba77c-6fe4-4e1d-a12c-8bd6abb402ae/5a38c9ac8607890409fcb8f6342da6f4/2\",\"spellKind\":\"Teleport\",\"spellGuid\":\"82e3fb1dce1647b58d3b7169c8520af0\",\"sourceKind\":\"Prepared\",\"bookGuid\":\"5a38c9ac8607890409fcb8f6342da6f4\",\"casterId\":\"535ba77c-6fe4-4e1d-a12c-8bd6abb402ae\",\"uses\":2,\"labelExact\":true,\"labelTruncated\":false,\"labelOverflowing\":false,\"nativeFont\":\"NexusSerif-Regular SDF\",\"buttonActive\":true,\"buttonInteractable\":true,\"nativeImageCount\":1,\"canonicalSpellImages\":0,\"nativeImageNames\":[\"spellbook_button\"],\"nativeImagesRetained\":true,\"nativeControlCount\":2,\"nativeControlsRetained\":true,\"contextAndResourcesRetained\":true}",
+        "status": "PASS"
+       },
+       {
+        "name": "teleportation-interaction-native-text-control-4",
+        "expected": "exact visible native text control, original background and resources",
+        "observed": "{\"name\":\"Cast Teleport\\nHedwirg, Sorcerer · 8 fifth-level slots\",\"sourceKey\":\"b78220bfcf6d25145a808aa1f1f7eee8/535ba77c-6fe4-4e1d-a12c-8bd6abb402ae/b3db3766a4b605040b366265e2af0e50/2\",\"spellKind\":\"Teleport\",\"spellGuid\":\"82e3fb1dce1647b58d3b7169c8520af0\",\"sourceKind\":\"Spontaneous\",\"bookGuid\":\"b3db3766a4b605040b366265e2af0e50\",\"casterId\":\"535ba77c-6fe4-4e1d-a12c-8bd6abb402ae\",\"uses\":8,\"labelExact\":true,\"labelTruncated\":false,\"labelOverflowing\":false,\"nativeFont\":\"NexusSerif-Regular SDF\",\"buttonActive\":true,\"buttonInteractable\":true,\"nativeImageCount\":1,\"canonicalSpellImages\":0,\"nativeImageNames\":[\"spellbook_button\"],\"nativeImagesRetained\":true,\"nativeControlCount\":2,\"nativeControlsRetained\":true,\"contextAndResourcesRetained\":true}",
+        "status": "PASS"
+       },
+       {
+        "name": "teleportation-interaction-native-text-control-5",
+        "expected": "exact visible native text control, original background and resources",
+        "observed": "{\"name\":\"Cast Teleport\\nLinzi · 2 prepared\",\"sourceKey\":\"b78220bfcf6d25145a808aa1f1f7eee8/1a6be110-384b-4ae3-bf19-629ca6be4cf5/5a38c9ac8607890409fcb8f6342da6f4/2\",\"spellKind\":\"Teleport\",\"spellGuid\":\"82e3fb1dce1647b58d3b7169c8520af0\",\"sourceKind\":\"Prepared\",\"bookGuid\":\"5a38c9ac8607890409fcb8f6342da6f4\",\"casterId\":\"1a6be110-384b-4ae3-bf19-629ca6be4cf5\",\"uses\":2,\"labelExact\":true,\"labelTruncated\":false,\"labelOverflowing\":false,\"nativeFont\":\"NexusSerif-Regular SDF\",\"buttonActive\":true,\"buttonInteractable\":true,\"nativeImageCount\":1,\"canonicalSpellImages\":0,\"nativeImageNames\":[\"spellbook_button\"],\"nativeImagesRetained\":true,\"nativeControlCount\":2,\"nativeControlsRetained\":true,\"contextAndResourcesRetained\":true}",
+        "status": "PASS"
+       },
+       {
+        "name": "teleportation-interaction-native-text-context",
+        "expected": "all six real text controls captured with unchanged original context/resources",
+        "observed": "retained=True",
+        "status": "PASS"
+       },
+       {
+        "name": "teleportation-interaction-native-text-exceptions",
+        "expected": "no UI exceptions during native control capture",
+        "observed": "count=0",
+        "status": "PASS"
+       },
+       {
+        "name": "teleportation-interaction-augmented-escape",
+        "expected": "native Escape removes spell rows without spending or starting travel",
+        "observed": "visible=False",
+        "status": "PASS"
+       },
+       {
+        "name": "teleportation-interaction-unvisited-native-panel",
+        "expected": "unvisited point retains native interaction with no magical row or confirmation",
+        "observed": "rows=0",
+        "status": "PASS"
+       },
+       {
+        "name": "teleportation-interaction-current-point-native-path",
+        "expected": "current empty crossroads retains native no-dialog path without a no-op spell action",
+        "observed": "visible=False",
+        "status": "PASS"
+       },
+       {
+        "name": "teleportation-interaction-escape-confirmation-stable",
+        "expected": "selected source confirmation remains pending without spending across frames",
+        "observed": "state=Pending",
+        "status": "PASS"
+       },
+       {
+        "name": "teleportation-interaction-escape",
+        "expected": "dismissal/invalidity cancels only the owned request, spends nothing and starts no route",
+        "observed": "state=Cancelled",
+        "status": "PASS"
+       },
+       {
+        "name": "teleportation-interaction-force-close-confirmation-stable",
+        "expected": "selected source confirmation remains pending without spending across frames",
+        "observed": "state=Pending",
+        "status": "PASS"
+       },
+       {
+        "name": "teleportation-interaction-force-close",
+        "expected": "dismissal/invalidity cancels only the owned request, spends nothing and starts no route",
+        "observed": "state=Cancelled",
+        "status": "PASS"
+       },
+       {
+        "name": "teleportation-interaction-stale-destination-confirmation-stable",
+        "expected": "selected source confirmation remains pending without spending across frames",
+        "observed": "state=Pending",
+        "status": "PASS"
+       },
+       {
+        "name": "teleportation-interaction-stale-destination",
+        "expected": "dismissal/invalidity cancels only the owned request, spends nothing and starts no route",
+        "observed": "state=Cancelled",
+        "status": "PASS"
+       },
+       {
+        "name": "teleportation-interaction-replacement-dialog-confirmation-stable",
+        "expected": "selected source confirmation remains pending without spending across frames",
+        "observed": "state=Pending",
+        "status": "PASS"
+       },
+       {
+        "name": "teleportation-interaction-native-overlap-refused",
+        "expected": "native HandleOpen refuses a second dialog while the spell confirmation is shown",
+        "observed": "state=Pending",
+        "status": "PASS"
+       },
+       {
+        "name": "teleportation-interaction-replacement-dialog",
+        "expected": "dismissal/invalidity cancels only the owned request, spends nothing and starts no route",
+        "observed": "state=Cancelled",
+        "status": "PASS"
+       },
+       {
+        "name": "teleportation-interaction-confirmation-rule-top-pivot",
+        "expected": "a divider on a top-pivot label is centered at the requested label-local Y",
+        "observed": "expected=-200;actual=-200",
+        "status": "PASS"
+       },
+       {
+        "name": "teleportation-interaction-confirmation-section-rules",
+        "expected": "the rendered confirmation carries exactly one restrained rule between each factual group, inset from the label edges and non-interactive",
+        "observed": "rules=3;sections=4;label=<font=\"Saber_Dist32\"><color=#983F1D><size=140%>C</size></color></font>ast Teleport?{NL}{NL}Caster: Hedwirg, Wizard{NL}Destination: Selected crossroads{NL}Available: 2 prepared{NL}{NL}Seen casually · Overland visits 2{NL}{NL}On target 88%{NL}Off target 6%{NL}Badly off target 4%{NL}Mishap 2%{NL}Each mishap deals 1d10 damage to the whole party, including pets. Roll again.{NL}{NL}This consumes one prepared Teleport.{NL}",
+        "status": "PASS"
+       },
+       {
+        "name": "teleportation-interaction-confirmation-rule-placement",
+        "expected": "each rendered rule sits vertically between its adjacent confirmation groups, never on text",
+        "observed": "rules=3;placement=1:y=[-206.4,-204.4] in (-234,-181.9);2:y=[-280.6,-278.6] in (-308.4,-256.5);3:y=[-530.1,-528.1] in (-557.5,-505.7);",
+        "status": "PASS"
+       },
+       {
+        "name": "teleportation-interaction-confirmation-rules-cleaned-up",
+        "expected": "closing the confirmation removes every owned rule; an unrelated dialog shows its own text with no leftover decorations",
+        "observed": "unrelatedClean=True;unrelatedResult=No;unrelatedLabel=<font=\"Saber_Dist32\"><color=#983",
+        "status": "PASS"
+       },
+       {
+        "name": "teleportation-interaction-direct-blocked-by-unrelated-modal",
+        "expected": "with an unrelated modal shown, the GreaterTeleport row neither casts nor spends, the rows are withdrawn, and the modal's callback is undisturbed",
+        "observed": "cast=False;blockedResult=No;rowsRemaining=0",
+        "status": "PASS"
+       },
+       {
+        "name": "teleportation-interaction-direct-window-stays-under-unrelated-modal",
+        "expected": "a refused click leaves the destination window open, under the other dialog and after it",
+        "observed": "underDialog=False;afterDialog=False",
+        "status": "FAIL"
+       },
+       {
+        "name": "teleportation-interaction-direct-selection-resumes-after-unrelated-modal",
+        "expected": "choosing the destination again offers the same row, a confirmed spell asks again, and nothing was spent",
+        "observed": "offered=True;confirmation=False",
+        "status": "PASS"
+       },
+       {
+        "name": "teleportation-interaction-confirmed-blocked-by-unrelated-modal",
+        "expected": "with an unrelated modal shown, the Teleport row neither casts nor spends, the rows are withdrawn, and the modal's callback is undisturbed",
+        "observed": "cast=False;blockedResult=No;rowsRemaining=0",
+        "status": "PASS"
+       },
+       {
+        "name": "teleportation-interaction-confirmed-window-stays-under-unrelated-modal",
+        "expected": "a refused click leaves the destination window open, under the other dialog and after it",
+        "observed": "underDialog=False;afterDialog=False",
+        "status": "FAIL"
+       },
+       {
+        "name": "teleportation-interaction-confirmed-selection-resumes-after-unrelated-modal",
+        "expected": "choosing the destination again offers the same row, a confirmed spell asks again, and nothing was spent",
+        "observed": "offered=True;confirmation=True",
+        "status": "PASS"
+       },
+       {
+        "name": "teleportation-interaction-live-source-count",
+        "expected": "already-open row reads the current prepared use count after an actual native debit",
+        "observed": "before=2;after=1",
+        "status": "PASS"
+       },
+       {
+        "name": "teleportation-interaction-exhausted-row-removed",
+        "expected": "the exhausted source row disappears entirely while remaining real sources stay usable",
+        "observed": "rows=5",
+        "status": "PASS"
+       },
+       {
+        "name": "teleportation-interaction-augmented-travel-once",
+        "expected": "original native Travel button starts one route, without spell debit or recursive UI",
+        "observed": "startsDelta=1",
+        "status": "PASS"
+       },
+       {
+        "name": "teleportation-interaction-augmented-ordinary-arrival",
+        "expected": "native movement completes; intermediate/target counts increase once and origin count is unchanged",
+        "observed": "ledger=1|1|00afbe29e976df24db85cda2c4c67864:3|5a69648758f7d0d49afbe2a4ef61225e:1|b78220bfcf6d25145a808aa1f1f7eee8:3",
+        "status": "PASS"
+       },
+       {
+        "name": "teleportation-interaction-cast-after-frames",
+        "expected": "real native direct Cast after UI updates spends one slot and completes exact relocation raising exactly the native pawn-notification pair",
+        "observed": "state=Completed",
+        "status": "PASS"
+       },
+       {
+        "name": "teleportation-interaction-cast-duplicate-activation",
+        "expected": "re-activating the settled direct cast's original event (same frame and stale) spends nothing further, keeps the arrival, and starts no ordinary travel",
+        "observed": "unchanged=True;pending=False",
+        "status": "PASS"
+       },
+       {
+        "name": "teleportation-interaction-long-source-list",
+        "expected": "twelve distinct real rows use an on-screen native scroll viewport while keeping all native actions",
+        "observed": "rows=12;viewport=219.4706",
+        "status": "PASS"
+       },
+       {
+        "name": "teleportation-interaction-long-source-last-row-reachable",
+        "expected": "native ScrollRect reaches the final real source without another screen or duplicate actions",
+        "observed": "normalized=-2.216142E-07;lastCenter=(0.0, -74.2, 0.0)",
+        "status": "PASS"
+       },
+       {
+        "name": "teleportation-interaction-cleanup",
+        "expected": "exact original resource owners, map fields, ledger, time input, roster and UI restored before save sentinel closes",
+        "observed": "restored=True",
+        "status": "PASS"
+       }
+      ]
+     }
     }
    ],
-   "runnerRestoration": {
-    "verified": true,
-    "disposition": "verified",
-    "liveBefore": "A6FCDD54E5E69AD4690D16FBAE079AE326B69636339F19C82DDC207B60A14FAA",
-    "liveAfter": "AFF8DA189E400258FF439AD54DF2BE0605FFEEF6F857A7BEB0C92FB5469E09E4",
-    "ummVerified": true,
-    "newSavesMovedAway": 0,
-    "automationSavePutBack": false,
-    "savesUnchanged": true,
-    "installedMatchesPreRun": true
-   },
-   "laptopAroundTheRun": {
-    "savesAndHashesBefore": "2027-01-02T09:00:30.1960570Z",
-    "registryBefore": "2027-01-02T09:00:27.3132648Z",
-    "bothAfter": "2027-01-02T09:14:54.8197515Z",
-    "saves": 118,
-    "savesDifferent": [],
-    "registryValues": 84,
-    "registryDifferent": {
-     "unity.player_session_count_h922449978": [
-      "6029",
-      "6030"
-     ],
-     "unity.player_sessionid_h1351336811": [
-      "3381710772147012850",
-      "3116611235796033667"
-     ]
+   "kmtestRun": 53304066136,
+   "gameVersion": "2.1.7b",
+   "scenarioSeconds": 203,
+   "loadedDllSha256": "f518598b11e77ee381e5623d45df4c4b3997ec41e727132a3502606d40452b95",
+   "request": {
+    "scenario": "disposable-teleportation-interaction",
+    "parameters": {
+     "saveName": "KMG_AUTOMATION_WORKING"
     },
-    "changesSeenInBetween": [
-     {
-      "seenAt": "2027-01-02T09:11:47.5567720Z",
-      "gameRunning": true,
-      "name": "unity.player_session_count_h922449978",
-      "from": "6029",
-      "to": "6030"
-     },
-     {
-      "seenAt": "2027-01-02T09:11:47.5567720Z",
-      "gameRunning": true,
-      "name": "unity.player_sessionid_h1351336811",
-      "from": "3381710772147012850",
-      "to": "3116611235796033667"
-     },
-     {
-      "seenAt": "2027-01-02T09:12:48.5075616Z",
-      "gameRunning": true,
-      "name": "KingdomDifficulty_h4200925179",
-      "from": "3",
-      "to": "1"
-     },
-     {
-      "seenAt": "2027-01-02T09:13:49.3978213Z",
-      "gameRunning": true,
-      "name": "KingdomDifficulty_h4200925179",
-      "from": "1",
-      "to": "3"
-     }
+    "gameArguments": [
+     "locale=enGB"
     ]
+   },
+   "fixtureSavesOfTheSession": {
+    "Manual_298_KMG_AUTOMATION_BASELINE.zks": "cc7cbb0d08581873ed0ad2a6ac8ebd16a95333b5665cd74dcd0c538e16119c07",
+    "Manual_299_KMG_AUTOMATION_WORKING.zks": "650bc9768cf46d419e0d9e6a1793c46493d82dadf1d3498773a8496c1f975850"
+   },
+   "clicksUnderAnotherMessage": [
+    {
+     "step": "direct-click-under-unrelated-modal",
+     "spell": "GreaterTeleport",
+     "chosen": {
+      "key": "b78220bfcf6d25145a808aa1f1f7eee8/535ba77c-6fe4-4e1d-a12c-8bd6abb402ae/b3db3766a4b605040b366265e2af0e50/1",
+      "destination": "b78220bfcf6d25145a808aa1f1f7eee8",
+      "destinationName": "Location_CH04Crossing40",
+      "origin": "5a69648758f7d0d49afbe2a4ef61225e",
+      "source": "Spontaneous",
+      "caster": "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+      "casterName": "Hedwirg",
+      "book": "b3db3766a4b605040b366265e2af0e50"
+     },
+     "offeredAgainKey": "b78220bfcf6d25145a808aa1f1f7eee8/535ba77c-6fe4-4e1d-a12c-8bd6abb402ae/b3db3766a4b605040b366265e2af0e50/1",
+     "atStart": {
+      "shown": true,
+      "alpha": 1.0,
+      "rows": 1,
+      "otherDialog": false,
+      "pending": false,
+      "slots": "1e0e6113af63996d2dfa45b291fff90ad27f6b0ca7fd2547f04f4bb4964565b6"
+     },
+     "atClick": {
+      "shown": false,
+      "alpha": 1.0,
+      "rows": 0,
+      "otherDialog": true,
+      "pending": false,
+      "slots": "1e0e6113af63996d2dfa45b291fff90ad27f6b0ca7fd2547f04f4bb4964565b6"
+     },
+     "underDialog": {
+      "shown": false,
+      "alpha": 1.0,
+      "rows": 0,
+      "otherDialog": true,
+      "pending": false,
+      "slots": "1e0e6113af63996d2dfa45b291fff90ad27f6b0ca7fd2547f04f4bb4964565b6"
+     },
+     "afterDialog": {
+      "shown": false,
+      "alpha": 1.0,
+      "rows": 0,
+      "otherDialog": false,
+      "pending": false,
+      "slots": "1e0e6113af63996d2dfa45b291fff90ad27f6b0ca7fd2547f04f4bb4964565b6"
+     },
+     "offeredAgain": true,
+     "confirmationAgain": false,
+     "slotsBefore": "1e0e6113af63996d2dfa45b291fff90ad27f6b0ca7fd2547f04f4bb4964565b6",
+     "slotsAfter": "1e0e6113af63996d2dfa45b291fff90ad27f6b0ca7fd2547f04f4bb4964565b6"
+    },
+    {
+     "step": "confirmed-click-under-unrelated-modal",
+     "spell": "Teleport",
+     "chosen": {
+      "key": "b78220bfcf6d25145a808aa1f1f7eee8/535ba77c-6fe4-4e1d-a12c-8bd6abb402ae/5a38c9ac8607890409fcb8f6342da6f4/2",
+      "destination": "b78220bfcf6d25145a808aa1f1f7eee8",
+      "destinationName": "Location_CH04Crossing40",
+      "origin": "5a69648758f7d0d49afbe2a4ef61225e",
+      "source": "Prepared",
+      "caster": "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+      "casterName": "Hedwirg",
+      "book": "5a38c9ac8607890409fcb8f6342da6f4"
+     },
+     "offeredAgainKey": "b78220bfcf6d25145a808aa1f1f7eee8/535ba77c-6fe4-4e1d-a12c-8bd6abb402ae/5a38c9ac8607890409fcb8f6342da6f4/2",
+     "atStart": {
+      "shown": true,
+      "alpha": 1.0,
+      "rows": 1,
+      "otherDialog": false,
+      "pending": false,
+      "slots": "1e0e6113af63996d2dfa45b291fff90ad27f6b0ca7fd2547f04f4bb4964565b6"
+     },
+     "atClick": {
+      "shown": false,
+      "alpha": 1.0,
+      "rows": 0,
+      "otherDialog": true,
+      "pending": false,
+      "slots": "1e0e6113af63996d2dfa45b291fff90ad27f6b0ca7fd2547f04f4bb4964565b6"
+     },
+     "underDialog": {
+      "shown": false,
+      "alpha": 1.0,
+      "rows": 0,
+      "otherDialog": true,
+      "pending": false,
+      "slots": "1e0e6113af63996d2dfa45b291fff90ad27f6b0ca7fd2547f04f4bb4964565b6"
+     },
+     "afterDialog": {
+      "shown": false,
+      "alpha": 1.0,
+      "rows": 0,
+      "otherDialog": false,
+      "pending": false,
+      "slots": "1e0e6113af63996d2dfa45b291fff90ad27f6b0ca7fd2547f04f4bb4964565b6"
+     },
+     "offeredAgain": true,
+     "confirmationAgain": true,
+     "slotsBefore": "1e0e6113af63996d2dfa45b291fff90ad27f6b0ca7fd2547f04f4bb4964565b6",
+     "slotsAfter": "1e0e6113af63996d2dfa45b291fff90ad27f6b0ca7fd2547f04f4bb4964565b6"
+    }
+   ],
+   "testModSource": {
+    "sourceCommit": "d83a19930b898c32b7a0f24f3012d5a696e46d82",
+    "sourceTree": "a2490c363c27c702b18e654a580e814665d77c65",
+    "kmtestRun": "53304066136",
+    "dllSha256": "aa8dd3b156588b8e8f53b5f60aa17c0ff59918e78053776fcfd3450061ef8a9f",
+    "sameSourceBuiltOnDataSha256": "1e6ea9458c4eb2eb10606d4a15c9c6011ca480aeeaa8beb8fa39ac82cf97bbd8",
+    "identicalBytes": false,
+    "decompiledLines": 152272,
+    "differingLines": [
+     "here: from = default(Vector3);",
+     "here: to = default(Vector3);",
+     "here: start22 = default(Vector3);"
+    ],
+    "note": "The laptop has a newer C# compiler than DATA. Decompiled, both builds have the same program text except for the lines listed, which the compilers add themselves."
    }
   },
   "after": {
-   "what": "This branch: everything that can refuse is asked first.",
-   "kmtestRun": "53259781686",
+   "what": "This branch.",
+   "run": "20270102T132430Z-umm-0.32.4-s11d-teleport",
+   "session": "s11d-teleport",
    "machine": "old laptop (HOWARD-LAPTOP)",
-   "commit": "281916ee5b9dcee6009276de0dc5dea1d2aa37c6",
-   "result": "pass",
-   "reason": "all 49 assertions passed",
-   "seconds": 212,
-   "started": "2027-01-02T07:12:08.0425932Z",
-   "candidateSha256": "F7C23E6623C55D840CC45901E1908EE5EBF73C2559C53A2AD52AE7050937A9FA",
-   "loadedModVersion": "0.0.223",
-   "gitCommitInTheRunningMod": "281916ee5b9dcee6009276de0dc5dea1d2aa37c6",
-   "gameVersion": "2.1.7b",
-   "runtimeResultSha256": "f27524ade17c84f4af7538e7a497aea676077403b060bd3a5ff8207956d8d87e",
-   "assertions": {
-    "total": 49,
-    "failed": [],
-    "names": [
-     "teleportation-interaction-vanilla-no-source",
-     "teleportation-interaction-vanilla-visible",
-     "teleportation-interaction-native-escape",
-     "teleportation-interaction-vanilla-travel-once",
-     "teleportation-interaction-vanilla-ordinary-arrival",
-     "teleportation-interaction-augmented-visible",
-     "teleportation-interaction-native-actions-retained",
-     "teleportation-interaction-reopen-viewport-stable",
-     "teleportation-interaction-reopen-camera-setting-restored",
-     "teleportation-interaction-reopen-deferred-cleanup",
-     "teleportation-interaction-native-text-control-0",
-     "teleportation-interaction-native-text-control-1",
-     "teleportation-interaction-native-text-control-2",
-     "teleportation-interaction-native-text-control-3",
-     "teleportation-interaction-native-text-control-4",
-     "teleportation-interaction-native-text-control-5",
-     "teleportation-interaction-native-text-context",
-     "teleportation-interaction-native-text-exceptions",
-     "teleportation-interaction-augmented-escape",
-     "teleportation-interaction-unvisited-native-panel",
-     "teleportation-interaction-current-point-native-path",
-     "teleportation-interaction-escape-confirmation-stable",
-     "teleportation-interaction-escape",
-     "teleportation-interaction-force-close-confirmation-stable",
-     "teleportation-interaction-force-close",
-     "teleportation-interaction-stale-destination-confirmation-stable",
-     "teleportation-interaction-stale-destination",
-     "teleportation-interaction-replacement-dialog-confirmation-stable",
-     "teleportation-interaction-native-overlap-refused",
-     "teleportation-interaction-replacement-dialog",
-     "teleportation-interaction-confirmation-rule-top-pivot",
-     "teleportation-interaction-confirmation-section-rules",
-     "teleportation-interaction-confirmation-rule-placement",
-     "teleportation-interaction-confirmation-rules-cleaned-up",
-     "teleportation-interaction-direct-blocked-by-unrelated-modal",
-     "teleportation-interaction-direct-window-stays-under-unrelated-modal",
-     "teleportation-interaction-direct-selection-resumes-after-unrelated-modal",
-     "teleportation-interaction-confirmed-blocked-by-unrelated-modal",
-     "teleportation-interaction-confirmed-window-stays-under-unrelated-modal",
-     "teleportation-interaction-confirmed-selection-resumes-after-unrelated-modal",
-     "teleportation-interaction-live-source-count",
-     "teleportation-interaction-exhausted-row-removed",
-     "teleportation-interaction-augmented-travel-once",
-     "teleportation-interaction-augmented-ordinary-arrival",
-     "teleportation-interaction-cast-after-frames",
-     "teleportation-interaction-cast-duplicate-activation",
-     "teleportation-interaction-long-source-list",
-     "teleportation-interaction-long-source-last-row-reachable",
-     "teleportation-interaction-cleanup"
-    ]
+   "summarySha256": "2d5feb97297eff39ea02c18e0df48ea5ca552e6ae23b542da65ca4ca132f7894",
+   "package": {
+    "mode": "development",
+    "version": "0.0.223",
+    "producerCommit": "29233953c31317cee2dfdfe1e59d75f1df1fa761",
+    "packageSha256": "e1b18a9be71a03be6f0e4302842512311c56456abbb5eaa3e75deb0da3cff373",
+    "dllSha256": "b11a1a6c7e2f89720be854f59056ae82f0fd5e58132a6d3ffc9645a9e07f5992"
    },
-   "clickUnderAnotherMessage": [
-    {
-     "name": "teleportation-interaction-direct-blocked-by-unrelated-modal",
-     "status": "PASS",
-     "expected": "with an unrelated modal shown, the GreaterTeleport row neither casts nor spends, the rows are withdrawn, and the modal's callback is undisturbed",
-     "observed": "cast=False;blockedResult=No;rowsRemaining=0"
+   "loader": "umm-0.32.4",
+   "mods": {
+    "BagOfTricks": {
+     "version": "1.16.4",
+     "dllSha256": "d03626594ece0f339aeef03ec7259684af7ddeb8b2edf41936f144848059a0e6"
     },
-    {
-     "name": "teleportation-interaction-direct-window-stays-under-unrelated-modal",
-     "status": "PASS",
-     "expected": "a refused click leaves the destination window open, under the other dialog and after it",
-     "observed": "underDialog=True;afterDialog=True"
+    "CallOfTheWild": {
+     "version": "1.14.4c-2.1",
+     "dllSha256": "4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915"
     },
-    {
-     "name": "teleportation-interaction-direct-selection-resumes-after-unrelated-modal",
-     "status": "PASS",
-     "expected": "choosing the destination again offers the same row, a confirmed spell asks again, and nothing was spent",
-     "observed": "offered=True;confirmation=False"
+    "CheatMenu": {
+     "version": "1.2.3",
+     "dllSha256": "7d659eb092073ab9e059414f8bfbdfe46991cede56b394f58f7ea2bcc1ff0845"
     },
-    {
-     "name": "teleportation-interaction-confirmed-blocked-by-unrelated-modal",
-     "status": "PASS",
-     "expected": "with an unrelated modal shown, the Teleport row neither casts nor spends, the rows are withdrawn, and the modal's callback is undisturbed",
-     "observed": "cast=False;blockedResult=No;rowsRemaining=0"
+    "CraftMagicItems": {
+     "version": "2.1.0",
+     "dllSha256": "4ae2da61470350b31beef162717a604c9ccd322f66193917944ea4a9596e392d"
     },
-    {
-     "name": "teleportation-interaction-confirmed-window-stays-under-unrelated-modal",
-     "status": "PASS",
-     "expected": "a refused click leaves the destination window open, under the other dialog and after it",
-     "observed": "underDialog=True;afterDialog=True"
+    "RacesUnleashed": {
+     "version": "1.0.11",
+     "dllSha256": "6d18168cb90ffe60931addc8ee11e42b3ef647ef0e6d4b7ce8980d44659f4cb0"
     },
+    "TweakOrTreat": {
+     "version": "1.1.0",
+     "dllSha256": "a518324e15632aba46d6c467b156a31e9afd282e9827dee3e79ad14673852b92"
+    },
+    "ZFavoredClass": {
+     "version": "1.3.1",
+     "dllSha256": "dcd3adf98d1a04c30d772381e7c56ce4beff35a98bcea165aff206a2f0aac26c"
+    },
+    "KingmakerGunslinger": {
+     "dllSha256": "b11a1a6c7e2f89720be854f59056ae82f0fd5e58132a6d3ffc9645a9e07f5992"
+    },
+    "KmgLoaderCompatHarness": {
+     "dllSha256": "aa8dd3b156588b8e8f53b5f60aa17c0ff59918e78053776fcfd3450061ef8a9f"
+    }
+   },
+   "result": "pass",
+   "restoration": {
+    "transactionSucceeded": true,
+    "registryRestored": true,
+    "ownerIntegrity": "verified",
+    "ownerSaveFiles": 118,
+    "ownerSavesUnchanged": true,
+    "ownerInstallUnchanged": true,
+    "registry": {
+     "status": "verified",
+     "sha256Before": "2fe50d8bd5adeb977fdb7923e14307c578336236633b4058c79ce695b78adc8a",
+     "sha256After": "2fe50d8bd5adeb977fdb7923e14307c578336236633b4058c79ce695b78adc8a"
+    }
+   },
+   "launches": [
     {
-     "name": "teleportation-interaction-confirmed-selection-resumes-after-unrelated-modal",
-     "status": "PASS",
-     "expected": "choosing the destination again offers the same row, a confirmed spell asks again, and nothing was spent",
-     "observed": "offered=True;confirmation=True"
+     "label": "01-teleport",
+     "seconds": 237,
+     "verdict": "PASS",
+     "problems": [],
+     "harness": "passed",
+     "log": {
+      "present": [
+       "[blueprints][initialize.complete] x1"
+      ],
+      "absent": [
+       "[initialize.root-cause] x0",
+       "[initialize.failed] x0"
+      ],
+      "once": []
+     },
+     "activeMods": [
+      "BagOfTricks 1.16.4",
+      "CallOfTheWild 1.14.4c-2.1",
+      "CheatMenu 1.2.3",
+      "CraftMagicItems 2.1.0",
+      "KingmakerGunslinger 0.0.223",
+      "KmgLoaderCompatHarness 0.1.0",
+      "RacesUnleashed 1.0.11",
+      "TweakOrTreat 1.1.0",
+      "ZFavoredClass 1.3.1"
+     ],
+     "harnessResultSha256": "55eb493076078c3b65fc3b65536c7e65bb8debec2b8ddfcec5bed917e474c46c",
+     "steps": [],
+     "observations": {
+      "conditions": {}
+     },
+     "product": {
+      "resultSha256": "421e7cbe3a7cfb82e3f3398156884a80438a901294292c927af1d793699205ea",
+      "scenario": "disposable-teleportation-interaction",
+      "status": "PASS",
+      "assertions": [
+       {
+        "name": "teleportation-interaction-vanilla-no-source",
+        "expected": "native panel only after actual frames; no spell UI, no movement, no familiarity increment",
+        "observed": "frameDelta=78",
+        "status": "PASS"
+       },
+       {
+        "name": "teleportation-interaction-vanilla-visible",
+        "expected": "native point panel is on screen after native camera scrolling",
+        "observed": "onScreen=True;alpha=1",
+        "status": "PASS"
+       },
+       {
+        "name": "teleportation-interaction-native-escape",
+        "expected": "native Escape dismisses the destination without travel",
+        "observed": "visible=False",
+        "status": "PASS"
+       },
+       {
+        "name": "teleportation-interaction-vanilla-travel-once",
+        "expected": "original native Travel button starts one route, without spell debit or recursive UI",
+        "observed": "startsDelta=1",
+        "status": "PASS"
+       },
+       {
+        "name": "teleportation-interaction-vanilla-ordinary-arrival",
+        "expected": "native movement completes; intermediate/target counts increase once and origin count is unchanged",
+        "observed": "ledger=1|1|00afbe29e976df24db85cda2c4c67864:2|5a69648758f7d0d49afbe2a4ef61225e:1|b78220bfcf6d25145a808aa1f1f7eee8:2",
+        "status": "PASS"
+       },
+       {
+        "name": "teleportation-interaction-augmented-visible",
+        "expected": "six usable native rows remain laid out and on screen across frames",
+        "observed": "rows=6",
+        "status": "PASS"
+       },
+       {
+        "name": "teleportation-interaction-native-actions-retained",
+        "expected": "native action order, labels, flags and serialized callbacks unchanged",
+        "observed": "same=True",
+        "status": "PASS"
+       },
+       {
+        "name": "teleportation-interaction-reopen-viewport-stable",
+        "expected": "each settled reopen measures the same native body with one container of six distinct rows",
+        "observed": "first=219.49;heights=219.47,219.47,219.47,219.47,219.47,219.47,219.47,219.47",
+        "status": "PASS"
+       },
+       {
+        "name": "teleportation-interaction-reopen-camera-setting-restored",
+        "expected": "exact original edge-scroll cache restored without invoking a settings setter or save",
+        "observed": "restored=True",
+        "status": "PASS"
+       },
+       {
+        "name": "teleportation-interaction-reopen-deferred-cleanup",
+        "expected": "reopening across deferred Unity destruction keeps exactly one container and six distinct rows",
+        "observed": "containers=1",
+        "status": "PASS"
+       },
+       {
+        "name": "teleportation-interaction-native-text-control-0",
+        "expected": "exact visible native text control, original background and resources",
+        "observed": "{\"name\":\"Cast Greater Teleport\\nHedwirg, Wizard · 1 prepared\",\"sourceKey\":\"b78220bfcf6d25145a808aa1f1f7eee8/535ba77c-6fe4-4e1d-a12c-8bd6abb402ae/5a38c9ac8607890409fcb8f6342da6f4/1\",\"spellKind\":\"GreaterTeleport\",\"spellGuid\":\"73d19adfe18743e0a2a3a21abf4af5f3\",\"sourceKind\":\"Prepared\",\"bookGuid\":\"5a38c9ac8607890409fcb8f6342da6f4\",\"casterId\":\"535ba77c-6fe4-4e1d-a12c-8bd6abb402ae\",\"uses\":1,\"labelExact\":true,\"labelTruncated\":false,\"labelOverflowing\":false,\"nativeFont\":\"NexusSerif-Regular SDF\",\"buttonActive\":true,\"buttonInteractable\":true,\"nativeImageCount\":1,\"canonicalSpellImages\":0,\"nativeImageNames\":[\"spellbook_button\"],\"nativeImagesRetained\":true,\"nativeControlCount\":2,\"nativeControlsRetained\":true,\"contextAndResourcesRetained\":true}",
+        "status": "PASS"
+       },
+       {
+        "name": "teleportation-interaction-native-text-control-1",
+        "expected": "exact visible native text control, original background and resources",
+        "observed": "{\"name\":\"Cast Greater Teleport\\nHedwirg, Sorcerer · 7 seventh-level slots\",\"sourceKey\":\"b78220bfcf6d25145a808aa1f1f7eee8/535ba77c-6fe4-4e1d-a12c-8bd6abb402ae/b3db3766a4b605040b366265e2af0e50/1\",\"spellKind\":\"GreaterTeleport\",\"spellGuid\":\"73d19adfe18743e0a2a3a21abf4af5f3\",\"sourceKind\":\"Spontaneous\",\"bookGuid\":\"b3db3766a4b605040b366265e2af0e50\",\"casterId\":\"535ba77c-6fe4-4e1d-a12c-8bd6abb402ae\",\"uses\":7,\"labelExact\":true,\"labelTruncated\":false,\"labelOverflowing\":false,\"nativeFont\":\"NexusSerif-Regular SDF\",\"buttonActive\":true,\"buttonInteractable\":true,\"nativeImageCount\":1,\"canonicalSpellImages\":0,\"nativeImageNames\":[\"spellbook_button\"],\"nativeImagesRetained\":true,\"nativeControlCount\":2,\"nativeControlsRetained\":true,\"contextAndResourcesRetained\":true}",
+        "status": "PASS"
+       },
+       {
+        "name": "teleportation-interaction-native-text-control-2",
+        "expected": "exact visible native text control, original background and resources",
+        "observed": "{\"name\":\"Cast Greater Teleport\\nLinzi · 1 prepared\",\"sourceKey\":\"b78220bfcf6d25145a808aa1f1f7eee8/1a6be110-384b-4ae3-bf19-629ca6be4cf5/5a38c9ac8607890409fcb8f6342da6f4/1\",\"spellKind\":\"GreaterTeleport\",\"spellGuid\":\"73d19adfe18743e0a2a3a21abf4af5f3\",\"sourceKind\":\"Prepared\",\"bookGuid\":\"5a38c9ac8607890409fcb8f6342da6f4\",\"casterId\":\"1a6be110-384b-4ae3-bf19-629ca6be4cf5\",\"uses\":1,\"labelExact\":true,\"labelTruncated\":false,\"labelOverflowing\":false,\"nativeFont\":\"NexusSerif-Regular SDF\",\"buttonActive\":true,\"buttonInteractable\":true,\"nativeImageCount\":1,\"canonicalSpellImages\":0,\"nativeImageNames\":[\"spellbook_button\"],\"nativeImagesRetained\":true,\"nativeControlCount\":2,\"nativeControlsRetained\":true,\"contextAndResourcesRetained\":true}",
+        "status": "PASS"
+       },
+       {
+        "name": "teleportation-interaction-native-text-control-3",
+        "expected": "exact visible native text control, original background and resources",
+        "observed": "{\"name\":\"Cast Teleport\\nHedwirg, Wizard · 2 prepared\",\"sourceKey\":\"b78220bfcf6d25145a808aa1f1f7eee8/535ba77c-6fe4-4e1d-a12c-8bd6abb402ae/5a38c9ac8607890409fcb8f6342da6f4/2\",\"spellKind\":\"Teleport\",\"spellGuid\":\"82e3fb1dce1647b58d3b7169c8520af0\",\"sourceKind\":\"Prepared\",\"bookGuid\":\"5a38c9ac8607890409fcb8f6342da6f4\",\"casterId\":\"535ba77c-6fe4-4e1d-a12c-8bd6abb402ae\",\"uses\":2,\"labelExact\":true,\"labelTruncated\":false,\"labelOverflowing\":false,\"nativeFont\":\"NexusSerif-Regular SDF\",\"buttonActive\":true,\"buttonInteractable\":true,\"nativeImageCount\":1,\"canonicalSpellImages\":0,\"nativeImageNames\":[\"spellbook_button\"],\"nativeImagesRetained\":true,\"nativeControlCount\":2,\"nativeControlsRetained\":true,\"contextAndResourcesRetained\":true}",
+        "status": "PASS"
+       },
+       {
+        "name": "teleportation-interaction-native-text-control-4",
+        "expected": "exact visible native text control, original background and resources",
+        "observed": "{\"name\":\"Cast Teleport\\nHedwirg, Sorcerer · 8 fifth-level slots\",\"sourceKey\":\"b78220bfcf6d25145a808aa1f1f7eee8/535ba77c-6fe4-4e1d-a12c-8bd6abb402ae/b3db3766a4b605040b366265e2af0e50/2\",\"spellKind\":\"Teleport\",\"spellGuid\":\"82e3fb1dce1647b58d3b7169c8520af0\",\"sourceKind\":\"Spontaneous\",\"bookGuid\":\"b3db3766a4b605040b366265e2af0e50\",\"casterId\":\"535ba77c-6fe4-4e1d-a12c-8bd6abb402ae\",\"uses\":8,\"labelExact\":true,\"labelTruncated\":false,\"labelOverflowing\":false,\"nativeFont\":\"NexusSerif-Regular SDF\",\"buttonActive\":true,\"buttonInteractable\":true,\"nativeImageCount\":1,\"canonicalSpellImages\":0,\"nativeImageNames\":[\"spellbook_button\"],\"nativeImagesRetained\":true,\"nativeControlCount\":2,\"nativeControlsRetained\":true,\"contextAndResourcesRetained\":true}",
+        "status": "PASS"
+       },
+       {
+        "name": "teleportation-interaction-native-text-control-5",
+        "expected": "exact visible native text control, original background and resources",
+        "observed": "{\"name\":\"Cast Teleport\\nLinzi · 2 prepared\",\"sourceKey\":\"b78220bfcf6d25145a808aa1f1f7eee8/1a6be110-384b-4ae3-bf19-629ca6be4cf5/5a38c9ac8607890409fcb8f6342da6f4/2\",\"spellKind\":\"Teleport\",\"spellGuid\":\"82e3fb1dce1647b58d3b7169c8520af0\",\"sourceKind\":\"Prepared\",\"bookGuid\":\"5a38c9ac8607890409fcb8f6342da6f4\",\"casterId\":\"1a6be110-384b-4ae3-bf19-629ca6be4cf5\",\"uses\":2,\"labelExact\":true,\"labelTruncated\":false,\"labelOverflowing\":false,\"nativeFont\":\"NexusSerif-Regular SDF\",\"buttonActive\":true,\"buttonInteractable\":true,\"nativeImageCount\":1,\"canonicalSpellImages\":0,\"nativeImageNames\":[\"spellbook_button\"],\"nativeImagesRetained\":true,\"nativeControlCount\":2,\"nativeControlsRetained\":true,\"contextAndResourcesRetained\":true}",
+        "status": "PASS"
+       },
+       {
+        "name": "teleportation-interaction-native-text-context",
+        "expected": "all six real text controls captured with unchanged original context/resources",
+        "observed": "retained=True",
+        "status": "PASS"
+       },
+       {
+        "name": "teleportation-interaction-native-text-exceptions",
+        "expected": "no UI exceptions during native control capture",
+        "observed": "count=0",
+        "status": "PASS"
+       },
+       {
+        "name": "teleportation-interaction-augmented-escape",
+        "expected": "native Escape removes spell rows without spending or starting travel",
+        "observed": "visible=False",
+        "status": "PASS"
+       },
+       {
+        "name": "teleportation-interaction-unvisited-native-panel",
+        "expected": "unvisited point retains native interaction with no magical row or confirmation",
+        "observed": "rows=0",
+        "status": "PASS"
+       },
+       {
+        "name": "teleportation-interaction-current-point-native-path",
+        "expected": "current empty crossroads retains native no-dialog path without a no-op spell action",
+        "observed": "visible=False",
+        "status": "PASS"
+       },
+       {
+        "name": "teleportation-interaction-escape-confirmation-stable",
+        "expected": "selected source confirmation remains pending without spending across frames",
+        "observed": "state=Pending",
+        "status": "PASS"
+       },
+       {
+        "name": "teleportation-interaction-escape",
+        "expected": "dismissal/invalidity cancels only the owned request, spends nothing and starts no route",
+        "observed": "state=Cancelled",
+        "status": "PASS"
+       },
+       {
+        "name": "teleportation-interaction-force-close-confirmation-stable",
+        "expected": "selected source confirmation remains pending without spending across frames",
+        "observed": "state=Pending",
+        "status": "PASS"
+       },
+       {
+        "name": "teleportation-interaction-force-close",
+        "expected": "dismissal/invalidity cancels only the owned request, spends nothing and starts no route",
+        "observed": "state=Cancelled",
+        "status": "PASS"
+       },
+       {
+        "name": "teleportation-interaction-stale-destination-confirmation-stable",
+        "expected": "selected source confirmation remains pending without spending across frames",
+        "observed": "state=Pending",
+        "status": "PASS"
+       },
+       {
+        "name": "teleportation-interaction-stale-destination",
+        "expected": "dismissal/invalidity cancels only the owned request, spends nothing and starts no route",
+        "observed": "state=Cancelled",
+        "status": "PASS"
+       },
+       {
+        "name": "teleportation-interaction-replacement-dialog-confirmation-stable",
+        "expected": "selected source confirmation remains pending without spending across frames",
+        "observed": "state=Pending",
+        "status": "PASS"
+       },
+       {
+        "name": "teleportation-interaction-native-overlap-refused",
+        "expected": "native HandleOpen refuses a second dialog while the spell confirmation is shown",
+        "observed": "state=Pending",
+        "status": "PASS"
+       },
+       {
+        "name": "teleportation-interaction-replacement-dialog",
+        "expected": "dismissal/invalidity cancels only the owned request, spends nothing and starts no route",
+        "observed": "state=Cancelled",
+        "status": "PASS"
+       },
+       {
+        "name": "teleportation-interaction-confirmation-rule-top-pivot",
+        "expected": "a divider on a top-pivot label is centered at the requested label-local Y",
+        "observed": "expected=-200;actual=-200",
+        "status": "PASS"
+       },
+       {
+        "name": "teleportation-interaction-confirmation-section-rules",
+        "expected": "the rendered confirmation carries exactly one restrained rule between each factual group, inset from the label edges and non-interactive",
+        "observed": "rules=3;sections=4;label=<font=\"Saber_Dist32\"><color=#983F1D><size=140%>C</size></color></font>ast Teleport?{NL}{NL}Caster: Hedwirg, Wizard{NL}Destination: Selected crossroads{NL}Available: 2 prepared{NL}{NL}Seen casually · Overland visits 2{NL}{NL}On target 88%{NL}Off target 6%{NL}Badly off target 4%{NL}Mishap 2%{NL}Each mishap deals 1d10 damage to the whole party, including pets. Roll again.{NL}{NL}This consumes one prepared Teleport.{NL}",
+        "status": "PASS"
+       },
+       {
+        "name": "teleportation-interaction-confirmation-rule-placement",
+        "expected": "each rendered rule sits vertically between its adjacent confirmation groups, never on text",
+        "observed": "rules=3;placement=1:y=[-206.4,-204.4] in (-234,-181.9);2:y=[-280.6,-278.6] in (-308.4,-256.5);3:y=[-530.1,-528.1] in (-557.5,-505.7);",
+        "status": "PASS"
+       },
+       {
+        "name": "teleportation-interaction-confirmation-rules-cleaned-up",
+        "expected": "closing the confirmation removes every owned rule; an unrelated dialog shows its own text with no leftover decorations",
+        "observed": "unrelatedClean=True;unrelatedResult=No;unrelatedLabel=<font=\"Saber_Dist32\"><color=#983",
+        "status": "PASS"
+       },
+       {
+        "name": "teleportation-interaction-direct-blocked-by-unrelated-modal",
+        "expected": "with an unrelated modal shown, the GreaterTeleport row neither casts nor spends, the rows are withdrawn, and the modal's callback is undisturbed",
+        "observed": "cast=False;blockedResult=No;rowsRemaining=0",
+        "status": "PASS"
+       },
+       {
+        "name": "teleportation-interaction-direct-window-stays-under-unrelated-modal",
+        "expected": "a refused click leaves the destination window open, under the other dialog and after it",
+        "observed": "underDialog=True;afterDialog=True",
+        "status": "PASS"
+       },
+       {
+        "name": "teleportation-interaction-direct-selection-resumes-after-unrelated-modal",
+        "expected": "choosing the destination again offers the same row, a confirmed spell asks again, and nothing was spent",
+        "observed": "offered=True;confirmation=False",
+        "status": "PASS"
+       },
+       {
+        "name": "teleportation-interaction-confirmed-blocked-by-unrelated-modal",
+        "expected": "with an unrelated modal shown, the Teleport row neither casts nor spends, the rows are withdrawn, and the modal's callback is undisturbed",
+        "observed": "cast=False;blockedResult=No;rowsRemaining=0",
+        "status": "PASS"
+       },
+       {
+        "name": "teleportation-interaction-confirmed-window-stays-under-unrelated-modal",
+        "expected": "a refused click leaves the destination window open, under the other dialog and after it",
+        "observed": "underDialog=True;afterDialog=True",
+        "status": "PASS"
+       },
+       {
+        "name": "teleportation-interaction-confirmed-selection-resumes-after-unrelated-modal",
+        "expected": "choosing the destination again offers the same row, a confirmed spell asks again, and nothing was spent",
+        "observed": "offered=True;confirmation=True",
+        "status": "PASS"
+       },
+       {
+        "name": "teleportation-interaction-live-source-count",
+        "expected": "already-open row reads the current prepared use count after an actual native debit",
+        "observed": "before=2;after=1",
+        "status": "PASS"
+       },
+       {
+        "name": "teleportation-interaction-exhausted-row-removed",
+        "expected": "the exhausted source row disappears entirely while remaining real sources stay usable",
+        "observed": "rows=5",
+        "status": "PASS"
+       },
+       {
+        "name": "teleportation-interaction-augmented-travel-once",
+        "expected": "original native Travel button starts one route, without spell debit or recursive UI",
+        "observed": "startsDelta=1",
+        "status": "PASS"
+       },
+       {
+        "name": "teleportation-interaction-augmented-ordinary-arrival",
+        "expected": "native movement completes; intermediate/target counts increase once and origin count is unchanged",
+        "observed": "ledger=1|1|00afbe29e976df24db85cda2c4c67864:3|5a69648758f7d0d49afbe2a4ef61225e:1|b78220bfcf6d25145a808aa1f1f7eee8:3",
+        "status": "PASS"
+       },
+       {
+        "name": "teleportation-interaction-cast-after-frames",
+        "expected": "real native direct Cast after UI updates spends one slot and completes exact relocation raising exactly the native pawn-notification pair",
+        "observed": "state=Completed",
+        "status": "PASS"
+       },
+       {
+        "name": "teleportation-interaction-cast-duplicate-activation",
+        "expected": "re-activating the settled direct cast's original event (same frame and stale) spends nothing further, keeps the arrival, and starts no ordinary travel",
+        "observed": "unchanged=True;pending=False",
+        "status": "PASS"
+       },
+       {
+        "name": "teleportation-interaction-long-source-list",
+        "expected": "twelve distinct real rows use an on-screen native scroll viewport while keeping all native actions",
+        "observed": "rows=12;viewport=219.4709",
+        "status": "PASS"
+       },
+       {
+        "name": "teleportation-interaction-long-source-last-row-reachable",
+        "expected": "native ScrollRect reaches the final real source without another screen or duplicate actions",
+        "observed": "normalized=-2.32695E-07;lastCenter=(0.0, -74.2, 0.0)",
+        "status": "PASS"
+       },
+       {
+        "name": "teleportation-interaction-cleanup",
+        "expected": "exact original resource owners, map fields, ledger, time input, roster and UI restored before save sentinel closes",
+        "observed": "restored=True",
+        "status": "PASS"
+       }
+      ]
+     }
     }
    ],
-   "runnerRestoration": {
-    "verified": true,
-    "disposition": "verified",
-    "liveBefore": "A6FCDD54E5E69AD4690D16FBAE079AE326B69636339F19C82DDC207B60A14FAA",
-    "liveAfter": "5A768CFE3C776F351212B0BA9ED4BFFDA4F10366FD5CD30569F4258BEE5B644F",
-    "ummVerified": true,
-    "newSavesMovedAway": 0,
-    "automationSavePutBack": false,
-    "savesUnchanged": true,
-    "installedMatchesPreRun": true
-   },
-   "laptopAroundTheRun": {
-    "savesAndHashesBefore": "2027-01-02T07:00:49.4316943Z",
-    "registryBefore": "2027-01-02T07:01:53.7008114Z",
-    "bothAfter": "2027-01-02T07:16:20.3987325Z",
-    "saves": 118,
-    "savesDifferent": [],
-    "registryValues": 84,
-    "registryDifferent": {
-     "KingdomDifficulty_h4200925179": [
-      "1",
-      "3"
-     ],
-     "unity.player_session_count_h922449978": [
-      "6028",
-      "6029"
-     ],
-     "unity.player_sessionid_h1351336811": [
-      "6433744679688053300",
-      "3381710772147012850"
-     ]
+   "kmtestRun": 53298030415,
+   "gameVersion": "2.1.7b",
+   "scenarioSeconds": 207,
+   "loadedDllSha256": "b11a1a6c7e2f89720be854f59056ae82f0fd5e58132a6d3ffc9645a9e07f5992",
+   "request": {
+    "scenario": "disposable-teleportation-interaction",
+    "parameters": {
+     "saveName": "KMG_AUTOMATION_WORKING"
     },
-    "changesSeenInBetween": [
-     {
-      "seenAt": "2027-01-02T07:12:11.2217182Z",
-      "gameRunning": true,
-      "name": "unity.player_session_count_h922449978",
-      "from": "6028",
-      "to": "6029"
-     },
-     {
-      "seenAt": "2027-01-02T07:12:11.2217182Z",
-      "gameRunning": true,
-      "name": "unity.player_sessionid_h1351336811",
-      "from": "6433744679688053300",
-      "to": "3381710772147012850"
-     },
-     {
-      "seenAt": "2027-01-02T07:15:15.7675664Z",
-      "gameRunning": true,
-      "name": "KingdomDifficulty_h4200925179",
-      "from": "1",
-      "to": "3"
-     }
+    "gameArguments": [
+     "locale=enGB"
     ]
+   },
+   "fixtureSavesOfTheSession": {
+    "Manual_298_KMG_AUTOMATION_BASELINE.zks": "cc7cbb0d08581873ed0ad2a6ac8ebd16a95333b5665cd74dcd0c538e16119c07",
+    "Manual_299_KMG_AUTOMATION_WORKING.zks": "650bc9768cf46d419e0d9e6a1793c46493d82dadf1d3498773a8496c1f975850"
+   },
+   "clicksUnderAnotherMessage": [
+    {
+     "step": "direct-click-under-unrelated-modal",
+     "spell": "GreaterTeleport",
+     "chosen": {
+      "key": "b78220bfcf6d25145a808aa1f1f7eee8/535ba77c-6fe4-4e1d-a12c-8bd6abb402ae/b3db3766a4b605040b366265e2af0e50/1",
+      "destination": "b78220bfcf6d25145a808aa1f1f7eee8",
+      "destinationName": "Location_CH04Crossing40",
+      "origin": "5a69648758f7d0d49afbe2a4ef61225e",
+      "source": "Spontaneous",
+      "caster": "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+      "casterName": "Hedwirg",
+      "book": "b3db3766a4b605040b366265e2af0e50"
+     },
+     "offeredAgainKey": "b78220bfcf6d25145a808aa1f1f7eee8/535ba77c-6fe4-4e1d-a12c-8bd6abb402ae/b3db3766a4b605040b366265e2af0e50/1",
+     "atStart": {
+      "shown": true,
+      "alpha": 1.0,
+      "rows": 1,
+      "otherDialog": false,
+      "pending": false,
+      "slots": "1e0e6113af63996d2dfa45b291fff90ad27f6b0ca7fd2547f04f4bb4964565b6"
+     },
+     "atClick": {
+      "shown": true,
+      "alpha": 1.0,
+      "rows": 0,
+      "otherDialog": true,
+      "pending": false,
+      "slots": "1e0e6113af63996d2dfa45b291fff90ad27f6b0ca7fd2547f04f4bb4964565b6"
+     },
+     "underDialog": {
+      "shown": true,
+      "alpha": 1.0,
+      "rows": 0,
+      "otherDialog": true,
+      "pending": false,
+      "slots": "1e0e6113af63996d2dfa45b291fff90ad27f6b0ca7fd2547f04f4bb4964565b6"
+     },
+     "afterDialog": {
+      "shown": true,
+      "alpha": 1.0,
+      "rows": 0,
+      "otherDialog": false,
+      "pending": false,
+      "slots": "1e0e6113af63996d2dfa45b291fff90ad27f6b0ca7fd2547f04f4bb4964565b6"
+     },
+     "offeredAgain": true,
+     "confirmationAgain": false,
+     "slotsBefore": "1e0e6113af63996d2dfa45b291fff90ad27f6b0ca7fd2547f04f4bb4964565b6",
+     "slotsAfter": "1e0e6113af63996d2dfa45b291fff90ad27f6b0ca7fd2547f04f4bb4964565b6"
+    },
+    {
+     "step": "confirmed-click-under-unrelated-modal",
+     "spell": "Teleport",
+     "chosen": {
+      "key": "b78220bfcf6d25145a808aa1f1f7eee8/535ba77c-6fe4-4e1d-a12c-8bd6abb402ae/5a38c9ac8607890409fcb8f6342da6f4/2",
+      "destination": "b78220bfcf6d25145a808aa1f1f7eee8",
+      "destinationName": "Location_CH04Crossing40",
+      "origin": "5a69648758f7d0d49afbe2a4ef61225e",
+      "source": "Prepared",
+      "caster": "535ba77c-6fe4-4e1d-a12c-8bd6abb402ae",
+      "casterName": "Hedwirg",
+      "book": "5a38c9ac8607890409fcb8f6342da6f4"
+     },
+     "offeredAgainKey": "b78220bfcf6d25145a808aa1f1f7eee8/535ba77c-6fe4-4e1d-a12c-8bd6abb402ae/5a38c9ac8607890409fcb8f6342da6f4/2",
+     "atStart": {
+      "shown": true,
+      "alpha": 1.0,
+      "rows": 1,
+      "otherDialog": false,
+      "pending": false,
+      "slots": "1e0e6113af63996d2dfa45b291fff90ad27f6b0ca7fd2547f04f4bb4964565b6"
+     },
+     "atClick": {
+      "shown": true,
+      "alpha": 1.0,
+      "rows": 0,
+      "otherDialog": true,
+      "pending": false,
+      "slots": "1e0e6113af63996d2dfa45b291fff90ad27f6b0ca7fd2547f04f4bb4964565b6"
+     },
+     "underDialog": {
+      "shown": true,
+      "alpha": 1.0,
+      "rows": 0,
+      "otherDialog": true,
+      "pending": false,
+      "slots": "1e0e6113af63996d2dfa45b291fff90ad27f6b0ca7fd2547f04f4bb4964565b6"
+     },
+     "afterDialog": {
+      "shown": true,
+      "alpha": 1.0,
+      "rows": 0,
+      "otherDialog": false,
+      "pending": false,
+      "slots": "1e0e6113af63996d2dfa45b291fff90ad27f6b0ca7fd2547f04f4bb4964565b6"
+     },
+     "offeredAgain": true,
+     "confirmationAgain": true,
+     "slotsBefore": "1e0e6113af63996d2dfa45b291fff90ad27f6b0ca7fd2547f04f4bb4964565b6",
+     "slotsAfter": "1e0e6113af63996d2dfa45b291fff90ad27f6b0ca7fd2547f04f4bb4964565b6"
+    }
+   ],
+   "testModSource": {
+    "sourceCommit": "29233953c31317cee2dfdfe1e59d75f1df1fa761",
+    "sourceTree": "a2490c363c27c702b18e654a580e814665d77c65",
+    "kmtestRun": "53298030415",
+    "dllSha256": "aa8dd3b156588b8e8f53b5f60aa17c0ff59918e78053776fcfd3450061ef8a9f",
+    "sameSourceBuiltOnDataSha256": "1e6ea9458c4eb2eb10606d4a15c9c6011ca480aeeaa8beb8fa39ac82cf97bbd8",
+    "identicalBytes": false,
+    "decompiledLines": 152272,
+    "differingLines": [
+     "here: from = default(Vector3);",
+     "here: to = default(Vector3);",
+     "here: start22 = default(Vector3);"
+    ],
+    "note": "The laptop has a newer C# compiler than DATA. Decompiled, both builds have the same program text except for the lines listed, which the compilers add themselves."
    }
   }
  },
- "recorder": "Read-only, over ssh: names, sizes and SHA-256 of every save and all registry values of the game on the laptop in full before and after each game, the values, and the names and sizes of the saves, about once a minute. The registry before a run is the last reading before the game of that run started, after the job before it had ended and put back its own changes."
+ "sameInBothRuns": {
+  "session": "s11d-teleport",
+  "machine": "old laptop (HOWARD-LAPTOP)",
+  "loader": "umm-0.32.4",
+  "gameVersion": "2.1.7b",
+  "request": {
+   "scenario": "disposable-teleportation-interaction",
+   "parameters": {
+    "saveName": "KMG_AUTOMATION_WORKING"
+   },
+   "gameArguments": [
+    "locale=enGB"
+   ]
+  },
+  "fixtureSavesOfTheSession": {
+   "Manual_298_KMG_AUTOMATION_BASELINE.zks": "cc7cbb0d08581873ed0ad2a6ac8ebd16a95333b5665cd74dcd0c538e16119c07",
+   "Manual_299_KMG_AUTOMATION_WORKING.zks": "650bc9768cf46d419e0d9e6a1793c46493d82dadf1d3498773a8496c1f975850"
+  },
+  "modsExceptTheTestedOne": {
+   "BagOfTricks": {
+    "version": "1.16.4",
+    "dllSha256": "d03626594ece0f339aeef03ec7259684af7ddeb8b2edf41936f144848059a0e6"
+   },
+   "CallOfTheWild": {
+    "version": "1.14.4c-2.1",
+    "dllSha256": "4ebf8e1ed3e66ffed72ea33ea325595629423dacd5bffa23e3c9109144b26915"
+   },
+   "CheatMenu": {
+    "version": "1.2.3",
+    "dllSha256": "7d659eb092073ab9e059414f8bfbdfe46991cede56b394f58f7ea2bcc1ff0845"
+   },
+   "CraftMagicItems": {
+    "version": "2.1.0",
+    "dllSha256": "4ae2da61470350b31beef162717a604c9ccd322f66193917944ea4a9596e392d"
+   },
+   "RacesUnleashed": {
+    "version": "1.0.11",
+    "dllSha256": "6d18168cb90ffe60931addc8ee11e42b3ef647ef0e6d4b7ce8980d44659f4cb0"
+   },
+   "TweakOrTreat": {
+    "version": "1.1.0",
+    "dllSha256": "a518324e15632aba46d6c467b156a31e9afd282e9827dee3e79ad14673852b92"
+   },
+   "ZFavoredClass": {
+    "version": "1.3.1",
+    "dllSha256": "dcd3adf98d1a04c30d772381e7c56ce4beff35a98bcea165aff206a2f0aac26c"
+   },
+   "KmgLoaderCompatHarness": {
+    "dllSha256": "aa8dd3b156588b8e8f53b5f60aa17c0ff59918e78053776fcfd3450061ef8a9f"
+   }
+  }
+ },
+ "slots": "Values named slots are SHA-256 of the full list of spell levels, prepared spells and uses of all three caster books of the test, in order.",
+ "earlierGuardedRuns": {
+  "runs": {
+   "before": {
+    "what": "The released order (v0.0.223) with the new checks.",
+    "kmtestRun": "53271371333",
+    "machine": "old laptop (HOWARD-LAPTOP)",
+    "commit": "230ead4e6e429e0b4928f323a09210dccf133906",
+    "result": "test-failed",
+    "reason": "2 of 49 assertions failed: teleportation-interaction-direct-window-stays-under-unrelated-modal, teleportation-interaction-confirmed-window-stays-under-unrelated-modal",
+    "seconds": 211,
+    "started": "2027-01-02T09:11:03.0483300Z",
+    "candidateSha256": "45DEC3E43BFE440AA28F713CDBA0625D15CABC67A7BB446C85C5BECDEA0CFD9A",
+    "loadedModVersion": "0.0.223",
+    "gitCommitInTheRunningMod": "230ead4e6e429e0b4928f323a09210dccf133906",
+    "gameVersion": "2.1.7b",
+    "runtimeResultSha256": "2c543bd2f533dd89c503596bae21b4f9e4451a690a2ec30f12069d448ff5585a",
+    "assertions": {
+     "total": 49,
+     "failed": [
+      "teleportation-interaction-direct-window-stays-under-unrelated-modal",
+      "teleportation-interaction-confirmed-window-stays-under-unrelated-modal"
+     ],
+     "names": [
+      "teleportation-interaction-vanilla-no-source",
+      "teleportation-interaction-vanilla-visible",
+      "teleportation-interaction-native-escape",
+      "teleportation-interaction-vanilla-travel-once",
+      "teleportation-interaction-vanilla-ordinary-arrival",
+      "teleportation-interaction-augmented-visible",
+      "teleportation-interaction-native-actions-retained",
+      "teleportation-interaction-reopen-viewport-stable",
+      "teleportation-interaction-reopen-camera-setting-restored",
+      "teleportation-interaction-reopen-deferred-cleanup",
+      "teleportation-interaction-native-text-control-0",
+      "teleportation-interaction-native-text-control-1",
+      "teleportation-interaction-native-text-control-2",
+      "teleportation-interaction-native-text-control-3",
+      "teleportation-interaction-native-text-control-4",
+      "teleportation-interaction-native-text-control-5",
+      "teleportation-interaction-native-text-context",
+      "teleportation-interaction-native-text-exceptions",
+      "teleportation-interaction-augmented-escape",
+      "teleportation-interaction-unvisited-native-panel",
+      "teleportation-interaction-current-point-native-path",
+      "teleportation-interaction-escape-confirmation-stable",
+      "teleportation-interaction-escape",
+      "teleportation-interaction-force-close-confirmation-stable",
+      "teleportation-interaction-force-close",
+      "teleportation-interaction-stale-destination-confirmation-stable",
+      "teleportation-interaction-stale-destination",
+      "teleportation-interaction-replacement-dialog-confirmation-stable",
+      "teleportation-interaction-native-overlap-refused",
+      "teleportation-interaction-replacement-dialog",
+      "teleportation-interaction-confirmation-rule-top-pivot",
+      "teleportation-interaction-confirmation-section-rules",
+      "teleportation-interaction-confirmation-rule-placement",
+      "teleportation-interaction-confirmation-rules-cleaned-up",
+      "teleportation-interaction-direct-blocked-by-unrelated-modal",
+      "teleportation-interaction-direct-window-stays-under-unrelated-modal",
+      "teleportation-interaction-direct-selection-resumes-after-unrelated-modal",
+      "teleportation-interaction-confirmed-blocked-by-unrelated-modal",
+      "teleportation-interaction-confirmed-window-stays-under-unrelated-modal",
+      "teleportation-interaction-confirmed-selection-resumes-after-unrelated-modal",
+      "teleportation-interaction-live-source-count",
+      "teleportation-interaction-exhausted-row-removed",
+      "teleportation-interaction-augmented-travel-once",
+      "teleportation-interaction-augmented-ordinary-arrival",
+      "teleportation-interaction-cast-after-frames",
+      "teleportation-interaction-cast-duplicate-activation",
+      "teleportation-interaction-long-source-list",
+      "teleportation-interaction-long-source-last-row-reachable",
+      "teleportation-interaction-cleanup"
+     ]
+    },
+    "clickUnderAnotherMessage": [
+     {
+      "name": "teleportation-interaction-direct-blocked-by-unrelated-modal",
+      "status": "PASS",
+      "expected": "with an unrelated modal shown, the GreaterTeleport row neither casts nor spends, the rows are withdrawn, and the modal's callback is undisturbed",
+      "observed": "cast=False;blockedResult=No;rowsRemaining=0"
+     },
+     {
+      "name": "teleportation-interaction-direct-window-stays-under-unrelated-modal",
+      "status": "FAIL",
+      "expected": "a refused click leaves the destination window open, under the other dialog and after it",
+      "observed": "underDialog=False;afterDialog=False"
+     },
+     {
+      "name": "teleportation-interaction-direct-selection-resumes-after-unrelated-modal",
+      "status": "PASS",
+      "expected": "choosing the destination again offers the same row, a confirmed spell asks again, and nothing was spent",
+      "observed": "offered=True;confirmation=False"
+     },
+     {
+      "name": "teleportation-interaction-confirmed-blocked-by-unrelated-modal",
+      "status": "PASS",
+      "expected": "with an unrelated modal shown, the Teleport row neither casts nor spends, the rows are withdrawn, and the modal's callback is undisturbed",
+      "observed": "cast=False;blockedResult=No;rowsRemaining=0"
+     },
+     {
+      "name": "teleportation-interaction-confirmed-window-stays-under-unrelated-modal",
+      "status": "FAIL",
+      "expected": "a refused click leaves the destination window open, under the other dialog and after it",
+      "observed": "underDialog=False;afterDialog=False"
+     },
+     {
+      "name": "teleportation-interaction-confirmed-selection-resumes-after-unrelated-modal",
+      "status": "PASS",
+      "expected": "choosing the destination again offers the same row, a confirmed spell asks again, and nothing was spent",
+      "observed": "offered=True;confirmation=True"
+     }
+    ],
+    "runnerRestoration": {
+     "verified": true,
+     "disposition": "verified",
+     "liveBefore": "A6FCDD54E5E69AD4690D16FBAE079AE326B69636339F19C82DDC207B60A14FAA",
+     "liveAfter": "AFF8DA189E400258FF439AD54DF2BE0605FFEEF6F857A7BEB0C92FB5469E09E4",
+     "ummVerified": true,
+     "newSavesMovedAway": 0,
+     "automationSavePutBack": false,
+     "savesUnchanged": true,
+     "installedMatchesPreRun": true
+    },
+    "laptopAroundTheRun": {
+     "savesAndHashesBefore": "2027-01-02T09:00:30.1960570Z",
+     "registryBefore": "2027-01-02T09:00:27.3132648Z",
+     "bothAfter": "2027-01-02T09:14:54.8197515Z",
+     "saves": 118,
+     "savesDifferent": [],
+     "registryValues": 84,
+     "registryDifferent": {
+      "unity.player_session_count_h922449978": [
+       "6029",
+       "6030"
+      ],
+      "unity.player_sessionid_h1351336811": [
+       "3381710772147012850",
+       "3116611235796033667"
+      ]
+     },
+     "changesSeenInBetween": [
+      {
+       "seenAt": "2027-01-02T09:11:47.5567720Z",
+       "gameRunning": true,
+       "name": "unity.player_session_count_h922449978",
+       "from": "6029",
+       "to": "6030"
+      },
+      {
+       "seenAt": "2027-01-02T09:11:47.5567720Z",
+       "gameRunning": true,
+       "name": "unity.player_sessionid_h1351336811",
+       "from": "3381710772147012850",
+       "to": "3116611235796033667"
+      },
+      {
+       "seenAt": "2027-01-02T09:12:48.5075616Z",
+       "gameRunning": true,
+       "name": "KingdomDifficulty_h4200925179",
+       "from": "3",
+       "to": "1"
+      },
+      {
+       "seenAt": "2027-01-02T09:13:49.3978213Z",
+       "gameRunning": true,
+       "name": "KingdomDifficulty_h4200925179",
+       "from": "1",
+       "to": "3"
+      }
+     ]
+    },
+    "modFolder": {
+     "beforeTheRun": {
+      "files": 138,
+      "sha256": "A6FCDD54E5E69AD4690D16FBAE079AE326B69636339F19C82DDC207B60A14FAA"
+     },
+     "afterTheScenarioWithTheTestBuild": {
+      "files": 491,
+      "sha256": "AFF8DA189E400258FF439AD54DF2BE0605FFEEF6F857A7BEB0C92FB5469E09E4"
+     },
+     "afterRestoring": {
+      "files": 138,
+      "sha256": "A6FCDD54E5E69AD4690D16FBAE079AE326B69636339F19C82DDC207B60A14FAA"
+     }
+    }
+   },
+   "after": {
+    "what": "This branch: everything that can refuse is asked first.",
+    "kmtestRun": "53259781686",
+    "machine": "old laptop (HOWARD-LAPTOP)",
+    "commit": "281916ee5b9dcee6009276de0dc5dea1d2aa37c6",
+    "result": "pass",
+    "reason": "all 49 assertions passed",
+    "seconds": 212,
+    "started": "2027-01-02T07:12:08.0425932Z",
+    "candidateSha256": "F7C23E6623C55D840CC45901E1908EE5EBF73C2559C53A2AD52AE7050937A9FA",
+    "loadedModVersion": "0.0.223",
+    "gitCommitInTheRunningMod": "281916ee5b9dcee6009276de0dc5dea1d2aa37c6",
+    "gameVersion": "2.1.7b",
+    "runtimeResultSha256": "f27524ade17c84f4af7538e7a497aea676077403b060bd3a5ff8207956d8d87e",
+    "assertions": {
+     "total": 49,
+     "failed": [],
+     "names": [
+      "teleportation-interaction-vanilla-no-source",
+      "teleportation-interaction-vanilla-visible",
+      "teleportation-interaction-native-escape",
+      "teleportation-interaction-vanilla-travel-once",
+      "teleportation-interaction-vanilla-ordinary-arrival",
+      "teleportation-interaction-augmented-visible",
+      "teleportation-interaction-native-actions-retained",
+      "teleportation-interaction-reopen-viewport-stable",
+      "teleportation-interaction-reopen-camera-setting-restored",
+      "teleportation-interaction-reopen-deferred-cleanup",
+      "teleportation-interaction-native-text-control-0",
+      "teleportation-interaction-native-text-control-1",
+      "teleportation-interaction-native-text-control-2",
+      "teleportation-interaction-native-text-control-3",
+      "teleportation-interaction-native-text-control-4",
+      "teleportation-interaction-native-text-control-5",
+      "teleportation-interaction-native-text-context",
+      "teleportation-interaction-native-text-exceptions",
+      "teleportation-interaction-augmented-escape",
+      "teleportation-interaction-unvisited-native-panel",
+      "teleportation-interaction-current-point-native-path",
+      "teleportation-interaction-escape-confirmation-stable",
+      "teleportation-interaction-escape",
+      "teleportation-interaction-force-close-confirmation-stable",
+      "teleportation-interaction-force-close",
+      "teleportation-interaction-stale-destination-confirmation-stable",
+      "teleportation-interaction-stale-destination",
+      "teleportation-interaction-replacement-dialog-confirmation-stable",
+      "teleportation-interaction-native-overlap-refused",
+      "teleportation-interaction-replacement-dialog",
+      "teleportation-interaction-confirmation-rule-top-pivot",
+      "teleportation-interaction-confirmation-section-rules",
+      "teleportation-interaction-confirmation-rule-placement",
+      "teleportation-interaction-confirmation-rules-cleaned-up",
+      "teleportation-interaction-direct-blocked-by-unrelated-modal",
+      "teleportation-interaction-direct-window-stays-under-unrelated-modal",
+      "teleportation-interaction-direct-selection-resumes-after-unrelated-modal",
+      "teleportation-interaction-confirmed-blocked-by-unrelated-modal",
+      "teleportation-interaction-confirmed-window-stays-under-unrelated-modal",
+      "teleportation-interaction-confirmed-selection-resumes-after-unrelated-modal",
+      "teleportation-interaction-live-source-count",
+      "teleportation-interaction-exhausted-row-removed",
+      "teleportation-interaction-augmented-travel-once",
+      "teleportation-interaction-augmented-ordinary-arrival",
+      "teleportation-interaction-cast-after-frames",
+      "teleportation-interaction-cast-duplicate-activation",
+      "teleportation-interaction-long-source-list",
+      "teleportation-interaction-long-source-last-row-reachable",
+      "teleportation-interaction-cleanup"
+     ]
+    },
+    "clickUnderAnotherMessage": [
+     {
+      "name": "teleportation-interaction-direct-blocked-by-unrelated-modal",
+      "status": "PASS",
+      "expected": "with an unrelated modal shown, the GreaterTeleport row neither casts nor spends, the rows are withdrawn, and the modal's callback is undisturbed",
+      "observed": "cast=False;blockedResult=No;rowsRemaining=0"
+     },
+     {
+      "name": "teleportation-interaction-direct-window-stays-under-unrelated-modal",
+      "status": "PASS",
+      "expected": "a refused click leaves the destination window open, under the other dialog and after it",
+      "observed": "underDialog=True;afterDialog=True"
+     },
+     {
+      "name": "teleportation-interaction-direct-selection-resumes-after-unrelated-modal",
+      "status": "PASS",
+      "expected": "choosing the destination again offers the same row, a confirmed spell asks again, and nothing was spent",
+      "observed": "offered=True;confirmation=False"
+     },
+     {
+      "name": "teleportation-interaction-confirmed-blocked-by-unrelated-modal",
+      "status": "PASS",
+      "expected": "with an unrelated modal shown, the Teleport row neither casts nor spends, the rows are withdrawn, and the modal's callback is undisturbed",
+      "observed": "cast=False;blockedResult=No;rowsRemaining=0"
+     },
+     {
+      "name": "teleportation-interaction-confirmed-window-stays-under-unrelated-modal",
+      "status": "PASS",
+      "expected": "a refused click leaves the destination window open, under the other dialog and after it",
+      "observed": "underDialog=True;afterDialog=True"
+     },
+     {
+      "name": "teleportation-interaction-confirmed-selection-resumes-after-unrelated-modal",
+      "status": "PASS",
+      "expected": "choosing the destination again offers the same row, a confirmed spell asks again, and nothing was spent",
+      "observed": "offered=True;confirmation=True"
+     }
+    ],
+    "runnerRestoration": {
+     "verified": true,
+     "disposition": "verified",
+     "liveBefore": "A6FCDD54E5E69AD4690D16FBAE079AE326B69636339F19C82DDC207B60A14FAA",
+     "liveAfter": "5A768CFE3C776F351212B0BA9ED4BFFDA4F10366FD5CD30569F4258BEE5B644F",
+     "ummVerified": true,
+     "newSavesMovedAway": 0,
+     "automationSavePutBack": false,
+     "savesUnchanged": true,
+     "installedMatchesPreRun": true
+    },
+    "laptopAroundTheRun": {
+     "savesAndHashesBefore": "2027-01-02T07:00:49.4316943Z",
+     "registryBefore": "2027-01-02T07:01:53.7008114Z",
+     "bothAfter": "2027-01-02T07:16:20.3987325Z",
+     "saves": 118,
+     "savesDifferent": [],
+     "registryValues": 84,
+     "registryDifferent": {
+      "KingdomDifficulty_h4200925179": [
+       "1",
+       "3"
+      ],
+      "unity.player_session_count_h922449978": [
+       "6028",
+       "6029"
+      ],
+      "unity.player_sessionid_h1351336811": [
+       "6433744679688053300",
+       "3381710772147012850"
+      ]
+     },
+     "changesSeenInBetween": [
+      {
+       "seenAt": "2027-01-02T07:12:11.2217182Z",
+       "gameRunning": true,
+       "name": "unity.player_session_count_h922449978",
+       "from": "6028",
+       "to": "6029"
+      },
+      {
+       "seenAt": "2027-01-02T07:12:11.2217182Z",
+       "gameRunning": true,
+       "name": "unity.player_sessionid_h1351336811",
+       "from": "6433744679688053300",
+       "to": "3381710772147012850"
+      },
+      {
+       "seenAt": "2027-01-02T07:15:15.7675664Z",
+       "gameRunning": true,
+       "name": "KingdomDifficulty_h4200925179",
+       "from": "1",
+       "to": "3"
+      }
+     ]
+    },
+    "modFolder": {
+     "beforeTheRun": {
+      "files": 138,
+      "sha256": "A6FCDD54E5E69AD4690D16FBAE079AE326B69636339F19C82DDC207B60A14FAA"
+     },
+     "afterTheScenarioWithTheTestBuild": {
+      "files": 491,
+      "sha256": "5A768CFE3C776F351212B0BA9ED4BFFDA4F10366FD5CD30569F4258BEE5B644F"
+     },
+     "afterRestoring": {
+      "files": 138,
+      "sha256": "A6FCDD54E5E69AD4690D16FBAE079AE326B69636339F19C82DDC207B60A14FAA"
+     }
+    }
+   }
+  },
+  "recorder": "Read-only, over ssh: names, sizes and SHA-256 of every save and all registry values of the game on the laptop in full before and after each game, the values, and the names and sizes of the saves, about once a minute. The registry before a run is the last reading before the game of that run started, after the job before it had ended and put back its own changes.",
+  "note": "Round 1, on the laptop's own installation. In runnerRestoration, liveBefore is the mod folder before the run, liveAfter the same folder after the scenario with the test build still in it, and the folder after restoring has the fingerprint of liveBefore."
+ }
 }
