@@ -520,6 +520,17 @@ namespace KmgLoaderCompatHarness
                     return unreadableClasses.Count == 0 ? StepStatus.Done : Fail(string.Join("; ", unreadableClasses.ToArray()));
                 }
 
+                case "kmgSavedForm":
+                {
+                    // "match" names the stage (setup, continue, loaded). Uses the game's own types only.
+                    string identity = StepIdentity(step);
+                    if (!probes.IsActive) probes.Begin(identity, new SavedFormProbe(step.Match));
+                    ProbeOutcome outcome = probes.Poll(identity);
+                    if (outcome == null) return StepStatus.Running;
+                    RecordProbe(outcome);
+                    return outcome.Passed ? StepStatus.Done : Fail(outcome.Failure);
+                }
+
                 case "kmgDeedLifecycle":
                 {
                     // "match" names the script (dodge, armed, bleeds, condition, fallingPetal, mountainSunder);
