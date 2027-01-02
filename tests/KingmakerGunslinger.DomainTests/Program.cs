@@ -2366,6 +2366,7 @@ namespace KingmakerGunslinger.DomainTests
             Case("weapon-visual-audit.variant-vocabulary", WeaponVisualMappingAuditTests.VariantVocabularyIsBoundedAndFamilySafe),
             Case("archetype-starter.precedence", ArchetypeFoundationTests.StartingFirearmPrecedence),
             Case("archetype-starter.exact-kind", ArchetypeFoundationTests.StartingFirearmExactKind),
+            Case("archetype-starter.choice-publication", ArchetypeFoundationTests.StartingFirearmPublication),
             Case("mission.starter-transition-matrix", MissionRegressionTests.StarterTransitionMatrix),
             Case("mission.starter-durable-receipt", MissionRegressionTests.StarterReceiptSurvivesItemAbsence),
             Case("mission.combat-log-publication", MissionRegressionTests.CombatLogPublicationAndFailureIsolation),

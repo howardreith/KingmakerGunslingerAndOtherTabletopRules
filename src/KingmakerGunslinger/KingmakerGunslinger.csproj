@@ -1125,6 +1125,7 @@
     <Compile Include="Gunsmithing\GunslingerStartingFirearmGrantTransaction.cs" />
     <Compile Include="Gunsmithing\GunslingerStartingFirearmResolver.cs" />
     <Compile Include="Gunsmithing\StartingFirearmPolicy.cs" />
+    <Compile Include="Gunsmithing\StartingFirearmChoice.cs" />
     <Compile Include="Gunsmithing\StartingFirearmGrantPolicy.cs" />
     <Compile Include="Gunsmithing\CraftBasicAmmunitionAbilityLogic.cs" />
     <Compile Include="Gunsmithing\CraftPaperCartridgesAbilityLogic.cs" />
