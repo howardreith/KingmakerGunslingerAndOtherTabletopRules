@@ -125,7 +125,8 @@ Changed after the first run of these sessions (candidate `2f49abfd6`, all FAIL),
   project to wait. The crafting mod never checks locks at delivery, and the copy arrived in the right hand with the right condition.
 - C25: one infused shot a round is this mod's own rule, so the test now lets a round pass between two infused shots.
 - C10-C12: when an order adds a project, the crafting mod's window draws one more line in the middle of a pass. Unity stops
-  that pass and the crafting mod logs it, for a player's click too. The test records it and no longer calls it a failure.
+  that pass and the crafting mod logs it. The test records it and no longer calls it a failure. This was written down as happening for a
+  player's click too, which is wrong: it comes only when the press is reported during the painting pass, as this test did (see `craftedMenuClicks`).
 - C27 with reforged guns: guns that the crafting mod made are counted with the gun they copy.
 - C08 without a crafting mod: the shape-change check left enemies without a body behind, and Cleave failed on them. They are now removed completely.
 - Gun Chemist, paired bombs: the target may fail or make its save, so the message may name the flash or the save.
@@ -174,19 +175,31 @@ sessions: `supplement-saved` and `crafted-saved`.
 
 | Rows | Check | Expected |
 | --- | --- | --- |
-| C16 | `craftedRestoreFailures` | Paid work fails and putting the source back fails too, for a gun in hand and for a bonded gun, also after the result was already in the bag. The message says where the source is now, or that it could not be put back. The price is returned or the project is kept, never both and never neither. Gold, slot, bond, project and index are read before, after the failure and after a retry or a cancellation; at the button the player presses again. |
+| C16 | `craftedRestoreFailures` | Paid work fails and putting the source back fails too, for a gun in hand and for a bonded gun, also after the result was already in the bag. The message says where the source is now, or that it could not be put back. The price is returned or the project is kept. If nobody can say which item counts, nothing is returned and the message says so. Gold, slot, bond, project and index are read before, after the failure and after a retry or a cancellation; at the button the player presses again. |
 | C10, C12 | `craftedEligibility` | Direct construction of a new named weapon, Advanced Rifle or Advanced Revolver delivers nothing and changes no gold, bag, slot or project, at once and by finished work. A new pistol and the upgrade of an owned Advanced Rifle still work. With a module off, its weapons are neither offered nor made (S: each module; O: Eastern Weapons). |
-| C05, C18 | `craftedIdentities` | A valid generated ID of a named weapon, also with the crafting mod's own Impact quality, keeps its ability and counts as owned. Damaged IDs (numbers, qualities, unrelated root) get neither, and the weapon in hand does not attach the ability. |
+| C05, C18 | `craftedIdentities` | A valid generated ID of a named weapon, also with the crafting mod's own Impact quality, keeps its ability and counts as owned. Damaged IDs (numbers, qualities, unrelated root) get neither, and a worn weapon with such an ID does not attach the ability. Where the crafting mod's own pattern hangs on the ID, the test makes the worn weapon itself. |
 | C04, C16 | `craftedMissingMembers` | With one member of the crafting mod missing or present twice, paid gun projects are not finished wrongly and can be cancelled for the price, new gun orders are refused before payment, and an ordinary longsword is still made. The same when the party arrives in the capital, the other event that gives time. |
 | C10, C11 | `craftedMenuClicks` (sessions `supplement-clicks`, `crafted-clicks`) | With real mouse-down and mouse-up events: ammunition, a timed order, and back to ordinary recipes. Each order costs its price once and arrives once, the pricing settings are as before after success, cancellation and failure. Pressing during the painting pass, as the earlier checks did, makes the recorded layout error also with an ordinary longsword; clicking does not. |
 | C15, C18 | `craftedNamedGuns` | A named weapon reforged into a pistol, a musket and a blunderbuss in the Supplement's window costs the previewed price once, is delivered once, keeps its name, note and ability, fires and reloads, and counts as owned. Reforging into a named weapon is refused without any change. |
 | C13, C17, C24 | `craftedPairSaveSetup`, `craftedPairSaveCheck` | Both loads are recorded immediately before the save: Flare in the main hand and lead in the off hand, and a second pair the other way round that nobody works on. They are the same after the restart and after the order finishes in the off hand. |
-| C17, C25, C26 | `craftedKeptSaveSetup`, `craftedKeptSaveCheck` | An infusion the Gun Chemist paid for keeps every field, its deadline, the uses and the round's allowance through a change of wielder and gear, an upgrade, a save and a restart. The chemist fires one gun, a Gunslinger who paid for nothing the other, each once and with the dice and bonuses that were paid for; a second shot delivers nothing. The order for one of two identical changed katanas finishes once, with the item that waited in it. |
+| C17, C25, C26 | `craftedKeptSaveSetup`, `craftedKeptSaveCheck` | Three infusions that the Gun Chemist pays for in one round, without getting uses back in between, count against the uses. One of them is fired in that round and takes the round's one infused shot. The record of the others keeps every field, its deadline and the uses through a change of wielder and gear, an upgrade, a save and a restart. The chemist fires one gun, a Gunslinger who paid for nothing the other, each once and with the dice and bonuses that were paid for; a second shot delivers nothing. The order for one of two identical changed katanas finishes once, with the item that waited in it. |
 | C08, C17 | `craftedKeptSaveCheck` | The saved Mountain-Sunder itself reaches three neighbors with Cleave and deals one packet of force damage a round. |
 | C14, C17 | `craftedKeptSaveSetup`, `craftedKeptSaveCheck` (S) | The slot of the saved pistol and of the saved katana in the open inventory shows the donor's picture before the save and after the restart. |
 | C23 | `craftedNextTurn` | In turn-based mode Boughkeeper's bonus lasts through the turns of others and is gone when the wielder's own next turn starts, for the original and its copies alike. |
 | C09 | `craftedNamedWeapons` (forms) | The bonus of each copy is present before a form that puts the weapon away, 0 in it, and present again after it. |
-| C27 | `fighterFirearmOrdnance` with changed guns | Trained and untrained damage of a modified gun with an infusion, a Flare cartridge or both differ as they do for an ordinary gun. |
+| C27 | `fighterFirearmOrdnance` with changed guns | Trained and untrained damage of a modified gun with an infusion, a Flare or Dragon's Breath cartridge or both differ as they do for an ordinary gun, also for an upgraded pistol that is Flaming. |
+
+Added after an independent check of the code and of this record, before the sessions that first run it (`8e38c5991`):
+
+| Rows | Check | Expected |
+| --- | --- | --- |
+| C05-C08, C12, C15, C18, C23 | `craftedFurtherChanges`, named weapons (sessions `supplement-operations`, `crafted-operations`) | In the crafting mod's own windows each of the five named weapons gets a quality, a new look, a new type (once Pistol, once Longsword) and one more quality. After every step it still counts as its original, and at the end it grants its ability once and keeps its text. Without the Supplement: two qualities one after the other. |
+| C16 | `craftedFurtherChanges`, bonded pistol in a chest | The upgrade is refused before payment and nothing changes. A look or type change called directly leaves everything as it was and returns the price. |
+| C16, C24 | `craftedFurtherChanges`, ritual | A ritual for another bonded pistol ends while the upgrade of the former one waits: the crafting mod cancels and refunds that upgrade once, and it does not come back. Another waiting upgrade stays. |
+| C15, C16 | `craftedFurtherChanges`, off hand (S) | A pistol in the off hand becomes a musket in the main hand, as when a player puts a musket into the off hand. If the handover fails before or after the musket arrives, both pistols are back in their hands and the price is returned. |
+| C16 | `craftedFurtherChanges`, unclear end (S) | With the question "is the bond clear" answered no by force, only the warning appears, nothing is returned and no success is reported. |
+| C04 | `craftedFurtherChanges`, panel | After an earlier order the ammunition panel does not count that order as its own. |
+| C24 | `craftedMissingMembers`, two rests at one hour | A waiting project is announced once. |
 
 Changed after laptop 53162223485 (`crafted-saved`, `9bf786055`, 1 of 2) and 53172562331 and 53182093803 (`crafted-failures`, `fe2e47635` and
 `f061d2a3b`, 2 and 4 of 5), before the next ones. All are mistakes in the tests:
@@ -429,9 +442,10 @@ Nothing here is a result for the final code, except five launches of S6. The rec
 
 Found through review round 2 and repaired in `3cdfd01da`, `9bf786055` and `10c434f3d`:
 
-- The two empty pistols of the pair test after a restart (R1-F10) were a defect of this mod, not of the save. The game removes a round's record when a
-  gun goes into a hand. This mod puts it back, but it read a list that the game renews once a frame, and the crafting mod makes the gun and puts it in
-  the hand in one frame. So an upgraded gun in a hand lost its round, and the old test read the same outdated list before the save. This mod now reads the live records.
+- The two empty pistols of the pair test after a restart (R1-F10) came from a defect of this mod, not from the save. The game removes a round's record
+  when a gun goes into a hand. This mod puts it back, but it read a list that the game renews once a frame. The old test loaded the pistols and put them in
+  the hands in one frame, and read the same outdated list before the save. The crafting mod also makes a gun and puts it in the hand in one frame; that an
+  upgraded gun in a hand lost its round that way follows from the code and was not observed before the repair. This mod now reads the live records.
 - A new named weapon or advanced firearm that is made without the menu is refused at the handover (R1-F4). Before, only changes of an existing item were checked there.
 - A named weapon may become a Pistol, Musket or Blunderbuss (R2-F1). Before, the finished gun was refused after the payment.
 - A damaged generated ID no longer counts as a named weapon (R1-F5).
@@ -439,9 +453,21 @@ Found through review round 2 and repaired in `3cdfd01da`, `9bf786055` and `10c43
 - If the crafting mod lacks a member that the guard needs, paid firearm projects wait and can be cancelled (R1-F6).
 - One failed ammunition order removed all of this mod's crafting entries until the next start (found by the new click check for R1-F9).
 
+Found by an independent check before review round 3 and repaired in `8e38c5991`:
+
+- A named weapon that had been reforged could not be upgraded any further in the Supplement's window. The window writes no description for a further
+  quality, and the key that names the original was lost with it. This mod hands the key on there (R2-F1).
+- A bonded weapon that was neither in the inventory nor in the stash could be paid for and was then reported as lost. It is refused before payment.
+- A project that a bonding ritual cancelled and refunded in the same pass came back. It stays cancelled.
+- An off-hand pistol could never become a two-handed weapon, because the game puts that into the main hand. It now does, and the main weapon goes to the inventory.
+- When nobody could say which of two items counts, the crafting mod still reported success. Now only the warning appears.
+- A failure of the ammunition panel was overlooked after an earlier order in the same game. One waiting project was announced once for each character that rested.
+
 ### Known limits
 
 - A damaged ID of a crafted item can hang the game inside the crafting mod's own pattern, in both mods, with or without this mod. Neither writes one itself.
 - A firearm that was dropped, saved, reloaded and picked up again may not be recognized by its project. Cancel the project for a refund.
 - The Supplement can turn a gun into any other weapon and back for the plain price of the new type. This change keeps that rule; it is the owner's decision.
 - v0.0.222 itself dropped a paid infusion during an upgrade. This version cannot bring back one that is already gone.
+- Boughkeeper's bonus ends by the game's clock. If it was won in real time just before the fight changed to turns, it may last one turn longer. The unmodified weapon does the same.
+- If an upgrade fails and the original does not fit back into its slot, it is in the inventory, no longer equipped. If it cannot be put back at all, only a message says so.
