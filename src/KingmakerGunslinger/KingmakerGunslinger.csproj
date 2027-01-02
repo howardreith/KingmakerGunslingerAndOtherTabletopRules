@@ -1500,6 +1500,14 @@
     <Compile Include="Feats\FirearmPointBlankMaster.cs" />
     <Compile Include="Feats\SnapShotFeat.cs" />
     <Compile Include="Feats\SwordAndPistol.cs" />
+    <Compile Include="Graveslinger\GhostbaneRules.cs" />
+    <Compile Include="Graveslinger\GhostbaneMark.cs" />
+    <Compile Include="Graveslinger\GhostbaneStock.cs" />
+    <Compile Include="Graveslinger\GhostbaneRuntime.cs" />
+    <Compile Include="Graveslinger\GhostbanePreparation.cs" />
+    <Compile Include="Graveslinger\GraveslingerPolicy.cs" />
+    <Compile Include="Graveslinger\GraveslingerCombat.cs" />
+    <Compile Include="Graveslinger\GraveslingerBlueprints.cs" />
     <Compile Include="Feats\SwordAndPistolPolicy.cs" />
     <Compile Include="Feats\FirearmNativeMonogramPolicy.cs" />
     <Compile Include="Feats\FirearmNativeMonogramPresentation.cs" />

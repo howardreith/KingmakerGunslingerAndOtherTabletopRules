@@ -16,7 +16,7 @@ At your first Gunslinger level you choose one battered firearm. It comes with 20
 
 | Class | Starting firearm |
 | --- | --- |
-| Gunslinger, Mysterious Stranger | your choice of pistol, musket or blunderbuss |
+| Gunslinger, Mysterious Stranger, Graveslinger | your choice of pistol, musket or blunderbuss |
 | Pistolero | pistol |
 | Musket Master | musket |
 | Gun Chemist | pistol |
@@ -178,6 +178,49 @@ this feat, the enemies you threaten with the melee weapon can't.
 **Example.** You hold a shortsword and a loaded pistol. A bandit stands beside you, and a guard with a glaive stands 10 feet away. You make a full attack and
 shoot an archer behind them. The guard gets an attack of opportunity. The bandit doesn't.
 
+## Graveslinger
+
+An archetype that hunts the restless dead. You choose it with your first Gunslinger level. It trades five things for its own.
+
+| Level | You gain | Instead of |
+| --- | --- | --- |
+| 1 | Ghostbane Shot | Deadeye |
+| 4 | Supernatural Awareness, with the feat Blind-Fight | the bonus feat of level 4. The later ones stay |
+| 7 | Ectoplasmic Anchor | Startling Shot |
+| 11 | Undead Hunter | Bleeding Wound |
+| 15 | Staggering Shot | Menacing Shot |
+
+### Ghostbane Bullets
+
+An ordinary bullet does nothing to an incorporeal creature, and a magic one does half damage. Your Ghostbane Bullets do full damage to incorporeal
+undead.
+
+1. **Prepare them.** Use Prepare Ghostbane Bullets outside combat, once between two rests. It turns Lead Balls into as many bullets as your Gunslinger
+   level + your Wisdom modifier, at least 1. You see the number before you confirm. It takes 10 minutes of game time and needs no powder.
+2. **Load them.** Turn on Use Ghostbane Bullets and reload. Each round also takes one Black Powder Charge, as usual. In a double-barreled firearm each
+   barrel keeps its own round, so you can have a Ghostbane Bullet in one and a Lead Ball in the other. The firearm's text says which.
+3. **Fire.** The bullet works in any shot at one target, including Fire Both Barrels, Dead Shot and a blunderbuss fired at one creature. A cone gets nothing.
+
+- **They last 24 hours,** in your bags, in the stash and in the barrel. Then they are Lead Balls again. A rest doesn't end them.
+- **Only the maker can use them.** Another Graveslinger can't load your bullets. Someone who fires a gun you loaded fires an ordinary bullet.
+- **Bullets of different makers or days** stay in separate stacks. The ones that end first are loaded first.
+- **If you retrain** and are no longer a Graveslinger, your bullets become Lead Balls. Retraining doesn't give you another preparation that day.
+- **If you are also a Gun Chemist,** your cartridges have an allowance of their own. One kind of round is turned on at a time.
+
+### Later levels
+
+- **Supernatural Awareness.** You have Blind-Fight, with or without grit. In turn-based combat, while you have at least 1 grit, you can act in a surprise
+  round that incorporeal undead begin. Other ambushes surprise you as anyone else.
+- **Ectoplasmic Anchor.** An incorporeal undead creature you hit with a Ghostbane Bullet must succeed at a Will save or become semicorporeal for 1 round.
+  The DC is 10 + half your Gunslinger level + your Wisdom modifier. Until then everyone's nonmagical attacks do half damage to it, and magic weapons, spells
+  and spell-like or supernatural abilities do full damage.
+- **Undead Hunter.** Your Ghostbane Bullets get +2 on attack and damage rolls and 2d6 more damage against all undead, also those with a body. If your gun is
+  already bane against the target, it gains nothing more.
+- **Staggering Shot.** A confirmed critical hit with a Ghostbane Bullet staggers an undead creature for 1 round. It gets no save.
+
+**Example.** You are a level 7 Graveslinger with Wisdom 16. You prepare 10 bullets from your 25 Lead Balls and keep 15. You hit a ghost for full damage,
+and it fails its save (DC 16). Your fighter's ordinary sword now does half damage to it instead of none, and your wizard's Scorching Ray does full damage.
+
 ## Gun Training and feats with five gun types
 
 Gun Training, Weapon Focus (and the feats after it) and Rapid Reload count for one exact type: a pistol choice does not cover the double-barreled
@@ -201,3 +244,6 @@ It works once. You can also leave it for later.
 | Signature Deed | Once per round, the chosen deed costs 1 less grit, if you have at least 1 | The same | No difference | Two Quick Clears as move actions in one round cost 1 grit |
 | Snap Shot | You threaten 5 feet with a ranged weapon you have Weapon Focus with | The same, for the weapon in your main hand | Kingmaker gives each character one threatening hand | A pistol in the off hand beside a sword makes no reaction shots |
 | Sword and Pistol | While fighting with two weapons, shots don't provoke from foes you threaten with the melee weapon | The same. It counts for the shots of a full attack | That is when Kingmaker applies two-weapon fighting | One single shot with a sword in the other hand provokes as usual |
+| Ghostbane Shot | Prepared once a day, 24 hours, ghost touch against incorporeal undead for their maker | The same. Each stack and each barrel remembers its maker and its time | No difference | A bullet you lend is an ordinary one for the borrower |
+| Supernatural Awareness | You can act in a surprise round caused by haunts or incorporeal undead | Incorporeal undead only, and only in turn-based combat | Kingmaker has no haunts, and real-time combat has no surprise round | Ghosts ambush you: you act, your companions don't |
+| Ectoplasmic Anchor | The target is semicorporeal for 1 round and can't pass through solid objects | Semicorporeal for 1 round | Incorporeal creatures in Kingmaker never pass through walls | A held ghost takes half damage from a plain sword |

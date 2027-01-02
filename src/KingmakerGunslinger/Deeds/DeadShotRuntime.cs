@@ -149,6 +149,7 @@ namespace KingmakerGunslinger.Deeds
             FirearmState expectedCurrent = before;
             GritPayment payment = null;
             bool committed = false;
+            Graveslinger.GhostbaneRecord ghostbane = Graveslinger.GhostbaneRuntime.Loaded(firearm.Weapon, before);
             try
             {
                 payment = GritPayment.Pay(caster, gunslinger.Grit.Resource,
@@ -202,6 +203,7 @@ namespace KingmakerGunslinger.Deeds
                     probe.ImmuneToCriticalHit = true;
                     RegisterProbe(probe, threshold, forcedRolls == null ?
                         (int?)null : forcedRolls[index]);
+                    Graveslinger.GhostbaneRuntime.Fired(probe, ghostbane);
                     try { triggerProbe(probe); observations[index] = ConsumeProbe(probe); }
                     catch { CancelProbe(probe); throw; }
                     probes[index] = probe;
@@ -239,6 +241,7 @@ namespace KingmakerGunslinger.Deeds
                 try
                 {
                     GunChemist.GunChemistRuntime.AttachToAttack(delivery, infusion, casterEntity, firearm.Weapon.Name);
+                    Graveslinger.GhostbaneRuntime.Fired(delivery, ghostbane);
                     // Complete both reversible debits before giving the engine the attack. From
                     // that call onward the outcome is final, including misses and misfires.
                     GunChemist.GunChemistRuntime.CommitDeadShot(casterEntity, firearm.Weapon, ordnance);
@@ -290,6 +293,7 @@ namespace KingmakerGunslinger.Deeds
             {
                 if (committed) throw;
                 TryRollback(firearm, expectedCurrent, before);
+                Graveslinger.GhostbaneRuntime.ReturnToBarrel(firearm.Weapon, before, ghostbane);
                 if (payment != null) payment.Undo();
                 throw;
             }

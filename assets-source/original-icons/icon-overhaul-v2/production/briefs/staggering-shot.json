@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "key": "staggering-shot",
+  "behavior": "A confirmed critical hit with a Ghostbane Bullet staggers an undead creature for one round.",
+  "implementationReferences": [
+    "src/KingmakerGunslinger/Graveslinger/GraveslingerBlueprints.cs"
+  ],
+  "source": "assets-source/original-icons/icon-overhaul-v2/production/sources/staggering-shot.png",
+  "sourceSha256": "ffd395978a2f493dc3726b08d27ef55ce3b406d6327f6f29a62ef5b32cef78a9",
+  "tool": "tools/icon-art/New-GraveslingerEmblems.ps1 -Key staggering-shot (System.Drawing vector drawing; no image model)",
+  "referenceImages": [
+    {
+      "path": "assets/game/icons/rapid-reload.png",
+      "role": "Ring geometry, weight and ink; no copied pixels."
+    }
+  ],
+  "prompt": "Vector drawing: a tilted skull under three stars.",
+  "visualStatus": "awaiting-owner-production-review",
+  "subjectAndSilhouette": "A tilted skull under three stars. Single #A6533F ink inside the approved Rapid Reload ring geometry.",
+  "artFamily": "combat-emblem",
+  "reviewGroup": "graveslinger",
+  "confusedWith": [
+    "ghostbane-bullet",
+    "prepare-ghostbane",
+    "supernatural-awareness",
+    "ectoplasmic-anchor",
+    "undead-hunter"
+  ],
+  "uiSurfaces": [
+    "level-up archetype features / character sheet"
+  ],
+  "exportProfile": "combat-emblem-64",
+  "forbiddenInterpretations": [
+    "No baked active, selected, disabled or count overlay.",
+    "No assertion of owner visual approval."
+  ]
+}

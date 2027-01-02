@@ -291,7 +291,7 @@ namespace KingmakerGunslinger.GunChemist
             return item.Icon;
         }
 
-        private static BlueprintItem CreateItem(BlueprintItem source, BlueprintItemAccess access, string internalName,
+        internal static BlueprintItem CreateItem(BlueprintItem source, BlueprintItemAccess access, string internalName,
             string key, string name, string description, int referenceValue, Sprite icon)
         {
             BlueprintItem clone = BlueprintCloneService.Clone(source, internalName);
@@ -350,7 +350,7 @@ namespace KingmakerGunslinger.GunChemist
 
         /// <summary>Hidden compatibility marker of a selector (the activatable stays the authority). Fact text must be
         /// readable, so it carries the selector's name.</summary>
-        private static BlueprintBuff CreateMarker(string internalName, string selectorName)
+        internal static BlueprintBuff CreateMarker(string internalName, string selectorName)
         {
             var marker = ScriptableObject.CreateInstance<BlueprintBuff>();
             marker.name = internalName;
@@ -369,7 +369,7 @@ namespace KingmakerGunslinger.GunChemist
             return marker;
         }
 
-        private static BlueprintActivatableAbility CreateSelector(string internalName, string key, string name,
+        internal static BlueprintActivatableAbility CreateSelector(string internalName, string key, string name,
             string description, BlueprintBuff marker, Sprite icon)
         {
             var ability = ScriptableObject.CreateInstance<BlueprintActivatableAbility>();
@@ -432,7 +432,8 @@ namespace KingmakerGunslinger.GunChemist
             bool paperOn = paper != null && PaperCartridgeModeRuntime.IsActive(unit, paper.Ability, paper.Marker);
             bool flareOn = _set != null && IsOn(unit, _set.UseFlare);
             bool dragonsBreathOn = _set != null && IsOn(unit, _set.UseDragonsBreath);
-            return AlchemicalCartridgeRules.Resolve(paperOn, flareOn, dragonsBreathOn);
+            BlueprintActivatableAbility ghostbane = Graveslinger.GraveslingerBlueprints.UseGhostbane;
+            return AlchemicalCartridgeRules.Resolve(paperOn, flareOn, dragonsBreathOn, ghostbane != null && IsOn(unit, ghostbane));
         }
 
         /// <summary>The reload profile the unit's selection names, or null when the selection is ambiguous.</summary>
@@ -448,10 +449,12 @@ namespace KingmakerGunslinger.GunChemist
             if (_set != null && ReferenceEquals(ability.Blueprint, _set.UseFlare)) return SelectedCartridgeSupply.Flare;
             if (_set != null && ReferenceEquals(ability.Blueprint, _set.UseDragonsBreath))
                 return SelectedCartridgeSupply.DragonsBreath;
+            BlueprintActivatableAbility ghostbane = Graveslinger.GraveslingerBlueprints.UseGhostbane;
+            if (ghostbane != null && ReferenceEquals(ability.Blueprint, ghostbane)) return SelectedCartridgeSupply.Ghostbane;
             return SelectedCartridgeSupply.Loose;
         }
 
-        /// <summary>Switching one supply on switches the other two off at once (the activatable stays the authority).</summary>
+        /// <summary>Switching one supply on switches the others off at once (the activatable stays the authority).</summary>
         internal static void OnToggleChanged(ActivatableAbility ability)
         {
             SelectedCartridgeSupply switched = SupplyOf(ability);

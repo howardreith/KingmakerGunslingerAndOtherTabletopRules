@@ -97,6 +97,8 @@ namespace KingmakerGunslinger.Firearms
                     expectedCurrentTokenId);
                 throw;
             }
+            Graveslinger.GhostbaneMark.DropFromEmptyBarrels(itemInstance as ItemEntity,
+                targetTokenId == null ? null : _blueprints.Catalog.RequireDefinition(targetTokenId).State);
         }
 
         public bool ClearTokens(object itemInstance)
@@ -122,6 +124,7 @@ namespace KingmakerGunslinger.Firearms
                         "One or more firearm-state token enchantments remained after clear.");
                 }
 
+                Graveslinger.GhostbaneMark.DropFromEmptyBarrels(itemInstance as ItemEntity, null);
                 return true;
             }
             catch

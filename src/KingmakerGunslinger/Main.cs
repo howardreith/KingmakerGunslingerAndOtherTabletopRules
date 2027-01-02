@@ -125,6 +125,7 @@ namespace KingmakerGunslinger
                 Feats.SnapShotFeat.Install(context);
                 CotwFirearmSnapShot.Install(context);
                 Feats.SwordAndPistol.Install(context);
+                Graveslinger.GraveslingerBlueprints.Install(context);
                 Feats.FirearmPointBlankMaster.Install(context);
                 Feats.FirearmCrossbowFeatIsolation.Install(context);
                 WeaponFocusPlusCompatibility.Install(context);

@@ -75,7 +75,7 @@ namespace KingmakerGunslinger.Deeds
             {
                 inventory = new KingmakerReloadAmmunitionInventory(
                     game.Player.Inventory, blackPowder, leadBall,
-                    BlueprintBootstrap.BasicAmmunition.PaperCartridge);
+                    BlueprintBootstrap.BasicAmmunition.PaperCartridge, caster);
                 ReloadTestMusketAvailability normal = priced ?? ReloadTestMusketRuntime.EvaluateItem(
                     caster, firearm.Weapon, blackPowder, leadBall, assumeEmpty);
                 reloadPlan = normal.Plan;
@@ -156,7 +156,8 @@ namespace KingmakerGunslinger.Deeds
                 {
                     result = new FirearmReloadTransactionService()
                         .TryReloadRounds(stateStore, availability.Inventory, rules,
-                            availability.ReloadPlan.Profile, 1, ordnance.Attachment);
+                            availability.ReloadPlan.Profile, 1, Graveslinger.GhostbaneReload.Join(ordnance.Attachment,
+                                caster, availability.Firearm.Weapon, stateStore.Read(), availability.ReloadPlan.Profile, availability.Inventory));
                 }
                 finally
                 {

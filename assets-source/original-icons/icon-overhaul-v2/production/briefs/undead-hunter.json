@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "key": "undead-hunter",
+  "behavior": "Ghostbane Bullets are bane against all undead.",
+  "implementationReferences": [
+    "src/KingmakerGunslinger/Graveslinger/GraveslingerBlueprints.cs"
+  ],
+  "source": "assets-source/original-icons/icon-overhaul-v2/production/sources/undead-hunter.png",
+  "sourceSha256": "ef5a9aac9f270a672463b71280ff5d7237755d332abf085f2cb42e5a6c18ed2c",
+  "tool": "tools/icon-art/New-GraveslingerEmblems.ps1 -Key undead-hunter (System.Drawing vector drawing; no image model)",
+  "referenceImages": [
+    {
+      "path": "assets/game/icons/rapid-reload.png",
+      "role": "Ring geometry, weight and ink; no copied pixels."
+    }
+  ],
+  "prompt": "Vector drawing: a skull in a gun sight.",
+  "visualStatus": "awaiting-owner-production-review",
+  "subjectAndSilhouette": "A skull in a gun sight. Single #A6533F ink inside the approved Rapid Reload ring geometry.",
+  "artFamily": "combat-emblem",
+  "reviewGroup": "graveslinger",
+  "confusedWith": [
+    "ghostbane-bullet",
+    "prepare-ghostbane",
+    "supernatural-awareness",
+    "ectoplasmic-anchor",
+    "staggering-shot"
+  ],
+  "uiSurfaces": [
+    "level-up archetype features / character sheet"
+  ],
+  "exportProfile": "combat-emblem-64",
+  "forbiddenInterpretations": [
+    "No baked active, selected, disabled or count overlay.",
+    "No assertion of owner visual approval."
+  ]
+}

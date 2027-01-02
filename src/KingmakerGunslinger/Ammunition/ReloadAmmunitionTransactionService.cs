@@ -7,7 +7,7 @@ namespace KingmakerGunslinger.Ammunition
         private static readonly ReloadInventoryComponent[] AllComponents = {
             ReloadInventoryComponent.BlackPowderCharge, ReloadInventoryComponent.LeadBall,
             ReloadInventoryComponent.PaperCartridge, ReloadInventoryComponent.FlareCartridge,
-            ReloadInventoryComponent.DragonsBreathCartridge };
+            ReloadInventoryComponent.DragonsBreathCartridge, ReloadInventoryComponent.GhostbaneBullet };
 
         /// <summary>The inventory components one load of this profile debits (one of each).</summary>
         internal static ReloadInventoryComponent[] ComponentsFor(ReloadAmmunitionProfile profile)
@@ -23,6 +23,8 @@ namespace KingmakerGunslinger.Ammunition
                     return new[] { ReloadInventoryComponent.FlareCartridge };
                 case ReloadAmmunitionSourceKind.DragonsBreathCartridge:
                     return new[] { ReloadInventoryComponent.DragonsBreathCartridge };
+                case ReloadAmmunitionSourceKind.GhostbaneBullet:
+                    return new[] { ReloadInventoryComponent.BlackPowderCharge, ReloadInventoryComponent.GhostbaneBullet };
                 default:
                     throw new InvalidOperationException("Unknown reload inventory source.");
             }

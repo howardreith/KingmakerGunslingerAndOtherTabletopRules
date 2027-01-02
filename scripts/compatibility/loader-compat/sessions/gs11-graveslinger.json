@@ -1,0 +1,359 @@
+{
+  "name": "gs11-graveslinger",
+  "description": "GS11: the Graveslinger from level 1 to 20, the anchor, bane and the stagger, the surprise round, and a save that is loaded with the Gunslinger module on, off and on again.",
+  "ownerMods": [],
+  "fixtureSaves": [
+    "KMCS_AFTER_NORMAL_012_MODONLY.zks"
+  ],
+  "launches": [
+    {
+      "label": "levels",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]",
+          "[graveslinger][initialize.complete]"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]",
+          "[graveslinger][initialize.failed]",
+          "[graveslinger][preparation.failed]",
+          "[graveslinger][expiry.failed]",
+          "[graveslinger][anchor.damage-failed]",
+          "[graveslinger][awareness.failed]",
+          "[graveslinger][respec.failed]",
+          "TypeInitializationException"
+        ]
+      },
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "expectMods",
+            "match": "KingmakerGunslinger,KmgLoaderCompatHarness"
+          },
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "graveProgress",
+            "match": "graveProgress",
+            "invariants": {
+              "class": "abca4797366d4df0831a418eee39069a",
+              "grit": "9876b3e744dd422b9c259d19861ad222"
+            },
+            "timeoutSeconds": 900,
+            "continueOnFailure": true
+          }
+        ]
+      }
+    },
+    {
+      "label": "features",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]",
+          "[graveslinger][initialize.complete]"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]",
+          "[graveslinger][initialize.failed]",
+          "[graveslinger][preparation.failed]",
+          "[graveslinger][expiry.failed]",
+          "[graveslinger][anchor.damage-failed]",
+          "[graveslinger][awareness.failed]",
+          "[graveslinger][respec.failed]",
+          "TypeInitializationException"
+        ]
+      },
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "graveFeatures",
+            "match": "graveFeatures",
+            "invariants": {
+              "class": "abca4797366d4df0831a418eee39069a",
+              "grit": "9876b3e744dd422b9c259d19861ad222"
+            },
+            "timeoutSeconds": 1200,
+            "continueOnFailure": true
+          }
+        ]
+      }
+    },
+    {
+      "label": "surprise",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]",
+          "[graveslinger][initialize.complete]"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]",
+          "[graveslinger][initialize.failed]",
+          "[graveslinger][preparation.failed]",
+          "[graveslinger][expiry.failed]",
+          "[graveslinger][anchor.damage-failed]",
+          "[graveslinger][awareness.failed]",
+          "[graveslinger][respec.failed]",
+          "TypeInitializationException"
+        ]
+      },
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "graveSurprise",
+            "match": "graveSurprise",
+            "invariants": {
+              "class": "abca4797366d4df0831a418eee39069a",
+              "grit": "9876b3e744dd422b9c259d19861ad222"
+            },
+            "timeoutSeconds": 900,
+            "continueOnFailure": true
+          }
+        ]
+      }
+    },
+    {
+      "label": "save",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]",
+          "[graveslinger][initialize.complete]"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]",
+          "[graveslinger][initialize.failed]",
+          "[graveslinger][preparation.failed]",
+          "[graveslinger][expiry.failed]",
+          "[graveslinger][anchor.damage-failed]",
+          "[graveslinger][awareness.failed]",
+          "[graveslinger][respec.failed]",
+          "TypeInitializationException"
+        ]
+      },
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "graveSaveSetup",
+            "match": "graveSaveSetup",
+            "invariants": {
+              "class": "abca4797366d4df0831a418eee39069a",
+              "grit": "9876b3e744dd422b9c259d19861ad222"
+            },
+            "timeoutSeconds": 600,
+            "continueOnFailure": true
+          },
+          {
+            "op": "saveGame",
+            "label": "gs11a",
+            "timeoutSeconds": 120
+          }
+        ]
+      }
+    },
+    {
+      "label": "loaded",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]",
+          "[graveslinger][initialize.complete]"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]",
+          "[graveslinger][initialize.failed]",
+          "[graveslinger][preparation.failed]",
+          "[graveslinger][expiry.failed]",
+          "[graveslinger][anchor.damage-failed]",
+          "[graveslinger][awareness.failed]",
+          "[graveslinger][respec.failed]",
+          "TypeInitializationException"
+        ]
+      },
+      "harness": {
+        "save": "$written:gs11a",
+        "steps": [
+          {
+            "op": "expectLoadedFrom",
+            "match": "gs11a"
+          },
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "graveSaveLoaded",
+            "match": "graveSaveLoaded",
+            "invariants": {
+              "class": "abca4797366d4df0831a418eee39069a",
+              "grit": "9876b3e744dd422b9c259d19861ad222",
+              "offered": "yes"
+            },
+            "timeoutSeconds": 600,
+            "continueOnFailure": true
+          }
+        ]
+      }
+    },
+    {
+      "label": "disable-gunslinger",
+      "harness": {
+        "steps": [
+          {
+            "op": "kmgModules",
+            "label": "initial",
+            "match": ""
+          },
+          {
+            "op": "ummPanel",
+            "label": "click-gunslinger",
+            "match": "KingmakerGunslinger",
+            "type": "Gunslinger",
+            "save": true,
+            "seconds": 3
+          },
+          {
+            "op": "kmgModules",
+            "label": "after-save",
+            "match": "",
+            "expect": "gunslinger=false"
+          }
+        ]
+      }
+    },
+    {
+      "label": "module-off",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]",
+          "[graveslinger][initialize.complete]"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]",
+          "[graveslinger][initialize.failed]",
+          "[graveslinger][preparation.failed]",
+          "[graveslinger][expiry.failed]",
+          "[graveslinger][anchor.damage-failed]",
+          "[graveslinger][awareness.failed]",
+          "[graveslinger][respec.failed]",
+          "TypeInitializationException"
+        ]
+      },
+      "harness": {
+        "save": "$written:gs11a",
+        "steps": [
+          {
+            "op": "expectLoadedFrom",
+            "match": "gs11a"
+          },
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "graveSaveLoaded",
+            "match": "graveSaveLoaded",
+            "invariants": {
+              "class": "abca4797366d4df0831a418eee39069a",
+              "grit": "9876b3e744dd422b9c259d19861ad222",
+              "offered": "no"
+            },
+            "timeoutSeconds": 600,
+            "continueOnFailure": true
+          }
+        ]
+      }
+    },
+    {
+      "label": "enable-gunslinger",
+      "harness": {
+        "steps": [
+          {
+            "op": "kmgModules",
+            "label": "initial",
+            "match": "Gunslinger=false"
+          },
+          {
+            "op": "ummPanel",
+            "label": "click-gunslinger",
+            "match": "KingmakerGunslinger",
+            "type": "Gunslinger",
+            "save": true,
+            "seconds": 3
+          },
+          {
+            "op": "kmgModules",
+            "label": "after-save",
+            "match": "Gunslinger=false",
+            "expect": "gunslinger=true"
+          }
+        ]
+      }
+    },
+    {
+      "label": "restored",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]",
+          "[graveslinger][initialize.complete]"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]",
+          "[graveslinger][initialize.failed]",
+          "[graveslinger][preparation.failed]",
+          "[graveslinger][expiry.failed]",
+          "[graveslinger][anchor.damage-failed]",
+          "[graveslinger][awareness.failed]",
+          "[graveslinger][respec.failed]",
+          "TypeInitializationException"
+        ]
+      },
+      "harness": {
+        "save": "$written:gs11a",
+        "steps": [
+          {
+            "op": "expectLoadedFrom",
+            "match": "gs11a"
+          },
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "graveSaveLoaded",
+            "match": "graveSaveLoaded",
+            "invariants": {
+              "class": "abca4797366d4df0831a418eee39069a",
+              "grit": "9876b3e744dd422b9c259d19861ad222",
+              "offered": "yes"
+            },
+            "timeoutSeconds": 600,
+            "continueOnFailure": true
+          }
+        ]
+      }
+    }
+  ]
+}

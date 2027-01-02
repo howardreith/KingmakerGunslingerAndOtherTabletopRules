@@ -149,7 +149,7 @@ namespace KingmakerGunslinger.Reloading
             FirearmItemStateSnapshot firearm = context.Firearm;
             KingmakerReloadAmmunitionInventory inventoryAdapter;
             string inventoryReason;
-            if (!TryResolveInventory(blackPowder, leadBall,
+            if (!TryResolveInventory(caster, blackPowder, leadBall,
                     ammunition.PaperCartridge, out inventoryAdapter,
                     out inventoryReason)) return new ReloadTestMusketAvailability(
                 false, "Cannot reload now.", weapon, firearm, null, null,
@@ -335,7 +335,7 @@ namespace KingmakerGunslinger.Reloading
             Validate(caster, availability);
             var inventory = new KingmakerReloadAmmunitionInventory(
                 Game.Instance.Player.Inventory, blackPowder, leadBall,
-                BlueprintBootstrap.BasicAmmunition.PaperCartridge);
+                BlueprintBootstrap.BasicAmmunition.PaperCartridge, caster);
             var stateStore = new FirearmItemReloadStateStore(
                 FirearmRuntimeState.Service, availability.Weapon);
             ReloadHandDecision live = LiveHand(caster, availability);
@@ -366,7 +366,8 @@ namespace KingmakerGunslinger.Reloading
             {
                 result = new FirearmReloadTransactionService().TryReloadRounds(
                     stateStore, inventory, rules, availability.Plan.Profile,
-                    availability.Plan.RoundsLoadable, ordnance.Attachment);
+                    availability.Plan.RoundsLoadable, Graveslinger.GhostbaneReload.Join(ordnance.Attachment,
+                        caster, availability.Weapon, stateStore.Read(), availability.Plan.Profile, inventory));
                 return result;
             }
             finally
@@ -384,7 +385,7 @@ namespace KingmakerGunslinger.Reloading
                     "Reload execution received no coherent available plan.");
         }
 
-        private static bool TryResolveInventory(BlueprintItem blackPowder,
+        private static bool TryResolveInventory(UnitDescriptor caster, BlueprintItem blackPowder,
             BlueprintItem leadBall, BlueprintItem paperCartridge,
             out KingmakerReloadAmmunitionInventory inventory,
             out string reason)
@@ -399,7 +400,7 @@ namespace KingmakerGunslinger.Reloading
                 return false;
             }
             inventory = new KingmakerReloadAmmunitionInventory(
-                game.Player.Inventory, blackPowder, leadBall, paperCartridge);
+                game.Player.Inventory, blackPowder, leadBall, paperCartridge, caster);
             return true;
         }
 

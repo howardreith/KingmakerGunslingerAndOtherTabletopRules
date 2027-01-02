@@ -355,8 +355,8 @@ namespace KmgLoaderCompatHarness
                 // These scripts wait for real time. The machine's own setting decides otherwise. A script about turns sets it
                 // again itself, and the session puts the player's settings back.
                 if (script.StartsWith("gunChemist", StringComparison.Ordinal) && turnBased.CurrentValue) turnBased.CurrentValue = false;
-                if ((script.StartsWith("brokenFirearm", StringComparison.Ordinal) || script.StartsWith("doubleBarrel", StringComparison.Ordinal) || script.StartsWith("fireBoth", StringComparison.Ordinal) || script == "rangeSweep" || script.StartsWith("deadeyePrices", StringComparison.Ordinal) || script.StartsWith("deadeyeSave", StringComparison.Ordinal) || script.StartsWith("signature", StringComparison.Ordinal) || script.StartsWith("sword", StringComparison.Ordinal) || script.StartsWith("doubleShop", StringComparison.Ordinal)) && turnBased.CurrentValue) turnBased.CurrentValue = false;
-                finishCallOfTheWildCreation = (script.StartsWith("gunChemist", StringComparison.Ordinal) || script.StartsWith("sword", StringComparison.Ordinal)) &&
+                if ((script.StartsWith("brokenFirearm", StringComparison.Ordinal) || script.StartsWith("doubleBarrel", StringComparison.Ordinal) || script.StartsWith("fireBoth", StringComparison.Ordinal) || script == "rangeSweep" || script.StartsWith("deadeyePrices", StringComparison.Ordinal) || script.StartsWith("deadeyeSave", StringComparison.Ordinal) || script.StartsWith("signature", StringComparison.Ordinal) || script.StartsWith("sword", StringComparison.Ordinal) || script.StartsWith("grave", StringComparison.Ordinal) && script != "graveSurprise" || script.StartsWith("doubleShop", StringComparison.Ordinal)) && turnBased.CurrentValue) turnBased.CurrentValue = false;
+                finishCallOfTheWildCreation = (script.StartsWith("gunChemist", StringComparison.Ordinal) || script.StartsWith("sword", StringComparison.Ordinal) || script.StartsWith("grave", StringComparison.Ordinal)) &&
                     AppDomain.CurrentDomain.GetAssemblies().Any(value => value.GetName().Name == "CallOfTheWild");
                 EventBus.Subscribe(observer);
                 subscribed = true;
@@ -615,6 +615,15 @@ namespace KmgLoaderCompatHarness
                     case "deadeyeSaveArmed": routine = DeadeyeSaveArmed(); break;
                     case "deadeyeSaveLoaded": routine = DeadeyeSaveLoaded(); break;
                     case "deadeyeSaveSpent": routine = DeadeyeSaveSpent(); break;
+                    case "gravePrepare": routine = GravePrepare(); break;
+                    case "graveBesideOrdnance": routine = GraveBesideOrdnance(); break;
+                    case "graveTargets": routine = GraveTargets(); break;
+                    case "graveFeatures": routine = GraveFeaturesInCombat(); break;
+                    case "graveSurprise": routine = GraveSurprise(); break;
+                    case "graveProgress": routine = GraveProgress(); break;
+                    case "graveRespec": routine = GraveRespec(); break;
+                    case "graveSaveSetup": routine = GraveSaveSetup(); break;
+                    case "graveSaveLoaded": routine = GraveSaveLoaded(); break;
                     case "swordFeats": routine = SwordFeats(); break;
                     case "swordShots": routine = SwordShots(); break;
                     case "swordRespec": routine = SwordRespec(); break;

@@ -1,0 +1,143 @@
+{
+  "name": "gs10-ghostbane",
+  "description": "GS10: preparing Ghostbane Bullets, stacks of two makers, barrels, the 24 hours, rest and retraining, a Gun Chemist's ordnance beside them, and whom a shot helps against.",
+  "ownerMods": [],
+  "fixtureSaves": [
+    "KMCS_AFTER_NORMAL_012_MODONLY.zks"
+  ],
+  "launches": [
+    {
+      "label": "prepare",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]",
+          "[graveslinger][initialize.complete]"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]",
+          "[graveslinger][initialize.failed]",
+          "[graveslinger][preparation.failed]",
+          "[graveslinger][expiry.failed]",
+          "[graveslinger][anchor.damage-failed]",
+          "[graveslinger][awareness.failed]",
+          "[graveslinger][respec.failed]",
+          "TypeInitializationException"
+        ]
+      },
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "expectMods",
+            "match": "KingmakerGunslinger,KmgLoaderCompatHarness"
+          },
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "gravePrepare",
+            "match": "gravePrepare",
+            "invariants": {
+              "class": "abca4797366d4df0831a418eee39069a",
+              "grit": "9876b3e744dd422b9c259d19861ad222"
+            },
+            "timeoutSeconds": 900,
+            "continueOnFailure": true
+          },
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "graveBesideOrdnance",
+            "match": "graveBesideOrdnance",
+            "invariants": {
+              "class": "abca4797366d4df0831a418eee39069a",
+              "grit": "9876b3e744dd422b9c259d19861ad222",
+              "crossbow": "19a5092244dcf99478dcd73c974828b1"
+            },
+            "timeoutSeconds": 600,
+            "continueOnFailure": true
+          }
+        ]
+      }
+    },
+    {
+      "label": "targets",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]",
+          "[graveslinger][initialize.complete]"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]",
+          "[graveslinger][initialize.failed]",
+          "[graveslinger][preparation.failed]",
+          "[graveslinger][expiry.failed]",
+          "[graveslinger][anchor.damage-failed]",
+          "[graveslinger][awareness.failed]",
+          "[graveslinger][respec.failed]",
+          "TypeInitializationException"
+        ]
+      },
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "graveTargets",
+            "match": "graveTargets",
+            "invariants": {
+              "class": "abca4797366d4df0831a418eee39069a",
+              "grit": "9876b3e744dd422b9c259d19861ad222"
+            },
+            "timeoutSeconds": 900,
+            "continueOnFailure": true
+          }
+        ]
+      }
+    },
+    {
+      "label": "respec",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]",
+          "[graveslinger][initialize.complete]"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]",
+          "[graveslinger][initialize.failed]",
+          "[graveslinger][preparation.failed]",
+          "[graveslinger][expiry.failed]",
+          "[graveslinger][anchor.damage-failed]",
+          "[graveslinger][awareness.failed]",
+          "[graveslinger][respec.failed]",
+          "TypeInitializationException"
+        ]
+      },
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "graveRespec",
+            "match": "graveRespec",
+            "invariants": {
+              "class": "abca4797366d4df0831a418eee39069a",
+              "grit": "9876b3e744dd422b9c259d19861ad222"
+            },
+            "timeoutSeconds": 900,
+            "continueOnFailure": true
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -849,6 +849,25 @@
       "approvedHash": "27b338ad027967eaeadf8e72f6763664ff84eaca27f6fbcbaf65c6f2fbde5997"
     },
     {
+      "key": "ectoplasmic-anchor",
+      "source": "assets-source/original-icons/icon-overhaul-v2/production/sources/ectoplasmic-anchor.png",
+      "sourceSha256": "f305e9e9fd3c43024d8f8480846b30499480d9c8dfdf71d1b65c11a6b4138455",
+      "sourceSize": [
+        512,
+        512
+      ],
+      "export": "assets-source/original-icons/icon-overhaul-v2/production/exports/ectoplasmic-anchor.png",
+      "exportSha256": "fd5d9b4f8d4a2d653cfda4b3fffae1c8d6a914a33e85c4ff111834f24f08fabc",
+      "exportSize": [
+        64,
+        64
+      ],
+      "brief": "assets-source/original-icons/icon-overhaul-v2/production/briefs/ectoplasmic-anchor.json",
+      "technicalStatus": "candidate-export",
+      "visualStatus": "awaiting-owner-production-review",
+      "approvedHash": null
+    },
+    {
       "key": "efreeti-magic",
       "source": "assets-source/original-icons/icon-overhaul-v2/production/sources/efreeti-magic.png",
       "sourceSha256": "e386255d02cb1e6cf672513602f037b529d537694a67d786e92508adffe79a15",
@@ -1158,6 +1177,25 @@
       "technicalStatus": "candidate-export",
       "visualStatus": "approved",
       "approvedHash": "83248b89438432027afc34d8c5986a32df7c83b66a46eacb7dc67d4a19dab1ff"
+    },
+    {
+      "key": "ghostbane-bullet",
+      "source": "assets-source/original-icons/icon-overhaul-v2/production/sources/ghostbane-bullet.png",
+      "sourceSha256": "33e601c296a675a107aea1857dbab938acd6e1d6a0dfe980b9021d0199b1ea35",
+      "sourceSize": [
+        512,
+        512
+      ],
+      "export": "assets-source/original-icons/icon-overhaul-v2/production/exports/ghostbane-bullet.png",
+      "exportSha256": "1a19177d01bac196e2cd7b6e045f54276e1dad5f1500a888f7b10be9941700a7",
+      "exportSize": [
+        64,
+        64
+      ],
+      "brief": "assets-source/original-icons/icon-overhaul-v2/production/briefs/ghostbane-bullet.json",
+      "technicalStatus": "candidate-export",
+      "visualStatus": "awaiting-owner-production-review",
+      "approvedHash": null
     },
     {
       "key": "granite-skin",
@@ -1768,6 +1806,25 @@
       "approvedHash": "ad9e3c206c9289472468d9aeb45f6c778918cd19fa877b38b6e21c8baa189ae5"
     },
     {
+      "key": "prepare-ghostbane",
+      "source": "assets-source/original-icons/icon-overhaul-v2/production/sources/prepare-ghostbane.png",
+      "sourceSha256": "82a6d4bb3292191addb189175d68f79346111d5f3e5e9dd82dffe63c062fc1b7",
+      "sourceSize": [
+        512,
+        512
+      ],
+      "export": "assets-source/original-icons/icon-overhaul-v2/production/exports/prepare-ghostbane.png",
+      "exportSha256": "cbcce78d8b848df64dd7193983fbf0c1397370ffb22d9a65c94b82bf0f9941c1",
+      "exportSize": [
+        64,
+        64
+      ],
+      "brief": "assets-source/original-icons/icon-overhaul-v2/production/briefs/prepare-ghostbane.json",
+      "technicalStatus": "candidate-export",
+      "visualStatus": "awaiting-owner-production-review",
+      "approvedHash": null
+    },
+    {
       "key": "quick-draw",
       "source": "assets-source/original-icons/icon-overhaul-v2/production/sources/quick-draw.png",
       "sourceSha256": "c6fbff82f1e214bdcb86c958ff25949dfc514c8be5abebb14f7fb378012b5dda",
@@ -2148,6 +2205,25 @@
       "approvedHash": "7e73b7926547e58e23401bc86bf5a374265679a5d453448603436025d6544114"
     },
     {
+      "key": "staggering-shot",
+      "source": "assets-source/original-icons/icon-overhaul-v2/production/sources/staggering-shot.png",
+      "sourceSha256": "ffd395978a2f493dc3726b08d27ef55ce3b406d6327f6f29a62ef5b32cef78a9",
+      "sourceSize": [
+        512,
+        512
+      ],
+      "export": "assets-source/original-icons/icon-overhaul-v2/production/exports/staggering-shot.png",
+      "exportSha256": "528cdf98e2012afebf5335a5a7e9b2cda3372299b73c713a1cfa2bfbe7814bbf",
+      "exportSize": [
+        64,
+        64
+      ],
+      "brief": "assets-source/original-icons/icon-overhaul-v2/production/briefs/staggering-shot.json",
+      "technicalStatus": "candidate-export",
+      "visualStatus": "awaiting-owner-production-review",
+      "approvedHash": null
+    },
+    {
       "key": "stoic-dignity",
       "source": "assets-source/original-icons/icon-overhaul-v2/production/sources/stoic-dignity.png",
       "sourceSha256": "f821992b390be1cc214a137f54c4122c2d460c542805023359a79bcb66849ac3",
@@ -2248,6 +2324,25 @@
       "technicalStatus": "candidate-export",
       "visualStatus": "approved",
       "approvedHash": "78891535f589bb396b4f94d4676c3d3115dcda68ebb93d0985ac84b6ceb25541"
+    },
+    {
+      "key": "supernatural-awareness",
+      "source": "assets-source/original-icons/icon-overhaul-v2/production/sources/supernatural-awareness.png",
+      "sourceSha256": "88e1f7ce7fb33b75ac8fe77c0b8bdd0099396441e5fb6ac30d64e55c00ef623d",
+      "sourceSize": [
+        512,
+        512
+      ],
+      "export": "assets-source/original-icons/icon-overhaul-v2/production/exports/supernatural-awareness.png",
+      "exportSha256": "8df1ba91540074ee88bad0df173406157295ed731b85165b42ba5d8cc829596a",
+      "exportSize": [
+        64,
+        64
+      ],
+      "brief": "assets-source/original-icons/icon-overhaul-v2/production/briefs/supernatural-awareness.json",
+      "technicalStatus": "candidate-export",
+      "visualStatus": "awaiting-owner-production-review",
+      "approvedHash": null
     },
     {
       "key": "switch-barrel",
@@ -2435,6 +2530,25 @@
         64
       ],
       "brief": "assets-source/original-icons/icon-overhaul-v2/production/briefs/turn-undead-feat.json",
+      "technicalStatus": "candidate-export",
+      "visualStatus": "awaiting-owner-production-review",
+      "approvedHash": null
+    },
+    {
+      "key": "undead-hunter",
+      "source": "assets-source/original-icons/icon-overhaul-v2/production/sources/undead-hunter.png",
+      "sourceSha256": "ef5a9aac9f270a672463b71280ff5d7237755d332abf085f2cb42e5a6c18ed2c",
+      "sourceSize": [
+        512,
+        512
+      ],
+      "export": "assets-source/original-icons/icon-overhaul-v2/production/exports/undead-hunter.png",
+      "exportSha256": "4567a56e3f3bb0436fae1e583be004083f62d4981669b95b3ef68d4b99f4e709",
+      "exportSize": [
+        64,
+        64
+      ],
+      "brief": "assets-source/original-icons/icon-overhaul-v2/production/briefs/undead-hunter.json",
       "technicalStatus": "candidate-export",
       "visualStatus": "awaiting-owner-production-review",
       "approvedHash": null
