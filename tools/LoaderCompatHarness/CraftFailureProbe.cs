@@ -394,14 +394,14 @@ namespace KmgLoaderCompatHarness
         }
 
         /// <summary>One order in the crafter's list, as the mod itself puts it there. Without a source it is a new item.</summary>
-        private static object Commission(UnitEntityData caster, ItemEntityWeapon source, ItemEntityWeapon result, int gold, int target, string data)
+        private static object Commission(UnitEntityData caster, ItemEntityWeapon source, ItemEntityWeapon result, int gold, int target, string data, int casterLevel = 1)
         {
             IList projects = Projects(caster, out object timer);
             Type type = projects.GetType().GetGenericArguments()[0];
             ConstructorInfo constructor = type.GetConstructors(CraftAny).Single(value => value.GetParameters().Length > 5);
             ParameterInfo[] parameters = constructor.GetParameters();
             object[] arguments = parameters.Select(value => value.HasDefaultValue ? value.DefaultValue : null).ToArray();
-            arguments[0] = caster; arguments[1] = target; arguments[2] = gold; arguments[3] = 1; arguments[4] = result; arguments[5] = data;
+            arguments[0] = caster; arguments[1] = target; arguments[2] = gold; arguments[3] = casterLevel; arguments[4] = result; arguments[5] = data;
             arguments[Array.FindIndex(parameters, value => value.Name == "upgradeItem")] = source;
             foreach (string list in new[] { "spellPrerequisites", "featPrerequisites", "crafterPrerequisites" })
             {

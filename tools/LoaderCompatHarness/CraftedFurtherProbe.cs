@@ -156,7 +156,7 @@ namespace KmgLoaderCompatHarness
                     Record["ritual for another pistol"] = row;
                     ItemEntityWeapon former = Give(plain), next = Give(plain), musket = Give(longGun), musketTwin = Give(longGun);
                     CraftCall("BondWithObject", main, former);
-                    object given = Commission(main, former, new ItemEntityWeapon(copy), 130, 1, Guns), waits = Commission(main, musket, new ItemEntityWeapon(CraftedCopy(longGun, "Enhancement1")), 170, 1, Guns), ritual = Commission(main, null, next, 200, 1, "bondedItemRitual");
+                    object given = Commission(main, former, new ItemEntityWeapon(copy), 130, 1, Guns), waits = Commission(main, musket, new ItemEntityWeapon(CraftedCopy(longGun, "Enhancement1")), 170, 1, Guns), ritual = Commission(main, null, next, 200, 1, "bondedItemRitual", 0);
                     bag.Remove(former);
                     bag.Remove(musket);
                     long purse = Game.Instance.Player.Money;
