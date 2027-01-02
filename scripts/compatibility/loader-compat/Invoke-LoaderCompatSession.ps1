@@ -182,6 +182,7 @@ $profileDir = Join-Path $evidence 'profile'
 # A session may compare with the game alone: the admitted product is staged like any other and taken out again before the
 # first launch, and every launch must then report that no product was loaded.
 $withoutProduct = Test-LcProductOmission $session $FixtureDir
+$cleanWrites = @{}
 $producerRoot = if ($TentacleCandidateProducerRoot) { $TentacleCandidateProducerRoot } else { $SuggestionCandidateProducerRoot }
 $admitted = Assert-LcSessionInputs $CandidateZip $HarnessDir $CandidateDevelopmentPurpose -HistoricalReleaseControl:$HistoricalReleaseControl -HistoricalReleaseVersion $HistoricalReleaseVersion -ProducerRoot $producerRoot
 $suggestionIntake = $null
@@ -290,10 +291,9 @@ try {
             if ($harness.Value.PSObject.Properties['save'] -and $harness.Value.save) {
                 $save = [string]$harness.Value.save
                 if ($save.StartsWith('$written:')) {
-                    $written = Get-ChildItem -LiteralPath (Join-Path $profileDir 'Saved Games') -Filter ('*_' + $save.Substring(9) + '.zks') |
-                        Sort-Object LastWriteTimeUtc -Descending | Select-Object -First 1
-                    if (-not $written) { $record.verdict = 'blocked'; $record.problems += "no written save $save"; $summary.launches += $record; continue }
-                    $save = $written.Name
+                    $written = Resolve-LcWrittenSave (Join-Path $profileDir 'Saved Games') $save.Substring(9) $withoutProduct $cleanWrites
+                    if ($written.problem) { $record.verdict = 'blocked'; $record.problems += $written.problem; $summary.launches += $record; continue }
+                    $save = $written.name
                 }
             }
         }
@@ -353,10 +353,12 @@ try {
         }
 
         # In-process identity: the files the process actually loaded.
+        $activeIds = $null
         $identityPath = Join-Path $launchDir 'harness\loader-identity.json'
         if (Test-Path -LiteralPath $identityPath) {
             $identity = Get-Content -LiteralPath $identityPath -Raw | ConvertFrom-Json
             $productEntry = @($identity.modEntries | Where-Object id -eq 'KingmakerGunslinger')
+            $activeIds = @($identity.modEntries | Where-Object { $_.active } | ForEach-Object { [string]$_.id })
             $record.identity = [ordered]@{ umm = $identity.unityModManager.version; ummSha256 = $identity.unityModManager.sha256
                 ummReported = $identity.unityModManagerReportedVersion
                 harmony2 = @($identity.harmony2 | ForEach-Object { $_.version + ' ' + $_.sha256 }); harmony12Sha256 = $identity.harmony12.sha256
@@ -365,7 +367,7 @@ try {
             if ($identity.unityModManager.sha256 -ne $expectedUmm) { $record.problems += "in-process UnityModManager $($identity.unityModManager.sha256) is not the installed profile file" }
             if (@($identity.harmony2).Count -ne 1 -or $identity.harmony2[0].sha256 -ne $expectedHarmony2) { $record.problems += 'in-process 0Harmony is not exactly the profile file' }
             if ($identity.harmony12.sha256 -ne $expectedHarmony12) { $record.problems += 'in-process 0Harmony12 is not the profile file' }
-            $productProblem = Get-LcProductIdentityProblem $withoutProduct @($productEntry).Count ([string]$record.identity.productSha256) ([string]$expectedProduct)
+            $productProblem = Get-LcProductIdentityProblem $withoutProduct @($productEntry).Count ([string]$record.identity.productSha256) ([string]$expectedProduct) $activeIds
             if ($productProblem) { $record.problems += $productProblem }
             # The verdicts of a run belong to the provider files the process really loaded.
             $record.identity.providers = [ordered]@{}
@@ -460,6 +462,11 @@ try {
             }
         }
         $record.verdict = $(if ($record.problems.Count -eq 0) { 'PASS' } else { 'FAIL' })
+        if ($withoutProduct) {
+            $now = Get-LcCleanWrites $record $activeIds $harnessResult $launch (Join-Path $profileDir 'Saved Games') $started.ToUniversalTime()
+            foreach ($name in @($now.Keys)) { $cleanWrites[$name] = $now[$name] }
+            $record.cleanWrites = @($now.Keys | Sort-Object)
+        }
         Write-LcJson (Join-Path $launchDir 'launch-summary.json') $record
         $summary.launches += $record
         Write-Host ("{0} {1} {2}s {3}" -f $label, $record.verdict, $record.seconds, ($record.problems -join '; '))

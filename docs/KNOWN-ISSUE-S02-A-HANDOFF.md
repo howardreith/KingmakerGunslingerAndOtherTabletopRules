@@ -13,8 +13,8 @@ and attacks unarmed. The game does this without this mod as well. Switch to anot
 - **Ownership at intake** (31 December 2026, `master` at `bfa1090a6`): the open drafts were #303, #329 and #331. #329 (performance) has landed since, as
   v0.0.223. It changed two files of this branch: one accepted version number in
   `Invoke-LoaderCompatSession.ps1`, and some lines of `Test-LoaderCompatSafety.ps1`. Both changes are merged here, and neither concerns weapons or forms.
-- **Ownership at handoff** (1 January 2027, 21:20, `master` at `2b7528ee5`): the open drafts of others were #303 (`664ef57df`), #331 (`3e0ad71f6`), #341 (`ed3ec0500`), #349 (`3ee542346`, Broken
-  penalties for early firearms) and #350 (`4c18edf56`, starting firearm choice); the drafts of this mission were #332 to #339, #342 to #345, #347 and #348.
+- **Ownership at handoff** (1 January 2027, 21:42, `master` at `2b7528ee5`): the open drafts of others were #303 (`664ef57df`), #331 (`3e0ad71f6`), #341 (`ed3ec0500`), #349 (`fbd26cbd3`, Broken
+  penalties for early firearms), #350 (`b65958930`, starting firearm choice) and #351 (`d56f29362`, double-barreled firearms); the drafts of this mission were #332 to #339, #342 to #345, #347 and #348.
   Shared files, all of them test tools: `HarnessRunner.cs` with #303 and #341; `Invoke-LoaderCompatSession.ps1`, `LoaderCompat.Common.ps1` and
   `Test-LoaderCompatSafety.ps1` with #331 and #341. #341 (Stolen Lands Fixes)
   concerns that mod's load order, Daze and options; its code and documents do not touch forms or weapon slots.
@@ -43,8 +43,8 @@ between any two games and were left out of the comparison.
 **What only this mod can lose.** These characters carry nothing of this mod. Its own weapon bonuses and *Use Off-Hand Pistol* depend on the weapon in hand, so they are off for as long as
 the hand is empty. A third session shows it with this mod's own content (`weapon-bonus-saved-form-alone`, DATA `20270102T005855Z`, pass, 101 and 106 s, same test mod,
 package and starting save; it records and does not judge). After loading, when the form ends, the maneuver bonus of the heirloom katana and the heirloom spear, the +2 of Wayfarer's Oath
-and the +1 AC of Falling Petal are gone, and *Use Off-Hand Pistol* is no longer offered. Without the save in between, all of them are there. After switching weapon sets and back
-all bonuses return at full value. The pistol option is then offered again but switched off; in the game that was never loaded, the same switch of weapon sets turns it off as well.
+and the +1 AC of Falling Petal are gone, and *Use Off-Hand Pistol* is no longer offered. In the game that wrote that save and simply played on, without loading it, all of them are there. This control has no game that never saved; only the longsword sessions have one. After switching weapon sets and back
+all bonuses return at full value. The pistol option is then offered again but switched off; in the game that played on, the same switch of weapon sets turns it off as well.
 So no bonus is lost for good, and the cause is the same empty hand.
 
 The sword never leaves its own slot. The test marks each sword before the save, and after the load the same mark is in the same slot, once. Only the slot is switched off.
@@ -67,22 +67,47 @@ The test mod was rebuilt from the committed source and is byte for byte the one 
 - The characters, the enemy and the caster of the form are made for the test. The form is the game's own and brings its own warhammer. The attacks are real
   orders; the sets are switched with the game's own setting.
 
-**Leaving the mod out.** `withoutProduct` has to be `true` or `false`; anything else is refused before anything is acquired. With `true`, the session may name no other mods and no
-product scenario, may use only steps that use the game's own types, and may load only a starting save that is listed with its SHA-256, or one that it wrote itself. The one listed save,
-`KMCS_AFTER_NORMAL_012_MODONLY.zks`, contains none of the 8,035 identifiers in the mod's manifest. Every launch must report that this mod was not loaded. The option takes the
-mod out of the disposable game copy and never touches an existing player save. 18 named offline checks cover this, 12 of them refusals.
+**How the three sessions on DATA were started** (folders shortened; the package is the development build of `6984736b8` for the purpose `ki-s02a-saved-form`):
+
+```
+scripts/Build-Local.ps1 -DevelopmentPurpose ki-s02a-saved-form -DevelopmentTestFilter firearm -ReferenceBundleDir <references> -LoaderReferenceDir <loader references>
+scripts/compatibility/loader-compat/Invoke-LoaderCompatSession.ps1 -SessionFile sessions/<session>.json -LoaderProfile umm-0.31.1
+  -CandidateZip <that package> -CandidateDevelopmentPurpose ki-s02a-saved-form -HarnessDir <the built test mod, bacb159d…>
+```
+
+The purpose is part of the package's admission: the runner refuses a development package without the one it was built for. The fixture folder and the launch timeout (900 s) were the defaults.
+
+**Leaving the mod out.** With `withoutProduct`, a save must never be loaded without a mod that it needs. So before anything is acquired:
+
+- `withoutProduct` has to be `true` or `false`; anything else is refused. With `true`, the session may name no other mods and no product scenario, and may use only steps that use the game's own types.
+- The game gets no other argument than a language. It takes the last request that it is given, so a second one could have named another save.
+- A starting save has to be listed with its SHA-256. The one listed save, `KMCS_AFTER_NORMAL_012_MODONLY.zks`, contains none of the 8,035 identifiers in the mod's manifest.
+
+While the session runs:
+
+- A launch passes only if the test mod was the one active mod. Any other mod, or a missing report, fails it.
+- A save that the session wrote is loaded only if its writer is confirmed: that launch had no problem, only the test mod was active, its own report says that the save was completed, and the file is
+  still the same by SHA-256. Otherwise the next launch does not start, even if the file is there.
+
+43 named offline checks cover this. The check of the writer was also given the records of four real runs on DATA. It releases the save of the two that ran without the mod and
+withholds the save of the two in which the mod had been loaded by mistake (`20261231T205003Z`, `20261231T221027Z`); those two readers would not start any more. In round 2, before these two
+checks, the three sessions above passed with the language as their only argument, and every one of their launches reported the right mods. The option takes the mod out of the disposable game copy and never touches an existing player save.
 
 **Earlier runs, kept as they were.** None of them decides anything above.
 
-| Session | Machine and run | Package | Result | Why |
+| Session | Machine and run | Package offered | Result | Why |
 |---|---|---|---|---|
 | without the mod | DATA `20261231T205003Z` | 0.0.222 | fail, 152 and 142 s | The enemy was never added to the area. This mod was loaded although it should not have been. |
 | with the mod | DATA `20261231T205521Z` | 0.0.222 | fail, 158 and 151 s | The same enemy fault |
 | without the mod | DATA `20261231T221027Z` | 0.0.222 | fail, 143 and 131 s | A character made no attack. This mod was loaded although it should not have been. |
 | without the mod | laptop, 53064368295 | 0.0.222 | fail, 154 and 117 s | One attacker never reached the enemy; the second launch passed |
 | with the mod | laptop, 53066174826 | 0.0.222 | pass, 161 and 143 s | |
-| without the mod | laptop, 53086969362 | 0.0.222 | fail, 901 s in the second launch | The first launch passed; the second game froze at its start, before any test step. Cause unknown. |
-| without the mod | DATA `20270101T134055Z` | none | pass, 130 and 115 s | |
+| without the mod | laptop, 53086969362 | 0.0.223, built from `a2078b545` | fail, 901 s in the second launch | The first launch passed; the second game froze at its start, before any test step. Cause unknown. |
+| without the mod | DATA `20270101T134055Z` | 0.0.223, built from `a2078b545` | pass, 130 and 115 s | |
+
+"Package offered" is the package that the session admitted. A session without the mod leaves it out of the game; where that failed, the last column says so. The four runs with 0.0.222 or 0.0.223 from
+`e7d1a7953` and `a2078b545` used development builds (purpose `laptop-test` on the laptop, `ki-s02a-saved-form` on DATA); the three DATA runs of 31 December used the local build of the release 0.0.222. The laptop runs were submitted
+with `kmtest submit "Tabletop Game Copy" <commit> <session>`; its runner builds the package and the test mod from that commit.
 
 After each of them the registry settings, the player's saves and the installed mods of the machine were as before. Since the two runs with the mod loaded by mistake, a session fails if that happens.
 

@@ -68,13 +68,48 @@ try {
         & $refuse 'omission-unnamed-save-refused' "*cannot load 'Manual_299*" { param($s) $s.launches[0].harness.save = 'Manual_299_KMG_AUTOMATION_WORKING.zks' }
         & $refuse 'omission-foreign-written-save-refused' '*cannot load*written*' { param($s) $s.launches[1].harness.save = '$written:another' }
         & $refuse 'omission-missing-mod-check-refused' '*check first*' { param($s) $s.launches[2].harness.steps[0].match = 'KingmakerGunslinger,KmgLoaderCompatHarness' }
+        foreach ($extra in @('-kmgLoaderCompatRequest=C:\another.json', '-kmgRuntimeTestRequest', 'locale=enGB -kmgLoaderCompatRequest=x', "locale=enGB`n", 1)) {
+            & $refuse 'omission-extra-argument-refused' '*cannot pass*to the game*' { param($s) $s.launches[0].gameArguments = @('locale=enGB', $extra) }
+        }
+        & $refuse 'omission-argument-of-a-later-launch-refused' '*cannot pass*to the game*' { param($s) $s.launches[1].gameArguments = @('-kmgLoaderCompatRequest=x') }
+        Assert-That ((& $omit { param($s) $s.launches[0].PSObject.Properties.Remove('gameArguments') }) -eq $true) 'omission-no-arguments-accepted'
+        foreach ($label in @('*', '', 'kmg form')) { & $refuse 'omission-unclear-save-name-refused' '*cannot write a save named*' { param($s) $s.launches[0].harness.steps[2].label = $label } }
         'another content' | Set-Content (Join-Path $freeDir $freeSave)
         & $refuse 'omission-changed-save-refused' '*it has changed*' $null
         $written = (Read-LcJSONDocument (Join-Path $PSScriptRoot 'sessions\saved-form-longsword-alone.json')).value
         Assert-That ((Test-LcProductOmission $written $freeDir) -eq $false) 'omission-ordinary-session-keeps-product'
     }
     finally { $script:LcProductFreeSaves = $realFreeSaves }
-    Assert-That (-not (Get-LcProductIdentityProblem $true 0 '' '')) 'omission-identity-none-accepted'
+    # A save written without the product may be loaded only when its writer is confirmed; the file alone is never enough.
+    $savesDir = Join-Path $fixture 'product-free-written'
+    New-Item -ItemType Directory -Force -Path $savesDir | Out-Null
+    $writtenFile = Join-Path $savesDir 'Manual_1_kmgform1.zks'
+    'a written save' | Set-Content $writtenFile
+    $before = [datetime]::UtcNow.AddMinutes(-5)
+    $writer = (Read-LcJSONDocument (Join-Path $PSScriptRoot 'sessions\saved-form-longsword-game-only.json')).value.launches[0]
+    $report = { param([string]$Status = 'passed', [string]$Saved = 'Done') [pscustomobject]@{ status = $Status; steps = @([pscustomobject]@{ step = 'saveGame[kmgform1]'; status = $Saved }) } }
+    $clean = [ordered]@{ problems = @() }
+    $writes = Get-LcCleanWrites $clean @('KmgLoaderCompatHarness') (& $report) $writer $savesDir $before
+    $read = Resolve-LcWrittenSave $savesDir 'kmgform1' $true $writes
+    Assert-That ($read.name -ceq 'Manual_1_kmgform1.zks' -and -not $read.problem) 'omission-clean-writer-save-accepted'
+    $withheld = { param([string]$Name, $Writes) $one = Resolve-LcWrittenSave $savesDir 'kmgform1' $true $Writes; Assert-That ((Test-Path -LiteralPath $writtenFile) -and -not $one.name -and $one.problem -like '*was not loaded*') $Name }
+    & $withheld 'omission-product-writer-withheld' (Get-LcCleanWrites $clean @('KingmakerGunslinger', 'KmgLoaderCompatHarness') (& $report) $writer $savesDir $before)
+    & $withheld 'omission-other-mod-writer-withheld' (Get-LcCleanWrites $clean @('CallOfTheWild', 'KmgLoaderCompatHarness') (& $report) $writer $savesDir $before)
+    & $withheld 'omission-unidentified-writer-withheld' (Get-LcCleanWrites $clean $null (& $report) $writer $savesDir $before)
+    & $withheld 'omission-failed-writer-withheld' (Get-LcCleanWrites ([ordered]@{ problems = @('no in-process loader identity was recorded') }) @('KmgLoaderCompatHarness') (& $report) $writer $savesDir $before)
+    & $withheld 'omission-failed-harness-withheld' (Get-LcCleanWrites $clean @('KmgLoaderCompatHarness') (& $report 'failed') $writer $savesDir $before)
+    & $withheld 'omission-no-result-withheld' (Get-LcCleanWrites $clean @('KmgLoaderCompatHarness') $null $writer $savesDir $before)
+    & $withheld 'omission-unfinished-save-withheld' (Get-LcCleanWrites $clean @('KmgLoaderCompatHarness') (& $report 'passed' 'Failed') $writer $savesDir $before)
+    & $withheld 'omission-older-file-withheld' (Get-LcCleanWrites $clean @('KmgLoaderCompatHarness') (& $report) $writer $savesDir ([datetime]::UtcNow.AddMinutes(5)))
+    & $withheld 'omission-no-writer-withheld' @{}
+    $ordinary = Resolve-LcWrittenSave $savesDir 'kmgform1' $false $null
+    Assert-That ($ordinary.name -ceq 'Manual_1_kmgform1.zks' -and -not $ordinary.problem) 'ordinary-written-save-unchanged'
+    Assert-That ((Resolve-LcWrittenSave $savesDir 'absent' $false $null).problem -ceq 'no written save $written:absent') 'ordinary-missing-save-unchanged'
+    'changed after it was written' | Set-Content $writtenFile
+    & $withheld 'omission-changed-written-save-withheld' $writes
+    Assert-That (-not (Get-LcProductIdentityProblem $true 0 '' '' @('KmgLoaderCompatHarness'))) 'omission-identity-none-accepted'
+    Assert-That ((Get-LcProductIdentityProblem $true 0 '' '' @('CallOfTheWild', 'KmgLoaderCompatHarness')) -like '*ran with these mods*') 'omission-identity-other-mod-refused'
+    Assert-That ((Get-LcProductIdentityProblem $true 0 '' '' @()) -like '*ran with these mods*') 'omission-identity-no-mod-refused'
     Assert-That ((Get-LcProductIdentityProblem $true 1 'aa' '') -like '*was loaded*') 'omission-identity-loaded-refused'
     Assert-That (-not (Get-LcProductIdentityProblem $false 1 'aa' 'aa')) 'ordinary-identity-accepted'
     Assert-That ((Get-LcProductIdentityProblem $false 1 'bb' 'aa') -like '*not the candidate*') 'ordinary-identity-other-dll-refused'

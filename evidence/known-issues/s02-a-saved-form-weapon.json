@@ -19047,5 +19047,70 @@
    ],
    "note": "The laptop has a newer C# compiler than DATA. Decompiled, both builds have the same program text except for the lines listed, which the compilers add themselves."
   }
+ },
+ "guardReplay": {
+  "what": "The check that decides whether a save written without the mod may be loaded, run offline on the recorded reports and save files of four DATA sessions. The launch time was not compared, since all of them are old.",
+  "rows": [
+   {
+    "run": "20270101T174935Z",
+    "activeMods": [
+     "KmgLoaderCompatHarness"
+    ],
+    "harness": "passed",
+    "saveStep": "Done",
+    "confirmedWrites": [
+     "kmgform1"
+    ],
+    "readerWouldStart": true
+   },
+   {
+    "run": "20270101T134055Z",
+    "activeMods": [
+     "KmgLoaderCompatHarness"
+    ],
+    "harness": "passed",
+    "saveStep": "Done",
+    "confirmedWrites": [
+     "kmgform1"
+    ],
+    "readerWouldStart": true
+   },
+   {
+    "run": "20261231T205003Z",
+    "activeMods": [
+     "KingmakerGunslinger",
+     "KmgLoaderCompatHarness"
+    ],
+    "harness": "failed",
+    "saveStep": "Done",
+    "confirmedWrites": [],
+    "readerWouldStart": false
+   },
+   {
+    "run": "20261231T221027Z",
+    "activeMods": [
+     "KingmakerGunslinger",
+     "KmgLoaderCompatHarness"
+    ],
+    "harness": "failed",
+    "saveStep": "Done",
+    "confirmedWrites": [],
+    "readerWouldStart": false
+   }
+  ]
+ },
+ "invocation": {
+  "sessions": [
+   "gameOnlyRound2",
+   "withModRound2",
+   "modEffectsControl"
+  ],
+  "script": "scripts/compatibility/loader-compat/Invoke-LoaderCompatSession.ps1",
+  "LoaderProfile": "umm-0.31.1",
+  "CandidateDevelopmentPurpose": "ki-s02a-saved-form",
+  "candidatePackageSha256": "309211c94a1baf97ccb12aef770a279540e34a2896f8de54b104b33636dd2695",
+  "harnessDllSha256": "bacb159d60de1ef8f287779539cacd14f09d9c4110c8eed242eceec560dc21c2",
+  "LaunchTimeoutSeconds": "default, 900",
+  "FixtureDir": "default"
  }
 }

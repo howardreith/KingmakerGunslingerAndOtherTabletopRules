@@ -694,6 +694,11 @@ function Test-LcProductOmission($Session, [string]$FixtureDir) {
     }
     $written = @()
     foreach ($launch in @($Session.launches)) {
+        # The game takes the last request it is given, so nothing may be passed on that could be another one.
+        $given = $launch.PSObject.Properties['gameArguments']
+        foreach ($argument in @(if ($given) { $given.Value })) {
+            if ($argument -isnot [string] -or $argument -cnotmatch '\Alocale=[a-z]{2}[A-Z]{2}\z') { throw "A session without the product cannot pass '$argument' to the game." }
+        }
         if ($launch.PSObject.Properties['product'] -or -not $launch.PSObject.Properties['harness']) { throw 'A session without the product cannot run a product scenario.' }
         $steps = @($launch.harness.steps)
         foreach ($step in $steps) { if ($script:LcProductFreeSteps -cnotcontains $step.op) { throw "A session without the product cannot run the step $($step.op)." } }
@@ -702,13 +707,49 @@ function Test-LcProductOmission($Session, [string]$FixtureDir) {
         $save = if ($launch.harness.PSObject.Properties['save']) { [string]$launch.harness.save } else { '' }
         $own = $save.StartsWith('$written:') -and $written -ccontains $save.Substring(9)
         if (-not $own -and $starting -cnotcontains $save) { throw "A session without the product cannot load '$save'." }
-        $written += @($steps | Where-Object { $_.op -ceq 'saveGame' } | ForEach-Object { [string]$_.label })
+        foreach ($step in @($steps | Where-Object { $_.op -ceq 'saveGame' })) {
+            $label = [string]$step.label
+            if ($label -cnotmatch '\A[A-Za-z0-9]+\z' -or $written -ccontains $label) { throw "A session without the product cannot write a save named '$label'." }
+            $written += $label
+        }
     }
     return $true
 }
 
+# The saves of a launch without the product that a later launch may load: label to file name and SHA-256. Only a launch without any
+# problem, in whose process no mod but the test mod was active, and whose own report says that the save was completed, counts.
+function Get-LcCleanWrites($Record, $ActiveIds, $HarnessResult, $Launch, [string]$SavesDir, [datetime]$StartedUtc) {
+    $clean = @{}
+    if (@($Record.problems).Count -or $null -eq $ActiveIds -or (@($ActiveIds) -join '|') -cne 'KmgLoaderCompatHarness') { return $clean }
+    if ($null -eq $HarnessResult -or $HarnessResult.status -cne 'passed') { return $clean }
+    foreach ($step in @($Launch.harness.steps | Where-Object { $_.op -ceq 'saveGame' })) {
+        $label = [string]$step.label
+        if (@($HarnessResult.steps | Where-Object { $_.step -ceq "saveGame[$label]" -and $_.status -ceq 'Done' }).Count -ne 1) { continue }
+        $files = @(Get-ChildItem -LiteralPath $SavesDir -Filter "*_$label.zks" -File)
+        if ($files.Count -ne 1 -or $files[0].LastWriteTimeUtc -lt $StartedUtc) { continue }
+        $clean[$label] = [pscustomobject]@{ name = $files[0].Name; sha256 = (Get-LcSha256 $files[0].FullName) }
+    }
+    return $clean
+}
+
+# The file behind '$written:<label>', or why there is none to load. Without the product it has to be a clean launch's own save, unchanged.
+function Resolve-LcWrittenSave([string]$SavesDir, [string]$Label, [bool]$WithoutProduct, $CleanWrites) {
+    if (-not $WithoutProduct) {
+        $file = Get-ChildItem -LiteralPath $SavesDir -Filter ('*_' + $Label + '.zks') | Sort-Object LastWriteTimeUtc -Descending | Select-Object -First 1
+        return [pscustomobject]@{ name = $(if ($file) { $file.Name }); problem = $(if (-not $file) { "no written save `$written:$Label" }) }
+    }
+    $known = if ($CleanWrites) { $CleanWrites[$Label] }
+    if (-not $known) { return [pscustomobject]@{ name = $null; problem = "save '$Label' was not loaded: no launch is confirmed to have written it without other mods" } }
+    $path = Join-Path $SavesDir $known.name
+    if (-not (Test-Path -LiteralPath $path) -or (Get-LcSha256 $path) -cne $known.sha256) { return [pscustomobject]@{ name = $null; problem = "save '$Label' was not loaded: it is missing or has changed since it was written" } }
+    return [pscustomobject]@{ name = $known.name; problem = $null }
+}
+
 # What a launch's own report says about the product DLL, compared with what the session wants there.
-function Get-LcProductIdentityProblem([bool]$WithoutProduct, [int]$ProductEntries, [string]$Loaded, [string]$Expected) {
-    if ($WithoutProduct) { if ($ProductEntries -or $Loaded) { return 'the product was loaded in a session without it' } }
+function Get-LcProductIdentityProblem([bool]$WithoutProduct, [int]$ProductEntries, [string]$Loaded, [string]$Expected, [string[]]$ActiveIds) {
+    if ($WithoutProduct) {
+        if ($ProductEntries -or $Loaded) { return 'the product was loaded in a session without it' }
+        if ((@($ActiveIds) -join '|') -cne 'KmgLoaderCompatHarness') { return "a session without the product ran with these mods: $(@($ActiveIds) -join ', ')" }
+    }
     elseif (-not $Loaded -or $Loaded -ne $Expected) { return 'in-process product DLL is not the candidate' }
 }
