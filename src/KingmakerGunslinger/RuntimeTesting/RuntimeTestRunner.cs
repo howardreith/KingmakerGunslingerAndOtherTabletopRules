@@ -34450,9 +34450,12 @@ namespace KingmakerGunslinger.RuntimeTesting
                         .Available;
                     attacker.Descriptor.Resources.Restore(
                         gunslinger.Grit.Resource, 1);
+                    // The game divides by the calculated cost, so a free use counts as 1 there. What is paid is the decision's own price.
                     dodgeNativeFreeAtOne = dodgeResource != null &&
                         dodgeResource.IsAvailableFor(dodgeData) &&
-                        dodgeResource.CalculateCost(dodgeData) == 0;
+                        dodgeResource.CalculateCost(dodgeData) == 1 &&
+                        TrueGritRuntime.Evaluate(attacker.Descriptor,
+                            TrueGritDeed.GunslingersDodge, 1, false).EffectiveCost == 0;
                     TrueGritDecision focused = TrueGritRuntime.Evaluate(
                         attacker.Descriptor, TrueGritDeed.FocusedAim, 1, false);
                     TrueGritDecision twin = TrueGritRuntime.Evaluate(
