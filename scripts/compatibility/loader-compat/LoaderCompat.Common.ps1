@@ -701,7 +701,11 @@ function Test-LcProductOmission($Session, [string]$FixtureDir) {
         }
         if ($launch.PSObject.Properties['product'] -or -not $launch.PSObject.Properties['harness']) { throw 'A session without the product cannot run a product scenario.' }
         $steps = @($launch.harness.steps)
-        foreach ($step in $steps) { if ($script:LcProductFreeSteps -cnotcontains $step.op) { throw "A session without the product cannot run the step $($step.op)." } }
+        foreach ($step in $steps) {
+            if ($script:LcProductFreeSteps -cnotcontains $step.op) { throw "A session without the product cannot run the step $($step.op)." }
+            # The test mod reports a step that failed as expected as done, so a save could look finished without being so.
+            if ($step.PSObject.Properties['expectFailure']) { throw "A session without the product cannot expect the step $($step.op) to fail." }
+        }
         $first = @($steps)[0]
         if ($first.op -cne 'expectMods' -or $first.match -cne 'KmgLoaderCompatHarness') { throw 'Each launch without the product has to check first that only the test mod is loaded.' }
         $save = if ($launch.harness.PSObject.Properties['save']) { [string]$launch.harness.save } else { '' }
@@ -709,27 +713,45 @@ function Test-LcProductOmission($Session, [string]$FixtureDir) {
         if (-not $own -and $starting -cnotcontains $save) { throw "A session without the product cannot load '$save'." }
         foreach ($step in @($steps | Where-Object { $_.op -ceq 'saveGame' })) {
             $label = [string]$step.label
-            if ($label -cnotmatch '\A[A-Za-z0-9]+\z' -or $written -ccontains $label) { throw "A session without the product cannot write a save named '$label'." }
+            # File names do not tell upper case from lower case, so two labels may not differ by that alone.
+            if ($label -cnotmatch '\A[A-Za-z0-9]+\z' -or $written -icontains $label) { throw "A session without the product cannot write a save named '$label'." }
             $written += $label
         }
     }
     return $true
 }
 
+# An empty list of confirmed saves. Its labels are exact: PowerShell's own tables would take KMGFORM1 for kmgform1.
+function New-LcCleanWrites { return [hashtable]::new([StringComparer]::Ordinal) }
+
 # The saves of a launch without the product that a later launch may load: label to file name and SHA-256. Only a launch without any
 # problem, in whose process no mod but the test mod was active, and whose own report says that the save was completed, counts.
+# A save step that was expected to fail is reported as done too; it confirms nothing.
 function Get-LcCleanWrites($Record, $ActiveIds, $HarnessResult, $Launch, [string]$SavesDir, [datetime]$StartedUtc) {
-    $clean = @{}
+    $clean = New-LcCleanWrites
     if (@($Record.problems).Count -or $null -eq $ActiveIds -or (@($ActiveIds) -join '|') -cne 'KmgLoaderCompatHarness') { return $clean }
     if ($null -eq $HarnessResult -or $HarnessResult.status -cne 'passed') { return $clean }
     foreach ($step in @($Launch.harness.steps | Where-Object { $_.op -ceq 'saveGame' })) {
         $label = [string]$step.label
-        if (@($HarnessResult.steps | Where-Object { $_.step -ceq "saveGame[$label]" -and $_.status -ceq 'Done' }).Count -ne 1) { continue }
+        if ($step.PSObject.Properties['expectFailure']) { continue }
+        $reported = @($HarnessResult.steps | Where-Object { $_.step -ieq "saveGame[$label]" })
+        if ($reported.Count -ne 1 -or $reported[0].step -cne "saveGame[$label]" -or $reported[0].status -cne 'Done') { continue }
+        # Both fields have to be there and empty: a report without them does not say how the step ended.
+        if (@('failure', 'expectedFailure' | Where-Object { -not $reported[0].PSObject.Properties[$_] -or $null -ne $reported[0].$_ }).Count) { continue }
         $files = @(Get-ChildItem -LiteralPath $SavesDir -Filter "*_$label.zks" -File)
-        if ($files.Count -ne 1 -or $files[0].LastWriteTimeUtc -lt $StartedUtc) { continue }
+        if ($files.Count -ne 1 -or -not $files[0].Name.EndsWith("_$label.zks", [StringComparison]::Ordinal) -or $files[0].LastWriteTimeUtc -lt $StartedUtc) { continue }
         $clean[$label] = [pscustomobject]@{ name = $files[0].Name; sha256 = (Get-LcSha256 $files[0].FullName) }
     }
     return $clean
+}
+
+# Takes over what one launch is confirmed to have written. Whatever it was to write replaces an earlier save of that name, in upper or
+# lower case, also when it is not confirmed: the earlier confirmation then no longer says what lies there.
+function Add-LcCleanWrites([hashtable]$Known, [hashtable]$Confirmed, $Launch) {
+    foreach ($step in @($Launch.harness.steps | Where-Object { $_.op -ceq 'saveGame' })) {
+        foreach ($earlier in @($Known.Keys | Where-Object { $_ -ieq [string]$step.label })) { $Known.Remove($earlier) }
+    }
+    foreach ($label in @($Confirmed.Keys)) { $Known[$label] = $Confirmed[$label] }
 }
 
 # The file behind '$written:<label>', or why there is none to load. Without the product it has to be a clean launch's own save, unchanged.
@@ -738,7 +760,7 @@ function Resolve-LcWrittenSave([string]$SavesDir, [string]$Label, [bool]$Without
         $file = Get-ChildItem -LiteralPath $SavesDir -Filter ('*_' + $Label + '.zks') | Sort-Object LastWriteTimeUtc -Descending | Select-Object -First 1
         return [pscustomobject]@{ name = $(if ($file) { $file.Name }); problem = $(if (-not $file) { "no written save `$written:$Label" }) }
     }
-    $known = if ($CleanWrites) { $CleanWrites[$Label] }
+    $known = if ($CleanWrites) { foreach ($one in @($CleanWrites.Keys)) { if ($one -ceq $Label) { $CleanWrites[$one] } } }
     if (-not $known) { return [pscustomobject]@{ name = $null; problem = "save '$Label' was not loaded: no launch is confirmed to have written it without other mods" } }
     $path = Join-Path $SavesDir $known.name
     if (-not (Test-Path -LiteralPath $path) -or (Get-LcSha256 $path) -cne $known.sha256) { return [pscustomobject]@{ name = $null; problem = "save '$Label' was not loaded: it is missing or has changed since it was written" } }

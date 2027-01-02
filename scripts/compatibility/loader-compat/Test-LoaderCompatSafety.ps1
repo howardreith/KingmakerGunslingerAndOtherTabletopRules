@@ -74,6 +74,13 @@ try {
         & $refuse 'omission-argument-of-a-later-launch-refused' '*cannot pass*to the game*' { param($s) $s.launches[1].gameArguments = @('-kmgLoaderCompatRequest=x') }
         Assert-That ((& $omit { param($s) $s.launches[0].PSObject.Properties.Remove('gameArguments') }) -eq $true) 'omission-no-arguments-accepted'
         foreach ($label in @('*', '', 'kmg form')) { & $refuse 'omission-unclear-save-name-refused' '*cannot write a save named*' { param($s) $s.launches[0].harness.steps[2].label = $label } }
+        # A second save whose label is the first one's, or differs from it only in upper and lower case; an unrelated one is fine.
+        $second = { param($s, [string]$Label) $s.launches[1].harness.steps = @($s.launches[1].harness.steps) + [pscustomobject]@{ op = 'saveGame'; label = $Label } }
+        foreach ($label in @('kmgform1', 'KMGFORM1', 'kmgForm1')) { & $refuse 'omission-repeated-save-name-refused' "*cannot write a save named '$label'*" { param($s) & $second $s $label } }
+        Assert-That ((& $omit { param($s) & $second $s 'kmgform2' }) -eq $true) 'omission-second-save-name-accepted'
+        & $refuse 'omission-case-variant-of-a-written-save-refused' '*cannot load*KMGFORM1*' { param($s) $s.launches[1].harness.save = '$written:KMGFORM1' }
+        & $refuse 'omission-expected-save-failure-refused' '*cannot expect the step saveGame to fail*' { param($s) $s.launches[0].harness.steps[2] | Add-Member expectFailure 'step timeout after' }
+        & $refuse 'omission-expected-failure-in-other-case-refused' '*cannot expect the step saveGame to fail*' { param($s) $s.launches[0].harness.steps[2] | Add-Member EXPECTFAILURE 'step timeout after' }
         'another content' | Set-Content (Join-Path $freeDir $freeSave)
         & $refuse 'omission-changed-save-refused' '*it has changed*' $null
         $written = (Read-LcJSONDocument (Join-Path $PSScriptRoot 'sessions\saved-form-longsword-alone.json')).value
@@ -87,7 +94,7 @@ try {
     'a written save' | Set-Content $writtenFile
     $before = [datetime]::UtcNow.AddMinutes(-5)
     $writer = (Read-LcJSONDocument (Join-Path $PSScriptRoot 'sessions\saved-form-longsword-game-only.json')).value.launches[0]
-    $report = { param([string]$Status = 'passed', [string]$Saved = 'Done') [pscustomobject]@{ status = $Status; steps = @([pscustomobject]@{ step = 'saveGame[kmgform1]'; status = $Saved }) } }
+    $report = { param([string]$Status = 'passed', [string]$Saved = 'Done', $Expected = $null) [pscustomobject]@{ status = $Status; steps = @([pscustomobject]@{ step = 'saveGame[kmgform1]'; status = $Saved; failure = $null; expectedFailure = $Expected }) } }
     $clean = [ordered]@{ problems = @() }
     $writes = Get-LcCleanWrites $clean @('KmgLoaderCompatHarness') (& $report) $writer $savesDir $before
     $read = Resolve-LcWrittenSave $savesDir 'kmgform1' $true $writes
@@ -102,6 +109,30 @@ try {
     & $withheld 'omission-unfinished-save-withheld' (Get-LcCleanWrites $clean @('KmgLoaderCompatHarness') (& $report 'passed' 'Failed') $writer $savesDir $before)
     & $withheld 'omission-older-file-withheld' (Get-LcCleanWrites $clean @('KmgLoaderCompatHarness') (& $report) $writer $savesDir ([datetime]::UtcNow.AddMinutes(5)))
     & $withheld 'omission-no-writer-withheld' @{}
+    # A save that timed out as expected: a matching fresh file, a passed report, and the step reported as done.
+    & $withheld 'omission-expected-save-timeout-withheld' (Get-LcCleanWrites $clean @('KmgLoaderCompatHarness') (& $report 'passed' 'Done' 'step timeout after 0.25s') $writer $savesDir $before)
+    $silent = & $report; $silent.steps[0].PSObject.Properties.Remove('expectedFailure')
+    & $withheld 'omission-save-without-outcome-withheld' (Get-LcCleanWrites $clean @('KmgLoaderCompatHarness') $silent $writer $savesDir $before)
+    $controlled = (Read-LcJSONDocument (Join-Path $PSScriptRoot 'sessions\saved-form-longsword-game-only.json')).value.launches[0]
+    $controlled.harness.steps[2] | Add-Member expectFailure 'step timeout after'
+    & $withheld 'omission-save-told-to-fail-withheld' (Get-LcCleanWrites $clean @('KmgLoaderCompatHarness') (& $report) $controlled $savesDir $before)
+    # A confirmed first writer of kmgform1, then a writer of KMGFORM1 that is not confirmed.
+    $shouting = (Read-LcJSONDocument (Join-Path $PSScriptRoot 'sessions\saved-form-longsword-game-only.json')).value.launches[0]
+    $shouting.harness.steps[2].label = 'KMGFORM1'
+    $loud = & $report; $loud.steps[0].step = 'saveGame[KMGFORM1]'
+    $held = New-LcCleanWrites
+    Add-LcCleanWrites $held (Get-LcCleanWrites $clean @('KmgLoaderCompatHarness') (& $report) $writer $savesDir $before) $writer
+    Assert-That ((Resolve-LcWrittenSave $savesDir 'kmgform1' $true $held).name -ceq 'Manual_1_kmgform1.zks') 'omission-first-writer-held'
+    Assert-That (-not (Resolve-LcWrittenSave $savesDir 'KMGFORM1' $true $held).name) 'omission-receipt-of-another-case-withheld'
+    Assert-That (-not (Resolve-LcWrittenSave $savesDir 'KMGFORM1' $true @{ kmgform1 = $held['kmgform1'] }).name) 'omission-receipt-of-another-case-withheld-from-any-table'
+    $unconfirmed = Get-LcCleanWrites $clean $null $loud $shouting $savesDir $before
+    Assert-That ($unconfirmed.Count -eq 0) 'omission-case-variant-writer-unconfirmed'
+    Add-LcCleanWrites $held $unconfirmed $shouting
+    foreach ($label in @('KMGFORM1', 'kmgform1')) { Assert-That (-not (Resolve-LcWrittenSave $savesDir $label $true $held).name) 'omission-case-variant-writer-withholds-both' }
+    # Even with its identity confirmed, the second writer does not get the first one's file.
+    Assert-That ((Get-LcCleanWrites $clean @('KmgLoaderCompatHarness') $loud $shouting $savesDir $before).Count -eq 0) 'omission-file-of-another-case-unconfirmed'
+    Add-LcCleanWrites $held (Get-LcCleanWrites $clean @('KmgLoaderCompatHarness') (& $report) $writer $savesDir $before) $writer
+    Assert-That ((Resolve-LcWrittenSave $savesDir 'kmgform1' $true $held).name -ceq 'Manual_1_kmgform1.zks') 'omission-clean-writer-confirmed-again'
     $ordinary = Resolve-LcWrittenSave $savesDir 'kmgform1' $false $null
     Assert-That ($ordinary.name -ceq 'Manual_1_kmgform1.zks' -and -not $ordinary.problem) 'ordinary-written-save-unchanged'
     Assert-That ((Resolve-LcWrittenSave $savesDir 'absent' $false $null).problem -ceq 'no written save $written:absent') 'ordinary-missing-save-unchanged'

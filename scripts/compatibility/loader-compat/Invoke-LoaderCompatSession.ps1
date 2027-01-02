@@ -182,7 +182,7 @@ $profileDir = Join-Path $evidence 'profile'
 # A session may compare with the game alone: the admitted product is staged like any other and taken out again before the
 # first launch, and every launch must then report that no product was loaded.
 $withoutProduct = Test-LcProductOmission $session $FixtureDir
-$cleanWrites = @{}
+$cleanWrites = New-LcCleanWrites
 $producerRoot = if ($TentacleCandidateProducerRoot) { $TentacleCandidateProducerRoot } else { $SuggestionCandidateProducerRoot }
 $admitted = Assert-LcSessionInputs $CandidateZip $HarnessDir $CandidateDevelopmentPurpose -HistoricalReleaseControl:$HistoricalReleaseControl -HistoricalReleaseVersion $HistoricalReleaseVersion -ProducerRoot $producerRoot
 $suggestionIntake = $null
@@ -464,7 +464,7 @@ try {
         $record.verdict = $(if ($record.problems.Count -eq 0) { 'PASS' } else { 'FAIL' })
         if ($withoutProduct) {
             $now = Get-LcCleanWrites $record $activeIds $harnessResult $launch (Join-Path $profileDir 'Saved Games') $started.ToUniversalTime()
-            foreach ($name in @($now.Keys)) { $cleanWrites[$name] = $now[$name] }
+            Add-LcCleanWrites $cleanWrites $now $launch
             $record.cleanWrites = @($now.Keys | Sort-Object)
         }
         Write-LcJson (Join-Path $launchDir 'launch-summary.json') $record
