@@ -35,6 +35,11 @@ namespace KmgLoaderCompatHarness
             public void Dispose() { Application.logMessageReceived -= OnLog; }
         }
 
+        private static ActionBarIndexSlot BarButton(int place)
+        {
+            return ActionBarManager.Instance.GetComponentsInChildren<ActionBarIndexSlot>(true).Single(slot => (int)Member(slot, "m_Index") == place);
+        }
+
         private IEnumerator<object> TrueGritButtons()
         {
             UnitEntityData main = Game.Instance.Player.MainCharacter.Value;
@@ -47,16 +52,22 @@ namespace KmgLoaderCompatHarness
             MechanicActionBarSlot oldSlot = main.UISettings.GetSlot(place, main);
             bool hadGrit = main.Descriptor.Resources.ContainsResource(grit);
             Expect(!hadGrit, "the main character already has grit");
+            int wisdom = main.Stats.Wisdom.BaseValue;
             var given = new List<Kingmaker.Blueprints.Facts.BlueprintUnitFact>();
             var states = new List<BlueprintBuff>();
             using (var faults = new FaultLog())
             {
                 try
                 {
+                    // The most grit a unit can hold comes from its Wisdom; the fixture's character would hold 1.
+                    main.Stats.Wisdom.BaseValue = 20;
                     main.Descriptor.Resources.Add(grit, true);
                     main.Descriptor.Resources.Restore(grit, 100);
                     Record["maximumGrit"] = Grit(main);
-                    Game.Instance.UI.SelectionManager.SelectUnit(main.View, true, false, false);
+                    Expect(Grit(main) >= 3, "the fixture's character cannot hold 3 grit");
+                    // With the selection event, or the game clears the bar and fades it out.
+                    SelectAsPlayer(main);
+                    foreach (object wait in Frames(40)) yield return wait;
                     foreach (string deed in new[] { "deadeye", "dodge" })
                     {
                         BlueprintAbility ability = Blueprint<BlueprintAbility>(deed);
@@ -84,9 +95,11 @@ namespace KmgLoaderCompatHarness
                                 main.CombatState.Cooldown.SwiftAction = main.CombatState.Cooldown.StandardAction = main.CombatState.Cooldown.MoveAction = 0f;
                                 int faultsBefore = faults.DividedByZero;
                                 main.UISettings.SetSlot(new MechanicActionBarSlotAbility { Ability = main.Descriptor.Abilities.GetAbility(ability).Data, Unit = main }, place);
-                                ActionBarIndexSlot button = ActionBarManager.Instance.GetComponentsInChildren<ActionBarIndexSlot>(false).Single(slot => (int)Member(slot, "m_Index") == place);
+                                ActionBarIndexSlot button = BarButton(place);
                                 try { button.Set(main); } catch (Exception exception) { row["drawingFailed"] = exception.GetType().Name; }
                                 foreach (object wait in Frames(20)) yield return wait;
+                                row["barShown"] = button.gameObject.activeInHierarchy;
+                                Expect((bool)row["barShown"], title + ": the action bar is hidden, so nothing was seen");
                                 row["buttonShowsTheDeed"] = ReferenceEquals(SlotFact(button), ability);
                                 row["numberOnTheButton"] = button.Count.text;
                                 row["buttonGrey"] = button.Disable.gameObject.activeInHierarchy;
@@ -120,9 +133,11 @@ namespace KmgLoaderCompatHarness
                     main.UISettings.SetSlot(oldSlot, place);
                     foreach (var fact in given) if (main.Descriptor.HasFact(fact)) main.Descriptor.RemoveFact(fact);
                     if (!hadGrit) main.Descriptor.Resources.Remove(grit);
-                    ActionBarManager.Instance.GetComponentsInChildren<ActionBarIndexSlot>(false).Single(slot => (int)Member(slot, "m_Index") == place).Set(main);
+                    main.Stats.Wisdom.BaseValue = wisdom;
+                    BarButton(place).Set(main);
                 }
             }
+            Expect(main.Stats.Wisdom.BaseValue == wisdom, "the character's Wisdom was not put back");
             Expect(given.All(fact => !main.Descriptor.HasFact(fact)) && !main.Descriptor.Resources.ContainsResource(grit), "the fixture's deeds or grit stayed on the main character");
         }
     }
