@@ -21,7 +21,7 @@ namespace KingmakerGunslinger.Firing
         {
             FirearmDefinition definition;
             if (weapon == null || !ExactEquippedFirearmResolver.TryReadFirearmDefinition(weapon, out definition) ||
-                !OfficialFirearmSupport.IsSupportedEarly(definition)) return false;
+                !EarlyFirearmFamily.IsSupported(definition)) return false;
             FirearmCondition condition;
             ExactEquippedFirearmContext context;
             string reason;
