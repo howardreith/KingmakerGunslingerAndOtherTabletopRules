@@ -100,6 +100,12 @@ namespace KingmakerGunslinger.FavoredClass
 
         internal IList<FavoredClassLeafPair> Pairs { get; private set; }
 
+        /// <summary>Adds counters that were registered later, before the host receives any.</summary>
+        internal void Extend(IEnumerable<FavoredClassLeafPair> later)
+        {
+            Pairs = Pairs.Concat(later).ToList().AsReadOnly();
+        }
+
         /// <summary>The KMG Gunslinger class identity the host scan must contain.</summary>
         internal string GunslingerClassGuid { get; private set; }
 
@@ -243,6 +249,30 @@ namespace KingmakerGunslinger.FavoredClass
                 gunslinger.CharacterClass.AssetGuid, auxiliary);
             Validate(set);
             return set;
+        }
+
+        /// <summary>
+        /// The misfire counters of the two double-barreled firearms. They are registered with those firearms, after the main
+        /// content, and work like the three released ones.
+        /// </summary>
+        internal static void RegisterDoubleBarreled(BlueprintRegistry registry, LibraryScriptableObject library,
+            GunslingerClassBlueprintSet gunslinger, FavoredClassBlueprintSet set, Firearms.DoubleBarreledFamily[] families)
+        {
+            if (set == null) return;
+            FavoredClassEffectSpec effect = FavoredClassCatalog.Effect(FavoredClassCatalog.EffectMisfire);
+            var later = new List<FavoredClassLeafPair>();
+            foreach (IGrouping<string, FavoredClassLeafSpec> leaves in FavoredClassLeafCatalog.DoubleBarreledLeaves().GroupBy(leaf => leaf.TargetKey))
+            {
+                Sprite icon = families.Single(value => value.Kind.ToString() == leaves.Key).Weapon.Item.Icon;
+                FavoredClassLeafSpec partialSpec = leaves.Single(leaf => leaf.Role == FavoredClassInvestmentRole.Partial);
+                FavoredClassLeafSpec fullSpec = leaves.Single(leaf => leaf.Role == FavoredClassInvestmentRole.Full);
+                BlueprintFeature partial = registry.Register<BlueprintFeature>(partialSpec.Symbol, () => CreateLeaf(partialSpec, icon));
+                BlueprintFeature full = registry.Register<BlueprintFeature>(fullSpec.Symbol, () => CreateLeaf(fullSpec, icon));
+                AttachPrerequisites(effect, leaves.Key, full, partial, library, gunslinger);
+                later.Add(new FavoredClassLeafPair(effect, leaves.Key, HostClassGuidFor(effect, gunslinger), full, partial));
+            }
+            Validate(new FavoredClassBlueprintSet(later, set.GunslingerClassGuid));
+            set.Extend(later);
         }
 
         private static string HostClassGuidFor(FavoredClassEffectSpec effect,
@@ -424,8 +454,9 @@ namespace KingmakerGunslinger.FavoredClass
         private static BlueprintFeature CreateLeaf(FavoredClassLeafSpec spec, Sprite icon)
         {
             var feature = ScriptableObject.CreateInstance<BlueprintFeature>();
-            feature.name = "KMG_" + spec.Symbol.Substring(FavoredClassLeafCatalog.SymbolPrefix.Length)
-                .Replace('.', '_');
+            feature.name = "KMG_" + spec.Symbol.Substring(
+                spec.Symbol.StartsWith(FavoredClassLeafCatalog.SymbolPrefix, StringComparison.Ordinal)
+                    ? FavoredClassLeafCatalog.SymbolPrefix.Length : "KMG.".Length).Replace('.', '_');
             feature.Ranks = spec.Ranks;
             feature.IsClassFeature = false;
             feature.HideInUI = false;

@@ -119,6 +119,8 @@ namespace KingmakerGunslinger.DomainTests
         internal const int SwordAndPistolLedgerIdentityCount = 1;
         // Graveslinger: the archetype, its bullets, abilities, features and hidden marks.
         internal const int GraveslingerLedgerIdentityCount = 19;
+        // The double-barreled firearms in the favored class misfire bonus and in Martial Performance.
+        internal const int DoubleBarreledChoicesLedgerIdentityCount = 6;
         internal const int AppendedLedgerIdentityCount =
             AppendedCatalogIdentityCount +
             Sprint36ReservedIdentityCount + SpiderSummonerLedgerIdentityCount +
@@ -126,7 +128,7 @@ namespace KingmakerGunslinger.DomainTests
             BlackTentaclesLedgerIdentityCount + HeirloomWeaponLedgerIdentityCount +
             GunChemistStackingLedgerIdentityCount + FighterFirearmsLedgerIdentityCount +
             StartingFirearmChoiceLedgerIdentityCount + DoubleBarreledFirearmLedgerIdentityCount +
-            DeadeyeIntentLedgerIdentityCount + SignatureDeedLedgerIdentityCount + SnapShotLedgerIdentityCount + SwordAndPistolLedgerIdentityCount + GraveslingerLedgerIdentityCount;
+            DeadeyeIntentLedgerIdentityCount + SignatureDeedLedgerIdentityCount + SnapShotLedgerIdentityCount + SwordAndPistolLedgerIdentityCount + GraveslingerLedgerIdentityCount + DoubleBarreledChoicesLedgerIdentityCount;
         internal static int RegisteredCreatureCount => ExpandedSummoningCatalog.All.Count;
         internal static int RegisteredMonsterCreatureCount => ExpandedSummoningCatalog.All.Count(value => value.MonsterTier.HasValue);
         internal static int RegisteredNatureAllyCreatureCount => ExpandedSummoningCatalog.All.Count(value => value.NaturesAllyTier.HasValue);

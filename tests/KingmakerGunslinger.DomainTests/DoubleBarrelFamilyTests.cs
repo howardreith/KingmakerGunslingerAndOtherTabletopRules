@@ -55,6 +55,24 @@ namespace KingmakerGunslinger.DomainTests
             foreach (string symbol in symbols) Assertions.True(manifest.Contains("\"symbol\": \"" + symbol + "\""), "The ledger misses " + symbol);
         }
 
+        internal static void OptionalListsGetBothKinds()
+        {
+            string manifest = File.ReadAllText(Path.Combine("blueprints", "blueprints.json"));
+            var leaves = FavoredClass.FavoredClassLeafCatalog.DoubleBarreledLeaves();
+            Assertions.True(leaves.Count == 4 && leaves.Select(leaf => leaf.TargetKey).Distinct().SequenceEqual(DoubleBarreledCatalog.Kinds.Select(kind => kind.ToString())),
+                "One partial and one full counter for each double-barreled firearm, under the name that the misfire rule looks up.");
+            Assertions.True(!FavoredClass.FavoredClassLeafCatalog.TargetKeys(FavoredClass.FavoredClassCatalog.EffectMisfire).Any(key => key.StartsWith("Double")),
+                "The released counters, whose identities are one exact block, must not grow.");
+            foreach (var leaf in leaves)
+            {
+                Assertions.True(manifest.Contains("\"symbol\": \"" + leaf.Symbol + "\""), "The ledger misses " + leaf.Symbol);
+                Assertions.True(leaf.Name.Contains("Misfire: Double-Barreled") && leaf.Description.Contains("misfire value of double-barreled") &&
+                    leaf.Description.Contains("Each firearm type keeps its own separate count."), "The text names its own firearm: " + leaf.Symbol);
+            }
+            foreach (FirearmKind kind in DoubleBarreledCatalog.Kinds)
+                Assertions.True(manifest.Contains("\"symbol\": \"KMG.DoubleBarreled.MartialPerformance." + kind + "\""), "The ledger misses Martial Performance for " + kind);
+        }
+
         internal static void TrainingIsExactOrByHand()
         {
             Assertions.Equal(4, GunTrainingPolicy.DamageBonus(Pistol, Pistol, 4), "exact training");

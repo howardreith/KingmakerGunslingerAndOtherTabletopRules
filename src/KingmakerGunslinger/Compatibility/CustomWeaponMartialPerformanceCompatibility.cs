@@ -80,6 +80,9 @@ namespace KingmakerGunslinger.Compatibility
         internal const string NodachiSymbol =
             "KMG.CustomWeapons.MartialPerformance.Nodachi";
 
+        internal const string DoubleBarreledPrefix =
+            "KMG.DoubleBarreled.MartialPerformance.";
+
         private const BindingFlags Fields = BindingFlags.Instance |
             BindingFlags.Public | BindingFlags.NonPublic;
         private static readonly string[] FirearmSymbols =
@@ -169,6 +172,24 @@ namespace KingmakerGunslinger.Compatibility
                 publication.Rollback();
                 throw;
             }
+        }
+
+        /// <summary>
+        /// Adds the two double-barreled firearms, which are registered after the seven choices above. Without Call of the
+        /// Wild there is no such list, and nothing is registered.
+        /// </summary>
+        internal static void RegisterDoubleBarreled(LibraryScriptableObject library, BlueprintRegistry registry,
+            DoubleBarreledFamily[] families, bool publish)
+        {
+            BlueprintFeatureSelection selection = FindSelection(library);
+            if (selection == null) return;
+            BlueprintFeature donor = RequireDonor(library, selection);
+            BlueprintParametrizedFeature weaponFocus = BlueprintLibraryLookup.RequireExact<BlueprintParametrizedFeature>(
+                library, WeaponFocusGuid, "native Weapon Focus");
+            BlueprintFeature[] later = families.Select(family => Register(registry, donor, weaponFocus,
+                MartialPerformanceSpec.Firearm(DoubleBarreledPrefix + family.Kind, EarlyFirearmFamily.DisplayName(family.Kind),
+                    family.Kind, family.Focus, publish))).ToArray();
+            if (publish) selection.AllFeatures = selection.AllFeatures.Concat(later).ToArray();
         }
 
         internal void Rollback()
@@ -290,7 +311,8 @@ namespace KingmakerGunslinger.Compatibility
             {
                 BlueprintFeature value = BlueprintCloneService.Clone(donor,
                     "KMG_MartialPerformance_" +
-                    spec.DisplayName.Replace(" ", string.Empty));
+                    (spec.IsFirearm ? spec.FirearmKind.ToString() :
+                        spec.DisplayName.Replace(" ", string.Empty)));
                 value.ComponentsArray = (donor.ComponentsArray ??
                     Array.Empty<BlueprintComponent>()).Select(component =>
                         (BlueprintComponent)UnityEngine.Object.Instantiate(

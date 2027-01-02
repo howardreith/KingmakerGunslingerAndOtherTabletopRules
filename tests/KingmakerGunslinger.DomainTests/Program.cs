@@ -3040,6 +3040,7 @@ namespace KingmakerGunslinger.DomainTests
             Case("expanded-summoning.inherited-template.tier-one-preserved-child-proved", InheritedTierOnePublicationTests.PreservedChildIsProvedEvenWhenWithheld),
             Case("double-barrel-family.stats-match-the-table", DoubleBarrelFamilyTests.StatsMatchTheTable),
             Case("double-barrel-family.every-list-names-its-kinds", DoubleBarrelFamilyTests.EveryListNamesItsKinds),
+            Case("double-barrel-family.optional-lists-get-both-kinds", DoubleBarrelFamilyTests.OptionalListsGetBothKinds),
             Case("double-barrel-family.training-exact-or-by-hand", DoubleBarrelFamilyTests.TrainingIsExactOrByHand),
             Case("double-barrel-family.only-an-exhausted-pick", DoubleBarrelFamilyTests.OnlyAnExhaustedPickIsMadeUp),
             Case("fire-both.refused-before-anything-is-spent", FireBothTests.RefusedBeforeAnythingIsSpent),
