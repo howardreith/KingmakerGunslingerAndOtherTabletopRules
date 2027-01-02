@@ -201,7 +201,7 @@ namespace KmgLoaderCompatHarness
             Fight(unit, far);
             yield return GameSeconds(0.2);
             BlueprintAbilityResource grit = Blueprint<BlueprintAbilityResource>("grit");
-            SetGrit(unit, grit, 5);
+            SetGrit(unit, grit, 3);
             JObject shots = Row2(Record, "at 130 feet");
             shots["pointer"] = ShotLabel(unit, far);
             shots["plain"] = RuleShot(unit, far, musket, TwoRounds("ball", "ball", 1), 15);
