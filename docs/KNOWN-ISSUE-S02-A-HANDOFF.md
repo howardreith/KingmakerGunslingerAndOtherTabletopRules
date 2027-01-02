@@ -4,61 +4,92 @@
 
 **For players:** if you load a save that was made while a character was in another form, that character comes out of the form with empty hands
 and attacks unarmed. The game does this without this mod as well. Switch to another weapon set and back, and the weapon is in hand again.
-*Use Off-Hand Pistol* may have to be switched on again after that. This branch changes no gameplay.
+*Use Off-Hand Pistol* has to be switched on again after that, as after any change of weapon sets. This branch changes no gameplay.
 
 ## Scope
 
 - Base: `master` at `2b7528ee5fc65dfc7e5236d84435a93b3222e2a3` (v0.0.223), merged into this branch; intake was at `bfa1090a6` (v0.0.222).
-- **Excluded**, and left alone: #303 (Eldritch Archer Ranged Spellstrike) and #331 (CMI Supplement). Open pull requests, checked at intake and again on 1 January 2027, 08:46
-  (all drafts; `master` unchanged at `2b7528ee5`): #303 (`664ef57df`), #331 (`6cbb4ec00`), #332 (`fba749676`), #333 (`3080939da`), #334 (`302c69a37`),
-  #335 (`d1e2ee1c5`), #336 (`396b45f2c`), #337 (`3a674eddf`), #338 (`ffc9a392a`), #339 (`231374760`), #341 (`d9d8d7d99`), #342 (`393deb3e3`),
-  #343 (`27d0d4379`), #344 (`fa1ddca94`). Shared files: `Invoke-LoaderCompatSession.ps1` (#331, #341) and `HarnessRunner.cs` (#303, #341), other lines of them.
-- Changed: a probe that uses only the game's own types, a session option that leaves this mod out of the game copy, and two session files.
+- **Excluded**, and left alone: #303 (Eldritch Archer Ranged Spellstrike) and #331 (CMI Supplement).
+- **Ownership at intake** (31 December 2026, `master` at `bfa1090a6`): the open drafts were #303, #329 and #331. #329 (performance) has landed since, as
+  v0.0.223. It changed two files of this branch: one accepted version number in
+  `Invoke-LoaderCompatSession.ps1`, and some lines of `Test-LoaderCompatSafety.ps1`. Both changes are merged here, and neither concerns weapons or forms.
+- **Ownership at handoff** (1 January 2027, 21:20, `master` at `2b7528ee5`): the open drafts of others were #303 (`664ef57df`), #331 (`3e0ad71f6`), #341 (`ed3ec0500`), #349 (`3ee542346`, Broken
+  penalties for early firearms) and #350 (`4c18edf56`, starting firearm choice); the drafts of this mission were #332 to #339, #342 to #345, #347 and #348.
+  Shared files, all of them test tools: `HarnessRunner.cs` with #303 and #341; `Invoke-LoaderCompatSession.ps1`, `LoaderCompat.Common.ps1` and
+  `Test-LoaderCompatSafety.ps1` with #331 and #341. #341 (Stolen Lands Fixes)
+  concerns that mod's load order, Daze and options; its code and documents do not touch forms or weapon slots.
+- Changed: a probe that uses only the game's own types, a session option that leaves this mod out of the game copy, its offline tests, and two session files. No gameplay.
 
 ## Cause
 
-The earlier evidence pointed at the game but was always taken with this mod installed. The new pair of sessions runs the same steps without
-and with the mod. Three party members with an ordinary longsword take one of the game's own forms and leave it by expiry, by dispelling and by
-direct removal. A fourth never changes form.
+Two sessions run the same steps, without this mod and with it, on the same machine, with the same build of the mod and the same test mod. Three characters with an
+ordinary longsword take one of the game's own forms. One leaves it when it expires, one by a dispel, one by direct removal. A fourth never changes form.
 
-| When the form ends | Own weapon slots | Next attack, without the mod | Next attack, with the mod |
-|---|---|---|---|
-| Without a save | Active | Not ordered | Not ordered |
-| After saving and playing on | Active | Own longsword, 1d8 | Own longsword, 1d8 |
-| After loading that save | **Inactive** | **Empty hand, 1d3** | **Empty hand, 1d3** |
-| The fourth character, always | Active | Own longsword, 1d8 | Own longsword, 1d8 |
-| After switching weapon sets and back | Active again | Longsword in hand | Longsword in hand |
+| | Own weapon slots while the form lasts | In hand in the same frame in which the form ends, and until the attack | Next attack | After switching weapon sets and back |
+|---|---|---|---|---|
+| Never saved | Active | Own longsword | Own longsword, 1d8 | Own longsword |
+| Saved, then played on | Active | Own longsword | Own longsword, 1d8 | Own longsword |
+| Saved, then loaded | **Inactive** | **Empty hand** | **Empty hand, 1d3** | Own longsword again |
+| The fourth character, in all three cases | Active | Own longsword | Own longsword, 1d8 | Own longsword |
 
-All 56 recorded states and attacks are the same with and without the mod. The three ways to leave the form gave the same result. The slots are already inactive right after loading, while the form still lasts. The
-sword itself is still in its slot, and nothing is lost or doubled: the party has four longswords throughout.
+This holds without the mod and with it, and for all three ways to leave the form. Dispel and removal were read in the same frame and three frames later, expiry in the frame in which it was seen.
+The slots are already inactive right after loading. In a loaded form the form's own weapon, a masterwork warhammer, also lacks its +1 on attack; that too is the same without the mod.
+
+**What differs with the mod.** Of 108 readings, 44 are equal in every field. The other 64 differ in exactly two entries: the mod gives every character, the unchanged one
+included, its feature for the alignment of summoned creatures and the toggle that belongs to it, switched off (`KMG_ExpandedSummoning_AlignmentMode_Feature`, `KMG_ExpandedSummoning_FiendishMode_Toggle`).
+Slots, weapons, named modifiers, buffs, abilities and the other toggles are the same. The 12 attacks are the same as well: weapon, attack bonus, damage dice. Unit IDs and object numbers differ
+between any two games and were left out of the comparison.
+
+**What only this mod can lose.** These characters carry nothing of this mod. Its own weapon bonuses and *Use Off-Hand Pistol* depend on the weapon in hand, so they are off for as long as
+the hand is empty. A third session shows it with this mod's own content (`weapon-bonus-saved-form-alone`, DATA `20270102T005855Z`, pass, 101 and 106 s, same test mod,
+package and starting save; it records and does not judge). After loading, when the form ends, the maneuver bonus of the heirloom katana and the heirloom spear, the +2 of Wayfarer's Oath
+and the +1 AC of Falling Petal are gone, and *Use Off-Hand Pistol* is no longer offered. Without the save in between, all of them are there. After switching weapon sets and back
+all bonuses return at full value. The pistol option is then offered again but switched off; in the game that was never loaded, the same switch of weapon sets turns it off as well.
+So no bonus is lost for good, and the cause is the same empty hand.
+
+The sword never leaves its own slot. The test marks each sword before the save, and after the load the same mark is in the same slot, once. Only the slot is switched off.
 
 ## Proof
 
-Two launches each: the first forms, saves and plays on; the second is a new game process that loads that save. Disposable game copies, Windows 10.
+Three launches each: the first forms, saves and plays on; the second is a new game process that loads that save; the third starts again and never saves.
 
-| Session | Machine and run | Loader | Result |
-|---|---|---|---|
-| `saved-form-longsword-game-only`, without the mod | DATA, `20270101T134055Z` | 0.31.1 | pass, 130 s and 115 s |
-| `saved-form-longsword-alone`, with the mod (0.0.222) | Old laptop, 53066174826 | 0.32.4 | pass, 161 s and 143 s |
-| Without the mod, earlier | Old laptop, 53064368295 | 0.32.4 | **fail**: in the first launch the fourth character never reached the enemy; the second passed |
-| Without the mod, repeated | Old laptop, 53086969362 | 0.32.4 | **fail**: the first launch passed; the second game froze at its start and gave no result |
+| Session | Run on DATA | Result |
+|---|---|---|
+| `saved-form-longsword-game-only`, without the mod | `20270101T174935Z` | pass: 163, 122 and 139 s |
+| `saved-form-longsword-alone`, with the mod | `20270101T175709Z` | pass: 177, 170 and 173 s |
 
-- The two incomplete runs agree with the other two in everything that they recorded. After the first one the test got a place of its own for each attacker.
-  The freeze came before any test step; its cause is unknown.
-- Three older runs on DATA also failed on the test and are not used. Two of them were meant to run without the mod but had it loaded, so the session now
-  fails in that case.
-- The session with the mod used 0.0.222 and was not repeated on 0.0.223. The session without the mod decides the cause, and that one has no version of the mod in it.
+Both ran one after the other with the same test mod (`bacb159d…`), package (`309211c9…`, built from `6984736b8`), starting save and loader 0.31.1. Without the mod, the game reported only the test mod as active.
+The test mod was rebuilt from the committed source and is byte for byte the one that ran.
 
-- Without the mod, the game reported only the test mod as active, and the session fails if this mod is loaded anyway.
-- The characters, the enemy and the form's caster are made for the test. The form is the game's own, one that brings its own warhammer. The form that runs out does so on the
-  game's clock; the two others are ended by the game's own dispel and removal calls.
-- The test mods were rebuilt from the committed source: byte for byte the same on DATA; the laptop has a newer compiler, and decompiled only the lines listed in the evidence differ.
-- Restoration after every session, observed: the saves and mod installation of the machine are unchanged and its registry settings have the same
-  hash.
+- The dispel has a bonus of 100 so that its check cannot fail. It shows what a successful dispel does, not how likely one is.
+- The game gives an item no lasting identity. The mark is the time at which the item was obtained, which the game saves with it; the test sets a different one for each sword. Object
+  numbers in the evidence hold within one game process only.
+- The characters, the enemy and the caster of the form are made for the test. The form is the game's own and brings its own warhammer. The attacks are real
+  orders; the sets are switched with the game's own setting.
+
+**Leaving the mod out.** `withoutProduct` has to be `true` or `false`; anything else is refused before anything is acquired. With `true`, the session may name no other mods and no
+product scenario, may use only steps that use the game's own types, and may load only a starting save that is listed with its SHA-256, or one that it wrote itself. The one listed save,
+`KMCS_AFTER_NORMAL_012_MODONLY.zks`, contains none of the 8,035 identifiers in the mod's manifest. Every launch must report that this mod was not loaded. The option takes the
+mod out of the disposable game copy and never touches an existing player save. 18 named offline checks cover this, 12 of them refusals.
+
+**Earlier runs, kept as they were.** None of them decides anything above.
+
+| Session | Machine and run | Package | Result | Why |
+|---|---|---|---|---|
+| without the mod | DATA `20261231T205003Z` | 0.0.222 | fail, 152 and 142 s | The enemy was never added to the area. This mod was loaded although it should not have been. |
+| with the mod | DATA `20261231T205521Z` | 0.0.222 | fail, 158 and 151 s | The same enemy fault |
+| without the mod | DATA `20261231T221027Z` | 0.0.222 | fail, 143 and 131 s | A character made no attack. This mod was loaded although it should not have been. |
+| without the mod | laptop, 53064368295 | 0.0.222 | fail, 154 and 117 s | One attacker never reached the enemy; the second launch passed |
+| with the mod | laptop, 53066174826 | 0.0.222 | pass, 161 and 143 s | |
+| without the mod | laptop, 53086969362 | 0.0.222 | fail, 901 s in the second launch | The first launch passed; the second game froze at its start, before any test step. Cause unknown. |
+| without the mod | DATA `20270101T134055Z` | none | pass, 130 and 115 s | |
+
+After each of them the registry settings, the player's saves and the installed mods of the machine were as before. Since the two runs with the mod loaded by mistake, a session fails if that happens.
+
 - All values: [evidence](../evidence/known-issues/s02-a-saved-form-weapon.json). Wide gate (`-Filter .`): 0 failures; the count is in the controller's record.
 
 ## Limits
 
 - Tested with one of the game's forms and a one-handed longsword. Firearms in a saved form keep the workaround above.
-- S02-B, a repair in this mod, only opens if the two sessions differ. They do not.
+- S02-B, a repair in this mod, only opens if this mod causes a difference in the weapon, the slots or the attack. It causes none.
 - Rollback: revert this branch. Nothing is saved.
