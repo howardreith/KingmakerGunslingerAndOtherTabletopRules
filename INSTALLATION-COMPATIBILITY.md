@@ -630,9 +630,14 @@ normally when CMI is absent or disabled, and an incompatible external contract
 disables only this bridge. The Gunslinger UMM panel reports `active`, `not
 installed`, `installed but disabled`, that the crafting mod itself failed to load,
 or `incompatible, see log`; a KMG lower panel implementation failure is separately
-reported as `KMG compatibility UI fault, see log`. If only the Supplement's
-appearance or reforging window is not the known one, that one operation is refused
-for this mod's weapons and everything else keeps working.
+reported as `KMG compatibility UI fault, see log`.
+
+If only a part of the crafting mod is not the known one, the panel reports
+`active, but off with this version:`, then what is off, then `(see log)`. That can be
+crafting or upgrading this mod's items, reforging them, or changing their look. Only
+that is refused, before you pay. Everything else keeps working. Projects for this
+mod's items that you have already paid for then wait, and you can cancel them for a
+refund.
 
 Version 0.0.98 is rejected by its first human ammunition UI test. Its
 conditional whole-method prefix could let Layout/input use CMI's renderer and

@@ -45,7 +45,7 @@ namespace KmgLoaderCompatHarness
             Type harmony = ((FieldInfo)Member(contract, "HarmonyInstanceField")).FieldType;
             string owner = (string)coordinator.GetField("HarmonyOwner", CraftAny).GetValue(null);
             MethodInfo unpatch = harmony.GetMethods().Single(value => value.Name == "UnpatchAll" && value.GetParameters().Length == 1);
-            foreach (string group in new[] { "", ".reforge-panel", ".transmute-panel", ".reforged-ability" }) unpatch.Invoke(Activator.CreateInstance(harmony, owner + group), new object[] { owner + group });
+            foreach (string group in new[] { "", ".reforge-panel", ".transmute-panel", ".reforged-ability", ".reforged-description" }) unpatch.Invoke(Activator.CreateInstance(harmony, owner + group), new object[] { owner + group });
             coordinator.GetField("_patched", CraftAny).SetValue(null, false);
             coordinator.GetMethod("InstallPatches", CraftAny).Invoke(null, new[] { contract });
         }
@@ -133,7 +133,8 @@ namespace KmgLoaderCompatHarness
                     for (int rest = 1; rest <= 4; rest++)
                     {
                         Exception seen = null;
-                        try { RestDays(caster, 1); } catch (Exception exception) { seen = exception; }
+                        // Twice at the same hour, as when two characters rest.
+                        try { RestDays(caster, 1); Kingmaker.Controllers.Rest.RestController.ApplyRest(caster.Descriptor); } catch (Exception exception) { seen = exception; }
                         bool nearDone = !InBag(near), freshDone = !projects.Contains(fresh), last = rest == 4;
                         var step = new JObject
                         {
@@ -154,6 +155,8 @@ namespace KmgLoaderCompatHarness
                     Func<BlueprintItemWeapon, int> announced = item => CraftPress.Said.Count(value => value.Contains("has completed crafting <b>" + item.Name + "</b>"));
                     row["announced"] = new JObject { ["pistol"] = announced(copy), ["musket"] = announced(musket), ["longsword"] = announced(better) };
                     Expect(announced(copy) == (creates ? 1 : 0) && announced(musket) == (whole ? 1 : 0) && announced(better) == 1, key + ": the player is told of something that is not finished: " + row["said"]);
+                    row["toldThatItWaits"] = CraftPress.Said.Count(value => value.Contains(note(lost)));
+                    Expect(note(lost).Length > 0 && (int)row["toldThatItWaits"] == 4, key + ": a waiting order is not announced once a rest: " + row["said"]);
                     string waits = whole ? "Waiting for the original" : "You can cancel the project for a refund.";
                     Expect(note(lost).Contains(waits) && (whole || note(upgrade).Contains(waits)), key + ": a waiting order does not say so: " + row);
 

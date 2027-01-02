@@ -618,6 +618,7 @@ namespace KmgLoaderCompatHarness
                     case "craftedMenuClicks": routine = CraftedMenuClicks(); break;
                     case "craftedNamedGuns": routine = CraftedNamedGuns(); break;
                     case "craftedIdentities": routine = CraftedIdentities(); break;
+                    case "craftedFurtherChanges": routine = CraftedFurtherChanges(); break;
                     case "craftedMissingMembers": routine = CraftedMissingMembers(); break;
                     case "craftedKeptSaveSetup": routine = CraftedKeptSaveSetup(); break;
                     case "craftedKeptSaveCheck": routine = CraftedKeptSaveCheck(); break;

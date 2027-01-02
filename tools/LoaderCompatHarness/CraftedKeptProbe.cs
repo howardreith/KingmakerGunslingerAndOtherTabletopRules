@@ -88,15 +88,56 @@ namespace KmgLoaderCompatHarness
                 if (main.Body.Ring1.HasItem) main.Body.Ring1.RemoveItem();
                 main.Body.Ring1.InsertItem(ResourcesLibrary.TryGetBlueprint<BlueprintItemEquipmentRing>(BombRing).CreateEntity());
                 var guns = new Dictionary<string, ItemEntityWeapon>();
-                foreach (string kind in new[] { "Pistol", "Musket" })
+                // The uses are filled once, before the first payment, and never again: not for the second gun and not for the third.
+                var pool = (BlueprintAbilityResource)Member(set, "Resource");
+                main.Descriptor.Resources.Restore(pool);
+                int filled = Uses(main);
+                foreach (string kind in new[] { "Pistol", "Musket", "third" })
                 {
                     var row = new JObject();
                     Record["infused " + kind] = row;
-                    guns[kind] = PaidGun(main, kind, kind == "Pistol" ? "Flare" : "Lead", false, (BlueprintAbilityResource)Member(set, "Resource"), new Hashtable(), row, CraftedCopy(Firearm(kind), "Enhancement1"));
+                    string gun = kind == "third" ? "Pistol" : kind;
+                    guns[kind] = PaidGun(main, gun, kind == "Pistol" ? "Flare" : "Lead", false, pool, new Hashtable(), row, CraftedCopy(Firearm(gun), "Enhancement1"), false);
                 }
                 main.Body.Ring1.RemoveItem();
-                // This round's one infused shot is spent, as after a shot with another gun.
-                Product(GunChemistRuntimeType).GetMethod("UseAllowance", Any).Invoke(null, new object[] { main });
+                int spent = guns.Keys.Sum(value => (int)Record["infused " + value]["usesPaid"]);
+                Record["uses"] = new JObject { ["filled"] = filled, ["paid"] = spent, ["left"] = Uses(main) };
+                Expect(spent >= 3 && Uses(main) == filled - spent, "the three payments do not add up: " + Record["uses"]);
+
+                // This round's one infused shot is fired with the third pistol.
+                {
+                    var shots = new JObject();
+                    Record["third pistol"] = shots;
+                    FindProjectileLane(out Vector3 from, out Vector3 to);
+                    List<UnitEntityData> silenced = SilenceOthers();
+                    Vector3 stood = main.Position;
+                    UnitEntityData mark = SpawnHostile(main, Vector3.Lerp(from, to, 0.35f));
+                    mark.IsBrainActive = false;
+                    yield return Until("the target", () => mark.IsInState, 10);
+                    mark.Stats.HitPoints.BaseValue = 100000;
+                    yield return Until("the round of the last payment to end", () => AllowanceMarker(main) == null, 60);
+                    main.Position = from;
+                    EmptyHands(main);
+                    main.Body.PrimaryHand.InsertItem(guns["third"]);
+                    observer.Shooters.Add(main);
+                    main.Stats.AdditionalAttackBonus.BaseValue += 60;
+                    Fight(main, mark);
+                    Game.Instance.IsPaused = false;
+                    foreach (object w in FireHeld(main, mark, shots, "shot", 12)) yield return w;
+                    Game.Instance.IsPaused = true;
+                    main.Stats.AdditionalAttackBonus.BaseValue -= 60;
+                    observer.Shooters.Remove(main);
+                    foreach (UnitEntityData one in new[] { main, mark }) { one.Commands.InterruptAll(true); one.CombatState.LeaveCombat(); }
+                    TakeAway(mark);
+                    Game.Instance.Player.UpdateIsInCombat();
+                    EmptyHands(main);
+                    main.Position = stood;
+                    Restore(silenced);
+                    shots["allowance"] = Allowance(main);
+                    Expect((long)shots["shot"]["liveDischargesDelta"] == 1 && (bool)shots["allowance"]["used"] && Uses(main) == filled - spent, "the shot with the third pistol did not use up this round's infused shot: " + shots);
+                    if (InBag(guns["third"])) bag.Remove(guns["third"]);
+                    guns.Remove("third");
+                }
                 state["infused"] = new JObject();
                 foreach (KeyValuePair<string, ItemEntityWeapon> one in guns)
                 {
@@ -252,7 +293,7 @@ namespace KmgLoaderCompatHarness
             try
             {
                 // Without reloading or resting, a Gunslinger who never paid for anything fires the saved musket in the round in which the
-                // chemist has no infused shot left. In the next round the chemist fires the saved pistol, and then the empty pistol.
+                // chemist has no infused shot left. In the next round the chemist fires the saved pistol. Each then fires the same gun empty.
                 {
                     var shots = new JObject();
                     Record["shots"] = shots;
@@ -292,7 +333,7 @@ namespace KmgLoaderCompatHarness
                         Expect(JToken.DeepEquals(ready, state["infused"][one.Key]["layer"]) && (long)shot["liveDischargesDelta"] == 1 && (long)shot["deliveriesDelta"] == 1 && (int)shot["targetDamage"] > 0 && delivers.All(value => delivered.Contains(value)) && delivered.Contains("target=" + mark.UniqueId) &&
                             (int)shot["gearBonus"] > 0 && (string)after["status"] == "Absent" && (int)after["rounds"] == 0 && Uses(main) == uses, "the saved " + one.Key + " did not deliver what was paid for exactly once: " + shot);
                         long live = Counter(GunChemistRuntimeType, "LiveDischarges"), given = Counter(GunChemistRuntimeType, "Deliveries");
-                        if (shooter == main) foreach (object w in FireHeld(shooter, mark, shots, "empty", 12)) yield return w;
+                        foreach (object w in FireHeld(shooter, mark, shots, "empty " + one.Key, 12)) yield return w;
                         Game.Instance.IsPaused = true;
                         Expect(Counter(GunChemistRuntimeType, "LiveDischarges") == live && Counter(GunChemistRuntimeType, "Deliveries") == given, "an empty " + one.Key + " delivered again: " + shots);
                         shooter.Stats.AdditionalAttackBonus.BaseValue -= 60;

@@ -6,9 +6,9 @@ namespace KingmakerGunslinger.WeaponIdentity
     /// <summary>
     /// Finds the named weapon behind a crafted item. An upgraded item keeps the identity of its original at the front. A
     /// reforged one is a copy of the plain new type, so its identity begins with that type, and only the description key of
-    /// the source item still names the original. The crafting mod writes both into one fixed format and every later change
-    /// keeps them. Only a complete identity counts whose every value is one the crafting mod itself can write and read: a
-    /// player can type any name, but not such a key.
+    /// the source item still names the original. The crafting mod writes both into one fixed format. Its window leaves the
+    /// key off when it adds a quality; CraftMagicItemsConversionGuard hands it on there. Only a complete identity counts
+    /// whose every value is one the crafting mod itself can write and read: a player can type any name, but not such a key.
     /// </summary>
     internal static class ReforgedWeaponIdentity
     {
@@ -63,7 +63,7 @@ namespace KingmakerGunslinger.WeaponIdentity
                 at = typed ? end + 1 : end;
             }
             if (at != craftedGuid.Length - 1 || craftedGuid[at] != ')') return false;
-            // Reforging always hands on the item's name together with its description, and no later change drops it. A
+            // Reforging always hands on the item's name together with its description, and every later change keeps a name. A
             // description alone is not from there and names no original.
             if (!named && key != null)
             {

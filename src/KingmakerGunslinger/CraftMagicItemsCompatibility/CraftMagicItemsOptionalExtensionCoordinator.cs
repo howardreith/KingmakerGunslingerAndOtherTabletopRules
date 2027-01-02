@@ -516,6 +516,16 @@ namespace KingmakerGunslinger.CraftMagicItemsCompatibility
                         Callback("BuildBlueprintPostfix")),
                     reason => CraftMagicItemsConversionGuard.TurnOff(true,
                         reason));
+            // Without this every further upgrade of a reforged named weapon is
+            // declined, so none is made then.
+            if (CraftMagicItemsConversionGuard.BuildBlueprint != null &&
+                CraftMagicItemsConversionGuard.KeepsDescriptions)
+                Group("reforged-description", harmony, unpatchAll, owner =>
+                    Apply("reforged-description", owner, patch, method,
+                        contract.BuildCustomRecipeGuid,
+                        Callback("ReforgedDescriptionPrefix"), null),
+                    reason => CraftMagicItemsConversionGuard.TurnOff(true,
+                        reason));
             if (CraftMagicItemsConversionGuard.Reforge != null &&
                 CraftMagicItemsConversionGuard.ReforgeOff == null)
                 Group("reforge-panel", harmony, unpatchAll, owner =>
@@ -528,9 +538,6 @@ namespace KingmakerGunslinger.CraftMagicItemsCompatibility
                     Apply("reforge-preview", owner, patch, method,
                         CraftMagicItemsConversionGuard.FindSourceRecipe, null,
                         Callback("FindSourceRecipePostfix"));
-                    Apply("reforged-description", owner, patch, method,
-                        contract.BuildCustomRecipeGuid,
-                        Callback("ReforgedDescriptionPrefix"), null);
                 }, reason => CraftMagicItemsConversionGuard.TurnOff(true,
                     reason));
             if (CraftMagicItemsConversionGuard.Transmute != null &&

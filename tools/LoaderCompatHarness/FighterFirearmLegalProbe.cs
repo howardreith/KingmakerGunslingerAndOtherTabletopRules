@@ -452,15 +452,18 @@ namespace KmgLoaderCompatHarness
                     yield return GameSeconds(0.5);
                     Pin(target, true);
                     Buff[] own = target.Buffs.Enumerable.ToArray();
-                    foreach (string name in new[] { "infused", "infused flaming", "infused flare cartridge", "flare cartridge", "ordinary at zero ordnance" })
+                    foreach (string name in new[] { "infused", "infused flaming", "infused flare cartridge", "flare cartridge", "infused upgraded flaming", "ordinary at zero ordnance" })
                     {
+                        // The crafting mod's own upgraded pistol, where there is a crafting mod.
+                        bool upgraded = name == "infused upgraded flaming";
+                        if (upgraded && !HasCrafting()) continue;
                         var row = new JObject();
                         Record[name] = row;
                         foreach (UnitEntityData unit in pair)
                         {
                             Game.Instance.IsPaused = true;
                             stand(unit);
-                            var pistol = new ItemEntityWeapon(Firearm("Pistol"));
+                            var pistol = new ItemEntityWeapon(upgraded ? CraftedCopy(Firearm("Pistol"), "Flaming") : Firearm("Pistol"));
                             Arm(unit, pistol);
                             if (name == "infused flaming") Enchant(pistol, flaming);
                             bool empty = name == "ordinary at zero ordnance", flare = name.EndsWith("flare cartridge", StringComparison.Ordinal);
@@ -487,7 +490,7 @@ namespace KmgLoaderCompatHarness
                         row["verdict"] = problem ?? "ok";
                         Expect(problem == null, name + " shot: " + problem);
                         int separate = row["trained"]["damage"].Count(value => (string)value["kind"] == "other"), packets = row["trained"]["damage"].Where(value => (string)value["kind"] == "weapon").Sum(value => value["packets"].Count());
-                        Expect(separate == (name.StartsWith("infused", StringComparison.Ordinal) ? 1 : 0) && new[] { "trained", "control" }.All(who => ((string)row[who]["cartridge"] == "FlareCartridge") == name.EndsWith("flare cartridge", StringComparison.Ordinal)) && packets == (name == "infused flaming" ? 2 : 1), name + " shot: " + separate + " separate damage events, " + packets + " weapon packets");
+                        Expect(separate == (name.StartsWith("infused", StringComparison.Ordinal) ? 1 : 0) && new[] { "trained", "control" }.All(who => ((string)row[who]["cartridge"] == "FlareCartridge") == name.EndsWith("flare cartridge", StringComparison.Ordinal)) && packets == (name.EndsWith("flaming", StringComparison.Ordinal) ? 2 : 1), name + " shot: " + separate + " separate damage events, " + packets + " weapon packets");
                         if (name == "ordinary at zero ordnance")
                             foreach (string who in new[] { "trained", "control" })
                                 Expect((int)row[who]["ordnanceBefore"] == 0 && (int)row[who]["ordnanceAfter"] == 0 && (bool)row[who]["mayFire"] && (int)row[who]["roundsAfter"] == 0, who + ": the ordinary shot without ordnance");
@@ -526,6 +529,43 @@ namespace KmgLoaderCompatHarness
                     volley["verdict"] = cone ?? "ok";
                     Expect(cone == null && new[] { left, right }.All(unit => volley["trained"]["damage"].Count(value => (string)value["target"] == unit.UniqueId && (string)value["kind"] == "other") == 1 &&
                         volley["trained"]["damage"].Count(value => (string)value["target"] == unit.UniqueId && (string)value["kind"] == "weapon") == 1), "infused cone: " + cone);
+
+                    // A Dragon's Breath Cartridge does its own damage and is no weapon attack, so the training changes nothing. The gun
+                    // is the crafting mod's upgraded blunderbuss, where there is a crafting mod. Same dice and same saves for both.
+                    Game.Instance.IsPaused = false;
+                    yield return GameSeconds(6.5);
+                    var breath = new JObject();
+                    Record["infused dragon's breath"] = breath;
+                    var saves = new CartridgeSaves();
+                    saves.Tracked.Add(left);
+                    saves.Tracked.Add(right);
+                    EventBus.Subscribe(saves);
+                    try
+                    {
+                        foreach (UnitEntityData unit in pair)
+                        {
+                            string who = ReferenceEquals(unit, trained) ? "trained" : "control";
+                            Game.Instance.IsPaused = true;
+                            stand(unit);
+                            ItemEntityWeapon gun = Arm(unit, new ItemEntityWeapon(HasCrafting() ? CraftedCopy(Firearm("Blunderbuss"), "Flaming") : Firearm("Blunderbuss")));
+                            PrepareLoad(unit, gun, resource, Toggle(unit), true);
+                            LoadDragonsBreath(gun);
+                            string loaded = LoadedWith(gun);
+                            watch.Start(unit);
+                            Game.Instance.IsPaused = false;
+                            yield return null;
+                            FireCone(unit, left, breath, who);
+                            yield return GameSeconds(1.5);
+                            breath[who]["cartridge"] = loaded;
+                            ((JObject)breath[who]).Merge(watch.Volley());
+                        }
+                    }
+                    finally { EventBus.Unsubscribe(saves); }
+                    breath["saves"] = saves.Rows;
+                    Func<JToken, string[]> events = who => who["damage"].Select(value => value["target"] + "|" + value["kind"] + "|" + value["packets"].ToString(Newtonsoft.Json.Formatting.None)).OrderBy(value => value, StringComparer.Ordinal).ToArray();
+                    Expect(new[] { "trained", "control" }.All(who => breath[who]["error"] == null && (string)breath[who]["cartridge"] == "DragonsBreathCartridge" && (long)breath[who]["liveDischargesDelta"] == 1 && (long)breath[who]["deliveriesDelta"] == 1 && !breath[who]["attacks"].Any() &&
+                            new[] { left, right }.All(unit => breath[who]["damage"].Count(value => (string)value["target"] == unit.UniqueId) >= 2)) && events(breath["trained"]).SequenceEqual(events(breath["control"])),
+                        "infused dragon's breath: the training changed the cartridge's or the infusion's own damage, or one of them is missing: " + breath);
                     RemoveWitness(left);
                     RemoveWitness(right);
                 }

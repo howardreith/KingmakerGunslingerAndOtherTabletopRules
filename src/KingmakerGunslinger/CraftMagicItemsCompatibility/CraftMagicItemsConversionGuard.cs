@@ -37,6 +37,8 @@ namespace KingmakerGunslinger.CraftMagicItemsCompatibility
         private const string KeepsLabel = "Keeps enchantments: ";
         private const string ReforgeKeepsLabel = "Keeps: ";
         private const string Unnamed = "(unnamed)";
+        // The provider's own word for "write no description".
+        private const string NoDescription = "null";
 
         private static MethodInfo _label;
         private static ConversionScope _reforge;
@@ -69,6 +71,10 @@ namespace KingmakerGunslinger.CraftMagicItemsCompatibility
             else TransmuteOff = TransmuteOff ?? reason;
         }
 
+        /// <summary>The provider's identity builder takes a description.
+        /// </summary>
+        internal static bool KeepsDescriptions { get; private set; }
+
         internal static bool IsReforging { get { return _reforge != null; } }
 
         internal sealed class ConversionScope
@@ -87,7 +93,10 @@ namespace KingmakerGunslinger.CraftMagicItemsCompatibility
                     "ReforgeItem" || value.Name == "TransmuteItemAppearance"))
                 .ToArray();
             ReforgeOff = TransmuteOff = null;
-            Reforge = Transmute = null;
+            Reforge = Transmute = BuildBlueprint = null;
+            KeepsDescriptions = contract.BuildCustomRecipeGuid.GetParameters()
+                .Any(value => value.Name == "descriptionId" &&
+                    value.ParameterType == typeof(string));
             if (Operations.Length == 0) return;
             _label = contract.MundaneUiAnchor.LabelRenderer;
             Reforge = Find(main, "ReforgeItem", typeof(void),
@@ -119,9 +128,7 @@ namespace KingmakerGunslinger.CraftMagicItemsCompatibility
                 : RenderReforge == null ? "RenderReforgeSection"
                 : FindSourceRecipe == null ? "FindSourceRecipe"
                 : BuildBlueprint == null ? "ApplyRecipeItemBlueprintPatch"
-                : contract.BuildCustomRecipeGuid.GetParameters().Any(value =>
-                    value.Name == "descriptionId" && value.ParameterType ==
-                        typeof(string)) ? shared
+                : KeepsDescriptions ? shared
                 : "BuildCustomRecipeItemGuid.descriptionId";
             TransmuteOff = Transmute == null ? "TransmuteItemAppearance"
                 : RenderTransmute == null ? "RenderTransmuteSection"
@@ -321,11 +328,21 @@ namespace KingmakerGunslinger.CraftMagicItemsCompatibility
         /// The provider hands on the description of the source item. A named
         /// weapon hands on the key that names it instead, which stays readable
         /// after upgrades replaced its text. Other weapons of this mod describe
-        /// the rules of their own type, so they take the new type's text.
+        /// the rules of their own type, so they take the new type's text. Later
+        /// the provider's window leaves the description off for every further
+        /// quality, and the key with it, so the key is handed on there too.
         /// </summary>
         internal static void ReforgedDescription(string originalGuid,
             ref string descriptionId)
         {
+            if (descriptionId == NoDescription)
+            {
+                BlueprintItemWeapon named = CraftMagicItemsReflectionBridge
+                    .ReforgedFrom(originalGuid);
+                if (named != null) descriptionId = ReforgedWeaponIdentity
+                    .KeyFor(named.AssetGuid);
+                return;
+            }
             ConversionScope scope = _reforge;
             if (scope != null && scope.OwnSource &&
                 scope.Target.AssetGuid == originalGuid)

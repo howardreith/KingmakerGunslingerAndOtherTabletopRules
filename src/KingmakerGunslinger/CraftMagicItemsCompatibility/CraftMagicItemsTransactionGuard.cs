@@ -45,6 +45,9 @@ namespace KingmakerGunslinger.CraftMagicItemsCompatibility
         private static MethodInfo _playerInCapital;
         private static MethodInfo _getBond;
         private static PaymentScope _payment;
+        private static readonly Dictionary<object, string> Noted =
+            new Dictionary<object, string>();
+        private static TimeSpan _notedAt;
         private static ProjectScope _work;
 
         internal static MethodInfo WorkOnProjects { get; private set; }
@@ -151,6 +154,8 @@ namespace KingmakerGunslinger.CraftMagicItemsCompatibility
             internal object[] Original;
             internal object[] Creations;
             internal readonly List<object> Held = new List<object>();
+            // Those of them that the provider can find and cancel.
+            internal object[] Listed = new object[0];
             // Results that were not handed over, each with the reason.
             internal readonly Dictionary<ItemEntity, string> Failed =
                 new Dictionary<ItemEntity, string>();
@@ -193,7 +198,10 @@ namespace KingmakerGunslinger.CraftMagicItemsCompatibility
             ItemEntity upgrade = Argument<ItemEntity>(arguments, 5);
             bool concerned = CraftMagicItemsReflectionBridge.Concerns(upgrade,
                 result);
-            string refusal = concerned && (upgrade == null ? ProjectsOff :
+            string refusal = concerned && upgrade != null &&
+                !IsReachable(upgrade) ? upgrade.Name +
+                " is not in the inventory or the stash, so it cannot be changed." :
+                concerned && (upgrade == null ? ProjectsOff :
                     UpgradesOff) != null ? (upgrade == null ? result.Name +
                 " cannot be crafted" : upgrade.Name + " cannot be changed") +
                 " with this version of the crafting mod, because the cost could be lost. The log names the reason." :
@@ -352,9 +360,10 @@ namespace KingmakerGunslinger.CraftMagicItemsCompatibility
                 if (refusal != null)
                     throw new InvalidOperationException(refusal);
                 if (source == null) return true;
-                // In the capital the provider also finishes work on an item that
-                // is no longer there. That would leave the original as well.
-                if (_work != null && !IsReachable(source))
+                // The provider also replaces an item that is no longer there,
+                // for timed work in the capital and for a caster's bonded item.
+                // That would leave the original as well.
+                if (!IsReachable(source))
                     throw new InvalidOperationException(
                         "The original item is out of reach.");
                 current.Home = source.Collection;
@@ -415,12 +424,24 @@ namespace KingmakerGunslinger.CraftMagicItemsCompatibility
                     .Blueprint) >= scope.Owned + scope.ResultCount;
             if (!IsReachable(scope.Result) || !scope.Result.Collection
                     .Contains(scope.Result) || scope.Home != null &&
-                    scope.Home.Contains(scope.Source) || scope.Slot != null &&
-                    !ReferenceEquals(scope.Slot.MaybeItem, scope.Result))
+                    scope.Home.Contains(scope.Source) ||
+                    !IsInHand(scope))
                 return false;
             // A bond follows the item. The provider moves it first, but an
             // error may have come before that.
             return Bind(scope, scope.Result);
+        }
+
+        /// <summary>The result is where the original was. The game itself puts
+        /// a two-handed weapon from the off hand into the main hand.</summary>
+        private static bool IsInHand(ReplacementScope scope)
+        {
+            var weapon = scope.Result.Blueprint as BlueprintItemWeapon;
+            var hand = scope.Slot as HandSlot;
+            return scope.Slot == null || ReferenceEquals(scope.Slot.MaybeItem,
+                    scope.Result) || hand != null && weapon != null &&
+                (weapon.IsTwoHanded || weapon.Double) && ReferenceEquals(
+                    hand.PairSlot.MaybeItem, scope.Result);
         }
 
         private static bool Bind(ReplacementScope scope, ItemEntity item)
@@ -537,8 +558,9 @@ namespace KingmakerGunslinger.CraftMagicItemsCompatibility
             if (rollback == CraftMagicItemsRollback.Unsettled)
             {
                 // Both items are there, so neither a refund nor a second try
-                // would be right.
-                if (_payment != null) _payment.Delivered = true;
+                // would be right. The provider must not call it done either.
+                if (_payment != null)
+                    _payment.Delivered = _payment.Refused = true;
                 Tell(scope.Source.Name + " could not be replaced cleanly." +
                     CraftMagicItemsProjectPolicy.Describe(rollback));
             }
@@ -629,6 +651,7 @@ namespace KingmakerGunslinger.CraftMagicItemsCompatibility
             // error from here on still puts every project back.
             scope = current;
             _work = current;
+            current.Listed = current.Held.Where(IsListed).ToArray();
             foreach (object project in current.Held) projects.Remove(project);
         }
 
@@ -647,6 +670,10 @@ namespace KingmakerGunslinger.CraftMagicItemsCompatibility
                 bool failed = result != null && scope.Failed.TryGetValue(
                     result, out reason);
                 if (!failed && !scope.Held.Contains(project)) continue;
+                // A bonding ritual that ends in the same pass cancels the work
+                // on the former bonded item and returns its cost.
+                if (!failed && scope.Listed.Contains(project) &&
+                    !IsListed(project)) continue;
                 // Back to its own place: CMI works through them in order.
                 PutBack(projects, project, scope.Original);
                 object input = _contract.ProjectUpgradeItemField.GetValue(
@@ -664,9 +691,25 @@ namespace KingmakerGunslinger.CraftMagicItemsCompatibility
                 _lastUpdated.SetValue(scope.Timer, now);
         }
 
+        private static bool IsListed(object project)
+        {
+            object input = _contract.ProjectUpgradeItemField.GetValue(project);
+            return input == null ? Creations().Contains(project) :
+                _upgradeProjects != null && ReferenceEquals(Upgrades()[input],
+                    project);
+        }
+
         private static void Note(object project, string message)
         {
             if (_lastMessage != null) _lastMessage.SetValue(project, message);
+            // One rest can be several passes, one for each who rests.
+            TimeSpan now = Game.Instance.Player.GameTime;
+            if (_notedAt != now) Noted.Clear();
+            _notedAt = now;
+            string known;
+            if (Noted.TryGetValue(project, out known) && known == message)
+                return;
+            Noted[project] = message;
             Tell(message);
         }
 

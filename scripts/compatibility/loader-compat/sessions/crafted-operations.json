@@ -1,6 +1,6 @@
 {
   "name": "crafted-operations",
-  "description": "Original Craft Magic Items 2.1.0 with Call of the Wild and Favored Class: the crafting mod's own menu from first click to delivery, two pistols with one of them changed, and infusions that a Gun Chemist paid for.",
+  "description": "Original Craft Magic Items 2.1.0 with Call of the Wild and Favored Class: the crafting mod's own menu from first click to delivery, two pistols with one of them changed, and infusions that a Gun Chemist paid for. Further changes of changed items, and items that are not where the crafting mod thinks they are.",
   "ownerMods": [
     "CallOfTheWild",
     "ZFavoredClass",
@@ -34,6 +34,43 @@
             "label": "craftedMenuTour",
             "match": "craftedMenuTour",
             "timeoutSeconds": 600,
+            "continueOnFailure": true,
+            "invariants": {
+              "class": "abca4797366d4df0831a418eee39069a",
+              "grit": "9876b3e744dd422b9c259d19861ad222",
+              "crossbow": "19a5092244dcf99478dcd73c974828b1",
+              "ability": "984386dce5bf4788b508e9f61c7568e5",
+              "buff": "88ca4220e3944b65b2b9fb3afea35b08",
+              "product": "candidate"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "label": "further-changes",
+      "gameArguments": [
+        "locale=enGB"
+      ],
+      "expectLog": {
+        "present": [
+          "[blueprints][initialize.complete]",
+          "[craft-magic-items][harmony.installed]"
+        ],
+        "absent": [
+          "[initialize.root-cause]",
+          "[initialize.failed]",
+          "[projects.unguarded]"
+        ]
+      },
+      "harness": {
+        "save": "KMCS_AFTER_NORMAL_012_MODONLY.zks",
+        "steps": [
+          {
+            "op": "kmgDeedLifecycle",
+            "label": "craftedFurtherChanges",
+            "match": "craftedFurtherChanges",
+            "timeoutSeconds": 900,
             "continueOnFailure": true,
             "invariants": {
               "class": "abca4797366d4df0831a418eee39069a",

@@ -1105,6 +1105,7 @@ namespace KingmakerGunslinger.CraftMagicItemsCompatibility
                 ObserveUiEventNoLock(AmmunitionIdentity);
             }
 
+            CraftMagicItemsTransactionGuard.HasOrdered = false;
             try
             {
                 if (plan == null || !available)
@@ -1131,7 +1132,6 @@ namespace KingmakerGunslinger.CraftMagicItemsCompatibility
                     crafter, StatType.SkillKnowledgeWorld,
                     CraftMagicItemsCompatibilityPolicy.AmmunitionMundaneBaseDc,
                     0, null, null, false, null, true });
-                CraftMagicItemsTransactionGuard.HasOrdered = false;
                 using (CraftMagicItemsAmmunitionCostScope.Begin(contract))
                     plan.RenderCraftControl.Invoke(null, new object[] {
                         crafter, plan.CraftingData, recipe, 0, item, null });

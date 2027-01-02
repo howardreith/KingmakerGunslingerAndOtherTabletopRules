@@ -2,7 +2,7 @@
 
 - Crafting support now also covers Craft Magic Items Supplement 2.0, together with Call of the Wild, which its author requires. The original Craft Magic Items 2.1.0 stays supported. Install one of them, not both: the Supplement replaces the original. If both are switched on, this mod's crafting support stays off and the log says why. Before you change from one to the other, read the steps in INSTALLATION-COMPATIBILITY.md and keep a copy of your saves.
 - With the Supplement you can change the look of firearms, eastern weapons and elven branched spears. Firearms are offered only the looks of the same type, and crossbows no firearm looks.
-- With the Supplement you can reforge these weapons into another type. Wayfarer's Oath, Falling Petal, Moonlit Crossing, Mountain-Sunder and Boughkeeper keep their abilities, and the new weapon says what it was made from. It still counts as the original for the campaign weapon recovery.
+- With the Supplement you can reforge these weapons into another type. Wayfarer's Oath, Falling Petal, Moonlit Crossing, Mountain-Sunder and Boughkeeper keep their abilities, and the new weapon says what it was made from. You can go on upgrading it. It still counts as the original for the campaign weapon recovery.
 - Reforging a firearm into another firearm keeps its loaded round, infusion and condition. Before you make it into a different kind of weapon, fire the round and repair it. A gunslinger's battered firearm can only become another firearm. Reliable is left off weapons that are not firearms, and Seeking off melee weapons.
 
 - Wayfarer's Oath, Falling Petal, Moonlit Crossing, Mountain-Sunder and Boughkeeper now keep their abilities after you upgrade them with Craft Magic Items. Some of their bonuses were lost before.
@@ -11,7 +11,9 @@
 - A timed firearm upgrade no longer uses an identical firearm when the original is missing. The project waits for the original, or you can cancel it for a refund. An unfinished upgrade in an older save also waits if its firearm is in the shared stash: cancel it and start it again.
 - If an ammunition order fails, its price is returned and crafting support stays on. Before, it was gone until you restarted the game.
 - Crafting support comes back when you switch Craft Magic Items off and on during a game. Before, it stayed off until you restarted the game.
-- If an upgrade of one of this mod's weapons fails after you paid, this mod puts the original weapon back and keeps the project or returns the price. If the original cannot be put back, a message says so: load an earlier save.
+- If an upgrade of one of this mod's weapons fails after you paid, this mod puts the original weapon back and keeps the project or returns the price. If the original does not fit back into its slot, it is in the inventory, no longer equipped. If it cannot be put back at all, a message says so: load an earlier save.
+- A bonded weapon of this mod that is neither in the inventory nor in the stash can no longer be upgraded. The price was taken, and the weapon could be lost.
+- If you drop a firearm that has an unfinished project, save, load and pick it up again, the project may not recognize it. Cancel the project for a refund.
 - A firearm whose round or infusion is recorded unclearly is refused before you pay.
 - The Advanced Revolver, which cannot be used, is no longer offered for upgrades.
 

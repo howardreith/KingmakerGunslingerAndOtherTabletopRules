@@ -7,6 +7,7 @@ using Kingmaker.Blueprints;
 using Kingmaker.Blueprints.Items;
 using Kingmaker.Blueprints.Items.Components;
 using Kingmaker.Blueprints.Items.Ecnchantments;
+using Kingmaker.Blueprints.Items.Equipment;
 using Kingmaker.Blueprints.Items.Weapons;
 using Kingmaker.EntitySystem.Entities;
 using Kingmaker.Items;
@@ -209,6 +210,34 @@ namespace KmgLoaderCompatHarness
                     bag.Remove(original);
                     rows["linesForTheOriginal"] = each;
                     Expect(each > 0 && OwnedCopies(named) == owned, named.Name + " itself is not counted: " + each);
+                    // What this mod does with one item while it is owned and worn.
+                    Func<BlueprintItemEquipment, JObject> worn = piece =>
+                    {
+                        ItemEntity item = bag.Add(piece.CreateEntity());
+                        item.Identify();
+                        var seen = new JObject { ["ancestor"] = AncestorOf(item), ["countedAsOwned"] = OwnedCopies(named) - owned, ["grantsOnTheItem"] = piece.ComponentsArray.OfType<AddFactToEquipmentWielder>().Count(value => ReferenceEquals(value.Fact, grant.Fact)) };
+                        bag.Remove(item);
+                        EmptyHands(unit);
+                        ItemSlot slot = item is ItemEntityWeapon ? (ItemSlot)unit.Body.PrimaryHand : unit.Body.Ring1;
+                        slot.InsertItem(item);
+                        seen["worn"] = ReferenceEquals(slot.MaybeItem, item);
+                        seen["abilityOnTheWielder"] = unit.Descriptor.HasFact(grant.Fact);
+                        slot.RemoveItem();
+                        if (InBag(item)) bag.Remove(item);
+                        return seen;
+                    };
+                    // The crafting mod builds no item from most of the damaged identities. This is the item it would hand to this mod
+                    // if it did: a plain longsword with that identity, given to this mod's own step for built items.
+                    Func<string, BlueprintItemWeapon> stand = identity =>
+                    {
+                        BlueprintItemWeapon sword = UnityEngine.Object.Instantiate(plain);
+                        typeof(BlueprintScriptableObject).GetField("m_AssetGuid", CraftAny).SetValue(sword, identity);
+                        Product(ConversionGuardType).GetMethod("RestoreNamedAbility", CraftAny).Invoke(null, new object[] { sword, identity });
+                        return sword;
+                    };
+                    JObject control = worn(stand(real));
+                    rows["control: a longsword with the real identity"] = control;
+                    Expect((string)control["ancestor"] == named.Name && (int)control["countedAsOwned"] == each && (int)control["grantsOnTheItem"] == 1 && (bool)control["worn"] && (bool)control["abilityOnTheWielder"], named.Name + ": the substitute for built items does not work: " + control);
                     foreach (KeyValuePair<string, string> one in good.Concat(bad))
                     {
                         bool valid = good.ContainsKey(one.Key);
@@ -224,26 +253,14 @@ namespace KmgLoaderCompatHarness
                         row["built"] = built == null ? null : built.GetType().Name + " " + built.AssetGuid;
                         // For a reforged weapon the identity alone is asked, as when it is built; for an item also what it came from.
                         row["reforgedFrom"] = ((BlueprintItemWeapon)Product(BridgeType).GetMethod("ReforgedFrom", CraftAny).Invoke(null, new object[] { one.Value }))?.Name;
-                        int granted = 0, counted = 0;
-                        bool fact = false;
-                        string ancestor = null;
-                        if (weapon != null)
-                        {
-                            granted = weapon.ComponentsArray.OfType<AddFactToEquipmentWielder>().Count(value => ReferenceEquals(value.Fact, grant.Fact));
-                            ItemEntityWeapon item = Give(weapon);
-                            ancestor = ((BlueprintItemWeapon)Product(BridgeType).GetMethod("NamedAncestor", CraftAny).Invoke(null, new object[] { item }))?.Name;
-                            counted = OwnedCopies(named) - owned;
-                            bag.Remove(item);
-                            EmptyHands(unit);
-                            unit.Body.PrimaryHand.InsertItem(item);
-                            fact = unit.Descriptor.HasFact(grant.Fact);
-                            EmptyHands(unit);
-                            if (InBag(item)) bag.Remove(item);
-                        }
-                        row["ancestor"] = ancestor;
-                        row["grantsOnTheWeapon"] = granted;
-                        row["abilityOnTheWielder"] = fact;
-                        row["countedAsOwned"] = counted;
+                        var piece = built as BlueprintItemEquipment;
+                        row["wornItem"] = piece != null ? "the crafting mod's" : "a longsword with this identity, made for this test";
+                        JObject seen = worn(piece ?? stand(one.Value));
+                        row.Merge(seen);
+                        int granted = (int)seen["grantsOnTheItem"], counted = (int)seen["countedAsOwned"];
+                        bool fact = (bool)seen["abilityOnTheWielder"];
+                        string ancestor = (string)seen["ancestor"];
+                        Expect((bool)seen["worn"], named.Name + ", " + one.Key + " was not worn: " + row);
                         if (valid) Expect(weapon != null && ancestor == named.Name && (string)row["reforgedFrom"] == (one.Key.StartsWith("upgraded", StringComparison.Ordinal) ? null : named.Name) && granted == 1 && fact && counted == each, named.Name + ", " + one.Key + ": " + row);
                         // A ring is never a weapon, so its identity may be read; it gets nothing from that.
                         else Expect(ancestor == null && granted == 0 && !fact && counted == 0 && ((string)row["reforgedFrom"] == null || one.Key == "a ring as root" && weapon == null), named.Name + ", " + one.Key + " was taken for the named weapon: " + row);

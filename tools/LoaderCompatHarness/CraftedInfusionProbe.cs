@@ -38,11 +38,11 @@ namespace KmgLoaderCompatHarness
                 ["load"] = LoadedWith(item), ["rounds"] = proof["loadedRounds"], ["condition"] = proof["condition"], ["tokens"] = new JArray(Tokens(item)) };
         }
 
-        private ItemEntityWeapon PaidGun(UnitEntityData chemist, string kind, string cartridge, bool rider, BlueprintAbilityResource pool, IDictionary toggles, JObject row, BlueprintItemWeapon model = null)
+        private ItemEntityWeapon PaidGun(UnitEntityData chemist, string kind, string cartridge, bool rider, BlueprintAbilityResource pool, IDictionary toggles, JObject row, BlueprintItemWeapon model = null, bool refill = true)
         {
             // One infused shot in a round: the next gun is for the next round.
             Game.Instance.AdvanceGameTime(TimeSpan.FromSeconds(6.5));
-            chemist.Descriptor.Resources.Restore(pool);
+            if (refill) chemist.Descriptor.Resources.Restore(pool);
             ItemEntityWeapon gun = Equip(chemist, model ?? Firearm(kind));
             SetState(gun, EmptyNormal());
             foreach (DictionaryEntry one in toggles) Owned(chemist, (BlueprintActivatableAbility)one.Value).IsOn = rider && Convert.ToInt32(one.Key) == 5;
@@ -54,6 +54,7 @@ namespace KmgLoaderCompatHarness
             Toggle(chemist).IsOn = false;
             row["load"] = load;
             row["usesPaid"] = uses - Uses(chemist);
+            row["uses"] = new JArray(uses, Uses(chemist));
             chemist.Body.PrimaryHand.RemoveItem();
             if (InBag(gun)) Game.Instance.Player.Inventory.Remove(gun);
             Expect((int)row["usesPaid"] >= 1 && Infusion(gun) != null && LoadedWith(gun) != "empty", "the Gun Chemist did not pay for an infused " + cartridge + " round in the " + kind + ": " + row);
