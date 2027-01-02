@@ -1,0 +1,340 @@
+{
+ "case": "S11-D",
+ "runs": {
+  "before": {
+   "what": "The released order (v0.0.223) with the new checks.",
+   "kmtestRun": "53271371333",
+   "machine": "old laptop (HOWARD-LAPTOP)",
+   "commit": "230ead4e6e429e0b4928f323a09210dccf133906",
+   "result": "test-failed",
+   "reason": "2 of 49 assertions failed: teleportation-interaction-direct-window-stays-under-unrelated-modal, teleportation-interaction-confirmed-window-stays-under-unrelated-modal",
+   "seconds": 211,
+   "started": "2027-01-02T09:11:03.0483300Z",
+   "candidateSha256": "45DEC3E43BFE440AA28F713CDBA0625D15CABC67A7BB446C85C5BECDEA0CFD9A",
+   "loadedModVersion": "0.0.223",
+   "gitCommitInTheRunningMod": "230ead4e6e429e0b4928f323a09210dccf133906",
+   "gameVersion": "2.1.7b",
+   "runtimeResultSha256": "2c543bd2f533dd89c503596bae21b4f9e4451a690a2ec30f12069d448ff5585a",
+   "assertions": {
+    "total": 49,
+    "failed": [
+     "teleportation-interaction-direct-window-stays-under-unrelated-modal",
+     "teleportation-interaction-confirmed-window-stays-under-unrelated-modal"
+    ],
+    "names": [
+     "teleportation-interaction-vanilla-no-source",
+     "teleportation-interaction-vanilla-visible",
+     "teleportation-interaction-native-escape",
+     "teleportation-interaction-vanilla-travel-once",
+     "teleportation-interaction-vanilla-ordinary-arrival",
+     "teleportation-interaction-augmented-visible",
+     "teleportation-interaction-native-actions-retained",
+     "teleportation-interaction-reopen-viewport-stable",
+     "teleportation-interaction-reopen-camera-setting-restored",
+     "teleportation-interaction-reopen-deferred-cleanup",
+     "teleportation-interaction-native-text-control-0",
+     "teleportation-interaction-native-text-control-1",
+     "teleportation-interaction-native-text-control-2",
+     "teleportation-interaction-native-text-control-3",
+     "teleportation-interaction-native-text-control-4",
+     "teleportation-interaction-native-text-control-5",
+     "teleportation-interaction-native-text-context",
+     "teleportation-interaction-native-text-exceptions",
+     "teleportation-interaction-augmented-escape",
+     "teleportation-interaction-unvisited-native-panel",
+     "teleportation-interaction-current-point-native-path",
+     "teleportation-interaction-escape-confirmation-stable",
+     "teleportation-interaction-escape",
+     "teleportation-interaction-force-close-confirmation-stable",
+     "teleportation-interaction-force-close",
+     "teleportation-interaction-stale-destination-confirmation-stable",
+     "teleportation-interaction-stale-destination",
+     "teleportation-interaction-replacement-dialog-confirmation-stable",
+     "teleportation-interaction-native-overlap-refused",
+     "teleportation-interaction-replacement-dialog",
+     "teleportation-interaction-confirmation-rule-top-pivot",
+     "teleportation-interaction-confirmation-section-rules",
+     "teleportation-interaction-confirmation-rule-placement",
+     "teleportation-interaction-confirmation-rules-cleaned-up",
+     "teleportation-interaction-direct-blocked-by-unrelated-modal",
+     "teleportation-interaction-direct-window-stays-under-unrelated-modal",
+     "teleportation-interaction-direct-selection-resumes-after-unrelated-modal",
+     "teleportation-interaction-confirmed-blocked-by-unrelated-modal",
+     "teleportation-interaction-confirmed-window-stays-under-unrelated-modal",
+     "teleportation-interaction-confirmed-selection-resumes-after-unrelated-modal",
+     "teleportation-interaction-live-source-count",
+     "teleportation-interaction-exhausted-row-removed",
+     "teleportation-interaction-augmented-travel-once",
+     "teleportation-interaction-augmented-ordinary-arrival",
+     "teleportation-interaction-cast-after-frames",
+     "teleportation-interaction-cast-duplicate-activation",
+     "teleportation-interaction-long-source-list",
+     "teleportation-interaction-long-source-last-row-reachable",
+     "teleportation-interaction-cleanup"
+    ]
+   },
+   "clickUnderAnotherMessage": [
+    {
+     "name": "teleportation-interaction-direct-blocked-by-unrelated-modal",
+     "status": "PASS",
+     "expected": "with an unrelated modal shown, the GreaterTeleport row neither casts nor spends, the rows are withdrawn, and the modal's callback is undisturbed",
+     "observed": "cast=False;blockedResult=No;rowsRemaining=0"
+    },
+    {
+     "name": "teleportation-interaction-direct-window-stays-under-unrelated-modal",
+     "status": "FAIL",
+     "expected": "a refused click leaves the destination window open, under the other dialog and after it",
+     "observed": "underDialog=False;afterDialog=False"
+    },
+    {
+     "name": "teleportation-interaction-direct-selection-resumes-after-unrelated-modal",
+     "status": "PASS",
+     "expected": "choosing the destination again offers the same row, a confirmed spell asks again, and nothing was spent",
+     "observed": "offered=True;confirmation=False"
+    },
+    {
+     "name": "teleportation-interaction-confirmed-blocked-by-unrelated-modal",
+     "status": "PASS",
+     "expected": "with an unrelated modal shown, the Teleport row neither casts nor spends, the rows are withdrawn, and the modal's callback is undisturbed",
+     "observed": "cast=False;blockedResult=No;rowsRemaining=0"
+    },
+    {
+     "name": "teleportation-interaction-confirmed-window-stays-under-unrelated-modal",
+     "status": "FAIL",
+     "expected": "a refused click leaves the destination window open, under the other dialog and after it",
+     "observed": "underDialog=False;afterDialog=False"
+    },
+    {
+     "name": "teleportation-interaction-confirmed-selection-resumes-after-unrelated-modal",
+     "status": "PASS",
+     "expected": "choosing the destination again offers the same row, a confirmed spell asks again, and nothing was spent",
+     "observed": "offered=True;confirmation=True"
+    }
+   ],
+   "runnerRestoration": {
+    "verified": true,
+    "disposition": "verified",
+    "liveBefore": "A6FCDD54E5E69AD4690D16FBAE079AE326B69636339F19C82DDC207B60A14FAA",
+    "liveAfter": "AFF8DA189E400258FF439AD54DF2BE0605FFEEF6F857A7BEB0C92FB5469E09E4",
+    "ummVerified": true,
+    "newSavesMovedAway": 0,
+    "automationSavePutBack": false,
+    "savesUnchanged": true,
+    "installedMatchesPreRun": true
+   },
+   "laptopAroundTheRun": {
+    "savesAndHashesBefore": "2027-01-02T09:00:30.1960570Z",
+    "registryBefore": "2027-01-02T09:00:27.3132648Z",
+    "bothAfter": "2027-01-02T09:14:54.8197515Z",
+    "saves": 118,
+    "savesDifferent": [],
+    "registryValues": 84,
+    "registryDifferent": {
+     "unity.player_session_count_h922449978": [
+      "6029",
+      "6030"
+     ],
+     "unity.player_sessionid_h1351336811": [
+      "3381710772147012850",
+      "3116611235796033667"
+     ]
+    },
+    "changesSeenInBetween": [
+     {
+      "seenAt": "2027-01-02T09:11:47.5567720Z",
+      "gameRunning": true,
+      "name": "unity.player_session_count_h922449978",
+      "from": "6029",
+      "to": "6030"
+     },
+     {
+      "seenAt": "2027-01-02T09:11:47.5567720Z",
+      "gameRunning": true,
+      "name": "unity.player_sessionid_h1351336811",
+      "from": "3381710772147012850",
+      "to": "3116611235796033667"
+     },
+     {
+      "seenAt": "2027-01-02T09:12:48.5075616Z",
+      "gameRunning": true,
+      "name": "KingdomDifficulty_h4200925179",
+      "from": "3",
+      "to": "1"
+     },
+     {
+      "seenAt": "2027-01-02T09:13:49.3978213Z",
+      "gameRunning": true,
+      "name": "KingdomDifficulty_h4200925179",
+      "from": "1",
+      "to": "3"
+     }
+    ]
+   }
+  },
+  "after": {
+   "what": "This branch: everything that can refuse is asked first.",
+   "kmtestRun": "53259781686",
+   "machine": "old laptop (HOWARD-LAPTOP)",
+   "commit": "281916ee5b9dcee6009276de0dc5dea1d2aa37c6",
+   "result": "pass",
+   "reason": "all 49 assertions passed",
+   "seconds": 212,
+   "started": "2027-01-02T07:12:08.0425932Z",
+   "candidateSha256": "F7C23E6623C55D840CC45901E1908EE5EBF73C2559C53A2AD52AE7050937A9FA",
+   "loadedModVersion": "0.0.223",
+   "gitCommitInTheRunningMod": "281916ee5b9dcee6009276de0dc5dea1d2aa37c6",
+   "gameVersion": "2.1.7b",
+   "runtimeResultSha256": "f27524ade17c84f4af7538e7a497aea676077403b060bd3a5ff8207956d8d87e",
+   "assertions": {
+    "total": 49,
+    "failed": [],
+    "names": [
+     "teleportation-interaction-vanilla-no-source",
+     "teleportation-interaction-vanilla-visible",
+     "teleportation-interaction-native-escape",
+     "teleportation-interaction-vanilla-travel-once",
+     "teleportation-interaction-vanilla-ordinary-arrival",
+     "teleportation-interaction-augmented-visible",
+     "teleportation-interaction-native-actions-retained",
+     "teleportation-interaction-reopen-viewport-stable",
+     "teleportation-interaction-reopen-camera-setting-restored",
+     "teleportation-interaction-reopen-deferred-cleanup",
+     "teleportation-interaction-native-text-control-0",
+     "teleportation-interaction-native-text-control-1",
+     "teleportation-interaction-native-text-control-2",
+     "teleportation-interaction-native-text-control-3",
+     "teleportation-interaction-native-text-control-4",
+     "teleportation-interaction-native-text-control-5",
+     "teleportation-interaction-native-text-context",
+     "teleportation-interaction-native-text-exceptions",
+     "teleportation-interaction-augmented-escape",
+     "teleportation-interaction-unvisited-native-panel",
+     "teleportation-interaction-current-point-native-path",
+     "teleportation-interaction-escape-confirmation-stable",
+     "teleportation-interaction-escape",
+     "teleportation-interaction-force-close-confirmation-stable",
+     "teleportation-interaction-force-close",
+     "teleportation-interaction-stale-destination-confirmation-stable",
+     "teleportation-interaction-stale-destination",
+     "teleportation-interaction-replacement-dialog-confirmation-stable",
+     "teleportation-interaction-native-overlap-refused",
+     "teleportation-interaction-replacement-dialog",
+     "teleportation-interaction-confirmation-rule-top-pivot",
+     "teleportation-interaction-confirmation-section-rules",
+     "teleportation-interaction-confirmation-rule-placement",
+     "teleportation-interaction-confirmation-rules-cleaned-up",
+     "teleportation-interaction-direct-blocked-by-unrelated-modal",
+     "teleportation-interaction-direct-window-stays-under-unrelated-modal",
+     "teleportation-interaction-direct-selection-resumes-after-unrelated-modal",
+     "teleportation-interaction-confirmed-blocked-by-unrelated-modal",
+     "teleportation-interaction-confirmed-window-stays-under-unrelated-modal",
+     "teleportation-interaction-confirmed-selection-resumes-after-unrelated-modal",
+     "teleportation-interaction-live-source-count",
+     "teleportation-interaction-exhausted-row-removed",
+     "teleportation-interaction-augmented-travel-once",
+     "teleportation-interaction-augmented-ordinary-arrival",
+     "teleportation-interaction-cast-after-frames",
+     "teleportation-interaction-cast-duplicate-activation",
+     "teleportation-interaction-long-source-list",
+     "teleportation-interaction-long-source-last-row-reachable",
+     "teleportation-interaction-cleanup"
+    ]
+   },
+   "clickUnderAnotherMessage": [
+    {
+     "name": "teleportation-interaction-direct-blocked-by-unrelated-modal",
+     "status": "PASS",
+     "expected": "with an unrelated modal shown, the GreaterTeleport row neither casts nor spends, the rows are withdrawn, and the modal's callback is undisturbed",
+     "observed": "cast=False;blockedResult=No;rowsRemaining=0"
+    },
+    {
+     "name": "teleportation-interaction-direct-window-stays-under-unrelated-modal",
+     "status": "PASS",
+     "expected": "a refused click leaves the destination window open, under the other dialog and after it",
+     "observed": "underDialog=True;afterDialog=True"
+    },
+    {
+     "name": "teleportation-interaction-direct-selection-resumes-after-unrelated-modal",
+     "status": "PASS",
+     "expected": "choosing the destination again offers the same row, a confirmed spell asks again, and nothing was spent",
+     "observed": "offered=True;confirmation=False"
+    },
+    {
+     "name": "teleportation-interaction-confirmed-blocked-by-unrelated-modal",
+     "status": "PASS",
+     "expected": "with an unrelated modal shown, the Teleport row neither casts nor spends, the rows are withdrawn, and the modal's callback is undisturbed",
+     "observed": "cast=False;blockedResult=No;rowsRemaining=0"
+    },
+    {
+     "name": "teleportation-interaction-confirmed-window-stays-under-unrelated-modal",
+     "status": "PASS",
+     "expected": "a refused click leaves the destination window open, under the other dialog and after it",
+     "observed": "underDialog=True;afterDialog=True"
+    },
+    {
+     "name": "teleportation-interaction-confirmed-selection-resumes-after-unrelated-modal",
+     "status": "PASS",
+     "expected": "choosing the destination again offers the same row, a confirmed spell asks again, and nothing was spent",
+     "observed": "offered=True;confirmation=True"
+    }
+   ],
+   "runnerRestoration": {
+    "verified": true,
+    "disposition": "verified",
+    "liveBefore": "A6FCDD54E5E69AD4690D16FBAE079AE326B69636339F19C82DDC207B60A14FAA",
+    "liveAfter": "5A768CFE3C776F351212B0BA9ED4BFFDA4F10366FD5CD30569F4258BEE5B644F",
+    "ummVerified": true,
+    "newSavesMovedAway": 0,
+    "automationSavePutBack": false,
+    "savesUnchanged": true,
+    "installedMatchesPreRun": true
+   },
+   "laptopAroundTheRun": {
+    "savesAndHashesBefore": "2027-01-02T07:00:49.4316943Z",
+    "registryBefore": "2027-01-02T07:01:53.7008114Z",
+    "bothAfter": "2027-01-02T07:16:20.3987325Z",
+    "saves": 118,
+    "savesDifferent": [],
+    "registryValues": 84,
+    "registryDifferent": {
+     "KingdomDifficulty_h4200925179": [
+      "1",
+      "3"
+     ],
+     "unity.player_session_count_h922449978": [
+      "6028",
+      "6029"
+     ],
+     "unity.player_sessionid_h1351336811": [
+      "6433744679688053300",
+      "3381710772147012850"
+     ]
+    },
+    "changesSeenInBetween": [
+     {
+      "seenAt": "2027-01-02T07:12:11.2217182Z",
+      "gameRunning": true,
+      "name": "unity.player_session_count_h922449978",
+      "from": "6028",
+      "to": "6029"
+     },
+     {
+      "seenAt": "2027-01-02T07:12:11.2217182Z",
+      "gameRunning": true,
+      "name": "unity.player_sessionid_h1351336811",
+      "from": "6433744679688053300",
+      "to": "3381710772147012850"
+     },
+     {
+      "seenAt": "2027-01-02T07:15:15.7675664Z",
+      "gameRunning": true,
+      "name": "KingdomDifficulty_h4200925179",
+      "from": "1",
+      "to": "3"
+     }
+    ]
+   }
+  }
+ },
+ "recorder": "Read-only, over ssh: names, sizes and SHA-256 of every save and all registry values of the game on the laptop in full before and after each game, the values, and the names and sizes of the saves, about once a minute. The registry before a run is the last reading before the game of that run started, after the job before it had ended and put back its own changes."
+}
