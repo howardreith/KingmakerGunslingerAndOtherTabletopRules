@@ -425,6 +425,7 @@ Nothing here is a result for the final code. The records stay in the evidence fo
 | Laptop 53248079469 `crafted-failures` (kmtest `test-failed`, 4 of 5) | `f494b4a9a` | `changed-provider`: the test expected one line a rest where two paid pistol projects wait with the same words |
 | Laptop 53261529811 `crafted-saved` (kmtest `test-failed`, 0 of 2) | `f494b4a9a` | The test fired a shot before saving and took only the shooter and the target out of the fight; the game does not save while another party member is still in it. Nothing was saved, so the second launch did not start |
 | Laptop 53293618070 `crafted-saved` (kmtest `test-failed`, 1 of 2) | `47551c7f5` | `craftedNextTurn`: the target happened to act before the wielders, and the test took their turn in the same round for the turn in which the bonus must end. Original, copy and the game's own effect of 6 s behaved alike. Both turn orders are now played |
+| Laptop 53300156284 `crafted-saved` (kmtest `test-failed`, 1 of 2) | `6dbd65f6b` | `craftedNextTurn`: the order of the first round follows the waiting times and not the initiative that the test had set, and a second fight right after the first one stopped after one turn. Both orders are now parts of one fight |
 
 ### Found and repaired
 

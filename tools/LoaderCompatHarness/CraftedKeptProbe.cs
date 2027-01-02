@@ -400,21 +400,10 @@ namespace KmgLoaderCompatHarness
         /// <summary>
         /// All turns of a round start at the same moment of the game's clock, so an effect of 6 s ends in the next round. When the target
         /// acts after the wielders that is the wielder's next turn. When it acts before them, the wielder first has a turn in the same
-        /// round, which the effect outlasts. Both orders are played, and the game's own effect of 6 s is the control in both.
+        /// round, which the effect outlasts. One fight has both: in its first round the target acts first, later the initiative puts it last.
+        /// The game's own effect of 6 s is the control in both.
         /// </summary>
         private IEnumerator<object> CraftedNextTurn()
-        {
-            foreach (bool targetFirst in new[] { false, true })
-            {
-                var order = new JObject();
-                Record[targetFirst ? "targetBeforeTheWielders" : "targetAfterTheWielders"] = order;
-                IEnumerator<object> fight = NextTurnFight(targetFirst, order);
-                try { while (fight.MoveNext()) yield return fight.Current; }
-                finally { fight.Dispose(); }
-            }
-        }
-
-        private IEnumerator<object> NextTurnFight(bool targetFirst, JObject order)
         {
             Game.Instance.IsPaused = true;
             FindProjectileLane(out Vector3 from, out Vector3 to);
@@ -433,16 +422,16 @@ namespace KmgLoaderCompatHarness
             {
                 foreach (KeyValuePair<string, BlueprintItemWeapon> one in weapons)
                 {
-                    UnitEntityData unit = SpawnFriendly((targetFirst ? "TargetFirst_" : "NextTurn_") + one.Key, from + across * (wielders.Count - 1) * 1.5f);
+                    UnitEntityData unit = SpawnFriendly("NextTurn_" + one.Key, from + across * (wielders.Count - 1) * 1.5f);
                     Level(unit, ClassOf(FighterClass), null, 1);
                     unit.IsBrainActive = false;
                     unit.Descriptor.Stats.BaseAttackBonus.BaseValue = 100;
-                    unit.Stats.Initiative.BaseValue = targetFirst ? -20 : 20;
+                    unit.Stats.Initiative.BaseValue = 20;
                     wielders.Add(one.Key, unit);
                 }
                 target = SpawnHostile(wielders["original"], from + along * 2f);
                 target.IsBrainActive = false;
-                target.Stats.Initiative.BaseValue = targetFirst ? 20 : -20;
+                target.Stats.Initiative.BaseValue = -20;
                 yield return Until("the wielders", () => target.IsInState && wielders.Values.All(value => value.IsInState), 10);
                 target.Stats.HitPoints.BaseValue = 100000;
                 var bare = new Dictionary<string, int>();
@@ -457,6 +446,8 @@ namespace KmgLoaderCompatHarness
                 main.JoinCombat();
                 if (!target.Memory.Contains(main)) target.Memory.Add(main);
                 game.Player.UpdateIsInCombat();
+                // The order of the first round is that of the waiting times when the fight changes to turns.
+                foreach (UnitEntityData unit in game.State.Units.Where(value => value.IsInCombat)) unit.CombatState.Cooldown.Initiative = unit == target ? 0f : 0.5f;
                 SettingsRoot.Instance.EnableTurnBasedMode.CurrentValue = true;
                 controller.Activate();
                 // A fight that changes to turns keeps the time each unit still had to wait, and that wait shifts all its later turns.
@@ -473,66 +464,69 @@ namespace KmgLoaderCompatHarness
                 together();
                 // An effect of the game itself, given for the same 6 s at the same moment: it must end in the same turn.
                 BlueprintBuff native = ResourcesLibrary.GetBlueprints<BlueprintBuff>().First(value => value.name == "GuidanceBuff");
-                var nativeEnded = new Dictionary<string, bool>();
                 var firstRound = new Dictionary<string, double>();
                 game.IsPaused = false;
-                // The bonus is earned in the target's turn. From then on every start of a turn is read, until each wielder had one.
-                var trace = new JArray();
-                order["turns"] = trace;
-                var ended = new Dictionary<string, int>();
-                var turnsBefore = new Dictionary<string, JArray>();
-                // The wielder's own turn in the round in which the bonus was earned.
-                var sameRound = new Dictionary<string, int>();
-                int earnedIn = 0;
-                foreach (string key in wielders.Keys) turnsBefore[key] = new JArray();
                 Func<string, int> gain = key => bonus.Read(wielders[key], target) - bare[key];
-                bool earned = false;
                 TurnController last = null;
                 float began = Time.realtimeSinceStartup;
-                while (ended.Count < wielders.Count && trace.Count < 24 && Time.realtimeSinceStartup < began + 200f)
+                foreach (string when in new[] { "targetBeforeTheWielders", "targetAfterTheWielders" })
                 {
-                    TurnController turn = controller.CurrentTurn;
-                    if (turn == null && trace.Count == 0) together();
-                    if (turn == null || ReferenceEquals(turn, last) || turn.Status != TurnController.TurnStatus.Acting && turn.Status != TurnController.TurnStatus.Preparing) { yield return null; continue; }
-                    last = turn;
-                    string who = wielders.Where(value => value.Value == turn.Unit).Select(value => value.Key).SingleOrDefault();
-                    int round = controller.RoundNumber;
-                    var entry = new JObject { ["turnOf"] = who ?? (turn.Unit == target ? "target" : turn.Unit == main ? "main character" : turn.Unit.CharacterName), ["round"] = round, ["startedAt"] = controller.TurnStartTime.TotalSeconds };
-                    trace.Add(entry);
-                    if (round == 1 && (who != null || turn.Unit == target)) firstRound[who ?? "target"] = controller.TurnStartTime.TotalSeconds;
-                    if (earned)
+                    // The bonus is earned in the target's turn. From then on every start of a turn is read, until each wielder had one in a later round.
+                    var order = new JObject();
+                    Record[when] = order;
+                    var trace = new JArray();
+                    order["turns"] = trace;
+                    var ended = new Dictionary<string, int>();
+                    var nativeEnded = new Dictionary<string, bool>();
+                    var turnsBefore = wielders.Keys.ToDictionary(key => key, key => new JArray());
+                    // The wielder's own turn in the round in which the bonus was earned.
+                    var sameRound = new Dictionary<string, int>();
+                    int earnedIn = 0;
+                    while (ended.Count < wielders.Count && trace.Count < 24 && Time.realtimeSinceStartup < began + 200f)
                     {
-                        entry["bonus"] = new JObject(wielders.Keys.Select(key => new JProperty(key, gain(key))));
-                        entry["buff"] = new JObject(wielders.Keys.Select(key => new JProperty(key, OnUnit(wielders[key], buff) != null)));
-                        entry["native"] = new JObject(wielders.Keys.Select(key => new JProperty(key, OnUnit(wielders[key], native) != null)));
-                        if (who != null && round == earnedIn) sameRound[who] = gain(who);
-                        if (who != null && round > earnedIn && !ended.ContainsKey(who)) nativeEnded[who] = OnUnit(wielders[who], native) == null;
-                        foreach (string key in wielders.Keys.Where(value => !ended.ContainsKey(value)))
-                            if (key == who && round > earnedIn) ended[key] = gain(key); else turnsBefore[key].Add(gain(key));
-                        Expect(wielders.Keys.All(key => gain(key) == (OnUnit(wielders[key], native) != null ? bonus.Value : 0)), "the bonus and the game's own 6 s effect do not last equally long: " + entry);
+                        TurnController turn = controller.CurrentTurn;
+                        if (turn == null && last == null) together();
+                        if (turn == null || ReferenceEquals(turn, last) || turn.Status != TurnController.TurnStatus.Acting && turn.Status != TurnController.TurnStatus.Preparing) { yield return null; continue; }
+                        last = turn;
+                        string who = wielders.Where(value => value.Value == turn.Unit).Select(value => value.Key).SingleOrDefault();
+                        int round = controller.RoundNumber;
+                        var entry = new JObject { ["turnOf"] = who ?? (turn.Unit == target ? "target" : turn.Unit == main ? "main character" : turn.Unit.CharacterName), ["round"] = round, ["startedAt"] = controller.TurnStartTime.TotalSeconds };
+                        trace.Add(entry);
+                        if (round == 1 && (who != null || turn.Unit == target)) firstRound[who ?? "target"] = controller.TurnStartTime.TotalSeconds;
+                        if (earnedIn > 0)
+                        {
+                            entry["bonus"] = new JObject(wielders.Keys.Select(key => new JProperty(key, gain(key))));
+                            entry["buff"] = new JObject(wielders.Keys.Select(key => new JProperty(key, OnUnit(wielders[key], buff) != null)));
+                            entry["native"] = new JObject(wielders.Keys.Select(key => new JProperty(key, OnUnit(wielders[key], native) != null)));
+                            if (who != null && round == earnedIn) sameRound[who] = gain(who);
+                            if (who != null && round > earnedIn && !ended.ContainsKey(who)) nativeEnded[who] = OnUnit(wielders[who], native) == null;
+                            foreach (string key in wielders.Keys.Where(value => !ended.ContainsKey(value)))
+                                if (key == who && round > earnedIn) ended[key] = gain(key); else turnsBefore[key].Add(gain(key));
+                            Expect(wielders.Keys.All(key => gain(key) == (OnUnit(wielders[key], native) != null ? bonus.Value : 0)), "the bonus and the game's own 6 s effect do not last equally long: " + entry);
+                        }
+                        else if (turn.Unit == target)
+                        {
+                            Expect(wielders.Keys.All(key => gain(key) == 0), "a wielder had the bonus before the opportunity attack: " + entry);
+                            foreach (UnitEntityData unit in wielders.Values) Strike(unit, target, unit.Body.PrimaryHand.MaybeWeapon, 10, true);
+                            entry["earned"] = new JObject(wielders.Keys.Select(key => new JProperty(key, gain(key))));
+                            foreach (UnitEntityData unit in wielders.Values) unit.Descriptor.Buffs.AddBuff(native, unit, TimeSpan.FromSeconds(6d));
+                            entry["endsAt"] = new JObject(wielders.Select(one => new JProperty(one.Key, new JArray(OnUnit(one.Value, buff).EndTime.TotalSeconds, OnUnit(one.Value, native).EndTime.TotalSeconds))));
+                            earnedIn = round;
+                            Expect(wielders.Keys.All(key => gain(key) == bonus.Value), "an opportunity attack in the target's turn did not earn the bonus: " + entry);
+                        }
+                        if (ReferenceEquals(controller.CurrentTurn, turn)) turn.ForceToEnd(true);
+                        yield return null;
                     }
-                    else if (turn.Unit == target)
-                    {
-                        foreach (UnitEntityData unit in wielders.Values) Strike(unit, target, unit.Body.PrimaryHand.MaybeWeapon, 10, true);
-                        entry["earned"] = new JObject(wielders.Keys.Select(key => new JProperty(key, gain(key))));
-                        foreach (UnitEntityData unit in wielders.Values) unit.Descriptor.Buffs.AddBuff(native, unit, TimeSpan.FromSeconds(6d));
-                        entry["endsAt"] = new JObject(wielders.Select(one => new JProperty(one.Key, new JArray(OnUnit(one.Value, buff).EndTime.TotalSeconds, OnUnit(one.Value, native).EndTime.TotalSeconds))));
-                        earned = true;
-                        earnedIn = round;
-                        Expect(wielders.Keys.All(key => gain(key) == bonus.Value), "an opportunity attack in the target's turn did not earn the bonus: " + entry);
-                    }
-                    if (ReferenceEquals(controller.CurrentTurn, turn)) turn.ForceToEnd(true);
-                    yield return null;
+                    order["inTheTurnsBefore"] = new JObject(turnsBefore.Select(value => new JProperty(value.Key, value.Value)));
+                    order["atTheOwnTurnInTheSameRound"] = new JObject(sameRound.Select(value => new JProperty(value.Key, value.Value)));
+                    order["atTheOwnTurnInTheNextRound"] = new JObject(ended.Select(value => new JProperty(value.Key, value.Value)));
+                    order["nativeEndedAtTheOwnTurnInTheNextRound"] = new JObject(nativeEnded.Select(value => new JProperty(value.Key, value.Value)));
+                    Expect(sameRound.Count == (when == "targetBeforeTheWielders" ? wielders.Count : 0), "the order of the turns is not " + when + ": " + trace);
+                    Expect(nativeEnded.Count == wielders.Count && nativeEnded.Values.All(value => value), "the game's own 6 s effect does not end at the wielder's turn in the next round: " + trace);
+                    Expect(earnedIn > 0 && ended.Count == wielders.Count && ended.Values.All(value => value == 0) && turnsBefore.Values.All(values => values.All(value => (int)value == bonus.Value)) && turnsBefore.Values.Sum(values => values.Count) > 0,
+                        "the bonus does not last exactly until the wielder's turn in the next round: " + order["inTheTurnsBefore"] + order["atTheOwnTurnInTheNextRound"]);
                 }
-                order["inTheTurnsBefore"] = new JObject(turnsBefore.Select(value => new JProperty(value.Key, value.Value)));
-                order["atTheOwnTurnInTheNextRound"] = new JObject(ended.Select(value => new JProperty(value.Key, value.Value)));
-                order["nativeEndedAtTheOwnTurnInTheNextRound"] = new JObject(nativeEnded.Select(value => new JProperty(value.Key, value.Value)));
-                order["atTheOwnTurnInTheSameRound"] = new JObject(sameRound.Select(value => new JProperty(value.Key, value.Value)));
-                Expect(sameRound.Count == (targetFirst ? wielders.Count : 0), "the target did not act " + (targetFirst ? "before" : "after") + " the wielders: " + trace);
-                Expect(firstRound.Count == wielders.Count + 1 && firstRound.Values.Distinct().Count() == 1, "the turns of the first round do not start at the same moment: " + trace);
-                Expect(nativeEnded.Count == wielders.Count && nativeEnded.Values.All(value => value), "the game's own 6 s effect does not end at the wielder's turn in the next round: " + trace);
-                Expect(earned && ended.Count == wielders.Count && ended.Values.All(value => value == 0) && turnsBefore.Values.All(values => values.All(value => (int)value == bonus.Value)) && turnsBefore.Values.Sum(values => values.Count) > 0,
-                    "the bonus does not last exactly until the wielder's turn in the next round: " + order["inTheTurnsBefore"] + order["atTheOwnTurnInTheNextRound"]);
+                Expect(firstRound.Count == wielders.Count + 1 && firstRound.Values.Distinct().Count() == 1, "the turns of the first round do not start at the same moment: " + new JObject(firstRound.Select(value => new JProperty(value.Key, value.Value))));
             }
             finally
             {
