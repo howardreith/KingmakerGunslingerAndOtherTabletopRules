@@ -510,6 +510,10 @@ namespace KingmakerGunslinger.RuntimeTesting
                     if (blockedAction == null) throw new InvalidOperationException("The modal-block probe found no row for " + blockedSpell + ".");
                     string blockedSlots = slots();
                     object atStart = window();
+                    // Whose spell, from which book, to where: two runs can only be compared when these are the same.
+                    object chosen = new { key = blockedAction.Key, destination = blockedAction.Destination.Id, destinationName = target.Blueprint.name, origin = origin.Blueprint.AssetGuid,
+                        source = blockedAction.Source.Kind.ToString(), caster = blockedAction.Source.CasterId, casterName = units.Where(value => value.UniqueId == blockedAction.Source.CasterId)
+                            .Select(value => value.CharacterName).SingleOrDefault(), book = blockedAction.Source.BookId };
                     DialogMessageBoxBase.BoxButton blockedResult = DialogMessageBoxBase.BoxButton.Close;
                     EventBus.RaiseEvent<IDialogMessageBoxUIHandler>(handler => handler.HandleOpen("KMG blocking fixture message",
                         DialogMessageBoxBase.BoxType.Dialog, value => blockedResult = value, "Yes", "No", null, null));
@@ -551,7 +555,7 @@ namespace KingmakerGunslinger.RuntimeTesting
                         TeleportationFixtureDialogButton("m_ButtonNo").onClick.Invoke();
                         for (int frame = 0; frame < 4; frame++) yield return 0;
                     }
-                    CaptureTeleportInteraction(name + "-click-under-unrelated-modal", new { spell = blockedSpell.ToString(), atStart, atClick, underDialog, afterDialog,
+                    CaptureTeleportInteraction(name + "-click-under-unrelated-modal", new { spell = blockedSpell.ToString(), chosen, offeredAgainKey = again < 0 ? null : againRows.Actions[again].Key, atStart, atClick, underDialog, afterDialog,
                         offeredAgain, confirmationAgain, slotsBefore = blockedSlots, slotsAfter = slots() });
                     TeleportInteractionAssert(name + "-selection-resumes-after-unrelated-modal",
                         "choosing the destination again offers the same row, a confirmed spell asks again, and nothing was spent",
