@@ -104,7 +104,7 @@ Branch `codex/gs04-double-barrel-families`, on top of GS03. Both firearms are co
 - `ModelDVendorTests` pins `ProductionFirearmBlueprints.cs`. It was refreshed for one added method and one added description (24 lines, none removed).
 - `Test-IconPolishRound2Assets.ps1` pins `FirearmKind.cs`. It was refreshed in GS03 for the two new kinds.
 - Two optional integrations have no entry for the new types yet: the Martial Performance choice of Call of the Wild, and the favored class bonus that
-  lowers the misfire value of one type. GS11 takes them up with the other class options.
+  lowers the misfire value of one type. GS12 takes them up.
 
 | Case | State | Evidence |
 | --- | --- | --- |
@@ -261,3 +261,49 @@ Branch `codex/gs09-sword-and-pistol`, on top of GS08. Two commits, so that each 
 | Case | State | Evidence |
 | --- | --- | --- |
 | GS09-A to GS09-E | Implemented | Domain checks. The in-game sessions `gs09-sword-and-pistol` (this mod alone) and `gs09-provider` (with Call of the Wild) are written and have not run yet. Whether the game has a crossbow for one hand is recorded there. |
+
+## GS10 and GS11: Ghostbane Bullets and the Graveslinger
+
+Branch `codex/gs10-graveslinger`, on top of GS09. One delivery: the bullets have no use without the archetype.
+
+**The bullet.**
+
+- **Its record** is its maker and the exact game time at which it ends. A stack carries it, and so does each barrel. It is saved in an enchantment without
+  effect, as the infusions of the Gun Chemist are, so the saved form of a firearm's state is unchanged.
+- **Stacks** of two makers or two preparations never merge. The parts of a divided stack keep the record, also in the stash and in a shop.
+- **Preparing** asks first. It converts the bullets and uses the preparation together, or changes nothing. Then ten minutes of game time pass. The limit is counted
+  from Gunslinger levels only, and the preparation comes back with the game's own rest.
+- **Loading** is a supply of its own in the one reload transaction, so an interrupted or refused reload takes nothing. Only the maker can load from a stack.
+- **The end** is checked by the exact time at every shot. About once a second, stacks past their time in the inventory and the stash become Lead Balls.
+- **A shot** takes the record out of the barrel when it is fired and keeps it for that one attack. Fire Both Barrels notes each of its two rounds. Dead Shot notes
+  the round for each of its rolls. A cone gets nothing.
+- **Retraining** out of Ghostbane Shot turns the character's bullets back into Lead Balls. A used preparation stays used.
+
+**The archetype.** It gives up exactly Deadeye, the bonus feat of level 4, Startling Shot, Bleeding Wound and Menacing Shot.
+
+- **Ghost touch** is set on the damage of that one shot, and only against incorporeal undead.
+- **Supernatural Awareness** puts the Graveslinger among those who act in the surprise round. That happens when it is rolled, they have at least 1 grit and an
+  incorporeal undead creature began it. The game then gives them its ordinary turn of that round.
+- **Ectoplasmic Anchor** is a state on the target for one round. While it is there, the game's own incorporeal defense steps back and the damage is settled as the
+  rule says. The defense itself is never removed. Damage that is already ghost touch stays as it is, and resistances and other defenses still count.
+- **Undead Hunter** counts as the game's own bane does. A weapon whose own bane applies to the target adds nothing more, and neither does one that suppresses bane.
+- **Staggering Shot** uses the game's own Staggered state.
+- **With the Gunslinger module off** the archetype isn't offered to new characters. A character who has it keeps it, and it works.
+- 19 new permanent identities. They are registered together after the main content. If one fails, none is offered and the rest of the mod goes on.
+
+**No counterpart in Kingmaker.**
+
+- There are no haunts.
+- Real-time combat has no surprise round.
+- Incorporeal creatures never pass through walls, so there is nothing for the anchor to prevent.
+
+**For the owner.**
+
+- The six new icons have not been reviewed: the bullet, preparing, and the features of levels 4, 7, 11 and 15.
+- Preparing moves the game clock by ten minutes, as the rule says. The other crafting of this mod takes no time.
+- `icon-catalog.json` records the 6 new icons and the new hash of the identity ledger.
+
+| Case | State | Evidence |
+| --- | --- | --- |
+| GS10-A to GS10-E | Implemented | Domain checks. The in-game session `gs10-ghostbane` is written and has not run yet. |
+| GS11-A to GS11-F | Implemented | Domain checks. The in-game sessions `gs11-graveslinger` (this mod alone) and `gs11-provider` (with Call of the Wild) are written and have not run yet. |
