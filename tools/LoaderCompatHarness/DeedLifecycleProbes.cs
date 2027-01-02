@@ -542,6 +542,7 @@ namespace KmgLoaderCompatHarness
                     case "steadyAimFirearmRoutes": routine = SteadyAimFirearmRoutes(); break;
                     case "upCloseDamage": routine = UpCloseDamage(); break;
                     case "deadeyeCost": routine = DeadeyeCost(); break;
+                    case "trueGritButtons": routine = TrueGritButtons(); break;
                     case "reporterSpellstrike": routine = ReporterSpellstrike(); break;
                     case "reporterReach": routine = ReporterSpellstrike(true); break;
                     case "reporterModifiers": routine = ReporterModifiers(); break;
