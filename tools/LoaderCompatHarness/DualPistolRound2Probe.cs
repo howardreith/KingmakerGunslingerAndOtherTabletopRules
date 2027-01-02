@@ -55,24 +55,26 @@ namespace KmgLoaderCompatHarness
             }
         }
 
-        /// <summary>Runs one case; a thrown case is recorded and the next case still runs.</summary>
+        /// <summary>Runs one case; a thrown case is recorded and the next case still runs. A case that is abandoned gives back what it holds.</summary>
         private IEnumerable<object> Round2Step(string name, JObject rows, Func<IEnumerable<object>> body)
         {
-            IEnumerator<object> steps = body().GetEnumerator();
-            while (true)
+            using (IEnumerator<object> steps = body().GetEnumerator())
             {
-                object current;
-                try
+                while (true)
                 {
-                    if (!steps.MoveNext()) break;
-                    current = steps.Current;
+                    object current;
+                    try
+                    {
+                        if (!steps.MoveNext()) break;
+                        current = steps.Current;
+                    }
+                    catch (Exception exception)
+                    {
+                        rows[name + "Fault"] = exception.ToString();
+                        yield break;
+                    }
+                    yield return current;
                 }
-                catch (Exception exception)
-                {
-                    rows[name + "Fault"] = exception.ToString();
-                    yield break;
-                }
-                yield return current;
             }
         }
 
