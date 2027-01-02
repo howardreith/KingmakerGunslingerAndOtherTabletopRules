@@ -473,6 +473,9 @@ namespace KingmakerGunslinger.Spells.Teleportation
                 // this is the race guard for a refresh that lands between the
                 // pointer event and this handler. It spends nothing.
                 if (row.Action == null || !row.Action.ReaderResolved) return;
+                // Another dialog can open in the frame of the click. Then only the rows go, as they do at the next
+                // update, and the destination window stays.
+                if (TeleportationConfirmationSurface.UnrelatedModalShown()) { WorldMapPointSpellActionRuntime.RemoveSpellRows(_panel); return; }
                 var context = TeleportationWorldMapAdapter.Capture(false);
                 var current = TeleportationWorldMapAdapter.Compose(context, _location.Blueprint).SingleOrDefault(value => value.Key == row.Action.Key);
                 if (current == null) { _ready = false; TeleportContextConfirmationPresenter.Unavailable(row.Action, context); WorldMapPointSpellActionRuntime.RemoveSpellRows(_panel); return; }
