@@ -1,17 +1,19 @@
 # Known issue S01-B: the Paper Cartridge full-attack test judged an order that never started
 
-1 January 2027, branch `codex/ki-s01b-paper-cartridge-attack`. Disposition: `TEST_FIXED`. Corrected after review round 1.
+1 January 2027, branch `codex/ki-s01b-paper-cartridge-attack`. Disposition: `TEST_FIXED`. Corrected after review rounds 1 and 2.
 
 Players are not affected. Only tests change; no gameplay changes.
 
 ## Scope
 
 - Base: `master` at `2b7528ee5fc65dfc7e5236d84435a93b3222e2a3` (v0.0.223), merged into this branch; intake was at `bfa1090a6` (v0.0.222).
-- **Excluded**, and left alone: #303 (Arcanist archetypes) and #331 (CMI Supplement). Open pull requests, second check on 1 January 2027, 05:17 (all drafts;
-  `master` unchanged at `2b7528ee5`): #303 (`664ef57df`), #331 (`13643c616`), #332 (`fba749676`), #333 (`3080939da`), #334 (`302c69a37`), #335 (`d1e2ee1c5`),
-  #336 (`396b45f2c`), #337 (`3a674eddf`), #338 (`ffc9a392a`), #339 (`6977f66b5`), #341 (`d9d8d7d99`), #343 (`1c4a0f3a3`), #344 (`fa1ddca94`).
-- Shared files, in which each adds its own lines: the harness's list of scripts (`DeedLifecycleProbes.cs`) with #303, #331, #336, #339, #343 and #344; the
-  project's file list with #331, #332, #335, #336, #339 and #341; `RuntimeTestRunner.cs` with #332, in other scenarios
+- **Excluded**, and left alone: #303 (Eldritch Archer Ranged Spellstrike) and #331 (CMI Supplement).
+- **Ownership at intake** (31 December 2026): the open drafts were #303, #329 and #331. #329 has landed since, as v0.0.223.
+- **Ownership at handoff** (1 January 2027, 21:23, `master` at `2b7528ee5`): the open drafts of others were #303 (`664ef57df`), #331 (`3e0ad71f6`), #341 (`ed3ec0500`), #349 (`3ee542346`, Broken
+  penalties for early firearms) and #350 (`4c18edf56`, starting firearm choice); the drafts of this mission were #332 to #339 and #343 to #348. None of them repairs this test.
+- Shared files, in which each adds its own lines: the harness's list of scripts (`DeedLifecycleProbes.cs`) with #303, #331, #336, #339, #341, #343, #344, #345, #347, #349 and #350;
+  the project's file list with #331, #332, #335, #336, #339, #341 and #350; the test list (`Program.cs`) with #331, #332, #334, #339, #341, #349 and #350;
+  `RuntimeTestRunner.cs` with #332 and #350, in other scenarios; `DualPistolRound2Probe.cs` with #345.
 - Changed: the guarded scenario `disposable-paper-cartridge-full-attack`, a game-copy probe and two session files.
 
 ## Cause and change
@@ -27,18 +29,25 @@ game refuses such an order, and rightly so.
 
 ## Proof: the refusal
 
-For both reloads of the unstarted order the scenario now reads the demand itself and the answer of the commit:
+For both reloads of the unstarted order the scenario now reads the evaluated plan, the demand itself and the answer of the commit:
 
 | | Both reloads | With an exception thrown inside the commit |
 |---|---|---|
+| Evaluated plan | Free action, pistol in the main hand, the other hand is free, one paper cartridge | The same |
 | Demand | Of this order, not valid | The same |
 | Failed conditions | The order was not started, the target is not hostile, the shooter may not fire | The same |
 | Hands changed, order cancelled, reaction asked | No, no, no | The same |
+| Ammunition and pistol before and after the commit | The same | Not read afterwards by the commit reader; the scenario compares them around the whole order |
 | Answer of the commit | `HandlingNotPerformed` | None |
 | Counted as the expected refusal | Yes | **No** |
 
 The order ends in the same way in both columns. Only the demand and the answer tell a refusal from a fault, so an unrelated failure can no longer pass.
-The condition "not started" is the one the old test overlooked. The two others fail because the hand-built fixture has no enemy and no order from a player.
+The condition "not started" is the one the old test overlooked. The two others come from the hand-built fixture:
+
+- **Target not hostile.** Shooter and target are two copies of the same default player character.
+- **Shooter may not fire.** In the player's faction only a character with the Gunslinger's grit or the Gun Chemist's Alchemical Ordnance may fire a firearm
+  (`FirearmUsePolicy`). The fixture gives its shooter proficiency and Rapid Reload, but no class. Who gave the order plays no part. Being allowed to reload is a
+  separate question: the plan itself was available.
 
 ## Proof: one paid full attack
 
@@ -64,25 +73,38 @@ The real order, in real time, with one early pistol, a free hand, Rapid Reload, 
 ## Runs
 
 `scripts/compatibility/loader-compat/Invoke-LoaderCompatSession.ps1` with the session `paper-cartridge-full-attack`, in a disposable copy of the game with only this mod.
-It starts the game twice: for the live order and for the guarded scenario.
+It starts the game five times: for the live order, for the guarded scenario, and for three controls in which the harness has to fail and stop.
 
-| Version | Machine, run | Live order | Guarded scenario |
-|---|---|---|---|
-| **This branch (`d5f113e7f`)** | Old laptop, run 53119529062 | **Pass**, 149 s | **Pass**, 78 s |
-| This branch (`19bc426a1`) | DATA, `20270101T032948Z` | **Fails**, 157 s: the six cases pass, the new check of an abandoned order had waited until the order was over | Pass, 77 s |
-| Round 1 (`2e4d807d5`) | DATA, `20270101T023103Z` | Pass, 142 s | Pass, 76 s |
-| Round 1 on v0.0.222 (`8ef035be5`) | Old laptop, run 53049236013 | Pass, 141 s | Pass, 80 s |
-| First version, turn-based mode on | Old laptop, run 52984629072 | **Fails**, 707 s: the order never starts | **Fails**, 91 s |
-| Released 0.0.222 with its own scenario | DATA, `20261231T204600Z` | Fails, 145 s: only its sixth case, which cancelled too late | **Fails**, 73 s: expects two reloads, sees none |
+| Version | Machine, run | Live order | Guarded scenario | Controls that have to stop |
+|---|---|---|---|---|
+| Round 3: final test mod (`fa979def4`), **released mod v0.0.223** | DATA, `20270102T011353Z` | Pass, 152 s | **Fails**, 76 s, as reported: this is still the released scenario. It expects two reloads; two were tried, none succeeded | Pass, 181 s, 99 s and 100 s |
+| Round 3, this branch (`393deb3e3`), before the third control | Old laptop, run 53145149861 | Pass, 153 s | Pass, 77 s | Pass, 181 s and 94 s |
+| Round 2 (`d5f113e7f`) | Old laptop, run 53119529062 | Pass, 149 s | Pass, 78 s | Not yet written |
+| This branch (`19bc426a1`) | DATA, `20270101T032948Z` | **Fails**, 157 s: the six cases pass, the new check of an abandoned order had waited until the order was over | Pass, 77 s | - |
+| Round 1 (`2e4d807d5`) | DATA, `20270101T023103Z` | Pass, 142 s | Pass, 76 s | - |
+| Round 1 on v0.0.222 (`8ef035be5`) | Old laptop, run 53049236013 | Pass, 141 s | Pass, 80 s | - |
+| First version, turn-based mode on | Old laptop, run 52984629072 | **Fails**, 707 s: the order never starts | **Fails**, 91 s | - |
+| Released 0.0.222 with its own scenario | DATA, `20261231T204600Z` | Fails, 145 s: only its sixth case, which cancelled too late | **Fails**, 73 s: expects two reloads, sees none | - |
 
+- **Two runs carry round 3.** The guarded scenario is compiled into the mod, the other launches into the test mod. The corrected scenario with the evaluated plan passed in run 53145149861. After that
+  commit only the test mod and its session changed (`fa979def4`: the third control), no line of the mod or of its tests. The DATA run shows the final test mod and, with the same session, the old scenario's failure.
+  As a whole that session therefore counts as failed.
 - For run 53049236013 the runner itself says `unknown`, because GitHub refused the upload; the verdict `pass` was recovered from the laptop.
 - The laptop's game has turn-based mode on. The first version did not switch it off, and the live test failed there instead of passing. It now chooses real time itself.
-- **Leaving the test in the middle of an order:** the live launch also runs the script twice more and abandons it after the first shot, as the harness does on a timeout. At that moment it
-  held ten things: ten cartridges, the attached readers, 17 silenced creatures and more. All were given back, and the clean-up reported success. The second time one
-  release was made to fail. Everything else was still given back, and the clean-up reported that one failure and "not restored".
-- The test mod of the laptop run was built there from `d5f113e7f` with a newer compiler than DATA's, so its bytes differ from a build of the same commit here.
-  Decompiled, both have the same 153,000 lines of program text except for 14 that the compilers add themselves; the evidence lists them. The DATA builds are
-  byte for byte the ones rebuilt from their commits.
+- **Leaving the test in the middle of an order.** The live launch runs the script twice more and abandons it after the first shot. At that moment it holds ten
+  things: ten cartridges, the attached readers, 17 silenced creatures and more. All were given back. The second time one release was made to fail; everything else was
+  still given back, and exactly that one failure was reported.
+- **Failures nobody planned.** Three launches check that these reach the harness, that it reports "could not all be released", and that the next step does not run:
+
+| What goes wrong | How it is found |
+|---|---|
+| The commit reader's release fails while the harness ends the check at its time limit | Reported by the release; everything was given back all the same |
+| The same failure together with the planned one | Only the planned one is accepted, the other is reported |
+| A release forgets one creature and reports nothing | The check compares the game afterwards: 24 of 25 creatures were awake again, everything else was back |
+
+- The test mods of the laptop runs were built there with a newer compiler than DATA's, so their bytes differ from a build of the same commit here. Decompiled, each
+  has the same program text as a build here, except for a few lines that the compilers add themselves (14 of about 153,000); the evidence lists them. The DATA
+  builds are byte for byte the ones rebuilt from their commits.
 - Restoration after every session, observed: the saves and mod installation of the machine are unchanged and its registry settings have the same
   hash.
 - The character, the pistol, the enemy and the dice (19, and a 1 for the misfire) are the test's. The order, shots, reloads, payment and misfire are the
