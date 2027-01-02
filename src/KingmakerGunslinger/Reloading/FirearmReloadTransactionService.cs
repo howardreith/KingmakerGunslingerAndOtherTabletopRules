@@ -353,6 +353,13 @@ namespace KingmakerGunslinger.Reloading
                 return FirearmReloadStatus.InsufficientBlackPowder;
             }
 
+            if (profile.SourceKind == ReloadAmmunitionSourceKind.GhostbaneBullet)
+            {
+                return inventory.GhostbaneBullets < required
+                    ? FirearmReloadStatus.InsufficientGhostbaneBullet
+                    : (FirearmReloadStatus?)null;
+            }
+
             if (inventory.LeadBalls < required)
             {
                 return FirearmReloadStatus.InsufficientLeadBall;

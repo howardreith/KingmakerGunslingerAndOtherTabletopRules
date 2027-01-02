@@ -66,6 +66,7 @@ namespace KingmakerGunslinger.Firearms
                 {
                     box.Add(DescriptionTemplatesBase.Bricks.SimpleTextBold).SetText(FirearmBarrelPresentation.Line(state.Barrels, barrel));
                     AddInfusion(box, GunChemistRuntime.Carrier.Of(barrel).Read(data.Item));
+                    AddGhostbane(box, Graveslinger.GhostbaneRuntime.DescribeBarrel(data.Item, state, barrel));
                 }
                 __result = true;
                 return false;
@@ -77,8 +78,14 @@ namespace KingmakerGunslinger.Firearms
                 box.Add(DescriptionTemplatesBase.Bricks.SimpleTextBold).SetText("Unloaded");
 
             AddInfusion(box, GunChemistRuntime.Carrier.Instance.Read(data.Item));
+            AddGhostbane(box, Graveslinger.GhostbaneRuntime.DescribeBarrel(data.Item, state, 0));
             __result = true;
             return false;
+        }
+
+        private static void AddGhostbane(DescriptionBricksBox box, string text)
+        {
+            if (text != null) box.Add(DescriptionTemplatesBase.Bricks.CursiveText).SetText(text);
         }
 
         private static void AddInfusion(DescriptionBricksBox box, OrdnanceCarrierRead layer)

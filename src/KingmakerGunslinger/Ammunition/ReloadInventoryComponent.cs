@@ -7,6 +7,8 @@ namespace KingmakerGunslinger.Ammunition
         LeadBall = 2,
         PaperCartridge = 3,
         FlareCartridge = 4,
-        DragonsBreathCartridge = 5
+        DragonsBreathCartridge = 5,
+        /// <summary>Only the live bullets this shooter prepared count.</summary>
+        GhostbaneBullet = 6
     }
 }

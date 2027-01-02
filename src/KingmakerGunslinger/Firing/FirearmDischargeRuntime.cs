@@ -128,6 +128,7 @@ namespace KingmakerGunslinger.Firing
                     GunChemist.GunChemistRuntime.Withheld(attackRoll.Initiator, exactWeapon);
                     return;
                 }
+                Graveslinger.GhostbaneRecord ghostbane = Graveslinger.GhostbaneRuntime.Loaded(exactWeapon, before.Repository.State);
                 FirearmDischargeResult result = Service.Evaluate(
                     before.Repository.State, use.EffectiveCondition);
                 if (result.Status == FirearmDischargeStatus.Fired)
@@ -150,6 +151,7 @@ namespace KingmakerGunslinger.Firing
                             "The loaded-round discharge transition did not verify after commit.");
                     }
                     FirearmLastBarrel.Note(weapon, result.Before);
+                    Graveslinger.GhostbaneRuntime.Fired(attackRoll.RuleAttackWithWeapon, ghostbane);
 
                     GunChemist.OrdnanceInfusionRecord live =
                         GunChemist.GunChemistRuntime.CommitShot(attackRoll, exactWeapon, ordnance);

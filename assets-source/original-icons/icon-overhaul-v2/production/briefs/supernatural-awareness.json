@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "key": "supernatural-awareness",
+  "behavior": "Blind-Fight, and action in a surprise round that incorporeal undead begin.",
+  "implementationReferences": [
+    "src/KingmakerGunslinger/Graveslinger/GraveslingerBlueprints.cs"
+  ],
+  "source": "assets-source/original-icons/icon-overhaul-v2/production/sources/supernatural-awareness.png",
+  "sourceSha256": "88e1f7ce7fb33b75ac8fe77c0b8bdd0099396441e5fb6ac30d64e55c00ef623d",
+  "tool": "tools/icon-art/New-GraveslingerEmblems.ps1 -Key supernatural-awareness (System.Drawing vector drawing; no image model)",
+  "referenceImages": [
+    {
+      "path": "assets/game/icons/rapid-reload.png",
+      "role": "Ring geometry, weight and ink; no copied pixels."
+    }
+  ],
+  "prompt": "Vector drawing: an open eye with a ghost for a pupil and three rays above.",
+  "visualStatus": "awaiting-owner-production-review",
+  "subjectAndSilhouette": "An open eye with a ghost for a pupil and three rays above. Single #A6533F ink inside the approved Rapid Reload ring geometry.",
+  "artFamily": "combat-emblem",
+  "reviewGroup": "graveslinger",
+  "confusedWith": [
+    "ghostbane-bullet",
+    "prepare-ghostbane",
+    "ectoplasmic-anchor",
+    "undead-hunter",
+    "staggering-shot"
+  ],
+  "uiSurfaces": [
+    "level-up archetype features / character sheet"
+  ],
+  "exportProfile": "combat-emblem-64",
+  "forbiddenInterpretations": [
+    "No baked active, selected, disabled or count overlay.",
+    "No assertion of owner visual approval."
+  ]
+}

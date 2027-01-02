@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "key": "ghostbane-bullet",
+  "behavior": "A prepared bullet that counts as ghost touch for its maker for 24 hours.",
+  "implementationReferences": [
+    "src/KingmakerGunslinger/Graveslinger/GraveslingerBlueprints.cs"
+  ],
+  "source": "assets-source/original-icons/icon-overhaul-v2/production/sources/ghostbane-bullet.png",
+  "sourceSha256": "33e601c296a675a107aea1857dbab938acd6e1d6a0dfe980b9021d0199b1ea35",
+  "tool": "tools/icon-art/New-GraveslingerEmblems.ps1 -Key ghostbane-bullet (System.Drawing vector drawing; no image model)",
+  "referenceImages": [
+    {
+      "path": "assets/game/icons/rapid-reload.png",
+      "role": "Ring geometry, weight and ink; no copied pixels."
+    }
+  ],
+  "prompt": "Vector drawing: a ball with a ghost cut out of it.",
+  "visualStatus": "awaiting-owner-production-review",
+  "subjectAndSilhouette": "A ball with a ghost cut out of it. Single #A6533F ink inside the approved Rapid Reload ring geometry.",
+  "artFamily": "combat-emblem",
+  "reviewGroup": "graveslinger",
+  "confusedWith": [
+    "prepare-ghostbane",
+    "supernatural-awareness",
+    "ectoplasmic-anchor",
+    "undead-hunter",
+    "staggering-shot"
+  ],
+  "uiSurfaces": [
+    "action bar toggle / tooltip",
+    "inventory / item tooltip",
+    "level-up archetype features / character sheet"
+  ],
+  "exportProfile": "combat-emblem-64",
+  "forbiddenInterpretations": [
+    "No baked active, selected, disabled or count overlay.",
+    "No assertion of owner visual approval."
+  ]
+}

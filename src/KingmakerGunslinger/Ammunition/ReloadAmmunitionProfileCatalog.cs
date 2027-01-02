@@ -71,6 +71,24 @@ namespace KingmakerGunslinger.Ammunition
                 1,
                 0);
 
+        /// <summary>
+        /// The Graveslinger's Ghostbane Bullet. In the barrel it is an ordinary lead ball in every respect, and the barrel's own
+        /// mark says who made it and until when. So it is not listed by loaded identity: whoever finds the round without the
+        /// mark has an ordinary one.
+        /// </summary>
+        internal static readonly ReloadAmmunitionProfile GhostbaneBullet =
+            new ReloadAmmunitionProfile(
+                FirearmStateTokenCatalog.DiagnosticLeadBall,
+                ReloadAmmunitionSourceKind.GhostbaneBullet,
+                "Ghostbane Bullet",
+                FirearmEra.Early,
+                new[] { FirearmKind.Pistol, FirearmKind.Musket,
+                    FirearmKind.Blunderbuss, FirearmKind.DoubleBarreledPistol,
+                    FirearmKind.DoubleBarreledMusket },
+                1,
+                0,
+                0);
+
         private static readonly Dictionary<string, ReloadAmmunitionProfile> ById =
             new Dictionary<string, ReloadAmmunitionProfile>(StringComparer.Ordinal)
             {

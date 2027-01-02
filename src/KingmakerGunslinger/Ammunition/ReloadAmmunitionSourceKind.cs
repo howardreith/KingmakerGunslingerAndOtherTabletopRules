@@ -8,6 +8,8 @@ namespace KingmakerGunslinger.Ammunition
         /// <summary>Alchemical Flare Cartridge (Gun Chemist mission, craft-only).</summary>
         FlareCartridge = 3,
         /// <summary>Alchemical Dragon's Breath Cartridge (Gun Chemist mission, craft-only).</summary>
-        DragonsBreathCartridge = 4
+        DragonsBreathCartridge = 4,
+        /// <summary>The Graveslinger's own Ghostbane Bullet with ordinary powder.</summary>
+        GhostbaneBullet = 5
     }
 }

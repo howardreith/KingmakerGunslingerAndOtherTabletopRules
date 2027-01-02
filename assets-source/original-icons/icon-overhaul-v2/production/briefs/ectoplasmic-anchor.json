@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "key": "ectoplasmic-anchor",
+  "behavior": "A Ghostbane hit can make an incorporeal undead creature semicorporeal for one round.",
+  "implementationReferences": [
+    "src/KingmakerGunslinger/Graveslinger/GraveslingerBlueprints.cs"
+  ],
+  "source": "assets-source/original-icons/icon-overhaul-v2/production/sources/ectoplasmic-anchor.png",
+  "sourceSha256": "f305e9e9fd3c43024d8f8480846b30499480d9c8dfdf71d1b65c11a6b4138455",
+  "tool": "tools/icon-art/New-GraveslingerEmblems.ps1 -Key ectoplasmic-anchor (System.Drawing vector drawing; no image model)",
+  "referenceImages": [
+    {
+      "path": "assets/game/icons/rapid-reload.png",
+      "role": "Ring geometry, weight and ink; no copied pixels."
+    }
+  ],
+  "prompt": "Vector drawing: a ghost held by a ship's anchor.",
+  "visualStatus": "awaiting-owner-production-review",
+  "subjectAndSilhouette": "A ghost held by a ship's anchor. Single #A6533F ink inside the approved Rapid Reload ring geometry.",
+  "artFamily": "combat-emblem",
+  "reviewGroup": "graveslinger",
+  "confusedWith": [
+    "ghostbane-bullet",
+    "prepare-ghostbane",
+    "supernatural-awareness",
+    "undead-hunter",
+    "staggering-shot"
+  ],
+  "uiSurfaces": [
+    "level-up archetype features / character sheet",
+    "target buff / tooltip"
+  ],
+  "exportProfile": "combat-emblem-64",
+  "forbiddenInterpretations": [
+    "No baked active, selected, disabled or count overlay.",
+    "No assertion of owner visual approval."
+  ]
+}

@@ -12,7 +12,9 @@ namespace KingmakerGunslinger.GunChemist
         DragonsBreath = 3,
         /// <summary>More than one supply toggle reads on (should be impossible: switching one on switches the others off).
         /// A reload then refuses rather than guessing which supply was meant.</summary>
-        Ambiguous = 4
+        Ambiguous = 4,
+        /// <summary>The Graveslinger's own Ghostbane Bullets.</summary>
+        Ghostbane = 5
     }
 
     /// <summary>
@@ -55,13 +57,14 @@ namespace KingmakerGunslinger.GunChemist
             return null;
         }
 
-        internal static SelectedCartridgeSupply Resolve(bool paperOn, bool flareOn, bool dragonsBreathOn)
+        internal static SelectedCartridgeSupply Resolve(bool paperOn, bool flareOn, bool dragonsBreathOn, bool ghostbaneOn = false)
         {
-            int count = (paperOn ? 1 : 0) + (flareOn ? 1 : 0) + (dragonsBreathOn ? 1 : 0);
+            int count = (paperOn ? 1 : 0) + (flareOn ? 1 : 0) + (dragonsBreathOn ? 1 : 0) + (ghostbaneOn ? 1 : 0);
             if (count > 1) return SelectedCartridgeSupply.Ambiguous;
             if (paperOn) return SelectedCartridgeSupply.Paper;
             if (flareOn) return SelectedCartridgeSupply.Flare;
             if (dragonsBreathOn) return SelectedCartridgeSupply.DragonsBreath;
+            if (ghostbaneOn) return SelectedCartridgeSupply.Ghostbane;
             return SelectedCartridgeSupply.Loose;
         }
 
@@ -74,12 +77,13 @@ namespace KingmakerGunslinger.GunChemist
                 case SelectedCartridgeSupply.Paper: return ReloadAmmunitionProfileCatalog.PaperCartridge;
                 case SelectedCartridgeSupply.Flare: return ReloadAmmunitionProfileCatalog.FlareCartridge;
                 case SelectedCartridgeSupply.DragonsBreath: return ReloadAmmunitionProfileCatalog.DragonsBreathCartridge;
+                case SelectedCartridgeSupply.Ghostbane: return ReloadAmmunitionProfileCatalog.GhostbaneBullet;
                 case SelectedCartridgeSupply.Ambiguous: return null;
                 default: throw new ArgumentOutOfRangeException("supply");
             }
         }
 
-        /// <summary>Switching one supply on switches the other two off (mutual exclusion; all off is the loose supply).</summary>
+        /// <summary>Switching one supply on switches the others off (mutual exclusion; all off is the loose supply).</summary>
         internal static bool MustSwitchOff(SelectedCartridgeSupply switchedOn, SelectedCartridgeSupply other)
         {
             return switchedOn != SelectedCartridgeSupply.Loose && switchedOn != SelectedCartridgeSupply.Ambiguous &&

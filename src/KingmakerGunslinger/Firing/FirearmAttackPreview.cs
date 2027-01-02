@@ -234,7 +234,8 @@ namespace KingmakerGunslinger.Firing
             if (loaded != null)
                 info.Loaded = loaded.SourceKind == ReloadAmmunitionSourceKind.PaperCartridge ? "Paper" :
                     loaded.SourceKind == ReloadAmmunitionSourceKind.FlareCartridge ? "Flare" :
-                    loaded.SourceKind == ReloadAmmunitionSourceKind.DragonsBreathCartridge ? "Dragon’s Breath" : "Basic";
+                    loaded.SourceKind == ReloadAmmunitionSourceKind.DragonsBreathCartridge ? "Dragon’s Breath" :
+                    Graveslinger.GhostbaneRuntime.LoadedLive(item) != null ? "Ghostbane" : "Basic";
             var live = GunChemistRuntime.PreviewLayer(item);
             info.Layer = live != null ? "Infused" : GunChemistRuntime.HasExpiredLayer(item) ? "Expired" :
                 next.Firearm == null || next.Firearm.Repository.State.IsEmpty ? "Empty" : "Ordinary";

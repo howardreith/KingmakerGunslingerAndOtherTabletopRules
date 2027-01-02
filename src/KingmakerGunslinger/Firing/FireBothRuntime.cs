@@ -39,6 +39,7 @@ namespace KingmakerGunslinger.Firing
             /// <summary>Both loads as they were, with this shot's barrel next.</summary>
             internal FirearmState Loaded;
             internal OrdnanceDischargeEvaluation Ordnance;
+            internal Graveslinger.GhostbaneRecord Ghostbane;
             internal bool Fired;
         }
 
@@ -115,7 +116,8 @@ namespace KingmakerGunslinger.Firing
             var shots = new[] { before.NextBarrel, 1 - before.NextBarrel }.Select(barrel => new Shot
             {
                 Volley = volley, Loaded = FirearmStateMachine.SelectBarrel(before, barrel),
-                Ordnance = GunChemistRuntime.EvaluateBarrel(shooter, weapon, barrel)
+                Ordnance = GunChemistRuntime.EvaluateBarrel(shooter, weapon, barrel),
+                Ghostbane = Graveslinger.GhostbaneRuntime.Loaded(weapon, FirearmStateMachine.SelectBarrel(before, barrel))
             }).ToArray();
             volley.Spent = FirearmRuntimeState.Service.Transition(weapon, current =>
             {
@@ -130,6 +132,7 @@ namespace KingmakerGunslinger.Firing
                 {
                     var attack = new RuleAttackWithWeapon(shooter, target, weapon, FireBothPolicy.AttackPenalty) { Reason = context };
                     Shots.Add(attack, shot);
+                    Graveslinger.GhostbaneRuntime.Fired(attack, shot.Ghostbane);
                     // A failure in one shot never keeps the other round in its barrel.
                     try { context.TriggerRule(attack); }
                     catch (Exception exception) { Fault("fire-both.shot-failed", "One of the two shots failed. Its round is spent.", exception); }

@@ -15,6 +15,7 @@ namespace KingmakerGunslinger.Reloading
         /// <summary>A reload attachment (the Gun Chemist's infusion) refused before any write; nothing was loaded or spent.</summary>
         AttachmentRefused = 10,
         InsufficientFlareCartridge = 11,
-        InsufficientDragonsBreathCartridge = 12
+        InsufficientDragonsBreathCartridge = 12,
+        InsufficientGhostbaneBullet = 13
     }
 }

@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "key": "prepare-ghostbane",
+  "behavior": "Turns Lead Balls into Ghostbane Bullets once per day, outside combat.",
+  "implementationReferences": [
+    "src/KingmakerGunslinger/Graveslinger/GraveslingerBlueprints.cs"
+  ],
+  "source": "assets-source/original-icons/icon-overhaul-v2/production/sources/prepare-ghostbane.png",
+  "sourceSha256": "82a6d4bb3292191addb189175d68f79346111d5f3e5e9dd82dffe63c062fc1b7",
+  "tool": "tools/icon-art/New-GraveslingerEmblems.ps1 -Key prepare-ghostbane (System.Drawing vector drawing; no image model)",
+  "referenceImages": [
+    {
+      "path": "assets/game/icons/rapid-reload.png",
+      "role": "Ring geometry, weight and ink; no copied pixels."
+    }
+  ],
+  "prompt": "Vector drawing: a ghost rising from a mortar with its pestle.",
+  "visualStatus": "awaiting-owner-production-review",
+  "subjectAndSilhouette": "A ghost rising from a mortar with its pestle. Single #A6533F ink inside the approved Rapid Reload ring geometry.",
+  "artFamily": "combat-emblem",
+  "reviewGroup": "graveslinger",
+  "confusedWith": [
+    "ghostbane-bullet",
+    "supernatural-awareness",
+    "ectoplasmic-anchor",
+    "undead-hunter",
+    "staggering-shot"
+  ],
+  "uiSurfaces": [
+    "action bar / tooltip"
+  ],
+  "exportProfile": "combat-emblem-64",
+  "forbiddenInterpretations": [
+    "No baked active, selected, disabled or count overlay.",
+    "No assertion of owner visual approval."
+  ]
+}

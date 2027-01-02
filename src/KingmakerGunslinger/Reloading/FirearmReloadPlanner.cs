@@ -35,6 +35,8 @@ namespace KingmakerGunslinger.Reloading
             if (loadable <= 0) return Rejected(FirearmReloadPlanStatus.MissingAmmunition,
                 profile.SourceKind == ReloadAmmunitionSourceKind.LooseBasic
                     ? "A Black Powder Charge and Lead Ball are required."
+                    : profile.SourceKind == ReloadAmmunitionSourceKind.GhostbaneBullet
+                    ? "A Black Powder Charge and a live Ghostbane Bullet of the shooter's own are required; no other ammunition will be substituted."
                     : "A " + profile.DisplayName + " is required; no other ammunition will be substituted.",
                 unit, exactItem, definition, state, profile, inventory, action);
             return new FirearmReloadPlan(FirearmReloadPlanStatus.Available,

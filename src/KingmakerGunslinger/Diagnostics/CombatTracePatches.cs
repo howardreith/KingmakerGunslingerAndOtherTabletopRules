@@ -219,6 +219,17 @@ namespace KingmakerGunslinger.Diagnostics
                     context.Logger.Failure("gun-chemist", "delivery.failed",
                         "Alchemical ordnance failed closed when its shot resolved.", exception);
             }
+            try
+            {
+                Graveslinger.GraveslingerCombat.AfterResolve(__instance);
+            }
+            catch (Exception exception)
+            {
+                Bootstrap.ModContext context;
+                if (Bootstrap.ModContext.TryGet(out context))
+                    context.Logger.Failure("graveslinger", "shot-effect.failed",
+                        "A Ghostbane shot dealt its damage, but its further effect failed.", exception);
+            }
             FirearmGritRecoveryRuntime.AfterWeaponResolve(__instance);
         }
     }

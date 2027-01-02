@@ -48,6 +48,9 @@ namespace KingmakerGunslinger.Blueprints
             // Registered on the first UMM update by DeadeyeIntent, which applies it itself through ApplyLate.
             internal bool IsLateDeadeye => Symbol == "KMG.Deeds.DeadeyeCancelAbility";
 
+            // Registered on the first UMM update by GraveslingerBlueprints, which applies these itself through ApplyLate.
+            internal bool IsLateGraveslinger => Symbol.StartsWith("KMG.Graveslinger.", StringComparison.Ordinal);
+
             internal BlueprintScriptableObject Resolve(LibraryScriptableObject library,
                 BlueprintManifest manifest)
             {
@@ -304,6 +307,15 @@ namespace KingmakerGunslinger.Blueprints
             new Binding("KMG.Feats.SignatureDeed.TwinShotKnockdown", "signature-deed", typeof(BlueprintFeature)),
             new Binding("KMG.Feats.SnapShot", "snap-shot", typeof(BlueprintFeature)),
             new Binding("KMG.Feats.SwordAndPistol", "sword-and-pistol", typeof(BlueprintFeature)),
+            new Binding("KMG.Graveslinger.GhostbaneBullet", "ghostbane-bullet", typeof(BlueprintItem)),
+            new Binding("KMG.Graveslinger.PrepareGhostbane", "prepare-ghostbane", typeof(BlueprintAbility)),
+            new Binding("KMG.Graveslinger.UseGhostbane", "ghostbane-bullet", typeof(BlueprintActivatableAbility)),
+            new Binding("KMG.Graveslinger.GhostbaneShot", "ghostbane-bullet", typeof(BlueprintFeature)),
+            new Binding("KMG.Graveslinger.SupernaturalAwareness", "supernatural-awareness", typeof(BlueprintFeature)),
+            new Binding("KMG.Graveslinger.EctoplasmicAnchor", "ectoplasmic-anchor", typeof(BlueprintFeature)),
+            new Binding("KMG.Graveslinger.Semicorporeal", "ectoplasmic-anchor", typeof(BlueprintBuff)),
+            new Binding("KMG.Graveslinger.UndeadHunter", "undead-hunter", typeof(BlueprintFeature)),
+            new Binding("KMG.Graveslinger.StaggeringShot", "staggering-shot", typeof(BlueprintFeature)),
             new Binding("KMG.Spells.BlackTentacles.Spell", "black-tentacles", typeof(BlueprintAbility)),
             new Binding("KMG.Spells.BlackTentacles.Control", "black-tentacles", typeof(BlueprintBuff)),
             new Binding("KMG.Spells.BlackTentacles.Terrain", "black-tentacles", typeof(BlueprintBuff)),
@@ -324,7 +336,7 @@ namespace KingmakerGunslinger.Blueprints
             if (library == null || manifest == null) throw new ArgumentNullException("library/manifest");
             // Preserve the existing independent Teleportation registration failure
             // boundary. An OFF module still registers its save-hydration identities.
-            var targets = Entries.Where(value => !value.IsTurnUndead && !value.IsLateDualPistols && !value.IsLateDoubleBarreled && !value.IsLateDeadeye && !value.IsLateGunChemist && !value.IsLateBlackTentacles && (!value.IsCharacterTrait || KingmakerGunslinger.ElementalRaces.ElementalCharacterTraitPublicationCoordinator.GraphRegistered) && (!value.IsStrategic || strategicIdentitiesRegistered) &&
+            var targets = Entries.Where(value => !value.IsTurnUndead && !value.IsLateDualPistols && !value.IsLateDoubleBarreled && !value.IsLateDeadeye && !value.IsLateGraveslinger && !value.IsLateGunChemist && !value.IsLateBlackTentacles && (!value.IsCharacterTrait || KingmakerGunslinger.ElementalRaces.ElementalCharacterTraitPublicationCoordinator.GraphRegistered) && (!value.IsStrategic || strategicIdentitiesRegistered) &&
                     (!value.IsMagicCircle || KingmakerGunslinger.Bootstrap.BlueprintBootstrap.MagicCircles != null))
                 .Select(value => new { Blueprint = value.Resolve(library, manifest),
                     Icon = ProjectAssetIcons.RequireIcon(value.Key) }).ToArray();
@@ -380,7 +392,7 @@ namespace KingmakerGunslinger.Blueprints
         {
             if (registry == null) throw new ArgumentNullException(nameof(registry));
             var wanted = new HashSet<string>(symbols ?? new string[0], StringComparer.Ordinal);
-            var targets = Entries.Where(value => (value.IsLateDualPistols || value.IsLateDoubleBarreled || value.IsLateDeadeye) && wanted.Contains(value.Symbol))
+            var targets = Entries.Where(value => (value.IsLateDualPistols || value.IsLateDoubleBarreled || value.IsLateDeadeye || value.IsLateGraveslinger) && wanted.Contains(value.Symbol))
                 .Select(value => new { Blueprint = registry.FindRegistered(value.Symbol), value.Key })
                 .Where(value => value.Blueprint != null)
                 .Select(value => new KeyValuePair<BlueprintScriptableObject, UnityEngine.Sprite>(
